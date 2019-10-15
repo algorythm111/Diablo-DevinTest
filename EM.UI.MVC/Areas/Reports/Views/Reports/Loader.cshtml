@@ -413,42 +413,42 @@
 
 
         var interactiveReport = (function () {
-            var me = {};
+            var vm = {};
             var alert = {};
-            me.reportData = null,
-            me.retryCount = 0;
-            me.companyId;
-            me.userId;
-            me.dataSource;
-            me.encryptedSession;
-            me.reportCode;
-            me.actuateJsApi;
-            me.actuateInitializeUrl;
-            me.roleId;
-            me.isStandard;
-            me.suid;
-            me.token;
-            me.saveInteractiveUrl;
-            me.computedColumnUrl;
-            me.deleteComputedColumnUrl;
+            vm.reportData = null,
+            vm.retryCount = 0;
+            vm.companyId;
+            vm.userId;
+            vm.dataSource;
+            vm.encryptedSession;
+            vm.reportCode;
+            vm.actuateJsApi;
+            vm.actuateInitializeUrl;
+            vm.roleId;
+            vm.isStandard;
+            vm.suid;
+            vm.token;
+            vm.saveInteractiveUrl;
+            vm.computedColumnUrl;
+            vm.deleteComputedColumnUrl;
             //construct this
-            me.reportUserCode;
-            me.reportUserCode;
-            me.hashinputvar;
-            me.hashnumber;
+            vm.reportUserCode;
+            vm.reportUserCode;
+            vm.hashinputvar;
+            vm.hashnumber;
 
             //save report params
-            me.interactiveDataId;
-            me.reportTitle;
-            me.reportUserCode;
-            me.reportCategory;
-            me.reportSubcategory;
+            vm.interactiveDataId;
+            vm.reportTitle;
+            vm.reportUserCode;
+            vm.reportCategory;
+            vm.reportSubcategory;
 
             //
-            me.fname;
-            me.rname;
-            me.promise;
-            me.computedColumnCtrls;
+            vm.fname;
+            vm.rname;
+            vm.promise;
+            vm.computedColumnCtrls;
 
             function saveReportToDB(createNew) {
 
@@ -456,20 +456,20 @@
                 CustomJQX.getCustomSaveStateObj().defaultJqxState = {};
 
                 var customInteractiveReport = {
-                    reportTitle: me.reportTitle,
-                    userCode: me.reportUserCode,
-                    reportCategory: me.reportCategory,
-                    reportSubcategory: me.reportSubcategory,
-                    reportCode: me.reportCode,
+                    reportTitle: vm.reportTitle,
+                    userCode: vm.reportUserCode,
+                    reportCategory: vm.reportCategory,
+                    reportSubcategory: vm.reportSubcategory,
+                    reportCode: vm.reportCode,
                     interactiveJSON: JSON.stringify(CustomJQX.getCustomSaveStateObj()),
                     IsCreateNew: createNew
                 };
 
                 var promise = new Promise(function (resolve, reject) {
                     var request = new XMLHttpRequest();
-                    request.open('PUT', me.saveInteractiveUrl);
+                    request.open('PUT', vm.saveInteractiveUrl);
                     request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
-                    request.setRequestHeader("Authorization", "Bearer " + me.token);
+                    request.setRequestHeader("Authorization", "Bearer " + vm.token);
                     /// xhr here
                     request.onload = function () {
                         resolve(request.response);
@@ -481,32 +481,32 @@
                 });
                 promise.then(
                     function (data) {
-                        me.clearAlerts();
+                        vm.clearAlerts();
                         alert.type = "success";
                         alert.message = "Custom report saved successfully";
-                        me.addAlert(alert);
+                        vm.addAlert(alert);
                         //setTimeout(function () {
-                          //  me.clearAlerts();
+                          //  vm.clearAlerts();
                         //}, 5000);
                     })
                     .catch(
                     function (error) {
-                        me.clearAlerts();
+                        vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = "There was an error in saving the custom report.  Please try saving again";
-                        me.addAlert(alert);
+                        vm.addAlert(alert);
                     });
             }
 
             function generateComputedColumn(defination, ctrls) {
 
-                me.computedColumnCtrls = ctrls;
-                defination.ReportCode = me.reportCode;
+                vm.computedColumnCtrls = ctrls;
+                defination.ReportCode = vm.reportCode;
                 var promise = new Promise(function (resolve, reject) {
                     var request = new XMLHttpRequest();
-                    request.open('POST', me.computedColumnUrl);
+                    request.open('POST', vm.computedColumnUrl);
                     request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
-                    request.setRequestHeader("Authorization", "Bearer " + me.token);
+                    request.setRequestHeader("Authorization", "Bearer " + vm.token);
                     request.onload = function () {
                         resolve(request.response);
                     };
@@ -514,44 +514,39 @@
                         reject(request.response);
                     };
                     request.send(JSON.stringify(defination));
-
-                    // me.clearAlerts();
-                    // alert.type = "info";
-                    // alert.message = "Generating computed column....please wait";
-                    // me.addAlert(alert);
                 });
                 promise.then(
                     function (data) {
                         var newCols = JSON.parse(data);
                         if (newCols != null && newCols.Successful == true) {
-                            CustomJQX.updateDataSource(newCols, me.computedColumnCtrls);
-                            me.clearAlerts();
+                            CustomJQX.updateDataSource(newCols, vm.computedColumnCtrls);
+                            vm.clearAlerts();
                         }
                         else {
-                            CustomJQX.updateDataSource('failed', me.computedColumnCtrls);
-                            me.clearAlerts();
+                            CustomJQX.updateDataSource('failed', vm.computedColumnCtrls);
+                            vm.clearAlerts();
                             alert.type = "danger";
                             alert.message = newCols.Errors[0];
-                            me.addAlert(alert);
+                            vm.addAlert(alert);
                         }
                     })
                     .catch(
                     function (error) {
-                        me.clearAlerts();
+                        vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = error;
-                        me.addAlert(alert);
+                        vm.addAlert(alert);
                     });
             }
 
             function validateexpression(defination) {
 
-                defination.ReportCode = me.reportCode;
+                defination.ReportCode = vm.reportCode;
                 var promise = new Promise(function (resolve, reject) {
                     var request = new XMLHttpRequest();
-                    request.open('POST', me.formulaValidationUlr);
+                    request.open('POST', vm.formulaValidationUlr);
                     request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
-                    request.setRequestHeader("Authorization", "Bearer " + me.token);
+                    request.setRequestHeader("Authorization", "Bearer " + vm.token);
                     request.onload = function () {
                         resolve(request.response);
                     };
@@ -566,21 +561,21 @@
                         // CustomJQX.showhideLoader();
                         if (data.toLowerCase().indexOf('true') > -1) {
 
-                            me.clearAlerts();
+                            vm.clearAlerts();
                             alert.type = "success";
                             alert.message = "Valid expression.";
-                            me.addAlert(alert);
+                            vm.addAlert(alert);
                           //  setTimeout(function () {
-                                //me.clearAlerts();
+                                //vm.clearAlerts();
                             //}, 5000);
                         }
                         else {
-                            me.clearAlerts();
+                            vm.clearAlerts();
                             alert.type = "danger";
                             alert.message = "Invalid expression.";
-                            me.addAlert(alert);
+                            vm.addAlert(alert);
                            // setTimeout(function () {
-                                //me.clearAlerts();
+                                //vm.clearAlerts();
                             //}, 5000);
                         }
                     })
@@ -588,22 +583,22 @@
                     function (error) {
                         $('.modalbox').hide();
                         //  CustomJQX.showhideLoader();
-                        me.clearAlerts();
+                        vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = error;
-                        me.addAlert(alert);
+                        vm.addAlert(alert);
                     });
             }
 
             function deleteComputedColumn(ctrl, defination) {
 
                 var sendbackctrl = ctrl;
-                defination.ReportCode = me.reportCode;
+                defination.ReportCode = vm.reportCode;
                 var promise = new Promise(function (resolve, reject) {
                     var request = new XMLHttpRequest();
-                    request.open('POST', me.deleteComputedColumnUrl);
+                    request.open('POST', vm.deleteComputedColumnUrl);
                     request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
-                    request.setRequestHeader("Authorization", "Bearer " + me.token);
+                    request.setRequestHeader("Authorization", "Bearer " + vm.token);
                     request.onload = function () {
                         resolve(request.response);
                     };
@@ -621,14 +616,14 @@
                     .catch(
                     function (error) {
                         CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
-                        me.clearAlerts();
+                        vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = error;
-                        me.addAlert(alert);
+                        vm.addAlert(alert);
                     });
             }
 
-            me.addAlert = function (alert) {
+            vm.addAlert = function (alert) {
                 var container = document.getElementById('alertContainer');
                 var alertDiv = document.createElement('div');
                 alertDiv.setAttribute('class', 'ng-cloak');
@@ -641,58 +636,58 @@
                 container.appendChild(alertDiv);
             };
 
-            me.clearAlerts = function () {
+            vm.clearAlerts = function () {
                 var container = document.getElementById('alertContainer');
                 if (container != null)
                     container.innerHTML = "";
             };
 
-            me.logTimeStart = function () {
+            vm.logTimeStart = function () {
                 console.log('Start report intiization : ' + new Date().toLocaleString());
             }
-            me.logTimeEnd = function () {
+            vm.logTimeEnd = function () {
                 console.log('End report intiization : ' + new Date().toLocaleString());
             }
 
             return {
                 logTimeStart: function () {
-                    return me.logTimeStart();
+                    return vm.logTimeStart();
                 },
                 logTimeEnd: function () {
-                    return me.logTimeEnd();
+                    return vm.logTimeEnd();
                 },
                 clearAlerts: function () {
-                    me.clearAlerts();
+                    vm.clearAlerts();
                 },
                 construct: function (inObj, token, saveInteractiveUrl, customColumnUrl, deleteCustomColumnUrl, formulaValidationUrl, subCategories) {
 
                     try {
 
-                        me.companyId = inObj.Report.CompanyId;
-                        me.userId = inObj.Report.UserId;
-                        me.reportTitle = inObj.Report.Title;
-                        me.reportCode = inObj.Report.ReportCode;
-                        me.roleId = inObj.Report.Role;
-                        me.isStandard = inObj.Report.StandardReport;
-                        me.interactiveDataId = inObj.InteractiveJSONdataId;
+                        vm.companyId = inObj.Report.CompanyId;
+                        vm.userId = inObj.Report.UserId;
+                        vm.reportTitle = inObj.Report.Title;
+                        vm.reportCode = inObj.Report.ReportCode;
+                        vm.roleId = inObj.Report.Role;
+                        vm.isStandard = inObj.Report.StandardReport;
+                        vm.interactiveDataId = inObj.InteractiveJSONdataId;
                         // computed
-                        me.hashinputvar = me.companyId + me.userId + me.reportTitle + '\'' + String(Math.random());
-                        me.hashnumber = Math.abs(hashvalue(me.hashinputvar)) + Math.round(Math.random() * 1000);
-                        me.reportUserCode = "USER" + String(me.hashnumber);
-                        me.reportCategory = "USER DEFINED";
+                        vm.hashinputvar = vm.companyId + vm.userId + vm.reportTitle + '\'' + String(Math.random());
+                        vm.hashnumber = Math.abs(hashvalue(vm.hashinputvar)) + Math.round(Math.random() * 1000);
+                        vm.reportUserCode = "USER" + String(vm.hashnumber);
+                        vm.reportCategory = "USER DEFINED";
 
-                        me.reportSubcategories = subCategories;
-                        me.token = token;
-                        me.saveInteractiveUrl = saveInteractiveUrl;
-                        me.computedColumnUrl = customColumnUrl;
-                        me.deleteComputedColumnUrl = deleteCustomColumnUrl;
-                        me.formulaValidationUlr = formulaValidationUrl;
+                        vm.reportSubcategories = subCategories;
+                        vm.token = token;
+                        vm.saveInteractiveUrl = saveInteractiveUrl;
+                        vm.computedColumnUrl = customColumnUrl;
+                        vm.deleteComputedColumnUrl = deleteCustomColumnUrl;
+                        vm.formulaValidationUlr = formulaValidationUrl;
                         //
 
                         var controls = document.getElementById("soaControls");
-                        if (!(me.roleId == 22 || me.roleId == 23 || me.roleId == 201))
+                        if (!(vm.roleId == 22 || vm.roleId == 23 || vm.roleId == 550794 || vm.roleId == 201)) //here too?, where is this page?
                             controls.style.display = "none";
-                        if (me.isStandard)
+                        if (vm.isStandard)
                             document.getElementById('btnSaveAs').style.display = "none";
                         // create select
                         $('#rptFooter').removeClass('hidden');
@@ -706,9 +701,9 @@
                             selectElement.appendChild(option);
                         }
 
-                        document.getElementById("reportUserCode").value = me.reportUserCode;
-                        document.getElementById("reportCategory").value = me.reportCategory;
-                        document.getElementById("reportTitle").value = me.reportTitle;
+                        document.getElementById("reportUserCode").value = vm.reportUserCode;
+                        document.getElementById("reportCategory").value = vm.reportCategory;
+                        document.getElementById("reportTitle").value = vm.reportTitle;
                     }
                     catch (e) {
                         console.log(e);
@@ -722,25 +717,25 @@
                     window.scrollTo(0, 0);
                     alert.type = "info";
                     alert.message = "Saving...";
-                    me.addAlert(alert);
+                    vm.addAlert(alert);
 
-                    me.reportTitle = document.getElementById("reportTitle").value;
-                    me.reportSubcategory = document.getElementById("reportSubcategory").value;
+                    vm.reportTitle = document.getElementById("reportTitle").value;
+                    vm.reportSubcategory = document.getElementById("reportSubcategory").value;
 
-                    if (me.reportTitle == null || me.reportTitle == "") {
-                        me.clearAlerts();
+                    if (vm.reportTitle == null || vm.reportTitle == "") {
+                        vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = "Please enter a report title";
-                        me.addAlert(alert);
+                        vm.addAlert(alert);
                         return false;
                     }
                     saveReportToDB(createNew);
-                    me.saveCount = me.saveCount + 1;
+                    vm.saveCount = vm.saveCount + 1;
                 },
                 init: function () {
-                    me.reportData = rptDefination;
-                    me.clearAlerts();
-                    me.logTimeStart();
+                    vm.reportData = rptDefination;
+                    vm.clearAlerts();
+                    vm.logTimeStart();
 
                     try {
                         if (rptDefination.ReportData == null || rptDefination.ReportData == undefined) {
@@ -760,7 +755,7 @@
                         $('#errors').html('<h3 class="errorhandle">Something went wrong!! Please try again...</h3>');
                     }
 
-                    me.logTimeEnd();
+                    vm.logTimeEnd();
                 },
                 generateComputedColumn: function (def,ctrls) {
                     generateComputedColumn(def, ctrls);
@@ -781,8 +776,8 @@
             function onErr(viewerObject, errorObject) {
                 var err =
                     "An unexpected error occurred when generating the report.  Please go back to the launch page to regenerate the report";
-                me.hasErrors = true;
-                me.errorMsg = err;
+                vm.hasErrors = true;
+                vm.errorMsg = err;
             }
 
             function refreshLogin(viewerObject) {

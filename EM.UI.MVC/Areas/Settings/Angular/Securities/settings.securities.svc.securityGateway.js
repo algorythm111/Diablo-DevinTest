@@ -13,8 +13,8 @@
          * objects for the current company (common, preferred, convertible debt, SAFE, etc.)
          */
         me.getAllSecuritiesListPromise = function(roleId) {
-            // Get non-seed capital security types only if current role is ESPP Plan Admin
-            if (typeof roleId === "number" && roleId === roleEnum.ESPP_Plan_Admin) {
+            // Get non-seed capital security types only if current role is ESPP Plan Admin or ESPP accounting admin
+            if (typeof roleId === "number" && roleId === roleEnum.ESPP_Plan_Admin || typeof roleId === "number" && roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
                 return me.getSecurityListPromise();
             }
 

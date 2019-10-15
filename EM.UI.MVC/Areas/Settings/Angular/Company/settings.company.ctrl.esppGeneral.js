@@ -3,8 +3,8 @@
 
     angular.module('settings.company').controller('settingsCompanyGeneralesppGeneral', ctrlFn);
 
-    ctrlFn.$inject = ["companySvc"];
-    function ctrlFn(companySvc ) {
+    ctrlFn.$inject = ["companySvc", "isReadOnly"];
+    function ctrlFn(companySvc, isReadOnly ) {
         var me = this;
         me.companySvc = companySvc;
         me.companySvc.validationContext.activeForm = "ESPPGeneral";

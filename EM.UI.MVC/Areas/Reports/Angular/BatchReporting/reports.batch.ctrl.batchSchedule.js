@@ -1,49 +1,50 @@
 ﻿(function () {
     angular.module("reports.batch").controller("batchScheduleCtrl", ctrlFn);
 
-    ctrlFn.$inject = ["$uibModalInstance", "batchReportSvc", "$q", "$scope", "uiAlertsService", "selectedBatch"];
+    ctrlFn.$inject = ["$uibModalInstance", "batchReportSvc", "$q", "$scope", "uiAlertsService", "selectedBatch", "isReadOnly"];
 
-    function ctrlFn($uibModalInstance, batchReportSvc, $q, $scope, uiAlertsService, selectedBatch) {
-        var me = this;
-        me.batchReportSvc = batchReportSvc;
-        me.uiAlertsService = uiAlertsService;
-        me.schedule = {};
-        me.options = {};
-        me.options.weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-        me.options.quarterTime = {
+    function ctrlFn($uibModalInstance, batchReportSvc, $q, $scope, uiAlertsService, selectedBatch, isReadOnly) {
+        var vm = this;
+        vm.batchReportSvc = batchReportSvc;
+        vm.uiAlertsService = uiAlertsService;
+        vm.safeForReadOnly = isReadOnly.getReadOnly();
+        vm.schedule = {};
+        vm.options = {};
+        vm.options.weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        vm.options.quarterTime = {
             1: "Start",
             0: "End"
         };
-        me.options.monthsDays = {};
+        vm.options.monthsDays = {};
         for (var i = 1; i < 32; i++) {
-            me.options.monthsDays[i] = i;
+            vm.options.monthsDays[i] = i;
         }
-        me.options.monthsDays[0] = "Last";
+        vm.options.monthsDays[0] = "Last";
         
-        me.scheduleInitialized = false;
-        me.isNewSchedule = !selectedBatch.hasSchedule;
+        vm.scheduleInitialized = false;
+        vm.isNewSchedule = !selectedBatch.hasSchedule;
 
-        var optionsPromise = me.batchReportSvc.getScheduleOptionsForBatch(selectedBatch.id);
+        var optionsPromise = vm.batchReportSvc.getScheduleOptionsForBatch(selectedBatch.id);
         optionsPromise.then(function (response) {
-            me.options.frequencies = response.frequencies;
-            me.options.periodTypes = response.periodTypes;
-            me.scheduleInitialized = true;
+            vm.options.frequencies = response.frequencies;
+            vm.options.periodTypes = response.periodTypes;
+            vm.scheduleInitialized = true;
         });
 
         if (selectedBatch.hasSchedule) {
-            var promise = me.batchReportSvc.getScheduleForBatch(selectedBatch.id);
+            var promise = vm.batchReportSvc.getScheduleForBatch(selectedBatch.id);
             promise.then(function (response) {
                 scheduleFromResponse(response);
-                me.scheduleInitialized = true;
+                vm.scheduleInitialized = true;
             });
         }
         else {
             initializeSchedule();
-            me.scheduleInitialized = true;
+            vm.scheduleInitialized = true;
         }
               
         function initializeSchedule() {
-            me.schedule = {
+            vm.schedule = {
                 id : 0,
                 batchReportId: selectedBatch.id,
                 currentStatus: "new",
@@ -58,13 +59,13 @@
         }
 
         function scheduleFromResponse(response) {
-            me.schedule = response;
+            vm.schedule = response;
             // string dates to Date
-            me.schedule.event.sRunTime = new Date(me.schedule.event.sRunTime);
-            me.schedule.event.fRunTime = new Date(me.schedule.event.fRunTime);
+            vm.schedule.event.sRunTime = new Date(vm.schedule.event.sRunTime);
+            vm.schedule.event.fRunTime = new Date(vm.schedule.event.fRunTime);
 
-            if (angular.isDefined(me.schedule.event.weekDays)) {
-                me.schedule.event.weekDays = _.map(me.schedule.event.weekDays.split(",").clean(),
+            if (angular.isDefined(vm.schedule.event.weekDays)) {
+                vm.schedule.event.weekDays = _.map(vm.schedule.event.weekDays.split(",").clean(),
                     function (n) {
                         return n.toLowerCase().capitalize();
                     });
@@ -72,28 +73,28 @@
             }
         }
         
-        me.suspend = function () {
-            doActionOnSchedule(me.batchReportSvc.suspendBatchSchedule, me.schedule, "Suspending batch schedule", "Batch schedule suspended");
+        vm.suspend = function () {
+            doActionOnSchedule(vm.batchReportSvc.suspendBatchSchedule, vm.schedule, "Suspending batch schedule", "Batch schedule suspended");
         };
 
-        me.resume = function () {
-            doActionOnSchedule(me.batchReportSvc.resumeBatchSchedule, me.schedule, "Resuming batch schedule", "Batch schedule resumed");
+        vm.resume = function () {
+            doActionOnSchedule(vm.batchReportSvc.resumeBatchSchedule, vm.schedule, "Resuming batch schedule", "Batch schedule resumed");
         };
 
-        me.scheduleBatch = function () {
-            doActionOnSchedule(me.batchReportSvc.scheduleBatch, me.schedule, "Scheduling batch", "Batch scheduled successfully");
+        vm.scheduleBatch = function () {
+            doActionOnSchedule(vm.batchReportSvc.scheduleBatch, vm.schedule, "Scheduling batch", "Batch scheduled successfully");
         };
         
-        me.save = function () {
-            if (me.isNewSchedule)
-                doActionOnSchedule(me.batchReportSvc.persistSchedule, me.schedule, "Saving schedule...", "Batch schedule saved successfully");
+        vm.save = function () {
+            if (vm.isNewSchedule)
+                doActionOnSchedule(vm.batchReportSvc.persistSchedule, vm.schedule, "Saving schedule...", "Batch schedule saved successfully");
             else
-                doActionOnSchedule(me.batchReportSvc.persistSchedule, me.schedule, "Updating schedule...", "Batch schedule saved successfully");
+                doActionOnSchedule(vm.batchReportSvc.persistSchedule, vm.schedule, "Updating schedule...", "Batch schedule saved successfully");
         }
 
         function doActionOnSchedule(action, obj, actionMessage, successMessage) {
-            me.uiAlertsService.clearAndSaving();
-            me.uiAlertsService.addNew("info", "", actionMessage);
+            vm.uiAlertsService.clearAndSaving();
+            vm.uiAlertsService.addNew("info", "", actionMessage);
             
             if (obj.event.frequencyType == 4 && //soft check for strings or number
                     obj.event.weekDays !== null && 
@@ -121,16 +122,16 @@
 
             var promise = action(obj);
             promise.then(function (response) {
-                me.uiAlertsService.clearAlerts();
-                me.uiAlertsService.addNew("saved", "", successMessage);
+                vm.uiAlertsService.clearAlerts();
+                vm.uiAlertsService.addNew("saved", "", successMessage);
 
 
-                me.close();
+                vm.close();
                 // handle errors gracefully
             });
         }
 
-        me.close = function () {
+        vm.close = function () {
             $uibModalInstance.close();
             //$uibModalInstance.dismiss('close');
         };
