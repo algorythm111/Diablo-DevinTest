@@ -3251,7 +3251,7 @@ License: https://jqwidgets.com/license/
                 case "editable":
                 case "resizable":
                 case "draggable":
-                    if (propertyname == "editable") {
+                    if (propertyname == "editable") {  
                         if (value != oldvalue) {
                             if (this.editcell != null && this.endcelledit) {
                                 this.endcelledit(this.editcell.row, this.editcell.column, true, true);

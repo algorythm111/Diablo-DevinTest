@@ -1253,7 +1253,7 @@ License: https://jqwidgets.com/license/
                 }
 
                 if (hidden) {
-                    if (!currentGroup.totalsrow) {   
+                    if (!currentGroup.totalsrow) {     
                         self._setrowvisibility(currentGroup.visibleindex, hidden, false);
                     }   
                 }
