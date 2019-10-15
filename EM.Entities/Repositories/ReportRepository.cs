@@ -3708,7 +3708,7 @@ namespace EM.Entities.Repositories
                 if (dateParam.Equals("E"))
                     result.Report.Title += " - By Entry Date";
 
-                if (result.ReportSupport.PrmNoActivityAwards == "Y")
+                if (filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "NoActivityAwds")?.ReportFilterItems[0].Value == "True")
                 {
                     result.Report.Title += " (Compressed)";
                 }
@@ -4269,7 +4269,7 @@ namespace EM.Entities.Repositories
 
                 #region SAVING INTO EMS_REPORT_XML_PARAMS
 
-                if (result.ReportSupport.PrmNoActivityAwards == "Y")
+                if (filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "NoActivityAwds")?.ReportFilterItems[0].Value == "True")
                 {
                     result.Report.Title += " (Compressed)";
                 }
