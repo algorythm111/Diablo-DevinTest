@@ -514,11 +514,6 @@
                         reject(request.response);
                     };
                     request.send(JSON.stringify(defination));
-
-                    // vm.clearAlerts();
-                    // alert.type = "info";
-                    // alert.message = "Generating computed column....please wait";
-                    // vm.addAlert(alert);
                 });
                 promise.then(
                     function (data) {
