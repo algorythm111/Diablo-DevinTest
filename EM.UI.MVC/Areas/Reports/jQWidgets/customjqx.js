@@ -1253,7 +1253,7 @@ var subModuleG = (function (jqxGrid, window) {
         if (customSaveState.customJqxState.conditionalformatting.length !== 0) {
             _getcondtformat = customSaveState.customJqxState.conditionalformatting;
             // _tempcondtformat = _getcondtformat;
-            // console.log(_tempcondtformat);
+            // console.log(_tempcondtformat);  
 
             _applyconditionformat(ctrls, true);
         }
