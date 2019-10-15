@@ -3,78 +3,78 @@
     .controller("adminParticipantCompensationController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "uiAlertsService", "$localStorage"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, uiAlertsService, $localStorage) {
-        var me = this;
-        me.valSvc = validationService;
-        me.participantGateway = participantGatewaySvc;
-        me.participantService = participantSvc;
-        me.participantService.validationContext.activeForm = 'Compensation';
-        me.compEntry = {};
-        me.compEntry.taxYear = new Date().getFullYear();
-        me.compEntry.amount = 0;
-        me.compEntry.supplementalAmount = 0;
-        me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "uiAlertsService", "$localStorage", "isReadOnly"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, uiAlertsService, $localStorage, isReadOnly) {
+        var vm = this;
+        vm.valSvc = validationService;
+        vm.participantGateway = participantGatewaySvc;
+        vm.participantService = participantSvc;
+        vm.participantService.validationContext.activeForm = 'Compensation';
+        vm.compEntry = {};
+        vm.compEntry.taxYear = new Date().getFullYear();
+        vm.compEntry.amount = 0;
+        vm.compEntry.supplementalAmount = 0;
+        vm.safeForReadOnly = isReadOnly.getReadOnly();
 
         // validation
         $scope.$watch('compensationForm.$valid', function (value) {
             if (!angular.isUndefined(value)) {
-                me.participantService.validationContext.compensationForm = value;
+                vm.participantService.validationContext.compensationForm = value;
 
                 //Force the field validation
-                if (me.participantService.validationContext.persistTabErrors) {
-                    me.valSvc.setFormDirty($scope.compensationForm);
+                if (vm.participantService.validationContext.persistTabErrors) {
+                    vm.valSvc.setFormDirty($scope.compensationForm);
                 }
             }
         });
 
         $scope.$on("manualValidation", function (event, data) {
-            me.valSvc.setFormDirty($scope.compensationForm);
+            vm.valSvc.setFormDirty($scope.compensationForm);
         });
 
-        me.setCompensation = function () {
+        vm.setCompensation = function () {
             uiAlertsService.clearAlerts();
             // check for dupes, and if none add to the grid
             var shouldAdd = true;
-            for (var i = 0; i < me.gridOptions.data.length; i++) {
-                if (me.gridOptions.data[i].taxYear === me.compEntry.taxYear) {
+            for (var i = 0; i < vm.gridOptions.data.length; i++) {
+                if (vm.gridOptions.data[i].taxYear === vm.compEntry.taxYear) {
                     shouldAdd = false;
-                    //me.gridOptions.data[i].amount = me.compEntry.amount;
-                    //me.gridOptions.data[i].supplementalAmount = me.compEntry.supplementalAmount;
+                    //vm.gridOptions.data[i].amount = vm.compEntry.amount;
+                    //vm.gridOptions.data[i].supplementalAmount = vm.compEntry.supplementalAmount;
                 }
             }
             if (shouldAdd) {
-                //me.gridOptions.data.push(me.compEntry);
-                me.participantService.equityHolder.compensationHistory.push(me.compEntry);
-                me.gridOptions.data = me.participantService.equityHolder.compensationHistory;
+                //vm.gridOptions.data.push(vm.compEntry);
+                vm.participantService.equityHolder.compensationHistory.push(vm.compEntry);
+                vm.gridOptions.data = vm.participantService.equityHolder.compensationHistory;
             } else {
                 uiAlertsService.clearAlerts();
-                var err = me.compEntry.taxYear + " Tax year already exists.";
+                var err = vm.compEntry.taxYear + " Tax year already exists.";
                 uiAlertsService.createErrorAlert(err);
             }
-            //me.saveChangesFn(me.compEntry);
-            me.compEntry = {};
-            me.compEntry.taxYear = new Date().getFullYear();
-            me.compEntry.amount = 0;
-            me.compEntry.supplementalAmount = 0;
+            //vm.saveChangesFn(vm.compEntry);
+            vm.compEntry = {};
+            vm.compEntry.taxYear = new Date().getFullYear();
+            vm.compEntry.amount = 0;
+            vm.compEntry.supplementalAmount = 0;
         }
 
 
-        me.gridOptions = {
+        vm.gridOptions = {
             columnDefs: [
-                { field: 'taxYear', displayName: 'Tax Year', enableColumnMenu: false, enableCellEdit: me.safeForReadOnly },
-                { field: 'amount', displayName: 'YTD Amount', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'number', cellClass: 'part-grid-align-number-right', enableCellEdit: me.safeForReadOnly },
-                { field: 'supplementalAmount', displayName: 'YTD Supplemental Amount', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'number', cellClass: 'part-grid-align-number-right', headerCellClass: 'grid-align-left', enableCellEdit: me.safeForReadOnly }
+                { field: 'taxYear', displayName: 'Tax Year', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
+                { field: 'amount', displayName: 'YTD Amount', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'number', cellClass: 'part-grid-align-number-right', enableCellEdit: vm.safeForReadOnly },
+                { field: 'supplementalAmount', displayName: 'YTD Supplemental Amount', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'number', cellClass: 'part-grid-align-number-right', headerCellClass: 'grid-align-left', enableCellEdit: vm.safeForReadOnly }
             ]
         }
 
 
         // Save changes to a withholding
-        me.saveChangesFn = function (rowEntity, oldValue) {
+        vm.saveChangesFn = function (rowEntity, oldValue) {
             uiAlertsService.createSavingAlert();
             var savingItem = rowEntity;
             delete savingItem.$$hashKey;
-            var savePromise = me.participantService.saveCompensationEntry(savingItem);
+            var savePromise = vm.participantService.saveCompensationEntry(savingItem);
             savePromise.then(function(result) {
                 if (result.successful) {
                     uiAlertsService.clearAlerts();
@@ -89,12 +89,12 @@
         
 
         // Get Data
-        if (angular.isDefined(me.participantService.equityHolder.compensationHistory) && me.participantService.equityHolder.compensationHistory.length > 0) {
-            me.gridOptions.data = me.participantService.equityHolder.compensationHistory;
+        if (angular.isDefined(vm.participantService.equityHolder.compensationHistory) && vm.participantService.equityHolder.compensationHistory.length > 0) {
+            vm.gridOptions.data = vm.participantService.equityHolder.compensationHistory;
         } else {
-            var dataPromise = me.participantService.getCompensationHistory(me.participantService.equityHolderId);
+            var dataPromise = vm.participantService.getCompensationHistory(vm.participantService.equityHolderId);
             dataPromise.then(function (data) {
-                me.gridOptions.data = data.data;
+                vm.gridOptions.data = data.data;
             });
         }
 

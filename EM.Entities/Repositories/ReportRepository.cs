@@ -883,7 +883,7 @@ namespace EM.Entities.Repositories
             {
                 case (int)RoleEnum.Stock_Option_Admin:
                     entities = query1
-                        .Where(x => x.RoleId == 22 || x.RoleId == 521 || x.RoleId == 23)
+                        .Where(x => x.RoleId == 22 || x.RoleId == 521 || x.RoleId == 23 || x.RoleId == 550794)
                         .OrderByDescending(x => x.JobId);
                     break;
                 case (int)RoleEnum.System_Administrator:

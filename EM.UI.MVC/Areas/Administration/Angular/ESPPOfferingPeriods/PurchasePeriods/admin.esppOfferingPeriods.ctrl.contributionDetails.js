@@ -4,16 +4,15 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPPurchasePeriodsContributionDetailsController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$timeout", "$uibModalInstance", "contribution", "isCreatingNew", "$scope", "validationService", "$localStorage"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$timeout", "$uibModalInstance", "contribution", "isCreatingNew", "$scope", "validationService", "$localStorage", "isReadOnly"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, modalAlertService, $timeout, $uibModalInstance, contribution, isCreatingNew, $scope, validationService, $localStorage) {
+    function ctrlFn(adminEsppOfferingPeriodsService, modalAlertService, $timeout, $uibModalInstance, contribution, isCreatingNew, $scope, validationService, $localStorage, isReadOnly) {
 
         $scope.contributionForm = {};
         modalAlertService.clearAlerts();
 
         var vm = this;
-        var profileStorage = $localStorage["userProfileLocal"];
-        vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
+        vm.safeForReadOnly = isReadOnly.getReadOnly();
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
 
         vm.isLoadingModal = false;

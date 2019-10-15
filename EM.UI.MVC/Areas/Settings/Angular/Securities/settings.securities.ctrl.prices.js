@@ -3,9 +3,9 @@
 
     angular.module('settings.securities').controller('settingsSecuritiesPricesController', controllerFn);
 
-    controllerFn.$inject = ["securitySvc", "uiAlertsService", "$scope", "$q", "$timeout", "validationService", "$confirm", "$localStorage", "uiGridConstants"];
+    controllerFn.$inject = ["securitySvc", "uiAlertsService", "$scope", "$q", "$timeout", "validationService", "$confirm", "$localStorage", "uiGridConstants", "isReadOnly"];
 
-    function controllerFn(securitySvc, uiAlertsService, $scope, $q, $timeout, validationService, $confirm, $localStorage, uiGridConstants) {
+    function controllerFn(securitySvc, uiAlertsService, $scope, $q, $timeout, validationService, $confirm, $localStorage, uiGridConstants, isReadOnly) {
         var vm = this;
         securitySvc.isInitialized.initialized = false;
         vm.securitySvc = securitySvc;
@@ -18,12 +18,10 @@
         if (vm.securitySvc.securityDetail.securityId > 0) {
             vm.reloadData();
         }
-        if ($localStorage.userProfileLocal.roleId === 23)
+        vm.safeForReadOnly = isReadOnly.getReadOnly();
+        if ($localStorage.userProfileLocal.roleId === 23 || $localStorage.userProfileLocal.roleId === 550794)
         {
             vm.safeForReadOnly = false;
-        }
-        else {
-            vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         }
         
         vm.gridOptions = {

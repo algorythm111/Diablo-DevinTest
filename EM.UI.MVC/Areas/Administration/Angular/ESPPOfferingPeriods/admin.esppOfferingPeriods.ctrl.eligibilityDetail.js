@@ -4,7 +4,7 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPEligibilityDetailController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$q", "$timeout", "$uibModalInstance", "eligibility", "isCreatingNew", "$scope", "validationService", "$localStorage"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$q", "$timeout", "$uibModalInstance", "eligibility", "isCreatingNew", "$scope", "validationService", "$localStorage", "isReadOnly"];
 
     function ctrlFn(adminEsppOfferingPeriodsService,
         modalAlertService,
@@ -15,11 +15,13 @@
         isCreatingNew,
         $scope,
         validationService,
-        $localStorage) {
+        $localStorage,
+        isReadOnly) {
 
         modalAlertService.clearAlerts();
         $scope.eligibilityForm = {};
         var vm = this;
+        vm.safeForReadOnly = isReadOnly.getReadOnly();
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
 
         vm.isLoadingModal = true;

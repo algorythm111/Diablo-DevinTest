@@ -224,11 +224,13 @@
         me.actionList = [
             {
                 displayName: 'Add New File Configuration',
-                action: me.addFileConfig
+                action: me.addFileConfig,
+                safeForReadOnly: false
             },
             {
                 displayName: 'Delete Selected',
-                action: me.deleteFileConfig
+                action: me.deleteFileConfig,
+                safeForReadOnly: false
             }
         ];
 
