@@ -745,6 +745,7 @@ var subModuleG = (function (jqxGrid, window) {
                     setRepeatMenuState(selectedColumn);
                     checkGroupingState(selectedColumn);
                     checkComputedState(selectedColumn);
+                    checkShowHideState(selectedColumn);
                     if ((windowWidth - cposx) < 250) {
                         leftpos = parseInt(event.clientX) - 130;
                         $.each(_gridMenuSource, function (i, el) {
