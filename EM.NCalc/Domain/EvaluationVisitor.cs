@@ -1343,8 +1343,8 @@ namespace EM.NCalc.Domain
                             decuppplace = 1;
                         else
                             decuppplace = Convert.ToInt16(Evaluate(function.Expressions[1]));
-
-                        Result = Math.Round(Convert.ToDouble(Evaluate(function.Expressions[0])), decuppplace, MidpointRounding.AwayFromZero);
+                        double adjustment = Math.Pow(10, decuppplace);
+                        Result = Math.Ceiling(Convert.ToDouble(Evaluate(function.Expressions[0])) * adjustment) / adjustment;
                     }
 
                     break;
