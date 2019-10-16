@@ -9858,16 +9858,22 @@ var subModuleJ = (function (jqxGrid, window) {
         setWidthGroupTotal();
     }
     var setWidthGroupTotal = function () {
-        var width = getWidthGroupTotal()
+        var width = getWidthGroupTotal();
         $('.aggLabel').each(function () {
             this.style.width = width;
             this.parentElement.parentElement.style.width = width;
         });
     }
     var getWidthGroupTotal = function () {
-        return parseInt($('#columntablegrid')[0].children[2].style.width) +
-            parseInt($('#columntablegrid')[0].children[1].style.width) +
-            parseInt($('#columntablegrid')[0].children[0].style.width) + 'px';
+        var width = 0;
+        var groupLen = 0;
+        $.each(CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping, function (index, el) {
+            if (el.isgroup) { groupLen++; }
+        });
+        for (var i = 0; i <= groupLen; i++) {
+            width += parseInt($('#columntablegrid')[0].children[i].style.width)
+        }
+        return width + 'px';
     }
     var _calcAggr = function (ctrls, elem, col) {
         var _reportcolumns = CustomJQX.getreportColumns();
