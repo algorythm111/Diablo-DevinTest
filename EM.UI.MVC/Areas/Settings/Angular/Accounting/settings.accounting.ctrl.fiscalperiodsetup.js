@@ -136,7 +136,7 @@
                     'sm',
                     rowsSelected,
                     'fiscal periods',
-                    me,
+                    vm,
                     accountingSvc.isInitialized.initialized,
                     uiAlertsService,
                     accountingSvc.deleteFiscalPeriod,
