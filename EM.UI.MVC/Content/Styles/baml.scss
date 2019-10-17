@@ -1,9 +1,15 @@
 ﻿@import "sass_vars.scss";
 
-$baml-primary: #012169;
-$baml-secondary: #e31837;
-$baml-buttons-primary: $baml-secondary;
-$baml-buttons-secondary: $baml-primary;
+$baml-1: #012169;
+$baml-2: #0052c2;
+$baml-3: #ece6dd;
+$baml-4: #d1c9c0;
+$baml-5: #a39382;
+$baml-6: #857363;
+$baml-7: #faf8f6;
+$baml-8: #e31837;
+
+$baml-text1: #000000;
 $baml-header-bottom-border: #cccccc;
 
 @mixin navbar-base {
@@ -11,7 +17,7 @@ $baml-header-bottom-border: #cccccc;
     border-color: #ffffff;
     border-left: none;
     border-right: none;
-    border-bottom: 1px solid $baml-header-bottom-border;
+    border-bottom: 1px solid #ffffff;
 
     .navbar-brand {
         margin: -5px 0 0 0 !important;
@@ -37,11 +43,16 @@ $baml-header-bottom-border: #cccccc;
 
     .form-control {
         box-shadow: inset 0 0 0;
-    }    
+    }
 
     .search-box-input-btn > i {
-        color: $baml-primary;
+        color: $baml-1;
     }
+}
+
+body.baml {
+    color: $baml-text1 !important;
+    background-color: $baml-7;    
 }
 
 .baml {
@@ -50,25 +61,27 @@ $baml-header-bottom-border: #cccccc;
         @include navbar-base;
 
         .certent-navbar-active {
-            color: $baml-primary !important;
-            border-bottom-color: $baml-secondary !important;
+            color: $baml-1 !important;
+            border-bottom-color: $baml-8 !important;
         }
 
         .navbar-company-name {
-            color: $baml-primary;
+            color: $baml-1;
         }
 
         .navbar-nav > li > a {
-            color: $baml-primary;
+            color: $baml-1;
 
             &:hover {
-                color: #ffffff !important;
-                background-color: $baml-secondary;
+                color: $baml-1 !important;
+                background-color: #ffffff !important;
+                border-bottom: 3px solid $baml-8 !important;
             }
 
             &:focus {
-                color: #ffffff !important;
-                background-color: $baml-secondary;
+                color: $baml-1 !important;
+                background-color: #ffffff !important;
+                border-bottom: 3px solid $baml-8 !important;
             }
         }
 
@@ -77,153 +90,201 @@ $baml-header-bottom-border: #cccccc;
             color: $certent-text;
 
             .search-box-input-btn {
-                fill: $baml-primary !important;
+                fill: $baml-1 !important;
             }
         }
     }
 
-    .navbar-non-prod {
-        .certent-navbar-active {
-            color: $baml-secondary !important;
-            border-bottom-color: $baml-primary !important;
-        }
-
-        .navbar-company-name {
-            color: $baml-secondary;
-        }
-
-        .navbar-nav > li > a {
-            color: $baml-secondary;
-
-            &:hover {
-                background-color: $baml-primary;
-            }
-
-            &:focus {
-                background-color: $baml-primary;
-            }
-        }
-
-        .search-box > input, .search-box-input-btn {
-            .search-box-input-btn {
-                fill: $baml-secondary !important;
-            }
-        }
-
-        .nav-env-label {
-            margin-left: -30px;
-            margin-top: 5px;
-        }
+    .nav-tabs-title a {
+        color: $baml-2 !important;
     }
 
-    button.btn-primary {
-        background-color: $baml-buttons-primary !important;
-        border-color: $baml-buttons-primary !important;
+    ul.nav-tabs li a:hover,
+    .tab-title-active {
+        background-color: #ffffff !important;
+        border-color: #ffffff !important;
+        border-bottom: 2px solid $baml-6 !important;
     }
 
+    button.btn-primary,
     button.btn-primary-inverse {
-        background-color: $baml-buttons-primary !important;
-        border-color: $baml-buttons-primary !important;
-        color: white;
+        background-color: $baml-1 !important;
+        border-color: $baml-1 !important;
+        color: #ffffff;
+
+        i {
+            color: #ffffff;
+        }
     }
 
-    i {
-        color: $baml-primary;
+    button.btn-primary:hover,
+    button.btn-primary-inverse:hover {
+        background-color: rgba( $baml-1, .8 ) !important;
+    }
+
+    button.btn-default {
+        background-color: $baml-5;
+        border-color: $baml-4;
+        color: #ffffff;
+
+        i {
+            color: #ffffff;
+        }
+    }
+
+    button.btn-default:hover {
+        background-color: $baml-6;
+        border-color: $baml-4;
+        color: #ffffff;
+
+        i {
+            color: #ffffff;
+        }
+    }
+
+    multiselect {
+        button.btn-default,
+        button.btn-default:hover,
+        .btn-default:active:hover,
+        .btn-default:active:focus,
+        .btn-default:active.focus,
+        .btn-default.active:hover,
+        .btn-default.active:focus,
+        .btn-default.active.focus,
+        .open > .btn-default.dropdown-toggle:hover,
+        .open > .btn-default.dropdown-toggle:focus,
+        .open > .btn-default.dropdown-toggle.focus {
+            background-color: #ffffff;
+            border-color: #cccccc;
+            color: #000000;
+        }
+    }
+
+    .btn {
+        border-radius: 0;
+    }
+
+    #dashboad i {
+        color: $baml-8;
+    }
+
+    .fa-icon-favorite {
+        color: $baml-1;
     }
 
     a {
-        color: $baml-primary;
+        color: $baml-1;
     }
 
     .selected-item {
-        color: $baml-primary;
+        color: $baml-1;
+    }
+
+    .btn-link {
+        color: $baml-1;
     }
 
     .highlight {
-        color: $baml-primary;
+        color: $baml-1;
     }
 
     .certent-underline {
-        border-bottom-color: $baml-secondary !important;
+        border-bottom-color: $baml-6 !important;
     }
 
-    .tab-title-active {
-        border-bottom-color: $baml-secondary !important;
+    .date-picker .uib-daypicker button.btn.btn-default {
+        border-radius: 0;
     }
 
-    .date-picker thead {
-        background-color: $baml-primary;
-    }
+    .date-picker {
+        thead {
+            background-color: $baml-5;
 
-    .date-picker thead .btn-default {
-        background-color: $baml-primary;
-    }
+            button.btn-default {
+                background-color: $baml-5;
+                color: #ffffff;
 
-    .date-picker button.btn-default.active {
-        background-color: $baml-primary;
-    }
+                &:hover {
+                    background-color: $baml-5;
+                }
+            }
+        }
 
-    .date-picker i {
-        color: #ffffff;
+        button.btn-default {
+            background-color: #ffffff;
+            color: #000000;
+
+            &:hover {
+                background-color: $baml-4;
+            }
+
+            &.active {
+                background-color: $baml-1;
+            }
+        }
+
+        i {
+            color: #ffffff;
+        }
     }
 
     .title-bar {
-        background-color: $baml-primary;
+        background-color: $baml-1;
         color: #ffffff !important;
+        box-shadow: none;
 
-        h1 a, h1 i {
+        h1 a, h1 i, .disabled-gray {
             color: #ffffff !important;
         }
 
         button.btn-primary, button.primary:active {
             background-color: #ffffff !important;
             border-color: #ffffff !important;
-            color: $baml-primary !important;
+            color: $baml-1 !important;
+        }
+
+        button.btn-primary.disabled-btn, button.primary.disabled-btn:active {
+            background-color: #a5b1ca !important;
+            border-color: #a5b1ca !important;
+            color: $baml-1 !important;
         }
     }
 
     .master-detail .master .master-item.selected-item {
-        background-color: $baml-primary !important;
+        background-color: $baml-1 !important;
         color: white !important;
     }
 
     input[type="radio"]:checked + label {
         &::before {
-            border-color: $baml-primary;
+            border-color: $baml-1;
         }
 
         &::after {
-            background-color: $baml-primary;
+            background-color: $baml-1;
         }
     }
 
     .checkbox-primary input[type="checkbox"]:checked + label::before, .checkbox-primary input[type="radio"]:checked + label::before {
-        background-color: $baml-primary;
-        border-color: $baml-primary;
+        background-color: $baml-1;
+        border-color: $baml-1;
     }
 
-    .ui-grid-all-selected {
-        background-color: $baml-primary !important;
+    .dropdown-menu-custom > li {
+        border-bottom-color: $baml-3;
     }
 
-    .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
-        background-color: $baml-primary;
-    }
-
-    .dropdown-menu > .active > a:hover, .dropdown-menu > .active > a:focus, .dropdown-menu > .active > a {
-        background-color: $baml-primary !important;
+    .dropdown li > a:hover,
+    .dropdown-menu-custom > li a:hover {
+        background-color: $baml-3 !important;
     }
 
     .panel-title i {
         color: $certent-text;
     }
 
-    .ui-grid-cell-contents a.btn {
-        color: $baml-buttons-primary !important;
-    }
-
     i.report-icon-not-favorite {
-        color: $baml-primary;
+        color: $baml-1;
     }
 
     .sortable i {
@@ -231,14 +292,14 @@ $baml-header-bottom-border: #cccccc;
     }
 
     .treasure-overlay-spinner-active .treasure-overlay-spinner, .treasure-overlay-spinner-active .treasure-overlay-spinner:after {
-        border-bottom-color: $baml-primary;
-        border-left-color: $baml-primary;
-        border-right-color: $baml-primary;
+        border-bottom-color: $baml-1;
+        border-left-color: $baml-1;
+        border-right-color: $baml-1;
     }
 
     .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
-        background-color: $baml-primary;
-        border-color: $baml-primary;
+        background-color: $baml-1;
+        border-color: $baml-1;
     }
 
     #dashboardAnnouncementsImg {
@@ -254,7 +315,7 @@ $baml-header-bottom-border: #cccccc;
     }
 
     .login-center {
-        border: solid 5px $baml-primary;
+        border: solid 5px $baml-1;
         background-color: white;
         height: 400px;
         width: 425px;
@@ -264,7 +325,6 @@ $baml-header-bottom-border: #cccccc;
     .login-form-logo {
         display: block;
         width: 300px;
-        //height:92px;
         margin: 10px 50px 0px 20px;
     }
 
@@ -272,104 +332,86 @@ $baml-header-bottom-border: #cccccc;
         z-index: 1200;
     }
 
+    label,
+    .dropdown-menu > li > a,
+    .card-header, .card-heading {
+        color: $baml-text1 !important;
+    }
+
+    .master-detail .master .master-body .master-item:hover {
+        background-color: $baml-3;
+    }
+
+    .ui-grid-all-selected {
+        background-color: $baml-1 !important;
+    }
+
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
+        background-color: $baml-1;
+    }
+
+    input[type="text"].ui-grid-filter-input:focus {
+        background-color: #ffffff;
+        border-color: #cccccc;
+    }
+
+    .ui-grid-cell-contents a.btn {
+        color: $baml-1 !important;
+    }
+
     .ui-grid-row:hover > [ui-grid-row] > .ui-grid-cell:hover .ui-grid-cell,
     .ui-grid-row:nth-child(odd):hover .ui-grid-cell,
     .ui-grid-row:nth-child(even):hover .ui-grid-cell,
     .ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
-        background-color: rgba( $baml-primary, .1 );
+        background-color: $baml-3;
     }
 
     .ui-grid-row .ui-grid-cell.ui-grid-row-header-cell, .ui-grid-row .ui-grid-cell {
         border-bottom: rgba( $baml-header-bottom-border, .5 ) solid 1px !important;
     }
 
+    .ui-grid-header-row-container .filter-picker.filtered {
+        border-color: #cccccc;
+    }
+
+    .ui-grid-filter-container {
+
+        .multiselect .multi-select-popup {
+            background-color: #ffffff;
+        }
+
+        .btn-link,
+        .btn-link:hover,
+        .btn-link:focus {
+            color: $baml-1;
+        }
+
+        .dropdown-menu > li > a:hover,
+        .dropdown-menu > li > a:focus {
+            color: $baml-text1;
+            background-color: $baml-3;
+        }
+    }
+
+    //***** dev environments ******
+    .navbar-non-prod {
+
+        .nav-env-label {
+            margin-left: -30px;
+            margin-top: 5px;
+        }
+    }
+
     &.non-prod {
         .title-bar {
-            background-color: $baml-secondary;
+            background-color: $baml-8;
 
-            button.btn-primary,
-            button.primary:active {
+            button.btn-primary, button.primary:active {
                 background-color: #ffffff !important;
                 border-color: #ffffff !important;
-                color: $baml-secondary !important;
-            }
-        }
-
-        .tab-title-active {
-            border-bottom-color: $baml-primary !important;
-        }
-
-        button.btn-primary {
-            background-color: $baml-buttons-secondary !important;
-            border-color: $baml-buttons-secondary !important;
-        }
-
-        button.btn-primary-inverse {
-            background-color: $baml-buttons-secondary !important;
-            border-color: $baml-buttons-secondary !important;
-            color: white;
-        }
-
-        i {
-            color: $baml-secondary;
-        }
-
-        a {
-            color: $baml-secondary;
-        }
-
-        .selected-item {
-            color: $baml-secondary;
-        }
-
-        .highlight {
-            color: $baml-secondary;
-        }
-
-        .certent-underline {
-            border-bottom-color: $baml-primary !important;
-        }
-
-        .tab-title-active {
-            border-bottom-color: $baml-primary !important;
-        }
-
-        .date-picker thead {
-            background-color: $baml-secondary;
-        }
-
-        .date-picker thead .btn-default {
-            background-color: $baml-secondary;
-        }
-
-        .date-picker button.btn-default.active {
-            background-color: $baml-secondary;
-        }
-
-        .checkbox-primary input[type="checkbox"]:checked + label::before, .checkbox-primary input[type="radio"]:checked + label::before {
-            background-color: $baml-secondary;
-            border-color: $baml-secondary;
-        }
-
-        input[type="radio"]:checked + label {
-            &::before {
-                border-color: $baml-secondary;
+                color: $baml-1 !important;
             }
 
-            &::after {
-                background-color: $baml-secondary;
-            }
-        }
-
-        .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
-            background-color: $baml-secondary;
-        }
-
-        .ui-grid-row:hover > [ui-grid-row] > .ui-grid-cell:hover .ui-grid-cell,
-        .ui-grid-row:nth-child(odd):hover .ui-grid-cell,
-        .ui-grid-row:nth-child(even):hover .ui-grid-cell,
-        .ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
-            background-color: rgba( $baml-secondary, .1 );
         }
     }
 }
