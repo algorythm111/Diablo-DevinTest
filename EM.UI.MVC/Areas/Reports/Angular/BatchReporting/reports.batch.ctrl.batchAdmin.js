@@ -49,7 +49,7 @@
                 'sm',
                 $scope.selectedRows.rows,
                 'batch(es)',
-                me,
+                vm,
                 vm.batchReportSvc.isInitialized.initialized,
                 uiAlertsService,
                 vm.batchReportSvc.deleteBatchReport);

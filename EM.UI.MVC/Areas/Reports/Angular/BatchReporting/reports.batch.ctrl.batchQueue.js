@@ -91,7 +91,7 @@
                 "sm",
                 $scope.selectedRows.rows,
                 "batch jobs",
-                me,
+                vm,
                 vm.batchReportSvc.isInitialized.initialized,
                 uiAlertsService,
                 vm.batchReportSvc.deleteBatchReportJob,
