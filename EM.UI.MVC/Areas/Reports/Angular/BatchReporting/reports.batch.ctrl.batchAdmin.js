@@ -113,8 +113,8 @@
             {
                 displayName: 'New Batch',
                 action: vm.newBatchReport,
-                disabled: false,
-                safeForReadOnly: false
+                disabled: false
+                // do not set safeForReadOnly as false here, we want read only users to have access to this action
             },
             {
                 displayName: 'Schedule Batch',
