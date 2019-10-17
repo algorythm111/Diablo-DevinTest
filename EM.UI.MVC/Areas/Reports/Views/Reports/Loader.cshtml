@@ -571,6 +571,7 @@
             me.computedColumnUrl;
             me.deleteComputedColumnUrl;
             me.isChangeForSaving;
+            me.isChangeReportUserCode;
             //construct this
             me.reportUserCode;
             me.hashinputvar;
@@ -602,6 +603,12 @@
                 CustomJQX.setDefaultState()
                 CustomJQX.getCustomSaveStateObj().defaultJqxState = {};
                 if (createNew || (!createNew && me.isStandard)) {
+                    if (me.isChangeReportUserCode && createNew) {
+                        me.hashinputvar = me.companyId + me.userId + me.reportTitle + '\'' + String(Math.random());
+                        me.hashnumber = Math.abs(hashvalue(me.hashinputvar)) + Math.round(Math.random() * 1000);
+                        me.reportUserCode = "USER" + String(me.hashnumber);
+                        document.getElementById("reportUserCode").value = me.reportUserCode;
+                    }
                     CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = "Report Nbr: " + me.reportUserCode;
                     CustomJQX.getCustomSaveStateObj().reportHeader.title.text = me.reportTitle;
                     me.isChangeForSaving = true;
@@ -615,8 +622,9 @@
                     interactiveJSON: JSON.stringify(CustomJQX.getCustomSaveStateObj()),
                     IsCreateNew: createNew
                 };   
-                if (!me.isFirstSave && me.isStandard) {
+                if (!createNew && me.isStandard) {
                     customInteractiveReport.reportCode = me.reportUserCode;
+                    customInteractiveReport.reportTitle = me.reportTitle;
                 }
 
                 var promise = new Promise(function (resolve, reject) {
@@ -645,9 +653,9 @@
                             CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = $("#reportCode")[0].textContent;//reportCode
                             me.isChangeForSaving = false;
                         }
-                        //setTimeout(function () {
-                          //  me.clearAlerts();
-                        //}, 5000);
+                        if (createNew) {
+                            me.isChangeReportUserCode = true;                           
+                        }
                     })
                     .catch(
                     function (error) {
@@ -930,6 +938,7 @@
                         me.isStandard = inObj.Report.StandardReport;
                         me.interactiveDataId = inObj.InteractiveJSONdataId;
                         me.isChangeForSaving = false;
+                        me.isChangeReportUserCode = false;
                         // computed
                         me.hashinputvar = me.companyId + me.userId + me.reportTitle + '\'' + String(Math.random());
                         me.hashnumber = Math.abs(hashvalue(me.hashinputvar)) + Math.round(Math.random() * 1000);
