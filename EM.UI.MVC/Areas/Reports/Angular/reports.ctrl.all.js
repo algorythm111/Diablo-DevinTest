@@ -2,22 +2,22 @@
 
     angular.module('reports').controller('reportAllController', ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState) {
-        var me = this;
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "roleEnum"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, roleEnum) {
+        var vm = this;
 
         currentContext.set("REPORTS");
 
-        me.reportService = reportSvc;
-        me.gateway = reportGatewaySvc;
-        me.pageName = "All Reports";
-        me.actionList = [];
-        me.detailRelativeUrl = '';
-        me.roleId = profileState.storage.roleId;
+        vm.reportService = reportSvc;
+        vm.gateway = reportGatewaySvc;
+        vm.pageName = "All Reports";
+        vm.actionList = [];
+        vm.detailRelativeUrl = '';
+        vm.roleId = profileState.storage.roleId;
 
-        me.columnDefs = me.reportService.columnDefs;
+        vm.columnDefs = vm.reportService.columnDefs;
 
-        me.onclickfunc = function (rowEntity) {
+        vm.onclickfunc = function (rowEntity) {
             if (rowEntity.reportCode === "FORM3921" || rowEntity.reportCode === "FORM3922") {
                 $window.location = "/em/Reports/LaunchFormReport/" + rowEntity.reportCode;
             } else {
@@ -26,17 +26,17 @@
         };
 
         // things to pass into the directive local scope
-        me.gridScopeObjects = {
+        vm.gridScopeObjects = {
             detailClick: function(row) {
-                me.onclickfunc(row.entity);
+                vm.onclickfunc(row.entity);
             },
             favoriteClick: function (item) {
                 item.isFavorite = !item.isFavorite;
-                var promise = me.gateway.updateFavorite(item);
+                var promise = vm.gateway.updateFavorite(item);
             },
             showQuickLook: function (item) {
-                var cshid = me.reportService.getCSHID(item.reportCode);
-                if (me.roleId !== 23) {
+                var cshid = vm.reportService.getCSHID(item.reportCode);
+                if (vm.roleId !== roleEnum.ESPP_Plan_Admin && vm.roleId !== roleEnum.ESPP_ACCOUNTING_ADMIN) {
                     MadCap.OpenHelp(cshid, null, null, null, "../help");
                 } else {
                     MadCap.OpenHelp(cshid, null, null, null, "../help_espp");
@@ -46,7 +46,7 @@
 
         // Data load
         var dataPromise = reportGatewaySvc.getAllAvailableReports();
-        me.datasourcePromise = dataPromise;
+        vm.datasourcePromise = dataPromise;
 
     }
 
