@@ -4206,9 +4206,7 @@ namespace EM.Entities.Repositories
              */
 
             var result = context.EMS_LONG_SHARES_LOTS
-                .Where(l => l.COMPANYID == companyId &&
-                    l.LOTID == lotId &&
-                    l.EMS_LONG_SHARES_TRANSACTION != null)
+                .Where(l => l.COMPANYID == companyId && l.LOTID == lotId)
                 .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION)
                 .Select(a =>
                     new LongSharesTransaction
@@ -4218,7 +4216,7 @@ namespace EM.Entities.Repositories
                         lotid = a.LOTID,
                         fixorderid = a.EMS_ORDER == null ? null : a.EMS_ORDER.FIXORDERID,
                         transactiontype = a.TRANSACTIONTYPE,
-                        transactionshares = a.SHARESFILLED,
+                        transactionshares = a.SHARESFILLED ?? a.SHARESREQUESTED,
                         marketprice = a.SALEPRICE,
                         status = a.STATUS
                     })
