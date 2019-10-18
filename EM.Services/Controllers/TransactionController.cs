@@ -145,26 +145,6 @@ namespace EM.Services.Controllers
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
-            else
-            {
-                // Update of Exercise is successful
-                // Create lot for Transacted or Setteled Exercise if LongShares is enabled for the company
-                if (bo.ExerciseStatus == ExerciseStatus.Transacted 
-                ||  bo.ExerciseStatus == ExerciseStatus.Settled)
-                {
-                    // Create lot if LongShares is enabled for the company.
-                    var lsEnumTranslator = new LongSharesEnumTranslator();
-                    var sourceEvent = lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
-                    var lotCreateResult = _longsharesRepository.CreateLot(bo.CompanyId, bo.EquityHolderId, id, sourceEvent);
-                    if (!lotCreateResult.Successful)
-                    {
-                        foreach (var errorstr in lotCreateResult.Errors)
-                        {
-                            result.Warnings.Add(errorstr);
-                        }                        
-                    }
-                }
-            }
             var response = Request.CreateResponse(result);
             return response;
         }

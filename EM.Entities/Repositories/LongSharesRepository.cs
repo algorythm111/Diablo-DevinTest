@@ -2354,7 +2354,15 @@ namespace EM.Entities.Repositories
                 }
 
                 // Do not create/update lot for Option Type Code = 'CSAR'
-                if (exerciseData.optionTypeCode == "CSAR")
+                // or exercise status not in ['T' (Transacted), 'S' (Settled)]
+                var exerTranslator = new ExerciseEnumTranslator();
+                string[] allowedExerciseStatus = new string[]
+                {
+                    exerTranslator.TranslateExerciseStatus(ExerciseStatus.Transacted),
+                    exerTranslator.TranslateExerciseStatus(ExerciseStatus.Settled)
+                };
+                if (exerciseData.optionTypeCode == "CSAR" 
+                || !allowedExerciseStatus.Contains(exerciseData.status))
                 {
                     return result;
                 }
