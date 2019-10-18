@@ -10,6 +10,7 @@
         vm.transactionSvc = transactionSvc;
         vm.transactionSvc.exerciseId = Number($stateParams.id);
         vm.transactionSvc.rsEventId = Number($stateParams.id);
+        vm.transactionSvc.prevExerciseStatus = null;
         vm.transactionSvc.isInitialized.initialized = false;
 
         $scope.rsEventDetailForm = {};
@@ -22,16 +23,36 @@
                 $localStorage.userProfileLocal.enableLongShares;
         };
 
+        vm.prePersistExercise = function (shouldExit) {
+            // If LongShares is Enabled
+            if (vm.isLongSharesEnabled()) {
+                // If previous Exercise Status is not 'Transacted' or 'Settled 
+                // That means lot is not yet created.                    
+                if (vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.transacted
+                &&  vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.settled) {
+                    // Display a confirmation message to create lot when the exercise is saved.
+                    $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
+                        { size: "sm" })
+                        .then(function () {
+                            vm.persistExercise(shouldExit);
+                        });
+                }
+            } else {
+                vm.persistExercise(shouldExit);
+            }
+        };
+
         vm.save = function () {
-            vm.persistExercise(false);
-        }
+            vm.prePersistExercise(false);
+        };
+
         vm.saveAndExit = function () {
-            vm.persistExercise(true);
-        }
+            vm.prePersistExercise(true);
+        };
 
         vm.exit = function () {
             window.location.href = '/em/Administration/Transactions/Index';
-        }
+        };
 
         vm.viewRelatedParticipant = function () {
             if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
@@ -40,7 +61,7 @@
 
             }
             window.location.href = '/em/Administration/Participants/Detail/' + vm.transactionSvc.exercise.equityholder.id;
-        }
+        };
 
         vm.viewRelatedGrant = function () {
             if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
@@ -49,7 +70,7 @@
 
             }
             window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.exercise.grant.awardType + "/" + vm.transactionSvc.exercise.grant.id;
-        }
+        };
 
         vm.revertToTransacted = function () {
             if (vm.transactionSvc.exercise.transaction.exerciseStatus !== exerciseStatusEnum.settled) {
@@ -102,7 +123,7 @@
             recalculatePromise.finally(function () {
                 vm.transactionSvc.initializeExercise();
             });
-        }
+        };
 
         vm.saveAsSettled = function() {
             vm.ChangeStatus(exerciseStatusEnum.settled);
@@ -118,18 +139,7 @@
                 return false;
             }
 
-            if (vm.isLongSharesEnabled()) {
-                $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
-                    { size: "sm" })
-                    .then(function () {
-                        vm.SaveExerciseStatus(status);
-                    });
-            } else {
-                vm.SaveExerciseStatus(status);
-            } 
-        };
-
-        vm.SaveExerciseStatus = function (status) {
+            vm.transactionSvc.prevExerciseStatus = vm.transactionSvc.exercise.transaction.exerciseStatus;
             vm.transactionSvc.exercise.transaction.exerciseStatus = status;
             vm.save();
             $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: $stateParams.id }, { reload: true });
@@ -137,12 +147,12 @@
 
         vm.printSummary = function () {
             var modalInstance = $uibModal.open({
-                    templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.modal.printTransactionSummary.html",
-                    controller: "adminTransactionsPrintSummaryController",
-                    size: "full",
-                    controllerAs: "ctrl"
-                });
-        }
+                templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.modal.printTransactionSummary.html",
+                controller: "adminTransactionsPrintSummaryController",
+                size: "full",
+                controllerAs: "ctrl"
+            });
+        };
 
         if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent') {
             // init rs event detail
