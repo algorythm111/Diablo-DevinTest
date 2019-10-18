@@ -115,22 +115,11 @@ namespace EM.Entities.Repositories
                     .FirstOrDefault(a => a.LOTID == bo.LotId);
 
                 List<LotTransaction> lotTrx = new List<LotTransaction>();
+                var projector = GetTrxProjector();
                 if (lsLot != null)
                 {
                     lotTrx = lsLot.EMS_LONG_SHARES_TRANSACTION
-                        .Select(t => new LotTransaction
-                        {
-                            transactionId = t.TRANSACTIONID,
-                            dateCreated = t.DATETIMECREATED,
-                            dateFulfilled = t.FULFILLDATETIME,
-                            fixOrderId = t.EMS_ORDER != null ? t.EMS_ORDER.FIXORDERID : null,
-                            orderId = t.ORDERID,
-                            salePrice = t.SALEPRICE,
-                            sharesFilled = t.SHARESFILLED,
-                            sharesRequested = t.SHARESREQUESTED,
-                            status = t.STATUS,
-                            type = t.TRANSACTIONTYPE
-                        })
+                        .Select(t => projector.Invoke(t))
                         .ToList();
                 }
 
@@ -207,17 +196,7 @@ namespace EM.Entities.Repositories
                     CreateLongShareTransaction(newTrx, LSTransactionType.Sale);
 
                     context.SaveChanges();
-                    lotTrx.Add(new LotTransaction
-                    {
-                        transactionId = newTrx.TRANSACTIONID,
-                        dateCreated = newTrx.DATETIMECREATED,
-                        dateFulfilled = newTrx.FULFILLDATETIME,
-                        salePrice = newTrx.SALEPRICE,
-                        sharesFilled = newTrx.SHARESFILLED,
-                        sharesRequested = newTrx.SHARESREQUESTED,
-                        status = newTrx.STATUS,
-                        type = newTrx.TRANSACTIONTYPE
-                    });
+                    lotTrx.Add(projector.Invoke(newTrx));
 
                     // Update Lot Status by checking the SharesOutstanding
                     // If SharesOutstanding <= 0 then lotStatus = 'InActive', else it will be 'Active'
@@ -382,68 +361,43 @@ namespace EM.Entities.Repositories
             // TODO add access validation
             // Check if caller, in this case partner role 564, has access to requested eqHolderId
             // to be handled in the follow up stories
-            // TODO refactor to a single query
 
-            var lots = context.EMS_LONG_SHARES_LOTS
+            var projector = GetTrxProjector();
+            var lotData = context.EMS_LONG_SHARES_LOTS
                 .AsNoTracking()
+                .AsExpandable()
                 .Where(l => l.EQUITYHOLDERID == equityHolderId)
-                .Select(x => new LongShare()
+                .Select(x => new
                 {
-                    LotId = (int)x.LOTID,
-                    AcquireDate = x.LOTDATE.Value,
-                    OriginalSharesAquired = (int)x.NUMBEROFSHARES,
-                    PurchasePrice = x.COSTBASIS.Value,
-                    ShareSource = x.ACQUISITIONSOURCE,
-                    // calculated in memory
-                    SharesSold = 0,
-                    SharesAvailable = 0,
+                    lot = new LongShare()
+                    {
+                        LotId = (int)x.LOTID,
+                        AcquireDate = x.LOTDATE.Value,
+                        OriginalSharesAquired = (int)x.NUMBEROFSHARES,
+                        PurchasePrice = x.COSTBASIS.Value,
+                        ShareSource = x.ACQUISITIONSOURCE,
+                        // calculated in memory
+                        SharesSold = 0,
+                        SharesAvailable = 0,
+                    },
+                    trx = x.EMS_LONG_SHARES_TRANSACTION.Select(t => projector.Invoke(t))
                 })
                 .ToList();
 
-            var trxLotIdLkp = context.EMS_LONG_SHARES_LOTS
-                .AsNoTracking()
-                .Where(l => l.EQUITYHOLDERID == equityHolderId)
-                .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION)
-                .GroupBy(t => t.LOTID, t => new LotTransaction
-                {
-                    transactionId = t.TRANSACTIONID,
-                    dateCreated = t.DATETIMECREATED,
-                    dateFulfilled = t.FULFILLDATETIME,
-                    fixOrderId = t.EMS_ORDER != null ? t.EMS_ORDER.FIXORDERID : null,
-                    orderId = t.ORDERID,
-                    salePrice = t.SALEPRICE,
-                    sharesFilled = t.SHARESFILLED,
-                    sharesRequested = t.SHARESREQUESTED,
-                    status = t.STATUS,
-                    type = t.TRANSACTIONTYPE
-                })
-                .ToDictionary(grp => grp.Key, grp => grp.ToList());
-
-            foreach (var lot in lots)
+            foreach (var x in lotData)
             {
-                decimal sold = 0;
-                decimal pending = 0;
-                decimal transferedIn = 0;
-                decimal transferedOut = 0;
-                if (trxLotIdLkp.TryGetValue(lot.LotId, out List<LotTransaction> trx))
-                {
-                    var sum = CategorizeLSTransactionShares(trx);
-                    sold = sum.Sold;
-                    pending = sum.PendingSale;
-                    transferedIn = sum.TransferedIntoPartner;
-                    transferedOut = sum.TransferedOutPartner;
-                }
-
-                lot.SharesSold = sold;
+                var sum = CategorizeLSTransactionShares(x.trx.ToList());
+                var lot = x.lot;
+                lot.SharesSold = sum.Sold;
                 lot.SharesAvailable = this.CalculateSharesAvailableForSale(
                     lot.OriginalSharesAquired.GetValueOrDefault(),
-                    transferedIn,
+                    sum.TransferedIntoPartner,
                     lot.SharesSold.GetValueOrDefault(),
-                    pending,
-                    transferedOut);
+                    sum.PendingSale,
+                    sum.TransferedOutPartner);
             }
 
-            return lots;
+            return lotData.Select(l => l.lot).ToList();
         }
 
         public void QueueLotsForProcessing()
@@ -1833,7 +1787,9 @@ namespace EM.Entities.Repositories
                 .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
                 .ToList();
 
+            var transactionProjector = GetTrxProjector();
             var lotWithMeta = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
+                .AsExpandable()
                 .Include(lot => lot.EMS_EQUITYHOLDER)
                 .Include(lot => lot.BS__EMS_SECURITIES)
                 .LeftJoin(
@@ -1890,26 +1846,31 @@ namespace EM.Entities.Repositories
                         AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null,
                         ShareElectionMethod = x.exercise.SHAREELECTION ?? r.SHAREELECTION ?? null,
                         Transactions = x.lot.EMS_LONG_SHARES_TRANSACTION
-                            .Select(t => new LotTransaction
-                            {
-                                transactionId = t.TRANSACTIONID,
-                                orderId = t.ORDERID,
-                                fixOrderId = t.EMS_ORDER != null ? t.EMS_ORDER.FIXORDERID : null,
-                                type = t.TRANSACTIONTYPE,
-                                status = t.STATUS,
-                                dateCreated = t.DATETIMECREATED,
-                                sharesRequested = t.SHARESREQUESTED,
-                                sharesFilled = t.SHARESFILLED,
-                                dateFulfilled = t.FULFILLDATETIME,
-                                salePrice = t.SALEPRICE
-                            }
-                        )
+                            .Select(t => transactionProjector.Invoke(t))
                     }
                 )
                 .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId) &&
                             (x.ShareElectionMethod == null || !x.ShareElectionMethod.Equals(sellAllMethodValue)) &&
                             (!statusValues.Any() || statusValues.Contains(x.Lot.STATUS.ToUpper())));
             return lotWithMeta;
+        }
+
+        private Expression<Func<EMS_LONG_SHARES_TRANSACTION, LotTransaction>> GetTrxProjector()
+        {
+            Expression<Func<EMS_LONG_SHARES_TRANSACTION, LotTransaction>> exp = trx => new LotTransaction
+            {
+                transactionId = trx.TRANSACTIONID,
+                orderId = trx.ORDERID,
+                fixOrderId = trx.EMS_ORDER != null ? trx.EMS_ORDER.FIXORDERID : null,
+                type = trx.TRANSACTIONTYPE,
+                status = trx.STATUS,
+                dateCreated = trx.DATETIMECREATED,
+                sharesRequested = trx.SHARESREQUESTED,
+                sharesFilled = trx.SHARESFILLED,
+                dateFulfilled = trx.FULFILLDATETIME,
+                salePrice = trx.SALEPRICE
+            };
+            return exp;
         }
 
         private void ProcessQueuedRSSaleItems(PartnerAPIClient partnerApiClient, int companyId)
