@@ -265,8 +265,8 @@
                 hide: vm.hideInteractive
             },
             {
-                displayName: "RUN INTERACTIVE",
-                action: vm.runInteractive,
+                displayName: "CUSTOMIZE REPORT",
+                action: me.runInteractive,
                 disabled: true,
                 hide: vm.hideInteractive
             },
@@ -277,8 +277,8 @@
                 hide: !vm.hideInteractive || vm.hideVersion1
             },           
             {
-                displayName: "RUN INTERACTIVE CLASSIC",
-                action: vm.runInteractiveV1,
+                displayName: "RUN INTERACTIVE",
+                action: me.runInteractiveV1,
                 disabled: true,
                 hide: vm.hideVersion1
             },
@@ -418,8 +418,8 @@
             },
             function(newVal) {
                 if (typeof (newVal.isInteractive) != "undefined") {
-                    vm.actionList.forEach(function(action) {
-                        if (action.displayName === "RUN INTERACTIVE CLASSIC") {
+                    me.actionList.forEach(function(action) {
+                        if (action.displayName === "RUN INTERACTIVE") {
                             //if not an Actuate (BIRT) report or is a new interactive report then disable Actuate Interactive
                             action.disabled = !newVal.isBirtReport || newVal.isInteractive;
                             //if BIRT is disabled and report is new interactive, then hide Birt
@@ -427,6 +427,7 @@
                                 action.hide = true;
                             // old code has the following code instead
                             // action.disabled = newVal.isCustomBirt && !newVal.isInteractive; 
+                            action.displayName = (me.hideInteractive) ? "RUN INTERACTIVE" : "RUN INTERACTIVE CLASSIC";
                         } else if (action.displayName === "RUN STANDARD") {
                             //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
                             //If it is a BIRT report and not new Interactive then disable New Standard reports
@@ -441,8 +442,8 @@
                             //if Standard Classic is currently hidden, but the report is not interactive then show
                             if (action.hide && !newVal.isInteractive)
                                 action.hide = false;
-                            action.displayName = (vm.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
-                        } else if (action.displayName === "RUN INTERACTIVE") {
+                            action.displayName = (me.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
+                        } else if (action.displayName === "CUSTOMIZE REPORT") {
                             //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
                             //action.disabled = newVal.isCustomBirt;
                             action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;
