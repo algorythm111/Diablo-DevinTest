@@ -65,8 +65,8 @@ namespace EM.Entities.Helpers
             switch (code.Trim().ToUpper())
             {
                 case "SALE": return LSTransactionType.Sale;
-                case "TransferIntoPartnerAccount": return LSTransactionType.TransferIntoPartnerAccount;
-                case "TransferOutOfPartnerAccount": return LSTransactionType.TransferOutOfPartnerAccount;
+                case "TRANSFERINTOPARTNERACCOUNT": return LSTransactionType.TransferIntoPartnerAccount;
+                case "TRANSFEROUTOFPARTNERACCOUNT": return LSTransactionType.TransferOutOfPartnerAccount;
                 default:
                     throw new ArgumentException($"Cannot translate {code} to LSTransactionType");
             }

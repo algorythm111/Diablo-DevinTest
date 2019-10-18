@@ -870,7 +870,7 @@ namespace EM.Entities.Repositories
         public ILotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto dto, int companyId, int equityHolderId)
         {
             string ticker = GetTickerSymbol(companyId);
-            int brokerId = GetBrokerId(companyId);
+            int brokerId = GetBrokerId(companyId).brokerId;
             string accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
             return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, brokerId, accountNumber);
         }
@@ -878,7 +878,7 @@ namespace EM.Entities.Repositories
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId, int userId, string webserviceHost)
         {
             string ticker = GetTickerSymbol(companyId);
-            int brokerId = GetBrokerId(companyId);
+            var (brokerId, fixBrokerId) = GetBrokerId(companyId);
             EquityHolderAccountAndAdvisorId accountAndAdvisor = GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
 
             var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, brokerId, accountAndAdvisor.AccountNumber);
@@ -928,6 +928,7 @@ namespace EM.Entities.Repositories
                 saleDate,
                 suid,
                 brokerId,
+                fixBrokerId,
                 accountAndAdvisor.AdvisorId,
                 ticker,
                 accountAndAdvisor.AccountNumber,
@@ -1102,7 +1103,7 @@ namespace EM.Entities.Repositories
         public bool HasCashBalance(int companyId, int equityHolderId, int exerciseId)
         {
             var ticker = GetTickerSymbol(companyId);
-            var brokerId = GetBrokerId(companyId);
+            var brokerId = GetBrokerId(companyId).brokerId;
             var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
@@ -1489,15 +1490,12 @@ namespace EM.Entities.Repositories
             return company.TICKERSYMBOL;
         }
 
-        private int GetBrokerId(int companyId)
+        private (int brokerId, int fixBrokerId) GetBrokerId(int companyId)
         {
             var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
-            var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
-            if (!brokerId.HasValue)
-            {
-                return 0;
-            }
-            return brokerId.Value;
+            var brokerId = brokerRelation.DefaultBrokerId.GetValueOrDefault(brokerRelation.FixBrokerId.GetValueOrDefault());
+            var fixBrokerId = brokerRelation.FixBrokerId.GetValueOrDefault(brokerRelation.DefaultBrokerId.GetValueOrDefault());
+            return (brokerId, fixBrokerId);
         }
 
         private EquityHolderAccountAndAdvisorId GetAccountNumberAndAdvisorId(int brokerId, decimal equityHolderId)
@@ -1936,7 +1934,7 @@ namespace EM.Entities.Repositories
                 if (entity.RETRYCOUNT < partnerApiClient._apiMaxRetryCount)
                 {
                     // Get the Broker Id
-                    var brokerId = GetBrokerId(entity.EMS_LONG_SHARES_LOT.COMPANYID.ToInt());
+                    var brokerId = GetBrokerId(entity.EMS_LONG_SHARES_LOT.COMPANYID.ToInt()).brokerId;
                     if (brokerId > 0)
                     {
                         var rsReleaseReq = new RSReleaseRequest();
@@ -2138,7 +2136,7 @@ namespace EM.Entities.Repositories
             var depositReq = new DepositRequest();
 
             // Get the Broker Id
-            var brokerId = GetBrokerId(eventLog.EMS_LONG_SHARES_LOT.COMPANYID.ToInt());
+            var brokerId = GetBrokerId(eventLog.EMS_LONG_SHARES_LOT.COMPANYID.ToInt()).brokerId;
             if (brokerId > 0)
             {
                 depositReq.DepositID = eventLog.DEPOSITID.ToInt();
@@ -2621,6 +2619,7 @@ namespace EM.Entities.Repositories
             DateTime orderDate,
             string suid,
             decimal brokerId,
+            decimal fixBrokerId,
             decimal advisorId,
             string ticker,
             string accountNumber,
@@ -2756,7 +2755,7 @@ namespace EM.Entities.Repositories
             (int fixOrderId, string errorMessage) = _fixService.CreateFIXOrder(
                 webserviceHost,
                 suid,
-                brokerId,
+                fixBrokerId,
                 accountNumber,
                 ticker,
                 numberOfShares,

@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.LongShares;
+using EM.BusinessLogic.LongShares.Enums;
 using EM.Entities.Repositories;
 using System.Collections.Generic;
 using Xunit;
@@ -123,6 +124,76 @@ namespace EM.Tests.RepositoryTests
 
             // Assert
             Assert.Equal(expected, actual);
+        }
+
+        [Fact]
+        public void CategorizeLSTransactionShares()
+        {
+            // Arrange
+            var saleType = LongSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
+            var transInType = LongSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferIntoPartnerAccount);
+            var transOutType = LongSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferOutOfPartnerAccount);
+            var completedStatus = LongSharesEnumTranslator.TranslateSaleStatus(SaleStatus.Complete);
+            var cancelledStatus = LongSharesEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled);
+            var pendingStatus = LongSharesEnumTranslator.TranslateSaleStatus(SaleStatus.Pending);
+
+            var completedSaleTrx = new LotTransaction
+            {
+                type = saleType,
+                status = completedStatus,
+                sharesRequested = 100,
+                sharesFilled = 50
+            };
+
+            var cancelledSaleTrx = new LotTransaction
+            {
+                type = saleType,
+                status = cancelledStatus,
+                sharesRequested = 100,
+                sharesFilled = 10
+            };
+
+            var pendingSaleTrx = new LotTransaction
+            {
+                type = saleType,
+                status = pendingStatus,
+                sharesRequested = 100,
+                sharesFilled = 0
+            };
+
+            var transInTrx = new LotTransaction
+            {
+                type = transInType,
+                status = completedStatus,
+                sharesRequested = 200,
+                sharesFilled = 200
+            };
+
+            var transOutTrx = new LotTransaction
+            {
+                type = transOutType,
+                status = completedStatus,
+                sharesRequested = 10,
+                sharesFilled = 10
+            };
+
+            var lotTrx = new List<LotTransaction>
+            {
+                completedSaleTrx,
+                cancelledSaleTrx,
+                pendingSaleTrx,
+                transInTrx,
+                transOutTrx
+            };
+            
+            // Act
+            var actual = ((LongSharesRepository)LongSharesRepository).CategorizeLSTransactionShares(lotTrx);
+
+            // Assert
+            Assert.Equal(60, actual.Sold);
+            Assert.Equal(100, actual.PendingSale);
+            Assert.Equal(200, actual.TransferedIntoPartner);
+            Assert.Equal(10, actual.TransferedOutPartner);
         }
     }
 }
