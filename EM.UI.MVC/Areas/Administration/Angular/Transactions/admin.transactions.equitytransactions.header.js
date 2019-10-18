@@ -18,30 +18,6 @@
 
         vm.currentState = $state.current.name;
 
-        vm.isLongSharesEnabled = function () {
-            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
-                $localStorage.userProfileLocal.enableLongShares;
-        };
-
-        vm.prePersistExercise = function (shouldExit) {
-            // If LongShares is Enabled
-            if (vm.isLongSharesEnabled()) {
-                // If previous Exercise Status is not 'Transacted' or 'Settled 
-                // That means lot is not yet created.                    
-                if (vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.transacted
-                &&  vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.settled) {
-                    // Display a confirmation message to create lot when the exercise is saved.
-                    $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
-                        { size: "sm" })
-                        .then(function () {
-                            vm.persistExercise(shouldExit);
-                        });
-                }
-            } else {
-                vm.persistExercise(shouldExit);
-            }
-        };
-
         vm.save = function () {
             vm.prePersistExercise(false);
         };
@@ -141,8 +117,35 @@
 
             vm.transactionSvc.prevExerciseStatus = vm.transactionSvc.exercise.transaction.exerciseStatus;
             vm.transactionSvc.exercise.transaction.exerciseStatus = status;
-            vm.save();
-            $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: $stateParams.id }, { reload: true });
+            vm.prePersistExercise(false);
+        };
+
+        vm.isLongSharesEnabled = function () {
+            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
+                $localStorage.userProfileLocal.enableLongShares;
+        };
+
+        vm.prePersistExercise = function (shouldExit) {
+            // If LongShares is Enabled
+            if (vm.isLongSharesEnabled()) {
+                // If previous Exercise Status is not 'Transacted' or 'Settled 
+                // That means lot is not yet created.                    
+                if (vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.transacted
+                    && vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.settled) {
+                    // Display a confirmation message to create lot when the exercise is saved.
+                    $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
+                        { size: "sm" })
+                        .then(function () {
+                            vm.persistExercise(shouldExit);
+                        }, function () {
+                            vm.transactionSvc.exercise.transaction.exerciseStatus = vm.transactionSvc.prevExerciseStatus;
+                        });
+                } else {
+                    vm.persistExercise(shouldExit);
+                }
+            } else {
+                vm.persistExercise(shouldExit);
+            }
         };
 
         vm.printSummary = function () {

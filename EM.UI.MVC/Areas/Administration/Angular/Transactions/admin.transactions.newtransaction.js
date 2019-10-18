@@ -237,6 +237,8 @@
                         .then(function () {
                             vm.saveExercise();
                         });
+                } else {
+                    vm.saveExercise();
                 }
             } else {
                 vm.saveExercise();
