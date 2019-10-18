@@ -6,28 +6,34 @@ namespace EM.Entities.LongShares.Configurations
     {
         public EMS_LONG_SHARES_TRANSACTION_Configuration()
         {
-
             Property(e => e.TRANSACTIONID)
-            .HasPrecision(38, 0);
+                .HasPrecision(38, 0);
 
             Property(e => e.LOTID)
-            .HasPrecision(38, 0);
+                .HasPrecision(38, 0);
 
-            Property(e => e.FIXORDERID)
-            .HasPrecision(38, 0);
+            Property(e => e.ORDERID)
+                .HasPrecision(38, 0);
 
-            Property(e => e.TRANSACTIONSHARES)
-            .HasPrecision(38, 0);
+            Property(e => e.SHARESFILLED)
+                .HasPrecision(38, 0);
 
-            Property(e => e.MARKETPRICE)
-            .HasPrecision(38, 0);
+            Property(e => e.SHARESREQUESTED)
+                .HasPrecision(38, 0);
+
+            Property(e => e.SALEPRICE)
+                .HasPrecision(38, 0);
 
             Property(e => e.LASTMODUSERID)
-            .HasPrecision(38, 0);
+                .HasPrecision(38, 0);
 
-            Property(e => e.REQUESTTRANSACTIONID)
-            .HasPrecision(38, 0);
+            HasRequired(e => e.EMS_LONG_SHARES_LOT)
+                .WithRequiredDependent()
+                .WillCascadeOnDelete(true);
+
+            HasOptional(e => e.EMS_ORDER)
+                .WithOptionalDependent()
+                .WillCascadeOnDelete(false);
         }
-
     }
 }

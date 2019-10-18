@@ -90,7 +90,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         #endregion Seed Capital
 
-        [Obsolete]
-        List<LongSharesTransaction> GetLongSharesTransactions(int lotId);
+        List<LongSharesTransaction> GetLongSharesTransactions(int lotId, int companyId);
     }
 }

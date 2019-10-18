@@ -8,15 +8,17 @@ namespace EM.Tests.RepositoryTests
     public class LongSharesRepositoryTests : BaseTest
     {
         [Theory]
-        [InlineData(10, 0, 0, 0, 10)]
-        [InlineData(10, 10, 0, 0, 20)]
-        [InlineData(10, 0, 10, 0, 0)]
-        [InlineData(10, 10, 10, 10, 0)]
-        public void CalculateSharesAvailableForSaleTestValidValues(decimal lotShares, decimal sharesTransferedInto, decimal sharesSold, decimal sharesTransferedOut, decimal expected)
+        [InlineData(10, 0, 0, 0, 0, 10)]
+        [InlineData(10, 10, 0, 0, 0, 20)]
+        [InlineData(10, 10, 0, 0, 10, 10)]
+        [InlineData(10, 0, 10, 0, 0, 0)]
+        [InlineData(10, 10, 10, 10, 0, 0)]
+        [InlineData(20, 10, 10, 10, 10, 0)]
+        public void CalculateSharesAvailableForSaleTestValidValues(decimal lotShares, decimal sharesTransferedInto, decimal sharesSold, decimal sharesPending, decimal sharesTransferedOut, decimal expected)
         {
             // Arrange
             // Act
-            decimal actual = ((LongSharesRepository)LongSharesRepository).CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesTransferedOut);
+            decimal actual = ((LongSharesRepository)LongSharesRepository).CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesPending, sharesTransferedOut);
             // Assert
             Assert.Equal(expected, actual);
         }
@@ -36,15 +38,15 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory(Skip ="Invalid data handling will be handled in the follow up stories")]
-        [InlineData(10, 0, 20, 0, 0)]
-        [InlineData(0, -10, 0, 0, 0)]
-        [InlineData(10, 0, 10, -10, 0)]
-        [InlineData(10, 0, -10, 0, 10)]
-        public void CalculateSharesAvailableForSaleTestInvalidValues(decimal lotShares, decimal sharesTransferedInto, decimal sharesSold, decimal sharesTransferedOut, decimal expected)
+        [InlineData(10, 0, 20, 0, 0, 0)]
+        [InlineData(0, -10, 0, 0, 0, 0)]
+        [InlineData(10, 0, 10, -10, 0, 0)]
+        [InlineData(10, 0, -10, 0, 0, 10)]
+        public void CalculateSharesAvailableForSaleTestInvalidValues(decimal lotShares, decimal sharesTransferedInto, decimal sharesSold, decimal sharesPending, decimal sharesTransferedOut, decimal expected)
         {
             // Arrange
             // Act
-            decimal actual = ((LongSharesRepository)LongSharesRepository).CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesTransferedOut);
+            decimal actual = ((LongSharesRepository)LongSharesRepository).CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesPending, sharesTransferedOut);
             // Assert
             Assert.Equal(expected, actual);
         }

@@ -337,7 +337,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         }
 
         #region Long Shares
-        public List<LongSharesTransaction> GetLongSharesTransactions(int lotId)
+        public List<LongSharesTransaction> GetLongSharesTransactions(int lotId, int companyId)
         {
             throw new NotImplementedException();
         }
