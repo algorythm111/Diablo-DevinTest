@@ -19,6 +19,7 @@ namespace EM.BusinessLogic.Companies
         public EstimatedValueMethod MethodForEstimatedValueColumn { get; set; }
         public bool ShowFMVEstimatedValueColumnHeader { get; set; }
         public bool ShowFMVModeler { get; set; }
+
         public DashboardSettings()
         { }
 

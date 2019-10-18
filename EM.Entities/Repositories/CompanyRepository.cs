@@ -386,6 +386,7 @@ namespace EM.Entities.Repositories
                         FixS_AllowElectionSDSFixOrdersWhenExchClosed = x.ALLOWSDSFIXELECTEDMKTCLOSED,
                         PPC_ParticipantPortalMessage = context.EMS_PARTICIPANT_HOME_PAGE_MSGS.Where(pm => pm.COMPANYID == x.COMPANYID).Max(pm => pm.MESSAGE),
                         DS_ActivityStartDate = (DateTime?)x.EMS_COMPANY_EXTENDED.PPT_ACTIVITYSTARTDATE ?? null,
+                        DS_TransactionsStartDate = (DateTime?)x.EMS_COMPANY_EXTENDED.PPT_TRANSACTIONSTARTDATE ?? null,
                         HideInteractive = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE
                     }).ToList();
 
@@ -1676,6 +1677,7 @@ namespace EM.Entities.Repositories
             entity.PPT_SHOWSHAREISSUES = ts.ShowSharesIssuedTab ? "Y" : "N";
             entity.PPT_SHOWESPP = ts.ShowESPPTab ? "Y" : "N";
             entity.PPT_SHOWDOCUMENTS = ts.ShowDocumentsTab ? "Y" : "N";
+            entity.PPT_TRANSACTIONSTARTDATE = ts.TransactionsStartDate;
 
             entity.PPT_TAB_DASHBOARD = ts.DashboardTabText;
             entity.PPT_TAB_PORTFOLIO = ts.PortfolioTabText;
@@ -1852,6 +1854,8 @@ namespace EM.Entities.Repositories
             {
                 ShowDashboardTab = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWDASHBOARD, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowPortfolioTab = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWPORTFOLIO, "Y", StringComparison.InvariantCultureIgnoreCase),
+
+                TransactionsStartDate = (DateTime?)entity.DS_TransactionsStartDate ?? new DateTime(0),
                 ShowTransactionsTab = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWTRANSACTIONS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowSharesIssuedTab = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWSHAREISSUES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowESPPTab = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWESPP, "Y", StringComparison.InvariantCultureIgnoreCase),
