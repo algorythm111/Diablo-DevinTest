@@ -2014,7 +2014,8 @@ namespace EM.Entities.Repositories
                     // TODO use correct calculations
                     Shares = trx.SHARESFILLED ?? trx.SHARESREQUESTED,
                     DateExecuted = trx.FULFILLDATETIME,
-                    SaleStatus = trx.STATUS
+                    SaleStatus = trx.STATUS,
+                    TransactionDate = trx.DATETIMECREATED
                 })
                 .ToList();
         }
@@ -2388,7 +2389,7 @@ namespace EM.Entities.Repositories
             if (trx == null) { return 0; }
 
             decimal trxId = context.Database
-                .SqlQuery<decimal>("select seq_ems_long_shares_transid.nextval from dual")
+                .SqlQuery<decimal>("SELECT SEQ_EMS_LS_TRANSACTION1.NEXTVAL FROM DUAL")
                 .FirstOrDefault();
             trx.TRANSACTIONID = trxId;
             trx.TRANSACTIONTYPE = _lsEnumTranslator.TranslateLSTransactionType(trxType);
