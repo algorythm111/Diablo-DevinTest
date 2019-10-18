@@ -2,7 +2,7 @@
     "use strict";
 
     function TransactionDetailsHeaderController($scope, $state, $stateParams, $window, validationService,
-        uiAlertsService, seedCapitalService, seedCapitalConstants, issuancePromise, optionsPromise) {
+        uiAlertsService, seedCapitalService, seedCapitalConstants, issuancePromise, optionsPromise, $timeout) {
         this.disabledActionButtonClass = "";
         this.isLoadingData = true;
         this.issuanceId = Number($stateParams.id);
@@ -86,7 +86,8 @@
                         if (result.successful && exitOnSuccess) {
                             controller.exit();
                         }
-                        issuanceDetailsForm.$setPristine();
+
+                        $timeout(function() { $window.location.reload(); }, 1500);
                     })
                     .catch(function(response) {
                         uiAlertsService.clearAlerts();
@@ -162,7 +163,7 @@
 
     TransactionDetailsHeaderController.$inject = [
         "$scope", "$state", "$stateParams", "$window", "validationService", "uiAlertsService",
-        "seedCapitalService", "seedCapitalConstants", "issuancePromise", "optionsPromise"
+        "seedCapitalService", "seedCapitalConstants", "issuancePromise", "optionsPromise", "$timeout"
     ];
 
     angular.module("admin.transactions.seedcapital")

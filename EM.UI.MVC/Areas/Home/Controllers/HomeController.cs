@@ -95,9 +95,8 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                     api.CallMethod<bool>("account/validation/errorcompanyack", HttpMethod.Post, out code);
                 }
             }
-
-            // 23 = espp admin
-            if (UserSession.Role.Id == 23)
+            
+            if (UserSession.Role.Id == (int)RoleEnum.ESPP_Plan_Admin || UserSession.Role.Id == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN)
             {
                 StringBuilder alertBuilder = new StringBuilder();
                 var esppAlert = await api.GetDataAsync<string>("espp/validation", cancelToken: sourceToken.Token).ConfigureAwait(false);

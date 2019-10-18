@@ -43,6 +43,7 @@
         me.netsuiteInternalId = "";
         me.channelPartnerId = 0;
         me.hideInteractive = 'N';
+        me.hideInteractiveV1 = 'N';       
         me.enableLongShares = 'N';
         me.hideInteractiveV1 = "N";
         me.enablePendo = true;
@@ -223,6 +224,7 @@
             me.netsuiteInternalId = me.storage["netsuiteInternalId"];
             me.channelPartnerId = me.storage["channelPartnerId"];
             me.hideInteractive = me.storage["hideInteractive"];
+            me.hideInteractiveV1 = me.storage["hideInteractiveV1"];
             me.enableLongShares = me.storage["enableLongShares"];            
             me.hideInteractiveV1 = me.storage["hideInteractiveV1"];
             me.enablePendo = me.storage["enablePendo"];
@@ -273,6 +275,7 @@
             me.storage["netsuiteInternalId"] = me.netsuiteInternalId;
             me.storage["channelPartnerId"] = me.channelPartnerId;
             me.storage["hideInteractive"] = me.hideInteractive; 
+            me.storage["hideInteractiveV1"] = me.hideInteractiveV1; 
             me.storage["enableLongShares"] = me.enableLongShares;             
             me.storage["hideInteractiveV1"] = me.hideInteractiveV1; 
             me.storage["enablePendo"] = me.enablePendo;

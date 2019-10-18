@@ -393,6 +393,33 @@ namespace EM.Entities.Companies
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_POGRANTNUM { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_POACTION { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_POGRANTTYPE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_POGRANTDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_POSHARESGRANTED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_POUNVESTEDOUTSTANDING { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_POEXCERCISED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_POEXCERCISABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_POGRANTPRICE { get; set; }
+
+        [StringLength(1)]
         public string PPT_SHOWDASHBOARD { get; set; }
 
         [StringLength(1)]
@@ -497,6 +524,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PRT_SHOWLONGSHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PRT_SHOWWARRANTS { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

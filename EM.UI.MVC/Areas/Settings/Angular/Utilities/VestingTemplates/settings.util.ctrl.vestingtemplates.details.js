@@ -173,6 +173,20 @@
             vm.onSharesChange();
         }
 
+        vm.formatDecimal = function (index) {
+            if (vm.templateSvc.templateDetail.vestingTemplateSegments[index].periodicUnitType.toLowerCase() === "months" &&
+                vm.templateSvc.templateDetail.vestingTemplateSegments[index].vestFrequency.toLowerCase() === "once at end") {
+                if (angular.isNumber(vm.templateSvc.templateDetail.vestingTemplateSegments[index].periodicUnits)) {
+                    vm.templateSvc.templateDetail.vestingTemplateSegments[index].periodicUnits =
+                        vm.templateSvc.templateDetail.vestingTemplateSegments[index].periodicUnits.toFixed(2);
+                }
+            } else {
+                if (angular.isNumber(vm.templateSvc.templateDetail.vestingTemplateSegments[index].periodicUnits)) {
+                    vm.templateSvc.templateDetail.vestingTemplateSegments[index].periodicUnits =
+                        vm.templateSvc.templateDetail.vestingTemplateSegments[index].periodicUnits.toFixed(0);
+                }
+            }
+        }
 
         vm.actionList = [
             {

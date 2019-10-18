@@ -20,6 +20,11 @@ namespace EM.BusinessLogic.Transactions.SeedCapital.Validation
                                         .WithMessage("A valid and unique Seed Capital ID Number is required");
                                 });
 
+            When(i => i.WarrantCoverage, () => RuleFor(i => i.WarrantCoveragePercentage)
+                                                 .Cascade(CascadeMode.StopOnFirstFailure)
+                                                 .NotNull()
+                                                 .GreaterThan(0m)
+                                                 .LessThanOrEqualTo(100m));
         }
     }
 }

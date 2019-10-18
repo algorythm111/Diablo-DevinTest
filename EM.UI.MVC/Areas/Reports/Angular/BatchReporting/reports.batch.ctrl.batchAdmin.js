@@ -1,27 +1,27 @@
 ﻿(function () {
     angular.module('reports.batch').controller('batchAdminCtrl', ctrlFn);
     
-    ctrlFn.$inject = ['batchReportSvc', 'batchReportGatewaySvc', '$scope', '$state', 'deleteService', 'uiAlertsService', '$uibModal'];
+    ctrlFn.$inject = ['batchReportSvc', 'batchReportGatewaySvc', '$scope', '$state', 'deleteService', 'uiAlertsService', '$uibModal', "isReadOnly"];
 
-    function ctrlFn(batchReportSvc, batchReportGatewaySvc, $scope, $state, deleteService, uiAlertsService, $uibModal) {
-        var me = this;
+    function ctrlFn(batchReportSvc, batchReportGatewaySvc, $scope, $state, deleteService, uiAlertsService, $uibModal, isReadOnly) {
+        var vm = this;
         uiAlertsService.clearAlerts();
-        me.batchReportSvc = batchReportSvc;
+        vm.batchReportSvc = batchReportSvc;
         
-        me.gateway = batchReportGatewaySvc;
+        vm.gateway = batchReportGatewaySvc;
 
         $scope.selectedRows = { rows: [] };
-        me.selectedBatchReports = [];
-        me.pageName = "Batch Administration";
+        vm.selectedBatchReports = [];
+        vm.pageName = "Batch Administration";
         
-        me.viewDetail = function (rowEntity) {
-            me.batchReportSvc.batchReport = {};
-            me.batchReportSvc.isInitialized.initialized = false;
+        vm.viewDetail = function (rowEntity) {
+            vm.batchReportSvc.batchReport = {};
+            vm.batchReportSvc.isInitialized.initialized = false;
 
             $state.go("Admin.Details", { id: rowEntity.id });
         }
 
-        me.columnDefs = [
+        vm.columnDefs = [
             { field: 'companyName', displayName: 'COMPANY', visible: true, enableColumnMenu: false },
             { field: 'batchName', displayName: 'BATCH NAME', visible: true, enableColumnMenu: false },
             { field: 'destinationFolder', displayName: 'DESTINATION FOLDER', visible: true, enableColumnMenu: false },
@@ -30,33 +30,33 @@
             { field: 'schedule.scheduleNextRuntime', displayName: 'NEXT RUNTIME', visible: true, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
         ];
         
-        var dataPromise = me.batchReportSvc.getBatchReportsList();
-        me.datasourcePromise = dataPromise;
-        me.datasourcePromise.then(function (response) {
-            me.batchReportSvc.isInitialized.initialized = true;
+        var dataPromise = vm.batchReportSvc.getBatchReportsList();
+        vm.datasourcePromise = dataPromise;
+        vm.datasourcePromise.then(function (response) {
+            vm.batchReportSvc.isInitialized.initialized = true;
         });
 
        
-        me.newBatchReport = function () {
-            me.batchReportSvc.batchReport = {};
-            me.batchReportSvc.isInitialized.initialized = false;
+        vm.newBatchReport = function () {
+            vm.batchReportSvc.batchReport = {};
+            vm.batchReportSvc.isInitialized.initialized = false;
             $state.go("Admin.Details", { id: 0 });
         }
 
-        me.deleteSelected = function () {
+        vm.deleteSelected = function () {
             var success = deleteService.confirmAndDelete(
                 'Deleting a report batch is permanent and cannot be undone. All report details associated with the report batch will also be permanently deleted.  Continue?',
                 'sm',
                 $scope.selectedRows.rows,
                 'batch(es)',
-                me,
-                me.batchReportSvc.isInitialized.initialized,
+                vm,
+                vm.batchReportSvc.isInitialized.initialized,
                 uiAlertsService,
-                me.batchReportSvc.deleteBatchReport);
+                vm.batchReportSvc.deleteBatchReport);
         };
 
 
-        me.submitBatch = function () {
+        vm.submitBatch = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: '/em/Areas/Reports/Angular/BatchReporting/reports.batch.modal.batchSubmit.html',
                 controller: 'batchSubmitCtrl',
@@ -68,7 +68,7 @@
             });
         }
 
-        me.scheduleBatch = function () {
+        vm.scheduleBatch = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: '/em/Areas/Reports/Angular/BatchReporting/reports.batch.modal.batchSchedule.html',
                 controller: 'batchScheduleCtrl',
@@ -80,16 +80,16 @@
             });
 
             modalInstance.result.then(function () {
-                    me.reloadData();
+                    vm.reloadData();
             });
         }
 
-        me.copyThisBatch = function () {
+        vm.copyThisBatch = function () {
            
         }
 
         $scope.$watch('selectedRows.rows', function () {
-            me.actionList.forEach(function (item) {
+            vm.actionList.forEach(function (item) {
                 if (item.displayName === "SCHEDULE BATCH"
                     || item.displayName === "SUBMIT BATCH"
                     || item.displayName === "CLONE BATCH")
@@ -99,41 +99,46 @@
             });
         });
 
-        me.reloadData = function () {
-            me.batchReportSvc.isInitialized.initialized = false;
-            var dataPromise = me.batchReportSvc.getBatchReportsList();
-            me.datasourcePromise = dataPromise;
-            me.datasourcePromise.then(function (response) {
+        vm.reloadData = function () {
+            vm.batchReportSvc.isInitialized.initialized = false;
+            var dataPromise = vm.batchReportSvc.getBatchReportsList();
+            vm.datasourcePromise = dataPromise;
+            vm.datasourcePromise.then(function (response) {
                 $scope.selectedRows.rows = [];
-                me.batchReportSvc.isInitialized.initialized = true;
+                vm.batchReportSvc.isInitialized.initialized = true;
             });
         }
 
-        me.actionList = [
+        vm.actionList = [
             {
                 displayName: 'New Batch',
-                action: me.newBatchReport,
+                action: vm.newBatchReport,
                 disabled: false
+                // do not set safeForReadOnly as false here, we want read only users to have access to this action
             },
             {
                 displayName: 'Schedule Batch',
-                action: me.scheduleBatch,
-                disabled: true
+                action: vm.scheduleBatch,
+                disabled: true,
+                safeForReadOnly: false
             },
             {
                 displayName: 'Submit Batch',
-                action: me.submitBatch,
-                disabled: true
+                action: vm.submitBatch,
+                disabled: true,
+                safeForReadOnly: false
             },
             {
                 displayName: 'Clone Batch',
-                action: me.copyThisBatch,
-                disabled: true
+                action: vm.copyThisBatch,
+                disabled: true,
+                safeForReadOnly: false
             },
             {
                 displayName: 'Delete Selected',
-                action: me.deleteSelected,
-                disabled: true
+                action: vm.deleteSelected,
+                disabled: true,
+                safeForReadOnly: false
             }
         ];
 

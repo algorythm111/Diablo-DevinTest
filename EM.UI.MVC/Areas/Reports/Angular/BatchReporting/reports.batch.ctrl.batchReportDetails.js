@@ -1,117 +1,117 @@
 ﻿(function () {
     angular.module("reports.batch").controller("batchReportDetailsCtrl", ctrlFn);
 
-    ctrlFn.$inject = ["batchReportSvc", "$state", "$q", "$scope", "validationService", "uiAlertsService", "batchReportId", "reportSvc", "$localStorage", "$timeout", "$confirm"];
-    function ctrlFn(batchReportSvc, $state, $q, $scope, validationService, uiAlertsService, batchReportId, reportSvc, $localStorage, $timeout, $confirm) {
-        var me = this;
-        me.batchReportId = batchReportId;
-        me.selectedReportIndex = 0;
-        me.reportSvc = reportSvc;
-        me.batchReportSvc = batchReportSvc;
-        me.omitFilterFromBatch = ["MonthQuarter", "ReportDateRange", "ReportType"];
+    ctrlFn.$inject = ["batchReportSvc", "$state", "$q", "$scope", "validationService", "uiAlertsService", "batchReportId", "reportSvc", "$localStorage", "$timeout", "$confirm", "isReadOnly"];
+    function ctrlFn(batchReportSvc, $state, $q, $scope, validationService, uiAlertsService, batchReportId, reportSvc, $localStorage, $timeout, $confirm, isReadOnly) {
+        var vm = this;
+        vm.batchReportId = batchReportId;
+        vm.selectedReportIndex = 0;
+        vm.reportSvc = reportSvc;
+        vm.batchReportSvc = batchReportSvc;
+        vm.omitFilterFromBatch = ["MonthQuarter", "ReportDateRange", "ReportType"];
 
-        me.initializeBatchDetails = function () {
-            me.batchReportSvc.isInitialized.isInitialized = false;
+        vm.initializeBatchDetails = function () {
+            vm.batchReportSvc.isInitialized.isInitialized = false;
 
             if (batchReportId != 0) {
-                var getBatchReportPromise = me.batchReportSvc.getBatchReportDetails(batchReportId);
+                var getBatchReportPromise = vm.batchReportSvc.getBatchReportDetails(batchReportId);
                 getBatchReportPromise.then(function (response) {
                     if (response.data !== null) {
-                        me.batchReportSvc.batchReport = response.data;
-                        me.batchReportSvc.isInitialized.initialized = true;
+                        vm.batchReportSvc.batchReport = response.data;
+                        vm.batchReportSvc.isInitialized.initialized = true;
                         $timeout(function () {
-                            me.addNewReports(me.batchReportSvc.batchReport.reports.length + 1);
+                            vm.addNewReports(vm.batchReportSvc.batchReport.reports.length + 1);
                         });
                     }
                 });
             } else {
-                me.batchReportSvc.initializeNewBatchReport();
+                vm.batchReportSvc.initializeNewBatchReport();
             }
         };
 
-        me.initializeBatchDetails();
+        vm.initializeBatchDetails();
 
         //Schedule init
-        me.schedule = {};
-        me.options = {};
-        me.options.weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-        me.options.quarterTime = {
+        vm.schedule = {};
+        vm.options = {};
+        vm.options.weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        vm.options.quarterTime = {
             1: "Start",
             0: "End"
         };
-        me.options.monthsDays = {};
+        vm.options.monthsDays = {};
         for (var i = 1; i < 32; i++) {
-            me.options.monthsDays[i] = i;
+            vm.options.monthsDays[i] = i;
         }
-        me.options.monthsDays[0] = "Last";
+        vm.options.monthsDays[0] = "Last";
 
-        me.scheduleInitialized = false;
+        vm.scheduleInitialized = false;
 
-        me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.safeForReadOnly = isReadOnly.getReadOnly();
 
-        me.validationSvc = validationService;
-        me.batchReportSvc.validationContext.activeForm = "Admin";
+        vm.validationSvc = validationService;
+        vm.batchReportSvc.validationContext.activeForm = "Admin";
 
-        me.alertsSvc = uiAlertsService;
+        vm.alertsSvc = uiAlertsService;
 
-        me.alertsSvc.clearAlerts();
+        vm.alertsSvc.clearAlerts();
 
-        me.batchReports = {};
-        me.batchReports.open = true;
+        vm.batchReports = {};
+        vm.batchReports.open = true;
 
-        me.batchSchedule = {};
-        me.batchSchedule.open = false;
+        vm.batchSchedule = {};
+        vm.batchSchedule.open = false;
 
-        me.availableReports = [];
-        me.selectedReportIndex = -1;
-        me.selectedReport = {};
-        me.reportFiltersInitialized = true;
+        vm.availableReports = [];
+        vm.selectedReportIndex = -1;
+        vm.selectedReport = {};
+        vm.reportFiltersInitialized = true;
 
-        me.loadReportDetails = function (batchReportEntryId, index) {
+        vm.loadReportDetails = function (batchReportEntryId, index) {
 
-            me.selectedReportIndex = index;
-            me.batchReportEntryId = batchReportEntryId;
-            me.reportFiltersInitialized = false;
-            var promise = me.batchReportSvc.loadReportDetails(batchReportEntryId);
+            vm.selectedReportIndex = index;
+            vm.batchReportEntryId = batchReportEntryId;
+            vm.reportFiltersInitialized = false;
+            var promise = vm.batchReportSvc.loadReportDetails(batchReportEntryId);
             promise.then(function (response) {
-                me.selectedReport = response.data;
+                vm.selectedReport = response.data;
 
                 // clean the filters
                 cleanUpReportFilters();
 
-                if (me.selectedReport.selectedFilters !== undefined)
+                if (vm.selectedReport.selectedFilters !== undefined)
                     updateFiltersWithCriteria();
 
 
 
-                me.reportFiltersInitialized = true;
+                vm.reportFiltersInitialized = true;
             });
         };
 
         // gets categories and subcategories of reports for addition
-        //me.batchReportSvc.initializeReportOptions();
-        me.saveSelectedReportEntry = function () {
+        //vm.batchReportSvc.initializeReportOptions();
+        vm.saveSelectedReportEntry = function () {
             cleanUpFiltersForSave();
-            me.alertsSvc.clearAndSaving();
+            vm.alertsSvc.clearAndSaving();
 
-            me.reportFiltersInitialized = false;
+            vm.reportFiltersInitialized = false;
 
-            var saveSelectedReportEntryPromise = me.batchReportSvc.saveSelectedReportEntry(me.selectedReport);
+            var saveSelectedReportEntryPromise = vm.batchReportSvc.saveSelectedReportEntry(vm.selectedReport);
             saveSelectedReportEntryPromise.then(function (response) {
                 if (response.successful) {
 
-                    var promise = me.batchReportSvc.loadReportDetails(me.batchReportEntryId);
+                    var promise = vm.batchReportSvc.loadReportDetails(vm.batchReportEntryId);
                     promise.then(function (response) {
-                        me.selectedReport = response.data;
+                        vm.selectedReport = response.data;
 
                         // clean the filters
                         cleanUpReportFilters();
 
-                        if (me.selectedReport.selectedFilters !== undefined)
+                        if (vm.selectedReport.selectedFilters !== undefined)
                             updateFiltersWithCriteria();
 
-                        me.alertsSvc.clearAndSuccess("Report");
-                        me.reportFiltersInitialized = true;
+                        vm.alertsSvc.clearAndSuccess("Report");
+                        vm.reportFiltersInitialized = true;
 
                     });
 
@@ -119,76 +119,76 @@
             });
         }
 
-        me.saveBatchReport = function () {
-            me.alertsSvc.clearAndSaving();
+        vm.saveBatchReport = function () {
+            vm.alertsSvc.clearAndSaving();
 
-            var isValid = me.batchReportSvc.validationContext.isValid();
+            var isValid = vm.batchReportSvc.validationContext.isValid();
             if (!isValid) {
-                me.batchReportSvc.validationContext.persistTabErrors = true;
+                vm.batchReportSvc.validationContext.persistTabErrors = true;
 
-                me.alertsSvc.clearAndError("", "Missing fields");
+                vm.alertsSvc.clearAndError("", "Missing fields");
                 $scope.$broadcast("manualValidation", true);
                 return;
             }
 
-            var persistBatchReport = me.batchReportSvc.persistBatchReport();
+            var persistBatchReport = vm.batchReportSvc.persistBatchReport();
             persistBatchReport.then(function (response) {
                 if (response.successful) {
-                    //me.alertsSvc.clearAndSuccess("Batch");
+                    //vm.alertsSvc.clearAndSuccess("Batch");
                     if (batchReportId == 0) {
-                        me.alertsSvc.clearAndSuccess("Batch");
+                        vm.alertsSvc.clearAndSuccess("Batch");
                         $state.go($state.current, { id: response.createdIds[0] }, { reload: true });
                     } else
-                        if (angular.isDefined(me.schedule.event)) {
-                            me.saveSchedule();
+                        if (angular.isDefined(vm.schedule.event)) {
+                            vm.saveSchedule();
                         }
                         else {
-                            me.alertsSvc.clearAndSuccess("Batch");
+                            vm.alertsSvc.clearAndSuccess("Batch");
                         }
                 }
             });
         }
 
-        me.addNewReports = function (index) {
-            me.selectedReportIndex = index;
-            me.reportFiltersInitialized = false;
+        vm.addNewReports = function (index) {
+            vm.selectedReportIndex = index;
+            vm.reportFiltersInitialized = false;
 
-            var dataPromise = me.batchReportSvc.getAllReports();
-            me.datasourcePromise = dataPromise;
-            me.datasourcePromise.then(function (response) {
-                me.availableReports = response.data;
-                me.reportFiltersInitialized = true;
+            var dataPromise = vm.batchReportSvc.getAllReports();
+            vm.datasourcePromise = dataPromise;
+            vm.datasourcePromise.then(function (response) {
+                vm.availableReports = response.data;
+                vm.reportFiltersInitialized = true;
             });
         };
 
         //  REPORT ENTRIES 
-        me.addSelected = function () {
+        vm.addSelected = function () {
 
-            if (me.batchReportId == 0) {
-                me.alertsSvc.clearAlerts();
-                me.alertsSvc.addNew("error", null, "Save the batch before adding reports");
+            if (vm.batchReportId == 0) {
+                vm.alertsSvc.clearAlerts();
+                vm.alertsSvc.addNew("error", null, "Save the batch before adding reports");
                 return;
             }
 
-            me.alertsSvc.clearAlerts();
-            me.alertsSvc.addNew("saving",
+            vm.alertsSvc.clearAlerts();
+            vm.alertsSvc.addNew("saving",
                 "",
                 "Adding " + $scope.selectedRows.rows.length + " reports. ");
             var addPromises = [];
             $scope.selectedRows.rows.forEach(function (row) {
-                var addPromise = me.batchReportSvc.addReportToBatch(batchReportId, row.reportCode);
+                var addPromise = vm.batchReportSvc.addReportToBatch(batchReportId, row.reportCode);
                 addPromises.push(addPromise);
             });
 
             $q.all(addPromises)
                 .then(function (results) {
-                    me.alertsSvc.clearAlerts();
+                    vm.alertsSvc.clearAlerts();
                     var addedCount = 0;
                     var errors = 0;
                     results.forEach(function (result) {
                         if (result.data.successful) {
                             if (result.data.messages.length > 0)
-                                me.alertsSvc.addNew("success", "", result.data.messages[0]);
+                                vm.alertsSvc.addNew("success", "", result.data.messages[0]);
                             else
                                 addedCount += 1;
                         }
@@ -198,33 +198,33 @@
                     });
 
                     if (errors !== 0) {
-                        me.alertsSvc.addNew("error", "", "Failed to add all reports. ");
+                        vm.alertsSvc.addNew("error", "", "Failed to add all reports. ");
                     } else if (addedCount > 0) {
-                        me.alertsSvc.addNew("saved", "", "Added " + addedCount + " successfully. ");
+                        vm.alertsSvc.addNew("saved", "", "Added " + addedCount + " successfully. ");
                     }
 
-                    me.initializeBatchDetails();
+                    vm.initializeBatchDetails();
                     //$state.go($state.current, batchReportId, { reload: true });
 
                 });
         };
 
-        me.removeFromBatch = function () {
+        vm.removeFromBatch = function () {
             $confirm({ text: 'Remove report from batch?' }, { size: 'sm' })
                 .then(function () {
-                    me.alertsSvc.clearAlerts();
-                    me.alertsSvc.addNew("saving", "", "Removing report. ");
-                    var removePromise = me.batchReportSvc.deleteReportFromBatch(batchReportId, me.selectedReport.reportCode);
+                    vm.alertsSvc.clearAlerts();
+                    vm.alertsSvc.addNew("saving", "", "Removing report. ");
+                    var removePromise = vm.batchReportSvc.deleteReportFromBatch(batchReportId, vm.selectedReport.reportCode);
 
                     removePromise.then(function (result) {
-                        me.alertsSvc.clearAlerts();
+                        vm.alertsSvc.clearAlerts();
                         if (result.data.successful) {
-                            me.alertsSvc.addNew("saved", "", "Removed successfully. ");
+                            vm.alertsSvc.addNew("saved", "", "Removed successfully. ");
                         } else {
-                            me.alertsSvc.addNew("error", "", "Failed to remove report. ");
+                            vm.alertsSvc.addNew("error", "", "Failed to remove report. ");
                         }
 
-                        me.initializeBatchDetails();
+                        vm.initializeBatchDetails();
                         //$state.go($state.current, batchReportId, { reload: true });
 
                     });
@@ -232,31 +232,32 @@
         };
 
         $scope.selectedRows = { rows: [] };
-        me.listName = "Reports";
+        vm.listName = "Reports";
 
-        me.columnDefs = [
+        vm.columnDefs = [
             { field: "name", displayName: "REPORT NAME", visible: true, enableColumnMenu: false, minWidth: 400 },
             { field: "category", displayName: "CATEGORY", visible: true, enableColumnMenu: false, filter: { type: "select" } },
             { field: "subCategory", displayName: "SUBCATEGORY", visible: true, enableColumnMenu: false, filter: { type: "select" } },
         ];
 
         $scope.$watch("selectedRows.rows", function () {
-            me.actionList.forEach(function (item) {
+            vm.actionList.forEach(function (item) {
                 item.disabled = $scope.selectedRows.rows.length < 1;
             });
         });
 
-        me.actionList = [
+        vm.actionList = [
             {
                 displayName: "Add Selected",
-                action: me.addSelected,
-                disabled: true
+                action: vm.addSelected,
+                disabled: true,
+                safeForReadOnly: (!isReadOnly.readOnlyRole && !isReadOnly.readOnlyMenuForRole)
             }
         ];
 
         //SCHEDULE
         function initializeSchedule() {
-            me.schedule = {
+            vm.schedule = {
                 id: 0,
                 batchReportId: batchReportId,
                 currentStatus: "new",
@@ -271,21 +272,21 @@
         }
 
         function scheduleFromResponse(response) {
-            me.schedule = response;
+            vm.schedule = response;
 
-            if (!angular.isDefined(me.schedule.scheduleName)) {
+            if (!angular.isDefined(vm.schedule.scheduleName)) {
                 initializeSchedule();
-                me.isNewSchedule = true;
+                vm.isNewSchedule = true;
             }
 
             // string dates to Date
-            if (angular.isDefined(me.schedule.event)) {
-                me.schedule.event.sRunTime = new Date(me.schedule.event.sRunTime);
-                me.schedule.event.fRunTime = new Date(me.schedule.event.fRunTime);
+            if (angular.isDefined(vm.schedule.event)) {
+                vm.schedule.event.sRunTime = new Date(vm.schedule.event.sRunTime);
+                vm.schedule.event.fRunTime = new Date(vm.schedule.event.fRunTime);
 
 
-                if (angular.isDefined(me.schedule.event.weekDays)) {
-                    me.schedule.event.weekDays = _.map(me.schedule.event.weekDays.split(",").clean(),
+                if (angular.isDefined(vm.schedule.event.weekDays)) {
+                    vm.schedule.event.weekDays = _.map(vm.schedule.event.weekDays.split(",").clean(),
                         function (n) {
                             return n.toLowerCase().capitalize();
                         });
@@ -294,76 +295,76 @@
             }
         }
 
-        me.loadSchedule = function () {
+        vm.loadSchedule = function () {
             // selectedBatch.hasSchedule = true;
             //selectedBatch.id = id;
-            me.isNewSchedule = (batchReportId === 0);
+            vm.isNewSchedule = (batchReportId === 0);
 
             if (batchReportId > 0) {
-                var optionsPromise = me.batchReportSvc.getScheduleOptionsForBatch(batchReportId);
+                var optionsPromise = vm.batchReportSvc.getScheduleOptionsForBatch(batchReportId);
                 optionsPromise.then(function (response) {
-                    me.options.frequencies = response.frequencies;
-                    me.options.periodTypes = response.periodTypes;
-                    me.scheduleInitialized = true;
+                    vm.options.frequencies = response.frequencies;
+                    vm.options.periodTypes = response.periodTypes;
+                    vm.scheduleInitialized = true;
                 });
 
-                var promise = me.batchReportSvc.getScheduleForBatch(batchReportId);
+                var promise = vm.batchReportSvc.getScheduleForBatch(batchReportId);
                 promise.then(function (response) {
                     scheduleFromResponse(response);
-                    // me.batchSchedule.open = !me.isNewSchedule;
-                    me.scheduleInitialized = true;
+                    // vm.batchSchedule.open = !vm.isNewSchedule;
+                    vm.scheduleInitialized = true;
                 });
 
-                me.batchSchedule.open = true;
+                vm.batchSchedule.open = true;
             }
             else {
                 initializeSchedule();
-                me.isNewSchedule = true;
-                me.scheduleInitialized = true;
-                me.batchSchedule.open = false;
+                vm.isNewSchedule = true;
+                vm.scheduleInitialized = true;
+                vm.batchSchedule.open = false;
             }
 
 
         };
 
-        me.loadSchedule();
+        vm.loadSchedule();
 
-        me.suspendSchedule = function () {
-            doActionOnSchedule(me.batchReportSvc.suspendBatchSchedule, me.schedule, "Suspending batch schedule", "Batch schedule suspended");
-            me.schedule.state = 'Suspended';
+        vm.suspendSchedule = function () {
+            doActionOnSchedule(vm.batchReportSvc.suspendBatchSchedule, vm.schedule, "Suspending batch schedule", "Batch schedule suspended");
+            vm.schedule.state = 'Suspended';
         };
 
-        me.resumeSchedule = function () {
-            doActionOnSchedule(me.batchReportSvc.resumeBatchSchedule, me.schedule, "Resuming batch schedule", "Batch schedule resumed");
-            me.schedule.state = 'Active';
+        vm.resumeSchedule = function () {
+            doActionOnSchedule(vm.batchReportSvc.resumeBatchSchedule, vm.schedule, "Resuming batch schedule", "Batch schedule resumed");
+            vm.schedule.state = 'Active';
         };
 
-        me.scheduleBatch = function () {
-            doActionOnSchedule(me.batchReportSvc.scheduleBatch, me.schedule, "Scheduling batch", "Batch scheduled successfully");
+        vm.scheduleBatch = function () {
+            doActionOnSchedule(vm.batchReportSvc.scheduleBatch, vm.schedule, "Scheduling batch", "Batch scheduled successfully");
         };
 
-        me.saveSchedule = function () {
-            // if (me.isNewSchedule)
+        vm.saveSchedule = function () {
+            // if (vm.isNewSchedule)
 
-            doActionOnSchedule(me.batchReportSvc.persistSchedule,
-                me.schedule,
+            doActionOnSchedule(vm.batchReportSvc.persistSchedule,
+                vm.schedule,
                 "Saving schedule...",
                 "Batch saved successfully");
             // else
-            //  doActionOnSchedule(me.batchReportSvc.persistSchedule, me.schedule, "Updating schedule...", "Batch schedule saved successfully");
+            //  doActionOnSchedule(vm.batchReportSvc.persistSchedule, vm.schedule, "Updating schedule...", "Batch schedule saved successfully");
         };
 
-        me.isScheduleValid = function () {
-            if (me.schedule.scheduleName.length === 0) return false;
+        vm.isScheduleValid = function () {
+            if (vm.schedule.scheduleName.length === 0) return false;
         };
 
         function doActionOnSchedule(action, obj, actionMessage, successMessage) {
 
             if (angular.isDefined(obj.event)) {
-                me.alertsSvc.clearAlerts();
-                // me.alertsSvc.clearAndSaving();
+                vm.alertsSvc.clearAlerts();
+                // vm.alertsSvc.clearAndSaving();
 
-                me.alertsSvc.addNew("info", "", actionMessage);
+                vm.alertsSvc.addNew("info", "", actionMessage);
 
                 if (obj.event.frequencyType === 4 && //soft check for strings or number
                     obj.event.weekDays !== null &&
@@ -391,8 +392,8 @@
 
                 var promise = action(obj);
                 promise.then(function (response) {
-                    me.alertsSvc.clearAlerts();
-                    me.alertsSvc.addNew("saved", "", successMessage);
+                    vm.alertsSvc.clearAlerts();
+                    vm.alertsSvc.addNew("saved", "", successMessage);
                     // handle errors gracefully
                 });
             }
@@ -403,22 +404,22 @@
         // VALIDATION
         $scope.$watch('adminForm.$valid', function (value) {
             if (!angular.isUndefined(value)) {
-                me.batchReportSvc.validationContext.adminForm = value;
+                vm.batchReportSvc.validationContext.adminForm = value;
 
                 //Force the field validation
-                if (me.batchReportSvc.validationContext.persistTabErrors) {
-                    me.validationSvc.setFormDirty($scope.generalForm);
+                if (vm.batchReportSvc.validationContext.persistTabErrors) {
+                    vm.validationSvc.setFormDirty($scope.generalForm);
                 }
             }
         });
 
         $scope.$on("manualValidation", function (event, data) {
-            me.validationSvc.setFormDirty($scope.generalForm);
+            vm.validationSvc.setFormDirty($scope.generalForm);
         });
 
         function updateFiltersWithCriteria() {
 
-            var filterSelections = me.selectedReport.selectedFilters;
+            var filterSelections = vm.selectedReport.selectedFilters;
             if (filterSelections.filters === undefined || filterSelections.filters.length === 0) {
                 return;
             }
@@ -428,7 +429,7 @@
                 return filter.reportFilterItems.length > 0;
             });
 
-            _.map(me.selectedReport.filters.filters,
+            _.map(vm.selectedReport.filters.filters,
                 function (filter) {
                     var criteriaFilter = _.find(filterSelections.filters,
                         function (item) {
@@ -477,7 +478,7 @@
         }
 
         function cleanUpReportFilters() {
-            _.each(me.selectedReport.filters.filters,
+            _.each(vm.selectedReport.filters.filters,
                 function (filter) {
                     var selectedFilterItems = [];
                     _.each(filter.reportFilterItems,
@@ -492,7 +493,7 @@
         }
 
         function cleanUpFiltersForSave() {
-            me.selectedReport.filters.filters = me.reportSvc.replaceAndFilterSelected(me.selectedReport.filters.filters);
+            vm.selectedReport.filters.filters = vm.reportSvc.replaceAndFilterSelected(vm.selectedReport.filters.filters);
         }
     }
 

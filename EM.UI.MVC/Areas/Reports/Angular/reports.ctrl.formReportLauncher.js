@@ -3,8 +3,8 @@
 
     angular.module("reports").controller("formReportLauncherController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "profileState"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, profileState) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "profileState", "roleEnum"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, profileState, roleEnum) {
 
         uiAlertsService.clearAlerts();
 
@@ -23,7 +23,7 @@
         };
         vm.quickLook = function () {
             var cshid = vm.reportService.getCSHID(vm.reportService.reportCode);
-            if (vm.roleId !== 23) {
+            if (vm.roleId !== roleEnum.ESPP_Plan_Admin && vm.roleId !== roleEnum.ESPP_ACCOUNTING_ADMIN) {
                 MadCap.OpenHelp(cshid, null, null, null, "../../help");
             } else {
                 MadCap.OpenHelp(cshid, null, null, null, "../../help_espp");

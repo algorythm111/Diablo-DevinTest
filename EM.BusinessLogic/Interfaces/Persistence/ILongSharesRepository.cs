@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId);
         List<LongSharesLot> GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId);
         LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId);
-        bool UpdateLots(int companyId, List<int> lotIds);
+        bool UpdateLots(decimal companyId, List<decimal> lotIds);
         ISaveResult CreateSharesDepositRequest(int companyId, List<int> lotIds);
         IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId);
         void CheckOrderAndUpdateSaleStatus();
@@ -30,5 +30,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto lotSalesRequest, string suid, int companyId, int equityHolderId, int userId, string webserviceHost);
         string ExportAllLongShares(int companyId, int roleId);
         CoverResponse GetCoverResponse(int userId, string depositIds);
+        bool HasCashBalance(int companyId, int equityHolderId, int exerciseId);
     }
 }

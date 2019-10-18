@@ -3,41 +3,41 @@
 
     angular.module('settings.accounting').controller('settingsAcctFiscalPeriodSetupController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$q", "$scope", "validationService", "$confirm", "deleteService", "$localStorage"];
+    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$q", "$scope", "validationService", "$confirm", "deleteService", "$localStorage", "isReadOnly"];
 
-    function controllerFn(accountingSvc, uiAlertsService, $q, $scope, validationService, $confirm, deleteService, $localStorage) {
-        var me = this;
+    function controllerFn(accountingSvc, uiAlertsService, $q, $scope, validationService, $confirm, deleteService, $localStorage, isReadOnly) {
+        var vm = this;
 
-        me.period = {};
+        vm.period = {};
         uiAlertsService.alerts = [];
         accountingSvc.isInitialized.initialized = false;
 
         // date picker options
-        me.startDateOpened = false;
-        me.endDateOpened = false;
-        me.dateOptions = {
+        vm.startDateOpened = false;
+        vm.endDateOpened = false;
+        vm.dateOptions = {
             showWeeks: false
         }
-        me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.safeForReadOnly = isReadOnly.getReadOnly();
         
-        me.selectedPeriods = [];
-        me.gridOptions = {
+        vm.selectedPeriods = [];
+        vm.gridOptions = {
             columnDefs: [
-                { field: 'fiscalPeriodCode', displayName: 'FISCAL PERIOD CODE', enableColumnMenu: false, enableCellEdit: me.safeForReadOnly },
+                { field: 'fiscalPeriodCode', displayName: 'FISCAL PERIOD CODE', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
                 {
-                    field: 'startDate', displayName: 'FISCAL PERIOD START DATE', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: me.safeForReadOnly, cellClass: 'grid-align-center',
+                    field: 'startDate', displayName: 'FISCAL PERIOD START DATE', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                             "<date-picker-input input-id=\"startDate\" input-name=\"startDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
                 },
                 {
-                    field: 'endDate', displayName: 'FISCAL PERIOD END DATE', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: me.safeForReadOnly, cellClass: 'grid-align-center',
+                    field: 'endDate', displayName: 'FISCAL PERIOD END DATE', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                             "<date-picker-input input-id=\"endDate\" input-name=\"endDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
                 },
                 {
-                    field: 'fiscalPeriodFrequency', displayName: 'PERIOD', enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, editableCellTemplate: 'ui-grid/dropdownEditor',
+                    field: 'fiscalPeriodFrequency', displayName: 'PERIOD', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, editableCellTemplate: 'ui-grid/dropdownEditor',
                     editDropdownOptionsArray: [
                         { id: 'Monthly', value: 'Monthly' },
                         { id: 'Quarterly', value: 'Quarterly' },
@@ -49,7 +49,7 @@
         }
 
         // Save changes to a fiscal period
-        me.saveChangesFn = function (rowEntity, oldValue) {
+        vm.saveChangesFn = function (rowEntity, oldValue) {
             uiAlertsService.createSavingAlert();
             var fiscalPeriod = {
                 id: rowEntity.id,
@@ -71,12 +71,12 @@
                 uiAlertsService.createErrorAlert(err);
             });
             savePromise.finally(function() {
-                me.reloadData();
+                vm.reloadData();
             });
         }
 
         // Create new Fiscal Period
-        me.createFiscalPeriod = function () {
+        vm.createFiscalPeriod = function () {
 
             var activeForm = $scope.fiscalPeriodForm;
 
@@ -86,7 +86,7 @@
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
             }
-            else if (me.period.startDate.getTime() > me.period.endDate.getTime()) {
+            else if (vm.period.startDate.getTime() > vm.period.endDate.getTime()) {
 
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert("Invalid start date and end date.");
@@ -94,14 +94,14 @@
             else {
 
                 accountingSvc.isInitialized.initialized = false;
-                var savePromise = accountingSvc.createFiscalPeriod(me.period);
+                var savePromise = accountingSvc.createFiscalPeriod(vm.period);
                 savePromise.then(function (result) {
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createSavedAlert();
-                        me.period.id = result.createdIds[0]; // we can only create 1 id
-                        me.reloadData();
-                        me.period = {};
+                        vm.period.id = result.createdIds[0]; // we can only create 1 id
+                        vm.reloadData();
+                        vm.period = {};
                     }
                 });
                 savePromise.catch(function (err) {
@@ -122,7 +122,7 @@
                 item.startDate = new Date(item.startDate);
                 item.endDate = new Date(item.endDate);
             });
-            me.gridOptions.data = data;
+            vm.gridOptions.data = data;
         });
 
         dataPromise.finally(function() {
@@ -130,25 +130,25 @@
         });
 
         //Delete fiscal period
-        me.deleteFiscalPeriod = function (rowsSelected) {
+        vm.deleteFiscalPeriod = function (rowsSelected) {
             var success = deleteService.confirmAndDelete(
                     'Delete the selected fiscal period cannot be reversed. Continue?', 
                     'sm',
                     rowsSelected,
                     'fiscal periods',
-                    me,
+                    vm,
                     accountingSvc.isInitialized.initialized,
                     uiAlertsService,
                     accountingSvc.deleteFiscalPeriod,
                     null,
                     function(res) {
-                        me.selectedPeriods = [];
+                        vm.selectedPeriods = [];
                     }
 
                 );           
         }
         
-        me.reloadData = function() {
+        vm.reloadData = function() {
             // Get Data
             var dataPromise = accountingSvc.getFiscalPeriods();
             dataPromise.then(function (data) {
@@ -156,7 +156,7 @@
                     item.startDate = new Date(item.startDate);
                     item.endDate = new Date(item.endDate);
                 });
-                me.gridOptions.data = data;
+                vm.gridOptions.data = data;
             });
 
             dataPromise.finally(function () {

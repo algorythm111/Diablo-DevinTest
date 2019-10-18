@@ -168,14 +168,14 @@
     </style>
 </head>
 <body>
-<div class="spinnercontainer">
-    <div class="vertical-center">
-        <img src="~/Areas/Reports/jQWidgets/styles/Spinner-1s-82px.svg"/>
-        <div id="processmsg">
-            Loading...
+    <div class="spinnercontainer">
+        <div class="vertical-center">
+            <img src="~/Areas/Reports/jQWidgets/styles/Spinner-1s-82px.svg" />
+            <div id="processmsg">
+                Loading...
+            </div>
         </div>
     </div>
-</div>
 
     <script type="text/javascript">
         var listnerUrl = "";
@@ -371,7 +371,7 @@
 
                         listenReport(url, reportformat);
                         var div = w.document.getElementById("processmsg");
-                        div.innerHTML =  htmlStr;
+                        div.innerHTML = htmlStr;
 
                     } catch (e) {
 

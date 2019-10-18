@@ -37,6 +37,7 @@ namespace EM.Entities.Securities.Configurations
             Property(e => e.LASTMODCOMPANYFIRMID).HasColumnName("LASTMODCOMPANYFIRMID").IsOptional();
             Property(e => e.LASTMODEMPSALESREPID).HasColumnName("LASTMODEMPSALESREPID").IsOptional();
             Property(e => e.WARRANTCOVERAGE).HasColumnName("WARRANTCOVERAGE").HasMaxLength(1).IsOptional();
+            Property(e => e.WARRANTCOVERAGEPERCENTAGE).HasColumnName("WARRANTCOVERAGEPERCENTAGE").HasPrecision(7, 4).IsOptional();
 
             // navigation properties
             HasRequired(e => e.BS__EMS_COMPANY).WithMany().HasForeignKey(e => e.COMPANYID);

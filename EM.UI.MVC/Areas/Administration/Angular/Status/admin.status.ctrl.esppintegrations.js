@@ -5,15 +5,15 @@
 
     headerControlFunction.$inject = ["$scope", "statusGateway", "$uibModal", "$q", "$location", "profileState", "uiAlertsService", "$window", "$state"];
     function headerControlFunction($scope, statusGateway, $uibModal, $q, $location, profileState, uiAlertsService, $window, $state) {
-        var me = this;
-        me.gateway = statusGateway;
-        me.profileState = profileState;
-        me.connectorCompanyId = 0;
-        me.esppProfile = {};
-        me.esppProfileLoading = true;
-        me.esppCompanyFileFilters = [];
+        var vm = this;
+        vm.gateway = statusGateway;
+        vm.profileState = profileState;
+        vm.connectorCompanyId = 0;
+        vm.esppProfile = {};
+        vm.esppProfileLoading = true;
+        vm.esppCompanyFileFilters = [];
 
-        me.spinner = {
+        vm.spinner = {
             active: true
         };
 
@@ -21,23 +21,23 @@
         uiAlertsService.clearAlerts();
 
         // initialize our profile
-        var profilePromise = me.profileState.reload();
+        var profilePromise = vm.profileState.reload();
         profilePromise.then(function () {
 
             var promises = [];
 
             // initialize company file filter info
-            var esppCompanyFileFiltersPromise = me.gateway.getEsppCompanyFileFilters();
+            var esppCompanyFileFiltersPromise = vm.gateway.getEsppCompanyFileFilters();
             promises.push(esppCompanyFileFiltersPromise);
 
             // initialize broker profile
-            var loadBrokerProfilePromise = me.gateway.getBrokerProfile();
+            var loadBrokerProfilePromise = vm.gateway.getBrokerProfile();
             promises.push(loadBrokerProfilePromise);
 
             loadBrokerProfilePromise.then(function (result) {
-                me.esppProfile = result;
-                me.connectorInterfaceType = result.connectorInterfaceType;
-                me.connectorCompanyId = result.connectorCompanyId;
+                vm.esppProfile = result;
+                vm.connectorInterfaceType = result.connectorInterfaceType;
+                vm.connectorCompanyId = result.connectorCompanyId;
 
                 if (result.connectorCompanyName.substr(0, 3) === "UBS") {
                     currentContext.set("ADMINISTRATION.STATUS.BROKERINTERFACE.UBS");
@@ -58,20 +58,20 @@
                     currentContext.set("ADMINISTRATION.STATUS.BROKERINTERFACE.MS");
                 }
 
-                if (me.esppProfile.importScheduleStart) {
-                    me.esppProfile.importScheduleStart = new Date(me.esppProfile.importScheduleStart);
+                if (vm.esppProfile.importScheduleStart) {
+                    vm.esppProfile.importScheduleStart = new Date(vm.esppProfile.importScheduleStart);
                 }
-                if (me.esppProfile.importScheduleEnd) {
-                    me.esppProfile.importScheduleEnd = new Date(me.esppProfile.importScheduleEnd);
+                if (vm.esppProfile.importScheduleEnd) {
+                    vm.esppProfile.importScheduleEnd = new Date(vm.esppProfile.importScheduleEnd);
                 }
-                if (me.esppProfile.exportScheduleStart) {
-                    me.esppProfile.exportScheduleStart = new Date(me.esppProfile.exportScheduleStart);
+                if (vm.esppProfile.exportScheduleStart) {
+                    vm.esppProfile.exportScheduleStart = new Date(vm.esppProfile.exportScheduleStart);
                 }
-                if (me.esppProfile.exportScheduleEnd) {
-                    me.esppProfile.exportScheduleEnd = new Date(me.esppProfile.exportScheduleEnd);
+                if (vm.esppProfile.exportScheduleEnd) {
+                    vm.esppProfile.exportScheduleEnd = new Date(vm.esppProfile.exportScheduleEnd);
                 }
 
-                me.esppProfile.connectorDataFilters.forEach(function (item) {
+                vm.esppProfile.connectorDataFilters.forEach(function (item) {
                     if (item.startDate) {
                         item.startDate = new Date(item.startDate);
                     }
@@ -80,46 +80,46 @@
                     }
                 });
 
-                if (me.connectorInterfaceType == "UDBI") {
+                if (vm.connectorInterfaceType == "UDBI") {
                     // BAML & Schwab fields
-                    me.connectorCompanyName = me.esppProfile.connectorCompanyName;
-                    me.udbiDescription = me.esppProfile.udbiDescription;
-                    me.releaseStartDate = me.esppProfile.releaseStartDate;
-                    me.releaseEndDate = me.esppProfile.releaseEndDate;
-                    me.fileDestination = me.esppProfile.fileDestination;
-                    me.approvalDateTime = me.esppProfile.approvalDateTime;
-                    me.approvedBy = me.esppProfile.approvedBy;
-                    me.approvedFlag = me.esppProfile.approvedFlag == "Y";
-                    me.lastRunDate = me.esppProfile.lastRunDate;
+                    vm.connectorCompanyName = vm.esppProfile.connectorCompanyName;
+                    vm.udbiDescription = vm.esppProfile.udbiDescription;
+                    vm.releaseStartDate = vm.esppProfile.releaseStartDate;
+                    vm.releaseEndDate = vm.esppProfile.releaseEndDate;
+                    vm.fileDestination = vm.esppProfile.fileDestination;
+                    vm.approvalDateTime = vm.esppProfile.approvalDateTime;
+                    vm.approvedBy = vm.esppProfile.approvedBy;
+                    vm.approvedFlag = vm.esppProfile.approvedFlag == "Y";
+                    vm.lastRunDate = vm.esppProfile.lastRunDate;
                 }
 
-                me.hideESPP = me.esppProfile.enableESPP == false;
-                me.hasAutomaticApproval = me.esppProfile.automaticApproval === true;
-                me.oneTimeApproval = me.esppProfile.oneTimeApproval;
+                vm.hideESPP = vm.esppProfile.enableESPP == false;
+                vm.hasAutomaticApproval = vm.esppProfile.automaticApproval === true;
+                vm.oneTimeApproval = vm.esppProfile.oneTimeApproval;
             });
 
             esppCompanyFileFiltersPromise
                 .then(function (result) {
-                    me.esppCompanyFileFilters = result.data;
+                    vm.esppCompanyFileFilters = result.data;
                 });
 
             $q.all(promises)
                 .then(function () {
-                    me.esppProfile.esppCompanyFileFilters = me.esppCompanyFileFilters;
-                    me.esppProfileLoading = false;
+                    vm.esppProfile.esppCompanyFileFilters = vm.esppCompanyFileFilters;
+                    vm.esppProfileLoading = false;
                 });
         });
 
         // data to be passed into the list page directive
-        me.datasource = { data: [] };
+        vm.datasource = { data: [] };
 
         // name of the page to be passed into the list page directive
-        me.pageName = "ESPP Integration";
+        vm.pageName = "ESPP Integration";
 
-        me.dataPager = function (pageSize, pageNum, theDate) {
+        vm.dataPager = function (pageSize, pageNum, theDate) {
             var deferredValue = $q.defer();
             var promises = {};
-            promises.transfers = me.gateway.getEsppTransfers(me.connectorCompanyId, pageSize, pageNum);
+            promises.transfers = vm.gateway.getEsppTransfers(vm.connectorCompanyId, pageSize, pageNum);
 
             $q.all(promises).then(function (results) {
                 var combined = { data: [], totalResults: results.transfers.totalResults };
@@ -145,18 +145,18 @@
 
                     if (item.status === 'Pending') {
                         if (day1 === day2 && mon1 === mon2 && year1 === year2) {
-                            me.hidePending = false;
-                            me.todayPendingCount = me.todayPendingCount + 1;
+                            vm.hidePending = false;
+                            vm.todayPendingCount = vm.todayPendingCount + 1;
                         }
                     }
                     if (item.status === 'Active' || item.status === 'Retrying') {
                         if (day1 === day2 && mon1 === mon2 && year1 === year2) {
-                            me.todayActiveCount = me.todayActiveCount + 1;
+                            vm.todayActiveCount = vm.todayActiveCount + 1;
                         }
                     }
                     if (item.isApproved) {
                         if (day1 === day2 && mon1 === mon2 && year1 === year2) {
-                            me.todayApprovalCount = me.todayApprovalCount + 1;
+                            vm.todayApprovalCount = vm.todayApprovalCount + 1;
                         }
                     }
 
@@ -168,7 +168,7 @@
         }
 
         // column definitions to be passed into the list page directive
-        me.columnDefs = [
+        vm.columnDefs = [
             { field: 'scheduleTime', width: 200, displayName: 'SCHEDULED TIME', visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'fileType', width: 300, displayName: 'FILE TYPE', visible: true, filter: { type: 'select' } },
             { field: 'transferType', width: 150, displayName: 'TRANSFER TYPE', visible: true, filter: { type: 'select' } },
@@ -189,7 +189,7 @@
         var enableDisableTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.enabledisablefiletransfer.html";
 
         // the grid will use this function to fire on-click
-        me.onclickfunc = function (row) {
+        vm.onclickfunc = function (row) {
             if (!row.hasErrors) {
                 return;
             }
@@ -209,7 +209,7 @@
             });
         }
 
-        me.exportNow = function () {
+        vm.exportNow = function () {
             uiAlertsService.clearAlerts();
             var modalInstance = $uibModal.open({
                 templateUrl: exportTemplate,
@@ -220,7 +220,7 @@
                 // feed these into the controller
                 resolve: {
                     profile: function () {
-                        return me.esppProfile;
+                        return vm.esppProfile;
                     }
                 }
             });
@@ -238,8 +238,8 @@
                 var exportAllFiles = result.exportAllFiles;
                 var selectedExportFileIds = result.selectedExportFileIds;
                 var exportPromise = exportAllFiles || !selectedExportFileIds
-                    ? me.gateway.esppIntegrationExport(connectorId, me.profileState.brokerId, exportType, asOfDate, includePrevious, startDate, endDate)
-                    : me.gateway.esppIntegrationExportByFileId(selectedExportFileIds, connectorId, me.profileState.brokerId, exportType, asOfDate, includePrevious, startDate, endDate);
+                    ? vm.gateway.esppIntegrationExport(connectorId, vm.profileState.brokerId, exportType, asOfDate, includePrevious, startDate, endDate)
+                    : vm.gateway.esppIntegrationExportByFileId(selectedExportFileIds, connectorId, vm.profileState.brokerId, exportType, asOfDate, includePrevious, startDate, endDate);
 
                 exportPromise.then(function () {
                     $window.location.reload();
@@ -252,7 +252,7 @@
             });
         }
 
-        me.exportAllocation = function () {
+        vm.exportAllocation = function () {
             uiAlertsService.clearAlerts();
             var modalInstance = $uibModal.open({
                 templateUrl: allocTemplate,
@@ -263,7 +263,7 @@
                 // feed these into the controller
                 resolve: {
                     profile: function () {
-                        return me.esppProfile;
+                        return vm.esppProfile;
                     }
                 }
             });
@@ -279,7 +279,7 @@
                 var endDate = result.exportEnd;
                 var includePrevious = result.includePrevious;
 
-                var allocPromise = me.gateway.esppExportForce(result);
+                var allocPromise = vm.gateway.esppExportForce(result);
 
                 allocPromise.then(function () {
                     $window.location.reload();
@@ -293,7 +293,7 @@
 
         }
 
-        me.importNow = function () {
+        vm.importNow = function () {
             uiAlertsService.clearAlerts();
             var modalInstance = $uibModal.open({
                 templateUrl: importTemplate,
@@ -304,10 +304,10 @@
                 // feed these into the controller
                 resolve: {
                     userProfile: function () {
-                        return me.profileState;
+                        return vm.profileState;
                     },
                     esppProfile: function () {
-                        return me.esppProfile;
+                        return vm.esppProfile;
                     }
                 }
             });
@@ -316,7 +316,7 @@
                 alert.message = "Submitting Import File...";
                 uiAlertsService.addNewAlert(alert);
 
-                var importPromise = me.gateway.esppIntegrationImport(result.connectorId, result.fileType.id, result.file);
+                var importPromise = vm.gateway.esppIntegrationImport(result.connectorId, result.fileType.id, result.file);
                 importPromise.then(function () {
                     $window.location.reload();
                 })
@@ -328,12 +328,12 @@
             });
         }
 
-        me.configureInterface = function () {
+        vm.configureInterface = function () {
             uiAlertsService.clearAlerts();
             $state.go('ESPPExportFilter');
         }
 
-        me.enableDisableFileTransfer = function () {
+        vm.enableDisableFileTransfer = function () {
             uiAlertsService.clearAlerts();
             var modalInstance = $uibModal.open({
                 templateUrl: enableDisableTemplate,
@@ -344,7 +344,7 @@
                 // feed these into the controller
                 resolve: {
                     profile: function () {
-                        return me.esppProfile;
+                        return vm.esppProfile;
                     }
                 }
             });
@@ -355,7 +355,7 @@
 
                 var connectorId = result.connectorId;
                 var enabledFileIds = result.selectedFileIds;
-                var enableDisableFilePromise = me.gateway.enableDisableFiles(connectorId, enabledFileIds);
+                var enableDisableFilePromise = vm.gateway.enableDisableFiles(connectorId, enabledFileIds);
 
                 enableDisableFilePromise.then(function () {
                     $window.location.reload();
@@ -368,45 +368,49 @@
             });
         }
 
-        me.actionList = [
+        vm.actionList = [
             {
                 displayName: 'Import Now',
-                action: me.importNow,
-                hide: me.esppProfileLoading
+                action: vm.importNow,
+                hide: vm.esppProfileLoading,
+                safeForReadOnly: false
             },
             {
                 displayName: 'Export Now',
-                action: me.exportNow,
-                hide: me.esppProfileLoading
+                action: vm.exportNow,
+                hide: vm.esppProfileLoading,
+                safeForReadOnly: false
             },
             {
                 displayName: 'Export Allocation',
-                action: me.exportAllocation,
-                hide: !me.enableBamlExports
+                action: vm.exportAllocation,
+                hide: !vm.enableBamlExports,
+                safeForReadOnly: false
             },
             {
                 displayName: 'Configure Interface',
-                action: me.configureInterface,
+                action: vm.configureInterface,
                 safeForReadOnly: false
             },
             {
                 displayName: 'Enable/Disable File Transfer',
-                action: me.enableDisableFileTransfer,
-                hide: me.esppProfileLoading
+                action: vm.enableDisableFileTransfer,
+                hide: vm.esppProfileLoading,
+                safeForReadOnly: false
             }
         ];
 
         $scope.$watch(function () {
-            return me.esppProfileLoading;
+            return vm.esppProfileLoading;
         }, function () {
-            me.actionList[0].hide = me.esppProfileLoading;
-            me.actionList[1].hide = me.esppProfileLoading;
-            me.actionList[2].hide = me.esppProfileLoading && !me.enableBamlExports;
-            me.actionList[4].hide = me.esppProfileLoading;
-            me.actionList[0].disabled = (me.esppProfile.importCount <= 0) || (me.esppProfile.queueCount > 0);
-            me.actionList[1].disabled = (me.esppProfile.exportCount <= 0) || (me.esppProfile.queueCount > 0);
-            me.actionList[2].disabled = (me.esppProfile.exportCount <= 0) || (me.esppProfile.queueCount > 0);
-            me.actionList[4].disabled = (me.esppProfile.exportCount <= 0) && (me.esppProfile.importCount <= 0);
+            vm.actionList[0].hide = vm.esppProfileLoading;
+            vm.actionList[1].hide = vm.esppProfileLoading;
+            vm.actionList[2].hide = vm.esppProfileLoading && !vm.enableBamlExports;
+            vm.actionList[4].hide = vm.esppProfileLoading;
+            vm.actionList[0].disabled = (vm.esppProfile.importCount <= 0) || (vm.esppProfile.queueCount > 0);
+            vm.actionList[1].disabled = (vm.esppProfile.exportCount <= 0) || (vm.esppProfile.queueCount > 0);
+            vm.actionList[2].disabled = (vm.esppProfile.exportCount <= 0) || (vm.esppProfile.queueCount > 0);
+            vm.actionList[4].disabled = (vm.esppProfile.exportCount <= 0) && (vm.esppProfile.importCount <= 0);
         });
     }
 
