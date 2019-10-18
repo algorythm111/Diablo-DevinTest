@@ -27,12 +27,9 @@ namespace EM.Entities.LongShares.Configurations
             Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
 
-            HasRequired(e => e.EMS_LONG_SHARES_LOT)
-                .WithRequiredDependent()
-                .WillCascadeOnDelete(true);
-
             HasOptional(e => e.EMS_ORDER)
-                .WithOptionalDependent()
+                .WithMany()
+                .HasForeignKey(e => e.ORDERID)
                 .WillCascadeOnDelete(false);
         }
     }
