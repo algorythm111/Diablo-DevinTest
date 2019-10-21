@@ -130,8 +130,9 @@
             if (vm.isLongSharesEnabled()) {
                 // If previous Exercise Status is not 'Transacted' or 'Settled 
                 // That means lot is not yet created.                    
-                if (vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.transacted
-                    && vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.settled) {
+                if (vm.transactionSvc.prevExerciseStatus !== null
+                &&  vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.transacted
+                &&  vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.settled) {
                     // Display a confirmation message to create lot when the exercise is saved.
                     $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
                         { size: "sm" })
