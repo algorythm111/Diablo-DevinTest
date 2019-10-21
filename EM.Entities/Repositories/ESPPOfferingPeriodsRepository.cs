@@ -2459,14 +2459,14 @@ namespace EM.Entities.Repositories
                                 purchasePrice = 0;
                             }
                             var p0 = new OracleParameter("inplanid", planId);
-                            var p1 = new OracleParameter("inshareprice", OracleDbType.Int32, ParameterDirection.Input);
+                            var p1 = new OracleParameter();
                             if (purchasePrice == 0)
                             {
-                                p1.Value = DBNull.Value;
+                                p1 = new OracleParameter("inshareprice", DBNull.Value);
                             }
                             else
                             {
-                                p1.Value = purchasePrice;
+                                p1 = new OracleParameter("inshareprice", purchasePrice);
                             }
                             var p2 = new OracleParameter("inofferingperiodid", offeringPeriodId);
                             var p3 = new OracleParameter("inpurchaseperiodid", purchasePeriodId);
@@ -2478,7 +2478,7 @@ namespace EM.Entities.Repositories
                             var p9 = new OracleParameter { ParameterName = "inequityholderids", Value = tempClob, OracleDbType = OracleDbType.Clob };
                             var p10 = new OracleParameter("outtrialresults", OracleDbType.Clob);
                             var p11 = new OracleParameter("outpricecnt", OracleDbType.Int32);
-                            var p12 = new OracleParameter("outsingleprice", OracleDbType.Int32);
+                            var p12 = new OracleParameter("outsingleprice", OracleDbType.Decimal);
                             var p13 = new OracleParameter("OutResult", OracleDbType.Varchar2, ParameterDirection.Output);
                             p13.Size = 1000;
 

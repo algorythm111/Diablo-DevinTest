@@ -29,7 +29,7 @@
             templateUrl: '/EM/Areas/Settings/Angular/Accounting/settings.accounting.tmpl.fiscalperiodsetup.html',
             controller: 'settingsAcctFiscalPeriodSetupController as ctrl',
             onEnter: function () {
-                currentContext.set('SETTINGS.ACCOUNTING.ACCOUNTINGSETUP');
+                currentContext.set('SETTINGS.ACCOUNTING.FISCALPERIODSETUP');
             }
         });
 

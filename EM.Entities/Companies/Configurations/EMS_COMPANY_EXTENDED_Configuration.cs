@@ -460,15 +460,16 @@ namespace EM.Entities.Companies.Configurations
                 .IsUnicode(false);
 
             Property(e => e.ESPPDEFAULTREPORTTYPE)
-            .IsUnicode(false);
+                .IsUnicode(false);
 
             Property(e => e.HIDEINTERACTIVE)
-            .IsFixedLength()
-            .IsUnicode(false);
+                .IsFixedLength()
+                .IsUnicode(false);
 
             Property(e => e.HIDEINTERACTIVEV1)
                 .IsFixedLength()
                 .IsUnicode(false);
+
         }
     }
 }

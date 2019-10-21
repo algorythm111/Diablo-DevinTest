@@ -1,2 +1,0 @@
-Required	Required	Required
-Equity Holder Code	Termination Date  MM/DD/YYYY	Termination Type Voluntary Involuntary Death Retirement Cause Disability

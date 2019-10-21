@@ -109,8 +109,8 @@ namespace EM.Entities.Repositories
                 ShowChat = c.SHOWCHAT,
                 publiclyTraded = c.PUBLICLYTRADED,
                 HideInteractive = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
-                EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG,
-                HideInteractiveV1 = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1
+                HideInteractiveV1 = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
+                EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG
             }).FirstOrDefault();
 
             var internalId = context.Database.SqlQuery<int>("SELECT nt.INTERNALID FROM NETSUITE_CUST_DATA nt, BS__EMS_COMPANY cc WHERE cc.companyid = :companyId AND trim(nt.CUSTENTITY_EASI_EMS_ID) = to_char(cc.companyid)", companyId).FirstOrDefault();
@@ -139,9 +139,9 @@ namespace EM.Entities.Repositories
                     State = entity.State
                 },
                 HideInteractive = entity.HideInteractive,
+                HideInteractiveV1 = entity.HideInteractiveV1,
                 EnablePGV = entity.EnablePGV.Equals("y", StringComparison.InvariantCultureIgnoreCase),
-                EnableLongShares = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled,
-                HideInteractiveV1 = entity.HideInteractiveV1
+                EnableLongShares = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled
             };
         }
 
@@ -1706,6 +1706,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PRT_SHOWCANCELEDGRANTS = pp.ShowAllCanceledGrants ? "Y" : "N";
             entity.PPT_PRT_SHOWREPRICEDGRANTS = pp.ShowAllRepricedGrants ? "Y" : "N";
             entity.PPT_PRT_SHOWLONGSHARES = pp.ShowLongShares ? "Y" : "N";
+            entity.PPT_PRT_SHOWWARRANTS = pp.ShowWarrants ? "Y" : "N";
 
             // Portfolio Columns Settings
             // stock option
@@ -1783,6 +1784,16 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_SF_CONVERSIONSECURITY = pc.SFConversionSecurity ? "Y" : "N";
             entity.PPT_PC_SF_CONVERTED = pc.SFConverted ? "Y" : "N";
             entity.PPT_PC_SF_CONVERSIONDATE = pc.SFConversionDate ? "Y" : "N";
+            // performance options
+            entity.PPT_PC_POGRANTNUM = pc.POGrantNumber ? "Y" : "N";
+            entity.PPT_PC_POACTION = pc.POAction ? "Y" : "N";
+            entity.PPT_PC_POGRANTTYPE = pc.POGrantType ? "Y" : "N";
+            entity.PPT_PC_POGRANTDATE = pc.POGrantDate ? "Y" : "N";
+            entity.PPT_PC_POSHARESGRANTED = pc.POSharesGranted ? "Y" : "N";
+            entity.PPT_PC_POUNVESTEDOUTSTANDING = pc.POUnvestedOutstanding ? "Y" : "N";
+            entity.PPT_PC_POEXCERCISED = pc.POExcercised ? "Y" : "N";
+            entity.PPT_PC_POEXCERCISABLE = pc.POExcercisable ? "Y" : "N";
+            entity.PPT_PC_POGRANTPRICE = pc.POGrantPrice ? "Y" : "N";
 
             if (EntityAddedOrHasChanges(entity))
             {
@@ -1980,7 +1991,17 @@ namespace EM.Entities.Repositories
                 SFEstimatedConversionShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_ESTCONVERSIONSHRS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConversionSecurity = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONSECURITY, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SFConverted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERTED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                SFConversionDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase)
+                SFConversionDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SF_CONVERSIONDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                // Performance Options
+                POGrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTNUM, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POAction = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POACTION, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGrantType = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTTYPE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGrantDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POSharesGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POSHARESGRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POUnvestedOutstanding = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POUNVESTEDOUTSTANDING, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POExcercised = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEXCERCISED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POExcercisable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEXCERCISABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POGrantPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTPRICE, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
 
@@ -1991,7 +2012,8 @@ namespace EM.Entities.Repositories
                 // Portfolio Page Settings
                 ShowAllCanceledGrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWCANCELEDGRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowAllRepricedGrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWREPRICEDGRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
-                ShowLongShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWLONGSHARES, "Y", StringComparison.InvariantCultureIgnoreCase)
+                ShowLongShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWLONGSHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowWarrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWWARRANTS, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
         /// <summary>

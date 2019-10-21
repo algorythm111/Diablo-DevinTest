@@ -3,14 +3,15 @@
 
     angular.module('settings.accounting').controller('settingsAcctTaxEntitySetupController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$uibModal", "$q", "$scope", "validationService", "uiGridConstants", "deleteService", "$localStorage", "$confirm"];
+    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$uibModal", "$q", "$scope", "validationService", "uiGridConstants", "deleteService", "$localStorage", "$confirm", "isReadOnly"];
 
-    function controllerFn(accountingSvc, uiAlertsService, $uibModal, $q, $scope, validationService, uiGridConstants, deleteService, $localStorage, $confirm) {
-        var me = this;
+    function controllerFn(accountingSvc, uiAlertsService, $uibModal, $q, $scope, validationService, uiGridConstants, deleteService, $localStorage, $confirm, isReadOnly) {
+        var vm = this;
         accountingSvc.isInitialized.initialized = false;
-        me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-        me.selectedRows = [];
-        me.gridOptions = {
+        vm.safeForReadOnly = isReadOnly.getReadOnly();
+
+        vm.selectedRows = [];
+        vm.gridOptions = {
             columnDefs: [
                 { field: 'taxEntityCode', displayName: 'Tax Entity Code', enableColumnMenu: false, enableCellEdit: true },
                 { field: 'taxEntityDescription', displayName: 'Tax Entity Description', enableColumnMenu: false, enableCellEdit: true },
@@ -49,7 +50,7 @@
         accountingSvc.isInitialized.intialized = false;
 
         // Show Tax Entity Rates
-        me.showTaxEntityRatesModal = function(taxEntityId) {
+        vm.showTaxEntityRatesModal = function(taxEntityId) {
             $uibModal.open({
                 templateUrl: "/em/Areas/Settings/Angular/Accounting/settings.accounting.tmpl.taxentityrates.html",
                 controller: "taxEntityRatesController",
@@ -65,7 +66,7 @@
         }
 
         // Create Tax Entity
-        me.createTaxEntity = function () {
+        vm.createTaxEntity = function () {
             var activeForm = $scope.taxEntityForm;
 
             if (activeForm.$error.required) {
@@ -77,7 +78,7 @@
             else {
                 accountingSvc.isInitialized.initialized = false;
 
-                var savePromise = accountingSvc.createTaxEntity(me.taxEntity);
+                var savePromise = accountingSvc.createTaxEntity(vm.taxEntity);
                 var alert = {
                     type: "info",
                     message: "Saving Tax Entity..."
@@ -91,9 +92,9 @@
                             message: "Saved."
                         }
                         uiAlertsService.addNewAlert(alert);
-                        me.taxEntity.id = result.createdIds[0];
-                        me.gridOptions.data.push(me.taxEntity);
-                        me.taxEntity = {};
+                        vm.taxEntity.id = result.createdIds[0];
+                        vm.gridOptions.data.push(vm.taxEntity);
+                        vm.taxEntity = {};
                     } else {
                         result.externalErrors.forEach();
                     }
@@ -110,7 +111,7 @@
         }
 
         // Save Tax Entity
-        me.saveChangesFn = function (rowEntity, oldValue) {
+        vm.saveChangesFn = function (rowEntity, oldValue) {
             uiAlertsService.createSavingAlert();
             var taxEntity = {
                 id: rowEntity.id,
@@ -122,7 +123,7 @@
             var savePromise = accountingSvc.updateTaxEntity(taxEntity);
             savePromise.then(function (result) {
                 if (result.successful) {
-                    me.reloadData();
+                    vm.reloadData();
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createSavedAlert();
                 }
@@ -136,28 +137,28 @@
         }
 
         // Delete Selected
-        me.deleteSelected = function () {
+        vm.deleteSelected = function () {
 
             var success = deleteService.confirmAndDelete(
                'Deleting these tax entities cannot be reversed. Continue?',
                'sm',
-               me.selectedRows,
+               vm.selectedRows,
                'tax entity codes',
-               me,
+               vm,
                accountingSvc.isInitialized.initialized,
                uiAlertsService,
                accountingSvc.deleteTaxEntity,
                 null,
                 function(res) {
-                    me.selectedRows = [];
+                    vm.selectedRows = [];
                 }
               );
         }
 
-        me.reloadData = function() {
+        vm.reloadData = function() {
             var dataPromise = accountingSvc.getTaxEntities();
             dataPromise.then(function (data) {
-                me.gridOptions.data = data;
+                vm.gridOptions.data = data;
             });
 
             dataPromise.finally(function () {
@@ -168,7 +169,7 @@
         // Load data
         var dataPromise = accountingSvc.getTaxEntities();
         dataPromise.then(function (data) {
-            me.gridOptions.data = data;
+            vm.gridOptions.data = data;
         });
 
         dataPromise.finally(function () {

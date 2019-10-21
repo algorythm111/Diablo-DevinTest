@@ -125,5 +125,7 @@ namespace EM.Entities.Exercises
         public virtual EMS_EXERCISE_ORDER_CANC_REASON EMS_EXERCISE_ORDER_CANC_REASON { get; set; }
 
         public virtual EMS_ORDER_TYPE EMS_ORDER_TYPE { get; set; }
+
+        public virtual EMS_FIX_ORDER EMS_FIX_ORDER { get; set; }
     }
 }

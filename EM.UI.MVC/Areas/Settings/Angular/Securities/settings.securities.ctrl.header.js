@@ -448,8 +448,8 @@
             return false;
         }
 
-        // if current role is ESPP Plan Admin, disable the Seed Capital view
-        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin) {
+        // if current role is ESPP Plan Admin or ESPP accounting admin, disable the Seed Capital view
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             return false;
         }
 

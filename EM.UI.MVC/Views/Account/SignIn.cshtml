@@ -50,18 +50,17 @@
             <div class="container">
                 <div class="login-form">
                     <div class="row">
-                        <div class="col-md-4"></div>
-                        <div class="col-md-4 text-center login-center">
-
-                            @if (isTdaEnv)
-                            {
-                                <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/logo-black.svg")">
-                            }
-                            else
-                            {
-                                <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/trans-background.png")">
-                            }
-
+                        <div class="col-md-12 text-center login-center">
+                            <div class="logo-wrapper">
+                                @if (isTdaEnv)
+                                {
+                                    <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/logo-black.svg")">
+                                }
+                                else
+                                {
+                                    <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/trans-background.png")">
+                                }
+                            </div>
                             @*<p class="login-content-text">Welcome to the new Equity Management login page.</p>*@
                             <form action="" method="POST">
                                 @Html.AntiForgeryToken()
@@ -87,7 +86,6 @@
                                 }
                             </div>
                         </div>
-                        <div class="col-md-4"></div>
                     </div>
 
                 </div>

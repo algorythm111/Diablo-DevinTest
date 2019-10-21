@@ -1,20 +1,20 @@
 ﻿(function () {
     angular.module("reports.batch").controller("batchQueueCtrl", ctrlFn);
 
-    ctrlFn.$inject = ["batchReportSvc", "batchReportGatewaySvc", "$scope", "$state", "deleteService", "uiAlertsService", "downloadFileSvc"];
+    ctrlFn.$inject = ["batchReportSvc", "batchReportGatewaySvc", "$scope", "$state", "deleteService", "uiAlertsService", "downloadFileSvc", "isReadOnly"];
 
-    function ctrlFn(batchReportSvc, batchReportGatewaySvc, $scope, $state, deleteService, uiAlertsService, downloadFileSvc) {
-        var me = this;
+    function ctrlFn(batchReportSvc, batchReportGatewaySvc, $scope, $state, deleteService, uiAlertsService, downloadFileSvc, isReadOnly) {
+        var vm = this;
         uiAlertsService.clearAlerts();
-        me.downloadFileSvc = downloadFileSvc;
-        me.batchReportSvc = batchReportSvc;
-        me.batchReportSvc.isInitialized.initialized = false;
+        vm.downloadFileSvc = downloadFileSvc;
+        vm.batchReportSvc = batchReportSvc;
+        vm.batchReportSvc.isInitialized.initialized = false;
 
-        me.gateway = batchReportGatewaySvc;
-        me.pageName = "Batch  Queue";
+        vm.gateway = batchReportGatewaySvc;
+        vm.pageName = "Batch  Queue";
         $scope.selectedRows = { rows: [] };
        
-        me.columnDefs = [
+        vm.columnDefs = [
             { field: "jobBRSID", displayName: "JOB NUMBER", visible: true, enableColumnMenu: false },
             { field: "requestor", displayName: "REQUESTOR", visible: true, enableColumnMenu: false },
             { field: "reportName", displayName: "REPORT NAME", visible: true, enableColumnMenu: false },
@@ -47,26 +47,26 @@
             }
         ];
 
-        me.gridScopeObjects = {
+        vm.gridScopeObjects = {
             downloadFile: function (jobId, type) {
-                me.batchReportSvc.isInitialized.initialized = false;
-                var promise = me.batchReportSvc.downloadFile(jobId, type);
+                vm.batchReportSvc.isInitialized.initialized = false;
+                var promise = vm.batchReportSvc.downloadFile(jobId, type);
                 promise.then(function(data) {
                     var headers = data.headers;
                     var fileName = headers["content-disposition"].split("=").splice(-1)[0];
                     var contentType = headers["content-type"];
 
-                    me.downloadFileSvc.downloadFile(data.data, fileName, contentType);
-                    me.batchReportSvc.isInitialized.initialized = true;
+                    vm.downloadFileSvc.downloadFile(data.data, fileName, contentType);
+                    vm.batchReportSvc.isInitialized.initialized = true;
                 });
             },
             deleteFile: function (entity, type) {
-                me.batchReportSvc.isInitialized.initialized = false;
+                vm.batchReportSvc.isInitialized.initialized = false;
                 var jobId = entity.jobId;
-                var promise = me.batchReportSvc.deleteFile(jobId, type);
+                var promise = vm.batchReportSvc.deleteFile(jobId, type);
                 promise.then(function (response) {
 
-                    me.batchReportSvc.isInitialized.initialized = true;
+                    vm.batchReportSvc.isInitialized.initialized = true;
                     if (type === 1)
                         entity.pdfExists = false;
                     else if (type === 2)
@@ -92,41 +92,41 @@
             }
         };
 
-        var dataPromise = me.batchReportSvc.getBatchQueue();
-        me.datasourcePromise = dataPromise;
-        me.datasourcePromise.then(function () {
-            me.batchReportSvc.isInitialized.initialized = true;
+        var dataPromise = vm.batchReportSvc.getBatchQueue();
+        vm.datasourcePromise = dataPromise;
+        vm.datasourcePromise.then(function () {
+            vm.batchReportSvc.isInitialized.initialized = true;
         });
         
-        me.reloadData = function () {
-            me.batchReportSvc.isInitialized.initialized = false;
-            var dataPromise = me.batchReportSvc.getBatchQueue();
-            me.datasourcePromise = dataPromise;
+        vm.reloadData = function () {
+            vm.batchReportSvc.isInitialized.initialized = false;
+            var dataPromise = vm.batchReportSvc.getBatchQueue();
+            vm.datasourcePromise = dataPromise;
         }
 
-        me.refreshList = function () { };
+        vm.refreshList = function () { };
 
-        me.deleteSelected = function () {
+        vm.deleteSelected = function () {
             deleteService.confirmAndDelete(
                 "Deleting a report job is permanent and cannot be undone.  Continue?",
                 "sm",
                 $scope.selectedRows.rows,
                 "batch jobs",
-                me,
-                me.batchReportSvc.isInitialized.initialized,
+                vm,
+                vm.batchReportSvc.isInitialized.initialized,
                 uiAlertsService,
-                me.batchReportSvc.deleteBatchReportJob,
+                vm.batchReportSvc.deleteBatchReportJob,
                 ["jobId"]);
         };
 
-        me.actionList = [
+        vm.actionList = [
            {
                displayName: "REFRESH",
-               action: me.reloadData
+               action: vm.reloadData
            },
            {
                displayName: "DELETE SELECTED",
-               action: me.deleteSelected,
+               action: vm.deleteSelected,
                safeForReadOnly: false
            }
         ];
@@ -135,13 +135,13 @@
             function() {
                 var action;
                 if ($scope.selectedRows.rows.length === 0) {
-                    action = _.where(me.actionList,
+                    action = _.where(vm.actionList,
                     {
                         displayName: 'DELETE SELECTED'
                     });
                     if (action && action.length === 1) action[0].disabled = true;
                 } else {
-                    action = _.where(me.actionList,
+                    action = _.where(vm.actionList,
                     {
                         displayName: 'DELETE SELECTED'
                     });

@@ -6,57 +6,57 @@
     ctrl.$inject = ["$scope", "statusGateway", "$uibModal", "$q", "$location", "profileState", "uiAlertsService", "$window", "$state"];
     function ctrl($scope, statusGateway, $uibModal, $q, $location, profileState, uiAlertsService, $window, $state) {
     
-        var me = this;
-        me.gateway = statusGateway;
-        me.profileState = profileState;
-        me.connectorCompanyId = 0;
-        me.esppProfile = {};
-        me.defaultConfig = {};
+        var vm = this;
+        vm.gateway = statusGateway;
+        vm.profileState = profileState;
+        vm.connectorCompanyId = 0;
+        vm.esppProfile = {};
+        vm.defaultConfig = {};
 
         // initialize our profile
-        var profilePromise = me.profileState.reload();
+        var profilePromise = vm.profileState.reload();
         profilePromise.then(function () {
-            var loadBrokerProfilePromise = me.gateway.getBrokerProfile();
+            var loadBrokerProfilePromise = vm.gateway.getBrokerProfile();
             loadBrokerProfilePromise.then(function (result) {
-                me.esppProfile = result;
-                me.connectorInterfaceType = result.connectorInterfaceType;
-                me.connectorCompanyId = result.connectorCompanyId;
+                vm.esppProfile = result;
+                vm.connectorInterfaceType = result.connectorInterfaceType;
+                vm.connectorCompanyId = result.connectorCompanyId;
             });
         });
         
-        me.pageName = "ESPP Integration > Export Filters";
-        me.spinner = {
+        vm.pageName = "ESPP Integration > Export Filters";
+        vm.spinner = {
             active: true
         };
 
         // data for the list page
-        me.dataPager = function () {
+        vm.dataPager = function () {
             var deferredValue = $q.defer();
-            var connectorId = me.esppProfile.connectorId;
+            var connectorId = vm.esppProfile.connectorId;
             var promises = {};
 
-            promises.filterPromise = me.gateway.getEsppFilters(me.connectorCompanyId);
+            promises.filterPromise = vm.gateway.getEsppFilters(vm.connectorCompanyId);
 
             $q.all(promises).then(function (results) {
 
                 // build the UI for existing filters
                 var combined = { data: [], totalResults: results.filterPromise.data.filters.length };
                 results.filterPromise.data.filters.forEach(function (item) {
-                    item.siteDisplay = item.siteID != null ? me.buildSiteDisplay(item.siteID) : "";
-                    item.filterDisplay = item.filter != null ? me.buildFilterDisplay(item.filter) : "";
-                    item.scheduleDisplay = item.scheduleType != null ? me.buildScheduleDisplay(item.scheduleType, item.scheduleDay) : "";
-                    item.headerFooterDisplay = item.headerFooter ? me.buildHeaderFooterDisplay(item.headerFooter === "Y") : "";
+                    item.siteDisplay = item.siteID != null ? vm.buildSiteDisplay(item.siteID) : "";
+                    item.filterDisplay = item.filter != null ? vm.buildFilterDisplay(item.filter) : "";
+                    item.scheduleDisplay = item.scheduleType != null ? vm.buildScheduleDisplay(item.scheduleType, item.scheduleDay) : "";
+                    item.headerFooterDisplay = item.headerFooter ? vm.buildHeaderFooterDisplay(item.headerFooter === "Y") : "";
                     combined.data.push(item);
                 });
                 
                 // sets the default filter configuration
                 if (results.filterPromise.data.defaultFilter != null) {
-                    me.defaultConfig = results.filterPromise.data.defaultFilter;
+                    vm.defaultConfig = results.filterPromise.data.defaultFilter;
                 }
 
                 // sets the user restrictions 
                 if (results.filterPromise.data.defaultConfiguration != null) {
-                    me.defaultConfiguration = results.filterPromise.data.defaultConfiguration;
+                    vm.defaultConfiguration = results.filterPromise.data.defaultConfiguration;
                 }
 
                 deferredValue.resolve(combined);
@@ -66,7 +66,7 @@
         }
 
         // column definitions to be passed into the list page directive
-        me.columnDefs = [
+        vm.columnDefs = [
             { field: 'fileID', minWidth: 250, displayName: 'FILE IDENTIFIER', visible: true, enableColumnMenu: false },
             { field: 'type', width: 75, displayName: 'TYPE', visible: true, enableColumnMenu: false },
             { field: 'filterDisplay', width: 75, displayName: 'FILTER', visible: true, enableColumnMenu: false },
@@ -78,16 +78,16 @@
             { field: 'holidayProcessing', width: 200, displayName: 'HOLIDAY PROCESSING', visible: true, enableColumnMenu: false }
         ];
 
-        me.onFileConfigListClick = function (row) {
-            me.updateFileConfig("Edit", row);
+        vm.onFileConfigListClick = function (row) {
+            vm.updateFileConfig("Edit", row);
         };
 
-        me.refresh = function () {
+        vm.refresh = function () {
             $state.reload();
         }
 
         // builds the string shown on the grid for siteID
-        me.buildSiteDisplay = function (siteId) {
+        vm.buildSiteDisplay = function (siteId) {
             var siteDisplay = "";
             siteId.forEach(function (id) {
                 if (siteDisplay.length > 0) {
@@ -100,7 +100,7 @@
         }
 
         // builds the string shown on the grid for filter
-        me.buildFilterDisplay = function (filter) {
+        vm.buildFilterDisplay = function (filter) {
             var filterDisplay = "";
             if (typeof filter === 'string') {
                 filter = Array(filter);
@@ -115,7 +115,7 @@
         }
 
         // builds the string to show on grid for schedule
-        me.buildScheduleDisplay = function(scheduleType, scheduleDay) {
+        vm.buildScheduleDisplay = function(scheduleType, scheduleDay) {
             if (scheduleDay && scheduleDay.length > 0) {
                 if (scheduleType && "Weekly" === scheduleType) {
                     return scheduleType + ", on " + scheduleDay + "s";
@@ -133,15 +133,15 @@
         }
 
         // builds the string to show on grid for header/footer
-        me.buildHeaderFooterDisplay = function (headerFooter) {
+        vm.buildHeaderFooterDisplay = function (headerFooter) {
             return headerFooter ? "Yes" : "No";
         }
 
-        me.addFileConfig = function() {
-            me.updateFileConfig("New", me.defaultConfig);
+        vm.addFileConfig = function() {
+            vm.updateFileConfig("New", vm.defaultConfig);
         }
 
-        me.updateFileConfig = function (type, item) {
+        vm.updateFileConfig = function (type, item) {
             uiAlertsService.clearAlerts();
 
             // template locator
@@ -156,42 +156,42 @@
                 size: 'medium',
                 scope: $scope,
                 resolve: {
-                    connectorCompanyId: me.connectorCompanyId,
+                    connectorCompanyId: vm.connectorCompanyId,
                     filterConfig: angular.copy(item),
                     modalPageName: function () { return type === "New" ? "Add New File Configuration" : "Edit File Configuration" },
-                    defaultConfiguration: me.defaultConfiguration
+                    defaultConfiguration: vm.defaultConfiguration
                 }
             });
 
             modalInstance.result.then(function (result) {
                 uiAlertsService.clearAlerts();
-                me.spinner.active = true;
+                vm.spinner.active = true;
                 alert.type = "info";
                 alert.message = type === "New" ? "Adding Configuration..." : "Updating Configuration...";
                 uiAlertsService.addNewAlert(alert);
 
-                var savePromise = me.gateway.updateEsppFilter(me.connectorCompanyId, result);
+                var savePromise = vm.gateway.updateEsppFilter(vm.connectorCompanyId, result);
                 savePromise.then(function () {
                         uiAlertsService.clearAlerts();
                         alert.type = "success";
                         alert.message = type === "New" ? "Configuration Added Successfully" : "Update Successful";
                         uiAlertsService.addNewAlert(alert);
-                        me.refresh();
+                        vm.refresh();
                     })
                     .catch(function (err) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
-                        me.spinner.active = false;
+                        vm.spinner.active = false;
                     });
                 return;
             });
             
         };
 
-        me.deleteFileConfig = function () {
+        vm.deleteFileConfig = function () {
             uiAlertsService.clearAlerts();
             var deleteItems = [];
-            me.selectedFileConfigs.forEach(function (item) {
+            vm.selectedFileConfigs.forEach(function (item) {
                 deleteItems.push(item.connectorCompanyFileId);
             });
             if (deleteItems.length === 0) {
@@ -203,32 +203,34 @@
             alert.type = "info";
             alert.message = "Deleting Selected...";
             uiAlertsService.addNewAlert(alert);
-            me.spinner.active = true;
+            vm.spinner.active = true;
 
-            var delPromise = me.gateway.deleteEsppFilter(me.connectorCompanyId, deleteItems);
+            var delPromise = vm.gateway.deleteEsppFilter(vm.connectorCompanyId, deleteItems);
             delPromise.then(function () {
                     uiAlertsService.clearAlerts();
                     alert.type = "success";
                     alert.message = "Delete Successful";
                     uiAlertsService.addNewAlert(alert);
-                    me.spinner.active = false;
-                    me.refresh();
+                    vm.spinner.active = false;
+                    vm.refresh();
                 })
                 .catch(function (err) {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(err);
-                    me.spinner.active = false;
+                    vm.spinner.active = false;
                 });
         };
 
-        me.actionList = [
+        vm.actionList = [
             {
                 displayName: 'Add New File Configuration',
-                action: me.addFileConfig
+                action: vm.addFileConfig,
+                safeForReadOnly: false
             },
             {
                 displayName: 'Delete Selected',
-                action: me.deleteFileConfig
+                action: vm.deleteFileConfig,
+                safeForReadOnly: false
             }
         ];
 
