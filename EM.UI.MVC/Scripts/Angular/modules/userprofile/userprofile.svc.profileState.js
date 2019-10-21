@@ -45,7 +45,6 @@
         me.hideInteractive = 'N';
         me.hideInteractiveV1 = 'N';       
         me.enableLongShares = 'N';
-        me.hideInteractiveV1 = "N";
         me.enablePendo = true;
         me.enableSeedCapital = false;
         me.enableTotango = false;
@@ -226,7 +225,6 @@
             me.hideInteractive = me.storage["hideInteractive"];
             me.hideInteractiveV1 = me.storage["hideInteractiveV1"];
             me.enableLongShares = me.storage["enableLongShares"];            
-            me.hideInteractiveV1 = me.storage["hideInteractiveV1"];
             me.enablePendo = me.storage["enablePendo"];
             me.enableSeedCapital = me.storage["enableSeedCapital"];
             me.enableTotango = me.storage["enableTotango"];
@@ -276,8 +274,7 @@
             me.storage["channelPartnerId"] = me.channelPartnerId;
             me.storage["hideInteractive"] = me.hideInteractive; 
             me.storage["hideInteractiveV1"] = me.hideInteractiveV1; 
-            me.storage["enableLongShares"] = me.enableLongShares;             
-            me.storage["hideInteractiveV1"] = me.hideInteractiveV1; 
+            me.storage["enableLongShares"] = me.enableLongShares;          
             me.storage["enablePendo"] = me.enablePendo;
             me.storage["enableSeedCapital"] = me.enableSeedCapital;
             me.storage["enableTotango"] = me.enableTotango;

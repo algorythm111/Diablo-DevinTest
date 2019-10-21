@@ -540,7 +540,7 @@ namespace EM.Services.Controllers
 
             var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
             var dto = new ReportPoolingResultDTO();
-            var done = false;
+
             dto.RunTime = starttime;
             if (batchJob != null)
             {

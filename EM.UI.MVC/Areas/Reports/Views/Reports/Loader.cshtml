@@ -572,19 +572,19 @@
             vm.deleteComputedColumnUrl;
             vm.isChangeForSaving;
             vm.isChangeReportUserCode;
+            
             //construct this
-            vm.reportUserCode;
-            vm.reportUserCode;
             vm.hashinputvar;
             vm.hashnumber;
+            
             //keepAlive
-            me.lastTimeUpdate;
-            me.waitingTime;
-            me.keepAliveUrl;
-            me.isKeepAlive;
+            vm.lastTimeUpdate;
+            vm.waitingTime;
+            vm.keepAliveUrl;
+            vm.isKeepAlive;
 
             //deleteReport
-            me.deleteReportUrl;
+            vm.deleteReportUrl;
 
             //save report params
             vm.interactiveDataId;
@@ -623,7 +623,7 @@
                     interactiveJSON: JSON.stringify(CustomJQX.getCustomSaveStateObj()),
                     IsCreateNew: createNew
                 };   
-                if (!createNew && me.isStandard) {
+                if (!createNew && vm.isStandard) {
                     customInteractiveReport.reportCode = vm.reportUserCode;
                     customInteractiveReport.reportTitle = vm.reportTitle;
                 }

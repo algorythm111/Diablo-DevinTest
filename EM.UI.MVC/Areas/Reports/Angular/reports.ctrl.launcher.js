@@ -3,8 +3,8 @@
 
     angular.module("reports").controller("launchReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "roleEnum", , "deleteService"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, roleEnum,deleteService) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "roleEnum", "deleteService"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, roleEnum, deleteService) {
 
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
@@ -138,7 +138,7 @@
             }
         }
 
-        vm.runStandard = function (withOutKeepAlive) {
+        vm.runStandard = function(withOutKeepAlive) {
             if (!withOutKeepAlive)
                 if (vm.keepAlive(true, 1)) {
                     return;
@@ -153,24 +153,25 @@
 
             if (promise === "undefined" || vm.reportService.reportFormat === "html") return;
 
-            if (promise !== "undefined")
-            {
-            promise.then(function (response) {
+            if (promise !== "undefined") {
+                promise.then(function(response) {
                     // detected octet-stream means I'm receiving a csv.
-                    if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
+                    if (response.headers !== undefined &&
+                        response.headers["content-type"] === "application/octet-stream") {
                         var headers = response.headers;
                         var fileName = headers["content-disposition"].split("=").splice(-1)[0];
                         var contentType = headers["content-type"];
 
-                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+                        vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
 
-                    vm.reportService.isInitialized.initialized = true;
-                    return;
-                }
-            });
+                        vm.reportService.isInitialized.initialized = true;
+                        return;
+                    }
+                });
+            }
         };
 
-        vm.runStandardV1 = function (withOutKeepAlive) {
+        vm.runStandardV1 = function(withOutKeepAlive) {
             if (!withOutKeepAlive)
                 if (vm.keepAlive(true, 2)) {
                     return;
@@ -185,9 +186,10 @@
 
             if (promise === "undefined" || vm.reportService.reportFormat === "html") return;
 
-            promise.then(function (response) {
+            promise.then(function(response) {
                 // detected octet-stream means I'm receiving a csv.
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
+                if (response.headers !== undefined &&
+                    response.headers["content-type"] === "application/octet-stream") {
                     var headers = response.headers;
                     var fileName = headers["content-disposition"].split("=").splice(-1)[0];
                     var contentType = headers["content-type"];
@@ -200,7 +202,7 @@
             });
         };
 
-        vm.runInteractive = function (withOutKeepAlive) {
+        vm.runInteractive = function(withOutKeepAlive) {
             if (!withOutKeepAlive)
                 if (vm.keepAlive(true, 3)) {
                     return;
@@ -213,7 +215,9 @@
             vm.totangoLogging(vm.reportService.reportCode);
             var promise = vm.reportService.runInteractiveReport();
 
-            if (promise === "undefined") { return; }
+            if (promise === "undefined") {
+                return;
+            }
 
             //RunModalPromise(vm.reportService.runInteractiveReport(),
             //    "/em/Areas/Reports/Angular/reports.modal.interactiveReportView.html",
@@ -221,7 +225,7 @@
             //);
         };
 
-        vm.runInteractiveV1 = function (withOutKeepAlive) {
+        vm.runInteractiveV1 = function(withOutKeepAlive) {
             if (!withOutKeepAlive)
                 if (vm.keepAlive(true, 4)) {
                     return;
@@ -234,15 +238,17 @@
             vm.totangoLogging(vm.reportService.reportCode);
             var promise = vm.reportService.runInteractiveReportV1();
 
-            if (promise === "undefined") { return; }
+            if (promise === "undefined") {
+                return;
+            }
 
             //RunModalPromise(vm.reportService.runInteractiveReport(),
             //    "/em/Areas/Reports/Angular/reports.modal.interactiveReportView.html",
             //    "interactiveViewCtrl"
             //);
         };
-        
-        vm.runHandsFree = function (withOutKeepAlive) {
+
+        vm.runHandsFree = function(withOutKeepAlive) {
             if (!withOutKeepAlive)
                 if (vm.keepAlive(true, 5)) {
                     return;
@@ -259,24 +265,46 @@
             });
         };
 
-        me.keepAlive = function (noCompareTime, action) {
+        vm.keepAlive = function(noCompareTime, action) {
             var currTime = new Date();
             if (getNextUpdateTime() <= currTime || noCompareTime) {
-                var promise = me.gateway.keepAlive();
-                promise.then(function () {
+                var promise = vm.gateway.keepAlive();
+                promise.then(function() {
                     uiAlertsService.clearAlerts();
-                    me.lastTimeUpdate = currTime;
-                    switch (action)
+                    vm.lastTimeUpdate = currTime;
+                    switch (action) {
+                    case 1:
                     {
-                        case 1: { me.runStandard(true); break; }
-                        case 2: { me.runStandardV1(true); break; }
-                        case 3: { me.runInteractive(true); break; }
-                        case 4: { me.runInteractiveV1(true); break; }
-                        case 5: { me.runHandsFree(true); break; }
-                        default: { console.log("Session time is updated") }
+                        vm.runStandard(true);
+                        break;
+                    }
+                    case 2:
+                    {
+                        vm.runStandardV1(true);
+                        break;
+                    }
+                    case 3:
+                    {
+                        vm.runInteractive(true);
+                        break;
+                    }
+                    case 4:
+                    {
+                        vm.runInteractiveV1(true);
+                        break;
+                    }
+                    case 5:
+                    {
+                        vm.runHandsFree(true);
+                        break;
+                    }
+                    default:
+                    {
+                        console.log("Session time is updated")
+                    }
                     }
                 });
-                promise.catch(function () {
+                promise.catch(function() {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNew("error", "", "Oops! Session is timeout ");
                 });
@@ -284,7 +312,7 @@
             return true;
         };
 
-        vm.deleteReport = function () {
+        vm.deleteReport = function() {
 
             var success = deleteService.confirmAndDelete(
                 'Deleting a report is permanent and cannot be undone. Continue?',
@@ -299,24 +327,30 @@
             );
         };
 
-        vm.dropDownSelectChange = function (filterName, selectedValue) {
+        vm.dropDownSelectChange = function(filterName, selectedValue) {
 
             if (filterName === "ESPP Offering Period:") {
-                $timeout(function () {
+                $timeout(function() {
                     $scope.esppOfferingPeriodValue = _.find(vm.reportService.reportFilterObj.filters,
-                        function (filter) { return filter.filterName === filterName }).selectedFilterItems;
-                    $scope.ppFilter = _.find(vm.reportService.reportFilterObj.filters, function (filter) { return filter.filterName === "ESPP Purchase Period:" });
+                        function(filter) { return filter.filterName === filterName }).selectedFilterItems;
+                    $scope.ppFilter = _.find(vm.reportService.reportFilterObj.filters,
+                        function(filter) { return filter.filterName === "ESPP Purchase Period:" });
 
                     if ($scope.ppFilter.filterName === "ESPP Purchase Period:") {
-                        var promise = vm.reportService.getPurchasePeriodsForEsppReports($scope.esppOfferingPeriodValue.id);
-                        promise.then(function (result) {
+                        var promise =
+                            vm.reportService.getPurchasePeriodsForEsppReports($scope.esppOfferingPeriodValue.id);
+                        promise.then(function(result) {
                             if (result.data && result.data.length > 0) {
                                 $scope.ppFilter.reportFilterItems = [];
                                 for (var i = 0; i < result.data.length; i++) {
                                     var id = result.data[i].purchasePeriodId;
-                                    var value = $scope.esppOfferingPeriodValue.value.split(',')[0] + '. PP' + result.data[i].purchasePeriodNum;
+                                    var value = $scope.esppOfferingPeriodValue.value.split(',')[0] +
+                                        '. PP' +
+                                        result.data[i].purchasePeriodNum;
                                     $scope.ppFilter.reportFilterItems.push({
-                                        id: id, value: value, isSelected: false
+                                        id: id,
+                                        value: value,
+                                        isSelected: false
                                     });
                                 }
 
@@ -340,7 +374,7 @@
                 action: vm.runStandardV1,
                 disabled: true,
                 hide: !vm.hideInteractive || vm.hideVersion1
-            },           
+            },
             {
                 displayName: "CUSTOMIZE REPORT",
                 action: vm.runInteractive,
@@ -349,7 +383,7 @@
             },
             {
                 displayName: "RUN INTERACTIVE",
-                action: me.runInteractiveV1,
+                action: vm.runInteractiveV1,
                 disabled: true,
                 hide: vm.hideVersion1
             },
@@ -360,66 +394,69 @@
             },
             {
                 displayName: "DELETE REPORT",
-                action: me.deleteReport,
+                action: vm.deleteReport,
                 disabled: true,
-                hide: true 
+                hide: true
             }
         ];
 
         function getNextUpdateTime() {
-            return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
+            return new Date(vm.lastTimeUpdate.getTime() + vm.waitingTime)
         };
 
         function RunModalPromise(promise, templateUrl, ctrlName, resolveObj) {
             var reportPromise = promise;
-            reportPromise.then(function (response) {
-                //if(response)
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
-                    var headers = response.headers;
-                    var fileName = headers["content-disposition"].split("=").splice(-1)[0];
-                    var contentType = headers["content-type"];
+            reportPromise.then(function(response) {
+                    //if(response)
+                    if (response.headers !== undefined &&
+                        response.headers["content-type"] === "application/octet-stream") {
+                        var headers = response.headers;
+                        var fileName = headers["content-disposition"].split("=").splice(-1)[0];
+                        var contentType = headers["content-type"];
 
-                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+                        vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
 
+                        vm.reportService.isInitialized.initialized = true;
+                        return;
+                    }
+                    if (response.successful) {
+
+                        var modalInstance = $uibModal.open({
+                            templateUrl: templateUrl,
+                            controller: ctrlName,
+                            controllerAs: "ctrl",
+                            size: "bulk-edit",
+                            resolve: ctrlName !== "interactiveViewCtrl"
+                                ? {
+                                    headerData: function() { return response.selectedParameters; },
+                                    reportData: function() { return response.reportData; },
+                                    reportInfo: function() { return response.report; },
+                                    columnData: function() { return response.columnInformation; },
+                                    profileData: function() { return vm.reportService.state; }
+                                }
+                                : {
+                                    reportInfo: function() { return response; },
+                                    profileData: function() { return vm.reportService.state; }
+                                }
+                        }).closed.then(function() {
+                            //for (var key in actuate) {
+
+                            //}
+                        });
+                    } else {
+                        uiAlertsService.addNew("error", "", "Report failed to load: " + response.messages[0]);
+                    }
+                },
+                function(fail) {
                     vm.reportService.isInitialized.initialized = true;
-                    return;
-                }
-                if (response.successful) {
-
-                    var modalInstance = $uibModal.open({
-                        templateUrl: templateUrl,
-                        controller: ctrlName,
-                        controllerAs: "ctrl",
-                        size: "bulk-edit",
-                        resolve: ctrlName !== "interactiveViewCtrl" ? {
-                            headerData: function () { return response.selectedParameters; },
-                            reportData: function () { return response.reportData; },
-                            reportInfo: function () { return response.report; },
-                            columnData: function () { return response.columnInformation; },
-                            profileData: function () { return vm.reportService.state; }
-                        } :
-                            {
-                                reportInfo: function () { return response; },
-                                profileData: function () { return vm.reportService.state; }
-                            }
-                    }).closed.then(function () {
-                        //for (var key in actuate) {
-
-                        //}
-                    });
-                } else {
-                    uiAlertsService.addNew("error", "", "Report failed to load: " + response.messages[0]);
-                }
-            }, function (fail) {
-                vm.reportService.isInitialized.initialized = true;
-                uiAlertsService.addNew("error", "", "Oops! An unexpected error has occurred... ");
-                console.log(fail.data.exceptionMessage);
-            });
+                    uiAlertsService.addNew("error", "", "Oops! An unexpected error has occurred... ");
+                    console.log(fail.data.exceptionMessage);
+                });
         }
 
         function errorAlert(resp, itemSaved) {
             if (angular.isDefined(resp.data)) {
-                resp.data.errors.forEach(function (errorMsg) {
+                resp.data.errors.forEach(function(errorMsg) {
                     uiAlertsService.addNew("error", itemSaved + " ", errorMsg);
                 });
             } else {
@@ -440,7 +477,8 @@
             var activeForm = $scope.launchReportForm;
             if (activeForm.$invalid) {
                 alert.type = "danger";
-                alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                alert.message =
+                    "There are missing fields required for save. See the tabs and fields indicated below.";
                 uiAlertsService.addNewAlert(alert);
                 validationService.setFormDirty($scope.launchReportForm);
                 return false;
@@ -470,16 +508,17 @@
                 controller: ctrlName,
                 controllerAs: "ctrl",
                 size: "bulk-edit",
-                resolve: ctrlName !== "interactiveViewCtrl" ? {
-                    headerData: function () { return response.selectedParameters; },
-                    reportData: function () { return response.reportData; },
-                    reportInfo: function () { return response.report; },
-                    columnData: function () { return response.columnInformation; },
-                    profileData: function () { return vm.reportService.state; }
-                } :
-                    {
-                        reportInfo: function () { return response; },
-                        profileData: function () { return vm.reportService.state; },
+                resolve: ctrlName !== "interactiveViewCtrl"
+                    ? {
+                        headerData: function() { return response.selectedParameters; },
+                        reportData: function() { return response.reportData; },
+                        reportInfo: function() { return response.report; },
+                        columnData: function() { return response.columnInformation; },
+                        profileData: function() { return vm.reportService.state; }
+                    }
+                    : {
+                        reportInfo: function() { return response; },
+                        profileData: function() { return vm.reportService.state; },
                     }
             });
             vm.reportService.isInitialized.initialized = true;
@@ -495,49 +534,51 @@
         //      must show old link
         //    - If reports aren't enabled in Batch then it can't run in new Standard
         $scope.$watch(function() {
-            return vm.reportService.report;
-        }, function (newVal) {
-            if (typeof (newVal.isInteractive) != "undefined") {
-                vm.actionList.forEach(function(action) {
-                    if (action.displayName === "RUN INTERACTIVE") {
-                        //if not an Actuate (BIRT) report or is a new interactive report then disable Actuate Interactive
-                        action.disabled = !newVal.isBirtReport || newVal.isInteractive;
-                        //if BIRT is disabled and report is new interactive, then hide Birt
-                        if (!action.hide && action.disabled && newVal.isInteractive)
-                            action.hide = true;
-                        // old code has the following code instead
-                        // action.disabled = newVal.isCustomBirt && !newVal.isInteractive; 
-                    } else if (action.displayName === "RUN STANDARD") {
-                        //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
-                        //If it is a BIRT report and not new Interactive then disable New Standard reports
-                        action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
-                        //If New Standard is currently visible but the report is not batchable or new interactive then hide New Standard
-                        if (!action.hide && !newVal.isReportBatchable && !newVal.isInteractive)
-                            action.hide = true;
-                    } else if (action.displayName === "RUN STANDARD CLASSIC") {
-                        //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
-                        //Disable Standard Classic if it is a BIRT report 
-                        action.disabled = newVal.isCustomBirt; 
-                        //if Standard Classic is currently hidden, but the report is not interactive then show
-                        if (action.hide && !newVal.isInteractive)
-                            action.hide = false;
-                        action.displayName = (me.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
-                    } else if (action.displayName === "CUSTOMIZE REPORT") {
-                        //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
-                        action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;                       
-                    } else if (action.displayName === "DELETE REPORT") {
-                        var isDeleted = me.reportService.reportCode.slice(0, 4) == "USER";
-                        action.hide = !isDeleted;
-                        action.disabled = !isDeleted;
-                    } else {
-                        // action.displayName === "RUN HANDS-FREE"
-                        action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;
-                    }
-                })
-            }
-        })
+                return vm.reportService.report;
+         },
+            function(newVal) {
+                if (typeof (newVal.isInteractive) != "undefined") {
+                    vm.actionList.forEach(function(action) {
+                        if (action.displayName === "RUN INTERACTIVE") {
+                            //if not an Actuate (BIRT) report or is a new interactive report then disable Actuate Interactive
+                            action.disabled = !newVal.isBirtReport || newVal.isInteractive;
+                            //if BIRT is disabled and report is new interactive, then hide Birt
+                            if (!action.hide && action.disabled && newVal.isInteractive)
+                                action.hide = true;
+                            // old code has the following code instead
+                            // action.disabled = newVal.isCustomBirt && !newVal.isInteractive; 
+                        } else if (action.displayName === "RUN STANDARD") {
+                            //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                            //If it is a BIRT report and not new Interactive then disable New Standard reports
+                            action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
+                            //If New Standard is currently visible but the report is not batchable or new interactive then hide New Standard
+                            if (!action.hide && !newVal.isReportBatchable && !newVal.isInteractive)
+                                action.hide = true;
+                        } else if (action.displayName === "RUN STANDARD CLASSIC") {
+                            //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                            //Disable Standard Classic if it is a BIRT report 
+                            action.disabled = newVal.isCustomBirt;
+                            //if Standard Classic is currently hidden, but the report is not interactive then show
+                            if (action.hide && !newVal.isInteractive)
+                                action.hide = false;
+                            action.displayName = (vm.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
+                        } else if (action.displayName === "CUSTOMIZE REPORT") {
+                            //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                            action.disabled =
+                                newVal.isCustomBirt &&
+                                !newVal.isInteractive; //!newVal.isReportBatchable;                       
+                        } else if (action.displayName === "DELETE REPORT") {
+                            var isDeleted = vm.reportService.reportCode.slice(0, 4) == "USER";
+                            action.hide = !isDeleted;
+                            action.disabled = !isDeleted;
+                        } else {
+                            // action.displayName === "RUN HANDS-FREE"
+                            action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;
+                        }
+                    });
+                }
+            });
 
-
-    }
-
+     }
+   
 })();
