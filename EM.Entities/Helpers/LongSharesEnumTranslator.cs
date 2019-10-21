@@ -149,36 +149,31 @@ namespace EM.Entities.Helpers
             }
         }
 
-        public string TranslateSaleStatus(SaleStatus code)
+        public string TranslateLSTransactionStatus(LSTransactionStatus code)
         {
-            switch (code)
+            var type = typeof(LSTransactionStatus);
+            if (Enum.IsDefined(type, code))
             {
-                case SaleStatus.Cancelled: return "Cancelled";
-                case SaleStatus.Complete: return "Complete";
-                case SaleStatus.Created: return "Created";
-                case SaleStatus.Filled: return "Filled";
-                case SaleStatus.Pending: return "Pending";
-                case SaleStatus.PartialFilled: return "PartialFilled";
-                case SaleStatus.Sold: return "Sold";
-                default:
-                    throw new ArgumentException("Unsupported value for " + code);
+                return Enum.GetName(type, code);
             }
+            throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
         }
 
-        public SaleStatus TranslateSaleStatus(string code)
+        public LSTransactionStatus TranslateLSTransactionStatus(string code)
         {
-            switch (code.Trim().ToUpper())
+            var type = typeof(LSTransactionStatus);
+            if (!string.IsNullOrWhiteSpace(code))
             {
-                case "CANCELLED": return SaleStatus.Cancelled;
-                case "COMPLETE": return SaleStatus.Complete;
-                case "CREATED": return SaleStatus.Created;
-                case "FILLED": return SaleStatus.Filled;
-                case "PENDING": return SaleStatus.Pending;
-                case "PARTIALFILLED": return SaleStatus.PartialFilled;
-                case "SOLD": return SaleStatus.Sold;
-                default:
-                     throw new ArgumentException("Cannot translate " + code + " to a SaleStatus enum");
+                code = code.Trim();
+                foreach (LSTransactionStatus defined in Enum.GetValues(type))
+                {
+                    if (Enum.GetName(type, defined).Equals(code, StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        return defined;
+                    }
+                }
             }
+            throw new ArgumentException($"Unable to translate \"{code ?? "null"}\" to a {type.FullName} enumeration");
         }
 
         public string TranslateTaxSource(string code)

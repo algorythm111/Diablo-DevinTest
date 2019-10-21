@@ -296,10 +296,10 @@ namespace EM.Entities.Helpers
 
         public OrderTransactionTypeCode TranslateOrderTransactionTypeCode(string code)
         {
+            var type = typeof(OrderTransactionTypeCode);
             if (!string.IsNullOrWhiteSpace(code))
             {
                 code = code.Trim();
-                var type = typeof(OrderTransactionTypeCode);
                 foreach (OrderTransactionTypeCode defined in Enum.GetValues(type))
                 {
                     if (Enum.GetName(type, defined).Equals(code, StringComparison.InvariantCultureIgnoreCase))
@@ -308,7 +308,7 @@ namespace EM.Entities.Helpers
                     }
                 }
             }
-            throw new ArgumentException($"Unable to translate \"{code ?? "null"}\" to a OrderTransactionTypeCode enumeration");
+            throw new ArgumentException($"Unable to translate \"{code ?? "null"}\" to a {type.FullName} enumeration");
         }
 
         public string TranslateOrderTransactionTypeCode(OrderTransactionTypeCode code)

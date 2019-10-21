@@ -134,9 +134,9 @@ namespace EM.Tests.RepositoryTests
             var saleType = LongSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
             var transInType = LongSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferIntoPartnerAccount);
             var transOutType = LongSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferOutOfPartnerAccount);
-            var completedStatus = LongSharesEnumTranslator.TranslateSaleStatus(SaleStatus.Complete);
-            var cancelledStatus = LongSharesEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled);
-            var pendingStatus = LongSharesEnumTranslator.TranslateSaleStatus(SaleStatus.Pending);
+            var completedStatus = LongSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
+            var cancelledStatus = LongSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Cancelled);
+            var pendingStatus = LongSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
 
             var completedSaleTrx = new LotTransaction
             {
