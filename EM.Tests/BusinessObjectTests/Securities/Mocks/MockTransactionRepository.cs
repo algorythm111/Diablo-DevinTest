@@ -138,6 +138,11 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             throw new NotImplementedException();
         }
 
+        public ISaveResult CancelOrder(decimal companyId, decimal orderId, decimal? userId = null)
+        {
+            throw new NotImplementedException();
+        }
+
         public Order GetOrder(int companyId, int orderId)
         {
             throw new NotImplementedException();
@@ -579,7 +584,6 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
-
         #endregion
     }
 }

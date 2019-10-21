@@ -22,6 +22,31 @@ namespace EM.Entities.Repositories
             _brokerRepository = brokerRepository;
         }
 
+        public List<Partner> GetAllPartners()
+        {
+            var translator = new CompanyTypeEnumTranslator();
+            var entities = context.PARTINT_PARTNERS.ToList();
+            if (entities != null && entities.Count > 0)
+            {
+                List<Partner> partners = new List<Partner>(entities.Count);
+                foreach (var entity in entities)
+                {
+                    partners.Add(new Partner()
+                    {
+                        ApiClientId = entity.APICLIENTID,
+                        CompanyId = entity.COMPANYID.ToInt(),
+                        CompanyType = translator.TranslateCompanyType(entity.BS__EMS_COMPANY.COMPANYTYPEID.ToInt()),
+                        DefaultAdvisorId = entity.DEFAULTADVISORID?.ToInt(),
+                        Id = entity.PARTNERID.ToInt(),
+                        SsoProviderId = entity.SSOPROVIDERID?.ToInt(),
+                        UserId = entity.USERID?.ToInt()
+                    });
+                }
+                return partners;
+            }
+            return new List<Partner>();
+        }
+
         public Partner GetPartnerByUserId(int userId)
         {
             return Map(context.PARTINT_PARTNERS.FirstOrDefault(x => x.USERID == userId));

@@ -45,6 +45,7 @@ namespace EM.Entities.Repositories
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly IXignite _xignite;
         private readonly IFIXService _fixService;
+        private readonly ITransactionRepository _transactionRepository;
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
         public const string LOT_SALE_INVALID_DTO_ERR = "LotSaleInvalidDtoError";
@@ -52,10 +53,11 @@ namespace EM.Entities.Repositories
         public const string LOT_SALE_INVALID_FIX_REQUEST = "LotSaleInvalidFixRequest";
         public const string LOT_SALE_FIX_ERROR = "LotSaleFixError";
 
+
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository, 
             LongSharesEnumTranslator longSharesEnumTranslator,
-            IXignite xignite, IFIXService fixService) : base(databaseContext)
+            IXignite xignite, IFIXService fixService, ITransactionRepository transactionRepository) : base(databaseContext)
         {
             _awardEnumTranslator = new AwardEnumTranslator();
             _brokerRepository = brokerRepository;
@@ -64,6 +66,7 @@ namespace EM.Entities.Repositories
             _lsEnumTranslator = longSharesEnumTranslator;
             _xignite = xignite;
             _fixService = fixService;
+            _transactionRepository = transactionRepository;
         }
 
         /// <summary>
@@ -157,7 +160,7 @@ namespace EM.Entities.Repositories
                         COSTBASIS = bo.CostBasis,
                         NUMBEROFSHARES = bo.NumberOfShares,
                         LASTMODUSERID = userId
-                    });
+                    }).ToInt();
                     context.SaveChanges();
                 }
 
@@ -688,8 +691,6 @@ namespace EM.Entities.Repositories
 
         public void CheckOrderAndUpdateSaleStatus()
         {
-            GenerateLotsFromFilledOptionExerciseOrders(DateTime.Today.AddDays(-30).Date);
-            return;
             // Create an instance of Enum Translator
             var awardTranslator = new AwardEnumTranslator();
             var transactionTranslator = new TransactionEnumTranslator();
@@ -2317,7 +2318,7 @@ namespace EM.Entities.Repositories
                         ACQUISITIONSOURCE = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise),
                         STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.NewSale),
                         LASTMODUSERID = exerciseData.exop.lastModUserId
-                    });
+                    }).ToInt();
 
                     // Check if Exercise for Same Day Sale or 'SA' (Sell All)
                     var sameDaySale = awardTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
@@ -2356,13 +2357,22 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private int AddLot(EMS_LONG_SHARES_LOT lot)
+        private decimal AddLot(EMS_LONG_SHARES_LOT lot)
         {
-            var lotId = context.Database.SqlQuery<decimal>("select seq_ems_long_shares_lotid.nextval from dual").FirstOrDefault().ToInt();
+            var lotId = context.Database.SqlQuery<decimal>("select seq_ems_long_shares_lotid.nextval from dual").FirstOrDefault();
             lot.LOTID = lotId;
             lot.LASTMODDATETIME = DateTime.Now;
             context.EMS_LONG_SHARES_LOTS.Add(lot);
             return lotId;
+        }
+
+        private decimal AddLotSale(EMS_LONG_SHARES_LOT_SALE lotSale)
+        {
+            var lotSaleId = context.Database.SqlQuery<decimal>("select seq_ems_long_shares_lot_sale_id.nextval from dual").FirstOrDefault().ToInt();
+            lotSale.LOTSALEID = lotSaleId;
+            lotSale.LASTMODDATETIME = DateTime.Now;
+            //context.EMS_LONG_SHARES_LOT_SALE.Add(lotSale); //TODO: Uncomment
+            return lotSaleId;
         }
 
         private int AddSale(EMS_LONG_SHARES_SALE sale)
@@ -2777,134 +2787,331 @@ namespace EM.Entities.Repositories
             return (newOrder.ORDERID, Enumerable.Empty<string>());
         }
 
-        private void GenerateLotsFromFilledOptionExerciseOrders(DateTime? starting = null)
+        private void GenerateLotsFromFilledOptionExerciseOrders(DateTime? starting = null, DateTime? ending = null)
         {
-            var start = starting ?? DateTime.Today;
-            var exerciseTranslator = new ExerciseEnumTranslator();
-            var transacted = exerciseTranslator.TranslateExerciseStatus(ExerciseStatus.Transacted);
-            var settled = exerciseTranslator.TranslateExerciseStatus(ExerciseStatus.Settled);
-
-            var transactionTranslator = new TransactionEnumTranslator();
-            var orderStatus = transactionTranslator.TranslateOrderStatus(OrderStatus.Filled, useOracleCode: true);
-
-            var missingLotData = context.BS__EMS_STOCK_OPTION_EXERCISES
-                .Join(context.EMS_ORDERS,
-                    j => j.EXERCISEID,
-                    o => o.EXERCISEID,
-                    (j, o) => new { exericise = j, order = o })
-                .LeftJoin(context.EMS_LONG_SHARES_LOTS,
-                    j => j.exericise.EXERCISEID,
-                    l => l.EXERCISEID,
-                    (j, l) => new { j.exericise, j.order, lot = l })
-                .LeftJoin(context.EMS_LONG_SHARES_SALE,
-                    j => j.exericise.PARTIALFILLFIRSTEXERCISEID ?? j.exericise.EXERCISEID,
-                    s => s.EMS_ORDER.EXERCISEID,
-                    (j, s) => new { j.exericise, j.order, j.lot, sale = s })
-                .Where(j => j.order.BROKERID.HasValue
-                    && j.lot == null
-                    && ((j.order.EMS_FIX_ORDER.TRANSACTIONDATETIME.HasValue && (j.order.EMS_FIX_ORDER.TRANSACTIONDATETIME.Value >= start)) 
-                        || (j.order.STATUSLASTUPDATED >= start))
-                    && ((j.exericise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.PROHIBITESPPLONGSHARES == null)
-                        || (j.exericise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.PROHIBITESPPLONGSHARES.ToUpper() != "Y"))
-                    && j.exericise.STATUS != null
-                    && ((j.exericise.STATUS.ToUpper() == transacted) || (j.exericise.STATUS.ToUpper() == settled))
-                    && j.order.STATUS != null
-                    && j.order.STATUS.ToUpper() == orderStatus)
-                .Select(x => new
-                {
-                    x.exericise.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.SECURITYID,
-                    x.exericise.BS__EMS_OPTION_GRANT.COMPANYID,
-                    x.exericise.BS__EMS_OPTION_GRANT.EQUITYHOLDERID,
-                    x.exericise.EXERCISEID,
-                    x.exericise.LASTMODUSERID,
-                    x.exericise.PARTIALFILLFIRSTEXERCISEID,
-                    x.order.BROKERID,
-                    x.order.CREATEDATETIME,
-                    x.order.FILLEDPRICE,
-                    x.order.FILLEDQUANTITY,
-                    x.order.ORDERID,
-                    x.sale
-                }).ToList();
-
-            bool completelyFilled;
-            int? lotId = null;
-            var lotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
-            var lotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
-            int? orderId = null;
-            var partialFilledStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.PartialFilled);
-            IsFeatureEnabledResult result;
-            int? saleId = null;
-            var soldStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold);
-            foreach (var datum in missingLotData)
+            //Get all partner company IDs
+            var CompanyIdToPartnerId = _partnerIntegrationRepository.GetAllPartners().ToDictionary(k => (decimal)k.CompanyId, v => v.Id);
+            if (CompanyIdToPartnerId != null && CompanyIdToPartnerId.Count > 0)
             {
-                try
-                {
-                    orderId = datum.ORDERID.ToInt();
-                    //Check if long shares feature is enabled for the company and that the broker matches a partner
-                    result = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, datum.COMPANYID.ToInt());
-                    if (result.Enabled && (result.PartnerIds != null) && result.PartnerIds.Contains(datum.BROKERID.Value.ToInt()))
+                var start = starting ?? DateTime.Today;
+                var end = ending ?? DateTime.Now;
+                var exerciseTranslator = new ExerciseEnumTranslator();
+                var settled = exerciseTranslator.TranslateExerciseStatus(ExerciseStatus.Settled);
+                var transacted = exerciseTranslator.TranslateExerciseStatus(ExerciseStatus.Transacted);
+
+                var transactionTranslator = new TransactionEnumTranslator();
+                var orderFilled = transactionTranslator.TranslateOrderStatus(OrderStatus.Filled, useOracleCode: true);
+
+                var missingLotData = context.BS__EMS_STOCK_OPTION_EXERCISES
+                    .Join(context.EMS_ORDERS,
+                        j => j.EXERCISEID,
+                        o => o.EXERCISEID,
+                        (j, o) => new { exericise = j, order = o })
+                    .LeftJoin(context.EMS_LONG_SHARES_LOTS,
+                        j => j.exericise.EXERCISEID,
+                        l => l.EXERCISEID,
+                        (j, l) => new { j.exericise, j.order, lot = l })
+                    .LeftJoin(context.EMS_ORDERS,
+                        j => j.exericise.PARTIALFILLFIRSTEXERCISEID,
+                        o => o.EXERCISEID,
+                        (j, o) => new { j.exericise, j.order, j.lot, parentOrder = o })
+                    .Where(j => j.order.BROKERID.HasValue
+                        && j.lot == null
+                        && ((j.order.EMS_FIX_ORDER.TRANSACTIONDATETIME.HasValue && (j.order.EMS_FIX_ORDER.TRANSACTIONDATETIME.Value >= start))
+                            || (j.order.STATUSLASTUPDATED >= start))
+                        && ((j.order.EMS_FIX_ORDER.TRANSACTIONDATETIME.HasValue && (j.order.EMS_FIX_ORDER.TRANSACTIONDATETIME.Value <= end))
+                            || (j.order.STATUSLASTUPDATED <= end))
+                        && ((j.exericise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.PROHIBITESPPLONGSHARES == null)
+                            || (j.exericise.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.PROHIBITESPPLONGSHARES.ToUpper() != "Y"))
+                        && j.exericise.STATUS != null
+                        && ((j.exericise.STATUS.ToUpper() == transacted) || (j.exericise.STATUS.ToUpper() == settled))
+                        && j.order.STATUS != null
+                        && j.order.STATUS.ToUpper() == orderFilled)
+                    .Select(x => new
                     {
-                        // Create a new lot
-                        lotId = AddLot(new EMS_LONG_SHARES_LOT
-                        {
-                            ACQUISITIONSOURCE = lotSource,
-                            COMPANYID = datum.COMPANYID,
-                            COSTBASIS = datum.FILLEDPRICE,
-                            EQUITYHOLDERID = datum.EQUITYHOLDERID,
-                            EXERCISEID = datum.EXERCISEID,
-                            LASTMODUSERID = datum.LASTMODUSERID,
-                            LOTDATE = DateTime.Today,
-                            NUMBEROFSHARES = datum.FILLEDQUANTITY,
-                            SECURITYID = datum.SECURITYID,
-                            STATUS = lotStatus
-                        });
+                        x.exericise.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.SECURITYID,
+                        x.exericise.BS__EMS_OPTION_GRANT.COMPANYID,
+                        x.exericise.BS__EMS_OPTION_GRANT.EQUITYHOLDERID,
+                        x.exericise.EXERCISEID,
+                        x.exericise.LASTMODUSERID,
+                        x.order.BROKERID,
+                        x.order.FILLEDPRICE,
+                        x.order.FILLEDQUANTITY,
+                        ORDERID = x.parentOrder == null ? x.order.ORDERID : x.parentOrder.ORDERID
+                    }).ToList();
 
-                        completelyFilled = (datum.PARTIALFILLFIRSTEXERCISEID.HasValue == false)
-                            || (datum.EXERCISEID == datum.PARTIALFILLFIRSTEXERCISEID.Value);
+                if (missingLotData != null && missingLotData.Count > 0)
+                {
+                    decimal? lotId = null;
+                    decimal? lotSaleId = null;
+                    var lotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
+                    var lotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
+                    int? orderId = null;
+                    IsFeatureEnabledResult result;
+                    var soldStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold);
 
-                        if (datum.sale == null)
+                    foreach (var datum in missingLotData)
+                    {
+                        try
                         {
-                            // Create sale record
-                            saleId = AddSale(new EMS_LONG_SHARES_SALE
+                            orderId = datum.ORDERID.ToInt();
+                            //Check if long shares feature is enabled for the company and that the broker matches a partner
+                            result = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, datum.COMPANYID.ToInt());
+                            if (result.Enabled && (result.PartnerIds != null)
+                                && CompanyIdToPartnerId.ContainsKey(datum.BROKERID.Value) && result.PartnerIds.Contains(CompanyIdToPartnerId[datum.BROKERID.Value]))
                             {
-                                FULFILLDATE = completelyFilled ? DateTime.Today : (DateTime?)null,
-                                LASTMODUSERID = datum.LASTMODUSERID,
-                                LOTALLOCATION = null,
-                                ORDERDATE = datum.CREATEDATETIME.Date,
-                                ORDERID = datum.ORDERID,
-                                SALEPRICE = datum.FILLEDPRICE,
-                                STATUS = completelyFilled ? soldStatus : partialFilledStatus
-                            });
-                        }
-                        else
-                        {
-                            saleId = datum.sale.SALEID.ToInt();
-                            datum.sale.SALEPRICE = datum.FILLEDPRICE;
-                            if (completelyFilled)
-                            {
-                                datum.sale.FULFILLDATE = DateTime.Today;
-                                datum.sale.STATUS = soldStatus;
+                                // Create a new lot
+                                lotId = AddLot(new EMS_LONG_SHARES_LOT
+                                {
+                                    ACQUISITIONSOURCE = lotSource,
+                                    COMPANYID = datum.COMPANYID,
+                                    COSTBASIS = datum.FILLEDPRICE,
+                                    EQUITYHOLDERID = datum.EQUITYHOLDERID,
+                                    EXERCISEID = datum.EXERCISEID,
+                                    LASTMODUSERID = datum.LASTMODUSERID,
+                                    LOTDATE = DateTime.Today,
+                                    NUMBEROFSHARES = datum.FILLEDQUANTITY,
+                                    SECURITYID = datum.SECURITYID,
+                                    STATUS = lotStatus
+                                });
+
+                                lotSaleId = AddLotSale(new EMS_LONG_SHARES_LOT_SALE
+                                {
+                                    DATETIMECREATED = DateTime.Now,
+                                    FULFILLDATETIME = DateTime.Now,
+                                    LOTID = lotId.Value,
+                                    ORDERID = datum.ORDERID,
+                                    SALEPRICE = datum.FILLEDPRICE,
+                                    SHARESFILLED = datum.FILLEDQUANTITY,
+                                    SHARESREQUESTED = datum.FILLEDQUANTITY,
+                                    STATUS = soldStatus
+                                });
                             }
                         }
-                        if (saleId.HasValue && (saleId.Value > 0) && lotId.HasValue && (lotId.Value > 0))
+                        catch (Exception ex)
                         {
-                            // Map created lot to ems_long_shares_sale by creating ems_long_shares_sale_lot record.
-                            CreateSaleLot(saleId.Value, lotId.Value, datum.FILLEDQUANTITY.ToInt(), datum.LASTMODUSERID.ToInt());
-                        }
-                        else
-                        {
-                            Log.ErrorFormat("Hangfire: Unable to associate long share lot to sale (Order ID: {0}, Lot ID: {1}, Sale ID {2})",
-                                orderId.HasValue ? orderId.Value.ToString() : "null", lotId.HasValue ? lotId.Value.ToString() : "null", saleId.HasValue ? saleId.Value.ToString() : "null");
+                            Log.Error(string.Format("Hangfire: Unable to generate long share lot and/or lot sale for order (Order ID: {0}, Lot ID: {1}, Lot Sale ID {2})",
+                                orderId.HasValue ? orderId.Value.ToString() : "null", lotId.HasValue ? lotId.Value.ToString() : "null", lotSaleId.HasValue ? lotSaleId.Value.ToString() : "null"), ex);
                         }
                     }
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(string.Format("Hangfire: Unable to generate long share lot and/or sale for order (Order ID: {0}, Lot ID: {1}, Sale ID {2})",
-                        orderId.HasValue ? orderId.Value.ToString() : "null", lotId.HasValue ? lotId.Value.ToString() : "null", saleId.HasValue ? saleId.Value.ToString() : "null"), ex);
+                    context.SaveChanges();
                 }
             }
-            context.SaveChanges();
+        }
+        
+        class EMS_LONG_SHARES_LOT_SALE //TODO: Remove
+        {
+            public DateTime DATETIMECREATED { get; set; }
+            public DateTime? FULFILLDATETIME { get; set; }
+            public DateTime LASTMODDATETIME { get; set; }
+            public decimal? LASTMODUSERID { get; set; }
+            public decimal LOTID { get; set; }
+            public decimal LOTSALEID { get; set; }
+            public decimal? ORDERID { get; set; }
+            public decimal? SALEPRICE { get; set; }
+            public decimal? SHARESFILLED { get; set; }
+            public decimal SHARESREQUESTED { get; set; }
+            public string STATUS { get; set; }
+            public virtual EMS_LONG_SHARES_LOT EMS_LONG_SHARES_LOT { get; set; }
+            public virtual EMS_ORDER EMS_ORDER { get; set; }
+        }
+
+        private void SplitPartiallyFilledLotOrders(DateTime? starting = null, DateTime? ending = null)
+        {
+            var start = starting ?? DateTime.Today;
+            var end = ending ?? DateTime.Now;
+
+            var transactionTranslator = new TransactionEnumTranslator();
+            var status = new[] {
+                transactionTranslator.TranslateOrderStatus(OrderStatus.PartialFill, useOracleCode: true),
+                transactionTranslator.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true),
+                transactionTranslator.TranslateOrderStatus(OrderStatus.PendingCancellation, useOracleCode: true)};
+            var orderPartialFill = transactionTranslator.TranslateOrderStatus(OrderStatus.PartialFill, useOracleCode: true);
+            var orderPending = transactionTranslator.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true);
+            var orderPendingCancellation = transactionTranslator.TranslateOrderStatus(OrderStatus.PendingCancellation, useOracleCode: true);
+
+            var splitOrderIds = context.EMS_ORDERS
+                .Include(f => f.EMS_FIX_ORDER)
+                .Where(x => x.TRANSACTIONTYPECODE != null
+                    && x.STATUS != null
+                    && x.TRANSACTIONTYPECODE == EMS_ORDER_TRX_LONGSHARES
+                    && ((x.EMS_FIX_ORDER.TRANSACTIONDATETIME.HasValue && (x.EMS_FIX_ORDER.TRANSACTIONDATETIME.Value >= start))
+                        || (x.STATUSLASTUPDATED >= start))
+                    && ((x.EMS_FIX_ORDER.TRANSACTIONDATETIME.HasValue && (x.EMS_FIX_ORDER.TRANSACTIONDATETIME.Value <= end))
+                        || (x.STATUSLASTUPDATED <= end))
+                    && status.Contains(x.STATUS)
+                    && x.EMS_FIX_ORDER.FILLEDQUANTITY > 0)
+                .Select(x => x.ORDERID)
+                .ToList();
+
+            if (splitOrderIds != null && splitOrderIds.Count > 0)
+            {
+                foreach (var orderId in splitOrderIds)
+                {
+                    try
+                    {
+                        SplitLotSales(GetLotSaleInfo(orderId));
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"Hangfire: Unable to perform end of day split of long share sales for order (Order ID: {orderId})", ex);
+                    }
+                }
+            }
+        }
+
+        private void CancelLimitAndExpiredLotSaleOrders()
+        {
+            var transactionTranslator = new TransactionEnumTranslator();
+            var actions = new[] {
+                transactionTranslator.TranslateOrderActionType(OrderActionType.DayLimit, useOracleCode: true),
+                transactionTranslator.TranslateOrderActionType(OrderActionType.GoodTillCancelled, useOracleCode: true),
+                transactionTranslator.TranslateOrderActionType(OrderActionType.Market, useOracleCode: true),
+                transactionTranslator.TranslateOrderActionType(OrderActionType.NonMarketSale, useOracleCode: true)};
+            var status = new[] {
+                transactionTranslator.TranslateOrderStatus(OrderStatus.PartialFill, useOracleCode: true),
+                transactionTranslator.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true),
+                transactionTranslator.TranslateOrderStatus(OrderStatus.PendingCancellation, useOracleCode: true)};
+
+            var cancelOrderIds = context.EMS_ORDERS //TODO: Start with lot sales so you can exclude finished records
+                .Where(x => x.TRANSACTIONTYPECODE != null
+                    && x.STATUS != null
+                    && x.ACTION != null
+                    && x.TRANSACTIONTYPECODE == EMS_ORDER_TRX_LONGSHARES
+                    && x.ORDEREXPIRATIONDATE < DateTime.Today.AddDays(1)
+                    && status.Contains(x.STATUS)
+                    && actions.Contains(x.ACTION))
+                .Select(x => x.ORDERID)
+                .Distinct()
+                .ToList();
+
+            if (cancelOrderIds != null && cancelOrderIds.Count > 0)
+            {
+                LotSaleInfo saleInfo;
+                foreach (var orderId in cancelOrderIds)
+                {
+                    try
+                    {
+                        saleInfo = GetLotSaleInfo(orderId);
+                        CancelLotSale(saleInfo);
+                        _transactionRepository.CancelOrder(saleInfo.Order.COMPANYID, saleInfo.Order.ORDERID);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"Hangfire: Unable to cancel order and/or long share sales for order (Order ID: {orderId})", ex);
+                    }
+                }
+                context.SaveChanges();
+            }
+        }
+
+        private void CancelLotSale(LotSaleInfo saleInfo)
+        {
+            if (saleInfo == null)
+            {
+                throw new ArgumentNullException(nameof(saleInfo));
+            }
+            var cancelledStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled);
+            var pendingStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending);
+
+            if (saleInfo.SaleRecords != null && saleInfo.SaleRecords.Count > 0)
+            {
+                if (saleInfo.PartialFillAmount > 0)
+                {
+                    //Partial fill exists so splitting is necessary
+                    SplitLotSales(saleInfo, true);
+                }
+
+                //Iterate over the sale records that are not finished
+                foreach (var sale in saleInfo.SaleRecords.Where(x => pendingStatus.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)))
+                {
+                    sale.LASTMODDATETIME = DateTime.Now;
+                    sale.STATUS = cancelledStatus;
+                }
+                context.SaveChanges();
+            }
+        }
+
+        private void SplitLotSales(LotSaleInfo saleInfo, bool cancelAnySalesCreated = false)
+        {
+            if (saleInfo == null)
+            {
+                throw new ArgumentNullException(nameof(saleInfo));
+            }
+            var pendingStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending);
+            var soldStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold);
+            var createdSaleStatus = cancelAnySalesCreated ? _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled) : pendingStatus;
+
+            if (saleInfo.SaleRecords != null && saleInfo.SaleRecords.Count > 0)
+            {
+                //Iterate over the sale records that are not finished (ordered by lot ID, FIFO)
+                foreach (var sale in saleInfo.SaleRecords.Where(x => pendingStatus.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase))
+                    .OrderBy(x => x.EMS_LONG_SHARES_LOT.LOTID))
+                {
+                    if (saleInfo.PartialFillAmount <= 0) break; //No shares left to process
+
+                    sale.FULFILLDATETIME = DateTime.Now;
+                    sale.LASTMODDATETIME = DateTime.Now;
+                    sale.SALEPRICE = saleInfo.Order.EMS_FIX_ORDER.PRICE;
+                    sale.STATUS = soldStatus;
+                    if (sale.SHARESREQUESTED <= saleInfo.PartialFillAmount)
+                    {
+                        //Partial amount completely fills sale record (possibly with left overs)
+                        sale.SHARESFILLED = sale.SHARESREQUESTED;
+                        saleInfo.PartialFillAmount = saleInfo.PartialFillAmount - sale.SHARESREQUESTED;
+                    }
+                    else
+                    {
+                        //Partial amount only fills part of the sale record resulting in a new sale record (split)
+                        sale.SHARESFILLED = saleInfo.PartialFillAmount;
+                        AddLotSale(new EMS_LONG_SHARES_LOT_SALE
+                        {
+                            DATETIMECREATED = DateTime.Now,
+                            LOTID = sale.LOTID,
+                            ORDERID = sale.ORDERID,
+                            SHARESREQUESTED = sale.SHARESREQUESTED - saleInfo.PartialFillAmount,
+                            STATUS = createdSaleStatus
+                        });
+                        saleInfo.PartialFillAmount = 0;
+                    }
+                }
+                context.SaveChanges();
+            }
+        }
+
+        private LotSaleInfo GetLotSaleInfo(decimal orderId)
+        {
+            var saleInfo = new LotSaleInfo();
+
+            saleInfo.SaleRecords = context.EMS_LONG_SHARES_SALE.Where(x => x.ORDERID == orderId)
+               .Include(o => o.EMS_ORDER.EMS_FIX_ORDER)
+               //.Include(l => l.EMS_LONG_SHARES_LOT) //TODO: Uncomment
+               .Select(x => new EMS_LONG_SHARES_LOT_SALE()).ToList(); //TODO: Remove select
+
+            if (saleInfo.SaleRecords != null && saleInfo.SaleRecords.Count > 0)
+            {
+                //Get the order.  All records have the same order so we only need the first (error if not found).
+                saleInfo.Order = saleInfo.SaleRecords.FirstOrDefault(x => x.ORDERID == orderId).EMS_ORDER;
+
+                if (saleInfo.Order.EMS_FIX_ORDER.FILLEDQUANTITY > 0)
+                {
+                    //Partially filled amount is the filled quantity from the order
+                    //minus the sum of the shares filled from the associated sale records that are completed or sold
+                    saleInfo.PartialFillAmount = saleInfo.Order.EMS_FIX_ORDER.FILLEDQUANTITY - saleInfo.SaleRecords
+                        .Where(x => (_lsEnumTranslator.TranslateSaleStatus(SaleStatus.Complete).Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)
+                            || _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold).Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)))
+                        .Select(x => x.SHARESFILLED ?? 0).Sum();
+                }
+            }
+            else
+            {
+                saleInfo.Order = context.EMS_ORDERS.FirstOrDefault(x => x.ORDERID == orderId);
+            }
+            if (saleInfo.Order == null)
+            {
+                throw new KeyNotFoundException($"Unable to get lot sale information for order. Order not found (Order ID: {orderId}).");
+            }
+            return saleInfo;
         }
         #endregion
 
@@ -2952,6 +3159,14 @@ namespace EM.Entities.Repositories
         {
             public string AccountNumber { get; set; }
             public decimal AdvisorId { get; set; }
+        }
+
+        private class LotSaleInfo
+        {
+            public EMS_ORDER Order { get; set; }
+            public List<EMS_LONG_SHARES_LOT_SALE> SaleRecords { get; set; }
+
+            public decimal PartialFillAmount { get; set; }
         }
     }
 }

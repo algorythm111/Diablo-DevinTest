@@ -642,9 +642,13 @@
     <Compile Include="TokenStore\Token.cs" />
     <Compile Include="TokenStore\Enums\TokenValidity.cs" />
     <Compile Include="TokenStore\Validation\TokenValidator.cs" />
+    <Compile Include="Transactions\Enums\FixMessageType.cs" />
+    <Compile Include="Transactions\Enums\FixTimeEnforce.cs" />
+    <Compile Include="Transactions\Enums\FixOrderStatus.cs" />
     <Compile Include="Transactions\Enums\PerformanceOverrideAcctEffectiveDateType.cs" />
     <Compile Include="Transactions\Enums\PerformanceEventType.cs" />
     <Compile Include="Transactions\Enums\SeedCapitalSecurityIssueStatus.cs" />
+    <Compile Include="Transactions\Enums\OrderTransactionTypeCode.cs" />
     <Compile Include="Transactions\ExerciseAndEvent.cs" />
     <Compile Include="Transactions\Enums\IssueStatus.cs" />
     <Compile Include="Transactions\Enums\IssueType.cs" />
