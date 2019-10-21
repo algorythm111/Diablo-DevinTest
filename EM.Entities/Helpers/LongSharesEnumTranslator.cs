@@ -41,13 +41,34 @@ namespace EM.Entities.Helpers
             {
                 case LotEventType.CoverSent: return "CoverSent";
                 case LotEventType.Deposit: return "Deposit";
-                case LotEventType.LSSale: return "LSSale";
                 case LotEventType.RSSale: return "RSSale";
-                case LotEventType.TransferIntoPartnerAccount: return "TransferIntoPartnerAccount";
-                case LotEventType.TransferOutOfPartnerAccount: return "TransferOutOfPartnerAccount";
                 case LotEventType.UpdateLot: return "UpdateLot";
                 default:
                     throw new ArgumentException("Unsupported value for " + code);
+            }
+        }
+
+        public string TranslateLSTransactionType(LSTransactionType code)
+        {
+            switch (code)
+            {
+                case LSTransactionType.Sale: return "Sale";
+                case LSTransactionType.TransferIntoPartnerAccount: return "TransferIntoPartnerAccount";
+                case LSTransactionType.TransferOutOfPartnerAccount: return "TransferOutOfPartnerAccount";
+                default:
+                    throw new ArgumentException($"Unsupported value for {code}");
+            }
+        }
+
+        public LSTransactionType TranslateLSTransactionType(string code)
+        {
+            switch (code.Trim().ToUpper())
+            {
+                case "SALE": return LSTransactionType.Sale;
+                case "TRANSFERINTOPARTNERACCOUNT": return LSTransactionType.TransferIntoPartnerAccount;
+                case "TRANSFEROUTOFPARTNERACCOUNT": return LSTransactionType.TransferOutOfPartnerAccount;
+                default:
+                    throw new ArgumentException($"Cannot translate {code} to LSTransactionType");
             }
         }
 
@@ -57,10 +78,7 @@ namespace EM.Entities.Helpers
             {
                 case "COVERSENT": return LotEventType.CoverSent;
                 case "DEPOSIT": return LotEventType.Deposit;
-                case "LSSALE": return LotEventType.LSSale;
                 case "RSSALE": return LotEventType.RSSale;
-                case "TRANSFERINTOPARTNERACCOUNT": return LotEventType.TransferIntoPartnerAccount;
-                case "TRANSFEROUTOFPARTNERACCOUNT": return LotEventType.TransferOutOfPartnerAccount;
                 case "UPDATELOT": return LotEventType.UpdateLot;
                 default:
                      throw new ArgumentException("Cannot translate " + code + " to a LotEventType enum");

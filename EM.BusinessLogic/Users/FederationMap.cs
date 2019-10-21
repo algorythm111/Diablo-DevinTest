@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Users
         public string FederationId { get; set; }
         public int ProviderId { get; set; }
         public int? CompanyId { get; set; }
-        public SSOFederationMapFieldType? MapFieldType { get; set; }
+        public SSOFederationMapFieldType MapFieldType { get; set; }
         public string FieldValue { get; set; }
 
         public string TableName

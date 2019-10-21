@@ -1,5 +1,0 @@
-Copy-Item -Path "$PSScriptRoot\..\bin\Debug\chromedriver.exe" -Destination '\\tfsqaauto1.easiadmin.local\c$\Windows\'
-Copy-Item -Path "$PSScriptRoot\..\bin\Debug\chromedriver.exe" -Destination '\\tfsqaauto2.easiadmin.local\c$\Windows\'
-Copy-Item -Path "$PSScriptRoot\..\bin\Debug\chromedriver.exe" -Destination '\\tfsqaauto3.easiadmin.local\c$\Windows\'
-Copy-Item -Path "$PSScriptRoot\..\bin\Debug\chromedriver.exe" -Destination '\\tfsqaauto4.easiadmin.local\c$\Windows\'
-Copy-Item -Path "$PSScriptRoot\..\bin\Debug\chromedriver.exe" -Destination '\\tfsqaauto5.easiadmin.local\c$\Windows\'

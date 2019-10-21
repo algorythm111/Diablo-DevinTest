@@ -42,6 +42,7 @@ namespace EM.Entities.Repositories
         private readonly IBrokerRepository _brokerRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly ITransactionRepository _transactionRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly IXignite _xignite;
         private readonly IFIXService _fixService;
@@ -55,7 +56,8 @@ namespace EM.Entities.Repositories
 
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
-            IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository, 
+            IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
+            ITransactionRepository transactionRepository,
             LongSharesEnumTranslator longSharesEnumTranslator,
             IXignite xignite, IFIXService fixService, ITransactionRepository transactionRepository) : base(databaseContext)
         {
@@ -63,6 +65,7 @@ namespace EM.Entities.Repositories
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _featureRepository = featureRepository;
+            _transactionRepository = transactionRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
             _xignite = xignite;
             _fixService = fixService;
@@ -74,7 +77,7 @@ namespace EM.Entities.Repositories
         /// displaying lots in the participant portal whose status equals one of the values in the collection.
         /// </summary>
         /// <remarks>Acts and should be used as an "inclusive or" filter i.e. "where Status = 'Active' or Status = 'Pending'"</remarks>
-        private static IEnumerable<LotStatus> DefaultParticipantLotStatusFilter { get; } = new[] {LotStatus.Active, LotStatus.Pending};
+        private static IEnumerable<LotStatus> DefaultParticipantLotStatusFilter { get; } = new[] { LotStatus.Active, LotStatus.Pending };
 
         #region public methods
         public SharesDepositConfirmedResponse SharesDepositConfirmed(int userId, SharesDepositConfirmed bo)
@@ -111,8 +114,20 @@ namespace EM.Entities.Repositories
                 }
 
                 // Check if lotid exists
-                var lsLot = context.EMS_LONG_SHARES_LOTS.FirstOrDefault(a => a.LOTID == bo.LotId);
-                if (bo.UpdateType == _lsEnumTranslator.TranslateLotEventType(LotEventType.TransferOutOfPartnerAccount))
+                var lsLot = context.EMS_LONG_SHARES_LOTS
+                    .Include(l => l.EMS_LONG_SHARES_TRANSACTION)
+                    .FirstOrDefault(a => a.LOTID == bo.LotId);
+
+                List<LotTransaction> lotTrx = new List<LotTransaction>();
+                var projector = GetTrxProjector();
+                if (lsLot != null)
+                {
+                    lotTrx = lsLot.EMS_LONG_SHARES_TRANSACTION
+                        .Select(t => projector.Invoke(t))
+                        .ToList();
+                }
+
+                if (bo.UpdateType == _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferOutOfPartnerAccount))
                 {
                     if (lsLot == null)
                     {
@@ -121,7 +136,7 @@ namespace EM.Entities.Repositories
                     else
                     {
                         // Get Shares Outstanding
-                        decimal sharesOutstanding = GetSharesOutstanding((int)lsLot.LOTID, (decimal)lsLot.NUMBEROFSHARES);
+                        decimal sharesOutstanding = getSharesOutstanding(lotTrx, lsLot.NUMBEROFSHARES.GetValueOrDefault());
 
                         // If shares Outstanding is < transfer out shares, throw an error.
                         if (sharesOutstanding < bo.NumberOfShares)
@@ -164,31 +179,32 @@ namespace EM.Entities.Repositories
                     context.SaveChanges();
                 }
 
-                if (lsLot != null || bo.UpdateType == _lsEnumTranslator.TranslateLotEventType(LotEventType.TransferOutOfPartnerAccount))
+                if (lsLot != null || bo.UpdateType == _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferOutOfPartnerAccount))
                 {
                     // Set lotid
                     lotId = (int)lsLot.LOTID;
 
-                    // Get the next long shares lot transaction id
-                    int transId = context.Database.SqlQuery<decimal>("select seq_ems_long_shares_transid.nextval from dual").FirstOrDefault().ToInt();
 
-                    // Create an entry in the ems_long_shares_transaction for Transfers only
-                    EMS_LONG_SHARES_TRANSACTION lsTransaction = new EMS_LONG_SHARES_TRANSACTION();
-                    lsTransaction.TRANSACTIONID = context.Database.SqlQuery<decimal>("select seq_ems_long_shares_transid.nextval from dual").FirstOrDefault().ToInt();
-                    lsTransaction.STATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed);
-                    lsTransaction.TRANSACTIONSHARES = bo.NumberOfShares;
-                    lsTransaction.TRANSACTIONTYPE = bo.UpdateType;
-                    lsTransaction.LOTID = lotId;
-                    lsTransaction.MARKETPRICE = bo.CostBasis;
-                    lsTransaction.TRANSACTIONDATE = bo.TransactionDateTime;
-                    lsTransaction.LASTMODUSERID = userId;
-                    lsTransaction.LASTMODDATETIME = DateTime.Now;
-                    context.EMS_LONG_SHARES_TRANSACTIONS.Add(lsTransaction);
+                    // Create an entry in the ems_long_shares_transaction for sales only
+                    var newTrx = new EMS_LONG_SHARES_TRANSACTION
+                    {
+                        STATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed),
+                        SHARESFILLED = bo.NumberOfShares,
+                        TRANSACTIONTYPE = bo.UpdateType,
+                        LOTID = lotId,
+                        SALEPRICE = bo.CostBasis,
+                        DATETIMECREATED = bo.TransactionDateTime,
+                        LASTMODUSERID = userId,
+                        LASTMODDATETIME = DateTime.Now
+                    };
+                    CreateLongShareTransaction(newTrx, LSTransactionType.Sale);
+
                     context.SaveChanges();
+                    lotTrx.Add(projector.Invoke(newTrx));
 
                     // Update Lot Status by checking the SharesOutstanding
                     // If SharesOutstanding <= 0 then lotStatus = 'InActive', else it will be 'Active'
-                    decimal sharesOutstanding = GetSharesOutstanding(lotId, (decimal)lsLot.NUMBEROFSHARES);
+                    decimal sharesOutstanding = getSharesOutstanding(lotTrx, lsLot.NUMBEROFSHARES.GetValueOrDefault());
 
                     if (sharesOutstanding > 0)
                     {
@@ -200,7 +216,7 @@ namespace EM.Entities.Repositories
                     }
                     context.SaveChanges();
                 }
-                
+
             }
             catch (Exception ex)
             {
@@ -213,9 +229,21 @@ namespace EM.Entities.Repositories
             }
 
             return lotId;
+
+            decimal getSharesOutstanding(List<LotTransaction> lotTransactions, decimal lotShares)
+            {
+                var sum = CategorizeLSTransactionShares(lotTransactions);
+                var availableShares = CalculateSharesAvailableForSale(
+                    lotShares,
+                    sum.TransferedIntoPartner,
+                    sum.Sold,
+                    sum.PendingSale,
+                    sum.TransferedOutPartner);
+                return availableShares;
+            }
         }
 
-        public LotDetails GetLotDetail(int companyId, string accountNumber)
+        public LotDetails GetLotDetail(int companyId, string accountNumber, int roleId)
         {
             var lotsDetail = new LotDetails();
 
@@ -231,14 +259,8 @@ namespace EM.Entities.Repositories
                 // Get EquityHolderID from ems_participant_advisor 
                 // using brokerid and accountnumber
                 int equityHolderId = GetEquityHolderId(brokerId, accountNumber);
-
-                var predicate = PredicateBuilder.True<EMS_LONG_SHARES_LOT>();
-                predicate = predicate.And(x => x.COMPANYID == companyId);
-                predicate = predicate.And(x => x.EQUITYHOLDERID == equityHolderId);
-
-                var holdingsList = QueryHoldings(predicate);
+                var holdingsList = QueryHoldings(companyId, equityHolderId, roleId);
                 lotsDetail = new LotDetails { Holdings = holdingsList };
-
             }
             catch (Exception ex)
             {
@@ -344,43 +366,49 @@ namespace EM.Entities.Repositories
             // Check if caller, in this case partner role 564, has access to requested eqHolderId
             // to be handled in the follow up stories
 
-            var lots = context.EMS_LONG_SHARES_LOTS
+            var projector = GetTrxProjector();
+            var lotData = context.EMS_LONG_SHARES_LOTS
+                .AsNoTracking()
+                .AsExpandable()
                 .Where(l => l.EQUITYHOLDERID == equityHolderId)
-                .Select(x => new LongShare()
+                .Select(x => new
                 {
-                    LotId = (int)x.LOTID,
-                    AcquireDate = x.LOTDATE.Value,
-                    OriginalSharesAquired = (int)x.NUMBEROFSHARES,
-                    PurchasePrice = x.COSTBASIS.Value,
-                    ShareSource = x.ACQUISITIONSOURCE,
-                    // calculated in memory
-                    SharesSold = 0,
-                    SharesAvailable = 0,
+                    lot = new LongShare()
+                    {
+                        LotId = (int)x.LOTID,
+                        AcquireDate = x.LOTDATE.Value,
+                        OriginalSharesAquired = (int)x.NUMBEROFSHARES,
+                        PurchasePrice = x.COSTBASIS.Value,
+                        ShareSource = x.ACQUISITIONSOURCE,
+                        // calculated in memory
+                        SharesSold = 0,
+                        SharesAvailable = 0,
+                    },
+                    trx = x.EMS_LONG_SHARES_TRANSACTION.Select(t => projector.Invoke(t))
                 })
                 .ToList();
 
-            var lotIds = lots.Select(l => (decimal)l.LotId).ToArray();
-            var lkp = this.GetLotTransactionSharesLkp(lotIds);
-            foreach (var lot in lots)
+            foreach (var x in lotData)
             {
-                if (lkp.TryGetValue(lot.LotId, out Dictionary<string, decimal> trx))
-                {
-                    lot.SharesSold = trx.TryGetValue(LotEventType.LSSale.ToString(), out decimal saleShares) ? saleShares : 0;
-                    decimal sharesOut = trx.TryGetValue(LotEventType.TransferOutOfPartnerAccount.ToString(), out decimal outShares) ? outShares : 0;
-                    decimal sharesIn = trx.TryGetValue(LotEventType.TransferIntoPartnerAccount.ToString(), out decimal inShares) ? inShares : 0;
-                    lot.SharesAvailable = this.CalculateSharesAvailableForSale(
-                        lot.SharesAvailable.GetValueOrDefault(), sharesIn, lot.SharesSold.GetValueOrDefault(), sharesOut);
-                }
+                var sum = CategorizeLSTransactionShares(x.trx.ToList());
+                var lot = x.lot;
+                lot.SharesSold = sum.Sold;
+                lot.SharesAvailable = this.CalculateSharesAvailableForSale(
+                    lot.OriginalSharesAquired.GetValueOrDefault(),
+                    sum.TransferedIntoPartner,
+                    lot.SharesSold.GetValueOrDefault(),
+                    sum.PendingSale,
+                    sum.TransferedOutPartner);
             }
 
-            return lots;
+            return lotData.Select(l => l.lot).ToList();
         }
 
         public void QueueLotsForProcessing()
         {
-            var lotStatus      = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
-            var lotSource      = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
-            var lotEventType   = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
+            var lotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
+            var lotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
+            var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
             var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
 
             //Get all long shares lots with status of 'Created' for OptionExercise source only
@@ -418,7 +446,8 @@ namespace EM.Entities.Repositories
                     .Join(context.PARTINT_PARTNERS,
                         fp => fp.PARTNERID,
                         pp => pp.PARTNERID,
-                        (fp, pp) => new {
+                        (fp, pp) => new
+                        {
                             featurecode = fp.EMS_FEATURE.FEATURECODE,
                             enabled = fp.ENABLED,
                             partnerId = pp.PARTNERID,
@@ -484,7 +513,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                return this.GetLongSharesRaw(companyId, roleId, null, null).ToList();
+                return this.GetLongSharesRaw(companyId, roleId, null, null);
             }
             catch (Exception ex)
             {
@@ -603,29 +632,31 @@ namespace EM.Entities.Repositories
         {
             var result = true;
             var updateLotRequests = new List<UpdateLotDetails>();
-            var soldSaleStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold);
-            var filledSaleStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Filled);
+            var saleTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
+            var targetSaleStatuses = new[]
+            {
+                _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold),
+                _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Filled)
+            };
 
-            var saleLots = context.EMS_LONG_SHARES_SALE_LOT
-                .Include(sl => sl.EMS_LONG_SHARES_SALE.EMS_ORDER.EMS_FIX_ORDER)
-                .Include(sl => sl.EMS_LONG_SHARES_LOT)
-                .Where(s => lotIds.Contains(s.LOTID ?? 0)
-                         && (s.EMS_LONG_SHARES_SALE.STATUS == soldSaleStatus
-                         || s.EMS_LONG_SHARES_SALE.STATUS == filledSaleStatus))
+            var saleLots = context.EMS_LONG_SHARES_TRANSACTIONS
+                .Include(t => t.EMS_ORDER)
+                .Where(t => lotIds.Contains(t.LOTID) && targetSaleStatuses.Contains(t.STATUS))
                 .ToList();
 
             foreach (var saleLot in saleLots)
             {
                 try
                 {
-                    var orderId = saleLot.EMS_LONG_SHARES_SALE.EMS_ORDER?.FIXORDERID ?? 0;
+                    var fixOrderId = (saleLot.EMS_ORDER?.FIXORDERID ?? 0).ToInt();
+                    var sharesFilled = saleLot.SHARESFILLED.GetValueOrDefault(0).ToInt();
                     var updLot = new UpdateLotDetails
                     {
                         LotId = saleLot.LOTID.ToInt(),
-                        OrderId = orderId.ToInt(),
-                        Shares = saleLot.SHARES.ToInt(),
+                        FixOrderId = fixOrderId,
+                        Shares = sharesFilled,
                         Lot = saleLot.EMS_LONG_SHARES_LOT,
-                        SaleId = saleLot.SALEID.GetValueOrDefault()
+                        OrderId = saleLot.ORDERID.GetValueOrDefault()
                     };
                     updateLotRequests.Add(updLot);
 
@@ -636,8 +667,8 @@ namespace EM.Entities.Repositories
                     {
                         EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot),
                         EVENTSTATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested),
-                        NUMBEROFSHARES = saleLot.SHARES.Value,
-                        ORDERID = saleLot.EMS_LONG_SHARES_SALE.EMS_ORDER.FIXORDERID.ToInt(),
+                        NUMBEROFSHARES = sharesFilled,
+                        ORDERID = fixOrderId,
                         TRANSFERDATETIME = null,
                         LASTMODUSERID = 0,
                         RETRYCOUNT = 0,
@@ -674,9 +705,9 @@ namespace EM.Entities.Repositories
                 // Map order to sold lots on partner side (tda)
                 var partnerApiClient = new PartnerAPIClient(partnerDictionary, partner.PARTNERID.ToInt(), partner.COMPANYID.ToInt());
                 SendUpdateLotRequestsAndLogResponse(partnerApiClient, updateLotRequests);
-                
+
                 // Complete sales
-                List<decimal> saleIds = updateLotRequests.Select(ul => ul.SaleId).Distinct().ToList();
+                List<decimal> saleIds = updateLotRequests.Select(ul => ul.OrderId).Distinct().ToList();
                 UpdateSaleStatus(saleIds);
                 context.SaveChanges();
             }
@@ -696,48 +727,44 @@ namespace EM.Entities.Repositories
             var transactionTranslator = new TransactionEnumTranslator();
             var exerciseTranslator = new ExerciseEnumTranslator();
             var pendingSaleStatus = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending);
+            var saleTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
 
-            // Get all pending sale status from ems_long_shares_sale with FixOrderId != null
-            var pendingSales = context.EMS_LONG_SHARES_SALE
-                .Include(ls => ls.EMS_ORDER.EMS_FIX_ORDER)
-                .Include(ls => ls.EMS_LONG_SHARES_SALE_LOT)
-                .Where(pendingSale =>
-                    pendingSale.STATUS == pendingSaleStatus &&
-                    pendingSale.EMS_ORDER != null &&
-                    pendingSale.EMS_ORDER.EMS_FIX_ORDER != null)
+            var pendingSales = context.EMS_LONG_SHARES_TRANSACTIONS
+                .Include(t => t.EMS_ORDER.EMS_FIX_ORDER)
+                .Where(t =>
+                    t.TRANSACTIONTYPE == saleTrxType &&
+                    t.STATUS == pendingSaleStatus &&
+                    t.EMS_ORDER != null &&
+                    t.EMS_ORDER.EMS_FIX_ORDER != null)
                 .ToList();
 
             // Loop thru all the pending sale records then check if the FixOrderStatus (BrokerStatus) = 'FILLED'
+            var lsSaleLotsToUpdate = new List<(decimal companyId, decimal lotId)>();
             foreach (var pendingSale in pendingSales)
             {
-                var saleId = pendingSale.SALEID.ToInt();
                 try
                 {
                     // Get Order Status
                     var orderStatus = pendingSale.EMS_ORDER.STATUS;
-
                     // Check if status = 'FILLED', 
                     if (transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.Filled)
                     {
                         // Update sale status = 'Sold' and FulFillDate = fixOrder TransactionDateTime and the actual TRADEPRICE
                         pendingSale.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold);
-                        pendingSale.FULFILLDATE = pendingSale.EMS_ORDER.EMS_FIX_ORDER.TRANSACTIONDATETIME;
+                        pendingSale.FULFILLDATETIME = pendingSale.EMS_ORDER.EMS_FIX_ORDER.TRANSACTIONDATETIME;
+                        pendingSale.SHARESFILLED = pendingSale.EMS_ORDER.FILLEDQUANTITY;
                         pendingSale.SALEPRICE = pendingSale.EMS_ORDER.EMS_FIX_ORDER.PRICE;
 
-                        // Long share sale
+                        // Long share sale (LS 
                         if (pendingSale.EMS_ORDER.TRANSACTIONTYPECODE == EMS_ORDER_TRX_LONGSHARES)
                         {
-                            int companyId = pendingSale.EMS_ORDER.COMPANYID.ToInt();
-                            List<decimal> lotIds = pendingSale.EMS_LONG_SHARES_SALE_LOT
-                                .Select(sl => sl.LOTID ?? 0)
-                                .ToList();
-                            BackgroundJob.Enqueue<ILongSharesRepository>(r => r.UpdateLots(companyId, lotIds));
+                            lsSaleLotsToUpdate.Add((pendingSale.EMS_ORDER.COMPANYID, pendingSale.LOTID));
                         }
-                        // Same day sale
+                        // Same day sale (SDS)
                         else if (pendingSale.EMS_ORDER.SHAREELECTION == awardTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll))
                         {
-                            // Update Sale Lot Status to 'Created'
-                            UpdateSaleLotStatus(saleId, _lsEnumTranslator.TranslateLotStatus(LotStatus.Created));
+                            // Update SDS exercise Sale Lot Status to 'Created'
+                            pendingSale.EMS_LONG_SHARES_LOT.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
                         }
                     }
                     else if (transactionTranslator.TranslateOrderStatus(orderStatus, true) == OrderStatus.Cancelled
@@ -751,15 +778,22 @@ namespace EM.Entities.Repositories
                         if (pendingSale.EMS_ORDER.SHAREELECTION == awardTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll))
                         {
                             // Update Sale Lot Status to 'Cancelled'
-                            UpdateSaleLotStatus(saleId, _lsEnumTranslator.TranslateLotStatus(LotStatus.Cancelled));
+                            pendingSale.EMS_LONG_SHARES_LOT.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Cancelled);
                         }
                     }
                     context.SaveChanges();
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(string.Format("Hangfire: Unable to check order and update sale status for saleid {0}", saleId), ex);
+                    Log.Error($"Hangfire: Unable to check order and update sale status for transactionId {pendingSale.TRANSACTIONID}", ex);
                 }
+            }
+
+            // enqueue batch UpdateLots job for each company
+            var companiesAndLots = lsSaleLotsToUpdate.GroupBy(s => s.companyId, s => s.lotId);
+            foreach (var grp in companiesAndLots)
+            {
+                BackgroundJob.Enqueue<ILongSharesRepository>(r => r.UpdateLots(grp.Key, grp.ToList()));
             }
         }
 
@@ -784,7 +818,7 @@ namespace EM.Entities.Repositories
             switch (enumSourceEvent)
             {
                 case LotSource.OptionExercise:
-                     return(CreateLotForOptionExercise(companyId, equityHolderId, request));
+                    return (CreateLotForOptionExercise(companyId, equityHolderId, request));
                 default:
                     result.Errors.Add($"Unsupported value for sourceEvent - {request.SourceEvent}");
                     return result;
@@ -794,7 +828,7 @@ namespace EM.Entities.Repositories
         public ILotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto dto, int companyId, int equityHolderId)
         {
             string ticker = GetTickerSymbol(companyId);
-            int brokerId = GetBrokerId(companyId);
+            int brokerId = GetBrokerId(companyId).brokerId;
             string accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
             return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, brokerId, accountNumber);
         }
@@ -802,7 +836,7 @@ namespace EM.Entities.Repositories
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId, int userId, string webserviceHost)
         {
             string ticker = GetTickerSymbol(companyId);
-            int brokerId = GetBrokerId(companyId);
+            var (brokerId, fixBrokerId) = GetBrokerId(companyId);
             EquityHolderAccountAndAdvisorId accountAndAdvisor = GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
 
             var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, brokerId, accountAndAdvisor.AccountNumber);
@@ -819,29 +853,24 @@ namespace EM.Entities.Repositories
 
             // create lot sale record and attach ls sale lots
             DateTime saleDate = DateTime.Now;
-            var saleRecord = new EMS_LONG_SHARES_SALE
-            {
-                ORDERDATE = saleDate,
-                ORDERID = null,
-                FULFILLDATE = null,
-                LOTALLOCATION = null,
-                SALEPRICE = null,
-                STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Created),
-                LASTMODUSERID = userId,
-                LASTMODDATETIME = saleDate
-            };
-            var saleId = AddSale(saleRecord);
+            List<EMS_LONG_SHARES_TRANSACTION> sales = new List<EMS_LONG_SHARES_TRANSACTION>();
             foreach (LongSharesSaleLot ls in review.LotsToReview)
             {
-                var saleLot = new EMS_LONG_SHARES_SALE_LOT
+                var saleTrx = new EMS_LONG_SHARES_TRANSACTION
                 {
                     LOTID = ls.lotid,
+                    ORDERID = null,
+                    DATETIMECREATED = saleDate,
+                    STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Created),
+                    SHARESREQUESTED = ls.sharesToSell,
+                    SHARESFILLED = null,
+                    SALEPRICE = null,
+                    FULFILLDATETIME = null,
                     LASTMODDATETIME = saleDate,
                     LASTMODUSERID = userId,
-                    SHARES = ls.sharesToSell,
-                    SALEID = saleId
                 };
-                context.EMS_LONG_SHARES_SALE_LOT.Add(saleLot);
+                CreateLongShareTransaction(saleTrx, LSTransactionType.Sale);
+                sales.Add(saleTrx);
             }
             context.SaveChanges();
 
@@ -850,7 +879,6 @@ namespace EM.Entities.Repositories
             decimal totalSharesToSell = review.LotsToReview.Sum(ls => ls.sharesToSell);
             (decimal? orderId, IEnumerable<string> errors) = CreateFixOrderForLotSale(
                 webserviceHost,
-                saleRecord.SALEID.ToString(),
                 securityId,
                 totalSharesToSell,
                 dto.limitPrice,
@@ -858,35 +886,41 @@ namespace EM.Entities.Repositories
                 saleDate,
                 suid,
                 brokerId,
+                fixBrokerId,
                 accountAndAdvisor.AdvisorId,
                 ticker,
                 accountAndAdvisor.AccountNumber,
                 companyId,
                 equityHolderId,
                 userId);
-            saleRecord.ORDERID = orderId;
+
+            string saleStatus = errors.Any() ?
+                _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled) :
+                _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending);
+            foreach (var saleRecord in sales)
+            {
+                saleRecord.ORDERID = orderId;
+                saleRecord.STATUS = saleStatus;
+            }
+            context.SaveChanges();
 
             if (errors.Any())
             {
-                saleRecord.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled);
-                context.SaveChanges();
                 var errResult = new LotSaleSubmittedResult();
                 errResult.Errors.AddRange(errors);
                 return errResult;
             }
-            saleRecord.STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending);
-            context.SaveChanges();
 
             var saleResult = new LotSaleSubmittedResult
             {
-                SaleSequenceNumber = saleId.ToString(),
+                SaleSequenceNumber = orderId.ToString(),
                 CompanyTicker = review.CompanyTicker,
                 CurrentMarketPrice = review.CurrentMarketPrice,
                 LotsToReview = review.LotsToReview,
                 TotalFeesAndCommissions = review.TotalFeesAndCommissions,
                 OrderSubmissionTime = saleDate
             };
-            saleResult.CreatedIds.Add(saleId);
+            saleResult.CreatedIds.AddRange(sales.Select(sl => sl.TRANSACTIONID.ToInt()));
             return saleResult;
         }
 
@@ -897,20 +931,20 @@ namespace EM.Entities.Repositories
             sb.Append("LSID, PARTICIPANT ID, NAME, SHARES HELD, SHARES SOLD, SHARES OUTSTANDING, COST BASIS, ISSUE DATE, " +
                       "STATUS, SOURCE TYPE, SOURCE ID, GRANT TYPE, TAX PAYMENT METHOD, GRANT PAYMENT METHOD, UNDERLYING SECURITY" + Environment.NewLine);
             foreach (var item in lotDtos)
-            {  
+            {
                 var fullName = "\"" + item.name + "\"";
                 sb.Append(item.lotid + "," +
                           item.equityholdercode + "," +
-                          fullName + "," + 
+                          fullName + "," +
                           item.numberofshares + "," +
                           item.sharessold + "," +
                           item.availableshares + "," +
                           item.costbasis + "," +
-                          item.lotdate + "," + 
+                          item.lotdate + "," +
                           item.status + "," +
                           item.sourceevent + "," +
-                          item.sourceid + "," + 
-                          item.granttype + "," + 
+                          item.sourceid + "," +
+                          item.granttype + "," +
                           item.taxpaymentmethod + "," +
                           item.grantpricepaymentmethod + "," +
                           item.securityname + "," +
@@ -939,7 +973,7 @@ namespace EM.Entities.Repositories
             {
                 return 0;
             }
-            
+
             // include SEC if required by broker
             decimal secFeeToCharge = 0;
             if (brokerFees.secFeeFlag)
@@ -991,7 +1025,7 @@ namespace EM.Entities.Repositories
                 if (lot != null)
                 {
                     context.EMS_LONG_SHARES_LOTS.Remove(lot);
-                    result.RecordsChanged = context.SaveChanges(); 
+                    result.RecordsChanged = context.SaveChanges();
                 }
                 else
                 {
@@ -1023,17 +1057,88 @@ namespace EM.Entities.Repositories
             }
             return coverResponse;
         }
+
+        public bool HasCashBalance(int companyId, int equityHolderId, int exerciseId)
+        {
+            var ticker = GetTickerSymbol(companyId);
+            var brokerId = GetBrokerId(companyId).brokerId;
+            var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
+            var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
+            var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
+            var client = new PartnerAPIClient(partnerDictionary, partnerId, companyId);
+            var totalCost = GetTotalFeesForExercise(companyId, exerciseId, equityHolderId);
+
+            if (totalCost == null)
+            {
+                return false;
+            }
+
+            var hasCashBalance = false;
+            BalanceAndPositions response = null;
+
+            try
+            {
+                response = client.GetAccountBalanceAndPositionsAsync(accountNumber, ticker).Result;
+                hasCashBalance = response != null && response.CashBalance > 0 && response.CashBalance >= totalCost;
+            }
+            catch (HttpRequestException exception)
+            {
+                Log.Error("An error occurred attempting to check account cash balance and positions", exception);
+            }
+
+            return hasCashBalance;
+        }
         #endregion
 
         #region Public non-interface methods
-        public decimal CalculateSharesAvailableForSale(decimal lotShares, decimal sharesTransferedInto, decimal sharesSold, decimal sharesTransferedOut)
+        public decimal CalculateSharesAvailableForSale(
+            decimal lotShares,
+            decimal sharesTransferedInto,
+            decimal sharesSold,
+            decimal sharesPendingSale,
+            decimal sharesTransferedOut)
         {
-            return (lotShares + sharesTransferedInto) - (sharesSold + sharesTransferedOut);
+            return (lotShares + sharesTransferedInto) - (sharesSold + sharesPendingSale + sharesTransferedOut);
         }
 
         public decimal CalculateSharesSoldOrTransfered(decimal lotShares, decimal sharesTransferedOut)
         {
             return lotShares + sharesTransferedOut;
+        }
+
+        public LotTransactionSummary CategorizeLSTransactionShares(List<LotTransaction> transactions)
+        {
+            LotTransactionSummary sum = new LotTransactionSummary();
+            if (transactions == null)
+            {
+                return sum;
+            }
+            foreach (var trx in transactions)
+            {
+                var trxType = _lsEnumTranslator.TranslateLSTransactionType(trx.type);
+                var trxStatus = _lsEnumTranslator.TranslateSaleStatus(trx.status);
+
+                switch (trxType)
+                {
+                    case LSTransactionType.Sale:
+                        if (trxStatus == SaleStatus.Cancelled || trxStatus == SaleStatus.Complete || trxStatus == SaleStatus.Sold)
+                        {
+                            sum.Sold += trx.sharesFilled.GetValueOrDefault();
+                        }
+                        else
+                        {
+                            sum.PendingSale += trx.sharesRequested;
+                        }
+                        break;
+                    case LSTransactionType.TransferIntoPartnerAccount:
+                        sum.TransferedIntoPartner += trx.sharesFilled.GetValueOrDefault();
+                        break;
+                    case LSTransactionType.TransferOutOfPartnerAccount:
+                        sum.TransferedOutPartner += trx.sharesFilled.GetValueOrDefault();
+                        break;
+                }
+            }
+            return sum;
         }
 
         public string GetLotSourceId(string source, decimal? pp, string op, string grantNum, string awardNum)
@@ -1098,15 +1203,18 @@ namespace EM.Entities.Repositories
         private bool CheckAccountSharesBalance(int companyId, int brokerId, string accountNumber, int equityHolderId, string tickerSymbol,
             decimal totalRequestedShares)
         {
-            var partnerId         = Convert.ToInt32(GetPartner(companyId).PARTNERID);
+            var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
-            var client            = new PartnerAPIClient(partnerDictionary, partnerId, companyId);
+            var client = new PartnerAPIClient(partnerDictionary, partnerId, companyId);
 
             BalanceAndPositions response = null;
 
-            try {
+            try
+            {
                 response = client.GetAccountBalanceAndPositionsAsync(accountNumber, tickerSymbol).Result;
-            } catch (Exception exception) {
+            }
+            catch (Exception exception)
+            {
                 // TODO retry based on status code?
                 Log.Error("An error occurred attempting to check account balance and positions", exception);
             }
@@ -1115,30 +1223,30 @@ namespace EM.Entities.Repositories
                    response.Securities.Sum(s => s.Quantity) >= totalRequestedShares;
         }
 
-        private decimal GetSharesOutstanding(int lotId, decimal lotNumberOfShares)
-        {
-            decimal sharesOutstanding = lotNumberOfShares;
+        //private decimal GetSharesOutstanding(int lotId, decimal lotNumberOfShares)
+        //{
+        //    decimal sharesOutstanding = lotNumberOfShares;
 
-            decimal totSalePending = GetTotalLSSaleByTransactionStatus(
-                                                    lotId,
-                                                    _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested));
+        //    decimal totSalePending = GetTotalLSSaleByTransactionStatus(
+        //                                            lotId,
+        //                                            _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested));
 
-            decimal totSaleCompleted = GetTotalLSSaleByTransactionStatus(
-                                                    lotId,
-                                                    _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed));
+        //    decimal totSaleCompleted = GetTotalLSSaleByTransactionStatus(
+        //                                            lotId,
+        //                                            _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed));
 
-            decimal totSharesTransferredIn = GetTotalSharesTransferred(lotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.TransferIntoPartnerAccount));
+        //    decimal totSharesTransferredIn = GetTotalSharesTransferred(lotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.TransferIntoPartnerAccount));
 
-            decimal totSharesTransferredOut = GetTotalSharesTransferred(lotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.TransferOutOfPartnerAccount));
+        //    decimal totSharesTransferredOut = GetTotalSharesTransferred(lotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.TransferOutOfPartnerAccount));
 
-            decimal totalTxnShares = totSalePending + totSaleCompleted + totSharesTransferredOut;
+        //    decimal totalTxnShares = totSalePending + totSaleCompleted + totSharesTransferredOut;
 
-            decimal totalLotShares = lotNumberOfShares + totSharesTransferredIn;
+        //    decimal totalLotShares = lotNumberOfShares + totSharesTransferredIn;
 
-            sharesOutstanding = totalLotShares - totalTxnShares;
+        //    sharesOutstanding = totalLotShares - totalTxnShares;
 
-            return sharesOutstanding;
-        }
+        //    return sharesOutstanding;
+        //}
 
         private double GetCurrentMarketPrice(string tickerSymbol)
         {
@@ -1184,123 +1292,39 @@ namespace EM.Entities.Repositories
             return equityHolderId;
         }
 
-        private string GetLSSaleTransactionSharesQuery(string transactionStatus)
+        private List<Holding> QueryHoldings(int companyId, int equityHolderId, int roleId)
         {
-            string txnSharesSql = $@"select nvl(sum(lst.transactionshares), 0) 
-                                      from ems_long_shares_transaction lst 
-                                     where lst.lotid = :PLOTID 
-                                       and lst.transactiontype = :PTRANSACTIONTYPE
-                                       and lst.status = :PTRANSACTIONSTATUS
-                                       and lst.fixorderid";
-            txnSharesSql += (transactionStatus == _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)) ? " in " : " not in ";
-            txnSharesSql += @"(select lstc.fixorderid 
-                                 from ems_long_shares_transaction lstc 
-                                where lstc.lotid = :CLOTID 
-                                  and lstc.transactiontype = :CTRANSACTIONTYPE
-                                  and lst.status = :CTRANSACTIONSTATUS)";
-            return txnSharesSql;
-        }
-
-        private decimal GetTotalLSSaleByTransactionStatus(int lotId, string transactionStatus)
-        {
-            decimal totalShares = 0;
-
-            try
-            {
-                var p1 = new OracleParameter("PLOTID", lotId);
-                var p2 = new OracleParameter("PTRANSACTIONTYPE", _lsEnumTranslator.TranslateLotEventType(LotEventType.LSSale));
-                var p3 = new OracleParameter("PTRANSACTIONSTATUS", _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested));
-                var p4 = new OracleParameter("CLOTID", lotId);
-                var p5 = new OracleParameter("CTRANSACTIONTYPE", _lsEnumTranslator.TranslateLotEventType(LotEventType.LSSale));
-                var p6 = new OracleParameter("CTRANSACTIONSTATUS", _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed));
-
-                var parameters = new object[] { p1, p2, p3, p4, p5, p6 };
-                totalShares =
-                    context.Database.SqlQuery<decimal>(GetLSSaleTransactionSharesQuery(transactionStatus), parameters).FirstOrDefault();
-            }
-            catch (Exception ex)
-            {
-                //catch and log exception
-                Log.Error("Failed to get " + transactionStatus + " total shares - ", ex);
-            }
-
-            return totalShares;
-        }
-
-        private decimal GetTotalSharesTransferred(int lotId, string transactionType)
-        {
-            decimal totalSharesWithdrawn = 0;
-
-            try
-            {
-                totalSharesWithdrawn = context.EMS_LONG_SHARES_TRANSACTIONS
-                                              .Where(e => e.LOTID == lotId
-                                                       && e.TRANSACTIONTYPE == transactionType)
-                                              .Sum(e => e.TRANSACTIONSHARES).Value;
-            }
-            catch (Exception ex)
-            {
-                //catch and log exception
-                Log.Error("Failed to get total shares withdrawn - ", ex);
-            }
-
-            return totalSharesWithdrawn;
-        }
-
-        private List<Holding> QueryHoldings(Expression<Func<EMS_LONG_SHARES_LOT, bool>> predicate)
-        {
-            var entities = context.EMS_LONG_SHARES_LOTS.AsExpandable().Where(predicate).Select(x => new
-            {
-                x.LOTID,
-                x.LOTDATE,
-                x.NUMBEROFSHARES,
-                x.COSTBASIS,
-                x.STATUS
-            }).OrderBy(x => x.LOTID);
+            var longShares = this.GetLongSharesRaw(companyId, roleId, equityHolderId, null);
 
             var lots = new List<Holding>();
-            foreach (var entity in entities.ToList())
+            foreach (var ls in longShares)
             {
-                var lotDetail = new Holding();
-                lotDetail.LotID = (int)entity.LOTID;
-                lotDetail.CreationDate = (DateTime)entity.LOTDATE;
-                lotDetail.OriginalShares = (int)entity.NUMBEROFSHARES;
-                lotDetail.SharesSold = (int)GetTotalLSSaleByTransactionStatus(lotDetail.LotID,
-                                                           _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed));
-                lotDetail.SalesPending = (int)GetTotalLSSaleByTransactionStatus(lotDetail.LotID,
-                                                           _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested));
+                var lotDetail = new Holding
+                {
+                    LotID = ls.lotid,
+                    CreationDate = (DateTime)ls.lotdate,
+                    OriginalShares = (int)ls.numberofshares,
+                    SharesSold = (int)ls.sharessold,
+                    SalesPending = (int)ls.sharesPendingSale,
+                    SharesTransferredOut = (int)ls.transferOutPartner,
+                    CostBasis = ls.costbasis,
+                    DepositsPending = (("Active, InActive").Contains(ls.status)) ? 0 : (int)ls.numberofshares,
+                    SharesActive = (ls.status != "Active") ? 0 : (int)ls.availableshares
+                };
 
-                lotDetail.DepositsPending = (("Active, InActive").Contains(entity.STATUS)) ? 0 : (int)entity.NUMBEROFSHARES;
-                lotDetail.SharesTransferredOut = (int)GetTotalSharesTransferred(lotDetail.LotID, _lsEnumTranslator.TranslateLotEventType(LotEventType.TransferOutOfPartnerAccount));
-                lotDetail.SharesActive = (entity.STATUS != "Active") ? 0 : (lotDetail.OriginalShares -
-                                                                           (lotDetail.SharesSold +
-                                                                            lotDetail.SalesPending +
-                                                                            lotDetail.SharesTransferredOut));
-                lotDetail.CostBasis = (decimal)entity.COSTBASIS;
-                lotDetail.Transactions = GetLotTransactions(lotDetail.LotID);
+                lotDetail.Transactions = ls.transactions
+                    .Select(t => new Transaction
+                    {
+                        TransactionDate = t.dateCreated,
+                        FIXOrderId = (int)t.fixOrderId,
+                        NumberOfShares = (int)(t.sharesFilled ?? t.sharesRequested),
+                        TransactionType = t.type,
+                    })
+                .ToList();
                 lots.Add(lotDetail);
             }
 
             return lots;
-        }
-
-        private List<Transaction> GetLotTransactions(int lotId)
-        {
-            var entities = context.EMS_LONG_SHARES_TRANSACTIONS.Where(a => a.LOTID == lotId)
-                                                               .OrderByDescending(a => a.TRANSACTIONID)
-                                                               .ToList();
-
-            var transactions = new List<Transaction>();
-            foreach (var entity in entities)
-            {
-                var txn = new Transaction();
-                txn.TransactionDate = (DateTime)entity.TRANSACTIONDATE;
-                txn.FIXOrderId = (int)(entity.FIXORDERID ?? 0);
-                txn.NumberOfShares = (int)entity.TRANSACTIONSHARES;
-                txn.TransactionType = entity.TRANSACTIONTYPE;
-                transactions.Add(txn);
-            }
-            return transactions;
         }
 
         private int CreateLongSharesEventLog(EMS_LONG_SHARES_LOT lot, EMS_LONG_SHARES_EVENT_LOG lsEventLog)
@@ -1326,7 +1350,7 @@ namespace EM.Entities.Repositories
                     if (lsEventLog.EVENTSTATUS == _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued))
                     {
                         lsEventLog.DEPOSITID = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_LONG_SHARES_DEPOSIT_ID.NEXTVAL FROM DUAL").FirstOrDefault();
-                    }                    
+                    }
                 }
                 else if (lsEventLog.EVENTTYPE == _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale))
                 {
@@ -1397,7 +1421,7 @@ namespace EM.Entities.Repositories
             var RSSalesConfResult = new RSSalesConfirmationResult();
 
             RSSalesConfResult.LotId = lotId;
-            RSSalesConfResult.Result = (resultDetail.Count == 0) ? (int)ResultCodes.SUCCESSFUL : (resultDetail.Contains((int)ConfirmationError.UNKNOWN) ? (int) ResultCodes.INTERNAL_SERVER_ERROR : (int) ResultCodes.BAD_REQUEST); 
+            RSSalesConfResult.Result = (resultDetail.Count == 0) ? (int)ResultCodes.SUCCESSFUL : (resultDetail.Contains((int)ConfirmationError.UNKNOWN) ? (int)ResultCodes.INTERNAL_SERVER_ERROR : (int)ResultCodes.BAD_REQUEST);
             RSSalesConfResult.ResultDetail = resultDetail;
 
             return RSSalesConfResult;
@@ -1424,15 +1448,12 @@ namespace EM.Entities.Repositories
             return company.TICKERSYMBOL;
         }
 
-        private int GetBrokerId(int companyId)
+        private (int brokerId, int fixBrokerId) GetBrokerId(int companyId)
         {
             var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
-            var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
-            if (!brokerId.HasValue)
-            {
-                return 0;
-            }
-            return brokerId.Value;
+            var brokerId = brokerRelation.DefaultBrokerId.GetValueOrDefault(brokerRelation.FixBrokerId.GetValueOrDefault());
+            var fixBrokerId = brokerRelation.FixBrokerId.GetValueOrDefault(brokerRelation.DefaultBrokerId.GetValueOrDefault());
+            return (brokerId, fixBrokerId);
         }
 
         private EquityHolderAccountAndAdvisorId GetAccountNumberAndAdvisorId(int brokerId, decimal equityHolderId)
@@ -1476,9 +1497,9 @@ namespace EM.Entities.Repositories
                                       .Select(e => new
                                       {
                                           TaxPaymentMethod = e.TAXPAYMENTMETHOD,
-                                          TaxFundingAmount = 
+                                          TaxFundingAmount =
                                           OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(e.RSTAXABLEEVENTID,
-                                                  e.RSTAXEVENTTYPECODE == "83b" 
+                                                  e.RSTAXEVENTTYPECODE == "83b"
                                                                         ? "83bElection"
                                                                         : e.RSTAXEVENTTYPECODE == "NV"
                                                                         ? "FullRSTax"
@@ -1489,8 +1510,8 @@ namespace EM.Entities.Repositories
                                                                         : e.RSTAXEVENTTYPECODE)
                                       }).FirstOrDefault();
 
-                taxFundingAmount = (string.IsNullOrEmpty(eventType) ? rstaxevent.TaxFundingAmount  
-                                                                    : ((rstaxevent.TaxPaymentMethod == "STC") ? rstaxevent.TaxFundingAmount : 0));          
+                taxFundingAmount = (string.IsNullOrEmpty(eventType) ? rstaxevent.TaxFundingAmount
+                                                                    : ((rstaxevent.TaxPaymentMethod == "STC") ? rstaxevent.TaxFundingAmount : 0));
             }
 
             return taxFundingAmount;
@@ -1595,21 +1616,21 @@ namespace EM.Entities.Repositories
                     offeringPeriodNumber = x.OfferingPeriodNum,
                     grantNumber = x.GrantNumber,
                     awardNumber = x.AwardNumber,
+                    transactions = x.Transactions,
 
                     // calculated in memory
                     availableshares = 0,
+                    sharesPendingSale = 0,
                     sharessold = 0,
                     sharesSoldOrTransfered = 0,
                     transferInPartner = 0,
                     transferOutPartner = 0,
-                    sourceid = null
+                    sourceid = null,
                 })
                 .OrderByDescending(x => x.lotdate)
                 .ToList();
 
             // in-memory calculations
-            var lotIds = lotDtos.Select(l => (decimal)l.lotid).ToArray();
-            var lkp = GetLotTransactionSharesLkp(lotIds);
             var awardTrans = new AwardEnumTranslator();
             foreach (var dto in lotDtos)
             {
@@ -1618,16 +1639,23 @@ namespace EM.Entities.Repositories
                     dto.granttype = awardTrans.TranslateAwardType(dto.granttype).ToString();
                 }
 
-                dto.sourceid = this.GetLotSourceId(dto.sourceevent, dto.purchasePeriodNumber, dto.offeringPeriodNumber, dto.grantNumber, dto.awardNumber);
+                dto.sourceid = this.GetLotSourceId(
+                    dto.sourceevent, dto.purchasePeriodNumber, dto.offeringPeriodNumber, dto.grantNumber, dto.awardNumber);
 
-                if (lkp.TryGetValue((decimal)dto.lotid, out Dictionary<string, decimal> trx)) {
-                    dto.sharessold = trx.TryGetValue(LotEventType.LSSale.ToString(), out decimal saleShares) ? saleShares : 0;
-                    dto.transferOutPartner = trx.TryGetValue(LotEventType.TransferOutOfPartnerAccount.ToString(), out decimal outShares) ? outShares : 0;
-                    dto.transferInPartner = trx.TryGetValue(LotEventType.TransferIntoPartnerAccount.ToString(), out decimal inShares) ? inShares : 0;
-                }
+                var sum = CategorizeLSTransactionShares(dto.transactions.ToList());
+
+                dto.transferInPartner = sum.TransferedIntoPartner;
+                dto.transferOutPartner = sum.TransferedOutPartner;
+                dto.sharessold = sum.Sold;
+                dto.sharesPendingSale = sum.PendingSale;
 
                 dto.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(dto.sharessold, dto.transferOutPartner);
-                dto.availableshares = this.CalculateSharesAvailableForSale(dto.numberofshares, dto.transferInPartner, dto.sharessold, dto.transferOutPartner);
+                dto.availableshares = this.CalculateSharesAvailableForSale(
+                    dto.numberofshares,
+                    dto.transferInPartner,
+                    dto.sharessold,
+                    dto.sharesPendingSale,
+                    dto.transferOutPartner);
             }
             return lotDtos;
         }
@@ -1678,13 +1706,14 @@ namespace EM.Entities.Repositories
 
                     purchasePeriodNumber = x.qry.PurchasePeriodNum,
                     offeringPeriodNumber = x.qry.OfferingPeriodNum,
-                    offeringPeriodId =(int?)x.qry.OfferingPeriodId,
+                    offeringPeriodId = (int?)x.qry.OfferingPeriodId,
                     grantNumber = x.qry.GrantNumber,
                     grantId = (int?)x.qry.GrantId,
                     awardNumber = x.qry.AwardNumber,
                     awardId = (int?)x.qry.AwardId,
                     exerciseId = (int?)x.qry.Lot.EXERCISEID,
                     brokerId = x.brokerId,
+                    transactions = x.qry.Transactions,
 
                     lotstatus = null,
                     salerestrictiontype = null,
@@ -1693,6 +1722,7 @@ namespace EM.Entities.Repositories
                     // calculated in memory
                     availableshares = 0,
                     sharessold = 0,
+                    sharesPendingSale = 0,
                     sharesSoldOrTransfered = 0,
                     transferInPartner = 0,
                     transferOutPartner = 0,
@@ -1703,7 +1733,6 @@ namespace EM.Entities.Repositories
             if (lotDetails == null) { return null; }
 
             // in-memory calculations
-            var lkp = GetLotTransactionSharesLkp((decimal)lotDetails.lotid);
             var awardTrans = new AwardEnumTranslator();
             lotDetails.sourceid = this.GetLotSourceId(lotDetails.sourceevent,
                 lotDetails.purchasePeriodNumber,
@@ -1711,17 +1740,17 @@ namespace EM.Entities.Repositories
                 lotDetails.grantNumber,
                 lotDetails.awardNumber);
 
-            if (lkp.TryGetValue((decimal)lotDetails.lotid, out Dictionary<string, decimal> trx))
-            {
-                lotDetails.sharessold = trx.TryGetValue(LotEventType.LSSale.ToString(), out decimal saleShares) ? saleShares : 0;
-                lotDetails.transferOutPartner = trx.TryGetValue(LotEventType.TransferOutOfPartnerAccount.ToString(), out decimal outShares) ? outShares : 0;
-                lotDetails.transferInPartner = trx.TryGetValue(LotEventType.TransferIntoPartnerAccount.ToString(), out decimal inShares) ? inShares : 0;
-            }
+            var sum = CategorizeLSTransactionShares(lotDetails.transactions.ToList());
+            lotDetails.sharessold = sum.Sold;
+            lotDetails.sharesPendingSale = sum.PendingSale;
+            lotDetails.transferOutPartner = sum.TransferedOutPartner;
+            lotDetails.transferInPartner = sum.TransferedIntoPartner;
 
             lotDetails.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(lotDetails.sharessold, lotDetails.transferOutPartner);
             lotDetails.availableshares = this.CalculateSharesAvailableForSale(lotDetails.numberofshares,
                 lotDetails.transferInPartner,
                 lotDetails.sharessold,
+                lotDetails.sharesPendingSale,
                 lotDetails.transferOutPartner);
             if (lotDetails.brokerId.HasValue && lotDetails.equityHolderId.HasValue)
             {
@@ -1762,7 +1791,9 @@ namespace EM.Entities.Repositories
                 .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
                 .ToList();
 
+            var transactionProjector = GetTrxProjector();
             var lotWithMeta = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
+                .AsExpandable()
                 .Include(lot => lot.EMS_EQUITYHOLDER)
                 .Include(lot => lot.BS__EMS_SECURITIES)
                 .LeftJoin(
@@ -1770,54 +1801,56 @@ namespace EM.Entities.Repositories
                     l => l.EXERCISEID,
                     eg => eg.EXERCISEID,
                     (lot, exer) => new
-                                   {
-                                       lot,
-                                       lot.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                                       lot.BS__EMS_SECURITIES.SECURITYNAME,
-                                       exercise = exer,
-                                       grant = exer == null ? null : exer.BS__EMS_OPTION_GRANT
-                                   }
+                    {
+                        lot,
+                        lot.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                        lot.BS__EMS_SECURITIES.SECURITYNAME,
+                        exercise = exer,
+                        grant = exer == null ? null : exer.BS__EMS_OPTION_GRANT
+                    }
                 )
                 .LeftJoin(
                     esppAndPeriods,
                     x => x.lot.EMPLOYEETRANSACTIONID,
                     espp => espp.EMPLOYEETRANSACTIONID,
                     (x, espp) => new
-                                 {
-                                     x.lot,
-                                     x.EQUITYHOLDERCODE,
-                                     x.SECURITYNAME,
-                                     x.exercise,
-                                     x.grant,
-                                     op = espp == null ? null : espp.OFFERINGPERIODNUM,
-                                     pp = espp == null ? null : espp.PURCHASEPERIODNUM,
-                                     offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
-                                 }
+                    {
+                        x.lot,
+                        x.EQUITYHOLDERCODE,
+                        x.SECURITYNAME,
+                        x.exercise,
+                        x.grant,
+                        op = espp == null ? null : espp.OFFERINGPERIODNUM,
+                        pp = espp == null ? null : espp.PURCHASEPERIODNUM,
+                        offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
+                    }
                 )
                 .LeftJoin(
                     rsEventsAndAwards,
                     x => x.lot.RSTAXABLEEVENTID,
                     r => r.RSTAXABLEEVENTID,
                     (x, r) => new LotWithMeta
-                              {
-                                  Lot = x.lot,
-                                  EquityHoldeCode = x.EQUITYHOLDERCODE,
-                                  SecurityName = x.SECURITYNAME,
-                                  GrantType = x.grant != null
+                    {
+                        Lot = x.lot,
+                        EquityHoldeCode = x.EQUITYHOLDERCODE,
+                        SecurityName = x.SECURITYNAME,
+                        GrantType = x.grant != null
                                       ? x.grant.OPTIONTYPECODE
                                       : r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE : "",
-                                  GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
-                                  TaxPayMethod = x.exercise != null
+                        GrantPayMethod = x.exercise != null ? x.exercise.GRANTPRICEPAYMENTMETHOD : "",
+                        TaxPayMethod = x.exercise != null
                                       ? x.exercise.TAXPAYMENTMETHOD
                                       : r != null && r != null ? r.TAXPAYMENTMETHOD : "",
-                                  OfferingPeriodNum = x.op,
-                                  PurchasePeriodNum = x.pp,
-                                  OfferingPeriodId = x.offeringPeriodId,
-                                  GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
-                                  GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
-                                  AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
-                                  AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null,
-                                  ShareElectionMethod = x.exercise.SHAREELECTION ?? r.SHAREELECTION ?? null
+                        OfferingPeriodNum = x.op,
+                        PurchasePeriodNum = x.pp,
+                        OfferingPeriodId = x.offeringPeriodId,
+                        GrantNumber = x.grant != null ? x.grant.GRANTNUMBER : "",
+                        GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
+                        AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
+                        AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null,
+                        ShareElectionMethod = x.exercise.SHAREELECTION ?? r.SHAREELECTION ?? null,
+                        Transactions = x.lot.EMS_LONG_SHARES_TRANSACTION
+                            .Select(t => transactionProjector.Invoke(t))
                     }
                 )
                 .Where(x => x.Lot.COMPANYID == companyId && (equityHolderId == null || x.Lot.EQUITYHOLDERID == equityHolderId) &&
@@ -1826,51 +1859,22 @@ namespace EM.Entities.Repositories
             return lotWithMeta;
         }
 
-        private Dictionary<decimal, Dictionary<string, decimal>> GetLotTransactionSharesLkp(params decimal[] lotIds)
+        private Expression<Func<EMS_LONG_SHARES_TRANSACTION, LotTransaction>> GetTrxProjector()
         {
-            var trxs = this.context.EMS_LONG_SHARES_TRANSACTIONS.AsNoTracking()
-                .Where(t => lotIds.Contains(t.LOTID ?? 0))
-                .Select(t => new
-                {
-                    t.LOTID,
-                    t.TRANSACTIONTYPE,
-                    t.TRANSACTIONSHARES
-                });
-
-            // TODO add sale lot status and status filter !!!!
-            var filter = GetLotSaleFilter();
-            string saleType = LotEventType.LSSale.ToString();
-            var sales = this.context.EMS_LONG_SHARES_SALE_LOT.AsNoTracking()
-                //.Include(sl => sl.EMS_LONG_SHARES_SALE)
-                .Where(sl => lotIds.Contains(sl.LOTID ?? 0) && filter.Contains(sl.EMS_LONG_SHARES_SALE.STATUS))
-                .Select(sl => new
-                {
-                    sl.LOTID,
-                    TRANSACTIONTYPE = "sale_type",
-                    TRANSACTIONSHARES = sl.SHARES
-                });
-            var sharesByTrxType = trxs.Concat(sales).ToList();
-
-            var lkp = sharesByTrxType
-                .GroupBy(u => u.LOTID ?? 0)
-                .Select(grp => new
-                {
-                    lotId = grp.Key,
-                    sharesByTrx = grp
-                        .Select(rpl => new
-                        {
-                            rpl.LOTID,
-                            rpl.TRANSACTIONSHARES,
-                            TRANSACTIONTYPE = rpl.TRANSACTIONTYPE == "sale_type" ? saleType : rpl.TRANSACTIONTYPE
-                        })
-                        .GroupBy(g => g.TRANSACTIONTYPE)
-                        .ToDictionary(
-                            g => g.Key,
-                            g => g.Select(x => x.TRANSACTIONSHARES ?? 0).Sum())
-                })
-                .ToDictionary(a => a.lotId, a => a.sharesByTrx);
-
-            return lkp;
+            Expression<Func<EMS_LONG_SHARES_TRANSACTION, LotTransaction>> exp = trx => new LotTransaction
+            {
+                transactionId = trx.TRANSACTIONID,
+                orderId = trx.ORDERID,
+                fixOrderId = trx.EMS_ORDER != null ? trx.EMS_ORDER.FIXORDERID : null,
+                type = trx.TRANSACTIONTYPE,
+                status = trx.STATUS,
+                dateCreated = trx.DATETIMECREATED,
+                sharesRequested = trx.SHARESREQUESTED,
+                sharesFilled = trx.SHARESFILLED,
+                dateFulfilled = trx.FULFILLDATETIME,
+                salePrice = trx.SALEPRICE
+            };
+            return exp;
         }
 
         private void ProcessQueuedRSSaleItems(PartnerAPIClient partnerApiClient, int companyId)
@@ -1895,7 +1899,7 @@ namespace EM.Entities.Repositories
                 if (entity.RETRYCOUNT < partnerApiClient._apiMaxRetryCount)
                 {
                     // Get the Broker Id
-                    var brokerId = GetBrokerId(entity.EMS_LONG_SHARES_LOT.COMPANYID.ToInt());
+                    var brokerId = GetBrokerId(entity.EMS_LONG_SHARES_LOT.COMPANYID.ToInt()).brokerId;
                     if (brokerId > 0)
                     {
                         var rsReleaseReq = new RSReleaseRequest();
@@ -1955,35 +1959,29 @@ namespace EM.Entities.Repositories
                 _lsEnumTranslator.TranslateSaleStatus(SaleStatus.PartialFilled),
                 _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending),
                 _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Sold),
+                _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Cancelled)
             };
         }
 
         private IEnumerable<LotTransactionDetails> GetLotTransactionDetailsRaw(int lotId, int equityHolderId)
         {
             var filter = GetLotSaleFilter();
-            return this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
+            var saleTrx = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
+            return context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Where(lot => lot.EQUITYHOLDERID == equityHolderId && lot.LOTID == lotId)
-                .Join(
-                    context.EMS_LONG_SHARES_SALE_LOT.AsNoTracking(),
-                    lot => lot.LOTID,
-                    sl => sl.LOTID,
-                    (lot, sl) => sl)
-                .Join(
-                    context.EMS_LONG_SHARES_SALE.AsNoTracking()
-                        .Where(sale => filter.Contains(sale.STATUS)),
-                    sl => sl.SALEID,
-                    s => s.SALEID,
-                    (sl, s) => new LotTransactionDetails
-                    {
-                        SaleId = (int)s.SALEID,
-                        TransactionType = "Sale",
-                        SalePrice = s.SALEPRICE,
-                        Shares = sl.SHARES,
-                        TransactionDate = s.ORDERDATE,
-                        DateExecuted = s.FULFILLDATE,
-                        SaleStatus = s.STATUS
-                    }
-                )
+                .SelectMany(lot => lot.EMS_LONG_SHARES_TRANSACTION)
+                .Where(trx => trx.TRANSACTIONTYPE == saleTrx && filter.Contains(trx.STATUS))
+                .Select(trx => new LotTransactionDetails
+                {
+                    SaleId = (int)trx.TRANSACTIONID,
+                    TransactionType = "Sale",
+                    SalePrice = trx.SALEPRICE,
+                    // TODO use correct calculations
+                    Shares = trx.SHARESFILLED ?? trx.SHARESREQUESTED,
+                    DateExecuted = trx.FULFILLDATETIME,
+                    SaleStatus = trx.STATUS,
+                    TransactionDate = trx.DATETIMECREATED
+                })
                 .ToList();
         }
 
@@ -2043,8 +2041,8 @@ namespace EM.Entities.Repositories
                         // Update Lot Status based on the sum of the Shares Deposit Confirmed successfully.
                         decimal totalSharesConfirmed = GetTotalSharesConfirmed(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed));
                         if (depositConfirmedResult.Result == (int)ResultCodes.SUCCESSFUL
-                        &&  totalSharesConfirmed >= lsLot.NUMBEROFSHARES 
-                        &&  lsLot.STATUS != _lsEnumTranslator.TranslateLotStatus(LotStatus.Active))
+                        && totalSharesConfirmed >= lsLot.NUMBEROFSHARES
+                        && lsLot.STATUS != _lsEnumTranslator.TranslateLotStatus(LotStatus.Active))
                         {
                             lsLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
                         }
@@ -2087,7 +2085,7 @@ namespace EM.Entities.Repositories
             var issuer = context.PARTINT_ISSUERS.Where(i => i.COMPANYID == issuerCompanyId).FirstOrDefault();
             if (issuer != null)
             {
-                return context.PARTINT_PARTNERS.Where(p => p.PARTNERID == issuer.PARTNERID).FirstOrDefault();                
+                return context.PARTINT_PARTNERS.Where(p => p.PARTNERID == issuer.PARTNERID).FirstOrDefault();
             }
             return null;
         }
@@ -2104,7 +2102,7 @@ namespace EM.Entities.Repositories
             var depositReq = new DepositRequest();
 
             // Get the Broker Id
-            var brokerId = GetBrokerId(eventLog.EMS_LONG_SHARES_LOT.COMPANYID.ToInt());
+            var brokerId = GetBrokerId(eventLog.EMS_LONG_SHARES_LOT.COMPANYID.ToInt()).brokerId;
             if (brokerId > 0)
             {
                 depositReq.DepositID = eventLog.DEPOSITID.ToInt();
@@ -2219,7 +2217,7 @@ namespace EM.Entities.Repositories
             {
                 var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
                 {
-                    ORDERID = updateLot.OrderId,
+                    ORDERID = updateLot.FixOrderId,
                     EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot),
                     EVENTSTATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed),
                     TRANSFERDATETIME = null,
@@ -2230,34 +2228,33 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        private void UpdateSaleStatus(List<decimal> saleIds)
+        private void UpdateSaleStatus(List<decimal> orderIds)
         {
-            var saleStatusComplete = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Complete);
             var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot);
             var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed);
-            
+            var saleTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
             var updateLotEvents = context.EMS_LONG_SHARES_EVENT_LOG
-                .Where(el => el.EVENTTYPE == lotEventType
-                          && el.EVENTSTATUS == lotEventStatus);
+                .Where(el => el.EVENTTYPE == lotEventType && el.EVENTSTATUS == lotEventStatus);
 
-            var salesToUpdate = context.EMS_LONG_SHARES_SALE_LOT
-                .Where(sl => saleIds.Contains(sl.SALEID ?? 0))
+            var salesToUpdate = context.EMS_LONG_SHARES_TRANSACTIONS
+                .Where(t => t.TRANSACTIONTYPE == saleTrxType && orderIds.Contains(t.ORDERID ?? 0))
                 .LeftJoin(
                     updateLotEvents,
-                    sl => sl.LOTID,
+                    trx => trx.LOTID,
                     el => el.LOTID,
-                    (sl, el) => new
+                    (trx, el) => new
                     {
-                        sl,
+                        trx,
                         hasUpdateRecord = el != null
                     })
-                .GroupBy(x => x.sl.SALEID)
+                .GroupBy(x => x.trx.ORDERID)
                 .Where(grp => grp.All(x => x.hasUpdateRecord))
-                .SelectMany(grp => grp.Select(x => x.sl.EMS_LONG_SHARES_SALE))
+                .SelectMany(grp => grp.Select(x => x.trx))
                 .Distinct()
                 .ToList();
 
-            foreach (EMS_LONG_SHARES_SALE sale in salesToUpdate)
+            var saleStatusComplete = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Complete);
+            foreach (EMS_LONG_SHARES_TRANSACTION sale in salesToUpdate)
             {
                 sale.STATUS = saleStatusComplete;
             }
@@ -2269,7 +2266,7 @@ namespace EM.Entities.Repositories
             var awardTranslator = new AwardEnumTranslator();
 
             try
-            {                
+            {
                 // Retrieve the needed exercise information
                 var exerciseData = context.BS__EMS_STOCK_OPTION_EXERCISES
                     .Join(context.BS__EMS_STOCK_OPTION_PLANS,
@@ -2293,7 +2290,7 @@ namespace EM.Entities.Repositories
                               securityId = op.SECURITYID
                           })
                     .Join(context.EMS_ORDERS,
-                          exop  => exop.exerciseId,
+                          exop => exop.exerciseId,
                           order => order.EXERCISEID,
                           (exop, order) => new { exop, orderId = order.ORDERID })
                     .Where(ex => ex.exop.companyId == companyId
@@ -2322,23 +2319,18 @@ namespace EM.Entities.Repositories
 
                     // Check if Exercise for Same Day Sale or 'SA' (Sell All)
                     var sameDaySale = awardTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
-                    if (lotId > 0 &&  exerciseData.exop.shareElection == sameDaySale)
+                    if (lotId > 0 && exerciseData.exop.shareElection == sameDaySale)
                     {
-                        // Create Sale Record with Pending Status
-                        var saleId = AddSale(new EMS_LONG_SHARES_SALE
+                        // Create Sale transaction in Pending Status
+                        var saleId = CreateLongShareTransaction(new EMS_LONG_SHARES_TRANSACTION
                         {
-                            ORDERDATE = exerciseData.exop.exerciseDate,
+                            DATETIMECREATED = exerciseData.exop.exerciseDate,
                             ORDERID = exerciseData.orderId,
-                            FULFILLDATE = null,
-                            LOTALLOCATION = null,
+                            FULFILLDATETIME = null,
                             SALEPRICE = exerciseData.exop.tradePrice,
                             STATUS = _lsEnumTranslator.TranslateSaleStatus(SaleStatus.Pending),
                             LASTMODUSERID = exerciseData.exop.lastModUserId
-                        });
-
-                        // Map created lot to ems_long_shares_sale 
-                        // by creating ems_long_shares_sale_lot record.
-                        CreateSaleLot(saleId, lotId, netshares.ToInt(), exerciseData.exop.lastModUserId.ToInt());
+                        }, LSTransactionType.Sale);
                     }
 
                     result.RecordsChanged += context.SaveChanges();
@@ -2357,6 +2349,20 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        private decimal CreateLongShareTransaction(EMS_LONG_SHARES_TRANSACTION trx, LSTransactionType trxType)
+        {
+            if (trx == null) { return 0; }
+
+            decimal trxId = context.Database
+                .SqlQuery<decimal>("SELECT SEQ_EMS_LS_TRANSACTION1.NEXTVAL FROM DUAL")
+                .FirstOrDefault();
+            trx.TRANSACTIONID = trxId;
+            trx.TRANSACTIONTYPE = _lsEnumTranslator.TranslateLSTransactionType(trxType);
+
+            this.context.EMS_LONG_SHARES_TRANSACTIONS.Add(trx);
+            return trxId;            
+        }
+
         private decimal AddLot(EMS_LONG_SHARES_LOT lot)
         {
             var lotId = context.Database.SqlQuery<decimal>("select seq_ems_long_shares_lotid.nextval from dual").FirstOrDefault();
@@ -2373,41 +2379,6 @@ namespace EM.Entities.Repositories
             lotSale.LASTMODDATETIME = DateTime.Now;
             //context.EMS_LONG_SHARES_LOT_SALE.Add(lotSale); //TODO: Uncomment
             return lotSaleId;
-        }
-
-        private int AddSale(EMS_LONG_SHARES_SALE sale)
-        {
-            var saleId = context.Database.SqlQuery<decimal>("select seq_ems_long_shares_sale_id.nextval from dual").FirstOrDefault().ToInt();
-            sale.SALEID = saleId;
-            sale.LASTMODDATETIME = DateTime.Now;
-            context.EMS_LONG_SHARES_SALE.Add(sale);
-            return saleId;
-        }
-
-        private void CreateSaleLot(int saleId, int lotId, int shares, int userId)
-        {
-            var newSaleLot = new EMS_LONG_SHARES_SALE_LOT
-            {
-                SALEID = saleId,
-                LOTID = lotId,
-                SHARES = shares,
-                LASTMODUSERID = userId,
-                LASTMODDATETIME = DateTime.Now
-            };
-            context.EMS_LONG_SHARES_SALE_LOT.Add(newSaleLot);
-        }
-
-        private void UpdateSaleLotStatus(int saleId, string lotStatus)
-        {
-            var lotsFromSale = context.EMS_LONG_SHARES_SALE_LOT
-                .Where(sl => sl.SALEID == saleId)
-                .Select(sl => sl.EMS_LONG_SHARES_LOT)
-                .ToList();
-
-            foreach(var lot in lotsFromSale)
-            {
-                lot.STATUS = lotStatus;
-            }
         }
 
         private string GetTaxSource(EMS_LONG_SHARES_LOT lot)
@@ -2616,7 +2587,6 @@ namespace EM.Entities.Repositories
 
         private (decimal? orderId, IEnumerable<string> errors) CreateFixOrderForLotSale(
             string webserviceHost,
-            string lsSaleId,
             decimal securityId,
             decimal numberOfShares,
             decimal? limitPrice,
@@ -2624,6 +2594,7 @@ namespace EM.Entities.Repositories
             DateTime orderDate,
             string suid,
             decimal brokerId,
+            decimal fixBrokerId,
             decimal advisorId,
             string ticker,
             string accountNumber,
@@ -2637,11 +2608,6 @@ namespace EM.Entities.Repositories
             {
                 hasError = true;
                 Log.Error("Failed to submit FIX order. Invalid webserviceHost");
-            }
-            if (string.IsNullOrEmpty(lsSaleId))
-            {
-                hasError = true;
-                Log.Error("Failed to submit FIX order. Invalid SaleId");
             }
             if (string.IsNullOrEmpty(suid))
             {
@@ -2757,10 +2723,14 @@ namespace EM.Entities.Repositories
             context.EMS_ORDERS.Add(newOrder);
             context.SaveChanges();
 
+            // TODO ems_order and ems_fix_order brokerids should be different!!!
+            // see pkg_ems_fix_support.GetBrokerAdvisorInfo
+            // brokerId -> ems_order, fixBrokerId -> ems_fix_order
+
             (int fixOrderId, string errorMessage) = _fixService.CreateFIXOrder(
                 webserviceHost,
                 suid,
-                brokerId,
+                fixBrokerId,
                 accountNumber,
                 ticker,
                 numberOfShares,
@@ -2769,7 +2739,7 @@ namespace EM.Entities.Repositories
                 fixOrder,
                 fixTime,
                 FixTransactionType.X,       // ONLY E, R and X are allowed in the db!
-                lsSaleId);
+                string.Empty);
 
             if (!string.IsNullOrEmpty(errorMessage) || fixOrderId < 1)
             {
@@ -2783,7 +2753,7 @@ namespace EM.Entities.Repositories
             }
             newOrder.FIXORDERID = fixOrderId;
             context.SaveChanges();
-            
+
             return (newOrder.ORDERID, Enumerable.Empty<string>());
         }
 
@@ -3113,19 +3083,39 @@ namespace EM.Entities.Repositories
             }
             return saleInfo;
         }
+
+        private decimal? GetTotalFeesForExercise(int companyId, int exerciseId, int equityHolderId)
+        {
+            try
+            {
+                var exercise = _transactionRepository.GetExercise(companyId, exerciseId);
+                if (exercise?.EquityHolderId == equityHolderId)
+                {
+                    // TotalExerciseCost is computed as TotalGrantPrice + TotalTaxesDue (See EM.BusinessLogic\Transactions\OptionExercise.cs)
+                    // TotalGrantPrice is the same as the ExerciseCost
+                    // The formula in the User Story 46742 is Total Cost = Exercise Cost + Taxes;
+                    return exercise.TotalExerciseCost;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error("An error occurred when getting the exercise record.", ex);
+            }
+            return null;
+        }
         #endregion
 
         private class UpdateLotDetails : UpdateLotTdaDto
         {
             public EMS_LONG_SHARES_LOT Lot { get; set; }
-            public decimal SaleId { get; set; }
+            public decimal OrderId { get; set; }
 
             public UpdateLotTdaDto GetDto()
             {
                 return new UpdateLotTdaDto
                 {
                     LotId = this.LotId,
-                    OrderId = this.OrderId,
+                    FixOrderId = this.FixOrderId,
                     Shares = this.Shares
                 };
             }
@@ -3147,6 +3137,7 @@ namespace EM.Entities.Repositories
             public string SecurityName { get; set; }
             public decimal? AwardId { get; set; }
             public string ShareElectionMethod { get; set; }
+            public IEnumerable<LotTransaction> Transactions { get; set; }
         }
 
         private class XIgnieCredentials

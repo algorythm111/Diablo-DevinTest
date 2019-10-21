@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface ILongSharesRepository
     {
         SharesDepositConfirmedResponse SharesDepositConfirmed(int userId, SharesDepositConfirmed bo);
-        LotDetails GetLotDetail(int companyId, string accountNumber);
+        LotDetails GetLotDetail(int companyId, string accountNumber, int roleId);
         int UpdateLots(int companyId, int userId, Lot bo);
         List<LongShare> GetEquityHolderLongshares(int equityHolderId);
         RSSalesConfirmationResponse RSSalesConfirmation(int userId, RSSalesConfirmationRequests bo);
@@ -30,5 +30,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto lotSalesRequest, string suid, int companyId, int equityHolderId, int userId, string webserviceHost);
         string ExportAllLongShares(int companyId, int roleId);
         CoverResponse GetCoverResponse(int userId, string depositIds);
+        bool HasCashBalance(int companyId, int equityHolderId, int exerciseId);
     }
 }

@@ -4230,26 +4230,33 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        [Obsolete]
-        public List<LongSharesTransaction> GetLongSharesTransactions(int lotId)
+        public List<LongSharesTransaction> GetLongSharesTransactions(int lotId, int companyId)
         {
-            var result =
-                context.EMS_LONG_SHARES_TRANSACTIONS.Where(a => a.LOTID == lotId)
-                       .Select(a =>
-                                   new LongSharesTransaction
-                                   {
-                                      transactionid     = a.TRANSACTIONID,
-                                      transactiondate   = a.TRANSACTIONDATE,
-                                      lotid             = a.LOTID,
-                                      fixorderid        = a.FIXORDERID,
-                                      transactiontype   = a.TRANSACTIONTYPE,
-                                      transactionshares = a.TRANSACTIONSHARES,
-                                      marketprice       = a.MARKETPRICE,
-                                      status            = a.STATUS
-                            }).OrderBy(a => a.transactiondate).ToList();
+            /*
+             * TODO Validate:
+             * 0. Move this logic to LSRepo
+             * 1. LS feature is enabled for caller's company
+             */
 
+            var result = context.EMS_LONG_SHARES_LOTS
+                .Where(l => l.COMPANYID == companyId && l.LOTID == lotId)
+                .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION)
+                .Select(a =>
+                    new LongSharesTransaction
+                    {
+                        transactionid = a.TRANSACTIONID,
+                        transactiondate = a.DATETIMECREATED,
+                        lotid = a.LOTID,
+                        fixorderid = a.EMS_ORDER == null ? null : a.EMS_ORDER.FIXORDERID,
+                        transactiontype = a.TRANSACTIONTYPE,
+                        transactionshares = a.SHARESFILLED ?? a.SHARESREQUESTED,
+                        marketprice = a.SALEPRICE,
+                        status = a.STATUS
+                    })
+                .OrderBy(a => a.transactiondate)
+                .ToList();
 
-            return !result.Any() ? new List<LongSharesTransaction>() : result;
+            return result;
         }
     }
 }
