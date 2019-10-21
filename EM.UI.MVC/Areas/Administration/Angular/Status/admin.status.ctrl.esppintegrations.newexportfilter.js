@@ -472,7 +472,7 @@
                 .filter(l => l.id === filterConfig.scheduleType)[0];
 
             // Set values from values array, if any are defined
-            if (filterConfig.scheduleType.values) {
+            if (filterConfig.scheduleType !== undefined && filterConfig.scheduleType.values) {
                 var values = filterConfig.scheduleDay.split(';');
 
                 filterConfig.scheduleDay = filterConfig.scheduleType
