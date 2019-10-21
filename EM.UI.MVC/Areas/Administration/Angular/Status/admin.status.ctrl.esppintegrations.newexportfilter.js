@@ -467,6 +467,23 @@
             }
             filterConfig.filter = filterConvert;
 
+            // Map schedule type to data model
+            filterConfig.scheduleType = me.lists.scheduleTypeListImp
+                .filter(l => l.id === filterConfig.scheduleType)[0];
+
+            // Set values from values array, if any are defined
+            if (filterConfig.scheduleType.values) {
+                var values = filterConfig.scheduleDay.split(';');
+
+                filterConfig.scheduleDay = filterConfig.scheduleType
+                    .values.filter(v => v.id === values[0])[0];
+
+                if (values[1] !== undefined && values[1]) {
+                    filterConfig.scheduleDay2 = filterConfig.scheduleType
+                        .values.filter(v => v.id === values[1])[0];
+                }
+            }
+
             return filterConfig;
         }(filterConfig, defaultConfiguration);
 
