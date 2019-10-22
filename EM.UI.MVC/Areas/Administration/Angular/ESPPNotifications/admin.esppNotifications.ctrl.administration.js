@@ -159,20 +159,17 @@
         vm.actionList = [
             {
                 displayName: 'New Notification',
-                action: vm.new,
-                safeForReadOnly: false
+                action: vm.new
             },
             {
                 displayName: "Clone Selected",
                 action: vm.clone,
-                disabled: true,
-                safeForReadOnly: false
+                disabled: true
             },
             {
                 displayName: "Delete Selected",
                 action: vm.delete,
-                disabled: true,
-                safeForReadOnly: false
+                disabled: true
             }
         ];
 

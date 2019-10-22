@@ -3,8 +3,8 @@
         .controller("adminParticipantListController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc", "roleEnum", "isReadOnly"];
-    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService, uiGridConstants, $localStorage, listpageSvc, roleEnum, isReadOnly) {
+    ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc", "roleEnum"];
+    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService, uiGridConstants, $localStorage, listpageSvc, roleEnum) {
         var vm = this;
         currentContext.set("ADMINISTRATION.PARTICIPANTS.PARTICIPANTLIST");
 
@@ -19,8 +19,8 @@
         }
         vm.localStorage = $localStorage["userProfileLocal"];
 
+        var enableLongShares = vm.localStorage && vm.localStorage.enableLongShares;
         var readonlyMenus = vm.localStorage["readOnlyMenusPerRole"];
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
 
         vm.readonlyMenu = false;
         if (angular.isDefined(readonlyMenus) &&
@@ -110,7 +110,7 @@
             { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
         ];
 
-        if (vm.localStorage && vm.localStorage.enableLongShares) {
+        if (enableLongShares) {
             vm.columnDefs.push(
                 {
                     cellFilter: 'friendlyBoolFilter',
@@ -150,6 +150,10 @@
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isOver10PercentOwner', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isDirector', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderInfo.citizenship', value: mashValues(result.citizenship) });
+
+            if (enableLongShares) {
+                filterOptionsObj.push({ id: 'validBrokerageAccount', value: ['Yes', 'No'] });
+            }
 
             vm.taxEntities = result.taxEntities;
             defer.resolve(filterOptionsObj);

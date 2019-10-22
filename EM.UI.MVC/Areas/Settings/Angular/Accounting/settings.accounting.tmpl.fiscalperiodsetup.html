@@ -44,18 +44,14 @@
                 <div class="col-sm-1">
                     <div class="form form-group">
                         <label></label>
-                        <button type="button" class="form-control input-sm btn btn-primary"
-                                ng-disabled="!ctrl.safeForReadOnly"
-                                ng-click="ctrl.createFiscalPeriod()">
-                            ADD NEW
-                        </button>
+                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createFiscalPeriod()">ADD NEW</button>
                     </div>
                 </div>
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <label></label>
                         <button type="button" class="form-control input-sm btn btn-primary"
-                                ng-disabled="ctrl.selectedPeriods.length == 0 && !ctrl.safeForReadOnly"
+                                ng-disabled="ctrl.selectedPeriods.length == 0"
                                 ng-click="ctrl.deleteFiscalPeriod(ctrl.selectedPeriods)">
                             DELETE SELECTED
                         </button>

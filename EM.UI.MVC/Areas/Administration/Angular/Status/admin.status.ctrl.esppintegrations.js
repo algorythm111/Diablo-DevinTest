@@ -372,20 +372,17 @@
             {
                 displayName: 'Import Now',
                 action: vm.importNow,
-                hide: vm.esppProfileLoading,
-                safeForReadOnly: false
+                hide: vm.esppProfileLoading
             },
             {
                 displayName: 'Export Now',
                 action: vm.exportNow,
-                hide: vm.esppProfileLoading,
-                safeForReadOnly: false
+                hide: vm.esppProfileLoading
             },
             {
                 displayName: 'Export Allocation',
                 action: vm.exportAllocation,
-                hide: !vm.enableBamlExports,
-                safeForReadOnly: false
+                hide: !vm.enableBamlExports
             },
             {
                 displayName: 'Configure Interface',
@@ -395,8 +392,7 @@
             {
                 displayName: 'Enable/Disable File Transfer',
                 action: vm.enableDisableFileTransfer,
-                hide: vm.esppProfileLoading,
-                safeForReadOnly: false
+                hide: vm.esppProfileLoading
             }
         ];
 
