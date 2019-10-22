@@ -3,8 +3,8 @@
         .controller("adminParticipantListController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc", "roleEnum", "isReadOnly"];
-    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService, uiGridConstants, $localStorage, listpageSvc, roleEnum, isReadOnly) {
+    ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc", "roleEnum"];
+    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService, uiGridConstants, $localStorage, listpageSvc, roleEnum) {
         var vm = this;
         currentContext.set("ADMINISTRATION.PARTICIPANTS.PARTICIPANTLIST");
 
@@ -20,7 +20,6 @@
         vm.localStorage = $localStorage["userProfileLocal"];
 
         var readonlyMenus = vm.localStorage["readOnlyMenusPerRole"];
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
 
         vm.readonlyMenu = false;
         if (angular.isDefined(readonlyMenus) &&

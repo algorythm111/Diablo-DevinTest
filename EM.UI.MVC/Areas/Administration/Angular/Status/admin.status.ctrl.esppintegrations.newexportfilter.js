@@ -3,13 +3,12 @@
     angular.module("admin.status").controller("newEsppExportFilterController", ctrl);
 
 
-    ctrl.$inject = ["$scope", "statusGateway", "$uibModalInstance", "$q", "$location", "uiAlertsService", "$window", "$state", "$stateParams", "modalAlertService", "filterConfig", "modalPageName", "defaultConfiguration", "isReadOnly"];
-    function ctrl($scope, statusGateway, $uibModalInstance, $q, $location, uiAlertsService, $window, $state, $stateParams, modalAlertService, filterConfig, modalPageName, defaultConfiguration, isReadOnly) {
+    ctrl.$inject = ["$scope", "statusGateway", "$uibModalInstance", "$q", "$location", "uiAlertsService", "$window", "$state", "$stateParams", "modalAlertService", "filterConfig", "modalPageName", "defaultConfiguration"];
+    function ctrl($scope, statusGateway, $uibModalInstance, $q, $location, uiAlertsService, $window, $state, $stateParams, modalAlertService, filterConfig, modalPageName, defaultConfiguration) {
     
         modalAlertService.clearAlerts();
 
         var vm = this;
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
         vm.lists = {};
         vm.filtersChecked = [];
         vm.initialized = true;

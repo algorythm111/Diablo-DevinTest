@@ -3,9 +3,9 @@
 
     angular.module('settings.accounting').controller('settingsAcctSetupController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$scope", "validationService", "$localStorage", "$state", "roleEnum", "isReadOnly"];
+    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$scope", "validationService", "$localStorage", "$state", "roleEnum"];
 
-    function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state, roleEnum, isReadOnly) {
+    function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state, roleEnum) {
         var vm = this;
         if ($localStorage.userProfileLocal.roleId === roleEnum.Modeling) {
             $state.go("Modeling");
@@ -22,7 +22,7 @@
         
         vm.setup = {};
         accountingSvc.isInitialized.initialized = false;
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
 
         var getAccountingSetupPromise = accountingSvc.getAccountingSetup();

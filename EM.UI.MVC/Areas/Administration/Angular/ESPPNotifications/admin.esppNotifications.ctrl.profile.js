@@ -44,8 +44,7 @@
 
         vm.actionList = [{
             displayName: 'Save',
-            action: vm.saveProfileData,
-            safeForReadOnly: false
+            action: vm.saveProfileData
         }];
 
         // initial data load
