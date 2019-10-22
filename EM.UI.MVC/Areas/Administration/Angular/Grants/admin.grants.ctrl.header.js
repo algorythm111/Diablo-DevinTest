@@ -3,10 +3,10 @@
 
     ctrlFn.$inject = [
         "grantValidationService", "grantService", "uiAlertsService", "$confirm", "$scope", "$state", "$q",
-        "validationService", "$uibModal", "$rootScope", "grantGateway", "$sessionStorage", "$localStorage", "$timeout"
+        "validationService", "$uibModal", "$rootScope", "grantGateway", "$sessionStorage", "$localStorage", "$timeout", "$confirm"
     ];
     function ctrlFn(grantValidationService, grantService, uiAlertsService, $confirm, $scope, $state, $q,
-        validationService, $uibModal, $rootScope, grantGateway, $sessionStorage, $localStorage, $timeout) {
+        validationService, $uibModal, $rootScope, grantGateway, $sessionStorage, $localStorage, $timeout, $confirm) {
         uiAlertsService.clearAlerts();
 
         var me = this;
@@ -447,20 +447,14 @@
 
             if (me.isLongSharesEnabled()) {
 
-                //TODO: Add lot creation confirmation modal
-                var modalInstance = $uibModal.open({
-                    templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.rsEventLotsConfirm.html',
-                    controller: 'adminGrantsRSEventLotsConfirmController',
-                    controllerAs: 'ctrl',
-                    size: 'sm'
-                });
+                // Display a confirmation message to create lot for new RS release event.
+                $confirm({ text: "Share lots will be created. Lots must be released to broker for allocation to participants' accounts." },
+                    { size: "sm" })
+                    .then(function () {
+                            me.processSelectedEventsForRS();
+                    });
 
-                modalInstance.result.then(function (isConfirmLotCreation) {
 
-                    if (isConfirmLotCreation) {
-                        me.processSelectedEventsForRS();
-                    }
-                });
             }
             else {
                 me.processSelectedEventsForRS();
