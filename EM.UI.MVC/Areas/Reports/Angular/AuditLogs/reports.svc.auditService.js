@@ -1,6 +1,6 @@
 ﻿(function () {
 
-    angular.module("reports").service("auditSvc", svcFn);
+    angular.module("reports.audit").service("auditSvc", svcFn);
 
     svcFn.$inject = ["auditGatewaySvc", "$uibModal", "uiAlertsService", "$http"];
     function svcFn(auditGatewaySvc, $uibModal, uiAlertsService, $http) {

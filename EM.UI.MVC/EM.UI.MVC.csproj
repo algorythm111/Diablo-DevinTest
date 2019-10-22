@@ -525,7 +525,11 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.profile.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.tmpl.html" />
+    <Content Include="Areas\Reports\Angular\AuditLogs\report.audit.ctrl.auditFilters.js" />
+    <Content Include="Areas\Reports\Angular\AuditLogs\report.audit.ctrl.auditList.js" />
+    <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.modal.auditFilters.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.module.js" />
+    <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditList.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.svc.auditService.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.svc.auditGateway.js" />
     <Content Include="Areas\Reports\JQWidgets\customCSS.css" />

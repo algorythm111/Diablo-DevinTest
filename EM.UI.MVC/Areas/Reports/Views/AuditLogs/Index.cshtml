@@ -5,6 +5,7 @@
 
 <div id="reports.audit">
     <div ng-controller="auditLogsCtrl as ctrl">
+
         <div class="container-fluid title-bar-container">
             <div class="row title-bar static-first-row">
                 <div class="col-sm-4 pull-left">
@@ -13,18 +14,46 @@
                     </h1>
                 </div>
             </div>
+        </div>
 
-            <div class="row static-third-row">
-                <div class="col-sm-6 col-sm-offset-3">
-                    <form-alert class="borderless"></form-alert>
-                </div>
-            </div>
-
-            <div class="row static-second-row">
+        <div class="container-fluid container-fluid-padded static-header-view-container">
+            <div class="row">
                 <div class="col-sm-12">
-                    <div id="audit-Container">
+                    <div class="card card-default">
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="card-heading no-border no-border">Logs Hierarchy</div>
+                            </div>
+                        </div>
+
+                        <hr class="settings-perfcycles-divider" />
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="treeType">Tree Type</label>
+                                        <select name="treeType" id="treeType" class="input-sm form-control"
+                                                ng-model="ctrl.selectedTreeType"
+                                                ng-change="ctrl.updateTreeType()"
+                                                ng-options="key for (key,value) in ctrl.treeTypes"></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div id="audit-Container" class="audit-container">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
 </div>

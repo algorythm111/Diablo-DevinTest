@@ -1,6 +1,6 @@
 ﻿(function () {
 
-    angular.module("reports").service("auditGatewaySvc", gwFn);
+    angular.module("reports.audit").service("auditGatewaySvc", gwFn);
 
     gwFn.$inject = ["$resource", "gatewaySvc", "$q"];
     function gwFn($resource, gatewaySvc, $q) {

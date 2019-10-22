@@ -1,0 +1,25 @@
+﻿<!-- header -->
+<div class="modal-header">
+    <h3 class="modal-title">Audit Filters</h3>
+</div>
+
+<!-- body -->
+<div class="modal-body" ng-form="auditFilterForm">
+    <div ng-repeat="filter in ctrl.filters track by $index">
+        <h4>{{filter.name}}</h4>
+        <div class="row">
+            <div class="col-md-3" ng-repeat="key in filter.primary_keys">
+                <label class="form-label">{{key}}:</label>
+                <div class="form form-group">
+                    <input class="form-control input-sm" type="text" id="{{filter.name}}-{{key}}" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.continue()">Continue</button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>
