@@ -3,10 +3,10 @@
 
     ctrlFn.$inject = [
         "grantValidationService", "grantService", "uiAlertsService", "$confirm", "$scope", "$state", "$q",
-        "validationService", "$uibModal", "$rootScope", "grantGateway", "$sessionStorage", "$localStorage", "$timeout", "$confirm"
+        "validationService", "$uibModal", "$rootScope", "grantGateway", "$sessionStorage", "$localStorage", "$timeout"
     ];
     function ctrlFn(grantValidationService, grantService, uiAlertsService, $confirm, $scope, $state, $q,
-        validationService, $uibModal, $rootScope, grantGateway, $sessionStorage, $localStorage, $timeout, $confirm) {
+        validationService, $uibModal, $rootScope, grantGateway, $sessionStorage, $localStorage, $timeout) {
         uiAlertsService.clearAlerts();
 
         var me = this;
