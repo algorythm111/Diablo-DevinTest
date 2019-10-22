@@ -43,6 +43,7 @@ namespace EM.Entities.Repositories
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IFeatureRepository _featureRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
+        private readonly ITransactionRepository _transactionRepository;
         private readonly IXignite _xignite;
         private readonly IFIXService _fixService;
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
@@ -55,7 +56,7 @@ namespace EM.Entities.Repositories
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
-            LongSharesEnumTranslator longSharesEnumTranslator,
+            LongSharesEnumTranslator longSharesEnumTranslator, ITransactionRepository transactionRepository,
             IXignite xignite, IFIXService fixService) : base(databaseContext)
         {
             _awardEnumTranslator = new AwardEnumTranslator();
@@ -63,6 +64,7 @@ namespace EM.Entities.Repositories
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _featureRepository = featureRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
+            _transactionRepository = transactionRepository;
             _xignite = xignite;
             _fixService = fixService;
         }
@@ -796,7 +798,7 @@ namespace EM.Entities.Repositories
             }
 
             // Check if participant has account number
-            var brokerId = GetBrokerId(companyId);
+            var brokerId = GetBrokerId(companyId).brokerId;
             var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
             if (string.IsNullOrEmpty(accountNumber))
             {
@@ -2346,7 +2348,7 @@ namespace EM.Entities.Repositories
                         ACQUISITIONSOURCE = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise),
                         STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created),
                         LASTMODUSERID = exerciseData.lastModUserId
-                    });
+                    }).ToInt();
                 }
                 result.RecordsChanged += context.SaveChanges();
                 result.CreatedIds.Add(lotId);
