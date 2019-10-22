@@ -647,7 +647,7 @@
                         vm.clearAlerts();
                         alert.type = "success";
                         alert.message = "Custom report saved successfully";
-                        validateModel.addAlert(alert);
+                        vm.addAlert(alert);
                         document.getElementById('btnSaveAs').style.display = 'initial';
                         if (vm.isChangeForSaving) {
                             CustomJQX.getCustomSaveStateObj().reportHeader.title.text = $("#title")[0].textContent;//title
