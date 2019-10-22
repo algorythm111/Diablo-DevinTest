@@ -12,7 +12,7 @@
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <description>EM NCalc</description>
     <summary>EM NCalc</summary>
-    <releaseNotes>Package that contains EM DTOs.</releaseNotes>
+    <releaseNotes>Package that contains EM NCalc.</releaseNotes>
     <copyright>Copyright 2019</copyright>
     <tags>EM NCalc</tags>
     <dependencies>
