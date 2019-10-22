@@ -9326,7 +9326,7 @@ var subModuleJ = (function (jqxGrid, window) {
         //  $('#jqxagtableheader' + id).jqxRadioButton({ groupName: "table" + id, width: 70, height: 25 });
         //    $('#jqxagtablefooter' + id).jqxRadioButton({ groupName: "table" + id, width: 70, height: 25, checked: true });
         // create jqxCheckBox.
-        $('#jqxagchkgroup' + id).jqxCheckBox({ checked: false, width: 120, height: 25, checked: true });
+        $('#jqxagchkgroup' + id).jqxCheckBox({ checked: false, width: 120, height: 25});
         $('#jqxaggroupdropdown' + id).jqxDropDownList({
             selectedIndex: 0, source: _agsortdirection, displayMember: "Title", valueMember: "Id", height: 32, width: 98
         });
@@ -10609,8 +10609,8 @@ var subModuleJ = (function (jqxGrid, window) {
                 _setFormatDataObj(ctrls);
                 _setFormattedColumn(ctrls, CustomJQX.columnheadercell);
                 _saveFormatDataCustomState(CustomJQX.columnheadercell);
-                //ctrls.grid.jqxGrid('refreshaggregates');
                 ctrls.grid.jqxGrid('refreshdata');
+                setTableHeaderAggr();
                 ctrls.createFormatData.jqxWindow('close');
             }
         });
