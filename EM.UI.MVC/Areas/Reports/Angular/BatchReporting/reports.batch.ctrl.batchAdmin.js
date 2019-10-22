@@ -49,7 +49,7 @@
                 'sm',
                 $scope.selectedRows.rows,
                 'batch(es)',
-                me,
+                vm,
                 vm.batchReportSvc.isInitialized.initialized,
                 uiAlertsService,
                 vm.batchReportSvc.deleteBatchReport);
@@ -113,32 +113,27 @@
             {
                 displayName: 'New Batch',
                 action: vm.newBatchReport,
-                disabled: false,
-                safeForReadOnly: false
+                disabled: false
             },
             {
                 displayName: 'Schedule Batch',
                 action: vm.scheduleBatch,
-                disabled: true,
-                safeForReadOnly: false
+                disabled: true
             },
             {
                 displayName: 'Submit Batch',
                 action: vm.submitBatch,
-                disabled: true,
-                safeForReadOnly: false
+                disabled: true
             },
             {
                 displayName: 'Clone Batch',
                 action: vm.copyThisBatch,
-                disabled: true,
-                safeForReadOnly: false
+                disabled: true
             },
             {
                 displayName: 'Delete Selected',
                 action: vm.deleteSelected,
-                disabled: true,
-                safeForReadOnly: false
+                disabled: true
             }
         ];
 

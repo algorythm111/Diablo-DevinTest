@@ -3,13 +3,12 @@
         .controller("settingsESPPPlansFMVController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService", "isReadOnly"];
-    function ctrlFn(esppPlansService, $scope, validationService, isReadOnly) {
+    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService"];
+    function ctrlFn(esppPlansService, $scope, validationService) {
         var vm = this;
         vm.valSvc = validationService;
         vm.planService = esppPlansService;
         vm.planService.validationContext.activeForm = 'FMV';
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
 
         // validation
         $scope.$watch('fmvForm.$valid', function (value) {

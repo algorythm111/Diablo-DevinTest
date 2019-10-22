@@ -3,67 +3,68 @@
         .controller("adminParticipantListController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc"];
-    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService, uiGridConstants, $localStorage, listpageSvc) {
-        var me = this;
+    ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc", "roleEnum"];
+    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService, uiGridConstants, $localStorage, listpageSvc, roleEnum) {
+        var vm = this;
         currentContext.set("ADMINISTRATION.PARTICIPANTS.PARTICIPANTLIST");
 
-        me.participantService = participantSvc;
-        me.pptGateway = participantGatewaySvc;
-        me.gatewaySvc = gatewaySvc;
-        me.listpageSvc = listpageSvc;
-        me.showErrorMsg = false;
+        vm.participantService = participantSvc;
+        vm.pptGateway = participantGatewaySvc;
+        vm.gatewaySvc = gatewaySvc;
+        vm.listpageSvc = listpageSvc;
+        vm.showErrorMsg = false;
 
         if ($localStorage["userProfileLocal"] == null) {
             $localStorage["userProfileLocal"] = {};
         }
-        me.localStorage = $localStorage["userProfileLocal"];
+        vm.localStorage = $localStorage["userProfileLocal"];
 
-        var readonlyMenus = me.localStorage["readOnlyMenusPerRole"];
+        var enableLongShares = vm.localStorage && vm.localStorage.enableLongShares;
+        var readonlyMenus = vm.localStorage["readOnlyMenusPerRole"];
 
-        me.readonlyMenu = false;
+        vm.readonlyMenu = false;
         if (angular.isDefined(readonlyMenus) &&
             readonlyMenus.length > 0 &&
             readonlyMenus.indexOf("ADMINISTRATION.GRANTS.GRANTLIST") > -1) {
-            me.readonlyMenu = true;
+            vm.readonlyMenu = true;
         }
 
-        me.hideAction = false;
+        vm.hideAction = false;
         //Hide the menus for ESPP PLan Admin role
-        if (me.localStorage.roleId === 23) {
-            me.hideAction = true;
+        if (vm.localStorage.roleId === roleEnum.ESPP_Plan_Admin || vm.localStorage.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
+            vm.hideAction = true;
         }
 
-        me.hideMenus = false;
-        if (me.readonlyMenu || me.hideAction) {
-            me.hideMenus = true;
+        vm.hideMenus = false;
+        if (vm.readonlyMenu || vm.hideAction) {
+            vm.hideMenus = true;
         }
 
         //check to see if we should show or hide participant id for espp roles
-        me.eqhCodeVisible = me.listpageSvc.EqhCodeVisible();
+        vm.eqhCodeVisible = vm.listpageSvc.EqhCodeVisible();
 
-        me.spinner = {
+        vm.spinner = {
             active: true
         };
 
         // kill the hash
         $window.location.hash = '';
 
-        me.storage = $sessionStorage;
+        vm.storage = $sessionStorage;
         // data to be passed into the list page directive
-        me.datasource = { data: [] };
+        vm.datasource = { data: [] };
 
         // name of the page to be passed into the list page directive
-        me.pageName = "Participants";
+        vm.pageName = "Participants";
 
         // selected participants for bulk edit
         $scope.selectedParticipants = [];
 
         // all list page data
-        me.listPageData = [];
+        vm.listPageData = [];
 
         // column definitions to be passed into the list page directive
-        me.columnDefs = [
+        vm.columnDefs = [
             { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, sort: { direction: uiGridConstants.ASC } },
             { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
             { field: 'dateOfBirth', displayName: 'DATE OF BIRTH', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
@@ -109,8 +110,8 @@
             { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
         ];
 
-        if (me.localStorage && me.localStorage.enableLongShares) {
-            me.columnDefs.push(
+        if (enableLongShares) {
+            vm.columnDefs.push(
                 {
                     cellFilter: 'friendlyBoolFilter',
                     displayName: 'VALID BROKERAGE ACCT',
@@ -123,7 +124,7 @@
         }
 
         var defer = $q.defer();
-        var pptOptionsPromise = me.pptGateway.getOptions();
+        var pptOptionsPromise = vm.pptGateway.getOptions();
         pptOptionsPromise.then(function (result) {
             var filterOptionsObj = [];
             filterOptionsObj.push({ id: 'equityHolderInfo.securityHolderCategory', value: mashValues(result.securityHolderCategories) });
@@ -150,14 +151,18 @@
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isDirector', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderInfo.citizenship', value: mashValues(result.citizenship) });
 
-            me.taxEntities = result.taxEntities;
+            if (enableLongShares) {
+                filterOptionsObj.push({ id: 'validBrokerageAccount', value: ['Yes', 'No'] });
+            }
+
+            vm.taxEntities = result.taxEntities;
             defer.resolve(filterOptionsObj);
         });
-        me.serverFilters = defer.promise;
+        vm.serverFilters = defer.promise;
 
         function mashValues(pptOption) {
             var retItems = [];
-            var items = me.gatewaySvc.propToArray(pptOption);
+            var items = vm.gatewaySvc.propToArray(pptOption);
             items.forEach(function (item) {
                 retItems.push(item.value);
             });
@@ -165,13 +170,13 @@
         }
 
         // functions MUST appear above the action list due to hoisting issues
-        me.newParticipant = function () {
+        vm.newParticipant = function () {
             // redirect to the MVC controller
             window.location.href = '/em/Administration/Participants/Detail';
         }
 
         // pop up a modal for bulk edit
-        me.bulkEdit = function () {
+        vm.bulkEdit = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: '/em/Areas/Administration/Angular/Participants/admin.part.modal.bulkEdit.html',
                 controller: 'adminParticipantBulkEditController',
@@ -184,7 +189,7 @@
                 var participantIds = [];
                 var participantUpdatedInfo = {};
                 var updatedFields = results.map;
-                me.spinner.active = true;
+                vm.spinner.active = true;
                 $scope.selectedParticipants.forEach(function (participant) {
                     participantIds.push(participant.id);
                     var participantProfile = participant.equityHolderInfo;
@@ -203,157 +208,157 @@
                 participantUpdatedInfo.asOfDate = results.asOfDate;
                 participantUpdatedInfo.map = updatedFields;
 
-                var bulkUpdatePromise = me.participantService.bulkUpdate(participantUpdatedInfo);
+                var bulkUpdatePromise = vm.participantService.bulkUpdate(participantUpdatedInfo);
                 bulkUpdatePromise.then(function result() {
                 });
                 bulkUpdatePromise.finally(function () {
-                    me.spinner.active = false;
+                    vm.spinner.active = false;
                 });
             });
         }
 
-        me.deleteSelected = function () {
+        vm.deleteSelected = function () {
             var success = deleteService.confirmAndDelete(
                 "Deleting participants is permanent. Are you sure?",
                 "sm",
                 $scope.selectedParticipants,
                 "participants",
-                me,
-                me.spinner.active,
+                vm,
+                vm.spinner.active,
                 uiAlertsService,
-                me.participantService.deleteParticipant);
+                vm.participantService.deleteParticipant);
         };
 
-        me.reloadData = function () {
-            me.reloadAfterDelete();
+        vm.reloadData = function () {
+            vm.reloadAfterDelete();
         }
 
-        me.reloadAfterDeleteFn = function (directiveFn) {
-            me.reloadAfterDelete = directiveFn;
+        vm.reloadAfterDeleteFn = function (directiveFn) {
+            vm.reloadAfterDelete = directiveFn;
         }
 
-        me.newGrant = function () {
+        vm.newGrant = function () {
             storeSelectedIds();
             window.location.href = "/em/Administration/Grants/Detail#/Grantees";
         }
 
-        me.viewTransactions = function () {
+        vm.viewTransactions = function () {
             storeSelectedIds();
             window.location.href = "/em/Administration/Transactions/Index";
         }
 
-        me.viewGrants = function () {
+        vm.viewGrants = function () {
             storeSelectedIds();
             window.location.href = "/em/Administration/Grants/Index";
         }
 
         // transforms the list page data after it has been received by the list page directive
-        me.dataTransformer = function (origData) {
+        vm.dataTransformer = function (origData) {
             var newData = [];
             origData.forEach(function (item) {
-                if (me.taxEntities) {
+                if (vm.taxEntities) {
                     // Assigned the display name based on the ID 
-                    item.equityHolderCompanyInfo.taxEntityID =  me.taxEntities[item.equityHolderCompanyInfo.taxEntityID];
+                    item.equityHolderCompanyInfo.taxEntityID =  vm.taxEntities[item.equityHolderCompanyInfo.taxEntityID];
                 }
 
                 // modify data here
                 newData.push(item);
 
                 // grab a pointer to the list page data in case we need it for later to show all participant ids
-                me.listPageData.push(item);
+                vm.listPageData.push(item);
             });
 
             return newData;
         }
 
-        me.showParticipantId = function () {
+        vm.showParticipantId = function () {
             $scope.selectedParticipants.forEach(function (item) {
                 item.equityHolderCode = item.equityHolderCodeActual;
             });
         }
 
-        me.showAllParticipantIds = function () {
-            me.eqhCodeVisible = true;
+        vm.showAllParticipantIds = function () {
+            vm.eqhCodeVisible = true;
 
             // show participant ID 
-            me.listPageData.forEach(function (item) {
+            vm.listPageData.forEach(function (item) {
                 item.equityHolderCode = item.equityHolderCodeActual;
             });
         }
 
         // action list to be passed into the list page directive
-        me.actionList = [
+        vm.actionList = [
             {
                 displayName: 'New Participant',
-                action: me.newParticipant,
+                action: vm.newParticipant,
                 safeForReadOnly: false
             },
             {
                 displayName: 'Bulk Edit',
-                action: me.bulkEdit,
+                action: vm.bulkEdit,
                 disabled: true,
                 safeForReadOnly: false
             },
             {
                 displayName: "New Grant",
-                action: me.newGrant,
+                action: vm.newGrant,
                 safeForReadOnly: false,
-                hide: me.hideMenus
+                hide: vm.hideMenus
             },
             {
                 displayName: "View Transactions",
-                action: me.viewTransactions,
-                hide: me.hideAction
+                action: vm.viewTransactions,
+                hide: vm.hideAction
             },
             {
                 displayName: "Delete Selected",
-                action: me.deleteSelected,
+                action: vm.deleteSelected,
                 safeForReadOnly: false
             },
             {
                 displayName: "View Grants",
-                action: me.viewGrants,
-                hide: me.hideAction
+                action: vm.viewGrants,
+                hide: vm.hideAction
             },
             {
                 displayName: "Reveal Participant ID",
-                action: me.showParticipantId,
-                hide: me.eqhCodeVisible,
+                action: vm.showParticipantId,
+                hide: vm.eqhCodeVisible,
                 disabled: true
             },
             {
                 displayName: "Reveal All Participant IDs",
-                action: me.showAllParticipantIds,
-                hide: me.eqhCodeVisible
+                action: vm.showAllParticipantIds,
+                hide: vm.eqhCodeVisible
             }
         ];
 
         // the grid will use this url and tack on the "id" property of the row entity on the end to get to a detail page
-        me.detailRelativeUrl = '/em/Administration/Participants/Detail/';
+        vm.detailRelativeUrl = '/em/Administration/Participants/Detail/';
 
-        me.asOfDate = new Date();
+        vm.asOfDate = new Date();
 
         // Data load
-        //var dataPromise = me.participantService.getParticipantList(pageSize, pageNum, me.asOfDate);
-        //me.datasourcePromise = dataPromise;
+        //var dataPromise = vm.participantService.getParticipantList(pageSize, pageNum, vm.asOfDate);
+        //vm.datasourcePromise = dataPromise;
 
-        me.dataPager = function (pageSize, pageNum, theDate, filters, sort) {
+        vm.dataPager = function (pageSize, pageNum, theDate, filters, sort) {
             var deferredValue = $q.defer();
             if (angular.isUndefined(theDate)) {
-                if (angular.isUndefined(me.asOfDate)) {
+                if (angular.isUndefined(vm.asOfDate)) {
                     theDate = new Date();
                 } else {
-                    theDate = me.asOfDate;
+                    theDate = vm.asOfDate;
                 }
             }
-            var promise = me.participantService.getParticipantList(pageSize, pageNum, theDate, filters, sort);
+            var promise = vm.participantService.getParticipantList(pageSize, pageNum, theDate, filters, sort);
             promise.then(function (result) {
 
                 // hide participant ID if flag is set
-                if (!me.eqhCodeVisible) {
+                if (!vm.eqhCodeVisible) {
                     result.data.forEach(function (item) {
                         item.equityHolderCodeActual = item.equityHolderCode;
-                        item.equityHolderCode = me.listpageSvc.EqhBuffer;
+                        item.equityHolderCode = vm.listpageSvc.EqhBuffer;
                     });
                 }
 
@@ -364,8 +369,8 @@
 
         $scope.$watch('selectedParticipants',
             function () {
-                me.actionList.forEach(function (action) {
-                    if (action.displayName === "BULK EDIT") {
+                vm.actionList.forEach(function (action) {
+                    if (action.displayName === "BULK EDIT") { 
                         action.disabled = $scope.selectedParticipants.length === 0;
                     } else if (action.displayName === "REVEAL PARTICIPANT ID") {
                         action.disabled = $scope.selectedParticipants.length === 0;
@@ -374,7 +379,7 @@
             });
         function storeSelectedIds() {
             if ($scope.selectedParticipants.length > 0) {
-                me.storage["participant_ids"] = _.pluck($scope.selectedParticipants, "id");
+                vm.storage["participant_ids"] = _.pluck($scope.selectedParticipants, "id");
             }
         }
     }

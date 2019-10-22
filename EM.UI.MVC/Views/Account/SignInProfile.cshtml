@@ -45,18 +45,17 @@
             <div class="container" ng-controller="acctProfileController as ctrl">
                 <div class="login-form">
                     <div class="row">
-                        <div class="col-md-4"></div>
-                        <div class="col-md-4 text-center login-center">
-
-                            @if (isTdaEnv)
-                            {
-                                <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/logo-black.svg")">
-                            }
-                            else
-                            {
-                                <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/trans-background.png")">
-                            }
-
+                        <div class="col-md-12 text-center login-center">
+                            <div class="logo-wrapper">
+                                @if (isTdaEnv)
+                                {
+                                    <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/logo-black.svg")">
+                                }
+                                else
+                                {
+                                    <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/trans-background.png")">
+                                }
+                            </div>
                             <div>
                                 <div class="form-group" id="rolesBox">
                                     <treasure-overlay-spinner active='ctrl.profileService.roleSpinner.active'>
@@ -115,10 +114,8 @@
 
 
                         </div>
-                        <div class="col-md-4"></div>
                     </div>
                 </div>
-
 
                 <div class="row-spacer"></div>
 

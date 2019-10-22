@@ -49,5 +49,6 @@ namespace EM.BusinessLogic.Equityholders
         public string ExperienceGroup { get; set; }
         public string Department { get; set; }
         public string PayrollSiteId { get; set; }
+        public decimal ValidBrokerageAccounts { get; set; }
     }
 }
