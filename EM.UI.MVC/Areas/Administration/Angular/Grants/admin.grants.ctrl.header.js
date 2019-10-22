@@ -49,6 +49,11 @@
         // same variable used for process RS event and performance event
         $scope.selectedRecords = { rows: [] };
 
+        me.isLongSharesEnabled = function () {
+            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
+                $localStorage.userProfileLocal.enableLongShares;
+        };
+
         me.nextStep = function () {
             if (me.currentState.includes("Grantees")) {
                 $state.go("Details");
@@ -437,6 +442,31 @@
             ];
         }
 
+        me.preProcessSelectedEventsForRS = function () {
+            uiAlertsService.clearAlerts();
+
+            if (me.isLongSharesEnabled()) {
+
+                //TODO: Add lot creation confirmation modal
+                var modalInstance = $uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.rsEventLotsConfirm.html',
+                    controller: 'adminGrantsRSEventLotsConfirmController',
+                    controllerAs: 'ctrl',
+                    size: 'sm'
+                });
+
+                modalInstance.result.then(function (isConfirmLotCreation) {
+
+                    if (isConfirmLotCreation) {
+                        me.processSelectedEventsForRS();
+                    }
+                });
+            }
+            else {
+                me.processSelectedEventsForRS();
+            }
+        }
+
         me.processSelectedEventsForRS = function () {
 
             uiAlertsService.clearAlerts();
@@ -661,7 +691,7 @@
                     me.actionList.push(
                         {
                             displayName: "PROCESS SELECTED",
-                            action: me.processSelectedEventsForRS,
+                            action: me.preProcessSelectedEventsForRS,
                             disabled: true
                         }
                     );

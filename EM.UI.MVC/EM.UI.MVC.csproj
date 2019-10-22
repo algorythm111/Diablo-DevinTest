@@ -297,6 +297,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processRSEventsConfrimMarketPriceZero.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.rsEventConfirm.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.awardsOutOfRange.details.js" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.rsEventLotsConfirm.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.vesting.cancellationNotification.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.vestingschedules.new.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.vestingschedules.edit.js" />
@@ -319,6 +320,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.deuVestingSchedule.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.ISOProcessAdjustment.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.awardsOutOfRange.details.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.rsEventLotsConfirm.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.vestingschedule.cancellationNotification.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.warningForIso422Cancellation.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.createCancellation.html" />
