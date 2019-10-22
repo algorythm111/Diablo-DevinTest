@@ -144,7 +144,7 @@
                'sm',
                vm.selectedRows,
                'tax entity codes',
-               me,
+               vm,
                accountingSvc.isInitialized.initialized,
                uiAlertsService,
                accountingSvc.deleteTaxEntity,

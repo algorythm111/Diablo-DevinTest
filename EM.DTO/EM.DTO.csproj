@@ -200,7 +200,6 @@
     <Compile Include="CapControls\CapTableInfoDTO.cs" />
     <Compile Include="LongShares\CoverResponseDTO.cs" />
     <Compile Include="LongShares\CoverDataDTO.cs" />
-    <Compile Include="LongShares\CreateLotRequestDTO.cs" />
     <Compile Include="LongShares\DepositConfResultDTO.cs" />
     <Compile Include="LongShares\DepositDTO.cs" />
     <Compile Include="LongShares\HoldingDTO.cs" />

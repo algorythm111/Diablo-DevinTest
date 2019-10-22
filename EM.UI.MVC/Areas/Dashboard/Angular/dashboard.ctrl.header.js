@@ -2,8 +2,8 @@
 
     angular.module('dashboard').controller('dashboardHeaderController', ctrlFn);
 
-    ctrlFn.$inject = ["dashboardSvc", "$q", "$uibModal", "$location", "$sessionStorage", "profileState", "$window"];
-    function ctrlFn(dashboardSvc, $q, $uibModal, $location, $sessionStorage, profileState, $window) {
+    ctrlFn.$inject = ["dashboardSvc", "$q", "$uibModal", "$location", "$sessionStorage", "profileState", "$window", "roleEnum"];
+    function ctrlFn(dashboardSvc, $q, $uibModal, $location, $sessionStorage, profileState, $window, roleEnum) {
 
         // totango tracking
         if (useTotango) {
@@ -11,39 +11,39 @@
         }
         
 
-        var me = this;
-        me.dashboardService = dashboardSvc;
+        var vm = this;
+        vm.dashboardService = dashboardSvc;
 
-        //me.priceData = priceDataFn();
-        me.state = profileState;
-        me.hasMultipleCompanies = false;
-        me.dashboardMessages = {};
-        me.uploadStatusDataExists = false;
-        me.imageAnnouncement = null;
+        //vm.priceData = priceDataFn();
+        vm.state = profileState;
+        vm.hasMultipleCompanies = false;
+        vm.dashboardMessages = {};
+        vm.uploadStatusDataExists = false;
+        vm.imageAnnouncement = null;
         var reloadPromise;
-        if (me.state.suid.length === 0) {
-            reloadPromise = me.state.reload(true);
+        if (vm.state.suid.length === 0) {
+            reloadPromise = vm.state.reload(true);
         } else
         {
-            reloadPromise = me.state.reload();
+            reloadPromise = vm.state.reload();
         }
         reloadPromise.then(function () {
-            me.hasMultipleCompanies = me.state.companyCount > 0;
+            vm.hasMultipleCompanies = vm.state.companyCount > 0;
             //share balance will call a plan api for those roles which are included in the includedPlans array
             var includedPlans = [22, 31, 32, 301, 601];
-            if (me.state && me.state.storage && includedPlans.indexOf(me.state.storage.roleId) >= 0) {
-                me.shareBalanceData = me.dashboardService.getShareBalancePromise();
+            if (vm.state && vm.state.storage && includedPlans.indexOf(vm.state.storage.roleId) >= 0) {
+                vm.shareBalanceData = vm.dashboardService.getShareBalancePromise();
             }
 
-            if (me.state.storage.roleId === 23) {
-                me.esppMilestonesData = me.dashboardService.getEsppMilestone();
-                var esppUploadStatus = me.dashboardService.getEsppUploadStatus();
+            if (vm.state.storage.roleId === roleEnum.ESPP_Plan_Admin || vm.state.storage.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
+                vm.esppMilestonesData = vm.dashboardService.getEsppMilestone();
+                var esppUploadStatus = vm.dashboardService.getEsppUploadStatus();
                 esppUploadStatus.then(function (result) {
                     if (result.data.length > 0) {
-                        me.uploadStatusDataExists = true;
+                        vm.uploadStatusDataExists = true;
                     }
                 });
-                me.esppUploadStatusData = me.dashboardService.getEsppUploadStatus();
+                vm.esppUploadStatusData = vm.dashboardService.getEsppUploadStatus();
 
             }
         });
@@ -54,10 +54,10 @@
         if ($sessionStorage[storagePrefix] === null) {
             $sessionStorage[storagePrefix] = {};
         }
-        me.storage = $sessionStorage[storagePrefix];
-        //me.seenTour = me.storage['seenTour']; disabled until we want the tour to show up by default
+        vm.storage = $sessionStorage[storagePrefix];
+        //vm.seenTour = vm.storage['seenTour']; disabled until we want the tour to show up by default
 
-        me.redirectToLogin = function () {
+        vm.redirectToLogin = function () {
             $window.location.href = '/EM/Account/Login';
         }
 
@@ -66,22 +66,22 @@
         var host = $location.host();
         var modalTemplate = protocol + "://" + host + "/em/Scripts/Angular/modules/tour/tour.modal.html";
 
-        var dashboardMsgsPromise = me.dashboardService.getDashboardMessages();
+        var dashboardMsgsPromise = vm.dashboardService.getDashboardMessages();
         dashboardMsgsPromise.then(function(response) {
             var allMsgs = response.data;
-            me.dashboardMessages.announcements = _.filter(allMsgs,
+            vm.dashboardMessages.announcements = _.filter(allMsgs,
                             function(item) {
                                 return item.widget.toLowerCase() === "announcement";
                             });
-            me.dashboardMessages.news = _.filter(allMsgs,
+            vm.dashboardMessages.news = _.filter(allMsgs,
                             function (item) {
                                 return item.widget.toLowerCase() === "news";
                             });
-            me.dashboardMessages.alerts = _.filter(allMsgs,
+            vm.dashboardMessages.alerts = _.filter(allMsgs,
                             function (item) {
                                 return item.widget.toLowerCase() === "alert";
                             });
-            me.dashboardMessages.milestones = _.filter(allMsgs,
+            vm.dashboardMessages.milestones = _.filter(allMsgs,
                             function(item) {
                                 return item.widget.toLowerCase() === "milestones";
                             });
@@ -89,31 +89,31 @@
 
         var promise = dashboardSvc.getImagePromise(0);
         promise.then(function (result) {
-            me.imageAnnouncement = result.data;
+            vm.imageAnnouncement = result.data;
         });
         
 
-        //me.showTour = function () { disabled until we want the tour to show up by default
-        //    if (!me.seenTour) {
+        //vm.showTour = function () { disabled until we want the tour to show up by default
+        //    if (!vm.seenTour) {
         //        $uibModal.open({
         //            templateUrl: modalTemplate,
         //            controller: 'tourController',
         //            controllerAs: 'ctrl'
         //        });
         //    }
-        //    me.seenTour = true; 
-        //    me.storage['seenTour'] = true;
+        //    vm.seenTour = true; 
+        //    vm.storage['seenTour'] = true;
         //}
-        //me.showTour(); disabled until we want the tour to show up by default
+        //vm.showTour(); disabled until we want the tour to show up by default
 
         function priceDataFn() {
             var deferredValue = $q.defer();
-            var securitiesPromise = me.dashboardService.getSecuritiesPromise();
+            var securitiesPromise = vm.dashboardService.getSecuritiesPromise();
             securitiesPromise.then(function (result) {
                 var securityItems = [];
                 var promises = [];
                 result.forEach(function(securityResult) {
-                    var pricePromise = me.dashboardService.getPricesPromise(securityResult.id);
+                    var pricePromise = vm.dashboardService.getPricesPromise(securityResult.id);
                     promises.push(pricePromise);
                     pricePromise.then(function (priceResult) {
                         if (priceResult.length > 0) {

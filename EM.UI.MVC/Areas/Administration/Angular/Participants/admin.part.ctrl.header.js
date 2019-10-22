@@ -3,49 +3,49 @@
     .controller("adminParticipantHeaderController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "$scope", "uiAlertsService", "$confirm", "$window", "$sessionStorage", "$localStorage", "$state", "$uibModal", "$q", "participantGatewaySvc"];
-    function ctrlFn(participantSvc, $scope, uiAlertsService, $confirm, $window, $sessionStorage, $localStorage, $state, $uibModal, $q, participantGatewaySvc) {
-        var me = this;
-        //me.isLoading = false;
-        me.isoCount = 0;
-        me.participantGateway = participantGatewaySvc;
-        me.participantService = participantSvc;
-        me.saveFormAsOf = new Date();
+    ctrlFn.$inject = ["participantSvc", "$scope", "uiAlertsService", "$confirm", "$window", "$sessionStorage", "$localStorage", "$state", "$uibModal", "$q", "participantGatewaySvc", "roleEnum"];
+    function ctrlFn(participantSvc, $scope, uiAlertsService, $confirm, $window, $sessionStorage, $localStorage, $state, $uibModal, $q, participantGatewaySvc, roleEnum) {
+        var vm = this;
+        //vm.isLoading = false;
+        vm.isoCount = 0;
+        vm.participantGateway = participantGatewaySvc;
+        vm.participantService = participantSvc;
+        vm.saveFormAsOf = new Date();
         uiAlertsService.clearAlerts();
         if ($localStorage["userProfileLocal"] == null) {
             $localStorage["userProfileLocal"] = {};
         }
-        me.localStorage = $localStorage["userProfileLocal"];
-        me.accessibleMenus = me.localStorage["accessibleMenus"];
+        vm.localStorage = $localStorage["userProfileLocal"];
+        vm.accessibleMenus = vm.localStorage["accessibleMenus"];
 
-        me.hideAction = false;
-        //Hide the menus for ESPP PLan Admin role
-        if (me.localStorage.roleId === 23) {
-            me.hideAction = true;
+        vm.hideAction = false;
+        //Hide the menus for ESPP PLan Admin role and ESPP accounting admin
+        if (vm.localStorage.roleId === roleEnum.ESPP_Plan_Admin || vm.localStorage.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
+            vm.hideAction = true;
         }
         
         
 
-        me.currentState = $state;
+        vm.currentState = $state;
         // TODO: update this to use state params
         var pathArray = $window.location.pathname.split('/');
         var equityholderId = pathArray.pop();
 
-        me.freshlyCreated = false; // flag to control update message after a create
+        vm.freshlyCreated = false; // flag to control update message after a create
 
-        me.isNewParticipant = isNewParticipant(equityholderId);
-        if (me.isNewParticipant) {
-            me.participantService.isnewppt = true;
+        vm.isNewParticipant = isNewParticipant(equityholderId);
+        if (vm.isNewParticipant) {
+            vm.participantService.isnewppt = true;
         }
 
         if (equityholderId === "Detail") {
-            me.participantService.loadDefaults();
+            vm.participantService.loadDefaults();
         }
-        else if (me.participantService.equityholderId !== equityholderId) {
-            $scope.partDataInitalizedPromise = me.participantService.initializeData(equityholderId);
+        else if (vm.participantService.equityholderId !== equityholderId) {
+            $scope.partDataInitalizedPromise = vm.participantService.initializeData(equityholderId);
         }
         
-        me.closeAlert = function (index) {
+        vm.closeAlert = function (index) {
             uiAlertsService.closeAlert(index); 
         };
         
@@ -55,62 +55,62 @@
         }
 
         //$q.all([promise1]).then(function () {
-        //    me.isLoading = false;
+        //    vm.isLoading = false;
         //    deferredValue.resolve();
         //});
 
         function getActiveIsoCount() {
-            me.participantGateway.getActiveIsoCount(equityholderId)
+            vm.participantGateway.getActiveIsoCount(equityholderId)
             .then(function (result) {
-                me.isoCount = result.data;
+                vm.isoCount = result.data;
             }).catch(function (err) {
                 console.log(err);
-                me.isoCount = 0;
+                vm.isoCount = 0;
             });
         }
 
-        me.storage = $sessionStorage;
-        me.shouldExitAfterOperation = false;
+        vm.storage = $sessionStorage;
+        vm.shouldExitAfterOperation = false;
 
-        me.persistParticipant = function (shouldExit) {
+        vm.persistParticipant = function (shouldExit) {
             // clear errors
             uiAlertsService.clearAlerts();
 
             // check validation            
-            var isValid = me.participantService.validationContext.isValid();
+            var isValid = vm.participantService.validationContext.isValid();
             
             var alert = {};
             if (isValid) {
 
-                if (me.isNewParticipant) {
-                    me.participantService.equityHolder.residentialAddress.addressType = 'residential';
-                    me.participantService.equityHolder.businessAddress.addressType = 'work';
-                    me.participantService.validationContext.persistTabErrors = false;
-                    me.shouldExitAfterOperation = shouldExit;
+                if (vm.isNewParticipant) {
+                    vm.participantService.equityHolder.residentialAddress.addressType = 'residential';
+                    vm.participantService.equityHolder.businessAddress.addressType = 'work';
+                    vm.participantService.validationContext.persistTabErrors = false;
+                    vm.shouldExitAfterOperation = shouldExit;
                     alert.type = "info";
                     alert.message = "Saving...";
                     uiAlertsService.addNewAlert(alert);
 
-                    me.createParticipant();
+                    vm.createParticipant();
 
                 } else {
                     // validate all as of date fields when update. They cannot be earlier than hire date.
                     var fieldTitles = [];
-                    var isAllAsOfDatesValid = isValidAsOfDates(me.participantService.equityHolder, fieldTitles);
+                    var isAllAsOfDatesValid = isValidAsOfDates(vm.participantService.equityHolder, fieldTitles);
                     if (isAllAsOfDatesValid) {
 
-                        me.participantService.equityHolder.residentialAddress.addressType = 'residential';
-                        me.participantService.equityHolder.businessAddress.addressType = 'work';
-                        me.participantService.validationContext.persistTabErrors = false;
-                        me.shouldExitAfterOperation = shouldExit;
+                        vm.participantService.equityHolder.residentialAddress.addressType = 'residential';
+                        vm.participantService.equityHolder.businessAddress.addressType = 'work';
+                        vm.participantService.validationContext.persistTabErrors = false;
+                        vm.shouldExitAfterOperation = shouldExit;
                         alert.type = "info";
                         alert.message = "Saving...";
                         uiAlertsService.addNewAlert(alert);
 
-                        me.updateParticipant();
+                        vm.updateParticipant();
                     } else {
 
-                        me.participantService.validationContext.persistTabErrors = true;
+                        vm.participantService.validationContext.persistTabErrors = true;
                         alert.type = "danger";
                         // as of date field erros. Note fieldTitles are not empty because it was set to true first. If it is false, there is at least one element in the array.
                         var errorMessage = fieldTitles.length > 1 ? "The as of dates of " : "The as of date of ";
@@ -121,11 +121,11 @@
                                 errorMessage += fieldTitles[i] + ", ";
                             }
                         }
-                        var hireDateFormatted = (me.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf.getMonth() + 1) +
+                        var hireDateFormatted = (vm.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf.getMonth() + 1) +
                             '/' +
-                            me.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf.getDate() +
+                            vm.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf.getDate() +
                             '/' +
-                            me.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf.getFullYear();
+                            vm.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf.getFullYear();
                         errorMessage += " cannot be earlier than the effective date " + hireDateFormatted + ".";
                         alert.message = errorMessage;
                         uiAlertsService.addNewAlert(alert);
@@ -134,7 +134,7 @@
                 }
                   
             } else {
-                me.participantService.validationContext.persistTabErrors = true;
+                vm.participantService.validationContext.persistTabErrors = true;
                 alert.type = "danger";
                 alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
                 uiAlertsService.addNewAlert(alert);
@@ -142,11 +142,11 @@
             }
         }
 
-        me.updateParticipant = function () {
-            me.participantService.isInitialized.initialized = false;
+        vm.updateParticipant = function () {
+            vm.participantService.isInitialized.initialized = false;
 
             var combinedParticipant = {};
-            combinedParticipant = me.participantService.equityHolder;
+            combinedParticipant = vm.participantService.equityHolder;
             if (combinedParticipant.equityHolderCompanyInfo.isOver10PercentOwner) {
                 combinedParticipant.equityHolderCompanyInfo.ownershipPercent = 10.5;
             } else {
@@ -154,7 +154,7 @@
             }
             //combinedParticipant.equityHolderCompanyInfo.taxEntityID = matchTaxEntityId(combinedParticipant.equityHolderCompanyInfo.taxEntityID);
 
-            var promise = me.participantService.updateParticipant(combinedParticipant);
+            var promise = vm.participantService.updateParticipant(combinedParticipant);
             promise.then(function result(resp) {
                 if (!resp.successful) {
                     uiAlertsService.createErrorAlert(resp.errors[0]);
@@ -164,14 +164,14 @@
                 // totango tacking
                 if (useTotango) {
                     totango.track("Update Participant", totangoModules.participant);
-                    if (me.participantService.equityHolder.equityHolderCompanyInfo.status &&
-                            me.participantService.equityHolder.equityHolderCompanyInfo.status.toUpperCase() === "TERMINATED" &&
-                            me.participantService.participantLoadedStatus.toUpperCase() === "ACTIVE") {
+                    if (vm.participantService.equityHolder.equityHolderCompanyInfo.status &&
+                            vm.participantService.equityHolder.equityHolderCompanyInfo.status.toUpperCase() === "TERMINATED" &&
+                            vm.participantService.participantLoadedStatus.toUpperCase() === "ACTIVE") {
                         totango.track("Processing Termination", totangoModules.participant);
                     }
                 }
 
-                if (me.shouldExitAfterOperation) {
+                if (vm.shouldExitAfterOperation) {
                     if (hasNoId()) {
                         window.location.href = './Index';
                     } else {
@@ -184,21 +184,21 @@
                 uiAlertsService.addNewAlert(alert);
 
                 // the code below could be replaced by querying the participant data after saving
-                var latestEquityHolderCompanyInfo = me.participantService.equityHolder.equityHolderCompanyInfo;
+                var latestEquityHolderCompanyInfo = vm.participantService.equityHolder.equityHolderCompanyInfo;
                 if (latestEquityHolderCompanyInfo.status === "Active") {
-                    me.participantService.statusReportButtonLabel = "TERMINATION PREVIEW";
+                    vm.participantService.statusReportButtonLabel = "TERMINATION PREVIEW";
                 } else {
-                    me.participantService.statusReportButtonLabel = "CLOSING STATEMENT";
+                    vm.participantService.statusReportButtonLabel = "CLOSING STATEMENT";
                 }
 
-                me.participantService.latestStatus = latestEquityHolderCompanyInfo.status;
-                me.participantService.latestStatusAsOf = new Date(latestEquityHolderCompanyInfo.statusAsOf);
+                vm.participantService.latestStatus = latestEquityHolderCompanyInfo.status;
+                vm.participantService.latestStatusAsOf = new Date(latestEquityHolderCompanyInfo.statusAsOf);
 
                 // This takes care of the case that the participant was never terminated and now is terminated. The statusAsOf field should never be disabled.
                 if (latestEquityHolderCompanyInfo.status === "Terminated") {
-                    me.participantService.neverBeTerminated = false;
+                    vm.participantService.neverBeTerminated = false;
                 }
-                me.participantService.isEmployee = me.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Employee";
+                vm.participantService.isEmployee = vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Employee";
 
             });
             promise.catch(function (err) {
@@ -210,15 +210,15 @@
                         uiAlertsService.closeAlert(i);
                     }
                 };
-                me.participantService.isInitialized.initialized = true;
+                vm.participantService.isInitialized.initialized = true;
             });
         }
 
-        me.createParticipant = function () {
-            me.participantService.isInitialized.initialized = false;
+        vm.createParticipant = function () {
+            vm.participantService.isInitialized.initialized = false;
 
             var combinedParticipant = {};
-            combinedParticipant = me.participantService.equityHolder;
+            combinedParticipant = vm.participantService.equityHolder;
             if (combinedParticipant.equityHolderCompanyInfo.isOver10PercentOwner) {
                 combinedParticipant.equityHolderCompanyInfo.ownershipPercent = 10.5;
             } else {
@@ -228,7 +228,7 @@
             combinedParticipant.equityHolderCompanyInfo.statusAsOf = combinedParticipant.equityHolderCompanyInfo.hireDate;
 
 
-            var promise = me.participantService.createParticipant(combinedParticipant);
+            var promise = vm.participantService.createParticipant(combinedParticipant);
             promise.then(function result(resp) {
                 if (!resp.successful) {
                     uiAlertsService.createErrorAlert(resp.errors[0]);
@@ -241,12 +241,12 @@
                 }
                
 
-                if (me.shouldExitAfterOperation) {
+                if (vm.shouldExitAfterOperation) {
                     window.location.href = './Index';
                 }
                
                 var alert = {};
-                if (me.freshlyCreated) {
+                if (vm.freshlyCreated) {
                     alert.message = "Update successful";
                 } else {
                     alert.message = "Participant created successfully";
@@ -254,12 +254,12 @@
                         window.location.href = '/em/Administration/Participants/Detail/' + resp.createdIds[0] + "#/Profile";
                 }
 
-                me.participantService.equityHolderId = resp.createdEquityHolderId;
-                me.participantService.equityHolder.id = resp.createdEquityHolderId;
-                me.participantService.equityHolder.displayName = me.participantService.equityHolder.lastName + ', ' + me.participantService.equityHolder.firstName;
-                me.freshlyCreated = true;
-                me.isNewParticipant = false;
-                me.participantService.isnewppt = false;
+                vm.participantService.equityHolderId = resp.createdEquityHolderId;
+                vm.participantService.equityHolder.id = resp.createdEquityHolderId;
+                vm.participantService.equityHolder.displayName = vm.participantService.equityHolder.lastName + ', ' + vm.participantService.equityHolder.firstName;
+                vm.freshlyCreated = true;
+                vm.isNewParticipant = false;
+                vm.participantService.isnewppt = false;
                 
                 alert.type = "success";
                 uiAlertsService.addNewAlert(alert);
@@ -275,7 +275,7 @@
                         uiAlertsService.closeAlert(i);
                     }
                 };
-                me.participantService.isInitialized.initialized = true;
+                vm.participantService.isInitialized.initialized = true;
 
             });
         }
@@ -283,7 +283,7 @@
         $scope.showEmploymentChangeAlert = function (value) {
             uiAlertsService.clearAlerts();
             
-            if (me.isoCount > 0) {
+            if (vm.isoCount > 0) {
                 var uibModalInsance = $uibModal.open({
                     templateUrl:"/em/Areas/Administration/Angular/Participants/admin.part.modal.employmentRelationConfirm.html",
                     controller: "employmentRelationConfirmController",
@@ -292,15 +292,15 @@
                 });
                 uibModalInsance.result.then(function (result) {
                     if (result && value === "save")
-                        me.persistParticipant(false);
+                        vm.persistParticipant(false);
                     if (result && value === "saveandexit")
-                        me.persistParticipant(true);
+                        vm.persistParticipant(true);
                 });
             }
         }
 
-        me.saveParticipant = function () {
-            if (me.participantService.latestStatus !== 'Terminated' && me.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
+        vm.saveParticipant = function () {
+            if (vm.participantService.latestStatus !== 'Terminated' && vm.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
                 var uibModalInsance = $uibModal.open({
                     templateUrl:
                         "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
@@ -310,24 +310,24 @@
                 });
                 uibModalInsance.result.then(function (result) {
                     if (result) {
-                        if (me.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && me.participantService.isEmployee && me.isoCount > 0) {
+                        if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
                             $scope.showEmploymentChangeAlert("save");
                         } else {
-                            me.persistParticipant(false);
+                            vm.persistParticipant(false);
                         }
                     }
                 });
             } else {
-                if (me.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && me.participantService.isEmployee && me.isoCount > 0) {
+                if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
                     $scope.showEmploymentChangeAlert("save");
                 } else {
-                    me.persistParticipant(false);
+                    vm.persistParticipant(false);
                 }
             }
         };
 
-        me.saveParticipantAndExit = function () {
-            if (me.participantService.latestStatus !== 'Terminated' && me.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
+        vm.saveParticipantAndExit = function () {
+            if (vm.participantService.latestStatus !== 'Terminated' && vm.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
                 var uibModalInsance = $uibModal.open({
                     templateUrl:
                         "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
@@ -337,23 +337,23 @@
                 });
                 uibModalInsance.result.then(function (result) {
                     if (result) {
-                        if (me.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && me.participantService.isEmployee && me.isoCount > 0) {
+                        if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
                             $scope.showEmploymentChangeAlert("saveandexit");
                         } else {
-                            me.persistParticipant(true);
+                            vm.persistParticipant(true);
                         }
                     }
                 });
             } else {
-                if (me.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && me.participantService.isEmployee && me.isoCount > 0) {
+                if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
                     $scope.showEmploymentChangeAlert("saveandexit");
                 } else {
-                    me.persistParticipant(true);
+                    vm.persistParticipant(true);
                 }
             }
         };
 
-        me.exit = function () {
+        vm.exit = function () {
 
             if (hasNoId()) {
                 window.location.href = './Index';
@@ -362,43 +362,43 @@
             }           
         }
 
-        me.viewGrants = function () {
-            me.storage["participant_ids"] = [equityholderId];
+        vm.viewGrants = function () {
+            vm.storage["participant_ids"] = [equityholderId];
             window.location.href = "/em/Administration/Grants/Index";
         }
 
-        me.viewTransactions = function () {
-            me.storage["participant_ids"] = [equityholderId];
+        vm.viewTransactions = function () {
+            vm.storage["participant_ids"] = [equityholderId];
             window.location.href = "/em/Administration/Transactions/Index";
         }
 
-        me.actionList = [
+        vm.actionList = [
             {
                 displayName: "Save",
-                action: me.saveParticipant,
+                action: vm.saveParticipant,
                 safeForReadOnly: false
             },
             {
                 displayName: "Save & Exit",
-                action: me.saveParticipantAndExit,
+                action: vm.saveParticipantAndExit,
                 safeForReadOnly: false
             },
             {
                 displayName: "Exit without Saving",
-                action: me.exit
+                action: vm.exit
             },
             {
                 displayName: "View Grants",
-                action: me.viewGrants,
+                action: vm.viewGrants,
                 disabled: isNaN(equityholderId),
-                hide: me.hideAction
+                hide: vm.hideAction
 
             },
             {
                 displayName: "View Transactions",
-                action: me.viewTransactions,
+                action: vm.viewTransactions,
                 disabled: isNaN(equityholderId),
-                hide: me.hideAction
+                hide: vm.hideAction
             }
         ];
 
@@ -478,7 +478,7 @@
             var statusAsOf = equityHolderCompanyInfo.statusAsOf;
             statusAsOf.setHours(0, 0, 0, 0);
             if (statusAsOf.getTime() < earliestHireStatusTime) {
-                if (!(me.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && me.participantService.neverBeTerminated)) {
+                if (!(vm.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && vm.participantService.neverBeTerminated)) {
                     fieldTitles.push("Status");
                     isValidAsOfDate = false;
                 }
@@ -636,7 +636,7 @@
 
         function matchTaxEntityId(taxEntityCode) {
             var matchedId = 0;
-            me.participantService.options.taxEntities.forEach(function(tax) {
+            vm.participantService.options.taxEntities.forEach(function(tax) {
                 if (tax.value === taxEntityCode) {
                     matchedId = tax.id;
                 }
