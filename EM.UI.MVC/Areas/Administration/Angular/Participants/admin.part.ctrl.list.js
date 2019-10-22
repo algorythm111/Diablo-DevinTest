@@ -116,7 +116,6 @@
                 {
                     cellFilter: 'friendlyBoolFilter',
                     displayName: 'VALID BROKERAGE ACCT',
-                    enableSorting: false,
                     field: 'validBrokerageAccount',
                     filter: { type: 'select' },
                     filterCellFiltered: true,
