@@ -277,11 +277,13 @@
         vm.actionList = [
             {
                 displayName: "Save",
-                action: vm.savePlan
+                action: vm.savePlan,
+                safeForReadOnly: false
             },
             {
                 displayName: "Save & Exit",
-                action: vm.savePlanAndExit
+                action: vm.savePlanAndExit,
+                safeForReadOnly: false
             },
             {
                 displayName: "Exit without Saving",
