@@ -2673,9 +2673,7 @@
     <Content Include="Scripts\Angular\modules\util\util.hotKeysSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
     <Content Include="Scripts\currentContext.js" />
-    <Content Include="App.config">
-      <SubType>Designer</SubType>
-    </Content>
+    <Content Include="App.config" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.module.js" />
     <Content Include="Content\Styles\Areas\Administration\Status\uploadStatus.scss" />
     <Content Include="Areas\Settings\Views\DashboardEditor\Index.cshtml" />
