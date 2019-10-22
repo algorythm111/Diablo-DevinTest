@@ -17,7 +17,7 @@
         me.exportFileStartRange = null;
         me.exportFileEndRange = null;
 
-        me.save = function () {
+        vm.save = function () {
             modalAlertService.clearAlerts();
             var alert = { type: "danger", message: "There are missing fields required for save. See field(s) indicated below." };
 
@@ -28,22 +28,22 @@
                 return;
             }
 
-            if (me.filterConfig.startTime == null) {
+            if (vm.filterConfig.startTime == null) {
                 modalAlertService.addNewAlert({ type: "danger", message: "Start Time is a required field." });
                 return;
             }
 
-            if (me.filterConfig.useDateRangeLookback && (me.filterConfig.lookBackDate == null || me.filterConfig.lookBackTime == null)) {
+            if (vm.filterConfig.useDateRangeLookback && (vm.filterConfig.lookBackDate == null || vm.filterConfig.lookBackTime == null)) {
                 modalAlertService.addNewAlert({ type: "danger", message: "Lookback Date & Time is required when you have 'Use Date Range Lookback' checked." });
                 return;
             }
 
-            if (me.exportFileStartRange != null && me.exportFileEndRange != null) {
-                var setTime = moment(moment(me.filterConfig.startTime).format("hh:mm a"), "hh:mm a");
-                var beforeTime = moment(moment(me.exportFileStartRange).format("hh:mm a"), "hh:mm a");
-                var afterTime = moment(moment(me.exportFileEndRange).format("hh:mm a"), "hh:mm a");
+            if (vm.exportFileStartRange != null && vm.exportFileEndRange != null) {
+                var setTime = moment(moment(vm.filterConfig.startTime).format("hh:mm a"), "hh:mm a");
+                var beforeTime = moment(moment(vm.exportFileStartRange).format("hh:mm a"), "hh:mm a");
+                var afterTime = moment(moment(vm.exportFileEndRange).format("hh:mm a"), "hh:mm a");
                 if (setTime.isBefore(beforeTime) || setTime.isAfter(afterTime)) {
-                    modalAlertService.addNewAlert({ type: "danger", message: "Start Time should be between " + moment(me.exportFileStartRange).format("hh:mm a") + " and " + moment(me.exportFileEndRange).format("hh:mm a") });
+                    modalAlertService.addNewAlert({ type: "danger", message: "Start Time should be between " + moment(vm.exportFileStartRange).format("hh:mm a") + " and " + moment(vm.exportFileEndRange).format("hh:mm a") });
                     return;
                 }
             } else {
@@ -51,7 +51,7 @@
                 return;
             }
 
-            var saveItem = me.translateFilterConfigForSave(me.filterConfig);
+            var saveItem = vm.translateFilterConfigForSave(vm.filterConfig);
             $uibModalInstance.close(saveItem);
         };
 
@@ -59,7 +59,7 @@
             $uibModalInstance.dismiss();
         }
 
-        me.translateFilterConfigForSave = function (saveItem) {
+        vm.translateFilterConfigForSave = function (saveItem) {
 
             // siteID
             var translatedSiteId = [];
@@ -118,40 +118,40 @@
             return saveItem;
         };
 
-        me.checkFilter = function () {
+        vm.checkFilter = function () {
             // Enforce which filters can be checked together.
             // 'E' cannot be combined with any other filter
             // 'Z' cannot be combined with any other filter
             // 'C', 'R', 'S' can be combined in any combination.
-            // me.filterConfig.filter contains the current filters checked in the multiselect.
-            // me.filtersChecked contains the filters from the last time this function was called.
-            if (me.filterConfig.filter.length > 1) {
-                var justChecked = me.filterConfig.filter.filter(function (f) { return me.filtersChecked.indexOf(f) < 0; });
+            // vm.filterConfig.filter contains the current filters checked in the multiselect.
+            // vm.filtersChecked contains the filters from the last time this function was called.
+            if (vm.filterConfig.filter.length > 1) {
+                var justChecked = vm.filterConfig.filter.filter(function (f) { return vm.filtersChecked.indexOf(f) < 0; });
                 if (justChecked.length > 0) {
                     if (justChecked.some(function (f) { return f.id === 'E'; })) {
-                        me.filterConfig.filter = justChecked.filter(function (f) { return f.id === 'E'; });
+                        vm.filterConfig.filter = justChecked.filter(function (f) { return f.id === 'E'; });
                     }
                     else if (justChecked.some(function (f) { return f.id === 'Z'; })) {
-                        me.filterConfig.filter = justChecked.filter(function (f) { return f.id === 'Z'; });
+                        vm.filterConfig.filter = justChecked.filter(function (f) { return f.id === 'Z'; });
                     }
                     else {
-                        me.filterConfig.filter = me.filterConfig.filter.filter(function (f) { return f.id !== 'E' && f.id !== 'Z'; });
+                        vm.filterConfig.filter = vm.filterConfig.filter.filter(function (f) { return f.id !== 'E' && f.id !== 'Z'; });
                     }
                 }
             }
-            me.filtersChecked = me.filterConfig.filter.slice();
+            vm.filtersChecked = vm.filterConfig.filter.slice();
         }
 
         // only TXT is avail for Type I && S, Type II has both TXT & CSV formats avail
-        me.onFilterTypeChange = function () {
-            //if (me.filterConfig.type === "I" || me.filterConfig.type === "S") {
-            if (me.filterConfig.type === "S") {
-                me.lists.formatList = [
+        vm.onFilterTypeChange = function () {
+            //if (vm.filterConfig.type === "I" || vm.filterConfig.type === "S") {
+            if (vm.filterConfig.type === "S") {
+                vm.lists.formatList = [
                     { id: "TXT", label: "TXT" }
                 ];
-                me.filterConfig.format = "TXT";
+                vm.filterConfig.format = "TXT";
             } else {
-                me.lists.formatList = [
+                vm.lists.formatList = [
                     { id: "TXT", label: "TXT" },
                     { id: "CSV", label: "CSV" }
                 ];
@@ -159,13 +159,13 @@
         }
 
         // define the ids in the DDLs
-        me.lists.typeList = [
+        vm.lists.typeList = [
             { id: "I", label: "Enrollment Type I" },
             { id: "II", label: "Enrollment Type II" },
             { id: "S", label: "Standard" }
         ];
 
-        me.lists.filterList = [
+        vm.lists.filterList = [
             { id: "E", label: "Active Enrollments" },
             { id: "Z", label: "New Enrollments" },
             { id: "S", label: "Changed Elections" },
@@ -173,9 +173,9 @@
             { id: "R", label: "Withdraw with Refund" }
         ];
 
-        me.lists.siteIDList = [];
+        vm.lists.siteIDList = [];
 
-        me.lists.formatList = [
+        vm.lists.formatList = [
             { id: "TXT", label: "TXT" },
             { id: "CSV", label: "CSV" }
         ];
@@ -338,13 +338,13 @@
             return schedules;
         }();
 
-        me.lists.holidayProcessingList = [
+        vm.lists.holidayProcessingList = [
             { id: "P", label: "Deliver on Previous Business Day" },
             { id: "N", label: "Deliver on Next Business Day" }
         ];
 
         // load the default data
-        me.filterConfig = function (filterConfig, defaultConfiguration) {
+        vm.filterConfig = function (filterConfig, defaultConfiguration) {
             var siteConvert = [];
             if (filterConfig && filterConfig.siteID) {
                 for (var i = 0; i < filterConfig.siteID.length; i++) {
@@ -366,11 +366,11 @@
             }
 
             if (defaultConfiguration) {
-                me.exportFileStartRange = defaultConfiguration.fileStartRange;
-                me.exportFileEndRange = defaultConfiguration.fileEndRange;
+                vm.exportFileStartRange = defaultConfiguration.fileStartRange;
+                vm.exportFileEndRange = defaultConfiguration.fileEndRange;
                 if (defaultConfiguration.allowedSiteIds) {
                     for (var k = 0; k < defaultConfiguration.allowedSiteIds.length; k++) {
-                        me.lists.siteIDList.push({ id: defaultConfiguration.allowedSiteIds[k], label: "Payroll Site " + defaultConfiguration.allowedSiteIds[k] });
+                        vm.lists.siteIDList.push({ id: defaultConfiguration.allowedSiteIds[k], label: "Payroll Site " + defaultConfiguration.allowedSiteIds[k] });
                     }
                 }
 

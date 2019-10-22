@@ -1,4 +1,4 @@
-﻿<div ng-form="electionSettingsForm">
+﻿<fieldset ng-form="electionSettingsForm" >
     <div class="row">
         <div class="bottom-buffer col-sm-1 pull-right">
             <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
@@ -415,10 +415,9 @@
                                       ng-disabled="!(ctrl.esppPlanService.esppPlanDetail.participantWdContribSuspendOption == 'Suspend')" ng-maxlength="1000"></textarea>
                         </div>
                     </div>
-                </div>
+                
                 </uib-accordion-group>
             </uib-accordion>
-
         </div>
-    </div>
-</div>
+        </div>
+    </fieldset>

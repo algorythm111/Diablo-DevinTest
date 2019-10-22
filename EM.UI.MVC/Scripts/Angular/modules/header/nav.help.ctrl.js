@@ -67,7 +67,7 @@
         }
 
         me.AvailabilityCallBack = function (serviceID, queueID, retVal1, retVal2) {
-            var message = "Chat is currently unavailable. Please try again later.";
+            var message = "Chat is currently unavailable. Please open a case or give us a call.";
             switch (retVal1) {
                 case "HOLIDAY":
                     break;

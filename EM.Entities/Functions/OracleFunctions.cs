@@ -769,5 +769,18 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
+
+        /// <summary>
+        /// Gets the number of brokerage account numbers associated with the specified equity holder and company.
+        /// </summary>
+        /// <param name="inCompanyId">The ID of the company.</param>
+        /// <param name="inEquityHolderId">The ID of the equity holder.</param>
+        /// <returns>An <see cref="int"/> value representing the number of brokerage account numbers associated with
+        /// the specified equity holder and company.</returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_PART_BROKERAGE_ACCT_COUNT")]
+        public static decimal F_PART_BROKERAGE_ACCT_COUNT(decimal? inCompanyId, decimal inEquityHolderId)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

@@ -6415,7 +6415,7 @@ namespace EM.Entities.Repositories
                 perfSeg.DEUCycleTargetShares = sampleEntitySharesDataAll.Sum(x => x.DEUTargetShares);
                 perfSeg.DEUCycleSharesCancelled = sampleEntitySharesData.Sum(x => x.DEUCancelled);
                 perfSeg.DEUCycleIncrementalShares = sampleEntitySharesData.Sum(x => x.DEUIncremental);
-                perfSeg.Time = sampleEntity.TimeUnitCount.ToInt();
+                perfSeg.Time = sampleEntity.TimeUnitCount;
                 perfSeg.Unit = sampleEntity.TimeUnit;
 
                 // now build out the child metrics
