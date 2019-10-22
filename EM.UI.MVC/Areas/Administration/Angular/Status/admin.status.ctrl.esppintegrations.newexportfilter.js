@@ -5,8 +5,6 @@
 
     ctrl.$inject = ["$scope", "statusGateway", "$uibModalInstance", "$q", "$location", "uiAlertsService", "$window", "$state", "$stateParams", "modalAlertService", "filterConfig", "modalPageName", "defaultConfiguration"];
     function ctrl($scope, statusGateway, $uibModalInstance, $q, $location, uiAlertsService, $window, $state, $stateParams, modalAlertService, filterConfig, modalPageName, defaultConfiguration) {
-        const semiMonthlyId = "Semimonthly";
-
         modalAlertService.clearAlerts();
 
         var me = this;
@@ -18,8 +16,6 @@
         me.modalPageName = modalPageName;
         me.exportFileStartRange = null;
         me.exportFileEndRange = null;
-        me.dayLabel = 'DAY';
-        me.dayLabel2 = null;
 
         me.save = function () {
             modalAlertService.clearAlerts();
@@ -146,10 +142,6 @@
             me.filtersChecked = me.filterConfig.filter.slice();
         }
 
-        me.onScheduleTypeChange = function () {
-            me.lists.scheduleDayList = me.buildScheduleDayList(me.filterConfig.scheduleType);
-        };
-
         // only TXT is avail for Type I && S, Type II has both TXT & CSV formats avail
         me.onFilterTypeChange = function () {
             //if (me.filterConfig.type === "I" || me.filterConfig.type === "S") {
@@ -164,63 +156,6 @@
                     { id: "CSV", label: "CSV" }
                 ];
             }
-        }
-
-        // builds the correct list to show for the Day based on Schedule type selected
-        me.buildScheduleDayList = function (scheduleType) {
-            var dayList = [];
-            me.dayLabel = '';
-            me.dayLabel2 = '';
-
-            if (!scheduleType) {
-                return dayList;
-            }
-
-            if (scheduleType && (scheduleType === "Weekly" || scheduleType === "Bi-weekly")) {
-                me.dayLabel = 'DAY';
-                dayList = [
-                    { id: "Sunday", label: "Sunday" },
-                    { id: "Monday", label: "Monday" },
-                    { id: "Tuesday", label: "Tuesday" },
-                    { id: "Wednesday", label: "Wednesday" },
-                    { id: "Thursday", label: "Thursday" },
-                    { id: "Friday", label: "Friday" },
-                    { id: "Saturday", label: "Saturday" }
-                ];
-            } else if (scheduleType && ("Monthly" === scheduleType || "Quarterly" === scheduleType)) {
-                me.dayLabel = 'DAY';
-                dayList.push({ id: 'First|weekday', label: 'First Weekday' });
-                dayList.push({ id: 'Last|day', label: 'Last Day' });
-                dayList.push({ id: 'Last|weekday', label: 'Last Weekday' });
-                for (var i = 1; i < 32; i++) {
-                    dayList.push({ id: i.toString(), label: i });
-                }
-            } else if (scheduleType && "Daily" === scheduleType) {
-                me.dayLabel = 'DAYS';
-                dayList = [
-                    { id: "Every day", label: "Everyday" },
-                    { id: "Weekdays", label: "Weekdays" }
-                ];
-            } else if (scheduleType && "Prior to Purchase Date" === scheduleType) {
-                me.dayLabel = 'BUSINESS DAYS';
-                for (var i = 1; i < 21; i++) {
-                    dayList.push({ id: i.toString(), label: i });
-                }
-            } else if (scheduleType === semiMonthlyId) {
-                me.dayLabel = "DAY 1";
-                me.dayLabel2 = "DAY 2";
-                dayList = [
-                    { id: "First|weekday", label: "First Weekday" },
-                    { id: "Last|weekday", label: "Last Weekday" },
-                    { id: "First|day", label: "First Day" },
-                    { id: "Last|day", label: "Last Day" }
-                ];
-                for (var i = 1; i < 32; i++) {
-                    dayList.push({ id: i.toString(), label: i });
-                }
-            }
-
-            return dayList;
         }
 
         // define the ids in the DDLs
@@ -243,17 +178,6 @@
         me.lists.formatList = [
             { id: "TXT", label: "TXT" },
             { id: "CSV", label: "CSV" }
-        ];
-
-        me.lists.scheduleTypeList = [
-            { id: "Daily", label: "Daily" },
-            { id: "Weekly", label: "Weekly" },
-            { id: "Bi-weekly", label: "Bi-weekly" },
-            { id: semiMonthlyId, label: "Bi-Monthly" },
-            { id: "Monthly", label: "Monthly" },
-            { id: "Quarterly", label: "Quarterly" },
-            { id: "Enrollment Window Close", label: "Enrollment Window Close" },
-            { id: "Prior to Purchase Date", label: "Prior to Purchase Date" }
         ];
 
         me.getScheduleTypeList_Daily = function () {
@@ -400,8 +324,8 @@
             return dayList;
         };
 
-        // Set scheduleTypeListImp property
-        me.lists.scheduleTypeListImp = function () {
+        // Set scheduleTypeList property
+        me.lists.scheduleTypeList = function () {
             var schedules = [];
             schedules.push(me.getScheduleTypeList_Daily());
             schedules.push(me.getScheduleTypeList_Weekly());
@@ -413,8 +337,6 @@
             schedules.push(me.getScheduleTypeList_PriorToPurchaseDate());
             return schedules;
         }();
-
-        me.lists.scheduleDayList = [];
 
         me.lists.holidayProcessingList = [
             { id: "P", label: "Deliver on Previous Business Day" },
@@ -468,16 +390,20 @@
             filterConfig.filter = filterConvert;
 
             // Map schedule type to data model
-            filterConfig.scheduleType = me.lists.scheduleTypeListImp
-                .filter(l => l.id === filterConfig.scheduleType)[0];
+            if (filterConfig.scheduleType !== undefined && filterConfig.scheduleType) {
+                filterConfig.scheduleType = me.lists.scheduleTypeList
+                    .filter(l => l.id === filterConfig.scheduleType)[0];
+            }
 
             // Set values from values array, if any are defined
             if (filterConfig.scheduleType !== undefined && filterConfig.scheduleType.values) {
                 var values = filterConfig.scheduleDay.split(';');
 
+                // Set first day
                 filterConfig.scheduleDay = filterConfig.scheduleType
                     .values.filter(v => v.id === values[0])[0];
 
+                // Set second day if defined
                 if (values[1] !== undefined && values[1]) {
                     filterConfig.scheduleDay2 = filterConfig.scheduleType
                         .values.filter(v => v.id === values[1])[0];
@@ -487,7 +413,6 @@
             return filterConfig;
         }(filterConfig, defaultConfiguration);
 
-        me.onScheduleTypeChange();
         me.onFilterTypeChange();
     }
 })();
