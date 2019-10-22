@@ -224,13 +224,11 @@
         vm.actionList = [
             {
                 displayName: 'Add New File Configuration',
-                action: vm.addFileConfig,
-                safeForReadOnly: false
+                action: vm.addFileConfig
             },
             {
                 displayName: 'Delete Selected',
-                action: vm.deleteFileConfig,
-                safeForReadOnly: false
+                action: vm.deleteFileConfig
             }
         ];
 

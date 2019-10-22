@@ -1,11 +1,11 @@
 ﻿(function () {
     angular.module("settings.esppparticipantportal").controller("settingsEsppParticipantPortalController", ctrlFn);
-    ctrlFn.$inject = ["settingsEsppParticipantPortalService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "validationService", "deleteService", "$localStorage", "$state", "uiGridConstants", "$sessionStorage", "isReadOnly"];
+    ctrlFn.$inject = ["settingsEsppParticipantPortalService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "validationService", "deleteService", "$localStorage", "$state", "uiGridConstants", "$sessionStorage"];
 
-    function ctrlFn(settingsEsppParticipantPortalService, $confirm, uiAlertsService, $scope, $q, profileState, validationService, deleteService, $localStorage, $state, uiGridConstants, $sessionStorage, isReadOnly) {
+    function ctrlFn(settingsEsppParticipantPortalService, $confirm, uiAlertsService, $scope, $q, profileState, validationService, deleteService, $localStorage, $state, uiGridConstants, $sessionStorage) {
         var vm = this;
         vm.settingsEsppParticipantPortalService = settingsEsppParticipantPortalService;
-        vm.safeForReadOnly = (!isReadOnly.readOnlyRole && !isReadOnly.readOnlyMenuForRole);
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         //setting timeout so this context gets set when on this page,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
         setTimeout(function () { currentContext.set("SETTINGS.ESPPPARTICIPANTPORTAL") }, 10);
         vm.showErrorMsg = false;

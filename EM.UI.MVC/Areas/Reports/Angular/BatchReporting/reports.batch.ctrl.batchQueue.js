@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module("reports.batch").controller("batchQueueCtrl", ctrlFn);
 
-    ctrlFn.$inject = ["batchReportSvc", "batchReportGatewaySvc", "$scope", "$state", "deleteService", "uiAlertsService", "downloadFileSvc", "isReadOnly"];
+    ctrlFn.$inject = ["batchReportSvc", "batchReportGatewaySvc", "$scope", "$state", "deleteService", "uiAlertsService", "downloadFileSvc"];
 
-    function ctrlFn(batchReportSvc, batchReportGatewaySvc, $scope, $state, deleteService, uiAlertsService, downloadFileSvc, isReadOnly) {
+    function ctrlFn(batchReportSvc, batchReportGatewaySvc, $scope, $state, deleteService, uiAlertsService, downloadFileSvc) {
         var vm = this;
         uiAlertsService.clearAlerts();
         vm.downloadFileSvc = downloadFileSvc;
