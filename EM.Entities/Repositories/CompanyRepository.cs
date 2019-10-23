@@ -109,6 +109,7 @@ namespace EM.Entities.Repositories
                 ShowChat = c.SHOWCHAT,
                 publiclyTraded = c.PUBLICLYTRADED,
                 HideInteractive = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
+                HideInteractiveV1 = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
                 EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG
             }).FirstOrDefault();
 
@@ -138,6 +139,7 @@ namespace EM.Entities.Repositories
                     State = entity.State
                 },
                 HideInteractive = entity.HideInteractive,
+                HideInteractiveV1 = entity.HideInteractiveV1,
                 EnablePGV = entity.EnablePGV.Equals("y", StringComparison.InvariantCultureIgnoreCase),
                 EnableLongShares = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled
             };
@@ -386,7 +388,8 @@ namespace EM.Entities.Repositories
                         FixS_AllowElectionSDSFixOrdersWhenExchClosed = x.ALLOWSDSFIXELECTEDMKTCLOSED,
                         PPC_ParticipantPortalMessage = context.EMS_PARTICIPANT_HOME_PAGE_MSGS.Where(pm => pm.COMPANYID == x.COMPANYID).Max(pm => pm.MESSAGE),
                         DS_ActivityStartDate = (DateTime?)x.EMS_COMPANY_EXTENDED.PPT_ACTIVITYSTARTDATE ?? null,
-                        HideInteractive = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE
+                        HideInteractive = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
+                        HideInteractiveV1 = x.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1
                     }).ToList();
 
                 var companies = new List<Company>();

@@ -64,737 +64,724 @@ $tda-navbar-color: $tda-white;
 //endregion
 
 body.tda {
-  color: $tda-text;
-  background-color: $tda-background;
-  font-size: $tda-base-font-size;
-  font-family: $tda-base-font-family;
-
-
-  //region Mixins
-
-  @mixin link {
-    color: $tda-link-color !important;
-    text-decoration: underline !important;
-    font-weight: 500 !important;
-    font-size: 14px !important;
-    transition: 0.2s ease;
-    outline: none !important;
-    box-shadow: none !important;
-    > * {
-      color: $tda-link-color !important;
-      transition: 0.2s ease;
-    }
-    &:hover {
-      color: $tda-link-color-hover !important;
-      text-decoration-color: $tda-link-color-hover !important;
-      > * {
-        color: $tda-link-color-hover !important;
-      }
-    }
-  }
-
-  @mixin btn {
-    display: inline-block;
-    text-align: center;
-    white-space: nowrap;
-    vertical-align: middle;
-    cursor: pointer;
-    background-image: none;
-    border: 1px solid transparent;
+    color: $tda-text;
+    background-color: $tda-background;
     font-size: $tda-base-font-size;
-    border-radius: 22px;
-    -webkit-user-select: none;
-    font-weight: normal;
     font-family: $tda-base-font-family;
-    box-shadow: none !important;
-    outline: none !important;
-    transition: 0.2s ease;
-  }
+    //region Mixins
+    @mixin link {
+        color: $tda-link-color !important;
+        text-decoration: underline !important;
+        font-weight: 500 !important;
+        font-size: 14px !important;
+        transition: 0.2s ease;
+        outline: none !important;
+        box-shadow: none !important;
 
-  @mixin btn-type($colors, $borders, $backgrounds) {
-    background-color: map-get($backgrounds, default) !important;
-    border-color: map-get($borders, default) !important;
-    color: map-get($colors, default) !important;
-    box-shadow: none !important;
-    outline: none !important;
-    transition: 0.2s ease;
-    > * {
-      color: map-get($colors, default) !important;
-    }
-    &:hover {
-      background-color: map-get($backgrounds, hover) !important;
-      border-color: map-get($borders, hover) !important;
-      color: map-get($colors, hover) !important;
-      > * {
-        color: map-get($colors, hover) !important;
-      }
-    }
-    &:active, &:focus {
-      background-color: map-get($backgrounds, active) !important;
-      border-color: map-get($borders, active) !important;
-      color: map-get($colors, active) !important;
-      > * {
-        color: map-get($colors, active) !important;
-      }
-    }
-
-    &.form-control[disabled] {
-      color: $tda-btn-disabled-color !important;
-      background-color: $tda-btn-disabled-bg !important;
-      border-color: $tda-btn-disabled-bg !important;
-      &:hover, &:focus, &:active {
-        background-color: $tda-btn-disabled-bg !important;
-        border-color: $tda-btn-disabled-bg !important;
-      }
-    }
-  }
-
-  @mixin btn-primary {
-
-    $colors: (default: $tda-btn-primary-color,
-            hover: $tda-btn-primary-color,
-            active: $tda-btn-primary-color);
-
-    $borders: (default: $tda-btn-primary-color,
-            hover: $tda-btn-primary-color,
-            active: $tda-btn-primary-color);
-
-    $backgrounds: (default: $tda-btn-primary-bg,
-            hover: $tda-btn-primary-bg-hover,
-            active: $tda-btn-primary-bg-active);
-
-    @include btn-type($colors, $borders, $backgrounds);
-  }
-
-  @mixin btn-secondary {
-
-    $colors: (default: $tda-btn-secondary-color,
-            hover: $tda-btn-secondary-color,
-            active: $tda-btn-secondary-color);
-
-    $borders: (default: $tda-btn-secondary-border,
-            hover: $tda-btn-secondary-border-hover,
-            active: $tda-btn-secondary-border-hover);
-
-    $backgrounds: (default: $tda-btn-secondary-bg,
-            hover: $tda-btn-secondary-bg-hover,
-            active: $tda-btn-secondary-bg-active);
-
-    @include btn-type($colors, $borders, $backgrounds);
-  }
-
-  @mixin input {
-    border: 1px solid $tda-gray-100;
-    background-color: $tda-gray-97;
-    transition: 0.2s ease;
-    border-radius: 0;
-    box-shadow:none !important;
-    outline: none !important;
-    color: $tda-text-secondary;
-
-    &:hover, &:focus {
-      border: 1px solid $tda-primary;
-    }
-
-    &:hover {
-      background-color: $tda-highlight;
-    }
-
-    &:focus {
-      background-color: $tda-gray-97;
-      color: #000;
-    }
-
-    &.form-control[disabled], &.form-control[readonly], &.fieldset[disabled] {
-      background-color: $tda-gray-91 !important;
-      border-color: $tda-gray-91 !important;
-      color: $tda-cool-gray-6 !important;
-    }
-  }
-
-  //endregion
-
-
-  //region Common
-
-  a {
-    color: $tda-link-color;
-    text-decoration: underline;
-    &:hover {
-      color: $tda-link-color-hover;
-    }
-  }
-
-  .btn-primary {
-    @include btn-primary;
-  }
-
-  .btn-default {
-    @include btn-secondary;
-  }
-
-  i {
-    color: $tda-primary;
-  }
-
-  .selected-item {
-    color: $tda-primary;
-  }
-
-  .highlight {
-    color: $tda-primary;
-  }
-
-  .certent-underline {
-    border-bottom-color: $tda-primary !important;
-  }
-
-  .tab-title-active {
-    border-bottom-color: $tda-primary !important;
-  }
-
-  .master-detail .master .master-item.selected-item {
-    background-color: $tda-primary !important;
-    color: white !important;
-  }
-
-
-  .panel-title i {
-    color: $tda-text;
-  }
-
-  i.report-icon-not-favorite {
-    color: $tda-primary;
-  }
-
-  .sortable i {
-    color: $tda-text;
-  }
-
-  .treasure-overlay-spinner-container {
-    background-color: rgba(51, 51, 51, 0.25);
-  }
-
-  .treasure-overlay-spinner-active .treasure-overlay-spinner, .treasure-overlay-spinner-active .treasure-overlay-spinner:after {
-    border-bottom-color: $tda-highlight;
-    border-left-color: $tda-highlight;
-    border-right-color: $tda-highlight;
-    border-top-color: $tda-primary;
-  }
-
-  .btn-primary-inverse {
-    @include button-inverse($tda-btn-primary-bg, #fff, darken($tda-btn-primary-bg, 5%), lighten($tda-btn-primary-bg, 10%));
-  }
-
-  label {
-    font-family: $tda-base-font-family;
-    color: $tda-text-secondary;
-  }
-
-  .icon-btn {
-    color: $tda-text-secondary;
-  }
-
-  .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
-    background-color: $tda-primary !important;
-    border-color: $tda-primary !important;
-  }
-
-  .btn.disabled, .btn[disabled], fieldset[disabled] .btn {
-    opacity: 1;
-  }
-
-  .card {
-    border-radius: 0;
-    .card-header, .card-heading {
-      color: $tda-text;
-      font-weight: 500;
-      font-family: $tda-base-font-family;
-    }
-  }
-
-  //endregion
-
-
-  //region Forms
-
-  .form-control:not(.btn) {
-    @include input;
-  }
-
-  select.form-control {
-    option {
-      border-color: rgba(8, 121, 0, 0.3) !important
-    }
-  }
-
-  .date-picker {
-    thead {
-      background-color:  $tda-white;
-    }
-    .btn-default {
-      background-color: $tda-white;
-
-      > .text-muted {
-        color: $tda-cool-gray-6 !important;
-      }
-      > .text-info {
-        color: $tda-text !important;
-      }
-
-      &.active {
-        background-color: $tda-primary !important;
         > * {
-          color: $tda-white !important;
+            color: $tda-link-color !important;
+            transition: 0.2s ease;
         }
-      }
+
+        &:hover {
+            color: $tda-link-color-hover !important;
+            text-decoration-color: $tda-link-color-hover !important;
+
+            > * {
+                color: $tda-link-color-hover !important;
+            }
+        }
+    }
+
+    @mixin btn {
+        display: inline-block;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: middle;
+        cursor: pointer;
+        background-image: none;
+        border: 1px solid transparent;
+        font-size: $tda-base-font-size;
+        border-radius: 22px;
+        -webkit-user-select: none;
+        font-weight: normal;
+        font-family: $tda-base-font-family;
+        box-shadow: none !important;
+        outline: none !important;
+        transition: 0.2s ease;
+    }
+
+    @mixin btn-type($colors, $borders, $backgrounds) {
+        background-color: map-get($backgrounds, default) !important;
+        border-color: map-get($borders, default) !important;
+        color: map-get($colors, default) !important;
+        box-shadow: none !important;
+        outline: none !important;
+        transition: 0.2s ease;
+
+        > * {
+            color: map-get($colors, default) !important;
+        }
+
+        &:hover {
+            background-color: map-get($backgrounds, hover) !important;
+            border-color: map-get($borders, hover) !important;
+            color: map-get($colors, hover) !important;
+
+            > * {
+                color: map-get($colors, hover) !important;
+            }
+        }
+
+        &:active, &:focus {
+            background-color: map-get($backgrounds, active) !important;
+            border-color: map-get($borders, active) !important;
+            color: map-get($colors, active) !important;
+
+            > * {
+                color: map-get($colors, active) !important;
+            }
+        }
+
+        &.form-control[disabled] {
+            color: $tda-btn-disabled-color !important;
+            background-color: $tda-btn-disabled-bg !important;
+            border-color: $tda-btn-disabled-bg !important;
+
+            &:hover, &:focus, &:active {
+                background-color: $tda-btn-disabled-bg !important;
+                border-color: $tda-btn-disabled-bg !important;
+            }
+        }
+    }
+
+    @mixin btn-primary {
+
+        $colors: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
+
+        $borders: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
+
+        $backgrounds: (default: $tda-btn-primary-bg, hover: $tda-btn-primary-bg-hover, active: $tda-btn-primary-bg-active);
+
+        @include btn-type($colors, $borders, $backgrounds);
+    }
+
+    @mixin btn-secondary {
+
+        $colors: (default: $tda-btn-secondary-color, hover: $tda-btn-secondary-color, active: $tda-btn-secondary-color);
+
+        $borders: (default: $tda-btn-secondary-border, hover: $tda-btn-secondary-border-hover, active: $tda-btn-secondary-border-hover);
+
+        $backgrounds: (default: $tda-btn-secondary-bg, hover: $tda-btn-secondary-bg-hover, active: $tda-btn-secondary-bg-active);
+
+        @include btn-type($colors, $borders, $backgrounds);
+    }
+
+    @mixin input {
+        border: 1px solid $tda-gray-100;
+        background-color: $tda-gray-97;
+        transition: 0.2s ease;
+        border-radius: 0;
+        box-shadow: none !important;
+        outline: none !important;
+        color: $tda-text-secondary;
+
+        &:hover, &:focus {
+            border: 1px solid $tda-primary;
+        }
+
+        &:hover {
+            background-color: $tda-highlight;
+        }
+
+        &:focus {
+            background-color: $tda-gray-97;
+            color: #000;
+        }
+
+        &.form-control[disabled], &.form-control[readonly], &.fieldset[disabled] {
+            background-color: $tda-gray-91 !important;
+            border-color: $tda-gray-91 !important;
+            color: $tda-cool-gray-6 !important;
+        }
+    }
+    //endregion
+    //region Common
+    a {
+        color: $tda-link-color;
+        text-decoration: underline;
+
+        &:hover {
+            color: $tda-link-color-hover;
+        }
+    }
+
+    .btn-primary {
+        @include btn-primary;
+    }
+
+    .btn-default {
+        @include btn-secondary;
     }
 
     i {
-      color: $tda-white;
-    }
-  }
-
-  input[type="radio"]:checked + label {
-    &::before {
-      border-color:  $tda-primary;
+        color: $tda-primary;
     }
 
-    &::after {
-      background-color:  $tda-primary;
+    .selected-item {
+        color: $tda-primary;
     }
-  }
 
-  .checkbox-primary input[type="checkbox"]:checked + label::before, .checkbox-primary input[type="radio"]:checked + label::before {
-    background-color:  $tda-primary;
-    border-color:  $tda-primary;
-  }
+    .highlight {
+        color: $tda-primary;
+    }
 
-  & .dropdown-menu > .active > a:hover,
-  & .dropdown-menu > .active > a:focus,
-  & .dropdown-menu > .active > a {
-    background-color:  $tda-primary !important;
-  }
+    .certent-underline {
+        border-bottom-color: $tda-primary !important;
+    }
+
+    .tab-title-active {
+        border-bottom-color: $tda-primary !important;
+    }
+
+    .master-detail .master .master-item.selected-item {
+        background-color: $tda-primary !important;
+        color: white !important;
+    }
 
 
-  .multiselect {
-    & .btn.dropdown-toggle {
-      @include input;
-      border: 1px solid $tda-gray-100;
-      background-color: $tda-gray-97 !important;
-      &:hover, &:focus {
+    .panel-title i {
+        color: $tda-text;
+    }
+
+    i.report-icon-not-favorite {
+        color: $tda-primary;
+    }
+
+    .sortable i {
+        color: $tda-text;
+    }
+
+    .treasure-overlay-spinner-container {
+        background-color: rgba(51, 51, 51, 0.25);
+    }
+
+    .treasure-overlay-spinner-active .treasure-overlay-spinner, .treasure-overlay-spinner-active .treasure-overlay-spinner:after {
+        border-bottom-color: $tda-highlight;
+        border-left-color: $tda-highlight;
+        border-right-color: $tda-highlight;
+        border-top-color: $tda-primary;
+    }
+
+    .btn-primary-inverse {
+        @include button-inverse($tda-btn-primary-bg, #fff, darken($tda-btn-primary-bg, 5%), lighten($tda-btn-primary-bg, 10%));
+    }
+
+    label {
+        font-family: $tda-base-font-family;
+        color: $tda-text-secondary;
+    }
+
+    .icon-btn {
+        color: $tda-text-secondary;
+    }
+
+    .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
+        background-color: $tda-primary !important;
         border-color: $tda-primary !important;
-      }
-      &:hover {
-        background-color: $tda-highlight !important;
-      }
-      &:focus {
-        background-color: $tda-gray-97 !important;
-      }
     }
 
-    & .btn-group:not(.open):not(.multiselect-not-empty):not(:hover) .btn.dropdown-toggle {
-      border-color: $tda-gray-100 !important;
+    .btn.disabled, .btn[disabled], fieldset[disabled] .btn {
+        opacity: 1;
     }
 
-    .multi-select-popup {
-      background-color: $tda-highlight;
-    }
-    .btn-link {
-      color: $tda-text !important;
-      text-decoration: none !important;
-      &:hover {
-        color: $tda-link-color-hover !important;
-      }
-    }
-  }
+    .card {
+        border-radius: 0;
 
-  //endregion
-
-
-  //region Navbar
-
-  .navbar {
-    background-color: $tda-navbar-color;
-    border-color: $tda-navbar-color;
-    border-left: none;
-    border-right: none;
-    border-bottom: 2px solid $tda-gray-91;
-    height: 67px;
-
-    & .search-box > input, & .search-box-input-btn {
-      background-color: $tda-gray-f012 !important; // this is to overwrite interactive report actuate css
-      color: $tda-text;
-      border: none !important;
-      box-shadow: none !important;
-
-      .search-box-input-btn {
-        fill: $tda-primary !important;
-        i ~ .search-icon {
-          display:none;
+        .card-header, .card-heading {
+            color: $tda-text;
+            font-weight: 500;
+            font-family: $tda-base-font-family;
         }
-      }
+    }
+    //endregion
+    //region Forms
+    .form-control:not(.btn) {
+        @include input;
     }
 
-    & .nav-env-label {
-      margin-left: -30px;
-      margin-top: 5px;
+    select.form-control {
+        option {
+            border-color: rgba(8, 121, 0, 0.3) !important
+        }
     }
 
-    & .responsive-nav {
-      background-color: $tda-navbar-color !important;
-      border-color: $tda-navbar-color !important;
+    .date-picker {
+        thead {
+            background-color: $tda-white;
+        }
+
+        .btn-default {
+            background-color: $tda-white;
+
+            > .text-muted {
+                color: $tda-cool-gray-6 !important;
+            }
+
+            > .text-info {
+                color: $tda-text !important;
+            }
+
+            &.active {
+                background-color: $tda-primary !important;
+
+                > * {
+                    color: $tda-white !important;
+                }
+            }
+        }
+
+        i {
+            color: $tda-white;
+        }
     }
 
-    .navbar-brand {
-      margin: -5px 0 0 0 !important;
+    input[type="radio"]:checked + label {
+        &::before {
+            border-color: $tda-primary;
+        }
+
+        &::after {
+            background-color: $tda-primary;
+        }
     }
 
-    .header-branding-logo {
-      & img {
-        width: 200px;
-        height: 81px;
-      }
+    .checkbox-primary input[type="checkbox"]:checked + label::before, .checkbox-primary input[type="radio"]:checked + label::before {
+        background-color: $tda-primary;
+        border-color: $tda-primary;
     }
 
-    .nav-env-label {
-      margin-right: 15px;
-
-      > span {
-        position: relative;
-        top: 38px;
-        font-weight: bold;
-        color: black;
-        font-size: 12px;
-      }
+    & .dropdown-menu > .active > a:hover,
+    & .dropdown-menu > .active > a:focus,
+    & .dropdown-menu > .active > a {
+        background-color: $tda-primary !important;
     }
 
-    .form-control {
-      box-shadow: inset 0 0 0 !important;
-    }
 
-    .navbar-company-name {
-      color: $tda-text;
-      font-weight:bold;
-    }
+    .multiselect {
+        & .btn.dropdown-toggle {
+            @include input;
+            border: 1px solid $tda-gray-100;
+            background-color: $tda-gray-97 !important;
 
-    .search-box-input-btn > i {
-      color: $tda-primary;
-    }
+            &:hover, &:focus {
+                border-color: $tda-primary !important;
+            }
 
-    .navbar-nav:not(.nav-pills) {
-      .dropdown-menu-custom-rightarrow:after {
-        display: none;
-      }
-      .dropdown-menu-custom-leftarrow:after {
-        display: none;
-      }
-    }
+            &:hover {
+                background-color: $tda-highlight !important;
+            }
 
-    .responsive-nav > .navbar-nav > li > a {
-      background-color: $tda-navbar-color !important;
-      &.certent-navbar-active {
-        border-color: $tda-navbar-color !important;
-        color: $tda-primary !important;
-      }
-    }
+            &:focus {
+                background-color: $tda-gray-97 !important;
+            }
+        }
 
-    .navbar-nav > li > a {
-      text-decoration: none !important;
-      color: $tda-link-color;
-      transition: 0.2s ease;
-      &:hover {
-        color: $tda-link-color-hover;
-        background-color: $tda-navbar-color;
-      }
-      &:focus {
-        color: $tda-link-color-active;
-        background-color: $tda-navbar-color;
-      }
-    }
+        & .btn-group:not(.open):not(.multiselect-not-empty):not(:hover) .btn.dropdown-toggle {
+            border-color: $tda-gray-100 !important;
+        }
 
-    .dropdown-menu-custom {
-      li {
-        > a {
-          text-transform: capitalize !important;
-          text-decoration: none !important;
-          padding-top: 15px;
-          padding-bottom: 15px;
-          font-family: $tda-base-font-family;
-          > * {
+        .multi-select-popup {
+            background-color: $tda-highlight;
+        }
+
+        .btn-link {
+            color: $tda-text !important;
             text-decoration: none !important;
-            text-transform: capitalize !important;
-          }
+
+            &:hover {
+                color: $tda-link-color-hover !important;
+            }
         }
-      }
     }
+    //endregion
+    //region Navbar
+    .navbar {
+        background-color: $tda-navbar-color;
+        border-color: $tda-navbar-color;
+        border-left: none;
+        border-right: none;
+        border-bottom: 2px solid $tda-gray-91;
+        height: 67px;
 
-    .nav-pills {
-      .dropdown {
-        padding: 11px 0 0 0 !important;
-        margin-left: 0;
-        margin-right: 10px;
-        .navbar-item {
-          background-color: $tda-primary;
-          padding: 0 !important;
-          height: 40px !important;
-          line-height: 40px !important;
-          width: 40px !important;
-          border-radius: 50%;
-          display:flex;
-          justify-content: center;
-          text-align: center;
-          transition: 0.2s ease;
+        & .search-box > input, & .search-box-input-btn {
+            background-color: $tda-gray-f012 !important; // this is to overwrite interactive report actuate css
+            color: $tda-text;
+            border: none !important;
+            box-shadow: none !important;
 
-          > * {
-            text-decoration: none;
-          }
+            .search-box-input-btn {
+                fill: $tda-primary !important;
 
-          &:hover {
-            background-color: $tda-btn-primary-bg-hover;
-          }
+                i ~ .search-icon {
+                    display: none;
+                }
+            }
         }
-      }
-      .dropdown-menu-custom-rightarrow:after {
-        right: 13px;
-      }
-      .dropdown-menu-custom-leftarrow:after {
-        left: 13px;
-      }
+
+        & .nav-env-label {
+            margin-left: -30px;
+            margin-top: 5px;
+        }
+
+        & .responsive-nav {
+            background-color: $tda-navbar-color !important;
+            border-color: $tda-navbar-color !important;
+        }
+
+        .navbar-brand {
+            margin: -5px 0 0 0 !important;
+        }
+
+        .header-branding-logo {
+            & img {
+                width: 200px;
+                height: 81px;
+            }
+        }
+
+        .nav-env-label {
+            margin-right: 15px;
+
+            > span {
+                position: relative;
+                top: 38px;
+                font-weight: bold;
+                color: black;
+                font-size: 12px;
+            }
+        }
+
+        .form-control {
+            box-shadow: inset 0 0 0 !important;
+        }
+
+        .navbar-company-name {
+            color: $tda-text;
+            font-weight: bold;
+        }
+
+        .search-box-input-btn > i {
+            color: $tda-primary;
+        }
+
+        .navbar-nav:not(.nav-pills) {
+            .dropdown-menu-custom-rightarrow:after {
+                display: none;
+            }
+
+            .dropdown-menu-custom-leftarrow:after {
+                display: none;
+            }
+        }
+
+        .responsive-nav > .navbar-nav > li > a {
+            background-color: $tda-navbar-color !important;
+
+            &.certent-navbar-active {
+                border-color: $tda-navbar-color !important;
+                color: $tda-primary !important;
+            }
+        }
+
+        .navbar-nav > li > a {
+            text-decoration: none !important;
+            color: $tda-link-color;
+            transition: 0.2s ease;
+
+            &:hover {
+                color: $tda-link-color-hover;
+                background-color: $tda-navbar-color;
+            }
+
+            &:focus {
+                color: $tda-link-color-active;
+                background-color: $tda-navbar-color;
+            }
+        }
+
+        .dropdown-menu-custom {
+            li {
+                > a {
+                    text-transform: capitalize !important;
+                    text-decoration: none !important;
+                    padding-top: 15px;
+                    padding-bottom: 15px;
+                    font-family: $tda-base-font-family;
+
+                    > * {
+                        text-decoration: none !important;
+                        text-transform: capitalize !important;
+                    }
+                }
+            }
+        }
+
+        .nav-pills {
+            .dropdown {
+                padding: 11px 0 0 0 !important;
+                margin-left: 0;
+                margin-right: 10px;
+
+                .navbar-item {
+                    background-color: $tda-primary;
+                    padding: 0 !important;
+                    height: 40px !important;
+                    line-height: 40px !important;
+                    width: 40px !important;
+                    border-radius: 50%;
+                    display: flex;
+                    justify-content: center;
+                    text-align: center;
+                    transition: 0.2s ease;
+
+                    > * {
+                        text-decoration: none;
+                    }
+
+                    &:hover {
+                        background-color: $tda-btn-primary-bg-hover;
+                    }
+                }
+            }
+
+            .dropdown-menu-custom-rightarrow:after {
+                right: 13px;
+            }
+
+            .dropdown-menu-custom-leftarrow:after {
+                left: 13px;
+            }
+        }
     }
-  }
-
-  //endregion
-
-
-  //region LoginForm
-
-  .login-btn-link {
-    @include link;
-  }
-
-  .login-btn {
-    @include btn;
-    @include btn-primary;
-  }
-
-  .login-center {
-    border: solid 3px $tda-gray-100 !important;
-    border-radius: 3px;
-    background-color: white;
-    height: 400px;
-    width: 425px;
-    padding: 45px;
-  }
-
-  .login-form-logo {
-    display: block;
-    width: 100%;
-    //height:92px;
-    margin: 20px 0;
-  }
-
-  .md-click-catcher {
-    z-index: 1200;
-  }
-
-  //endregion
-
-
-  //region Breadcrumbs
-
-  .title-bar {
-    box-shadow: none;
-    border-bottom: 1px solid $tda-gray-91;
-    padding-top: 10px;
-    padding-bottom: 10px;
-
-    h1 {
-      padding-top: 9px;
-      padding-bottom: 10px;
-      font-size: 16px;
-      .disabled-gray {
-        margin-right: 10px;
-      }
-      a {
+    //endregion
+    //region LoginForm
+    .login-btn-link {
         @include link;
-        font-size:16px !important;
-      }
     }
 
-    .dropdown {
-      & > button {
+    .login-btn {
         @include btn;
         @include btn-primary;
-        padding-top: 8px;
-        padding-bottom: 7px;
-      }
-      .dropdown-menu li a {
-        padding-top: 5px;
-        padding-bottom: 5px;
-        text-decoration: none !important;
-      }
-    }
-  }
-
-  .title-bar-container {
-
-    .static-first-row {
-      top: 67px;
     }
 
-    .static-second-row-tall, .static-second-row {
-      top: 125px;
+    .login-center {
+        border: solid 3px $tda-gray-100 !important;
+        border-radius: 3px;
+        background-color: white;
     }
 
-    .static-third-row {
-      top: 165px;
-      background-color: transparent;
+    .logo-wrapper {
+        padding: 25px;
+        .login-form-logo {
+            display: block;
+            width: 100%;
+        }
     }
-  }
 
-  //endregion
-
-
-  //region Tabs
-
-  .title-bar-container {
-    .static-second-row-tall {
-      border-bottom: 2px solid $tda-gray-100;
+    .md-click-catcher {
+        z-index: 1200;
     }
-  }
+    //endregion
+    //region Breadcrumbs
+    .title-bar {
+        box-shadow: none;
+        border-bottom: 1px solid $tda-gray-91;
+        padding-top: 10px;
+        padding-bottom: 10px;
 
-  .nav-tabs {
-    border:none;
-    li {
-      margin-bottom: auto;
-      a {
-        color: $tda-text !important;
-        font-size: 14px;
-        font-weight: 500;
-        font-family: $tda-base-font-family !important;
+        h1 {
+            padding-top: 9px;
+            padding-bottom: 10px;
+            font-size: 16px;
+
+            .disabled-gray {
+                margin-right: 10px;
+            }
+
+            a {
+                @include link;
+                font-size: 16px !important;
+            }
+        }
+
+        .dropdown {
+            & > button {
+                @include btn;
+                @include btn-primary;
+                padding-top: 8px;
+                padding-bottom: 7px;
+            }
+
+            .dropdown-menu li a {
+                padding-top: 5px;
+                padding-bottom: 5px;
+                text-decoration: none !important;
+            }
+        }
+    }
+
+    .title-bar-container {
+
+        .static-first-row {
+            top: 67px;
+        }
+
+        .static-second-row-tall, .static-second-row {
+            top: 125px;
+        }
+
+        .static-third-row {
+            top: 165px;
+            background-color: transparent;
+        }
+    }
+    //endregion
+    //region Tabs
+    .title-bar-container {
+        .static-second-row-tall {
+            border-bottom: 2px solid $tda-gray-100;
+        }
+    }
+
+    .nav-tabs {
         border: none;
-        border-bottom: 2px solid $tda-gray-100;
-        margin-bottom: -2px;
-        text-decoration: none;
-        background-color: $tda-background !important;
-        &:hover {
-          border-color: $tda-gray-91;
-          color: $tda-primary !important;
+
+        li {
+            margin-bottom: auto;
+
+            a {
+                color: $tda-text !important;
+                font-size: 14px;
+                font-weight: 500;
+                font-family: $tda-base-font-family !important;
+                border: none;
+                border-bottom: 2px solid $tda-gray-100;
+                margin-bottom: -2px;
+                text-decoration: none;
+                background-color: $tda-background !important;
+
+                &:hover {
+                    border-color: $tda-gray-91;
+                    color: $tda-primary !important;
+                }
+
+                &.tab-title-active {
+                    border-color: $tda-btn-primary-bg-active !important;
+                    color: $tda-btn-primary-bg-active !important;
+                    position: relative;
+                }
+            }
         }
-        &.tab-title-active {
-          border-color: $tda-btn-primary-bg-active !important;
-          color: $tda-btn-primary-bg-active !important;
-          position: relative;
+    }
+    //endregion
+    //region Grid
+    .ui-grid-header-row-container .filter-picker {
+        @include input;
+
+        &.filtered {
+            border-color: $tda-primary;
         }
-      }
     }
 
-  }
-
-  //endregion
-
-
-  //region Grid
-
-  .ui-grid-header-row-container .filter-picker {
-    @include input;
-    &.filtered {
-      border-color: $tda-primary;
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
+        background-color: $tda-primary;
     }
-  }
 
-  .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
-    background-color: $tda-primary;
-  }
-
-  .ui-grid-container {
-    background: $tda-background;
-  }
-
-  .ui-grid-cell-contents {
-    max-height:23px;
-    overflow:hidden;
-  }
-
-  .ui-grid-row:hover > [ui-grid-row] > .ui-grid-cell:hover .ui-grid-cell,
-  .ui-grid-row:nth-child(odd):hover .ui-grid-cell,
-  .ui-grid-row:nth-child(even):hover .ui-grid-cell,
-  .ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
-    background-color: $tda-highlight;
-  }
-
-  .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
-    background-color: $tda-primary;
-  }
-
-  select.ui-grid-filter-select, input[type="text"].ui-grid-filter-input {
-    @include input;
-  }
-
-  .ui-grid-all-selected {
-    background-color: $tda-primary;
-  }
-
-  .ui-grid-row .ui-grid-cell.ui-grid-row-header-cell,
-  & .ui-grid-cell,
-  & .ui-grid-header-cell {
-    border-bottom-color: $tda-highlight !important;
-  }
-
-  //endregion
-
-
-  //region Accordion
-
-  .panel-group {
-    .accordion-toggle {
-      box-shadow: none !important;
-      outline: none !important;
-      text-decoration: none !important;
+    .ui-grid-container {
+        background: $tda-background;
     }
-  }
 
-  //endregion
-
-
-  //region Support Modal
-
-  .help-modal {
-    background-color: $tda-background;
-    height: auto !important;
-    &__logo {
-      max-width: 300px;
-      margin-top: 25px;
-      img {
-        width: 100%;
-      }
+    .ui-grid-cell-contents {
+        max-height: 23px;
+        overflow: hidden;
     }
-    &__heading {
-      font-size: 32px;
-      display: block;
-      margin-top: 15px;
-    }
-    &__contacts {
-      a {
-        @include link;
-        font-size: 22px !important;
-      }
-      &-phone, &-email {
-        display: block;
-        margin-top: 40px;
-        font-size: 22px !important;
-      }
-    }
-    &__additional {
-      display: block;
-      margin-top: 40px;
-      p {
-        margin: 0;
-      }
-    }
-  }
 
-  //endregion
+    .ui-grid-row:hover > [ui-grid-row] > .ui-grid-cell:hover .ui-grid-cell,
+    .ui-grid-row:nth-child(odd):hover .ui-grid-cell,
+    .ui-grid-row:nth-child(even):hover .ui-grid-cell,
+    .ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
+        background-color: $tda-highlight;
+    }
 
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
+        background-color: $tda-primary;
+    }
+
+    select.ui-grid-filter-select, input[type="text"].ui-grid-filter-input {
+        @include input;
+    }
+
+    .ui-grid-all-selected {
+        background-color: $tda-primary;
+    }
+
+    .ui-grid-row .ui-grid-cell.ui-grid-row-header-cell,
+    & .ui-grid-cell,
+    & .ui-grid-header-cell {
+        border-bottom-color: $tda-highlight !important;
+    }
+    //endregion
+    //region Accordion
+    .panel-group {
+        .accordion-toggle {
+            box-shadow: none !important;
+            outline: none !important;
+            text-decoration: none !important;
+        }
+    }
+    //endregion
+    //region Support Modal
+    .help-modal {
+        background-color: $tda-background;
+        height: auto !important;
+
+        &__logo {
+            max-width: 300px;
+            margin-top: 25px;
+
+            img {
+                width: 100%;
+            }
+        }
+
+        &__heading {
+            font-size: 32px;
+            display: block;
+            margin-top: 15px;
+        }
+
+        &__contacts {
+            a {
+                @include link;
+                font-size: 22px !important;
+            }
+
+            &-phone, &-email {
+                display: block;
+                margin-top: 40px;
+                font-size: 22px !important;
+            }
+        }
+
+        &__additional {
+            display: block;
+            margin-top: 40px;
+
+            p {
+                margin: 0;
+            }
+        }
+    }
+    //endregion
 }
