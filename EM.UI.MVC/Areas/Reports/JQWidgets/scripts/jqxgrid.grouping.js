@@ -274,6 +274,7 @@ License: https://jqwidgets.com/license/
                                         }
                                     }
                                 }
+
                                 if (item.totalsrow) {
                                     var value = group.group;
                                     var col = self.groups[group.level];
@@ -370,6 +371,9 @@ License: https://jqwidgets.com/license/
                         }
                         return visualRows; // added by intelliswift
                     }
+                }
+                if (status.onGrp && status.onGrpHeaderMax > 0) {
+                    totals(group, true);
                 }
                 if (status.onGrp && status.onGrpHeaderMax > 0) {
                     totals(group, true);
