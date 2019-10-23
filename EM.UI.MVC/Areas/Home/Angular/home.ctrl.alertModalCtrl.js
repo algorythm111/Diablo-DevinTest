@@ -2,18 +2,17 @@
     angular.module("home").controller("alertModalCtrl", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["homeAlertSvc", "$scope", "$uibModalInstance", "$window", "accountSvc"];
-    function ctrlFn(homeAlertSvc, $scope, $uibModalInstance, $window, accountSvc) {
-        var me = this;
+    ctrlFn.$inject = ["homeAlertSvc", "$scope", "$uibModalInstance", "$window", "accountSvc", "roleEnum"];
+    function ctrlFn(homeAlertSvc, $scope, $uibModalInstance, $window, accountSvc, roleEnum) {
+        var vm = this;
 
-        me.redirectToLogout = function() {
+        vm.redirectToLogout = function() {
             $window.location.href = '/EM/account/logout';
         };
 
         $scope.ok = function () {
-            // ESPP is role 23
             accountSvc.getAccountPromise().then(function (user) {
-                if (user != null && user.role != null && user.role.id === 23) {
+                if (user != null && user.role != null && (user.role.id === roleEnum.ESPP_Plan_Admin || user.role.id === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
                     homeAlertSvc.ackESPPError();
                 } else {
                     homeAlertSvc.ackCompanyError();
@@ -23,7 +22,7 @@
         };
 
         $scope.cancel = function () {
-            me.redirectToLogout();
+            vm.redirectToLogout();
             $uibModalInstance.dismiss('cancel');
         };
 

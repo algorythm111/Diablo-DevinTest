@@ -3,9 +3,9 @@
 
     angular.module('settings.accounting').controller('settingsAcctFiscalPeriodSetupController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$q", "$scope", "validationService", "$confirm", "deleteService", "$localStorage", "isReadOnly"];
+    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$q", "$scope", "validationService", "$confirm", "deleteService", "$localStorage"];
 
-    function controllerFn(accountingSvc, uiAlertsService, $q, $scope, validationService, $confirm, deleteService, $localStorage, isReadOnly) {
+    function controllerFn(accountingSvc, uiAlertsService, $q, $scope, validationService, $confirm, deleteService, $localStorage) {
         var vm = this;
 
         vm.period = {};
@@ -18,7 +18,7 @@
         vm.dateOptions = {
             showWeeks: false
         }
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         
         vm.selectedPeriods = [];
         vm.gridOptions = {
@@ -136,7 +136,7 @@
                     'sm',
                     rowsSelected,
                     'fiscal periods',
-                    me,
+                    vm,
                     accountingSvc.isInitialized.initialized,
                     uiAlertsService,
                     accountingSvc.deleteFiscalPeriod,

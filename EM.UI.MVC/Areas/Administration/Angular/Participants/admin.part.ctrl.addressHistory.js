@@ -1,13 +1,12 @@
 ﻿(function () {
     angular.module('admin.participants').controller('addressHistoryController', editEmployeeInfoControllerFn);
 
-    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems", "availableOptions", "label", "isReadOnly" ];
-    function editEmployeeInfoControllerFn($uibModalInstance, $q, gatewaySvc, $scope, historicalItemsPromise, availableOptions, label, isReadOnly) {
+    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems", "availableOptions", "label"];
+    function editEmployeeInfoControllerFn($uibModalInstance, $q, gatewaySvc, $scope, historicalItemsPromise, availableOptions, label) {
         var vm = this;
 
         vm.historicalItemsPromise = historicalItemsPromise;
         vm.availableOptions = availableOptions;
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
         vm.label = label;
         vm.historicalItems = [];
         vm.spinner = { active: true };

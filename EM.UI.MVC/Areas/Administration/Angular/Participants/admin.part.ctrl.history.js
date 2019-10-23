@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module('admin.participants').controller('historyController', editEmployeeInfoControllerFn);
 
-    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems", "availableOptions", "label", "controlType", "forceReadOnly", "$localStorage", "hireDate", "modalAlertService", "participantGatewaySvc", "participantSvc", "uiAlertsService", "$uibModal", "isReadOnly"];
-    function editEmployeeInfoControllerFn($uibModalInstance, $q, gatewaySvc, $scope, historicalItemsPromise, availableOptions, label, controlType, forceReadOnly, $localStorage, hireDate, modalAlertService, participantGatewaySvc, participantSvc, uiAlertsService, $uibModal, isReadOnly) {
+    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems", "availableOptions", "label", "controlType", "forceReadOnly", "$localStorage", "hireDate", "modalAlertService", "participantGatewaySvc", "participantSvc", "uiAlertsService", "$uibModal"];
+    function editEmployeeInfoControllerFn($uibModalInstance, $q, gatewaySvc, $scope, historicalItemsPromise, availableOptions, label, controlType, forceReadOnly, $localStorage, hireDate, modalAlertService, participantGatewaySvc, participantSvc, uiAlertsService, $uibModal) {
 
         modalAlertService.clearAlerts();
         var vm = this;
@@ -25,9 +25,10 @@
         ];
         vm.allowOriginalDelete = false;
         vm.canModifyOriginal = false;
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
         if ($localStorage.userProfileLocal.roleId === 31) {
             vm.safeForReadOnly = false;
+        } else {
+            vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         }
 
         vm.controlType = controlType;

@@ -3,8 +3,8 @@
     .controller("adminParticipantCompensationController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "uiAlertsService", "$localStorage", "isReadOnly"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, uiAlertsService, $localStorage, isReadOnly) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "uiAlertsService", "$localStorage"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, uiAlertsService, $localStorage) {
         var vm = this;
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
@@ -14,7 +14,7 @@
         vm.compEntry.taxYear = new Date().getFullYear();
         vm.compEntry.amount = 0;
         vm.compEntry.supplementalAmount = 0;
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
         // validation
         $scope.$watch('compensationForm.$valid', function (value) {
