@@ -184,7 +184,7 @@ namespace EM.Services.Controllers
 
 
         /// <summary>
-        /// 
+        /// this api will return the columns for table name passed to display in column chooser
         /// </summary>
         /// <returns></returns>
         [HttpGet]
@@ -206,7 +206,10 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// 
+        /// this function returns data for audit table. the columns should be specified.
+        /// filters and datattypes are optional, but if filter is specified, then the datatype should be specified
+        /// sort is option. if sort does not exists, it will sort on transaction date column
+        /// every select of the data from audit table will also include the data like who modified, their role and company
         /// </summary>
         /// <returns></returns>
         [HttpGet]
@@ -214,29 +217,36 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<dynamic>>))]
         public HttpResponseMessage GetAuditRecords(string tableName, string[] columns, int pageSize, int page,  [FromUri]string filters = "", [FromUri]string dataTypes = "", [FromUri]string sort = null)
         {
+            try
+            {
+                var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
-            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
-
-            // validate paging inputs
-            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
-            if (page < 1) page = 1;
-            if (pageSize > maxPageSize) pageSize = maxPageSize;
-
-
-            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
-                                      new Dictionary<string, List<string>>();
+                // validate paging inputs
+                var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+                if (page < 1) page = 1;
+                if (pageSize > maxPageSize) pageSize = maxPageSize;
 
 
-            var deserializedDataTypes = JsonConvert.DeserializeObject<Dictionary<string, string>>(dataTypes) ??
-                                        new Dictionary<string, string>();
+                var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                          new Dictionary<string, List<string>>();
 
-            var auditTables = _auditTableRepository.GetAuditTableRecords(tableName, columns, pageSize, page,
-                SessionVars.CompanyID, true, deserializedFilters, deserializedDataTypes, sortDto.SortColumn,
-                sortDto.SortDescending);
-            var count = _auditTableRepository.GetDeveloperOptionsAuditTableRecordsCount(tableName, deserializedFilters);
 
-            var response = Request.CreateResponseMessage(auditTables, count);
-            return response;
+                var deserializedDataTypes = JsonConvert.DeserializeObject<Dictionary<string, string>>(dataTypes) ??
+                                            new Dictionary<string, string>();
+
+                var auditTables = _auditTableRepository.GetAuditTableRecords(tableName, columns, pageSize, page,
+                    SessionVars.CompanyID, true, deserializedFilters, deserializedDataTypes, sortDto.SortColumn,
+                    sortDto.SortDescending);
+                var count = _auditTableRepository.GetAuditRecordsCount(tableName, columns, SessionVars.CompanyID, true, deserializedFilters, deserializedDataTypes);
+
+                var response = Request.CreateResponseMessage(auditTables, count);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error retrieving data for audit table - {tableName}", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving data for audit table - {tableName}");
+            }
         }
 
     }
