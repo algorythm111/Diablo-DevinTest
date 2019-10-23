@@ -114,31 +114,26 @@
                 displayName: 'New Batch',
                 action: vm.newBatchReport,
                 disabled: false
-                // do not set safeForReadOnly as false here, we want read only users to have access to this action
             },
             {
                 displayName: 'Schedule Batch',
                 action: vm.scheduleBatch,
-                disabled: true,
-                safeForReadOnly: false
+                disabled: true
             },
             {
                 displayName: 'Submit Batch',
                 action: vm.submitBatch,
-                disabled: true,
-                safeForReadOnly: false
+                disabled: true
             },
             {
                 displayName: 'Clone Batch',
                 action: vm.copyThisBatch,
-                disabled: true,
-                safeForReadOnly: false
+                disabled: true
             },
             {
                 displayName: 'Delete Selected',
                 action: vm.deleteSelected,
-                disabled: true,
-                safeForReadOnly: false
+                disabled: true
             }
         ];
 

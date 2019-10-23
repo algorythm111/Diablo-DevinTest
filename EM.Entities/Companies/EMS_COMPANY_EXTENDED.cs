@@ -147,6 +147,8 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_SHOWTRANSACTIONS { get; set; }
 
+        public DateTime? PPT_TRANSACTIONSTARTDATE { get; set; }
+
         [StringLength(1)]
         public string PPT_SHOWPORTFOLIO { get; set; }
 
@@ -526,6 +528,42 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PRT_SHOWWARRANTS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_VESTEDEXERCISABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_UNVESTEDEXERCISABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_UNVESTEDOPTIONS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_EXERCISEPENDING { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_UNVESTEDAWARDS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_RELEASABLEAWARDS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_AWARDSDEFERREDVESTED { get; set; }
+        
+        [StringLength(1)]
+        public string PPT_PCW_EARNABLEPERFAWARDS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_EARNABLEPERFGRANTS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_PERFGRANTSEXERCISABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_RESTRICTEDSHAREAWARDS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_SHARESOWNED { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
