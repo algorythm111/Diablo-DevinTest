@@ -147,7 +147,7 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_SHOWTRANSACTIONS { get; set; }
 
-        public DateTime PPT_TRANSACTIONSTARTDATE { get; set; }
+        public DateTime? PPT_TRANSACTIONSTARTDATE { get; set; }
 
         [StringLength(1)]
         public string PPT_SHOWPORTFOLIO { get; set; }
