@@ -439,6 +439,9 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_ENBL_CASHDIV { get; set; }
 
+        [StringLength(1)]
+        public string PPT_PC_EXCLUDE_SHAREOWNED { get; set; }
+
         [StringLength(10)]
         public string NETSUITECASENUMBER { get; set; }
 

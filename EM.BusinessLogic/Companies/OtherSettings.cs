@@ -16,6 +16,9 @@
         // CASH DIVIDENDS
         public bool EnableCashDivVisibility { get; set; }
 
+        // Pie Chart
+        public bool ExcludeShareOwnedFromPieChart { get; set; }
+
         public OtherSettings()
         { }
 
