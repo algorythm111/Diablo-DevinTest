@@ -588,8 +588,9 @@ namespace EM.Entities.Repositories
 
                         // If Acquisition source is RSRelease and Tax Payment Method = STC
                         // Queue long shares lot RSSale Transaction 
+                        var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
                         if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease)
-                        &&  lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover))
+                        &&  lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == sellToCover)
                         {
                             QueueLongSharesLots(lot, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale));
                         }
@@ -2112,9 +2113,10 @@ namespace EM.Entities.Repositories
                         &&  totalSharesConfirmed >= lsLot.NUMBEROFSHARES
                         &&  lsLot.STATUS != _lsEnumTranslator.TranslateLotStatus(LotStatus.Active))
                         {
-                            // If Acquisition source is RSRelease and Tax Payment Method = STC
+                            // Check if Acquisition source is RSRelease and Tax Payment Method = STC
+                            var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
                             if (lsLot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease)
-                            &&  lsLot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover))
+                            &&  lsLot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == sellToCover)
                             {
                                 // Make sure RSSaleRequest is complete before setting Lot Status to 'Active'
                                 if (IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)))
