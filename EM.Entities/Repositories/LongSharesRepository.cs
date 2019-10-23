@@ -2897,7 +2897,7 @@ namespace EM.Entities.Repositories
                     }
                     // If TaxPaymentMethod is in ('CASH/CHECK', 'FROMACCOUNT'),
                     // but the GrantPaymentMethod is not in ('CASH/CHECK', 'FROMACCOUNT')
-                    // Total Cost = exercise.TotalGrantPrice
+                    // Total Cost = exercise.TotalTaxesDue
                     else if (qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod)
                          && !qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod))
                     {
