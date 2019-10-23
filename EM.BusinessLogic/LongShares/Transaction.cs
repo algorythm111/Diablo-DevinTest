@@ -1,5 +1,4 @@
 ﻿using System;
-using EM.BusinessLogic.LongShares.Enums;
 
 namespace EM.BusinessLogic.LongShares
 {

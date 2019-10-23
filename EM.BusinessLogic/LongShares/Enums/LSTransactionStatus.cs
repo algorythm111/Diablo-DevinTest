@@ -5,6 +5,7 @@
         Cancelled,
         Completed,
         Created,
-        Pending
+        Pending,
+        Sold
     }
 }
