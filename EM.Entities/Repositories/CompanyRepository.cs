@@ -217,7 +217,6 @@ namespace EM.Entities.Repositories
                     OtherSettings = new OtherSettings()
                     {
                         EnableCashDivVisibility = string.Equals(raw.PPT_ENBL_CASHDIV ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        ExcludeShareOwnedFromPieChart = string.Equals(raw.PPT_PC_EXCLUDE_SHAREOWNED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         EnableExerciseVisibility = string.Equals(raw.PPT_ENBL_EXER ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         EnablePublicCompanyExerciseWizard = string.Equals(raw.PPT_ENBL_EXER_FIXORDERS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         MarketPriceChoice = raw.PPTPORTALSECURITYPRICECHOICE,
@@ -1683,7 +1682,6 @@ namespace EM.Entities.Repositories
             entity.PPT_ENBL_EXER = os.EnableExerciseVisibility ? "Y" : "N";
             entity.PPT_ENBL_EXER_FIXORDERS = os.EnablePublicCompanyExerciseWizard ? "Y" : "N";
             entity.PPT_ENBL_CASHDIV = os.EnableCashDivVisibility ? "Y" : "N";
-            entity.PPT_PC_EXCLUDE_SHAREOWNED = os.ExcludeShareOwnedFromPieChart ? "Y" : "N";
             entity.PPTPORTALSECURITYPRICECHOICE = os.MarketPriceChoice;
             entity.PPTPORTALMARKETPRICESECURITYID = os.MarketPriceSecurityId == 0 ? null : os.MarketPriceSecurityId;
 
@@ -1869,7 +1867,6 @@ namespace EM.Entities.Repositories
                 EnableExerciseVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnablePublicCompanyExerciseWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER_FIXORDERS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnableCashDivVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_CASHDIV, "Y", StringComparison.InvariantCultureIgnoreCase),
-                ExcludeShareOwnedFromPieChart = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_EXCLUDE_SHAREOWNED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 MarketPriceChoice = entity.EMS_COMPANY_EXTENDED.PPTPORTALSECURITYPRICECHOICE,
                 MarketPriceSecurityId = (int?)entity.EMS_COMPANY_EXTENDED.PPTPORTALMARKETPRICESECURITYID
             };
