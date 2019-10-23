@@ -39,9 +39,9 @@ namespace EM.UI.MVC.Filters
                     }
                 }
             }
-            catch
+            catch(Exception e)
             {
-                // ignored
+                log.Error("[CorsFilter] Error while read CORS_ALLOWED_HOSTS Schema property", e);
             }
 
             base.OnActionExecuted(filterContext);
