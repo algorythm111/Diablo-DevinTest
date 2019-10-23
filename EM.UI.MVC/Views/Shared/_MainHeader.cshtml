@@ -207,14 +207,14 @@
                 <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
                     @if (isEmProd)
                     {
-                        <img ng-if="ctrl.pendingApprovals &gt; 0" src="/em/Content/assets/certent/icon-alert-copy.svg" alt="alert-on" />
-                        <img ng-if="ctrl.pendingApprovals === 0" src="/em/Content/assets/certent/icon-alert.svg" alt="alert-normal"
-                             onmouseover="this.src='/em/Content/assets/certent/icon-alert-hover.svg'" onmouseout="this.src='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert.svg'" />
+                        <img ng-if="ctrl.pendingApprovals &gt; 0" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-copy.svg" alt="alert-on" />
+                        <img ng-if="ctrl.pendingApprovals === 0" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert.svg" alt="alert-normal"
+                             onmouseover="this.src='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-hover.svg'" onmouseout="this.src='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert.svg'" />
                     }
                     else
                     {
-                        <img ng-if="ctrl.pendingApprovals &gt; 0" src="/em/Content/assets/certent/icon-alert-copy-white.svg" alt="alert-on" />
-                        <img ng-if="ctrl.pendingApprovals === 0" src="/em/Content/assets/certent/icon-alert-hover.svg" alt="alert-normal" />
+                        <img ng-if="ctrl.pendingApprovals &gt; 0" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-copy-white.svg" alt="alert-on" />
+                        <img ng-if="ctrl.pendingApprovals === 0" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-hover.svg" alt="alert-normal" />
                     }
                 </a>
                 <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" ng-if="ctrl.pendingApprovals > 0">
@@ -231,12 +231,12 @@
                 <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
                     @if (isEmProd)
                     {
-                        <img src="/em/Content/assets/certent/icon-help.svg" alt="help"
-                             onmouseover="this.src='/em/Content/assets/certent/icon-help-on.svg' " onmouseout="this.src ='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help.svg'" />
+                        <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help.svg" alt="help"
+                             onmouseover="this.src='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help-on.svg' " onmouseout="this.src ='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help.svg'" />
                     }
                     else
                     {
-                        <img src="/em/Content/assets/certent/icon-help-on.svg" alt="help" />
+                        <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help-on.svg" alt="help" />
                     }
                 </a>
                 <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="simple-dropdown">
@@ -281,12 +281,12 @@
                 <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
                     @if (isEmProd)
                     {
-                        <img src="/em/Content/assets/certent/icon-user.svg" alt="user"
-                             onmouseover="this.src = '/em/Content/assets/certent/icon-user-on.svg'" onmouseout="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user.svg'" />
+                        <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user.svg" alt="user"
+                             onmouseover="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user-on.svg'" onmouseout="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user.svg'" />
                     }
                     else
                     {
-                        <img src="/em/Content/assets/certent/icon-user-on.svg" alt="user" />
+                        <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user-on.svg" alt="user" />
                     }
                 </a>
                 <ul class="dropdown-menu pull-right dropdown-menu-custom panel panel-default dropdown-menu-custom-rightarrow" aria-labelledby="simple-dropdown">

@@ -18,6 +18,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
+using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.LongShares;
 using EM.Entities.Exercises;
@@ -38,6 +39,7 @@ namespace EM.Entities.Repositories
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly AwardEnumTranslator _awardEnumTranslator;
+        private readonly TaxEnumTranslator _taxEnumTranslator;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IFeatureRepository _featureRepository;
@@ -57,6 +59,7 @@ namespace EM.Entities.Repositories
             IXignite xignite, IFIXService fixService) : base(databaseContext)
         {
             _awardEnumTranslator = new AwardEnumTranslator();
+            _taxEnumTranslator = new TaxEnumTranslator();
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _featureRepository = featureRepository;
@@ -876,7 +879,7 @@ namespace EM.Entities.Repositories
                 saleDate,
                 suid,
                 brokerId,
-                accountAndAdvisor.AdvisorId,
+                accountAndAdvisor.AdvisorId.Value,
                 ticker,
                 accountAndAdvisor.AccountNumber,
                 companyId,
@@ -2878,16 +2881,52 @@ namespace EM.Entities.Repositories
                               && ex.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId)
                     .Select(ex => new
                     {
+                        TaxPaymentMethod = ex.TAXPAYMENTMETHOD,
+                        GrantPaymentMethod = ex.GRANTPRICEPAYMENTMETHOD,
                         TotalGrantPrice = OracleFunctions.F_WRAP_PKG_EXER_EXERCISE_COST(ex.EXERCISEID),
                         TotalTaxesDue = OracleFunctions.F_WRAP_EXER_TAX_AMOUNT(ex.EXERCISEID)
                     })
                     .FirstOrDefault(); 
                 if (exercise != null)
-                {
+                {                    
+                    string[] qualifiedGrantPaymentMethods = new string[]
+                    {
+                        _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.CashCheck),
+                        _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.FromAccount)
+                    };
+
+                    string[] qualifiedTaxPaymentMethods = new string[]
+                    {
+                        _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.CashCheck),
+                        _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount)
+                    };
+
                     // TotalExerciseCost is computed as TotalGrantPrice + TotalTaxesDue (See EM.BusinessLogic\Transactions\OptionExercise.cs)
                     // TotalGrantPrice is the same as the ExerciseCost
-                    // The formula in the User Story 46742 is Total Cost = Exercise Cost + Taxes;
-                    return (exercise.TotalGrantPrice + exercise.TotalTaxesDue);
+                    // The formula in the User Story 46742 for Total Cost = Exercise Cost + Taxes;                    
+                    // If both GrantPaymentMethod and TaxPaymentMethod is in ('CASH/CHECK', 'FROMACCOUNT')
+                    // then return the TotalCost = exercise.TotalGrantPrice + exercise.TotalTaxesDue
+                    if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod)
+                    &&  qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
+                    {
+                        return (exercise.TotalGrantPrice + exercise.TotalTaxesDue);
+                    }
+                    // If GrantPaymentMethod is in ('CASH/CHECK', 'FROMACCOUNT'),
+                    // but the TaxPaymentMethod is not in ('CASH/CHECK', 'FROMACCOUNT')
+                    // Total Cost = exercise.TotalGrantPrice
+                    else if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod)
+                         && !qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
+                    {
+                        return exercise.TotalGrantPrice;
+                    }
+                    // If TaxPaymentMethod is in ('CASH/CHECK', 'FROMACCOUNT'),
+                    // but the GrantPaymentMethod is not in ('CASH/CHECK', 'FROMACCOUNT')
+                    // Total Cost = exercise.TotalTaxesDue
+                    else if (qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod)
+                         && !qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod))
+                    {
+                        return exercise.TotalTaxesDue;
+                    }
                 }
             }
             catch (Exception ex)
@@ -2941,7 +2980,7 @@ namespace EM.Entities.Repositories
         private class EquityHolderAccountAndAdvisorId
         {
             public string AccountNumber { get; set; }
-            public decimal AdvisorId { get; set; }
+            public decimal? AdvisorId { get; set; }
         }
     }
 }
