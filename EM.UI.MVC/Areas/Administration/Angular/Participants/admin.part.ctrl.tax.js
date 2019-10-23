@@ -15,6 +15,7 @@
         vm.taxWithholding.taxYear = new Date().getFullYear();
         vm.taxWithholding.taxItem = null;
         vm.taxWithholding.ytdAmount = 0;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
         vm.spinnerStatus = { active: false };
 
