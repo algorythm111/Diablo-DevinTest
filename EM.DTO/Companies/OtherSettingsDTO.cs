@@ -13,7 +13,5 @@
         public bool EnableCashDivVisibility { get; set; }
         public string MarketPriceChoice { get; set; }
         public int MarketPriceSecurityId { get; set; }
-        // Pie-Chart
-        public bool ExcludeShareOwnedFromPieChart { get; set; }
     }
 }
