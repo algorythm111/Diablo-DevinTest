@@ -1,5 +1,6 @@
 ﻿using System;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.BusinessLogic.FIXServiceReference;
 
 namespace EM.Entities.Helpers
 {
@@ -346,29 +347,44 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)status}, Type: {type.FullName}");
         }
 
-        public FixTimeEnforce? TranslateFixTimeInforce(decimal? value)
+        public FixTimeInForce TranslateFixTimeEnforce(decimal? value)
         {
             if (!value.HasValue)
             {
-                return null;
+                return FixTimeInForce.Day;
             }
-            if (Enum.IsDefined(typeof(FixTimeEnforce), value.Value))
+            if (Enum.IsDefined(typeof(FixTimeInForce), value.Value))
             {
-                return (FixTimeEnforce)value.Value;
+                return (FixTimeInForce)value.Value;
             }
-            throw new ArgumentException(string.Format("Unable to translate \"{0}\" to a FixTimeEnforce enumeration", value.HasValue ? value.Value.ToString() : "null"));
+            throw new ArgumentException(string.Format("Unable to translate \"{0}\" to a {1} enumeration", value.HasValue ? value.Value.ToString() : "null", nameof(FixTimeInForce)));
         }
 
-        public decimal? TranslateFixTimeInforce(FixTimeEnforce? code)
+        public decimal TranslateFixTimeEnforce(FixTimeInForce code)
         {
-            if (!code.HasValue)
-            {
-                return null;
-            }
-            var type = typeof(FixTimeEnforce);
+            var type = typeof(FixTimeInForce);
             if (Enum.IsDefined(type, code))
             {
                 return (decimal)code;
+            }
+            throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
+        }
+
+        public FixSide TranslateFixSide(decimal value)
+        {
+            if (Enum.IsDefined(typeof(FixSide), value - 1))
+            {
+                return (FixSide)value;
+            }
+            throw new ArgumentException($"Unable to translate \"{value}\" to a {nameof(FixSide)} enumeration");
+        }
+
+        public decimal TranslateFixSide(FixSide code)
+        {
+            var type = typeof(FixSide);
+            if (Enum.IsDefined(type, code))
+            {
+                return (decimal)code + 1;
             }
             throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
         }

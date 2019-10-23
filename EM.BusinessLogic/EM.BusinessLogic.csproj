@@ -645,7 +645,6 @@
     <Compile Include="TokenStore\Enums\TokenValidity.cs" />
     <Compile Include="TokenStore\Validation\TokenValidator.cs" />
     <Compile Include="Transactions\Enums\FixMessageType.cs" />
-    <Compile Include="Transactions\Enums\FixTimeEnforce.cs" />
     <Compile Include="Transactions\Enums\FixOrderStatus.cs" />
     <Compile Include="Transactions\Enums\PerformanceOverrideAcctEffectiveDateType.cs" />
     <Compile Include="Transactions\Enums\PerformanceEventType.cs" />

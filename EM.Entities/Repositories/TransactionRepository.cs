@@ -3989,37 +3989,6 @@ namespace EM.Entities.Repositories
         #endregion Seed Capital
 
         #region Orders
-        public ISaveResult CancelOrder(decimal companyId, decimal orderId, decimal? userId = null)
-        {
-            ISaveResult result = null;
-            var order = context.EMS_ORDERS.Include(f => f.EMS_FIX_ORDER).FirstOrDefault(x => x.ORDERID == orderId && x.COMPANYID == companyId);
-            if (order == null)
-            {
-                throw new KeyNotFoundException($"Unable to cancel order. Order not found (Company ID: {companyId}, Order ID: {orderId}).");
-            }
-            var transactionTranslator = new TransactionEnumTranslator();
-            var code = transactionTranslator.TranslateOrderTransactionTypeCode(order.TRANSACTIONTYPECODE);
-            switch (code)
-            {
-                case OrderTransactionTypeCode.LongSharesSale:
-                    if (order.EMS_FIX_ORDER != null)
-                    {
-                        var messageType = transactionTranslator.TranslateFixMessageType(order.EMS_FIX_ORDER.FIXMESSAGETYPE);
-                        var status = transactionTranslator.TranslateFixOrderStatus(order.EMS_FIX_ORDER.STATUS);
-                        var timeEnforce = transactionTranslator.TranslateFixTimeInforce(order.EMS_FIX_ORDER.TIMEINFORCE);
-                        if (messageType == FixMessageType.NewOrderSingle || messageType == FixMessageType.OrderCancelReplace)
-                        {
-
-                        }
-                    }
-                    throw new NotImplementedException();
-                    break;
-                default:
-                    throw new NotImplementedException();
-            }
-            return result;
-        }
-
         public List<Order> GetOrders(int companyId)
         {
             var predicate = PredicateBuilder.True<EMS_ORDER>();

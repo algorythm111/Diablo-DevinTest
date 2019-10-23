@@ -1,13 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Net.Http;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
@@ -32,6 +23,15 @@ using Hangfire;
 using LinqKit;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Net.Http;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -735,7 +735,9 @@ namespace EM.Entities.Repositories
                     t.TRANSACTIONTYPE == saleTrxType &&
                     t.STATUS == pendingSaleStatus &&
                     t.EMS_ORDER != null &&
-                    t.EMS_ORDER.EMS_FIX_ORDER != null)
+                    t.EMS_ORDER.EMS_FIX_ORDER != null &&
+                    t.EMS_ORDER.TRANSACTIONTYPECODE != null &&
+                    t.EMS_ORDER.TRANSACTIONTYPECODE == EMS_ORDER_TRX_LONGSHARES)
                 .ToList();
 
             // Loop thru all the pending sale records then check if the FixOrderStatus (BrokerStatus) = 'FILLED'
@@ -756,15 +758,12 @@ namespace EM.Entities.Repositories
                         pendingSale.SALEPRICE = pendingSale.EMS_ORDER.EMS_FIX_ORDER.PRICE;
 
                         // Long share sale (LS 
-                        if (pendingSale.EMS_ORDER.TRANSACTIONTYPECODE == EMS_ORDER_TRX_LONGSHARES)
-                        {
-                            lsSaleLotsToUpdate.Add((pendingSale.EMS_ORDER.COMPANYID, pendingSale.LOTID));
-                        }
+                        lsSaleLotsToUpdate.Add((pendingSale.EMS_ORDER.COMPANYID, pendingSale.LOTID));
                     }
                     else if (orderStatus == OrderStatus.Cancelled || orderStatus == OrderStatus.ErroredOut || orderStatus == OrderStatus.Busted)
                     {
-                        // Update sale status = 'Cancelled'
-                        pendingSale.STATUS = cancelledSaleStatus;
+                        // TODO: Implement
+                        throw new NotImplementedException();
                     }
                     context.SaveChanges();
                 }
@@ -2875,210 +2874,6 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private void SplitPartiallyFilledLotOrders(DateTime? starting = null, DateTime? ending = null)
-        {
-            var start = starting ?? DateTime.Today;
-            var end = ending ?? DateTime.Now;
-
-            var transactionTranslator = new TransactionEnumTranslator();
-            var status = new[] {
-                transactionTranslator.TranslateOrderStatus(OrderStatus.PartialFill, useOracleCode: true),
-                transactionTranslator.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true),
-                transactionTranslator.TranslateOrderStatus(OrderStatus.PendingCancellation, useOracleCode: true)};
-            var orderPartialFill = transactionTranslator.TranslateOrderStatus(OrderStatus.PartialFill, useOracleCode: true);
-            var orderPending = transactionTranslator.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true);
-            var orderPendingCancellation = transactionTranslator.TranslateOrderStatus(OrderStatus.PendingCancellation, useOracleCode: true);
-
-            var splitOrderIds = context.EMS_ORDERS
-                .Include(f => f.EMS_FIX_ORDER)
-                .Where(x => x.TRANSACTIONTYPECODE != null
-                    && x.STATUS != null
-                    && x.TRANSACTIONTYPECODE == EMS_ORDER_TRX_LONGSHARES
-                    && ((x.EMS_FIX_ORDER.TRANSACTIONDATETIME.HasValue && (x.EMS_FIX_ORDER.TRANSACTIONDATETIME.Value >= start))
-                        || (x.STATUSLASTUPDATED >= start))
-                    && ((x.EMS_FIX_ORDER.TRANSACTIONDATETIME.HasValue && (x.EMS_FIX_ORDER.TRANSACTIONDATETIME.Value <= end))
-                        || (x.STATUSLASTUPDATED <= end))
-                    && status.Contains(x.STATUS)
-                    && x.EMS_FIX_ORDER.FILLEDQUANTITY > 0)
-                .Select(x => x.ORDERID)
-                .ToList();
-
-            if (splitOrderIds != null && splitOrderIds.Count > 0)
-            {
-                foreach (var orderId in splitOrderIds)
-                {
-                    try
-                    {
-                        SplitLotSales(GetLotSaleInfo(orderId));
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Error($"Hangfire: Unable to perform end of day split of long share sales for order (Order ID: {orderId})", ex);
-                    }
-                }
-            }
-        }
-
-        private void CancelLimitAndExpiredLotSaleOrders()
-        {
-            var transactionTranslator = new TransactionEnumTranslator();
-            var a = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed);
-            var saleType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale).ToUpper();
-            var actions = new[] {
-                transactionTranslator.TranslateOrderActionType(OrderActionType.DayLimit, useOracleCode: true),
-                transactionTranslator.TranslateOrderActionType(OrderActionType.GoodTillCancelled, useOracleCode: true),
-                transactionTranslator.TranslateOrderActionType(OrderActionType.Market, useOracleCode: true),
-                transactionTranslator.TranslateOrderActionType(OrderActionType.NonMarketSale, useOracleCode: true)};
-            var status = new[] {
-                transactionTranslator.TranslateOrderStatus(OrderStatus.PartialFill, useOracleCode: true),
-                transactionTranslator.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true),
-                transactionTranslator.TranslateOrderStatus(OrderStatus.PendingCancellation, useOracleCode: true)};
-
-            var cancelOrderIds = context.EMS_LONG_SHARES_TRANSACTIONS
-                .Include(o => o.EMS_ORDER)
-                .Where(x => x.TRANSACTIONTYPE.ToUpper() == saleType
-                    && x.ORDERID != null
-                    && x.EMS_ORDER.TRANSACTIONTYPECODE != null
-                    && x.EMS_ORDER.STATUS != null
-                    && x.EMS_ORDER.ACTION != null
-                    && x.EMS_ORDER.TRANSACTIONTYPECODE == EMS_ORDER_TRX_LONGSHARES
-                    && x.EMS_ORDER.ORDEREXPIRATIONDATE < DateTime.Today.AddDays(1)
-                    && status.Contains(x.EMS_ORDER.STATUS)
-                    && actions.Contains(x.EMS_ORDER.ACTION))
-                .Select(x => x.ORDERID)
-                .Distinct()
-                .ToList();
-
-            if (cancelOrderIds != null && cancelOrderIds.Count > 0)
-            {
-                LotSaleInfo saleInfo;
-                foreach (var orderId in cancelOrderIds)
-                {
-                    try
-                    {
-                        saleInfo = GetLotSaleInfo(orderId.Value);
-                        CancelLotSale(saleInfo);
-                        _transactionRepository.CancelOrder(saleInfo.Order.COMPANYID, saleInfo.Order.ORDERID);
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Error($"Hangfire: Unable to cancel order and/or long share sales for order (Order ID: {orderId.Value})", ex);
-                    }
-                }
-                context.SaveChanges();
-            }
-        }
-
-        private void CancelLotSale(LotSaleInfo saleInfo)
-        {
-            if (saleInfo == null)
-            {
-                throw new ArgumentNullException(nameof(saleInfo));
-            }
-            var cancelledStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Cancelled);
-            var pendingStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
-
-            if (saleInfo.SaleRecords != null && saleInfo.SaleRecords.Count > 0)
-            {
-                if (saleInfo.PartialFillAmount > 0)
-                {
-                    //Partial fill exists so splitting is necessary
-                    SplitLotSales(saleInfo, true);
-                }
-
-                //Iterate over the sale records that are not finished
-                foreach (var sale in saleInfo.SaleRecords.Where(x => pendingStatus.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)))
-                {
-                    sale.LASTMODDATETIME = DateTime.Now;
-                    sale.STATUS = cancelledStatus;
-                }
-                context.SaveChanges();
-            }
-        }
-
-        private void SplitLotSales(LotSaleInfo saleInfo, bool cancelAnySalesCreated = false)
-        {
-            if (saleInfo == null)
-            {
-                throw new ArgumentNullException(nameof(saleInfo));
-            }
-            var pendingStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
-            var soldStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
-            var createdSaleStatus = cancelAnySalesCreated ? _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Cancelled) : pendingStatus;
-
-            if (saleInfo.SaleRecords != null && saleInfo.SaleRecords.Count > 0)
-            {
-                //Iterate over the sale records that are not finished (ordered by lot ID, FIFO)
-                foreach (var sale in saleInfo.SaleRecords.Where(x => pendingStatus.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase))
-                    .OrderBy(x => x.EMS_LONG_SHARES_LOT.LOTID))
-                {
-                    if (saleInfo.PartialFillAmount <= 0) break; //No shares left to process
-
-                    sale.FULFILLDATETIME = DateTime.Now;
-                    sale.LASTMODDATETIME = DateTime.Now;
-                    sale.SALEPRICE = saleInfo.Order.EMS_FIX_ORDER.PRICE;
-                    sale.STATUS = soldStatus;
-                    if (sale.SHARESREQUESTED <= saleInfo.PartialFillAmount)
-                    {
-                        //Partial amount completely fills sale record (possibly with left overs)
-                        sale.SHARESFILLED = sale.SHARESREQUESTED;
-                        saleInfo.PartialFillAmount = saleInfo.PartialFillAmount - sale.SHARESREQUESTED;
-                    }
-                    else
-                    {
-                        //Partial amount only fills part of the sale record resulting in a new sale record (split)
-                        sale.SHARESFILLED = saleInfo.PartialFillAmount;
-                        CreateLongShareTransaction(new EMS_LONG_SHARES_TRANSACTION
-                        {
-                            DATETIMECREATED = DateTime.Now,
-                            LOTID = sale.LOTID,
-                            ORDERID = sale.ORDERID,
-                            SHARESREQUESTED = sale.SHARESREQUESTED - saleInfo.PartialFillAmount,
-                            STATUS = createdSaleStatus
-                        }, LSTransactionType.Sale);
-                        saleInfo.PartialFillAmount = 0;
-                    }
-                }
-                context.SaveChanges();
-            }
-        }
-
-        private LotSaleInfo GetLotSaleInfo(decimal orderId)
-        {
-            var saleInfo = new LotSaleInfo();
-            var saleType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale).ToUpper();
-
-            saleInfo.SaleRecords = context.EMS_LONG_SHARES_TRANSACTIONS.Where(x => x.ORDERID != null
-                    && x.ORDERID == orderId
-                    && x.TRANSACTIONTYPE.ToUpper() == saleType)
-               .Include(o => o.EMS_ORDER.EMS_FIX_ORDER)
-               .Include(l => l.EMS_LONG_SHARES_LOT).ToList();
-
-            if (saleInfo.SaleRecords != null && saleInfo.SaleRecords.Count > 0)
-            {
-                //Get the order.  All records have the same order so we only need the first (error if not found).
-                saleInfo.Order = saleInfo.SaleRecords.FirstOrDefault(x => x.ORDERID == orderId).EMS_ORDER;
-
-                if (saleInfo.Order.EMS_FIX_ORDER.FILLEDQUANTITY > 0)
-                {
-                    //Partially filled amount is the filled quantity from the order
-                    //minus the sum of the shares filled from the associated sale records that are completed
-                    saleInfo.PartialFillAmount = saleInfo.Order.EMS_FIX_ORDER.FILLEDQUANTITY - saleInfo.SaleRecords
-                        .Where(x => (_lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed).Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)))
-                        .Select(x => x.SHARESFILLED ?? 0).Sum();
-                }
-            }
-            else
-            {
-                saleInfo.Order = context.EMS_ORDERS.FirstOrDefault(x => x.ORDERID == orderId);
-            }
-            if (saleInfo.Order == null)
-            {
-                throw new KeyNotFoundException($"Unable to get lot sale information for order. Order not found (Order ID: {orderId}).");
-            }
-            return saleInfo;
-        }
-
         private decimal? GetTotalFeesForExercise(int companyId, int exerciseId, int equityHolderId)
         {
             try
@@ -3154,14 +2949,6 @@ namespace EM.Entities.Repositories
         {
             public string AccountNumber { get; set; }
             public decimal AdvisorId { get; set; }
-        }
-
-        private class LotSaleInfo
-        {
-            public EMS_ORDER Order { get; set; }
-            public List<EMS_LONG_SHARES_TRANSACTION> SaleRecords { get; set; }
-
-            public decimal PartialFillAmount { get; set; }
         }
     }
 }
