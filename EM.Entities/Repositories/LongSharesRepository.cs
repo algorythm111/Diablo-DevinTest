@@ -43,7 +43,6 @@ namespace EM.Entities.Repositories
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IFeatureRepository _featureRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
-        private readonly ITransactionRepository _transactionRepository;
         private readonly IXignite _xignite;
         private readonly IFIXService _fixService;
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
@@ -56,15 +55,13 @@ namespace EM.Entities.Repositories
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
-            LongSharesEnumTranslator longSharesEnumTranslator, ITransactionRepository transactionRepository,
-            IXignite xignite, IFIXService fixService) : base(databaseContext)
+            LongSharesEnumTranslator longSharesEnumTranslator, IXignite xignite, IFIXService fixService) : base(databaseContext)
         {
             _awardEnumTranslator = new AwardEnumTranslator();
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _featureRepository = featureRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
-            _transactionRepository = transactionRepository;
             _xignite = xignite;
             _fixService = fixService;
         }
@@ -2785,7 +2782,7 @@ namespace EM.Entities.Repositories
                         j => j.exericise.EXERCISEID,
                         l => l.EXERCISEID,
                         (j, l) => new { j.exericise, j.order, lot = l })
-                    .LeftJoin(context.EMS_ORDERS,
+                    .LeftJoin(context.EMS_ORDERS.Where(x => x.EXERCISEID.HasValue),
                         j => j.exericise.PARTIALFILLFIRSTEXERCISEID,
                         o => o.EXERCISEID,
                         (j, o) => new { j.exericise, j.order, j.lot, parentOrder = o })
