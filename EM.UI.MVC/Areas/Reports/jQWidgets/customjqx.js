@@ -4631,13 +4631,11 @@ var subModuleG = (function (jqxGrid, window) {
                         }
                     });
                     $.each(customState.customJqxState.sortinggrouping, function (index, el) {
-                        if (el.isshowcolumn != undefined) {
-                            var hiddenIndex = customState.customJqxState.hiddencolumn.findIndex(function (obj) {
-                                return obj.id === el.title;
-                            });
-                            if (hiddenIndex !== -1) {
-                                customState.customJqxState.hiddencolumn.splice(hiddenIndex, 1);
-                            }
+                        var hiddenIndex = customState.customJqxState.hiddencolumn.findIndex(function (obj) {
+                            return obj.id === el.title;
+                        });
+                        if (hiddenIndex !== -1 && customState.customJqxState.hiddencolumn[hiddenIndex].isshowcolumn != undefined) {
+                            customState.customJqxState.hiddencolumn.splice(hiddenIndex, 1);
                         }
                     });
                     if (customState.customJqxState.hiddencolumn.length == 0) {
