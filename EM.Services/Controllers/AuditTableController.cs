@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Dynamic;
 using System.Net;
@@ -21,15 +22,16 @@ namespace EM.Services.Controllers
     [RoutePrefix("audit")]
     public class AuditTableController : BaseController
     {
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IAuditTableRepository _auditTableRepository;
 
         /// <summary>
         /// default constructor
         /// </summary>
-        /// <param name="auditTablerRepository"></param>
-        public AuditTableController(IAuditTableRepository auditTablerRepository)
+        /// <param name="auditTableRepository"></param>
+        public AuditTableController(IAuditTableRepository auditTableRepository)
         {
-            _auditTableRepository = auditTablerRepository;
+            _auditTableRepository = auditTableRepository;
         }
 
         /// <summary>
@@ -83,7 +85,7 @@ namespace EM.Services.Controllers
                                       new Dictionary<string, List<string>>();
 
             var auditTables = _auditTableRepository.GetAuditTableRecords(tableName, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
-            var count = _auditTableRepository.GetAuditTableRecordsCount(tableName, deserializedFilters);
+            var count = _auditTableRepository.GetDeveloperOptionsAuditTableRecordsCount(tableName, deserializedFilters);
 
             var response = Request.CreateResponseMessage(auditTables, count);
             return response;
@@ -179,5 +181,63 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage("Test");
             return response;
         }
+
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("columns")]
+        [ResponseType(typeof(MetaData<List<dynamic>>))]
+        public HttpResponseMessage GetColumns(string tableName)
+        {
+            try
+            {
+                var columns = _auditTableRepository.GetColumns(tableName);
+                var response = Request.CreateResponseMessage(columns);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error retrieving audit columns for the audit table - {tableName}", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving audit columns for the audit table - {tableName}");
+            }
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("records")]
+        [ResponseType(typeof(MetaData<List<dynamic>>))]
+        public HttpResponseMessage GetAuditRecords(string tableName, string[] columns, int pageSize, int page,  [FromUri]string filters = "", [FromUri]string dataTypes = "", [FromUri]string sort = null)
+        {
+
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            // validate paging inputs
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (page < 1) page = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+
+
+            var deserializedDataTypes = JsonConvert.DeserializeObject<Dictionary<string, string>>(dataTypes) ??
+                                        new Dictionary<string, string>();
+
+            var auditTables = _auditTableRepository.GetAuditTableRecords(tableName, columns, pageSize, page,
+                SessionVars.CompanyID, true, deserializedFilters, deserializedDataTypes, sortDto.SortColumn,
+                sortDto.SortDescending);
+            var count = _auditTableRepository.GetDeveloperOptionsAuditTableRecordsCount(tableName, deserializedFilters);
+
+            var response = Request.CreateResponseMessage(auditTables, count);
+            return response;
+        }
+
     }
 }
