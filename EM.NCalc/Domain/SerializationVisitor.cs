@@ -169,7 +169,7 @@ namespace EM.NCalc.Domain
             if (function.Identifier.Name == "ABS")
             {
                 Result.Append(function.Identifier.Name);
-                Result.Append("(IF(ISNUMBER(VALUE(");
+                Result.Append("(IF(ISNUMBER(VALUE("); 
             }
             else if (function.Identifier.Name == "find")
             {

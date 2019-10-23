@@ -919,7 +919,7 @@ License: https://jqwidgets.com/license/
 
         // collapses a group.
         collapsegroup: function (index, grplevel) {
-            //   console.log(grplevel)
+         //   console.log(grplevel)
             if (index >= 0 && index.toString().indexOf(".") === -1) {
                 return this._setrootgroupstate(index, false, undefined, undefined, grplevel);
             }
@@ -1225,7 +1225,8 @@ License: https://jqwidgets.com/license/
             for (subGroup in group.subGroups) {
                 var currentGroup = group.subGroups[subGroup];
 
-                if (!hidden) {
+                if (!hidden) { 
+                                     
                     self._setrowvisibility(currentGroup.visibleindex, hidden, false);
                 }
 
@@ -1252,9 +1253,9 @@ License: https://jqwidgets.com/license/
                     }
                 }
 
-                if (hidden) {
-                    if (!currentGroup.totalsrow) {
-                        self._setrowvisibility(currentGroup.visibleindex, hidden, false);
+                if (hidden) {    
+                   if(!currentGroup.totalsrow){              
+                    self._setrowvisibility(currentGroup.visibleindex, hidden, false);  
                     }   
                 }
             }
@@ -1947,7 +1948,7 @@ License: https://jqwidgets.com/license/
                 else {
                     var scrollValue = this.hScrollBar.css('visibility') == 'hidden' ? 0 : this.hScrollInstance.max;
                     cellToRender.style.width = tablewidth + scrollValue - indent - scrollIndent + 'px';
-
+                  
                     var width = content.width();
                     content.css('margin-left', -width);
                 }
