@@ -589,7 +589,7 @@ namespace EM.Entities.Repositories
                         // If Acquisition source is RSRelease and Tax Payment Method = STC
                         // Queue long shares lot RSSale Transaction 
                         if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease)
-                        && lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == "STC")
+                        &&  lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover))
                         {
                             QueueLongSharesLots(lot, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale));
                         }
@@ -1535,6 +1535,7 @@ namespace EM.Entities.Repositories
             }
             else if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease))
             {
+                var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
                 var rstaxevent = context.EMS_RS_TAXABLE_EVENTS
                                       .Where(e => e.RSTAXABLEEVENTID == lot.RSTAXABLEEVENTID)
                                       .Select(e => new
@@ -1553,8 +1554,9 @@ namespace EM.Entities.Repositories
                                                                         : e.RSTAXEVENTTYPECODE)
                                       }).FirstOrDefault();
 
-                taxFundingAmount = (string.IsNullOrEmpty(eventType) ? rstaxevent.TaxFundingAmount  
-                                                                    : ((rstaxevent.TaxPaymentMethod == "STC") ? rstaxevent.TaxFundingAmount : 0));          
+                taxFundingAmount = (string.IsNullOrEmpty(eventType) 
+                    ? rstaxevent.TaxFundingAmount  
+                    : ((rstaxevent.TaxPaymentMethod == sellToCover) ? rstaxevent.TaxFundingAmount : 0));          
             }
 
             return taxFundingAmount;
@@ -2112,7 +2114,7 @@ namespace EM.Entities.Repositories
                         {
                             // If Acquisition source is RSRelease and Tax Payment Method = STC
                             if (lsLot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease)
-                            &&  lsLot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == "STC")
+                            &&  lsLot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover))
                             {
                                 // Make sure RSSaleRequest is complete before setting Lot Status to 'Active'
                                 if (IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)))
