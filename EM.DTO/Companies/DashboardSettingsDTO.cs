@@ -16,5 +16,17 @@ namespace EM.DTO.Companies
         public string MethodForEstimatedValueColumn { get; set; }
         public bool ShowFMVEstimatedValueColumnHeader { get; set; }
         public bool ShowFMVModeler { get; set; }
+        public bool PCWVestedExercisable { get; set; }
+        public bool PCWUnvestedExercisable { get; set; }
+        public bool PCWUnvestedOptions { get; set; }
+        public bool PCWExercisePending { get; set; }
+        public bool PCWUnvestedAwards { get; set; }
+        public bool PCWReleasableAwards { get; set; }
+        public bool PCWAwardsDeferredVested { get; set; }
+        public bool PCWEarnablePerfAwards { get; set; }
+        public bool PCWEarnablePerfGrants { get; set; }
+        public bool PCWPerfGrantsExercisable { get; set; }
+        public bool PCWRestrictedShareAwards { get; set; }
+        public bool PCWSharesOwned { get; set; }
     }
 }
