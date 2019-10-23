@@ -21,6 +21,5 @@ namespace EM.Entities.LongShares
         public DateTime? LASTMODDATETIME { get; set; }
         public virtual EMS_ORDER EMS_ORDER { get; set; }
         public virtual ICollection<EMS_LONG_SHARES_SALE_LOT> EMS_LONG_SHARES_SALE_LOT { get; set; }
-
     }
 }

@@ -46,6 +46,7 @@ namespace EM.BusinessLogic.Equityholders
         public string Comments { get; set; }
         public int UserId { get; set; }
         public int CompanyId { get; set; }
+        public bool ValidBrokerageAccount { get; set; }
 
         #region Participant-level Long Shares restrictions
 

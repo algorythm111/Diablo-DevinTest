@@ -901,6 +901,10 @@
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.modal.messageNew.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.Images.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.messages.html" />
+    <Content Include="Content\assets\baml\icon-alert-copy-white.svg" />
+    <Content Include="Content\assets\baml\icon-alert-hover.svg" />
+    <Content Include="Content\assets\baml\icon-help-on.svg" />
+    <Content Include="Content\assets\baml\icon-user-on.svg" />
     <Content Include="Content\assets\tda\core_icon.png" />
     <Content Include="Content\assets\tda\favicon.ico" />
     <Content Include="Content\assets\tda\icon-search-on.svg" />
@@ -1256,6 +1260,7 @@
     <Content Include="Scripts\Angular\modules\util\util.disableAutovalidateMessage.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.yesNo.js" />
     <Content Include="Scripts\Angular\modules\util\util.listpageSvc.js" />
+    <Content Include="Scripts\Angular\modules\util\util.isReadOnly.js" />
     <Content Include="Scripts\Angular\modules\util\util.securityTypeEnum.js" />
     <Content Include="Scripts\Angular\modules\util\util.roleEnum.js" />
     <Content Include="Scripts\Angular\modules\util\util.routeManager.js" />

@@ -24,6 +24,7 @@
         accountingSvc.isInitialized.initialized = false;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
+
         var getAccountingSetupPromise = accountingSvc.getAccountingSetup();
         getAccountingSetupPromise.then(function (data) {
             accountingSvc.isInitialized.initialized = true;

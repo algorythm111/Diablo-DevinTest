@@ -221,10 +221,10 @@
             <div class="col-sm-3" ng-if="profile.service.issuance.warrantCoverage">
               <div class="form-group">
                 <label class="form-label" for="warrantCoveragePercentage">WARRANT COVERAGE %</label>
-                <input class="form-control input-sm" element-modifier="inputValModifier" format-numbers id="warrantCoveragePercentage"
-                       input-name="warrantCoveragePercentage" ng-min="0"
-                       ng-model="profile.service.issuance.warrantCoveragePercentage"
-                       ng-required="profile.service.issuance.warrantCoverage" />
+                <input class="form-control input-sm" element-modifier="inputValModifier" format-numbers
+                       id="warrantCoveragePercentage" input-name="warrantCoveragePercentage"
+                       ng-model="profile.service.issuance.warrantCoveragePercentage" max="100" min="0"
+                       ng-required="profile.service.issuance.warrantCoverage"/>
               </div>
             </div>
             <div class="col-sm-3" ng-if="profile.isConvertibleDebtIssuance()">

@@ -1,10 +1,14 @@
-﻿namespace EM.BusinessLogic.Companies
+﻿using System;
+
+namespace EM.BusinessLogic.Companies
 {
     public class TabsSettings
     {
         public bool ShowDashboardTab { get; set; }
         public bool ShowPortfolioTab { get; set; }
         public bool ShowTransactionsTab { get; set; }
+        public DateTime TransactionsStartDate { get; set; }
+
         public bool ShowSharesIssuedTab { get; set; }
         public bool ShowESPPTab { get; set; }
         public bool ShowDocumentsTab { get; set; }
@@ -20,7 +24,8 @@
         { }
 
         public TabsSettings(bool showDashboardTab, bool showPortfolioTab, bool showTransactionsTab, bool showSharesIssuedTab, bool showESPPTab, bool showDocumentsTab,
-                            string dashboardTabText, string portfolioTabText, string transactionsTabText, string sharesOwnedTabText, string eSPPTabText, string documentsTabText)
+                            string dashboardTabText, string portfolioTabText, string transactionsTabText, string sharesOwnedTabText, string eSPPTabText, string documentsTabText,
+                            DateTime transactionsStartDate)
         {
             ShowDashboardTab = showDashboardTab;
             ShowPortfolioTab = showPortfolioTab;
@@ -35,6 +40,7 @@
             SharesOwnedTabText = sharesOwnedTabText;
             ESPPTabText = eSPPTabText;
             DocumentsTabText = documentsTabText;
+            TransactionsStartDate = transactionsStartDate;
         }
     }
 }

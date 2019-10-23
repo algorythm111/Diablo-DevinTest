@@ -11,9 +11,8 @@
 
         vm.notificationService = notificationService;
         var getPromise = notificationService.getIsFeatureEnabled("Onboarding");
-        getPromise.then(result =>  {
+        getPromise.then( function( result ) {
             vm.isOnboardingFeatureEnabled = result.flagValue;
         });
     }
-
 })();
