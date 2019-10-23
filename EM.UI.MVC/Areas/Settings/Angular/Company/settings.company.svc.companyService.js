@@ -92,6 +92,7 @@
                     me.company.ftpProfile.expirationDate = null;
                 }
                 me.company.participantPortalConfiguration.dashboardSettings.activityStartDate = new Date(me.company.participantPortalConfiguration.dashboardSettings.activityStartDate);
+                me.company.participantPortalConfiguration.tabsSettings.transactionsStartDate = new Date(me.company.participantPortalConfiguration.tabsSettings.transactionsStartDate);
                 me.security.id = me.company.participantPortalConfiguration.otherSettings.marketPriceSecurityId;
 
                 if (me.company.participantPortalConfiguration.companyLogo !== '') {
