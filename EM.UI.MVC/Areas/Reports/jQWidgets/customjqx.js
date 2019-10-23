@@ -1254,8 +1254,7 @@ var subModuleG = (function (jqxGrid, window) {
         if (customSaveState.customJqxState.conditionalformatting.length !== 0) {
             _getcondtformat = customSaveState.customJqxState.conditionalformatting;
             // _tempcondtformat = _getcondtformat;
-            // console.log(_tempcondtformat);    
-
+            // console.log(_tempcondtformat);
             _applyconditionformat(ctrls, true);
         }
 
@@ -1303,6 +1302,7 @@ var subModuleG = (function (jqxGrid, window) {
         if (customSaveState.customJqxState.showhidedetails) {
             if (customSaveState.customJqxState.showhidedetails.length !== 0) {
                 var showhideArr = customSaveState.customJqxState.showhidedetails;
+                console.log(showhideArr);
                 $.each(showhideArr, function (i, el) {
                     showhideGroupDetails(ctrls, true, el.columnname);
                 });
@@ -1835,7 +1835,7 @@ var subModuleG = (function (jqxGrid, window) {
         var groupsCount = ctrls.grid.jqxGrid('groups');
         var grouplevel = groupsCount.indexOf(columnname);
         ctrls.grid.jqxGrid({ grouplevel: grouplevel });
-        var grp = ctrls.grid.jqxGrid('grouplevel');
+        // var grp =  ctrls.grid.jqxGrid('grouplevel');
         var rootgroupnum = ctrls.grid.jqxGrid('getrootgroupscount');
         var rows = ctrls.grid.jqxGrid('getdisplayrows');
         for (var i = 0; i < rootgroupnum; i++) {
@@ -6008,6 +6008,31 @@ var subModuleJ = (function (jqxGrid, window) {
                         }
                     ],
                     formula: "(((cc_drpColumn02 - cc_drpColumn01)/cc_drpColumn01)*100)/100"
+                },
+                {
+                    funcName: 'RUNNING SUM',
+                    helptext: '<h4>RUNNING SUM</h4><p>	Calculates the running total for the selected Column at the specified base group level.</p>',
+                    formElements: [
+                        {
+                            "name": "cc_drpColumn01",
+                            "id": "cc_drpColumn01",
+                            "caption": "Column",
+                            "type": "select",
+                            "options": {},
+                            "placeholder": "Select Column 01",
+                            "class": "columnbox"
+                        },
+                        {
+                            "name": "cc_drpColumn02",
+                            "id": "cc_drpColumn02",
+                            "caption": "Group Level",
+                            "type": "select",
+                            "options": {},
+                            "placeholder": "Select Group Level",
+                            "class": "columnbox_group"
+                        }
+                    ],
+                    formula: "RUNNING_SUM(cc_drpColumn01)"
                 }
             ]
         },
@@ -8187,6 +8212,21 @@ var subModuleJ = (function (jqxGrid, window) {
         if ($(".columnbox_2").parents("#frmComputeColumns").length == 1) {
             $(".columnbox_2").jqxDropDownList({ width: '57%', height: 32 });
         }
+        if ($(".columnbox_group").parents("#frmComputeColumns").length == 1) {
+            var allGroups = $("#grid").jqxGrid('groups');
+            allGroups.unshift("All Groups");
+            var selectedgroup = $.map(allGroups, function (v, k) {
+                if (inEditComputedMode !== true) {
+                    var colDispName = v.replace(/<br *\/?>/gi, ' ');
+                    return $("<option>").val(colDispName).text(colDispName);
+
+                }
+            });
+            // var initselectedgroup = "<option>"
+            $(".columnbox_group").append(selectedgroup);
+            $(".columnbox_group").jqxDropDownList({ width: '57%', height: 32 });
+            $(".columnbox_group").jqxDropDownList({ selectedIndex: 0 });
+        }
         if ($(".ui-dform-text").parents("#frmComputeColumns").length == 1) {
             $(".ui-dform-text").jqxInput({ height: 32, minLength: 3 });
             if (selectedCategory.value.toLowerCase() === 'math') {
@@ -9495,7 +9535,7 @@ var subModuleJ = (function (jqxGrid, window) {
         straghtml += '<div style="margin-top:5px;">';
         straghtml += '<div class="cdf_height" id="divselectfunction' + id + '">';
         //        straghtml += '<div class="ag_borderclass" style="padding:10px 5px;"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Function:</label></div><div style="float:left;" id="jqxagfunctiondropdown' + id + '"></div><div style="float:left;width:100px;padding-left:10px;"><label class="lbl_controls">Sort Direction:</label></div><div class="drp-sort" style="float:left;" id="jqxagsortdropdown' + id + '"></div><div id="divweightedavg' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Column:</label></div><div style="float:left;" id="jqxagwavgdropdown' + id + '"></div></div><div id="divquartile' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;">Select Quartile:</div><div style="float:left;" id="jqxagquartiledropdown' + id + '"></div></div></div></div>';
-        straghtml += '<div class="ag_borderclass" style="padding:10px 5px;"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Function:</label></div><div style="float:left;" id="jqxagfunctiondropdown' + id + '"></div><div id="divweightedavg' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Column:</label></div><div style="float:left;" id="jqxagwavgdropdown' + id + '"></div></div><div id="divquartile' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;">Select Quartile:</div><div style="float:left;" id="jqxagquartiledropdown' + id + '"></div></div></div></div>';
+        straghtml += '<div class="ag_borderclass" style="padding:10px 5px;"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Function:</label></div><div style="float:left;" id="jqxagfunctiondropdown' + id + '"></div><div id="divweightedavg' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Weight:</label></div><div style="float:left;" id="jqxagwavgdropdown' + id + '"></div></div><div id="divquartile' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;">Select Quartile:</div><div style="float:left;" id="jqxagquartiledropdown' + id + '"></div></div></div></div>';
         //straghtml += '<div class="cdf_height ag_borderclass" style="height: 100px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div><div><div id="jqxagtableheader' + id + '" style="float:left">header</div><div id="jqxagtablefooter' + id + '">footer</div></div></div>';
         straghtml += '<div class="cdf_height ag_borderclass" style="height: 100px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div><div id="jqxagtableheader' + id + '" style="float:left">header</div><div id="jqxagtablefooter' + id + '" >footer</div></div>';
         straghtml += '<div><div id="jqxagchkgroup' + id + '"  style="float:left">group level</div><div id="jqxaggroupdropdown' + id + '" style="float:left; display:none"></div><div style="float:left"><div id="jqxaggroupheader' + id + '" style="float:left">header</div><div id="jqxaggroupfooter' + id + '" >footer</div></div></div></div></div>';
@@ -9633,13 +9673,13 @@ var subModuleJ = (function (jqxGrid, window) {
 
         //});
 
-        //$('#jqxagwavgdropdown' + id).on('select', function (event) {
-        //    var funcName = $('#jqxagfunctiondropdown' + id).jqxDropDownList('getSelectedItem').value;
-        //    var q = $('#jqxagwavgdropdown' + id).jqxDropDownList('getSelectedItem').value;
-        //    var t = funcName + '(' + CustomJQX.columnheadercell + ',' + q + ')';
-        //    $('#divagtotalsum' + id).html(t);
+        $('#jqxagwavgdropdown' + id).on('select', function (event) {
+            var funcName = $('#jqxagfunctiondropdown' + id).jqxDropDownList('getSelectedItem').value;
+            var q = $('#jqxagwavgdropdown' + id).jqxDropDownList('getSelectedItem').value;
+            var t = funcName + '(' + CustomJQX.columnheadercell + ',' + q + ')';
+            $('#divagtotalsum' + id).html(t);
 
-        //});
+        });
 
         //$('#jqxagsortdropdown' + id).on('select', function (event) {
         //    var args = event.args;
@@ -10163,9 +10203,9 @@ var subModuleJ = (function (jqxGrid, window) {
                 return tObj;
                 break;
             case 'weightedavg':
-                tObj[lbl] = function (aggregatedValue, currentValue, column, record, level, outputArr) {
+                tObj[lbl] = function (aggregatedValue, currentValue, column, record, level, outputArr, recordArr) {
                     if (currentValue !== null && currentValue !== '') {
-                        aggregatedValue = commonFunctions.WeightedAvg(currentValue, elem, column, ctrls);
+                        aggregatedValue = commonFunctions.WeightedAvg(currentValue, elem, column, ctrls, outputArr, recordArr);
                     }
                     return aggregatedValue;
                 }
@@ -10327,14 +10367,17 @@ var subModuleJ = (function (jqxGrid, window) {
             return min_dt;
         },
 
-        WeightedAvg: function (currVal, w, column, ctrls) {
+        WeightedAvg: function (currVal, w, column, ctrls, all_values, recordArr) {
             var sumCol1xCol2 = 0;
-            var sumCol2 = ctrls.grid.jqxGrid('getcolumnaggregateddata', w.avgCompareColumn, ['sum']);
-            var rows = ctrls.grid.jqxGrid('getrows');
-            for (var i = 0; i < rows.length; i++) {
-                sumCol1xCol2 = sumCol1xCol2 + rows[i][w.avgCompareColumn] * rows[i][column];
-            }
-            var weightedAverage = sumCol1xCol2 / sumCol2.sum;
+            var sumCol2 = 0
+            recordArr.forEach(function (v, index) {
+                if (v !== null && v !== '') {
+                    sumCol1xCol2 = sumCol1xCol2 + (v[w.avgCompareColumn] * v[column]);
+                    sumCol2 += v[w.avgCompareColumn];
+                }
+            });
+
+            var weightedAverage = sumCol1xCol2 / sumCol2;
             return weightedAverage
         },
 

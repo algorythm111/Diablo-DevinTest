@@ -1582,7 +1582,20 @@ namespace EM.NCalc.Domain
                     break;
 
                 #endregion
+                #region RUNNING_SUM
+                case "RUNNING_SUM":
+                    
+                    if (function.Expressions.Length < 1)
+                        throw new ArgumentException("NOTNULL() takes at least 1 arguments");
 
+
+                    if (SkipActualEvaluation)
+                        ExcelNativeFormulaResult = function.Expressions[0];
+                    else
+                        Result = Convert.ToDouble(Evaluate(function.Expressions[0]));
+                    break;
+   
+                #endregion
                 default:
                     throw new ArgumentException("Function not found",
                         function.Identifier.Name);

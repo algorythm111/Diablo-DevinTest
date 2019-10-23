@@ -206,7 +206,7 @@ License: https://jqwidgets.com/license/
                 popupwidth: 'auto',
                 popupheight: 'auto',
                 columnmenuopening: null,
-                columnmenuclosing: null,
+                columnmenuclosing: null, 
                 // changes the sort state when the user clickes a column header.
                 // 0 - disables toggling.
                 // 1 - enables togging. Click on a column toggles the sort direction.
@@ -3251,7 +3251,7 @@ License: https://jqwidgets.com/license/
                 case "editable":
                 case "resizable":
                 case "draggable":
-                    if (propertyname == "editable") {
+                    if (propertyname == "editable") {  
                         if (value != oldvalue) {
                             if (this.editcell != null && this.endcelledit) {
                                 this.endcelledit(this.editcell.row, this.editcell.column, true, true);

@@ -940,13 +940,12 @@ namespace EM.Services.Controllers
 
                                         //Set Default type
                                         predictedDataType = "".GetType();
-
+                                        double[] arrrunningsum = {0};
                                         for (int j = 0; j < dsReportData.Tables[0].Rows.Count; j++)
                                         {
                                             e.EvaluateParameter += delegate (string name, ParameterArgs args)
                                             {
                                                 args.Result = dsReportData.Tables[0].Rows[j][name];
-
                                                 switch (dto.ColumnInformation.FirstOrDefault(t => t.SqlColumnName.ToLower() == name.ToLower()).ColumnTypeCode.Substring(0, 3))
                                                 {
                                                     case "dat":
@@ -970,6 +969,7 @@ namespace EM.Services.Controllers
                                                             else
                                                                 args.Result = dsReportData.Tables[0].Rows[j][name];
                                                         }
+                  
                                                         break;
 
                                                     case "cur":
@@ -991,6 +991,7 @@ namespace EM.Services.Controllers
                                                         break;
                                                 }
 
+
                                             };
 
                                             try
@@ -1005,7 +1006,16 @@ namespace EM.Services.Controllers
                                                 if (objResult.GetType().Name == "DateTime" && objResult != null && !customCol[d].FunctionName.Contains("NOW"))
                                                     dsReportData.Tables[0].Rows[j][newComputedColumnName] = Convert.ToDateTime(objResult).ToString("MM/dd/yyyy");
                                                 else
-                                                    dsReportData.Tables[0].Rows[j][newComputedColumnName] = objResult;
+                                                {
+                                                    if (customCol[d].FunctionName.Contains("RUNNING_SUM"))
+                                                    {
+                                                        arrrunningsum[0] = arrrunningsum[0] + Convert.ToDouble(objResult);
+                                                        dsReportData.Tables[0].Rows[j][newComputedColumnName] = objResult = arrrunningsum[0];
+                                                    }
+                                                    else  
+                                                        dsReportData.Tables[0].Rows[j][newComputedColumnName] = objResult;
+                                                }
+                                                   
 
                                             }
                                             catch (Exception ex)
