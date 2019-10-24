@@ -6,7 +6,7 @@ using EM.Entities.Exercises;
 
 namespace EM.Entities.LongShares
 {
-    [Table("EMS_LONG_SHARES_TRANSACTION1")]
+    [Table("EMS_LONG_SHARES_TRANSACTION")]
     public partial class EMS_LONG_SHARES_TRANSACTION
     {
         public EMS_LONG_SHARES_TRANSACTION()
