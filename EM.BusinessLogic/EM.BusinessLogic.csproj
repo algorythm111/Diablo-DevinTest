@@ -182,6 +182,7 @@
     <Compile Include="Awards\VestingTemplateOption.cs" />
     <Compile Include="Awards\VestingTemplateSegment.cs" />
     <Compile Include="Brokers\Advisor.cs" />
+    <Compile Include="Brokers\BrokerPartner.cs" />
     <Compile Include="Brokers\BrokerRelation.cs" />
     <Compile Include="Brokers\Schedule.cs" />
     <Compile Include="Brokers\CompanyBrokerSettings.cs" />

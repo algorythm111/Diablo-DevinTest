@@ -59,6 +59,7 @@ using Oracle.ManagedDataAccess.Client;
 using System.Data;
 using System.Data.Entity;
 using EM.BusinessLogic.Plans.Enums;
+using EM.DTO.Companies;
 
 namespace EM.Entities.Repositories
 {
@@ -491,8 +492,7 @@ namespace EM.Entities.Repositories
 
         public string GetCompanyName(int companyId)
         {
-            return
-                context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+            return context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
                     .Select(x => x.COMPANYNAME)
                     .FirstOrDefault();
         }
@@ -726,6 +726,19 @@ namespace EM.Entities.Repositories
         {
             var count = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Select(x => x.COMPANYID).Distinct().Count();
             return count;
+        }
+
+        public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
+        {
+            return context.PARTINT_ISSUERS
+                .Include(o => o.PARTINT_PARTNER)
+                .Include(o => o.PARTINT_PARTNER.BS__EMS_COMPANY)
+                .Where(o => o.COMPANYID == companyId)
+                .Select(o => (o != null && o.PARTINT_PARTNER != null) 
+                    ? new BrokerPartner {
+                        CompanyId = o.PARTINT_PARTNER.COMPANYID,
+                        CompanyName = o.PARTINT_PARTNER.BS__EMS_COMPANY.COMPANYNAME
+                    } : null).FirstOrDefault();
         }
 
         private SaveResult PersistCompany(Company company, int userId, bool createNew)

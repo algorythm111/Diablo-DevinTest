@@ -917,6 +917,12 @@
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.min.css">
       <DependentUpon>loader_v1.css</DependentUpon>
     </Content>
+    <Content Include="Content\Styles\tda.css">
+      <DependentUpon>tda.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\tda.min.css">
+      <DependentUpon>tda.css</DependentUpon>
+    </Content>
     <Content Include="Scripts\Angular\modules\account\account.factory.accountConstants.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
     <Content Include="Content\primary.css">
