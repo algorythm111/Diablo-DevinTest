@@ -5179,6 +5179,7 @@ namespace EM.Entities.Repositories
                 {
                   //  new OracleParameter("P_COMPANYID", OracleDbType.Int32, ParameterDirection.Input).Value = companyId,
                     new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value = customReport.ReportCode,
+                    new OracleParameter("P_REPORTTITLE", OracleDbType.Varchar2, ParameterDirection.Input).Value = customReport.ReportTitle,
                     new OracleParameter("P_INTERACTIVEDATA", OracleDbType.Clob, ParameterDirection.Input).Value = customReport.InteractiveJSON,
 
                 };
@@ -6815,6 +6816,7 @@ namespace EM.Entities.Repositories
                     context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_UPDATE_CUSTOM_REPORT(" +
                                                        //  "P_COMPANYID => :P_COMPANYID, " +
                                                        "P_REPORTCODE => :P_REPORTCODE, " +
+                                                       "P_REPORTTITLE => :P_REPORTTITLE, " +
                                                        "P_INTERACTIVEDATA => :P_INTERACTIVEDATA" +
                                                        ");" +
                                                        "END;", intrParametersForUpdate);
