@@ -9,6 +9,7 @@
             $localStorage.userProfileLocal.roleId === roleEnum.ESPP_REPORTS_ONLY ||
             $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS ||
             $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
+            currentContext.set("SETTINGS.COMPANY.ESPPGENERAL");
             $state.go("ESPPGeneral");
             return;
         }
