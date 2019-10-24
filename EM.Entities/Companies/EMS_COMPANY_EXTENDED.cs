@@ -530,6 +530,9 @@ namespace EM.Entities.Companies
         public string PPT_PRT_SHOWWARRANTS { get; set; }
 
         [StringLength(1)]
+        public string PPT_SHOWREVIEWESTIMATEDTAXES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PCW_VESTEDEXERCISABLE { get; set; }
 
         [StringLength(1)]

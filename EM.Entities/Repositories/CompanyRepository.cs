@@ -1722,6 +1722,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PRT_SHOWREPRICEDGRANTS = pp.ShowAllRepricedGrants ? "Y" : "N";
             entity.PPT_PRT_SHOWLONGSHARES = pp.ShowLongShares ? "Y" : "N";
             entity.PPT_PRT_SHOWWARRANTS = pp.ShowWarrants ? "Y" : "N";
+            entity.PPT_SHOWREVIEWESTIMATEDTAXES = pp.ShowReviewEstimatedTaxes ? "Y" : "N";
 
             // Portfolio Columns Settings
             // stock option
@@ -2042,7 +2043,8 @@ namespace EM.Entities.Repositories
                 ShowAllCanceledGrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWCANCELEDGRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowAllRepricedGrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWREPRICEDGRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowLongShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWLONGSHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
-                ShowWarrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWWARRANTS, "Y", StringComparison.InvariantCultureIgnoreCase)
+                ShowWarrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWWARRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowReviewEstimatedTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWREVIEWESTIMATEDTAXES, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
         /// <summary>
