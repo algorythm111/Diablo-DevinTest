@@ -191,7 +191,7 @@ namespace EM.Tests.RepositoryTests
             var actual = ((LongSharesRepository)LongSharesRepository).CategorizeLSTransactionShares(lotTrx);
 
             // Assert
-            Assert.Equal(60, actual.Sold);
+            Assert.Equal(50, actual.Sold);
             Assert.Equal(100, actual.PendingSale);
             Assert.Equal(200, actual.TransferedIntoPartner);
             Assert.Equal(10, actual.TransferedOutPartner);
