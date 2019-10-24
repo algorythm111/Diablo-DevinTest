@@ -919,7 +919,7 @@ License: https://jqwidgets.com/license/
 
         // collapses a group.
         collapsegroup: function (index, grplevel) {
-            //   console.log(grplevel)
+         //   console.log(grplevel)
             if (index >= 0 && index.toString().indexOf(".") === -1) {
                 return this._setrootgroupstate(index, false, undefined, undefined, grplevel);
             }
@@ -1225,7 +1225,8 @@ License: https://jqwidgets.com/license/
             for (subGroup in group.subGroups) {
                 var currentGroup = group.subGroups[subGroup];
 
-                if (!hidden) {
+                if (!hidden) { 
+                                     
                     self._setrowvisibility(currentGroup.visibleindex, hidden, false);
                 }
 
@@ -1252,9 +1253,9 @@ License: https://jqwidgets.com/license/
                     }
                 }
 
-                if (hidden) {
-                    if (!currentGroup.totalsrow) {
-                        self._setrowvisibility(currentGroup.visibleindex, hidden, false);
+                if (hidden) {    
+                   if(!currentGroup.totalsrow){              
+                    self._setrowvisibility(currentGroup.visibleindex, hidden, false);  
                     }   
                 }
             }
@@ -1857,6 +1858,7 @@ License: https://jqwidgets.com/license/
             if (this.groupsrenderer != null) {
                 /////////////////By Intelliswift to set date format
                 var column = this._getcolumnbydatafield(this.groups[renderrow.level]);
+                if (column !== null){
                 if (column.cellsformat) {
                     if ($.jqx.dataFormat) {
                         if ($.jqx.dataFormat.isDate(renderrow.group)) {
@@ -1866,6 +1868,7 @@ License: https://jqwidgets.com/license/
                             value = subModuleJ.setFormattedAggrData('ctrls', column.datafield, renderrow.group, 'number');
                         }
                     }
+                  }
                 }
                 var groupdata = { group: renderrow.group, level: renderrow.level, parent: renderrow.bounddata.parentItem, subGroups: renderrow.bounddata.subGroups, subItems: renderrow.bounddata.subItems, groupcolumn: this._getColumnText(this.groups[renderrow.level]).column };
                 var html = this.groupsrenderer(text + ': ' + value, value, expanded, groupdata);
@@ -1947,7 +1950,7 @@ License: https://jqwidgets.com/license/
                 else {
                     var scrollValue = this.hScrollBar.css('visibility') == 'hidden' ? 0 : this.hScrollInstance.max;
                     cellToRender.style.width = tablewidth + scrollValue - indent - scrollIndent + 'px';
-
+                  
                     var width = content.width();
                     content.css('margin-left', -width);
                 }
