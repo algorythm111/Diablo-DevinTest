@@ -292,6 +292,7 @@ namespace EM.Entities.Repositories
                                 resultDetails.Add((int)ConfirmationError.RSSALE_REQUEST_COMPLETE);
                             }
 
+                            // Check if there are no validation errors in the resultDetails
                             if (resultDetails.Count <= 0)
                             {
                                 // Create an entry in the ems_long_shares_event_log for the RSSalesConfirmation.
@@ -309,6 +310,16 @@ namespace EM.Entities.Repositories
                                 {
                                     resultDetails.Add((int)ConfirmationError.UNKNOWN);
                                 }
+                                else
+                                {
+                                    // If RSSale is complete, check if sharesdepositrequest is confirmed
+                                    // before updating lot status to 'Active'.
+                                    if (lsEventLog.EVENTSTATUS == _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)
+                                    && IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed)))
+                                    {
+                                        UpdateLotStatus(d.LotId, _lsEnumTranslator.TranslateLotStatus(LotStatus.Active));
+                                    }
+                                }
                             }
                         }
                         else
@@ -316,7 +327,6 @@ namespace EM.Entities.Repositories
                             // Add error code to resultDetails
                             resultDetails.Add((int)ConfirmationError.LOT_ID_NOT_FOUND);
                         }
-
                     }
                     catch (Exception ex)
                     {
@@ -564,6 +574,7 @@ namespace EM.Entities.Repositories
         public ISaveResult CreateSharesDepositRequest(int companyId, List<int> lotIds)
         {
             var result = new SaveResult();
+            var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
 
             foreach (int lotId in lotIds)
             {
@@ -579,7 +590,7 @@ namespace EM.Entities.Repositories
                         // If Acquisition source is RSRelease and Tax Payment Method = STC
                         // Queue long shares lot RSSale Transaction 
                         if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease)
-                        && lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == "STC")
+                        &&  lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == sellToCover)
                         {
                             QueueLongSharesLots(lot, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale));
                         }
@@ -1525,6 +1536,7 @@ namespace EM.Entities.Repositories
             }
             else if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease))
             {
+                var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
                 var rstaxevent = context.EMS_RS_TAXABLE_EVENTS
                                       .Where(e => e.RSTAXABLEEVENTID == lot.RSTAXABLEEVENTID)
                                       .Select(e => new
@@ -1543,8 +1555,9 @@ namespace EM.Entities.Repositories
                                                                         : e.RSTAXEVENTTYPECODE)
                                       }).FirstOrDefault();
 
-                taxFundingAmount = (string.IsNullOrEmpty(eventType) ? rstaxevent.TaxFundingAmount  
-                                                                    : ((rstaxevent.TaxPaymentMethod == "STC") ? rstaxevent.TaxFundingAmount : 0));          
+                taxFundingAmount = (string.IsNullOrEmpty(eventType) 
+                    ? rstaxevent.TaxFundingAmount  
+                    : ((rstaxevent.TaxPaymentMethod == sellToCover) ? rstaxevent.TaxFundingAmount : 0));          
             }
 
             return taxFundingAmount;
@@ -2097,10 +2110,25 @@ namespace EM.Entities.Repositories
                         // Update Lot Status based on the sum of the Shares Deposit Confirmed successfully.
                         decimal totalSharesConfirmed = GetTotalSharesConfirmed(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed));
                         if (depositConfirmedResult.Result == (int)ResultCodes.SUCCESSFUL
-                        &&  totalSharesConfirmed >= lsLot.NUMBEROFSHARES 
+                        &&  totalSharesConfirmed >= lsLot.NUMBEROFSHARES
                         &&  lsLot.STATUS != _lsEnumTranslator.TranslateLotStatus(LotStatus.Active))
                         {
-                            lsLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+                            // Check if Acquisition source is RSRelease and Tax Payment Method = STC
+                            var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
+                            if (lsLot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease)
+                            &&  lsLot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == sellToCover)
+                            {
+                                // Make sure RSSaleRequest is complete before setting Lot Status to 'Active'
+                                if (IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)))
+                                {
+                                    lsLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+                                }
+                            }
+                            else
+                            {
+                                // Update lot status to Active for other acquisition source 
+                                lsLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+                            }
                         }
                     }
                     context.SaveChanges();
