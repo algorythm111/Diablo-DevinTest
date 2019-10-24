@@ -1945,32 +1945,25 @@ namespace EM.Entities.Repositories
             return response;
         }
 
-        private IEnumerable<string> GetLotSaleFilter()
-        {
-            return new[]
-            {
-                _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed),
-                _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Created),
-                _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending),
-                _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold)
-            };
-        }
-
         private IEnumerable<LotTransactionDetails> GetLotTransactionDetailsRaw(int lotId, int equityHolderId)
         {
-            var filter = GetLotSaleFilter();
-            var saleTrx = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
+            string saleTrx = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
+            var processedSales = new[]
+            {
+                _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed),
+                _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold)
+            };
+
             return context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Where(lot => lot.EQUITYHOLDERID == equityHolderId && lot.LOTID == lotId)
                 .SelectMany(lot => lot.EMS_LONG_SHARES_TRANSACTION)
-                .Where(trx => trx.TRANSACTIONTYPE == saleTrx && filter.Contains(trx.STATUS))
+                .Where(trx => trx.TRANSACTIONTYPE == saleTrx && processedSales.Contains(trx.STATUS))
                 .Select(trx => new LotTransactionDetails
                 {
                     SaleId = (int)trx.TRANSACTIONID,
                     TransactionType = "Sale",
                     SalePrice = trx.SALEPRICE,
-                    // TODO use correct calculations
-                    Shares = trx.SHARESFILLED ?? trx.SHARESREQUESTED,
+                    Shares = trx.SHARESFILLED,
                     DateExecuted = trx.FULFILLDATETIME,
                     SaleStatus = trx.STATUS,
                     TransactionDate = trx.DATETIMECREATED
@@ -2084,6 +2077,7 @@ namespace EM.Entities.Repositories
         private void UpdateLotStatus(int lotId, string lotStatus)
         {
             var lot = context.EMS_LONG_SHARES_LOTS.Where(l => l.LOTID == lotId).FirstOrDefault();
+            if (lot == null) { return; }
             lot.STATUS = lotStatus;
             lot.LASTMODDATETIME = DateTime.Now;
         }
@@ -2742,10 +2736,6 @@ namespace EM.Entities.Repositories
             };
             context.EMS_ORDERS.Add(newOrder);
             context.SaveChanges();
-
-            // TODO ems_order and ems_fix_order brokerids should be different!!!
-            // see pkg_ems_fix_support.GetBrokerAdvisorInfo
-            // brokerId -> ems_order, fixBrokerId -> ems_fix_order
 
             (int fixOrderId, string errorMessage) = _fixService.CreateFIXOrder(
                 webserviceHost,
