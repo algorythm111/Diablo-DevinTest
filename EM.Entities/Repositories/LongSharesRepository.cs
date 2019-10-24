@@ -39,15 +39,17 @@ namespace EM.Entities.Repositories
     public class LongSharesRepository : SessionInfoRepository, ILongSharesRepository
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-        private readonly AwardEnumTranslator _awardEnumTranslator;
-        private readonly TaxEnumTranslator _taxEnumTranslator;
+        private readonly Lazy<AwardEnumTranslator> _awardEnumTranslator;
+        private readonly Lazy<ExerciseEnumTranslator> _exerciseEnumTranslator;
+        private readonly Lazy<FeatureCodeEnumTranslator> _featureCodeEnumTranslator;
+        private readonly Lazy<TaxEnumTranslator> _taxEnumTranslator;
+        private readonly Lazy<TransactionEnumTranslator> _transactionEnumTranslator;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IFeatureRepository _featureRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly IXignite _xignite;
         private readonly IFIXService _fixService;
-        public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
         public const string LOT_SALE_INVALID_DTO_ERR = "LotSaleInvalidDtoError";
         public const string LOT_SALE_SHARES_BALANCE_ERR = "LotSaleSharesBalanceError";
@@ -59,8 +61,11 @@ namespace EM.Entities.Repositories
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
             LongSharesEnumTranslator longSharesEnumTranslator, IXignite xignite, IFIXService fixService) : base(databaseContext)
         {
-            _awardEnumTranslator = new AwardEnumTranslator();
-            _taxEnumTranslator = new TaxEnumTranslator();
+            _awardEnumTranslator = new Lazy<AwardEnumTranslator>();
+            _exerciseEnumTranslator = new Lazy<ExerciseEnumTranslator>();
+            _featureCodeEnumTranslator = new Lazy<FeatureCodeEnumTranslator>();
+            _taxEnumTranslator = new Lazy<TaxEnumTranslator>();
+            _transactionEnumTranslator = new Lazy<TransactionEnumTranslator>();
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _featureRepository = featureRepository;
@@ -434,8 +439,7 @@ namespace EM.Entities.Repositories
 
         public void ProcessQueuedLotTransactions()
         {
-            var featureCodeEnumTranslator = new FeatureCodeEnumTranslator();
-            var featureCode = featureCodeEnumTranslator.TranslateFeatureCode(FeatureCode.LongShares);
+            var featureCode = _featureCodeEnumTranslator.Value.TranslateFeatureCode(FeatureCode.LongShares);
             try
             {
                 var partners = context.EMS_FEATURE_PARTNERS
@@ -713,15 +717,11 @@ namespace EM.Entities.Repositories
         {
             GenerateLotsFromFilledOptionExerciseOrders();
 
-            // Create an instance of Enum Translator
-            var awardTranslator = new AwardEnumTranslator();
-            var transactionTranslator = new TransactionEnumTranslator();
-            var exerciseTranslator = new ExerciseEnumTranslator();
             var cancelledSaleStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Cancelled);
             var soldSaleStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold);
             var pendingSaleStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
             var saleTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
-            var transactionTypeCode = transactionTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
+            var transactionTypeCode = _transactionEnumTranslator.Value.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
 
             var pendingSales = context.EMS_LONG_SHARES_TRANSACTIONS
                 .Include(t => t.EMS_ORDER.EMS_FIX_ORDER)
@@ -741,7 +741,7 @@ namespace EM.Entities.Repositories
                 try
                 {
                     // Get Order Status
-                    var orderStatus = transactionTranslator.TranslateOrderStatus(pendingSale.EMS_ORDER.STATUS, true);
+                    var orderStatus = _transactionEnumTranslator.Value.TranslateOrderStatus(pendingSale.EMS_ORDER.STATUS, true);
                     // Check if status = 'FILLED', 
                     if (orderStatus == OrderStatus.Filled)
                     {
@@ -779,8 +779,7 @@ namespace EM.Entities.Repositories
 
         public ISaveResult CreateLot(int companyId, int equityHolderId, int sourceId, string sourceEvent)
         {
-            var featureTranslator = new FeatureCodeEnumTranslator();
-            string featureCode = featureTranslator.TranslateFeatureCode(FeatureCode.LongShares);
+            string featureCode = _featureCodeEnumTranslator.Value.TranslateFeatureCode(FeatureCode.LongShares);
             bool isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureCode, companyId).Enabled;
 
             // Check if Long shares feature is enabled.
@@ -1613,12 +1612,11 @@ namespace EM.Entities.Repositories
                 .ToList();
 
             // in-memory calculations
-            var awardTrans = new AwardEnumTranslator();
             foreach (var dto in lotDtos)
             {
                 if (!string.IsNullOrEmpty(dto.granttype))
                 {
-                    dto.granttype = awardTrans.TranslateAwardType(dto.granttype).ToString();
+                    dto.granttype = _awardEnumTranslator.Value.TranslateAwardType(dto.granttype).ToString();
                 }
 
                 dto.sourceid = this.GetLotSourceId(
@@ -1715,7 +1713,6 @@ namespace EM.Entities.Repositories
             if (lotDetails == null) { return null; }
 
             // in-memory calculations
-            var awardTrans = new AwardEnumTranslator();
             lotDetails.sourceid = this.GetLotSourceId(lotDetails.sourceevent,
                 lotDetails.purchasePeriodNumber,
                 lotDetails.offeringPeriodNumber,
@@ -1750,7 +1747,7 @@ namespace EM.Entities.Repositories
         private IQueryable<LotWithMeta> GetLotDataWithMetaQry(int companyId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
         {
-            var sellAllMethodValue = _awardEnumTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
+            var sellAllMethodValue = _awardEnumTranslator.Value.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
 
             var exercisesAndGrants = this.context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
                 .Include(e => e.BS__EMS_OPTION_GRANT);
@@ -2293,11 +2290,10 @@ namespace EM.Entities.Repositories
 
                 // Do not create/update lot for Option Type Code = 'CSAR'
                 // or exercise status not in ['T' (Transacted), 'S' (Settled)]
-                var exerTranslator = new ExerciseEnumTranslator();
                 string[] allowedExerciseStatus = new string[]
                 {
-                    exerTranslator.TranslateExerciseStatus(ExerciseStatus.Transacted),
-                    exerTranslator.TranslateExerciseStatus(ExerciseStatus.Settled)
+                    _exerciseEnumTranslator.Value.TranslateExerciseStatus(ExerciseStatus.Transacted),
+                    _exerciseEnumTranslator.Value.TranslateExerciseStatus(ExerciseStatus.Settled)
                 };
                 if (exerciseData.optionTypeCode == "CSAR" 
                 || !allowedExerciseStatus.Contains(exerciseData.status))
@@ -2683,8 +2679,7 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            var transactionTranslator = new TransactionEnumTranslator();
-            var lsTransactionTypeCode = transactionTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
+            var lsTransactionTypeCode = _transactionEnumTranslator.Value.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
 
             var newOrder = new EMS_ORDER
             {
@@ -2757,12 +2752,10 @@ namespace EM.Entities.Repositories
             {
                 var start = starting ?? DateTime.Today;
                 var end = ending ?? DateTime.Now;
-                var exerciseTranslator = new ExerciseEnumTranslator();
-                var settled = exerciseTranslator.TranslateExerciseStatus(ExerciseStatus.Settled);
-                var transacted = exerciseTranslator.TranslateExerciseStatus(ExerciseStatus.Transacted);
+                var settled = _exerciseEnumTranslator.Value.TranslateExerciseStatus(ExerciseStatus.Settled);
+                var transacted = _exerciseEnumTranslator.Value.TranslateExerciseStatus(ExerciseStatus.Transacted);
 
-                var transactionTranslator = new TransactionEnumTranslator();
-                var orderFilled = transactionTranslator.TranslateOrderStatus(OrderStatus.Filled, useOracleCode: true);
+                var orderFilled = _transactionEnumTranslator.Value.TranslateOrderStatus(OrderStatus.Filled, useOracleCode: true);
 
                 //TODO: Only include if equity holder has an account number (ems_participant_advisor)
                 var missingLotData = context.BS__EMS_STOCK_OPTION_EXERCISES
@@ -2863,6 +2856,363 @@ namespace EM.Entities.Repositories
             }
         }
 
+        private void SplitPartiallyFilledLotOrders(DateTime? starting = null, DateTime? ending = null)
+        {
+            var start = starting ?? DateTime.Today;
+            var end = ending ?? DateTime.Now;
+
+            var status = new[] {
+                _transactionEnumTranslator.Value.TranslateOrderStatus(OrderStatus.PartialFill, useOracleCode: true),
+                _transactionEnumTranslator.Value.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true)};
+            var transactionTypeCode = _transactionEnumTranslator.Value.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
+
+            var splitOrderIds = context.EMS_ORDERS
+                .Include(f => f.EMS_FIX_ORDER)
+                .Where(x => x.TRANSACTIONTYPECODE != null
+                    && x.STATUS != null
+                    && x.TRANSACTIONTYPECODE == transactionTypeCode
+                    && ((x.EMS_FIX_ORDER.TRANSACTIONDATETIME.HasValue && (x.EMS_FIX_ORDER.TRANSACTIONDATETIME.Value >= start))
+                        || (x.STATUSLASTUPDATED >= start))
+                    && ((x.EMS_FIX_ORDER.TRANSACTIONDATETIME.HasValue && (x.EMS_FIX_ORDER.TRANSACTIONDATETIME.Value <= end))
+                        || (x.STATUSLASTUPDATED <= end))
+                    && status.Contains(x.STATUS)
+                    && x.EMS_FIX_ORDER.FILLEDQUANTITY > 0)
+                .Select(x => x.ORDERID)
+                .ToList();
+
+            if (splitOrderIds != null && splitOrderIds.Count > 0)
+            {
+                foreach (var orderId in splitOrderIds)
+                {
+                    try
+                    {
+                        SplitLotSales(GetLotSaleInfo(orderId));
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"Hangfire: Unable to perform end of day split of long share sales for order (Order ID: {orderId})", ex);
+                    }
+                }
+            }
+        }
+
+        private void CancelLimitAndExpiredLotSaleOrders()
+        {
+            var saleType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale).ToUpper();
+            var orderActions = new[] {
+                _transactionEnumTranslator.Value.TranslateOrderActionType(OrderActionType.DayLimit, useOracleCode: true),
+                _transactionEnumTranslator.Value.TranslateOrderActionType(OrderActionType.GoodTillCancelled, useOracleCode: true),
+                _transactionEnumTranslator.Value.TranslateOrderActionType(OrderActionType.Market, useOracleCode: true),
+                _transactionEnumTranslator.Value.TranslateOrderActionType(OrderActionType.NonMarketSale, useOracleCode: true)};
+            var orderStatus = new[] {
+                _transactionEnumTranslator.Value.TranslateOrderStatus(OrderStatus.PartialFill, useOracleCode: true),
+                _transactionEnumTranslator.Value.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true)};
+            var transactionStatusPending = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
+            var transactionTypeCode = _transactionEnumTranslator.Value.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
+
+            var cancelOrderIds = context.EMS_LONG_SHARES_TRANSACTIONS
+                .Include(o => o.EMS_ORDER)
+                .Where(x => x.TRANSACTIONTYPE != null
+                    && x.STATUS != null
+                    && x.ORDERID.HasValue
+                    && x.EMS_ORDER.TRANSACTIONTYPECODE != null
+                    && x.EMS_ORDER.STATUS != null
+                    && x.EMS_ORDER.ACTION != null
+                    && x.TRANSACTIONTYPE.ToUpper() == saleType
+                    && x.STATUS == transactionStatusPending
+                    && x.EMS_ORDER.TRANSACTIONTYPECODE == transactionTypeCode
+                    && x.EMS_ORDER.ORDEREXPIRATIONDATE < DateTime.Today.AddDays(1)
+                    && orderStatus.Contains(x.EMS_ORDER.STATUS)
+                    && orderActions.Contains(x.EMS_ORDER.ACTION))
+                .Select(x => x.ORDERID.Value)
+                .Distinct()
+                .ToList();
+
+            CancelFixResult cancelFixResult;
+            CancelCreatedContext cancelCreatedContext;
+            var orderStatusCancelled = _transactionEnumTranslator.Value.TranslateOrderStatus(OrderStatus.Cancelled, useOracleCode: true);
+            var orderStatusErroredOut = _transactionEnumTranslator.Value.TranslateOrderStatus(OrderStatus.ErroredOut, useOracleCode: true);
+            var orderStatusPendingCancellation = _transactionEnumTranslator.Value.TranslateOrderStatus(OrderStatus.PendingCancellation, useOracleCode: true);
+            var orderExpired = _exerciseEnumTranslator.Value.TranslateExerciseCancellationReason(ExerciseCancellationReason.OrderExpired);
+            var systemError = _exerciseEnumTranslator.Value.TranslateExerciseCancellationReason(ExerciseCancellationReason.SystemError);
+            var transactionStatusCancelled = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Cancelled);
+            var transactionStatusPendingCancel = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.CancelPending);
+            string saleSatus;
+            LotSaleInfo saleInfo;
+            bool supressFixMessage;
+            var userId = -121;
+            foreach (var orderId in cancelOrderIds)
+            {
+                try
+                {
+                    saleInfo = GetLotSaleInfo(orderId);
+
+                    cancelCreatedContext = CancelCreatedContext.Cancel;
+                    saleInfo.Order.CANCELLATIONREASONID = orderExpired;
+                    saleInfo.Order.LASTMODDATETIME = DateTime.Now;
+                    saleInfo.Order.LASTMODUSERID = userId;
+                    saleInfo.Order.STATUS = orderStatusCancelled;
+                    saleSatus = transactionStatusCancelled;
+
+                    if (saleInfo.Order.EMS_FIX_ORDER != null)
+                    {
+                        //FIX messages are not sent if...
+                        //   Canceled reason is the order has expired
+                        //   AND "STOPFIXEXPIRELIMITCANCELORDMSG" is 'Y' (default in 'N')
+                        //   AND "TIMEINFORCE" is 0 (Day)
+                        supressFixMessage = saleInfo.Order.BROKERID.HasValue
+                                && _transactionEnumTranslator.Value.TranslateFixTimeEnforce(saleInfo.Order.EMS_FIX_ORDER.TIMEINFORCE) == FixTimeInForce.Day
+                                && "Y".Equals(
+                                    context.EMS_COMPANY_BROKERS.Where(x => x.COMPANYID == saleInfo.Order.COMPANYID
+                                        && x.BROKERID == saleInfo.Order.BROKERID.Value).Select(x => x.STOPFIXEXPIRELIMITCANCELORDMSG).FirstOrDefault()
+                                    , StringComparison.InvariantCultureIgnoreCase);
+
+                        cancelFixResult = CancelFixOrder(saleInfo.Order.EMS_FIX_ORDER, userId, supressFixMessage);
+
+                        if (cancelFixResult.Successful)
+                        {
+                            if (cancelFixResult.FixOrderId.HasValue)
+                            {
+                                saleInfo.Order.STATUS = orderStatusPendingCancellation;
+                                saleSatus = transactionStatusPendingCancel;
+                                cancelCreatedContext = CancelCreatedContext.CancelPending;
+                            }
+                        }
+                        else
+                        {
+                            saleInfo.Order.CANCELLATIONREASONID = systemError;
+                            saleInfo.Order.STATUS = orderStatusErroredOut;
+                            saleInfo.Order.STATUSMESSAGE = cancelFixResult.Messages;
+                        }
+                    }
+
+                    if (saleInfo.PartialFillAmount > 0)
+                    {
+                        SplitLotSales(saleInfo, cancelCreatedContext);
+                    }
+
+                    if (saleInfo.SaleRecords != null)
+                    {
+                        foreach (var sale in saleInfo.SaleRecords.Where(x => transactionStatusPending.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)))
+                        {
+                            sale.LASTMODDATETIME = DateTime.Now;
+                            sale.STATUS = saleSatus;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Hangfire: Unable to cancel limit and/or expired order and/or long share sales for order (Order ID: {orderId})", ex);
+                }
+            }
+            context.SaveChanges();
+        }
+
+        private CancelFixResult CancelFixOrder(EMS_FIX_ORDER fixOrder, decimal userId, bool supressFixMessage = false)
+        {
+            var result = new CancelFixResult();
+            var messages = new Lazy<List<string>>();
+            if (fixOrder == null)
+            {
+                throw new ArgumentNullException(nameof(fixOrder));
+            }
+            result.Successful = true;
+            if (string.IsNullOrWhiteSpace(fixOrder.FIXMESSAGETYPE))
+            {
+                result.Successful = false;
+                messages.Value.Add($"FIX order message type \"{fixOrder.FIXMESSAGETYPE ?? "null"}\" is invalid. Cancellation prohibited.");
+            }
+            else if (_transactionEnumTranslator.Value.TranslateFixMessageType(fixOrder.FIXMESSAGETYPE) == FixMessageType.OrderCancel)
+            {
+                result.Successful = false;
+                messages.Value.Add($"Cancellation of FIX order message type {fixOrder.FIXMESSAGETYPE} ({nameof(FixMessageType.OrderCancel)}) prohibited.");
+            }
+            if (string.IsNullOrWhiteSpace(fixOrder.STATUS))
+            {
+                result.Successful = false;
+                messages.Value.Add($"FIX order status \"{fixOrder.FIXMESSAGETYPE ?? "null"}\" is invalid. Cancellation prohibited.");
+            }
+            else if (_transactionEnumTranslator.Value.TranslateFixOrderStatus(fixOrder.STATUS) == FixOrderStatus.Complete)
+            {
+                result.Successful = false;
+                messages.Value.Add($"Cancellation of FIX order status {fixOrder.STATUS} ({nameof(FixOrderStatus.Complete)}) prohibited.");
+            }
+            if (fixOrder.BROKERID.HasValue)
+            {
+                if (string.IsNullOrWhiteSpace(context.EMS_FIX_BROKER_SESSIONS.Where(x => x.BROKERID == fixOrder.BROKERID.Value).Select(x => x.SESSIONID).FirstOrDefault()))
+                {
+                    result.Successful = false;
+                    messages.Value.Add($"FIX session not found for broker ID {fixOrder.BROKERID.Value}. Cancellation prohibited.");
+                }
+            }
+            else
+            {
+                result.Successful = false;
+                messages.Value.Add($"FIX order broker ID is null. Cancellation prohibited.");
+            }
+
+            if (!result.Successful)
+            {
+                result.Messages = string.Join(", ", messages);
+                return result;
+            }
+
+            if (_transactionEnumTranslator.Value.TranslateFixOrderStatus(fixOrder.STATUS) != FixOrderStatus.Pending && !supressFixMessage)
+            {
+                result.FixOrderId = context.Database.SqlQuery<decimal>("select seq_ems_fix_order.nextval from dual").FirstOrDefault();
+                var newFixOrder = new EMS_FIX_ORDER()
+                {
+                    ACCOUNTNUMBER = fixOrder.ACCOUNTNUMBER,
+                    BROKERID = fixOrder.BROKERID,
+                    BROKERNAME = fixOrder.BROKERNAME,
+                    COMPANYID = fixOrder.COMPANYID,
+                    FIXMESSAGETYPE = _transactionEnumTranslator.Value.TranslateFixMessageType(FixMessageType.OrderCancel),
+                    FIXORDERID = result.FixOrderId.Value,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = userId,
+                    ORDERID = fixOrder.ORDERID,
+                    ORIGINALFIXORDERID = fixOrder.FIXORDERID,
+                    //PARTIALFILLEDQUANTITY = fixOrder.FILLEDQUANTITY,
+                    PARTIALFILLEDQUANTITY = 0,
+                    PARTIALFILLFIRSTFIXORDERID = fixOrder.FIXORDERID,
+                    PRICE = fixOrder.PRICE,
+                    SESSIONID = fixOrder.SESSIONID,
+                    //SHAREQUANTITY = fixOrder.SHAREQUANTITY - fixOrder.FILLEDQUANTITY,
+                    SHAREQUANTITY = fixOrder.SHAREQUANTITY,
+                    SIDE = _transactionEnumTranslator.Value.TranslateFixSide(FixSide.Sell),
+                    STATUS = _transactionEnumTranslator.Value.TranslateFixOrderStatus(FixOrderStatus.Pending),
+                    TICKERSYMBOL = fixOrder.TICKERSYMBOL,
+                    TRANSACTIONDATETIME = DateTime.Now,
+                    TRANSACTIONID = fixOrder.TRANSACTIONID,
+                    TRANSACTIONTYPEID = fixOrder.TRANSACTIONTYPEID
+                };
+                context.EMS_FIX_ORDERS.Add(newFixOrder);
+                context.EMS_FIX_ORDER_LOG.Add(new EMS_FIX_ORDER_LOG()
+                {
+                    ACCOUNTNUMBER = newFixOrder.ACCOUNTNUMBER,
+                    BROKERID = newFixOrder.BROKERID,
+                    BROKERNAME = newFixOrder.BROKERNAME,
+                    COMPANYID = newFixOrder.COMPANYID,
+                    FIXMESSAGETYPE = newFixOrder.FIXMESSAGETYPE,
+                    FIXORDERID = newFixOrder.FIXORDERID,
+                    LASTMODDATETIME = newFixOrder.LASTMODDATETIME,
+                    LASTMODUSERID = newFixOrder.LASTMODUSERID,
+                    ORIGINALFIXORDERID = newFixOrder.ORIGINALFIXORDERID,
+                    PARTIALFILLEDQUANTITY = newFixOrder.PARTIALFILLEDQUANTITY,
+                    PARTIALFILLFIRSTFIXORDERID = newFixOrder.PARTIALFILLFIRSTFIXORDERID,
+                    PRICE = newFixOrder.PRICE,
+                    SEQUENCENUMBER = 1,
+                    SESSIONID = newFixOrder.SESSIONID,
+                    SHAREQUANTITY = newFixOrder.SHAREQUANTITY,
+                    SIDE = newFixOrder.SIDE,
+                    STATUS = newFixOrder.STATUS,
+                    TICKERSYMBOL = newFixOrder.TICKERSYMBOL,
+                    TIMESTAMP = DateTime.Now,
+                    TRANSACTIONDATETIME = newFixOrder.TRANSACTIONDATETIME,
+                    TRANSACTIONID = newFixOrder.TRANSACTIONID,
+                    TRANSACTIONTYPEID = newFixOrder.TRANSACTIONTYPEID
+                });
+            }
+            else
+            {
+                fixOrder.STATUS = _transactionEnumTranslator.Value.TranslateFixOrderStatus(FixOrderStatus.Complete);
+                fixOrder.BROKERSTATUS = "CANCELLED";
+                fixOrder.STATUSMESSAGE = "Cancelled";
+            }
+            return result;
+        }
+
+        private void SplitLotSales(LotSaleInfo saleInfo, CancelCreatedContext context = CancelCreatedContext.None)
+        {
+            if (saleInfo == null)
+            {
+                throw new ArgumentNullException(nameof(saleInfo));
+            }
+            var pendingStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
+            var soldStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
+            string createdSaleStatus = pendingStatus;
+            if (context == CancelCreatedContext.Cancel)
+            {
+                createdSaleStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Cancelled);
+            }
+            else if(context == CancelCreatedContext.CancelPending)
+            {
+                createdSaleStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.CancelPending);
+            }
+
+            if (saleInfo.SaleRecords != null && saleInfo.SaleRecords.Count > 0)
+            {
+                //Iterate over the sale records that are not finished (ordered by lot ID, FIFO)
+                foreach (var sale in saleInfo.SaleRecords.Where(x => pendingStatus.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase))
+                    .OrderBy(x => x.EMS_LONG_SHARES_LOT.LOTID))
+                {
+                    if (saleInfo.PartialFillAmount <= 0) break; //No shares left to process
+
+                    sale.FULFILLDATETIME = DateTime.Now;
+                    sale.LASTMODDATETIME = DateTime.Now;
+                    sale.SALEPRICE = saleInfo.Order.EMS_FIX_ORDER.PRICE;
+                    sale.STATUS = soldStatus;
+                    if (sale.SHARESREQUESTED <= saleInfo.PartialFillAmount)
+                    {
+                        //Partial amount completely fills sale record (possibly with left overs)
+                        sale.SHARESFILLED = sale.SHARESREQUESTED;
+                        saleInfo.PartialFillAmount = saleInfo.PartialFillAmount - sale.SHARESREQUESTED;
+                    }
+                    else
+                    {
+                        //Partial amount only fills part of the sale record resulting in a new sale record (split)
+                        sale.SHARESFILLED = saleInfo.PartialFillAmount;
+                        CreateLongShareTransaction(new EMS_LONG_SHARES_TRANSACTION
+                        {
+                            DATETIMECREATED = DateTime.Now,
+                            LOTID = sale.LOTID,
+                            ORDERID = sale.ORDERID,
+                            SHARESREQUESTED = sale.SHARESREQUESTED - saleInfo.PartialFillAmount,
+                            STATUS = createdSaleStatus
+                        }, LSTransactionType.Sale);
+                        saleInfo.PartialFillAmount = 0;
+                    }
+                }
+            }
+        }
+
+        private LotSaleInfo GetLotSaleInfo(decimal orderId)
+        {
+            var saleInfo = new LotSaleInfo();
+            var saleType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale).ToUpper();
+
+            saleInfo.SaleRecords = context.EMS_LONG_SHARES_TRANSACTIONS.Where(x => x.ORDERID != null
+                    && x.ORDERID == orderId
+                    && x.TRANSACTIONTYPE.ToUpper() == saleType)
+               .Include(o => o.EMS_ORDER.EMS_FIX_ORDER)
+               .Include(l => l.EMS_LONG_SHARES_LOT).ToList();
+
+            if (saleInfo.SaleRecords.Any())
+            {
+                //Get the order.  All records have the same order so we only need the first (error if not found).
+                saleInfo.Order = saleInfo.SaleRecords.FirstOrDefault(x => x.ORDERID == orderId).EMS_ORDER;
+
+                var projector = GetTrxProjector();
+                saleInfo.LotTransactionSummary = CategorizeLSTransactionShares(saleInfo.SaleRecords.Select(x => projector.Invoke(x)).ToList());
+
+                if (saleInfo.Order.EMS_FIX_ORDER != null && saleInfo.Order.EMS_FIX_ORDER.FILLEDQUANTITY > 0)
+                {
+                    //Partially filled amount is the filled quantity from the order
+                    //minus the sum of the shares filled from the associated sale records that are completed
+                    saleInfo.PartialFillAmount = saleInfo.Order.EMS_FIX_ORDER.FILLEDQUANTITY - saleInfo.LotTransactionSummary.Sold;
+                }
+            }
+            else
+            {
+                saleInfo.Order = context.EMS_ORDERS.Include(f => f.EMS_FIX_ORDER).FirstOrDefault(x => x.ORDERID == orderId);
+            }
+            if (saleInfo.Order == null)
+            {
+                throw new KeyNotFoundException($"Unable to get lot sale information for order. Order not found (Order ID: {orderId}).");
+            }
+            return saleInfo;
+        }
+
         private decimal? GetTotalFeesForExercise(int companyId, int exerciseId, int equityHolderId)
         {
             try
@@ -2883,14 +3233,14 @@ namespace EM.Entities.Repositories
                 {                    
                     string[] qualifiedGrantPaymentMethods = new string[]
                     {
-                        _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.CashCheck),
-                        _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.FromAccount)
+                        _awardEnumTranslator.Value.TranslateAwardPaymentMethod(AwardPaymentMethod.CashCheck),
+                        _awardEnumTranslator.Value.TranslateAwardPaymentMethod(AwardPaymentMethod.FromAccount)
                     };
 
                     string[] qualifiedTaxPaymentMethods = new string[]
                     {
-                        _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.CashCheck),
-                        _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount)
+                        _taxEnumTranslator.Value.TranslateTaxPaymentMethod(TaxPaymentMethod.CashCheck),
+                        _taxEnumTranslator.Value.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount)
                     };
 
                     // TotalExerciseCost is computed as TotalGrantPrice + TotalTaxesDue (See EM.BusinessLogic\Transactions\OptionExercise.cs)
@@ -2972,6 +3322,21 @@ namespace EM.Entities.Repositories
         {
             public string AccountNumber { get; set; }
             public decimal? AdvisorId { get; set; }
+        }
+
+        private class LotSaleInfo
+        {
+            public EMS_ORDER Order { get; set; }
+            public List<EMS_LONG_SHARES_TRANSACTION> SaleRecords { get; set; }
+            public LotTransactionSummary LotTransactionSummary { get; set; }
+            public decimal PartialFillAmount { get; set; }
+        }
+
+        private enum CancelCreatedContext
+        {
+            None,
+            Cancel,
+            CancelPending
         }
     }
 }
