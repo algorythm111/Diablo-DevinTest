@@ -1299,15 +1299,15 @@ var subModuleG = (function (jqxGrid, window) {
             });
             ctrls.grid.jqxGrid('endupdate');
         }
-        if (customSaveState.customJqxState.showhidedetails) {
-            if (customSaveState.customJqxState.showhidedetails.length !== 0) {
-                var showhideArr = customSaveState.customJqxState.showhidedetails;
-                console.log(showhideArr);
-                $.each(showhideArr, function (i, el) {
-                    showhideGroupDetails(ctrls, true, el.columnname);
-                });
-            }
-        }
+        // if (customSaveState.customJqxState.showhidedetails) {
+        //     if(customSaveState.customJqxState.showhidedetails.length !== 0){
+        //         var showhideArr = customSaveState.customJqxState.showhidedetails;
+        //         $.each(showhideArr, function (i, el) {
+        //             showhideGroupDetails(ctrls, true, el.elName, false);
+        //         });
+        //     }           
+        // }
+
         // console.log("columnreorder start time-" + new Date().toLocaleString())
         // if (customSaveState.customJqxState.columnreorder !== undefined) {
         //     if (customSaveState.customJqxState.columnreorder.length !== 0) {
@@ -1831,7 +1831,7 @@ var subModuleG = (function (jqxGrid, window) {
         CustomJQX.setCustomSaveStateObj(_customState);
     }
     //////////////////////// show / hide details ////////////////////////////
-    var showhideGroupDetails = function (ctrls, collapseGroup, columnname) {
+    var showhideGroupDetails = function (ctrls, collapseGroup, columnname, updateState) {
         var groupsCount = ctrls.grid.jqxGrid('groups');
         var grouplevel = groupsCount.indexOf(columnname);
         ctrls.grid.jqxGrid({ grouplevel: grouplevel });
@@ -1848,8 +1848,10 @@ var subModuleG = (function (jqxGrid, window) {
             }
         }
 
-        updateShowHideState(ctrls, CustomJQX.columnheadercell, collapseGroup);
-        $('.modalbox').hide();
+        if (updateState) {
+            updateShowHideState(ctrls, columnname, collapseGroup);
+            $('.modalbox').hide();
+        }
     }
 
     var loopSubGroup = function (ctrls, group, grouplevel, indexCount, collapseGroup) {
@@ -4698,6 +4700,19 @@ var subModuleG = (function (jqxGrid, window) {
         }
     }
 
+    var checkShowHideDetails = function (ctrls) {
+        var customSaveState = CustomJQX.getCustomSaveStateObj();
+
+        if (customSaveState.customJqxState.showhidedetails) {
+            if (customSaveState.customJqxState.showhidedetails.length !== 0) {
+                var showhideArr = customSaveState.customJqxState.showhidedetails;
+                $.each(showhideArr, function (i, el) {
+                    showhideGroupDetails(ctrls, true, el.elName, false);
+                });
+            }
+        }
+    }
+
     var setCustomColFormatting = function (customObj) {
         //customObj.customJqxState.format
         var formatStatus = false;
@@ -5211,7 +5226,7 @@ var subModuleG = (function (jqxGrid, window) {
             $('.modalbox').show();
             setTimeout(function () {
                 var colname = CustomJQX.columnheadercell;
-                showhideGroupDetails(ctrls, true, colname);
+                showhideGroupDetails(ctrls, true, colname, true);
             }, 30);
 
 
@@ -5221,7 +5236,7 @@ var subModuleG = (function (jqxGrid, window) {
             $('.modalbox').show();
             setTimeout(function () {
                 var colname = CustomJQX.columnheadercell;
-                showhideGroupDetails(ctrls, false, colname);
+                showhideGroupDetails(ctrls, false, colname, true);
             }, 30);
         });
         ///////////////////Condition format /////////////////////////////
@@ -5578,7 +5593,8 @@ var subModuleG = (function (jqxGrid, window) {
         callDeleteBox: callDeleteBox,
         deleteFormatting: _deleteFormatting,
         setcustomreorder: setcustomreorder,
-        applyfilterconditions: _applyfilterconditions
+        applyfilterconditions: _applyfilterconditions,
+        checkShowHideDetails: checkShowHideDetails
     };
 
 
@@ -12324,6 +12340,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         setTimeout(function () {
             subModuleG.setLoadState(_UIControls, data);
             $("#grid").jqxGrid({ autorowheight: true, autoheight: true });
+            subModuleG.checkShowHideDetails(_UIControls)
             $("#grid").jqxGrid('hideloadelement');
             $('.modalbox').hide();  
             subModuleJ.setWidthGroupTotal();

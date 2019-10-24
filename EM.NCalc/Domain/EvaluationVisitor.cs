@@ -1583,7 +1583,7 @@ namespace EM.NCalc.Domain
 
                 #endregion
                 #region RUNNING_SUM
-                case "RUNNING_SUM":
+                case "RUNNING_SUM":  
                     
                     if (function.Expressions.Length < 1)
                         throw new ArgumentException("NOTNULL() takes at least 1 arguments");

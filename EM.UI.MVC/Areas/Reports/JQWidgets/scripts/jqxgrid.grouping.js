@@ -1858,6 +1858,7 @@ License: https://jqwidgets.com/license/
             if (this.groupsrenderer != null) {
                 /////////////////By Intelliswift to set date format
                 var column = this._getcolumnbydatafield(this.groups[renderrow.level]);
+                if (column !== null){
                 if (column.cellsformat) {
                     if ($.jqx.dataFormat) {
                         if ($.jqx.dataFormat.isDate(renderrow.group)) {
@@ -1867,6 +1868,7 @@ License: https://jqwidgets.com/license/
                             value = subModuleJ.setFormattedAggrData('ctrls', column.datafield, renderrow.group, 'number');
                         }
                     }
+                  }
                 }
                 var groupdata = { group: renderrow.group, level: renderrow.level, parent: renderrow.bounddata.parentItem, subGroups: renderrow.bounddata.subGroups, subItems: renderrow.bounddata.subItems, groupcolumn: this._getColumnText(this.groups[renderrow.level]).column };
                 var html = this.groupsrenderer(text + ': ' + value, value, expanded, groupdata);
