@@ -4,56 +4,64 @@
 }
 
 <div id="reports.audit">
-    <div ng-controller="auditLogsCtrl as ctrl">
-
+    <div ng-controller="reportAuditHeaderController as headerCtrl">
         <div class="container-fluid title-bar-container">
-            <div class="row title-bar static-first-row">
+
+            <div class="row title-bar">
                 <div class="col-sm-4 pull-left">
                     <h1>
                         <span class="disabled-gray">Audit Logs</span>
                     </h1>
                 </div>
             </div>
-        </div>
 
-        <div class="container-fluid container-fluid-padded static-header-view-container">
+            <div class="row">
+                <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                     <!-- TODO add alerts if needed -->
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-8">
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation">
+                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Trees') ? 'tab-title-active': ''">1. SELECT TREE</a>
+                        </li>
+                        <li role="presentation">
+                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Filters') ? 'tab-title-active': ''">2. SET FILTERS</a>
+                        </li>
+                        <li role="presentation">
+                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Columns') ? 'tab-title-active': ''">3. SET COLUMNS</a>
+                        </li>
+                        <li role="presentation">
+                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Records') ? 'tab-title-active': ''">4. VIEW RECORDS</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-sm-2 col-sm-offset-2" ng-cloak>
+                    <button type="button" 
+                            class="btn btn-default" 
+                            ng-disabled="headerCtrl.service.currentState.includes('Trees')"
+                            ng-click="headerCtrl.service.previousStep()">BACK</button>
+
+                    <button type="button" 
+                            class="btn btn-primary" 
+                            ng-click="headerCtrl.service.nextStep()"
+                            ng-disabled="headerCtrl.service.currentState.includes('Records')">NEXT
+                    </button>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="row-spacer"></div>
+        <div class="container full-width">
             <div class="row">
                 <div class="col-sm-12">
-                    <div class="card card-default">
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <div class="card-heading no-border no-border">Logs Hierarchy</div>
-                            </div>
-                        </div>
-
-                        <hr class="settings-perfcycles-divider" />
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="treeType">Tree Type</label>
-                                        <select name="treeType" id="treeType" class="input-sm form-control"
-                                                ng-model="ctrl.selectedTreeType"
-                                                ng-change="ctrl.updateTreeType()"
-                                                ng-options="key for (key,value) in ctrl.treeTypes"></select>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-sm-12">
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div id="audit-Container" class="audit-container">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <div ui-view></div>
                 </div>
             </div>
         </div>
+
     </div>
 </div>

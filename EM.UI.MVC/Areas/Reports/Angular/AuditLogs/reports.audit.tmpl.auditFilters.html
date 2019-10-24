@@ -1,0 +1,32 @@
+﻿
+<div class="card card-default">
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="card-heading no-border no-border">Filters: {{ctrl.service.currentNode.nodeDataItem.data.name}}</div>
+        </div>
+    </div>
+
+    <hr class="settings-perfcycles-divider" />
+    
+    <div ng-form="ctrl.service.filtersForm">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card-body">
+                    <div ng-repeat="filter in ctrl.service.filters track by $index">
+                        <h4>{{filter.name}}</h4>
+                        <div class="row">
+                            <div class="col-md-3" ng-repeat="key in filter.primary_keys">
+                                <label class="form-label">{{key}}:</label>
+                                <div class="form form-group">
+                                    <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[filter.name][key]" id="{{filter.name}}-{{key}}" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

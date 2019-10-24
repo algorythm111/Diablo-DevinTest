@@ -1,0 +1,36 @@
+﻿
+<div class="card card-default">
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="card-heading no-border no-border">Logs Hierarchy</div>
+        </div>
+    </div>
+
+    <hr class="settings-perfcycles-divider" />
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-2">
+                <div class="form form-group">
+                    <label class="control-label" for="treeType">Tree Type: </label>
+                    <select name="treeType" id="treeType" class="input-sm form-control"
+                            ng-model="ctrl.service.selectedTreeType"
+                            ng-change="ctrl.updateTreeType()"
+                            ng-options="key for (key,value) in ctrl.service.treeTypes"></select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card-body">
+                <div class="row">
+                    <div id="audit-Container" class="audit-container">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+  
+
