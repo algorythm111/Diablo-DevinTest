@@ -574,6 +574,7 @@ namespace EM.Entities.Repositories
         public ISaveResult CreateSharesDepositRequest(int companyId, List<int> lotIds)
         {
             var result = new SaveResult();
+            var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
 
             foreach (int lotId in lotIds)
             {
@@ -588,7 +589,6 @@ namespace EM.Entities.Repositories
 
                         // If Acquisition source is RSRelease and Tax Payment Method = STC
                         // Queue long shares lot RSSale Transaction 
-                        var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
                         if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease)
                         &&  lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == sellToCover)
                         {
