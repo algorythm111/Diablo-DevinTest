@@ -9,7 +9,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
 
         List<dynamic> GetAuditTableRecords(string tableName, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
-        int GetAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null);
+        List<dynamic> GetAuditTableRecords(string tableName, string[] columns, int pageSize, int page, int companyId, bool includeUserInfo = false, Dictionary<string, List<string>> filters = null, Dictionary<string, string> dataTypes = null, string sortColumn = null, bool sortDescending = false);
+        int GetDeveloperOptionsAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null);
+
+        int GetAuditRecordsCount(string tableName, string[] columns, int companyId, bool includeUserInfo = false,
+            Dictionary<string, List<string>> filters = null, Dictionary<string, string> dataTypes = null);
 
         dynamic GetAuditTableDetail(int auditId);
 
@@ -17,5 +21,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int GetWebsiteLogRecordsCount(int companyId, Dictionary<string, List<string>> filters = null);
 
         IDictionary<int, string> GetCompanies();
+
+        List<dynamic> GetColumns(string tableName);
     }
 }

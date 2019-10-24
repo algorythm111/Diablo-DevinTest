@@ -23,35 +23,35 @@
             }
         }
 
-         vm.loadedFMVatGrant = function () {
+        vm.loadedFMVatGrant = function () {
             uiAlertsService.clearAlerts();
             //check if OP begin date is empty
             var plan = vm.offeringPeriodsSvc.offeringPeriod.plan;
-            
-            var planField = $scope.$parent.detailForm.profileForm.optionPlanList; 
-            var beginDateField = $scope.$parent.detailForm.profileForm.beginDate; 
+
+            var planField = $scope.$parent.detailForm.profileForm.optionPlanList;
+            var beginDateField = $scope.$parent.detailForm.profileForm.beginDate;
             if (planField.$valid && beginDateField.$valid) {
                 if (beginDateField.$modelValue > Date.now()) {
                     vm.loadingFMVatGrant = true;
                     alert.type = "warning";
-                    alert.message = "Offering Begin Date is in the Future, can't get FMV now.  Return after '" + beginDateField.$viewValue + "' to update the FMV.  It will be set to 0 for now.";
+                    alert.message = "Offering Begin Date is in the Future, can't get FMV now.  Return after '" +
+                        beginDateField.$viewValue +
+                        "' to update the FMV.  It will be set to 0 for now.";
                     uiAlertsService.addNewAlert(alert);
                     vm.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant = 0;
                     vm.loadingFMVatGrant = false;
-                }
-                else {
+                } else {
                     vm.loadingFMVatGrant = true;
                     var marketPricePromise = vm.offeringPeriodsSvc
-                             .getMarketPrice(beginDateField.$viewValue, plan.planId, 'BEGINOFPERIODS');
-                    marketPricePromise.then(function (result) {
+                        .getMarketPrice(beginDateField.$viewValue, plan.planId, 'BEGINOFPERIODS');
+                    marketPricePromise.then(function(result) {
                         vm.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant = result.value;
                     });
-                    marketPricePromise.finally(function () {
+                    marketPricePromise.finally(function() {
                         vm.loadingFMVatGrant = false;
                     });
                 }
-            }
-            else {
+            } else {
                 validationService.setFieldDirty(planField);
                 validationService.setFieldDirty(beginDateField);
             }

@@ -93,17 +93,17 @@
                 uiAlertsService.addNewAlert(alert);
                 vm.purchasePeriod.fairMarketValueAtGrant = 0;
                 vm.loadingFMVatGrant = false;
-            } 
-            else {
-                var marketPricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.purchasePeriod.beginDate, vm.purchasePeriod.planId, 'EGRANTPRICE');
-                marketPricePromise.then(function (result) {
+            } else {
+                var marketPricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.purchasePeriod.beginDate,
+                    vm.purchasePeriod.planId,
+                    'EGRANTPRICE');
+                marketPricePromise.then(function(result) {
                     vm.purchasePeriod.fairMarketValueAtGrant = result.value;
                 });
-                marketPricePromise.finally(function () {
+                marketPricePromise.finally(function() {
                     vm.loadingFMVatGrant = false;
                 });
             }
-            
         };
         
         vm.loadingPurchaseDateFMV = function () {
@@ -112,12 +112,15 @@
             if (vm.purchasePeriod.purchaseDate > Date.now()) {
                 alert.type = "warning";
                 alert.message = "Purchase Date is in the Future, can't get FMV now.  Return after '" +
-                    vm.purchasePeriod.purchaseDate.toLocaleDateString() + "' to update the FMV.  It will be set to 0 for now.";
+                    vm.purchasePeriod.purchaseDate.toLocaleDateString() +
+                    "' to update the FMV.  It will be set to 0 for now.";
                 uiAlertsService.addNewAlert(alert);
                 vm.purchasePeriod.purchaseDateFMV = 0;
                 vm.isloadingPurchaseDateFMV = false;
             } else {
-                var PricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.purchasePeriod.purchaseDate,vm.purchasePeriod.planId,'PURCHASEDATE');
+                var PricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.purchasePeriod.purchaseDate,
+                    vm.purchasePeriod.planId,
+                    'PURCHASEDATE');
                 PricePromise.then(function(result) {
                     vm.purchasePeriod.purchaseDateFMV = result.value;
                 });

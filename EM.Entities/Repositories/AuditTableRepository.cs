@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Dynamic;
 using System.Linq;
@@ -10,15 +11,17 @@ namespace EM.Entities.Repositories
 {
     public class AuditTableRepository : SessionInfoRepository, IAuditTableRepository
     {
-        public AuditTableRepository(IOracleContext databaseContext) : base(databaseContext)
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
+        public AuditTableRepository(IOracleContext databaseContext, ISchemaPropertiesRepository schemaPropertiesRepository) : base(databaseContext)
         {
-
+            _schemaPropertiesRepository = schemaPropertiesRepository;
         }
 
         #region audit table lookups
         public List<dynamic> GetAuditTableLookups(int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
         {
-            var auditTableLookups = GetData("AH_OBJECT_SOURCE", pageSize, page, filters, string.IsNullOrEmpty(sortColumn) ? "tblparent" : sortColumn, sortDescending).ToList();
+            var auditTableLookups = GetDeveloperOptionsData("AH_OBJECT_SOURCE", pageSize, page, filters, string.IsNullOrEmpty(sortColumn) ? "tblparent" : sortColumn, sortDescending).ToList();
             return auditTableLookups;
         }
 
@@ -38,18 +41,29 @@ namespace EM.Entities.Repositories
             var count = context.Database.SqlQuery<int>(sql.ToString()).FirstOrDefault();
             return count;
         }
+
         #endregion audit table lookups
 
         #region audit tables
         public List<dynamic> GetAuditTableRecords(string tableName, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
         {
-            var auditTableLookups = GetData($"{tableName}@ah1prod.dblink", pageSize, page, filters, string.IsNullOrEmpty(sortColumn) ? "transdate" : sortColumn, sortDescending).ToList();
+            var auditTableLookups = GetDeveloperOptionsData($"{tableName}@ah1prod.dblink", pageSize, page, filters, string.IsNullOrEmpty(sortColumn) ? "transdate" : sortColumn, sortDescending).ToList();
             return auditTableLookups;
         }
 
-        public int GetAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null)
+        public List<dynamic> GetAuditTableRecords(string tableName, string[] columns, int pageSize, int page,
+            int companyId, bool includeUserInfo = false, Dictionary<string, List<string>> filters = null,
+            Dictionary<string, string> dataTypes = null, string sortColumn = null, bool sortDescending = false)
         {
-            var sql = new StringBuilder($"select count(1) from {tableName}@ah1prod.dblink");
+            var auditTableLookups = GetData($"{tableName}", columns, pageSize, page, companyId, includeUserInfo, filters,
+                dataTypes, string.IsNullOrEmpty(sortColumn) ? "transdate" : sortColumn, sortDescending).ToList();
+            return auditTableLookups;
+        }
+
+        public int GetDeveloperOptionsAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null)
+        {
+            var sql = new StringBuilder($"select count(1) from {tableName}@ah1.dblink");
+
             //filter
             if (filters != null && filters.Any())
             {
@@ -59,17 +73,59 @@ namespace EM.Entities.Repositories
             var count = context.Database.SqlQuery<int>(sql.ToString()).FirstOrDefault();
             return count;
         }
+
+        public int GetAuditRecordsCount(string tableName, string[] columns, int companyId, bool includeUserInfo = false, Dictionary<string, List<string>> filters = null, Dictionary<string, string> dataTypes = null)
+        {
+            var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
+            var columnName = "COMPANYID";
+            var p1 = new OracleParameter("tableName", tableName.ToUpper());
+            var p2 = new OracleParameter("columnName", columnName);
+            var parameters = new object[] { p1, p2 };
+
+            var companyCount = context.Database
+                                   .SqlQuery<int?>(
+                                       $"select count(1) from all_tab_cols@{dbLink} where owner = 'AH1PROD' and table_name = :tableName and column_name = :columnName",
+                                       parameters).FirstOrDefault() ?? 0;
+
+            if (companyCount > 0)
+            {
+                if (filters == null) filters = new Dictionary<string, List<string>>();
+                if (dataTypes == null) dataTypes = new Dictionary<string, string>();
+                if (!filters.ContainsKey("companyid"))
+                {
+                    filters.Add("companyid", new List<string> { companyId.ToString() });
+                    dataTypes.Add("companyid", "number");
+                }
+                else
+                {
+                    filters["companyid"] = new List<string> { companyId.ToString() };
+                }
+            }
+
+            var sql = new StringBuilder($"select count(1) from {tableName}@{dbLink} a");
+            if(includeUserInfo) sql.Append($", ah_audit@{dbLink} ah");
+            //filter
+            if (filters != null && filters.Any())
+            {
+                if (!includeUserInfo) sql.Append(" where ");
+                sql.Append(BuildFilters(includeUserInfo, filters, dataTypes));
+            }
+
+            var count = context.Database.SqlQuery<int?>(sql.ToString()).FirstOrDefault() ?? 0;
+
+            return count;
+        }
+
         #endregion audit tables
 
         #region audit table detail
         public dynamic GetAuditTableDetail(int auditId)
         {
             var customfilter = new Dictionary<string, List<string>> {{"AUDID", new List<string> {auditId.ToString()}}};
-            var detail = GetData("AH_AUDIT@ah1prod.dblink", 1, 1, customfilter, "audid").FirstOrDefault();
+            var detail = GetDeveloperOptionsData("AH_AUDIT@ah1prod.dblink", 1, 1, customfilter, "audid").FirstOrDefault();
             return detail;
         }
         #endregion audit table detail
-
 
         #region web site log
         public List<dynamic> GetWebsiteLogRecords(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null,
@@ -81,7 +137,7 @@ namespace EM.Entities.Repositories
                 customFilters = filters;
             }
             customFilters.Add("COMPANYID", new List<string> { companyId.ToString() });
-            var log = GetData("u_readonly.ems_web_site_log", pageSize, page, customFilters,
+            var log = GetDeveloperOptionsData("u_readonly.ems_web_site_log", pageSize, page, customFilters,
                 string.IsNullOrEmpty(sortColumn) ? "timestamp" : sortColumn, sortDescending).ToList();
             return log;
         }
@@ -109,9 +165,30 @@ namespace EM.Entities.Repositories
                 .ToDictionary(a => a.Id, a => a.Value);
             return result;
         }
+
+        public List<dynamic> GetColumns(string tableName)
+        {
+            var cols = new[] {"column_id", "column_name", "data_type"};
+
+            var filters = new Dictionary<string, List<string>>();
+            var dataTypes = new Dictionary<string, string>();
+
+            filters.Add("owner", new List<string>{ "AH1PROD" });
+            filters.Add("table_name", new List<string> { tableName.ToUpper() });
+
+            dataTypes.Add("owner", "varchar2");
+            dataTypes.Add("table_name", "string");
+
+            var columns = GetData("all_tab_cols", cols, 5000, 1, 0, false, filters, dataTypes, "column_id").ToList();
+
+            return columns;
+        }
+
+
+
         #endregion get options
 
-        private IEnumerable<dynamic> GetData(string tableName, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
+        private IEnumerable<dynamic> GetDeveloperOptionsData(string tableName, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
         {
             using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
             {
@@ -129,6 +206,79 @@ namespace EM.Entities.Repositories
                 {
                     if (tableName.Equals("AH_OBJECT_SOURCE")) sql.Append(" where tblhist is not null");
                 }
+                var from = pageSize * (page - 1);
+                var to = from + pageSize;
+
+                sql.Append($" ) b where b.rn between {from + 1} and {to} order by b.rn");
+                using (var command = new OracleCommand(sql.ToString(), con))
+                {
+                    con.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            yield return GetDynamicData(reader);
+                        }
+                    }
+
+                    //commit after select
+                    command.CommandText = "commit";
+                    command.CommandType = CommandType.Text;
+                    command.ExecuteNonQuery();
+
+                    con.Close();
+                }
+
+            }
+        }
+
+        private IEnumerable<dynamic> GetData(string tableName, string[] columns, int pageSize, int page, int companyId, bool includeUserInfo = false, Dictionary<string, List<string>> filters = null, Dictionary<string, string> dataTypes = null, string sortColumn = null, bool sortDescending = false)
+        {
+            var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
+            var companyCount = context.Database
+                                  .SqlQuery<int?>(
+                                      $"select count(1) from all_tab_cols@{dbLink} where owner = 'AH1PROD' and table_name = '{tableName}' and column_name = 'COMPANYID'")
+                                  .FirstOrDefault() ?? 0;
+
+
+            if (companyCount > 0)
+            {
+                if (filters == null) filters = new Dictionary<string, List<string>>();
+                if (dataTypes == null) dataTypes = new Dictionary<string, string>();
+                if (!filters.ContainsKey("companyid"))
+                {
+                    filters.Add("companyid", new List<string> { companyId.ToString() });
+                    dataTypes.Add("companyid", "number");
+                }
+                else
+                {
+                    filters["companyid"] = new List<string> { companyId.ToString() };
+                }
+            }
+
+            using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
+            {
+
+                var colsWithAlias = columns.Select(a => $"a.{a}").ToList();
+                var cols = string.Join(", ", colsWithAlias);
+                //sql query
+                var sql = includeUserInfo
+                    ? new StringBuilder(
+                        $"select * from(select ah.userid ahuserid, ah.companyid ahcompanid, ah.roleid ahroleid, {cols}, row_number() over(order by a.{sortColumn} ")
+                    : new StringBuilder($"select * from(select {cols}, row_number() over(order by a.{sortColumn} ");
+                sql.Append(!sortDescending ? "asc" : "desc");
+                sql.Append($") rn from {tableName}@{dbLink} a");
+                if (includeUserInfo)
+                {
+                    sql.Append($", ah_audit@{dbLink} ah");
+                }
+                //filter
+                if (filters != null && filters.Any())
+                {
+                    if (!includeUserInfo) sql.Append(" where ");
+                    sql.Append(BuildFilters(includeUserInfo, filters, dataTypes));
+                }
+
                 var from = pageSize * (page - 1);
                 var to = from + pageSize;
 
@@ -179,15 +329,84 @@ namespace EM.Entities.Repositories
                             ? $" {filter.Key} = {filter.Value[0]}"
                             : $" and {filter.Key} = {filter.Value[0]}");
                     }
-                    //else
-                    //{
-                    //    result.Append($"{filter.Key} in(");
-                    //    filter.Value.ForEach(a =>
-                    //    {
-                    //        result.Append($"{a},");
-                    //    });
-                    //    result = result.Remove(result.Length - 1, 1);
-                    //}
+                }
+            }
+
+            return result.ToString();
+        }
+
+        private string BuildFilters(bool includeUserInfo, Dictionary<string, List<string>> filters, Dictionary<string, string> dataTypes)
+        {
+            var result = new StringBuilder();
+            if(includeUserInfo) result.Append(" where a.audid = ah.audid");
+            foreach (var filter in filters)
+            {
+                if (filter.Value != null && filter.Value.Any())
+                {
+                    result.Append(result.Length == 0 ? string.Empty : " and ");
+                    if (filter.Value.Count == 1)
+                    {
+                        result.Append(new[] {"ahuserid", "ahcompanyid", "ahroleid"}.Contains(filter.Key)
+                            ? " ah."
+                            : " a.");
+                        switch (dataTypes[filter.Key].ToLower())
+                        {
+                            case "varchar":
+                            case "string":
+                            case "char":
+                            case "varchar2":
+                            case "nvarchar":
+                            case "nvarchar2":
+                            case "clob":
+                            case "raw":
+                                result.Append($"{filter.Key} = '{filter.Value[0]}'");
+                                break;
+                            case "date":
+                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy')");
+                                break;
+                            case "datetime":
+                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy hh:mi:ss am/pm')");
+                                break;
+                            default:
+                                result.Append($"{filter.Key} = {filter.Value[0]}");
+                                break;
+
+                        }
+                    }
+                    else
+                    {
+                        result.Append(new[] { "ahuserid", "ahcompanyid", "ahroleid" }.Contains(filter.Key)
+                            ? " ah."
+                            : " a.");
+                        result.Append($"{filter.Key} in(");
+                        filter.Value.ForEach(a =>
+                        {
+                            switch (dataTypes[filter.Key].ToLower())
+                            {
+                                case "varchar":
+                                case "string":
+                                case "char":
+                                case "varchar2":
+                                case "nvarchar":
+                                case "nvarchar2":
+                                case "clob":
+                                case "raw":
+                                    result.Append($"'{a}',");
+                                    break;
+                                case "date":
+                                    result.Append($"to_date('{a}', 'dd/mm/yyyy'),");
+                                    break;
+                                case "datetime":
+                                    result.Append($"to_date('{a}', 'dd/mm/yyyy hh:mi:ss am/pm'),");
+                                    break;
+                                default:
+                                    result.Append($"{a},");
+                                    break;
+
+                            }
+                        });
+                        result = result.Replace(",", ") ", result.Length - 1, 1);
+                    }
                 }
             }
 

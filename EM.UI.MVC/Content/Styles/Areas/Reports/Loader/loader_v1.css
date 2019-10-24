@@ -380,14 +380,12 @@ body.tda {
   body.tda .login-center {
     border: solid 3px #D8D8D8 !important;
     border-radius: 3px;
-    background-color: white;
-    height: 400px;
-    width: 425px;
-    padding: 45px; }
-  body.tda .login-form-logo {
-    display: block;
-    width: 100%;
-    margin: 20px 0; }
+    background-color: white; }
+  body.tda .logo-wrapper {
+    padding: 25px; }
+    body.tda .logo-wrapper .login-form-logo {
+      display: block;
+      width: 100%; }
   body.tda .md-click-catcher {
     z-index: 1200; }
   body.tda .title-bar {
@@ -561,6 +559,44 @@ body.tda {
     box-shadow: none !important;
     outline: none !important;
     text-decoration: none !important; }
+  body.tda .help-modal {
+    background-color: #FFFFFF;
+    height: auto !important; }
+    body.tda .help-modal__logo {
+      max-width: 300px;
+      margin-top: 25px; }
+      body.tda .help-modal__logo img {
+        width: 100%; }
+    body.tda .help-modal__heading {
+      font-size: 32px;
+      display: block;
+      margin-top: 15px; }
+    body.tda .help-modal__contacts a {
+      color: #0055B7 !important;
+      text-decoration: underline !important;
+      font-weight: 500 !important;
+      font-size: 14px !important;
+      transition: 0.2s ease;
+      outline: none !important;
+      box-shadow: none !important;
+      font-size: 22px !important; }
+      body.tda .help-modal__contacts a > * {
+        color: #0055B7 !important;
+        transition: 0.2s ease; }
+      body.tda .help-modal__contacts a:hover {
+        color: #087900 !important;
+        text-decoration-color: #087900 !important; }
+        body.tda .help-modal__contacts a:hover > * {
+          color: #087900 !important; }
+    body.tda .help-modal__contacts-phone, body.tda .help-modal__contacts-email {
+      display: block;
+      margin-top: 40px;
+      font-size: 22px !important; }
+    body.tda .help-modal__additional {
+      display: block;
+      margin-top: 40px; }
+      body.tda .help-modal__additional p {
+        margin: 0; }
 
 .btn-primary {
   color: #fff;
