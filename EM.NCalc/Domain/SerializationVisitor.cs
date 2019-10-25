@@ -171,7 +171,7 @@ namespace EM.NCalc.Domain
                 Result.Append(function.Identifier.Name);
                 Result.Append("(IF(ISNUMBER(VALUE("); 
             }
-            else if (function.Identifier.Name == "find")
+            else if (function.Identifier.Name.ToLower() == "find")
             {
                 Result.Append("IFERROR(FIND(");
             }
@@ -200,7 +200,7 @@ namespace EM.NCalc.Domain
             {
                 Result.Append("))," + function.Expressions[0].ToString() + ", 0)) ");
             }
-            else if (function.Identifier.Name == "find")
+            else if (function.Identifier.Name.ToLower() == "find")
             {
                 Result.Append("),0) ");
             }

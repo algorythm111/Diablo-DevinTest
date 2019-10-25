@@ -9105,6 +9105,8 @@ var subModuleJ = (function (jqxGrid, window) {
 
     var _setCustomDateFormat = function (format) {
         format = format.replace(/m/g, 'M');
+        format = format.replace(/:mm/i, ":mm");
+        format = format.replace(/:m/i, ":m");
         format = format.replace(/D/g, 'd');
         var result = format.replace(/Y/g, 'y');
         return result;
