@@ -18,6 +18,8 @@
 
         me.companyLogoAndMessagingSection = {};
         me.companyLogoAndMessagingSection.open = true;
+        me.participantPortalSettingsSection = {};
+        me.participantPortalSettingsSection.open = true;
         me.otherSection = {};
         me.otherSection.open = true;
         me.dashboardSettingsSection = {};
@@ -35,6 +37,7 @@
         me.toggleAll = function() {
             if (me.toggleAllText == "Collapse All") {
                 me.companyLogoAndMessagingSection.open = false;
+                me.participantPortalSettingsSection.open = false;
                 me.otherSection.open = false;
                 me.dashboardSettingsSection.open = false;
                 me.dashboardPieChartSection.open = false;
@@ -44,6 +47,7 @@
                 me.toggleAllText = "Expand All";
             } else {
                 me.companyLogoAndMessagingSection.open = true;
+                me.participantPortalSettingsSection.open = true;
                 me.otherSection.open = true;
                 me.dashboardSettingsSection.open = true;
                 me.dashboardPieChartSection.open = true;

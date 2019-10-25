@@ -214,13 +214,16 @@ namespace EM.Entities.Repositories
                         ShowSalePriceAsNAOnExerciseDetail = string.Equals(raw.PPTPORTSHOWSALESASNAONEXERCISE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowSecuritiesListOnTransactionPage = string.Equals(raw.PPTPORTALSHOWSECURITIESLIST ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase)
                     },
+                    ParticipantPortalSettings = new ParticipantPortalSettings()
+                    {
+                        MarketPriceChoice = raw.PPTPORTALSECURITYPRICECHOICE,
+                        MarketPriceSecurityId = (int?)raw.PPTPORTALMARKETPRICESECURITYID,
+                    },
                     OtherSettings = new OtherSettings()
                     {
                         EnableCashDivVisibility = string.Equals(raw.PPT_ENBL_CASHDIV ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         EnableExerciseVisibility = string.Equals(raw.PPT_ENBL_EXER ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         EnablePublicCompanyExerciseWizard = string.Equals(raw.PPT_ENBL_EXER_FIXORDERS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        MarketPriceChoice = raw.PPTPORTALSECURITYPRICECHOICE,
-                        MarketPriceSecurityId = (int?)raw.PPTPORTALMARKETPRICESECURITYID,
                         PaymentInstructionsForEmployeeExercise = raw.EMPEXERCISEMESSAGE,
                         ShowFMVPortfolioInDetailsSummary = string.Equals(raw.PPT_GRANT_DETAILS_SHOW_FMV ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowRSTaxElectionWizard = string.Equals(raw.PPT_RSTAX_ELECT_WIZ ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -1682,8 +1685,13 @@ namespace EM.Entities.Repositories
             entity.PPT_ENBL_EXER = os.EnableExerciseVisibility ? "Y" : "N";
             entity.PPT_ENBL_EXER_FIXORDERS = os.EnablePublicCompanyExerciseWizard ? "Y" : "N";
             entity.PPT_ENBL_CASHDIV = os.EnableCashDivVisibility ? "Y" : "N";
-            entity.PPTPORTALSECURITYPRICECHOICE = os.MarketPriceChoice;
-            entity.PPTPORTALMARKETPRICESECURITYID = os.MarketPriceSecurityId == 0 ? null : os.MarketPriceSecurityId;
+
+
+            // PPT Settings
+            var ppts = company.ParticipantPortalConfiguration.ParticipantPortalSettings;
+            entity.PPTPORTALSECURITYPRICECHOICE = ppts.MarketPriceChoice;
+            entity.PPTPORTALMARKETPRICESECURITYID = ppts.MarketPriceSecurityId == 0 ? null : ppts.MarketPriceSecurityId;
+
 
             // Tabs Settings
             var ts = company.ParticipantPortalConfiguration.TabsSettings;
@@ -1852,6 +1860,16 @@ namespace EM.Entities.Repositories
                 //ShowTerminationDetailsOnGrantDetails = String.Equals(entity.N_ShowTerminationDetailsOnGrantDetails, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
+
+        private ParticipantPortalSettings CreateParticipantPortalSettings(dynamic entity)
+        {
+            return new ParticipantPortalSettings()
+            {
+                MarketPriceChoice = entity.EMS_COMPANY_EXTENDED.PPTPORTALSECURITYPRICECHOICE,
+                MarketPriceSecurityId = (int?)entity.EMS_COMPANY_EXTENDED.PPTPORTALMARKETPRICESECURITYID
+            };
+        }
+
         /// <summary>
         /// Receives an anonymous type entity and builds up a new Other Settings
         /// </summary>
@@ -1867,9 +1885,7 @@ namespace EM.Entities.Repositories
                 PaymentInstructionsForEmployeeExercise = entity.EMS_COMPANY_EXTENDED.EMPEXERCISEMESSAGE,
                 EnableExerciseVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnablePublicCompanyExerciseWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER_FIXORDERS, "Y", StringComparison.InvariantCultureIgnoreCase),
-                EnableCashDivVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_CASHDIV, "Y", StringComparison.InvariantCultureIgnoreCase),
-                MarketPriceChoice = entity.EMS_COMPANY_EXTENDED.PPTPORTALSECURITYPRICECHOICE,
-                MarketPriceSecurityId = (int?)entity.EMS_COMPANY_EXTENDED.PPTPORTALMARKETPRICESECURITYID
+                EnableCashDivVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_CASHDIV, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
         /// <summary> 
@@ -2098,7 +2114,8 @@ namespace EM.Entities.Repositories
                 TabsSettings = CreateTabsSettings(entity),
                 StatementsSettings = CreateStatementsSettings(entity),
                 PortfolioColumnsSettings = CreatePortfolioSettings(entity),
-                PortfolioPageSettings = CreatePortfolioPageSettings(entity)
+                PortfolioPageSettings = CreatePortfolioPageSettings(entity),
+                ParticipantPortalSettings = CreateParticipantPortalSettings(entity)
             };
         }
 

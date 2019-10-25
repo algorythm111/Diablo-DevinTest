@@ -2,15 +2,6 @@
 <div class="card-body">
     <div class="col-sm-6">
         <div class="row">
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="form form-group">
-                        <label class="control-label" for="splashScreenMessage">SPLASH SCREEN MESSAGE</label>
-                        <textarea rows="8" class="form-control input-sm" name="splashScreenMessage" id="splashScreenMessage" element-modifier="inputValModifier"
-                                  ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.splashScreenMessage"></textarea>
-                    </div>
-                </div>
-            </div>
             <div class="col-sm-12">
                 <div class="form form-group">
                     <div class="checkbox checkbox-primary">
@@ -133,157 +124,11 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" name="showRSTaxElectionWizard" id="showRSTaxElectionWizard" element-modifier="inputValModifier"
-                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.showRSTaxElectionWizard" />
-                        <label class="control-label" for="showRSTaxElectionWizard"> Enable RS Tax Election</label>
-                    </div>
-                </div>
-            </div>
         </div>
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <label class="control-label" for="paymentInstructionsForEmployeeExercise">PAYMENT INSTRUCTIONS FOR EMPLOYEE EXERCISE</label>
-                    <textarea rows="8" class="form-control input-sm" name="paymentInstructionsForEmployeeExercise" id="paymentInstructionsForEmployeeExercise" element-modifier="inputValModifier"
-                              ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.paymentInstructionsForEmployeeExercise"></textarea>
-                </div>
-            </div>
-        </div>
-        <div class="row row-bottom-padding">
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" name="enableExerciseVisibility" id="enableExerciseVisibility" element-modifier="inputValModifier"
-                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.enableExerciseVisibility" />
-                        <label class="control-label" for="enableExerciseVisibility"> Enable Exercise Visibility</label>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" name="enablePublicCompanyExerciseWizard" id="enablePublicCompanyExerciseWizard" element-modifier="inputValModifier"
-                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.enablePublicCompanyExerciseWizard" />
-                        <label class="control-label" for="enablePublicCompanyExerciseWizard"> Enable Public Company Exercise Wizard</label>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" name="enableCashDivVisibility" id="enableCashDivVisibility" element-modifier="inputValModifier"
-                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.enableCashDivVisibility" />
-                        <label class="control-label" for="enableCashDivVisibility"> Display Cash Dividends</label>
-                    </div>
-                </div>
-            </div>
-        </div>
+
     </div>
     <div class="col-sm-6">
 
-        <div class="row">
-            <div class="col-sm-12">
-                <h4>Show / Hide Tabs</h4>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" name="showDashboardTab" id="showDashboardTab" element-modifier="inputValModifier"
-                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.showDashboardTab" />
-                        <label class="control-label" for="showDashboardTab"> Show Dashboard Tab</label>
-                    </div>
-                </div>
-                <div class="form form-group hidden">
-                    <label class="control-label" for="dashboardTabText">Dashboard Tab Text</label>
-                    <input type="text" class="form-control input-sm" name="dashboardTabText" id="dashboardTabText" element-modifier="inputValModifier"
-                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.dashboardTabText" />
-                </div>
-            </div>
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" name="showPortfolioTab" id="showPortfolioTab" element-modifier="inputValModifier"
-                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.showPortfolioTab" />
-                        <label class="control-label" for="showPortfolioTab"> Show Portfolio Tab</label>
-                    </div>
-                </div>
-                <div class="form form-group hidden">
-                    <label class="control-label" for="portfolioTabText">Portfolio Tab Text</label>
-                    <input type="text" class="form-control input-sm" name="portfolioTabText" id="portfolioTabText" element-modifier="inputValModifier"
-                            ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.portfolioTabText" />
-                </div>
-            </div>
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" name="showTransactionsTab" id="showTransactionsTab" element-modifier="inputValModifier"
-                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.showTransactionsTab" />
-                        <label class="control-label" for="showTransactionsTab"> Show Transactions Tab</label>
-                    </div>
-                </div>
-                <div class="form form-group hidden">
-                    <label class="control-label" for="transactionsTabText">Transactions Tab Text</label>
-                    <input type="text" class="form-control input-sm" name="transactionsTabText" id="transactionsTabText" element-modifier="inputValModifier"
-                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.transactionsTabText" />
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form form-group">
-                            <label class="control-label" for="transactionsStartDate">TRANSACTION START DATE</label>
-                            <date-picker-input input-id="transactionsStartDate" input-name="transactionsStartDate" is-required="true"
-                                               date-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.transactionsStartDate"></date-picker-input>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" name="showSharesIssuedTab" id="showSharesIssuedTab" element-modifier="inputValModifier"
-                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.showSharesIssuedTab" />
-                        <label class="control-label" for="showSharesIssuedTab"> Show Shares Issued Tab</label>
-                    </div>
-                </div>
-                <div class="form form-group">
-                    <label class="control-label" for="sharesOwnedTabText">Shares Issued Tab Alternate Label</label>
-                    <input type="text" class="form-control input-sm" name="sharesOwnedTabText" id="sharesOwnedTabText" element-modifier="inputValModifier"
-                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.sharesOwnedTabText" />
-                </div>
-            </div>
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" name="showESPPTab" id="showESPPTab" element-modifier="inputValModifier"
-                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.showESPPTab" />
-                        <label class="control-label" for="showESPPTab"> Show ESPP Tab</label>
-                    </div>
-                </div>
-                    <div class="form form-group hidden">
-                        <label class="control-label" for="esppTabText">ESPP Tab Text</label>
-                        <input type="text" class="form-control input-sm" name="esppTabText" id="esppTabText" element-modifier="inputValModifier"
-                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.esppTabText" />
-                    </div>
-            </div>
-            <div class="col-sm-12">
-                <div class="form form-group">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" name="showDocumentsTab" id="showDocumentsTab" element-modifier="inputValModifier"
-                               ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.showDocumentsTab" />
-                        <label class="control-label" for="showDocumentsTab"> Show Documents Tab</label>
-                    </div>
-                </div>
-                <div class="form form-group hidden">
-                    <label class="control-label" for="documentsTabText">Documents Tab Text</label>
-                    <input type="text" class="form-control input-sm" name="documentsTabText" id="documentsTabText" element-modifier="inputValModifier"
-                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.documentsTabText" />
-                </div>
-            </div>
-        </div>
         <div class="row">
             <div class="col-sm-12">
                 <h4>Statement Settings</h4>

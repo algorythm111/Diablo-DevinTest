@@ -147,6 +147,7 @@
     <Compile Include="FromDTO\Companies\FromLegacyPortalOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromOtherSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromParticipantPortalConfigurationDTOProfile.cs" />
+    <Compile Include="FromDTO\Companies\FromParticipantPortalSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromPortfolioColumnsSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromPortfolioPageSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromStatementsSettingsDTOProfile.cs" />
@@ -470,6 +471,7 @@
     <Compile Include="ToDTO\Companies\ToLegacyPortalOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToOtherSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToParticipantPortalConfigurationDTOProfile.cs" />
+    <Compile Include="ToDTO\Companies\ToParticipantPortalSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToPortfolioColumnsSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToPortfolioPageSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToStatementsSettingsDTOProfile.cs" />

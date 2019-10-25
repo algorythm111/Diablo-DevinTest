@@ -11,7 +11,5 @@
         public bool EnablePublicCompanyExerciseWizard { get; set; }
         // CASH DIVIDENDS
         public bool EnableCashDivVisibility { get; set; }
-        public string MarketPriceChoice { get; set; }
-        public int MarketPriceSecurityId { get; set; }
     }
 }

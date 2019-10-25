@@ -15,12 +15,12 @@
                     <ng-include src="'../../Areas/Settings/Angular/Company/configpptportal.partials/settings.company.tmpl.companyLogoAndMessagingSection.html'"></ng-include>
                 </uib-accordion-group>
 
-                <uib-accordion-group class="card card-default card-section" is-open="ctrl.otherSection.open">
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.participantPortalSettingsSection.open">
                     <uib-accordion-heading>
-                        <span class="card-heading no-border">Other</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.otherSection.open, 'glyphicon-chevron-right': !ctrl.otherSection.open}"></i>
+                        <span class="card-heading no-border">Participant Portal Settings</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.participantPortalSettingsSection.open, 'glyphicon-chevron-right': !ctrl.participantPortalSettingsSection.open}"></i>
                     </uib-accordion-heading>
-                    <ng-include src="'../../Areas/Settings/Angular/Company/configpptportal.partials/settings.company.tmpl.otherSection.html'"></ng-include>
+                    <ng-include src="'../../Areas/Settings/Angular/Company/configpptportal.partials/settings.company.tmpl.participantPortalSettingsSection.html'"></ng-include>
                 </uib-accordion-group>
 
                 <uib-accordion-group class="card card-default card-section" is-open="ctrl.dashboardSettingsSection.open">
@@ -29,6 +29,14 @@
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.dashboardSettingsSection.open, 'glyphicon-chevron-right': !ctrl.dashboardSettingsSection.open}"></i>
                     </uib-accordion-heading>
                     <ng-include src="'../../Areas/Settings/Angular/Company/configpptportal.partials/settings.company.tmpl.dashboardSettingsSection.html'"></ng-include>
+                </uib-accordion-group>
+
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.dashboardPieChartSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Dashboard Pie Chart - Alternate Labels</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.dashboardPieChartSection.open, 'glyphicon-chevron-right': !ctrl.dashboardPieChartSection.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/Company/configpptportal.partials/settings.company.tmpl.dashboardPieChartSection.html'"></ng-include>
                 </uib-accordion-group>
 
                 <uib-accordion-group class="cardcard-default card-section" is-open="ctrl.portfolioPageSettings.open">
@@ -45,14 +53,6 @@
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.portfolioColumnsSection.open,  'glyphicon-chevron-right': !ctrl.portfolioColumnsSection.open}"></i>
                     </uib-accordion-heading>
                     <ng-include src="'../../Areas/Settings/Angular/Company/configpptportal.partials/settings.company.tmpl.portfolioColumnsSection.html'"></ng-include>
-                </uib-accordion-group>
-
-                <uib-accordion-group class="card card-default card-section" is-open="ctrl.dashboardPieChartSection.open">
-                    <uib-accordion-heading>
-                        <span class="card-heading no-border">Dashboard Pie Chart - Alternate Labels</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.dashboardPieChartSection.open, 'glyphicon-chevron-right': !ctrl.dashboardPieChartSection.open}"></i>
-                    </uib-accordion-heading>
-                    <ng-include src="'../../Areas/Settings/Angular/Company/configpptportal.partials/settings.company.tmpl.dashboardPieChartSection.html'"></ng-include>
                 </uib-accordion-group>
                 
                 <uib-accordion-group class="card card-default card-section" is-open="ctrl.dashboardPortfolioDetailSection.open">

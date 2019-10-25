@@ -12,6 +12,7 @@ namespace EM.DTO.Companies
         public string ParticipantPortalMessage { get; set; }
 
         public LegacyPortalOptionsDTO LegacyPortalOptions { get; set; }
+        public ParticipantPortalSettingsDTO ParticipantPortalSettings { get; set; }
         public DashboardSettingsDTO DashboardSettings { get; set; }
         public OtherSettingsDTO OtherSettings { get; set; }
         public TabsSettingsDTO TabsSettings { get; set; }

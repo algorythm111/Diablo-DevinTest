@@ -221,6 +221,7 @@
     <Compile Include="Companies\CompanyExtendedRaw.cs" />
     <Compile Include="Companies\Enums\CompanyType.cs" />
     <Compile Include="Companies\LabelInfo.cs" />
+    <Compile Include="Companies\ParticipantPortalSettings.cs" />
     <Compile Include="Companies\PortfolioPageSettings.cs" />
     <Compile Include="Companies\Validation\LabelInfoValidator.cs" />
     <Compile Include="Connectors\Connector.cs" />
