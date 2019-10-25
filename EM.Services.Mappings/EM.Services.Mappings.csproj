@@ -215,7 +215,6 @@
     <Compile Include="FromDTO\Home\FromESPPMilestoneDTOProfile.cs" />
     <Compile Include="FromDTO\Home\ReverseWidgetMapping.cs" />
     <Compile Include="FromDTO\Integrations\Enums\ReverseIntegrationEnumMapping.cs" />
-    <Compile Include="FromDTO\LongShares\FromCreateLotRequestDTOProfile.cs" />
     <Compile Include="FromDTO\LongShares\FromDepositDTOProfile.cs" />
     <Compile Include="FromDTO\LongShares\FromRSSalesConfirmationDTOProfile.cs" />
     <Compile Include="FromDTO\LongShares\FromRSSalesConfirmationRequestsDTOProfile.cs" />

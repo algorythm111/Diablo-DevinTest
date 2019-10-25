@@ -5,7 +5,7 @@
     function editEmployeeInfoControllerFn($uibModalInstance, $q, gatewaySvc, $scope, historicalItemsPromise, availableOptions, label, controlType, forceReadOnly, $localStorage, hireDate, modalAlertService, participantGatewaySvc, participantSvc, uiAlertsService, $uibModal) {
 
         modalAlertService.clearAlerts();
-        var me = this;
+        var vm = this;
 
         if (angular.isDefined(availableOptions)) {
             availableOptions.forEach(function (item) {
@@ -15,74 +15,74 @@
             });
         }
         if (angular.isDefined(forceReadOnly)) {
-            me.forceReadOnly = forceReadOnly;
+            vm.forceReadOnly = forceReadOnly;
         } else {
-            me.forceReadOnly = false;
+            vm.forceReadOnly = false;
         }
 
-        me.allowOriginalDeleteItems = [
+        vm.allowOriginalDeleteItems = [
             "TITLE", "DEPARTMENT", "BRANCH/LOCATION", "SECTION", "SUBSIDIARY", "TAX ENTITY CODE", "EXPERIENCE GROUP"
         ];
-        me.allowOriginalDelete = false;
-        me.canModifyOriginal = false;
+        vm.allowOriginalDelete = false;
+        vm.canModifyOriginal = false;
         if ($localStorage.userProfileLocal.roleId === 31) {
-            me.safeForReadOnly = false;
+            vm.safeForReadOnly = false;
         } else {
-            me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+            vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         }
 
-        me.controlType = controlType;
-        me.hireDate = hireDate;
-        me.earliestHireStatusAsOf = null;
-        me.isDate = false;
-        me.isDropdown = false;
-        me.isCheckbox = false;
-        me.isNumberInput = false;
-        me.historicalItemsPromise = historicalItemsPromise;
-        me.availableOptions = availableOptions;
-        me.label = label;
-        me.historicalItems = [];
-        me.spinner = { active: true };
-        me.deletedItems = [];
-        me.changedItems = [];
-        me.shouldDisableSelect = false;
-        me.participantGateway = participantGatewaySvc;
-        me.participantService = participantSvc;
-        me.isoCount = 0;
+        vm.controlType = controlType;
+        vm.hireDate = hireDate;
+        vm.earliestHireStatusAsOf = null;
+        vm.isDate = false;
+        vm.isDropdown = false;
+        vm.isCheckbox = false;
+        vm.isNumberInput = false;
+        vm.historicalItemsPromise = historicalItemsPromise;
+        vm.availableOptions = availableOptions;
+        vm.label = label;
+        vm.historicalItems = [];
+        vm.spinner = { active: true };
+        vm.deletedItems = [];
+        vm.changedItems = [];
+        vm.shouldDisableSelect = false;
+        vm.participantGateway = participantGatewaySvc;
+        vm.participantService = participantSvc;
+        vm.isoCount = 0;
 
-        if (me.participantService &&
-            me.participantService.equityHolder &&
-            me.participantService.equityHolder.equityHolderCompanyInfo &&
-            me.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf) {
-            me.earliestHireStatusAsOf = me.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf;
+        if (vm.participantService &&
+            vm.participantService.equityHolder &&
+            vm.participantService.equityHolder.equityHolderCompanyInfo &&
+            vm.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf) {
+            vm.earliestHireStatusAsOf = vm.participantService.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf;
         }
 
-        //me.shouldDisableSelect = true;
-        me.canModifyOriginal = me.label === 'STATUS';
-        me.allowOriginalDelete = _.contains(me.allowOriginalDeleteItems, me.label);
+        //vm.shouldDisableSelect = true;
+        vm.canModifyOriginal = vm.label === 'STATUS';
+        vm.allowOriginalDelete = _.contains(vm.allowOriginalDeleteItems, vm.label);
 
-        if (angular.isUndefined(me.controlType)) {
-            me.controlType = 'dropdown';
+        if (angular.isUndefined(vm.controlType)) {
+            vm.controlType = 'dropdown';
         }
-        me.isDate = me.controlType === 'date';
-        me.isDropdown = me.controlType === 'dropdown';
-        me.isCheckbox = me.controlType === 'checkbox';
-        me.isNumberInput = me.controlType === 'numberInput';
+        vm.isDate = vm.controlType === 'date';
+        vm.isDropdown = vm.controlType === 'dropdown';
+        vm.isCheckbox = vm.controlType === 'checkbox';
+        vm.isNumberInput = vm.controlType === 'numberInput';
 
-        $q.when(me.historicalItemsPromise).then(function (result) {
-            me.historicalItems = result.data;
-            me.historicalItems.forEach(function (item) {
+        $q.when(vm.historicalItemsPromise).then(function (result) {
+            vm.historicalItems = result.data;
+            vm.historicalItems.forEach(function (item) {
                 // fix the date formatting from .net
                 item.asOfDate = new Date(item.asOfDate);
-                if (me.isDate) {
+                if (vm.isDate) {
                     item.value = new Date(item.value);//.toUTCString().toISOString()).substring(0, 10);
                 }
-                if (me.isNumberInput) {
+                if (vm.isNumberInput) {
                     item.value = parseFloat(item.value);
                 }
                 item.isChecked = item.value == 'true';
             });
-            me.spinner.active = false;
+            vm.spinner.active = false;
         });
 
         var pathArray = window.location.pathname.split('/');
@@ -93,19 +93,19 @@
         }
 
         function getActiveIsoCount() {
-            me.participantGateway.getActiveIsoCount(equityholderId)
+            vm.participantGateway.getActiveIsoCount(equityholderId)
                 .then(function (result) {
-                    me.isoCount = result.data;
+                    vm.isoCount = result.data;
                 }).catch(function (err) {
                     console.log(err);
-                    me.isoCount = 0;
+                    vm.isoCount = 0;
                 });
         }
 
         $scope.showEmploymentChangeAlert = function (value, result1) {
             uiAlertsService.clearAlerts();
 
-            if (me.isoCount > 0) {
+            if (vm.isoCount > 0) {
                 var uibModalObj = $uibModal.open({
                     templateUrl: "/em/Areas/Administration/Angular/Participants/admin.part.modal.employmentRelationConfirm.html",
                     controller: "employmentRelationConfirmController",
@@ -120,12 +120,12 @@
             }
         }
 
-        me.ok = function() {
+        vm.ok = function() {
             $uibModalInstance.close(null);
         }
 
-        me.onChange = function(item) {
-            if (me.isCheckbox) {
+        vm.onChange = function(item) {
+            if (vm.isCheckbox) {
                 if (item.isChecked) {
                     item.identifier = 'Y';
                     item.value = 'true';
@@ -133,37 +133,37 @@
                     item.identifier = 'N';
                     item.value = 'false';
                 }
-            } else if (me.isDate) {
+            } else if (vm.isDate) {
                 item.value = item.identifier;
-            } else if (me.isNumberInput) {
+            } else if (vm.isNumberInput) {
                 item.identifier = item.value;
             } else {
-                var lookupIndex = _.findLastIndex(me.availableOptions, { value: item.value });
-                item.identifier = me.availableOptions[lookupIndex].id;
+                var lookupIndex = _.findLastIndex(vm.availableOptions, { value: item.value });
+                item.identifier = vm.availableOptions[lookupIndex].id;
             }
 
             if (item.identifier === 'y') { item.identifier = 'Y'; }
             if (item.identifier === 'n') { item.identifier = 'N'; }
 
-            var index = _.findLastIndex(me.changedItems, { asOfDate: item.asOfDate });
+            var index = _.findLastIndex(vm.changedItems, { asOfDate: item.asOfDate });
             if (index > -1) {
-                me.changedItems.splice(index, 1);
+                vm.changedItems.splice(index, 1);
             }
-            me.changedItems.push(item);
+            vm.changedItems.push(item);
         }
 
-        me.delete = function (item) {
-            var index = _.findLastIndex(me.historicalItems, { asOfDate: item.asOfDate });
-            me.deletedItems.push(item);
-            me.historicalItems.splice(index, 1);
+        vm.delete = function (item) {
+            var index = _.findLastIndex(vm.historicalItems, { asOfDate: item.asOfDate });
+            vm.deletedItems.push(item);
+            vm.historicalItems.splice(index, 1);
         }
 
-        me.save = function () {
+        vm.save = function () {
             modalAlertService.clearAlerts();
 
             var alert = {type: "danger", message: "There are missing fields required for save. See field(s) indicated below." };
             // validate all status as of dates except for the first
-            if (me.label === "STATUS") {
+            if (vm.label === "STATUS") {
                 var hasError = false;
 
                 // check if invalidity
@@ -174,61 +174,61 @@
                 }
 
                 // check for as of dates
-                var firstStatusDateTime = me.historicalItems[0].asOfDate;
-                for (var i = 1, m = me.historicalItems.length; i < m; i++) {
-                    var currentDateTime = me.historicalItems[i].asOfDate;
-                    if (firstStatusDateTime.getTime() < me.hireDate.getTime()) {
-                        if (currentDateTime.getTime() <= firstStatusDateTime.getTime()) {
+                var firstStatusDateTime = vm.historicalItems[0].asOfDate;
+                for (var i = 1, m = vm.historicalItems.length; i < m; i++) {
+                    var currentDateTime = vm.historicalItems[i].asOfDate;
+                    if (firstStatusDateTivm.getTime() < vm.hireDate.getTime()) {
+                        if (currentDateTivm.getTime() <= firstStatusDateTime.getTime()) {
                             alert.message = "Effective date must be after the effective date " + convertToDateString(firstStatusDateTime) + ".";
                             hasError = true;
                         }
                     } else {
-                        if (currentDateTime.getTime() <= me.hireDate.getTime()) {
-                            alert.message = "Effective date must be after the effective date " + convertToDateString(me.hireDate) + ".";
+                        if (currentDateTime.getTime() <= vm.hireDate.getTime()) {
+                            alert.message = "Effective date must be after the effective date " + convertToDateString(vm.hireDate) + ".";
                             hasError = true;
                         }
                     }
                     if (hasError) {
-                        me.historicalItems[i].class = "part-error-field";
+                        vm.historicalItems[i].class = "part-error-field";
                         modalAlertService.addNewAlert(alert);
                         return;
                     }
                 }
 
-                if (me.earliestHireStatusAsOf && (me.earliestHireStatusAsOf.getTime() < firstStatusDateTime.getTime()) &&
-                    me.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && me.participantService.neverBeTerminated) {
-                    alert.message = "Hire date cannot be later than any other participant data as of date (" + convertToDateString(me.earliestHireStatusAsOf) + ").";
+                if (vm.earliestHireStatusAsOf && (vm.earliestHireStatusAsOf.getTime() < firstStatusDateTime.getTime()) &&
+                    vm.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && vm.participantService.neverBeTerminated) {
+                    alert.message = "Hire date cannot be later than any other participant data as of date (" + convertToDateString(vm.earliestHireStatusAsOf) + ").";
                     hasError = true;
                     if (hasError) {
-                        me.historicalItems[0].class = "part-error-field";
+                        vm.historicalItems[0].class = "part-error-field";
                         modalAlertService.addNewAlert(alert);
                         return;
                     }
                 }
             }
 
-            me.deletedItems.forEach(function (item) {
-                var index = _.findLastIndex(me.changedItems, { asOfDate: item.asOfDate });
+            vm.deletedItems.forEach(function (item) {
+                var index = _.findLastIndex(vm.changedItems, { asOfDate: item.asOfDate });
                 if (index > -1) {
-                    me.changedItems.splice(index, 1);
+                    vm.changedItems.splice(index, 1);
                 }
             });
 
             var result = {};
-            result.deletedItems = me.deletedItems;
-            result.changedItems = _.sortBy(me.changedItems, 'asOfDate');
-            var allItemsSorted = _.sortBy(me.historicalItems, 'asOfDate');
+            result.deletedItems = vm.deletedItems;
+            result.changedItems = _.sortBy(vm.changedItems, 'asOfDate');
+            var allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
             result.currentItem = _.last(allItemsSorted);
-            result.onlyOneDateLeft = me.historicalItems.length === 1;
+            result.onlyOneDateLeft = vm.historicalItems.length === 1;
 
-            if (me.label === "RELATIONSHIP" && result.currentItem.value === "Non-Employee" && me.isoCount > 0) {
+            if (vm.label === "RELATIONSHIP" && result.currentItem.value === "Non-Employee" && vm.isoCount > 0) {
                 $scope.showEmploymentChangeAlert("save", result);
             }
 
             $uibModalInstance.close(result);
         }
 
-        me.cancel = function () {
+        vm.cancel = function () {
             $uibModalInstance.dismiss('cancel');
         }
 
@@ -244,9 +244,9 @@
                 return $scope.historyBodyForm.$valid;
             },
             function(newVal) {
-                if (me.label === "STATUS") {
+                if (vm.label === "STATUS") {
                     if (newVal) {
-                            me.historicalItems.forEach(function(item) {
+                            vm.historicalItems.forEach(function(item) {
                                 item.class = "";
                             });
 

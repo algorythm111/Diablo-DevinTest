@@ -3,27 +3,27 @@
     .controller("adminParticipantProfileController", ctrlFn);
 
 	//Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout) {
-        var me = this;
-        me.valSvc = validationService;
-        me.participantGateway = participantGatewaySvc;
-        me.participantService = participantSvc;
-        me.participantService.validationContext.activeForm = 'Profile';
-        me.ctSvc = pptChangeTrackerSvc;
-        me.taxIdVisible = false;
-        me.latestTaxIdBuffer = "";
-        me.latestEqhCodeBuffer = "";
-        me.eqhCodeBuffer = "";
-        me.taxIdBuffer = "";
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum) {
+        var vm = this;
+        vm.valSvc = validationService;
+        vm.participantGateway = participantGatewaySvc;
+        vm.participantService = participantSvc;
+        vm.participantService.validationContext.activeForm = 'Profile';
+        vm.ctSvc = pptChangeTrackerSvc;
+        vm.taxIdVisible = false;
+        vm.latestTaxIdBuffer = "";
+        vm.latestEqhCodeBuffer = "";
+        vm.eqhCodeBuffer = "";
+        vm.taxIdBuffer = "";
 
-        if (!me.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
-            ($localStorage.userProfileLocal.roleId === 23)) {
-            me.showIcon = true;
-            me.eqhCodeVisible = false;
+        if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
+            ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
+            vm.showIcon = true;
+            vm.eqhCodeVisible = false;
         } else {
-            me.showIcon = false;
-            me.eqhCodeVisible = true;
+            vm.showIcon = false;
+            vm.eqhCodeVisible = true;
         }
 
         // template locator
@@ -34,94 +34,94 @@
         // validation
 		$scope.$watch('profileForm.$valid', function (value) {
 		    if (!angular.isUndefined(value)) {
-		        me.participantService.validationContext.profileForm = value;
+		        vm.participantService.validationContext.profileForm = value;
 
 		        //Force the field validation
-		        if (me.participantService.validationContext.persistTabErrors) {
-		            me.valSvc.setFormDirty($scope.profileForm);
+		        if (vm.participantService.validationContext.persistTabErrors) {
+		            vm.valSvc.setFormDirty($scope.profileForm);
 		        }
 		    }
 		});
 
 		$scope.$on("manualValidation", function (event, data) {
-		    me.valSvc.setFormDirty($scope.profileForm);
+		    vm.valSvc.setFormDirty($scope.profileForm);
 		});
 
-        me.taxIdViewValue = function() {
+        vm.taxIdViewValue = function() {
             var taxIdToReturn = "";
-            if (me.taxIdVisible) {
-                taxIdToReturn = me.participantService.equityHolder.taxID;
+            if (vm.taxIdVisible) {
+                taxIdToReturn = vm.participantService.equityHolder.taxID;
             } else {
-                var taxId = me.participantService.equityHolder.taxID;
+                var taxId = vm.participantService.equityHolder.taxID;
                 taxIdToReturn = "*".repeat(taxId.length - 4) + taxId.substr(Math.max(0, taxId.length - 4), 4);
             }
             return taxIdToReturn;
         };
 
-        me.viewGrants = function() {
+        vm.viewGrants = function() {
             console.log('not implemented');
         };
 
-        me.viewTransactions = function() {
+        vm.viewTransactions = function() {
             console.log('not implemented');
         };
 
-        me.viewHoldings = function() {
+        vm.viewHoldings = function() {
             console.log('not implemented');
         };
 
-        me.exerciseOptions = function() {
+        vm.exerciseOptions = function() {
             console.log('not implemented');
         };
 
-        me.updateTermDates = function() {
-            var status = me.participantService.equityHolder.equityHolderCompanyInfo.status;
-            if (me.participantService.latestStatus !== status) {
-                me.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf = null;
+        vm.updateTermDates = function() {
+            var status = vm.participantService.equityHolder.equityHolderCompanyInfo.status;
+            if (vm.participantService.latestStatus !== status) {
+                vm.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf = null;
             } else { // changing back to the latest saved
-                me.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf = new Date(me.participantService.latestStatusAsOf);
+                vm.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf = new Date(vm.participantService.latestStatusAsOf);
             }
         };
 
-        me.concealPassword = function() {
+        vm.concealPassword = function() {
             var buffer = "";
-            for (var i = 0; i < me.latestTaxIdBuffer.length; i++) {
+            for (var i = 0; i < vm.latestTaxIdBuffer.length; i++) {
                 buffer += "*";
             }
-            me.taxIdBuffer = buffer;
-            if (angular.isDefined(me.latestTaxIdBuffer)) {
-                me.participantService.equityHolder.taxID = me.latestTaxIdBuffer;
+            vm.taxIdBuffer = buffer;
+            if (angular.isDefined(vm.latestTaxIdBuffer)) {
+                vm.participantService.equityHolder.taxID = vm.latestTaxIdBuffer;
             }
-            if (me.taxIdVisible) {
-                me.latestTaxIdBuffer = me.taxIdBuffer;
+            if (vm.taxIdVisible) {
+                vm.latestTaxIdBuffer = vm.taxIdBuffer;
             }
         };
 
-        me.revealPassword = function() {
-            me.latestTaxIdBuffer = me.taxIdVisible ? me.participantService.equityHolder.taxID : me.taxIdBuffer;
-            me.taxIdVisible = !me.taxIdVisible;
+        vm.revealPassword = function() {
+            vm.latestTaxIdBuffer = vm.taxIdVisible ? vm.participantService.equityHolder.taxID : vm.taxIdBuffer;
+            vm.taxIdVisible = !vm.taxIdVisible;
         };
 
-        me.revealEqhCode = function() {
-            me.latestEqhCodeBuffer = !me.eqhCodeVisible ? me.participantService.equityHolder.equityHolderCode : me.eqhCodeBuffer;
-            me.eqhCodeVisible = !me.eqhCodeVisible;
+        vm.revealEqhCode = function() {
+            vm.latestEqhCodeBuffer = !vm.eqhCodeVisible ? vm.participantService.equityHolder.equityHolderCode : vm.eqhCodeBuffer;
+            vm.eqhCodeVisible = !vm.eqhCodeVisible;
         };
 
-        me.concealEqhCode = function() {
-            me.eqhCodeBuffer = "**********";
-            if (angular.isDefined(me.latestEqhCodeBuffer)) {
-                me.participantService.equityHolder.equityHolderCode = me.latestEqhCodeBuffer;
+        vm.concealEqhCode = function() {
+            vm.eqhCodeBuffer = "**********";
+            if (angular.isDefined(vm.latestEqhCodeBuffer)) {
+                vm.participantService.equityHolder.equityHolderCode = vm.latestEqhCodeBuffer;
             }
-            if (!me.eqhCodeVisible) {
-                me.latestEqhCodeBuffer = me.eqhCodeBuffer;
+            if (!vm.eqhCodeVisible) {
+                vm.latestEqhCodeBuffer = vm.eqhCodeBuffer;
             }
         };
 
         // TERMINATION PREVIEW
-        me.runTerminationPreview = function(isClosingStatement) {
+        vm.runTerminationPreview = function(isClosingStatement) {
             var now = new Date().toISOString().split('T')[0];
             RunModalPromise(
-                me.participantGateway.getEquityholderReport(me.participantService.equityHolder.id, now),
+                vm.participantGateway.getEquityholderReport(vm.participantService.equityHolder.id, now),
                 '/em/Areas/Administration/Angular/Participants/admin.part.modal.closingStatementView.html',
                 'closingStatementReportCtrl',
                 isClosingStatement);
@@ -147,13 +147,13 @@
 		            uiAlertsService.addNew("error", "", "Report failed to load: " + response.messages[0]);
 		        }
 		    }, function (fail) {
-		        me.participantService.isInitialized.initialized = true;
+		        vm.participantService.isInitialized.initialized = true;
 		        uiAlertsService.addNew("error", "", "Oops! An unexpected error has occurred... ");
 		        console.log(fail.data.exceptionMessage);
 		    });
 		}
 
-        me.relationshipHistory = function() {
+        vm.relationshipHistory = function() {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
@@ -163,10 +163,10 @@
                 // feed these into the controller
                 resolve: {
                     historicalItems: function() {
-                        return me.participantGateway.getRelationshipHistory(me.participantService.equityHolderId);
+                        return vm.participantGateway.getRelationshipHistory(vm.participantService.equityHolderId);
                     },
                     availableOptions: function() {
-                        return me.participantService.options.relationships;
+                        return vm.participantService.options.relationships;
                     },
                     label: function() {
                         return 'RELATIONSHIP';
@@ -187,21 +187,21 @@
                 }
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    me.participantGateway.deleteRelationshipHistory(me.participantService.equityHolderId, item.asOfDate);
+                    vm.participantGateway.deleteRelationshipHistory(vm.participantService.equityHolderId, item.asOfDate);
                 });
 
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    me.participantGateway.updateRelationshipHistory(me.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    vm.participantGateway.updateRelationshipHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
                 });
 
-                me.participantService.equityHolder.equityHolderCompanyInfo.relationship = result.currentItem.value;
-                me.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf = result.currentItem.asOfDate;
-                me.ctSvc.deRegister('relationship');
+                vm.participantService.equityHolder.equityHolderCompanyInfo.relationship = result.currentItem.value;
+                vm.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf = result.currentItem.asOfDate;
+                vm.ctSvc.deRegister('relationship');
             });
         };
 
-		me.hireDateHistory = function () {
+		vm.hireDateHistory = function () {
 		    var modalInstance = $uibModal.open({
 		        templateUrl: historyTemplate,
 		        controller: 'historyController',
@@ -211,7 +211,7 @@
 		        // feed these into the controller
 		        resolve: {
 		            historicalItems: function () {
-		                return me.participantGateway.getHireDateHistory(me.participantService.equityHolderId);
+		                return vm.participantGateway.getHireDateHistory(vm.participantService.equityHolderId);
 		            },
 		            availableOptions: function () {
 		                return undefined;
@@ -233,20 +233,20 @@
 		        if (result == null) { return; }
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            me.participantGateway.deleteHireDateHistory(me.participantService.equityHolderId, item.asOfDate);
+		            vm.participantGateway.deleteHireDateHistory(vm.participantService.equityHolderId, item.asOfDate);
 		        });
 
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            me.participantGateway.updateHireDateHistory(me.participantService.equityHolderId, item.asOfDate);
+		            vm.participantGateway.updateHireDateHistory(vm.participantService.equityHolderId, item.asOfDate);
 		        });
 
-		        me.participantService.equityHolder.equityHolderCompanyInfo.hireDate = result.currentItem.value;
-		        me.participantService.equityHolder.equityHolderCompanyInfo.hireDateAsOf = null;
+		        vm.participantService.equityHolder.equityHolderCompanyInfo.hireDate = result.currentItem.value;
+		        vm.participantService.equityHolder.equityHolderCompanyInfo.hireDateAsOf = null;
 		    });
 		};
 
-		me.terminationDateHistory = function () {
+		vm.terminationDateHistory = function () {
 		    var modalInstance = $uibModal.open({
 		        templateUrl: historyTemplate,
 		        controller: 'historyController',
@@ -256,7 +256,7 @@
 		        // feed these into the controller
 		        resolve: {
 		            historicalItems: function () {
-		                return me.participantGateway.getTerminationDateHistory(me.participantService.equityHolderId);
+		                return vm.participantGateway.getTerminationDateHistory(vm.participantService.equityHolderId);
 		            },
 		            availableOptions: function () {
 		                return undefined;
@@ -278,20 +278,20 @@
 		        if (result == null) { return; }
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            me.participantGateway.deleteTerminationDateHistory(me.participantService.equityHolderId, item.asOfDate);
+		            vm.participantGateway.deleteTerminationDateHistory(vm.participantService.equityHolderId, item.asOfDate);
 		        });
 
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            me.participantGateway.updateTerminationDateHistory(me.participantService.equityHolderId, item.asOfDate);
+		            vm.participantGateway.updateTerminationDateHistory(vm.participantService.equityHolderId, item.asOfDate);
 		        });
 
-		        me.participantService.equityHolder.equityHolderCompanyInfo.terminationDate = result.currentItem.value;
-		        me.participantService.equityHolder.equityHolderCompanyInfo.terminationDateAsOf = null;
+		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationDate = result.currentItem.value;
+		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationDateAsOf = null;
 		    });
 		};
 
-		me.terminationTypeHistory = function () {
+		vm.terminationTypeHistory = function () {
 		    var modalInstance = $uibModal.open({
 		        templateUrl: historyTemplate,
 		        controller: 'historyController',
@@ -301,13 +301,13 @@
 		        // feed these into the controller
 		        resolve: {
 		            historicalItems: function () {
-		                return me.participantGateway.getTerminationTypeHistory(me.participantService.equityHolderId);
+		                return vm.participantGateway.getTerminationTypeHistory(vm.participantService.equityHolderId);
 		            },
 		            availableOptions: function () {
-		                return me.participantService.options.terminationTypes;
+		                return vm.participantService.options.terminationTypes;
 		            },
 		            currentItem: function () {
-		                return me.participantService.equityHolder.equityHolderCompanyInfo.terminationType;
+		                return vm.participantService.equityHolder.equityHolderCompanyInfo.terminationType;
 		            },
 		            label: function () {
 		                return 'TERMINATION TYPE';
@@ -326,21 +326,21 @@
 		        if (result == null) { return; }
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            me.participantGateway.deleteTerminationTypeHistory(me.participantService.equityHolderId, item.asOfDate);
+		            vm.participantGateway.deleteTerminationTypeHistory(vm.participantService.equityHolderId, item.asOfDate);
 		        });
 
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            me.participantGateway.updateTerminationTypeHistory(me.participantService.equityHolderId, item.asOfDate, item.identifier);
+		            vm.participantGateway.updateTerminationTypeHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
 		        });
 
-		        me.participantService.equityHolder.equityHolderCompanyInfo.terminationType = result.currentItem.value;
-		        me.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeAsOf = null;
-		        me.ctSvc.deRegister('terminationType');
+		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationType = result.currentItem.value;
+		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeAsOf = null;
+		        vm.ctSvc.deRegister('terminationType');
 		    });
 		};
 
-		me.statusHistory = function () {
+		vm.statusHistory = function () {
 		    var modalInstance = $uibModal.open({
 		        templateUrl: historyTemplate,
 		        controller: 'historyController',
@@ -350,10 +350,10 @@
 		        // feed these into the controller
 		        resolve: {
 		            historicalItems: function () {
-		                return me.participantGateway.getStatusHistory(me.participantService.equityHolderId);
+		                return vm.participantGateway.getStatusHistory(vm.participantService.equityHolderId);
 		            },
 		            availableOptions: function () {
-		                return me.participantService.options.statuses;
+		                return vm.participantService.options.statuses;
 		            },
 		            label: function () {
 		                return 'STATUS';
@@ -363,7 +363,7 @@
 		            },
 		            forceReadOnly: false,
                     hireDate: function() {
-                        return me.participantService.equityHolder.equityHolderCompanyInfo.hireDate;
+                        return vm.participantService.equityHolder.equityHolderCompanyInfo.hireDate;
                     }
 		        }
 		    });
@@ -372,32 +372,32 @@
 		        if (result == null) { return; }
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            me.participantGateway.deleteStatusHistory(me.participantService.equityHolderId, item.asOfDate);
+		            vm.participantGateway.deleteStatusHistory(vm.participantService.equityHolderId, item.asOfDate);
 		        });
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            me.participantGateway.updateStatusHistory(me.participantService.equityHolderId, item.asOfDate, item.identifier);
+		            vm.participantGateway.updateStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
 		        });
-		        me.participantService.equityHolder.equityHolderCompanyInfo.status = result.currentItem.value;
-		        me.ctSvc.deRegister('status');
-		        me.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf = result.currentItem.asOfDate;
-		        if (me.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active') {
-		            me.ctSvc.deRegister('terminationType');
-		            me.participantService.equityHolder.equityHolderCompanyInfo.terminationType = '';
-		            me.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeAsOf = null;
+		        vm.participantService.equityHolder.equityHolderCompanyInfo.status = result.currentItem.value;
+		        vm.ctSvc.deRegister('status');
+		        vm.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf = result.currentItem.asOfDate;
+		        if (vm.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active') {
+		            vm.ctSvc.deRegister('terminationType');
+		            vm.participantService.equityHolder.equityHolderCompanyInfo.terminationType = '';
+		            vm.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeAsOf = null;
 		            
 		        }
 
 		        // update the latest
-		        me.participantService.latestStatus = result.currentItem.value;
-		        me.participantService.latestStatusAsOf = new Date(result.currentItem.asOfDate);
+		        vm.participantService.latestStatus = result.currentItem.value;
+		        vm.participantService.latestStatusAsOf = new Date(result.currentItem.asOfDate);
 
 		        // disable the date field if there is only a hire date left
-		        me.participantService.neverBeTerminated = result.onlyOneDateLeft;
+		        vm.participantService.neverBeTerminated = result.onlyOneDateLeft;
 		    });
 		};
 
-		me.annualSalaryHistory = function () {
+		vm.annualSalaryHistory = function () {
 		    var modalInstance = $uibModal.open({
 		        templateUrl: historyTemplate,
 		        controller: 'historyController',
@@ -407,10 +407,10 @@
 		        // feed these into the controller
 		        resolve: {
 		            historicalItems: function () {
-		                return me.participantGateway.getAnnualSalaryHistory(me.participantService.equityHolderId);
+		                return vm.participantGateway.getAnnualSalaryHistory(vm.participantService.equityHolderId);
 		            },
 		            availableOptions: function () {
-		                return me.participantService.options.annualSalaries;
+		                return vm.participantService.options.annualSalaries;
 		            },
 		            label: function () {
 		                return 'ANNUAL SALARY';
@@ -428,19 +428,19 @@
 		    modalInstance.result.then(function (result) {
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            me.participantGateway.deleteAnnualSalaryHistory(me.participantService.equityHolderId, item.asOfDate);
+		            vm.participantGateway.deleteAnnualSalaryHistory(vm.participantService.equityHolderId, item.asOfDate);
 		        });
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            me.participantGateway.updateAnnualSalaryHistory(me.participantService.equityHolderId, item.asOfDate, item.identifier);
+		            vm.participantGateway.updateAnnualSalaryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
 		        });
-		        me.participantService.equityHolder.equityHolderInfo.annualSalary = result.currentItem.value;
-		        me.participantService.equityHolder.equityHolderInfo.annualSalaryAsOf = result.currentItem.asOfDate;
-		        me.ctSvc.deRegister('annualSalary');
+		        vm.participantService.equityHolder.equityHolderInfo.annualSalary = result.currentItem.value;
+		        vm.participantService.equityHolder.equityHolderInfo.annualSalaryAsOf = result.currentItem.asOfDate;
+		        vm.ctSvc.deRegister('annualSalary');
 		    });
 		};
 
-        me.compensationSourceHistory = function() {
+        vm.compensationSourceHistory = function() {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
@@ -450,10 +450,10 @@
                 // feed these into the controller
                 resolve: {
                     historicalItems: function() {
-                        return me.participantGateway.getCompensationSourceHistory(me.participantService.equityHolderId);
+                        return vm.participantGateway.getCompensationSourceHistory(vm.participantService.equityHolderId);
                     },
                     availableOptions: function() {
-                        return me.participantService.options.compensationSources;
+                        return vm.participantService.options.compensationSources;
                     },
                     label: function() {
                         return 'COMPENSATION SOURCE';
@@ -471,19 +471,19 @@
             modalInstance.result.then(function(result) {
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    me.participantGateway.deleteCompensationSourceHistory(me.participantService.equityHolderId, item.asOfDate);
+                    vm.participantGateway.deleteCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate);
                 });
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    me.participantGateway.updateCompensationSourceHistory(me.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    vm.participantGateway.updateCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
                 });
-                me.participantService.equityHolder.equityHolderInfo.compensationSource = result.currentItem.value;
-                me.participantService.equityHolder.equityHolderInfo.compensationSourceAsOf = result.currentItem.asOfDate;
-                me.ctSvc.deRegister('compensationSource');
+                vm.participantService.equityHolder.equityHolderInfo.compensationSource = result.currentItem.value;
+                vm.participantService.equityHolder.equityHolderInfo.compensationSourceAsOf = result.currentItem.asOfDate;
+                vm.ctSvc.deRegister('compensationSource');
             });
         };
 
-        me.citizenshipHistory = function() {
+        vm.citizenshipHistory = function() {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
@@ -493,10 +493,10 @@
                 // feed these into the controller
                 resolve: {
                     historicalItems: function() {
-                        return me.participantGateway.getCitizenHistory(me.participantService.equityHolderId);
+                        return vm.participantGateway.getCitizenHistory(vm.participantService.equityHolderId);
                     },
                     availableOptions: function() {
-                        return me.participantService.options.citizenship;
+                        return vm.participantService.options.citizenship;
                     },
                     label: function() {
                         return 'CITIZENSHIP';
@@ -514,19 +514,19 @@
             modalInstance.result.then(function(result) {
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    me.participantGateway.deleteCitizenHistory(me.participantService.equityHolderId, item.asOfDate);
+                    vm.participantGateway.deleteCitizenHistory(vm.participantService.equityHolderId, item.asOfDate);
                 });
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    me.participantGateway.updateCitizenHistory(me.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    vm.participantGateway.updateCitizenHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
                 });
-                me.participantService.equityHolder.equityHolderInfo.citizenship = result.currentItem.value;
-                me.participantService.equityHolder.equityHolderInfo.citizenshipAsOf = result.currentItem.asOfDate;
-                me.ctSvc.deRegister('citizenship');
+                vm.participantService.equityHolder.equityHolderInfo.citizenship = result.currentItem.value;
+                vm.participantService.equityHolder.equityHolderInfo.citizenshipAsOf = result.currentItem.asOfDate;
+                vm.ctSvc.deRegister('citizenship');
             });
         };
 
-        me.exerciseTaxTreatmentHistory = function() {
+        vm.exerciseTaxTreatmentHistory = function() {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
@@ -536,10 +536,10 @@
                 // feed these into the controller
                 resolve: {
                     historicalItems: function() {
-                        return me.participantGateway.getExerciseTaxTreatmentHistory(me.participantService.equityHolderId);
+                        return vm.participantGateway.getExerciseTaxTreatmentHistory(vm.participantService.equityHolderId);
                     },
                     availableOptions: function() {
-                        return me.participantService.options.exerciseTaxTreatments;
+                        return vm.participantService.options.exerciseTaxTreatments;
                     },
                     label: function() {
                         return 'EXERCISE TAX TREATMENT';
@@ -557,19 +557,19 @@
             modalInstance.result.then(function(result) {
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    me.participantGateway.deleteExerciseTaxTreatmentHistory(me.participantService.equityHolderId, item.asOfDate);
+                    vm.participantGateway.deleteExerciseTaxTreatmentHistory(vm.participantService.equityHolderId, item.asOfDate);
                 });
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    me.participantGateway.updateExerciseTaxTreatmentHistory(me.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    vm.participantGateway.updateExerciseTaxTreatmentHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
                 });
-                me.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatment = result.currentItem.value;
-                me.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatmentAsOf = result.currentItem.asOfDate;
-                me.ctSvc.deRegister('exerciseTaxTreatment');
+                vm.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatment = result.currentItem.value;
+                vm.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatmentAsOf = result.currentItem.asOfDate;
+                vm.ctSvc.deRegister('exerciseTaxTreatment');
             });
         };
 
-        me.homeCountryHistory = function() {
+        vm.homeCountryHistory = function() {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
@@ -579,10 +579,10 @@
                 // feed these into the controller
                 resolve: {
                     historicalItems: function() {
-                        return me.participantGateway.getHomeCountryHistory(me.participantService.equityHolderId);
+                        return vm.participantGateway.getHomeCountryHistory(vm.participantService.equityHolderId);
                     },
                     availableOptions: function() {
-                        return me.participantService.options.homeCountries;
+                        return vm.participantService.options.homeCountries;
                     },
                     label: function() {
                         return 'HOME COUNTRY';
@@ -600,19 +600,19 @@
             modalInstance.result.then(function(result) {
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    me.participantGateway.deleteHomeCountryHistory(me.participantService.equityHolderId, item.asOfDate);
+                    vm.participantGateway.deleteHomeCountryHistory(vm.participantService.equityHolderId, item.asOfDate);
                 });
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    me.participantGateway.updateHomeCountryHistory(me.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    vm.participantGateway.updateHomeCountryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
                 });
-                me.participantService.equityHolder.equityHolderInfo.homeCountry = result.currentItem.value;
-                me.participantService.equityHolder.equityHolderInfo.homeCountryAsOf = result.currentItem.asOfDate;
-                me.ctSvc.deRegister('homeCountry');
+                vm.participantService.equityHolder.equityHolderInfo.homeCountry = result.currentItem.value;
+                vm.participantService.equityHolder.equityHolderInfo.homeCountryAsOf = result.currentItem.asOfDate;
+                vm.ctSvc.deRegister('homeCountry');
             });
         };
 
-        me.hostCountryHistory = function() {
+        vm.hostCountryHistory = function() {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
@@ -622,10 +622,10 @@
                 // feed these into the controller
                 resolve: {
                     historicalItems: function() {
-                        return me.participantGateway.getHostCountryHistory(me.participantService.equityHolderId);
+                        return vm.participantGateway.getHostCountryHistory(vm.participantService.equityHolderId);
                     },
                     availableOptions: function() {
-                        return me.participantService.options.hostCountries;
+                        return vm.participantService.options.hostCountries;
                     },
                     label: function() {
                         return 'HOST COUNTRY';
@@ -643,19 +643,19 @@
             modalInstance.result.then(function(result) {
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    me.participantGateway.deleteHostCountryHistory(me.participantService.equityHolderId, item.asOfDate);
+                    vm.participantGateway.deleteHostCountryHistory(vm.participantService.equityHolderId, item.asOfDate);
                 });
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    me.participantGateway.updateHostCountryHistory(me.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    vm.participantGateway.updateHostCountryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
                 });
-                me.participantService.equityHolder.equityHolderInfo.hostCountry = result.currentItem.value;
-                me.participantService.equityHolder.equityHolderInfo.hostCountryAsOf = result.currentItem.asOfDate;
-                me.ctSvc.deRegister('hostCountry');
+                vm.participantService.equityHolder.equityHolderInfo.hostCountry = result.currentItem.value;
+                vm.participantService.equityHolder.equityHolderInfo.hostCountryAsOf = result.currentItem.asOfDate;
+                vm.ctSvc.deRegister('hostCountry');
             });
         };
 
-        me.expatriateTaxStatusHistory = function() {
+        vm.expatriateTaxStatusHistory = function() {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
@@ -665,10 +665,10 @@
                 // feed these into the controller
                 resolve: {
                     historicalItems: function() {
-                        return me.participantGateway.getExpatriateTaxStatusHistory(me.participantService.equityHolderId);
+                        return vm.participantGateway.getExpatriateTaxStatusHistory(vm.participantService.equityHolderId);
                     },
                     availableOptions: function() {
-                        return me.participantService.options.expatriateTaxStatuses;
+                        return vm.participantService.options.expatriateTaxStatuses;
                     },
                     label: function() {
                         return 'EXPATRIATE TAX STATUS';
@@ -686,51 +686,51 @@
             modalInstance.result.then(function(result) {
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    me.participantGateway.deleteExpatriateTaxStatusHistory(me.participantService.equityHolderId, item.asOfDate);
+                    vm.participantGateway.deleteExpatriateTaxStatusHistory(vm.participantService.equityHolderId, item.asOfDate);
                 });
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    me.participantGateway.updateExpatriateTaxStatusHistory(me.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    vm.participantGateway.updateExpatriateTaxStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
                 });
-                me.participantService.equityHolder.equityHolderInfo.expatriateTaxStatus = result.currentItem.value;
-                me.participantService.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf = result.currentItem.asOfDate;
-                me.ctSvc.deRegister('expatriateTaxStatus');
+                vm.participantService.equityHolder.equityHolderInfo.expatriateTaxStatus = result.currentItem.value;
+                vm.participantService.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf = result.currentItem.asOfDate;
+                vm.ctSvc.deRegister('expatriateTaxStatus');
 
             });
         };
 
-        me.isLongSharesEnabled = function() {
+        vm.isLongSharesEnabled = function() {
             return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
                 $localStorage.userProfileLocal.enableLongShares;
         };
 
-        me.actionList = [
+        vm.actionList = [
             {
                 displayName: "View Grants",
-                action: me.viewGrants
+                action: vm.viewGrants
             },
             {
                 displayName: "View Transactions",
-                action: me.Viewtransactions
+                action: vm.Viewtransactions
             },
             {
                 displayName: "View Holdings",
-                action: me.ViewHoldings
+                action: vm.ViewHoldings
             },
             {
                 displayName: "Exercise Options",
-                action: me.exerciseOptions
+                action: vm.exerciseOptions
             }
         ];
 
         if ($scope.partDataInitalizedPromise) {
             $scope.partDataInitalizedPromise.then(
                 function () {
-                    me.taxIdVisible = angular.isDefined(me.participantService.equityHolder.taxID);
-                    me.latestTaxIdBuffer = angular.isDefined(me.participantService.equityHolder.taxID) ? me.participantService.equityHolder.taxID : "";
-                    me.concealPassword();
-                    me.latestEqhCodeBuffer = angular.isDefined(me.participantService.equityHolder.equityHolderCode) ? me.participantService.equityHolder.equityHolderCode : "";
-                    me.concealEqhCode();
+                    vm.taxIdVisible = angular.isDefined(vm.participantService.equityHolder.taxID);
+                    vm.latestTaxIdBuffer = angular.isDefined(vm.participantService.equityHolder.taxID) ? vm.participantService.equityHolder.taxID : "";
+                    vm.concealPassword();
+                    vm.latestEqhCodeBuffer = angular.isDefined(vm.participantService.equityHolder.equityHolderCode) ? vm.participantService.equityHolder.equityHolderCode : "";
+                    vm.concealEqhCode();
                 });
         }
     }

@@ -90,7 +90,7 @@
         vm.createSharesDepositRequest = function (lotIds) {
 
             $confirm(
-                { text: 'Creating shares reposit request for the selected lot(s) cannot be reversed. Continue?' },
+                { text: 'Creating shares deposit request for the selected lot(s) cannot be reversed. Continue?' },
                 { size: 'sm' })
                 .then(function () {
                     vm.spinnerStatus.active = true;

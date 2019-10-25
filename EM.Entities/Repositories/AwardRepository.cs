@@ -6415,7 +6415,7 @@ namespace EM.Entities.Repositories
                 perfSeg.DEUCycleTargetShares = sampleEntitySharesDataAll.Sum(x => x.DEUTargetShares);
                 perfSeg.DEUCycleSharesCancelled = sampleEntitySharesData.Sum(x => x.DEUCancelled);
                 perfSeg.DEUCycleIncrementalShares = sampleEntitySharesData.Sum(x => x.DEUIncremental);
-                perfSeg.Time = sampleEntity.TimeUnitCount.ToInt();
+                perfSeg.Time = sampleEntity.TimeUnitCount;
                 perfSeg.Unit = sampleEntity.TimeUnit;
 
                 // now build out the child metrics
@@ -7807,7 +7807,8 @@ namespace EM.Entities.Repositories
                     {
                         VESTINGTEMPLATEID = vestingTemplate.Id == 0 ? key : vestingTemplate.Id,
                         SEGMENTID = s.SegmentNumber,
-                        NBRUNITS = s.PeriodicUnits,
+                        NBRUNITS = s.VestFrequency == VestFrequency.OnceAtEnd &&
+                                   s.PeriodicUnitType == CommonDateType.Months ? s.PeriodicUnits : (int)s.PeriodicUnits,
                         UNITTYPE = commonTranslator.TranslateCommonDateType(s.PeriodicUnitType),
                         FREQUENCY = awardTranslator.TranslateVestFrequency(s.VestFrequency),
                         PERCENTVESTED = s.VestingPercent,
@@ -7869,7 +7870,7 @@ namespace EM.Entities.Repositories
                             : entity.Segments.ToList().Select(segmentEntity => new VestingTemplateSegment
                             {
                                 PeriodicUnitType = commonTranslator.TranslateCommonDateType(segmentEntity.UNITTYPE),
-                                PeriodicUnits = segmentEntity.NBRUNITS.ToInt(),
+                                PeriodicUnits = segmentEntity.NBRUNITS.ToDecimal(),
                                 SegmentNumber = segmentEntity.SEGMENTID.ToInt(),
                                 VestFrequency = awardTranslator.TranslateVestFrequency(segmentEntity.FREQUENCY),
                                 VestingPercent = segmentEntity.PERCENTVESTED ?? 0
@@ -7914,16 +7915,22 @@ namespace EM.Entities.Repositories
                 switch (segment.PeriodicUnitType)
                 {
                     case CommonDateType.Days:
-                        date = date.AddDays(segment.PeriodicUnits);
+                        date = date.AddDays((int)segment.PeriodicUnits);
                         break;
                     case CommonDateType.Months:
-                        date = date.AddMonths(segment.PeriodicUnits);
+                        date = date.AddMonths((int)segment.PeriodicUnits);
+                        if (segment.VestFrequency == VestFrequency.OnceAtEnd)
+                        {
+                            var decimalPortion = segment.PeriodicUnits - Math.Truncate(segment.PeriodicUnits);
+                            var daysAdded = DateTime.DaysInMonth(date.Year, date.Month) * decimalPortion;
+                            date = date.AddDays((int)daysAdded);
+                        }
                         break;
                     case CommonDateType.Quarters:
-                        date = date.AddMonths(segment.PeriodicUnits * 3);
+                        date = date.AddMonths((int)segment.PeriodicUnits * 3);
                         break;
                     case CommonDateType.Years:
-                        date = date.AddMonths(segment.PeriodicUnits * 12);
+                        date = date.AddMonths((int)segment.PeriodicUnits * 12);
                         break;
                 }
             });

@@ -81,6 +81,17 @@
         public bool SFConverted { get; set; }
         public bool SFConversionDate { get; set; }
 
+        //Performance Options Columns
+        public bool POGrantNumber { get; set; }
+        public bool POAction { get; set; }
+        public bool POGrantType { get; set; }
+        public bool POGrantDate { get; set; }
+        public bool POSharesGranted { get; set; }
+        public bool POUnvestedOutstanding { get; set; }
+        public bool POExcercised { get; set; }
+        public bool POExcercisable { get; set; }
+        public bool POGrantPrice { get; set; }
+
         public PortfolioColumnsSettings()
         { }
 
@@ -96,7 +107,9 @@
             bool cDInterestRate, bool cDInterestAccrued, bool cDConversionPrice, bool cDDiscountPercent, bool cDDiscountPrice, 
             bool cDEstimatedConversionShares, bool cDConversionSecurity, bool cDConverted, bool cDConversionDate, 
             bool cDMaturityDate, bool sFId, bool sFIssueDate, bool sFPrincipal, bool sFConversionPrice, bool sFDiscountPercent, 
-            bool sFDiscountPrice, bool sFEstimatedConversionShares, bool sFConversionSecurity, bool sFConverted, bool sFConversionDate)
+            bool sFDiscountPrice, bool sFEstimatedConversionShares, bool sFConversionSecurity, bool sFConverted, bool sFConversionDate,
+            bool pOGrantNumber, bool pOAction, bool pOGrantType, bool pOGrantDate, bool pOSharesGranted, bool pOUnvestedOutstanding, 
+            bool pOExcercised, bool pOExcercisable, bool pOGrantPrice)
         {
             SOGrantNumber = sOGrantNumber;
             SOGrantDate = sOGrantDate;
@@ -167,6 +180,15 @@
             SFConversionSecurity = sFConversionSecurity;
             SFConverted = sFConverted;
             SFConversionDate = sFConversionDate;
+            POGrantNumber = pOGrantNumber;
+            POAction = pOAction;
+            POGrantType = pOGrantType;
+            POGrantDate = pOGrantDate;
+            POSharesGranted = pOSharesGranted;
+            POUnvestedOutstanding = pOUnvestedOutstanding;
+            POExcercised = pOExcercised;
+            POExcercisable = pOExcercisable;
+            POGrantPrice = pOGrantPrice;
         }
     }
 }

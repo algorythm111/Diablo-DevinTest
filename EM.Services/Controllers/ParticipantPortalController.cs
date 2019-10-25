@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.DTO.LongShares;
 using EM.Entities.Results;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Web.Http;
@@ -91,23 +92,6 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Create Lot
-        /// </summary>
-        /// <param name="dto"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("lot")]
-        [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage CreateLot(CreateLotRequestDTO dto)
-        {
-            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            var request = Mapper.Map<CreateLotRequest>(dto);
-            var result = _longSharesRepository.CreateLot(companyId, SessionVars.ProxyEquityHolderID, request);
-            var response = Request.CreateResponse(result);
-            return response;
-        }
-
-        /// <summary>
         /// Calculate lot sale commissions and fees total
         /// </summary>
         /// <param name="dto"></param>
@@ -133,8 +117,32 @@ namespace EM.Services.Controllers
         public HttpResponseMessage SubmitLotSale(LotSaleRequestDto dto)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            ILotSaleSubmittedResult result = _longSharesRepository.SubmitLotSale(dto, companyId, SessionVars.ProxyEquityHolderID);
+            int userID = SessionVars.UserID;
+            var host = Request.GetOwinContext().Request.Uri.GetLeftPart(UriPartial.Authority);
+            ILotSaleSubmittedResult result = _longSharesRepository.SubmitLotSale(
+                dto,
+                SessionVars.SUID,
+                companyId,
+                SessionVars.ProxyEquityHolderID,
+                userID,
+                host);
             return Request.CreateResponse(result);
         }
+
+        /// <summary>
+        /// check if equityholder has enough cash balance for the exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
+        [Route("hasCashBalance/{exerciseId}")]
+        [ResponseType(typeof(bool))]
+        public HttpResponseMessage HasCashBalance(int exerciseId)
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            bool hasCashBalance = _longSharesRepository.HasCashBalance(companyId, SessionVars.ProxyEquityHolderID, exerciseId);
+            return Request.CreateResponse(hasCashBalance);
+        }
+
     }
 }

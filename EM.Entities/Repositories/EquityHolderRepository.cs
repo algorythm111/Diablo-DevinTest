@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
+using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
@@ -4973,6 +4974,15 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "OWNERSHIPPERCENT") == searchItem);
             }
 
+            if (filters.ContainsKey("validBrokerageAccount") && filters["validBrokerageAccount"].Count == 1) {
+                var filterValue = filters["validBrokerageAccount"].FirstOrDefault();
+                var searchItem = string.IsNullOrWhiteSpace(filterValue)
+                    ? 0
+                    : filterValue.Equals("Yes", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+
+                predicate = predicate.And(x => OracleFunctions.F_PART_BROKERAGE_ACCT_COUNT(x.COMPANYID, x.EQUITYHOLDERID) == searchItem);
+            }
+
             return predicate;
 
         }
@@ -5059,10 +5069,10 @@ namespace EM.Entities.Repositories
                                 UserId = e.USERID,
                                 SuspendVestOnTerm = e.SUSPENDVESTUPONTERM,
                                 SecurityHolderGroup = e.SECURITYHOLDERGROUP,
-
                                 ProhibitEsppLongShares = e.PROHIBITESPPLONGSHARES,
                                 ProhibitOptionLongShares = e.PROHIBITOPTIONLONGSHARES,
                                 ProhibitRsLongShares = e.PROHIBITRSLONGSHARES,
+                                ValidBrokerageAccounts = OracleFunctions.F_PART_BROKERAGE_ACCT_COUNT(e.COMPANYID, e.EQUITYHOLDERID),
 
                                 //sub components of an equityholder
                                 HomeCountry = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "HOMECOUNTRYLOOKUPID", "N"),
@@ -5172,8 +5182,9 @@ namespace EM.Entities.Repositories
                 eqh.TransferAgentAccountNumber = entity.TransferAgentAcctNbr ?? "";
                 eqh.Comments = entity.Comments ?? "";
                 eqh.UserId = entity.UserId.HasValue ? entity.UserId.Value.ToInt() : 0;
-                eqh.CompanyId = entity.CompanyId.ToInt();
                 eqh.AsOfDate = comparisonDate;
+                eqh.ValidBrokerageAccount = entity.ValidBrokerageAccounts == 1;
+
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
                 //eqh.TaxID = taxid;
 
@@ -6183,6 +6194,8 @@ namespace EM.Entities.Repositories
                 eqh.UserId = entity.UserId.HasValue ? entity.UserId.Value.ToInt() : 0;
                 eqh.CompanyId = entity.CompanyId.ToInt();
                 eqh.AsOfDate = comparisonDate;
+                eqh.ValidBrokerageAccount = entity.ValidBrokerageAccounts == 1;
+
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
                 eqh.TaxID = "XXXX";
 
@@ -7061,6 +7074,24 @@ namespace EM.Entities.Repositories
                     ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                 });
             }
+
+            if (filters.ContainsKey("validBrokerageAccount") && filters["validBrokerageAccount"].Count == 1) {
+                var filterValue = filters["validBrokerageAccount"].FirstOrDefault();
+                var searchItem = string.IsNullOrWhiteSpace(filterValue)
+                    ? 0
+                    : filterValue.Equals("Yes", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+
+                filterGraph.Filters.Add(new ReportFilter
+                                        {
+                                            FilterName = "VALIDBROKERAGEACCOUNT",
+                                            FilterType = FilterType.Text,
+                                            ReportFilterItems = new List<ReportFilterItem>
+                                                                {
+                                                                    new ReportFilterItem {Value = searchItem.ToString()}
+                                                                }
+                                        });
+            }
+
             SaveReportParameters(filterGraph);
         }
 
