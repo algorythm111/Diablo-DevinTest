@@ -103,6 +103,12 @@ namespace EM.Entities.Exercises.Configurations
                 Property(e => e.ORDERID)
                 .HasPrecision(38, 0);
 
+                Property(e => e.PARTIALFILLEDQUANTITY)
+                .HasPrecision(38, 0);
+
+                Property(e => e.PARTIALFILLFIRSTFIXORDERID)
+                .HasPrecision(38, 0);
+
                 HasMany(e => e.EMS_FIX_ORDER1)
                 .WithOptional(e => e.EMS_FIX_ORDER2)
                 .HasForeignKey(e => e.ORIGINALFIXORDERID);

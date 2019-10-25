@@ -1119,8 +1119,9 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<LongSharesTransactionDTO>>))]
         public HttpResponseMessage GetLongSharesTransactions(int id)
         {
-            var bos = _transactionRepository.GetLongSharesTransactions(id);
-            var dto = Mapper.Map< List<LongSharesTransactionDTO>>(bos);
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var bos = _transactionRepository.GetLongSharesTransactions(id, companyId);
+            var dto = Mapper.Map<List<LongSharesTransactionDTO>>(bos);
             return Request.CreateResponseMessage(dto);
 
         }

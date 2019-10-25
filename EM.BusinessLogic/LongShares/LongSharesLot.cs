@@ -29,10 +29,12 @@ namespace EM.BusinessLogic.LongShares
         public string offeringPeriodNumber { get; set; }
         public string grantNumber { get; set; }
         public string awardNumber { get; set; }
+        public IEnumerable<LotTransaction> transactions;
 
         #region calculated values
         public decimal sharesSoldOrTransfered { get; set; }
         public decimal availableshares { get; set; }
+        public decimal sharesPendingSale { get; set; }
         #endregion
     }
 }
