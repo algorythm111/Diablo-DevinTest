@@ -2050,7 +2050,7 @@ namespace EM.Entities.Repositories
                 DIRecordDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DIRECORDDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 DIPaymentDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DIPAYMENTDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 DISecurityAwardType = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DISECURITYAWARDTYPE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                DICashPerShareUnit = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DICASGPERSHAREUNIT, "Y", StringComparison.InvariantCultureIgnoreCase),
+                DICashPerShareUnit = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DICASHPERSHAREUNIT, "Y", StringComparison.InvariantCultureIgnoreCase),
                 DISharesUnitsHeld = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DISHARESUNITSHELD, "Y", StringComparison.InvariantCultureIgnoreCase),
                 DICashValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DICASHVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 DITotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DITOTAL, "Y", StringComparison.InvariantCultureIgnoreCase)
