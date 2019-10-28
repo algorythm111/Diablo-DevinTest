@@ -568,6 +568,9 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_PCW_SHARESOWNED { get; set; }
 
+        [StringLength(4000)]
+        public string SIGNATUREAGREEMENTTEXT { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
