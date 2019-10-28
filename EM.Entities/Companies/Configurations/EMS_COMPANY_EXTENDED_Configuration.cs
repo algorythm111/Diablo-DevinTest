@@ -480,7 +480,7 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
             
-            Property(e => e.PPT_PC_DICASGPERSHAREUNIT)
+            Property(e => e.PPT_PC_DICASHPERSHAREUNIT)
                 .IsFixedLength()
                 .IsUnicode(false);
             

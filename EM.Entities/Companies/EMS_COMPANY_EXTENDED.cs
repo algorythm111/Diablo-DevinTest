@@ -440,7 +440,7 @@ namespace EM.Entities.Companies
         public string PPT_PC_DISECURITYAWARDTYPE { get; set; }
 
         [StringLength(1)]
-        public string PPT_PC_DICASGPERSHAREUNIT { get; set; }
+        public string PPT_PC_DICASHPERSHAREUNIT { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_DISHARESUNITSHELD { get; set; }

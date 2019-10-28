@@ -1817,7 +1817,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_DIRECORDDATE = pc.DIRecordDate ? "Y" : "N";
             entity.PPT_PC_DIPAYMENTDATE = pc.DIPaymentDate ? "Y" : "N";
             entity.PPT_PC_DISECURITYAWARDTYPE = pc.DISecurityAwardType ? "Y" : "N";
-            entity.PPT_PC_DICASGPERSHAREUNIT = pc.DICashPerShareUnit ? "Y" : "N";
+            entity.PPT_PC_DICASHPERSHAREUNIT = pc.DICashPerShareUnit ? "Y" : "N";
             entity.PPT_PC_DISHARESUNITSHELD = pc.DISharesUnitsHeld ? "Y" : "N";
             entity.PPT_PC_DICASHVALUE = pc.DICashValue ? "Y" : "N";
             entity.PPT_PC_DITOTAL = pc.DITotal ? "Y" : "N";
