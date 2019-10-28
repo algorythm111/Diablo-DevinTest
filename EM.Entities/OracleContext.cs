@@ -154,7 +154,7 @@ namespace EM.Entities
             command.CommandType = System.Data.CommandType.Text;
             command.Parameters.AddRange(new object[] { p1, p2, p3, p4, p5 });
 
-            // command.ExecuteNonQuery();
+            command.ExecuteNonQuery();
 
         }
 
