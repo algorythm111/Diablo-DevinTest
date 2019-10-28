@@ -369,6 +369,7 @@
                 disabled: true,
                 hide: vm.hideInteractive
             },
+
             {
                 displayName: "CUSTOMIZE REPORT",
                 action: vm.runInteractive,
@@ -380,13 +381,7 @@
                 action: vm.runStandardV1,
                 disabled: true,
                 hide: !vm.hideInteractive || vm.hideVersion1
-            },
-            {
-                displayName: "CUSTOMIZE REPORT",
-                action: vm.runInteractive,
-                disabled: true,
-                hide: vm.hideInteractive
-            },
+            },            
             {
                 displayName: "RUN INTERACTIVE",
                 action: vm.runInteractiveV1,
