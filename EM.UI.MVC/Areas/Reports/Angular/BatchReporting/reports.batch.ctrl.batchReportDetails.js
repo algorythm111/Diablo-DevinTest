@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module("reports.batch").controller("batchReportDetailsCtrl", ctrlFn);
 
-    ctrlFn.$inject = ["batchReportSvc", "$state", "$q", "$scope", "validationService", "uiAlertsService", "batchReportId", "reportSvc", "$localStorage", "$timeout", "$confirm", "isReadOnly"];
-    function ctrlFn(batchReportSvc, $state, $q, $scope, validationService, uiAlertsService, batchReportId, reportSvc, $localStorage, $timeout, $confirm, isReadOnly) {
+    ctrlFn.$inject = ["batchReportSvc", "$state", "$q", "$scope", "validationService", "uiAlertsService", "batchReportId", "reportSvc", "$localStorage", "$timeout", "$confirm"];
+    function ctrlFn(batchReportSvc, $state, $q, $scope, validationService, uiAlertsService, batchReportId, reportSvc, $localStorage, $timeout, $confirm) {
         var vm = this;
         vm.batchReportId = batchReportId;
         vm.selectedReportIndex = 0;
@@ -47,7 +47,7 @@
 
         vm.scheduleInitialized = false;
 
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
         vm.validationSvc = validationService;
         vm.batchReportSvc.validationContext.activeForm = "Admin";
@@ -250,8 +250,7 @@
             {
                 displayName: "Add Selected",
                 action: vm.addSelected,
-                disabled: true,
-                safeForReadOnly: (!isReadOnly.readOnlyRole && !isReadOnly.readOnlyMenuForRole)
+                disabled: true
             }
         ];
 

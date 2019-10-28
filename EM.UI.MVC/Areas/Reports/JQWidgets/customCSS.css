@@ -513,6 +513,10 @@ jqx-grid-cell span {
     visibility: hidden;
 }
 
+.none {
+    visibility: hidden;
+}
+
 #statusrowgrid:after {
     content: 'Grand Total';
     position: absolute;
@@ -641,6 +645,7 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
 .deleteSG {
     top: 30px;
     right: 5px;

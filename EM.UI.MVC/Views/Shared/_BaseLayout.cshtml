@@ -4,6 +4,7 @@
 @{
     Layout = null;
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+    var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ? ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "prod";
     var isBamlEnv = companyName.ToLower() == "baml";
     var isTdaEnv = BrandingHelper.IsTdaBrand(companyName.ToLower());
 }
@@ -35,7 +36,7 @@
 
     @RenderSection("AddHeadScripts", required: false)
 </head>
-<body class="@(BrandingHelper.GetBrandClass(companyName.ToLower()))">
+<body class="@(BrandingHelper.GetBrandClass(companyName.ToLower())) @(colorScheme.ToLower())">
     @RenderBody()
     @RenderSection("AddScripts", required: false)
 </body>

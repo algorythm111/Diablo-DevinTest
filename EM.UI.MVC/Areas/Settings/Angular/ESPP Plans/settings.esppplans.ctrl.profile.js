@@ -1,13 +1,12 @@
 ﻿(function() {
     angular.module("settings.esppplans").controller("settingsESPPPlansProfileController", ctrlFn);
-    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService", "uiAlertsService", "isReadOnly"];
+    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService", "uiAlertsService"];
 
-    function ctrlFn(esppPlansService, $scope, validationService, uiAlertsService, isReadOnly) {
+    function ctrlFn(esppPlansService, $scope, validationService, uiAlertsService) {
         var vm = this;
         vm.valSvc = validationService;
         vm.esppPlanService = esppPlansService;
         vm.esppPlanService.validationContext.activeForm = 'Profile';
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
       
         vm.profileSection = {}
         vm.profileSection.open = true;

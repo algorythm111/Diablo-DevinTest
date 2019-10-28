@@ -81,7 +81,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(LotDetailsDTO))]
         public HttpResponseMessage LotsDetail(string accountNumber)
         {
-            var lotDetail = _longSharesRepository.GetLotDetail(SessionVars.CompanyID, accountNumber);
+            var lotDetail = _longSharesRepository.GetLotDetail(SessionVars.CompanyID, accountNumber, SessionVars.RoleID);
             var dto = Mapper.Map<LotDetailsDTO>(lotDetail);
             return Request.CreateResponse(dto);
         }

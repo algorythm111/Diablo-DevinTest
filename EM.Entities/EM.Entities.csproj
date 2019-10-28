@@ -345,9 +345,9 @@
     <Compile Include="Functions\F_EMS_RS_SHARE_OUTSTANDING_Convention.cs" />
     <Compile Include="Functions\F_EMS_TERM_OPTION_TYPE_Convention.cs" />
     <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEM_COST_Convention.cs" />
+    <Compile Include="Functions\F_PART_BROKERAGE_ACCT_COUNT_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EQH_QUALIFIEDSTATUS_Convention.cs" />
-    <Compile Include="Functions\F_WRAP_GET_TRANSACTION_SHARES.cs" />
     <Compile Include="Functions\F_WRAP_PAYROLL_SITE_ID_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_EXER_NET_PROCEEDS_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_ESPP_ELECTIONAMT_Convention.cs" />
@@ -693,14 +693,10 @@
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_ERROR_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_LOG_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_LOT_Configuration.cs" />
-    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_SALE_Configuration.cs" />
-    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_SALE_LOT_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_TRANSACTION_Configuration.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_EVENT_ERROR.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_EVENT_LOG.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_LOT.cs" />
-    <Compile Include="LongShares\EMS_LONG_SHARES_SALE.cs" />
-    <Compile Include="LongShares\EMS_LONG_SHARES_SALE_LOT.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_TRANSACTION.cs" />
     <Compile Include="Lookups\BS__EMS_STATUS_CODE_LOOKUP.cs" />
     <Compile Include="Lookups\BS__LOOKUP_CATEGORY.cs" />

@@ -3,8 +3,8 @@
     .controller("adminParticipantTaxController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "uiAlertsService", "uiGridConstants", "$localStorage", "$confirm", "$q", "isReadOnly"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, uiAlertsService, uiGridConstants, $localStorage, $confirm, $q, isReadOnly) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "uiAlertsService", "uiGridConstants", "$localStorage", "$confirm", "$q"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, uiAlertsService, uiGridConstants, $localStorage, $confirm, $q) {
         var vm = this;
         uiAlertsService.alerts = [];
         vm.valSvc = validationService;
@@ -15,7 +15,7 @@
         vm.taxWithholding.taxYear = new Date().getFullYear();
         vm.taxWithholding.taxItem = null;
         vm.taxWithholding.ytdAmount = 0;
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
         vm.spinnerStatus = { active: false };
 

@@ -1,13 +1,12 @@
 ﻿(function () {
     angular.module("reports.batch").controller("batchScheduleCtrl", ctrlFn);
 
-    ctrlFn.$inject = ["$uibModalInstance", "batchReportSvc", "$q", "$scope", "uiAlertsService", "selectedBatch", "isReadOnly"];
+    ctrlFn.$inject = ["$uibModalInstance", "batchReportSvc", "$q", "$scope", "uiAlertsService", "selectedBatch"];
 
-    function ctrlFn($uibModalInstance, batchReportSvc, $q, $scope, uiAlertsService, selectedBatch, isReadOnly) {
+    function ctrlFn($uibModalInstance, batchReportSvc, $q, $scope, uiAlertsService, selectedBatch) {
         var vm = this;
         vm.batchReportSvc = batchReportSvc;
         vm.uiAlertsService = uiAlertsService;
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
         vm.schedule = {};
         vm.options = {};
         vm.options.weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];

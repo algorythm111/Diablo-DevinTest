@@ -503,7 +503,6 @@
     <Compile Include="LongShares\BrokerFeeTier.cs" />
     <Compile Include="LongShares\CoverData.cs" />
     <Compile Include="LongShares\CoverResponse.cs" />
-    <Compile Include="LongShares\CreateLotRequest.cs" />
     <Compile Include="LongShares\DepositConfResult.cs" />
     <Compile Include="LongShares\Deposit.cs" />
     <Compile Include="LongShares\DepositRequest.cs" />
@@ -511,8 +510,9 @@
     <Compile Include="LongShares\Enums\ConfirmationError.cs" />
     <Compile Include="LongShares\Enums\LotSource.cs" />
     <Compile Include="LongShares\Enums\LotStatus.cs" />
+    <Compile Include="LongShares\Enums\LSTransactionStatus.cs" />
+    <Compile Include="LongShares\Enums\LSTransactionType.cs" />
     <Compile Include="LongShares\Enums\ResultCodes.cs" />
-    <Compile Include="LongShares\Enums\SaleStatus.cs" />
     <Compile Include="LongShares\Enums\LotEventStatus.cs" />
     <Compile Include="LongShares\Enums\LotEventType.cs" />
     <Compile Include="LongShares\Holding.cs" />
@@ -521,8 +521,10 @@
     <Compile Include="LongShares\LongSharesLotPptDto.cs" />
     <Compile Include="LongShares\LongSharesPptResponse.cs" />
     <Compile Include="LongShares\LotDetails.cs" />
+    <Compile Include="LongShares\LotTransaction.cs" />
     <Compile Include="LongShares\LotTransactionDetails.cs" />
     <Compile Include="LongShares\LotTransactionDetailsPptDto.cs" />
+    <Compile Include="LongShares\LotTransactionSummary.cs" />
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
     <Compile Include="LongShares\RSSaleRequests.cs" />
     <Compile Include="LongShares\RSReleaseRequest.cs" />
@@ -638,9 +640,12 @@
     <Compile Include="TokenStore\Token.cs" />
     <Compile Include="TokenStore\Enums\TokenValidity.cs" />
     <Compile Include="TokenStore\Validation\TokenValidator.cs" />
+    <Compile Include="Transactions\Enums\FixMessageType.cs" />
+    <Compile Include="Transactions\Enums\FixOrderStatus.cs" />
     <Compile Include="Transactions\Enums\PerformanceOverrideAcctEffectiveDateType.cs" />
     <Compile Include="Transactions\Enums\PerformanceEventType.cs" />
     <Compile Include="Transactions\Enums\SeedCapitalSecurityIssueStatus.cs" />
+    <Compile Include="Transactions\Enums\OrderTransactionTypeCode.cs" />
     <Compile Include="Transactions\ExerciseAndEvent.cs" />
     <Compile Include="Transactions\Enums\IssueStatus.cs" />
     <Compile Include="Transactions\Enums\IssueType.cs" />

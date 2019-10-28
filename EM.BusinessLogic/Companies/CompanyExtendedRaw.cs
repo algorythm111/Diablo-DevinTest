@@ -40,6 +40,8 @@ namespace EM.BusinessLogic.Companies
         public string PPT_ENABLE { get; set; }
         public string PPT_ENABLE_BROKER_INFO { get; set; }
         public string PPT_ENBL_CASHDIV { get; set; }
+
+        public string PPT_PC_EXCLUDE_SHAREOWNED { get; set; }
         public string PPT_ENBL_EXER { get; set; }
         public string PPT_ENBL_EXER_FIXORDERS { get; set; }
         public string PPT_ENBL_EXER_MULTI_PENDING { get; set; }

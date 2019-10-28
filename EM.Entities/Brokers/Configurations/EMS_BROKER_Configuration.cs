@@ -58,6 +58,11 @@ namespace EM.Entities.Brokers.Configurations
                 .IsUnicode(false);
 
             
+                Property(e => e.PARTIALFILLSAUTOSPLITFLAG)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            
                 HasMany(e => e.EMS_BROKER1)
                 .WithOptional(e => e.EMS_BROKER2)
                 .HasForeignKey(e => e.CORPORATEBROKERAGEID)

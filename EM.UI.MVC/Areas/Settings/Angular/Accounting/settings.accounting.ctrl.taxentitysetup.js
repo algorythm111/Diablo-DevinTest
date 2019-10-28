@@ -3,12 +3,12 @@
 
     angular.module('settings.accounting').controller('settingsAcctTaxEntitySetupController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$uibModal", "$q", "$scope", "validationService", "uiGridConstants", "deleteService", "$localStorage", "$confirm", "isReadOnly"];
+    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$uibModal", "$q", "$scope", "validationService", "uiGridConstants", "deleteService", "$localStorage", "$confirm"];
 
-    function controllerFn(accountingSvc, uiAlertsService, $uibModal, $q, $scope, validationService, uiGridConstants, deleteService, $localStorage, $confirm, isReadOnly) {
+    function controllerFn(accountingSvc, uiAlertsService, $uibModal, $q, $scope, validationService, uiGridConstants, deleteService, $localStorage, $confirm) {
         var vm = this;
         accountingSvc.isInitialized.initialized = false;
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
         vm.selectedRows = [];
         vm.gridOptions = {
