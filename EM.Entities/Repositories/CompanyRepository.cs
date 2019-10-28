@@ -225,9 +225,7 @@ namespace EM.Entities.Repositories
                         EnableExerciseVisibility = string.Equals(raw.PPT_ENBL_EXER ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         EnablePublicCompanyExerciseWizard = string.Equals(raw.PPT_ENBL_EXER_FIXORDERS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PaymentInstructionsForEmployeeExercise = raw.EMPEXERCISEMESSAGE,
-                        ShowFMVPortfolioInDetailsSummary = string.Equals(raw.PPT_GRANT_DETAILS_SHOW_FMV ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowRSTaxElectionWizard = string.Equals(raw.PPT_RSTAX_ELECT_WIZ ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        ShowTerminationDetailsOnGrantDetailsView = string.Equals(raw.PPT_GRNTDET_TERMDET ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase)
                     },
                     ParticipantPortalLabels = raw.PPT_LABELS,
                     PortfolioColumnsSettings = new PortfolioColumnsSettings()
@@ -283,7 +281,9 @@ namespace EM.Entities.Repositories
                     {
                         ShowAllCanceledGrants = string.Equals(raw.PPT_PRT_SHOWCANCELEDGRANTS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowAllRepricedGrants = string.Equals(raw.PPT_PRT_SHOWREPRICEDGRANTS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        ShowLongShares = string.Equals(raw.PPT_PRT_SHOWLONGSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase)
+                        ShowLongShares = string.Equals(raw.PPT_PRT_SHOWLONGSHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        ShowFMVPortfolioInDetailsSummary = string.Equals(raw.PPT_GRANT_DETAILS_SHOW_FMV ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        ShowTerminationDetailsOnGrantDetailsView = string.Equals(raw.PPT_GRNTDET_TERMDET ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase)
                     },
                     StatementsSettings = new StatementsSettings()
                     {
@@ -1678,8 +1678,6 @@ namespace EM.Entities.Repositories
 
             // Other Settings 
             var os = company.ParticipantPortalConfiguration.OtherSettings;
-            entity.PPT_GRANT_DETAILS_SHOW_FMV = os.ShowFMVPortfolioInDetailsSummary ? "Y" : "N";
-            entity.PPT_GRNTDET_TERMDET = os.ShowTerminationDetailsOnGrantDetailsView ? "Y" : "N";
             entity.PPT_RSTAX_ELECT_WIZ = os.ShowRSTaxElectionWizard ? "Y" : "N";
             entity.EMPEXERCISEMESSAGE = os.PaymentInstructionsForEmployeeExercise;
             entity.PPT_ENBL_EXER = os.EnableExerciseVisibility ? "Y" : "N";
@@ -1731,6 +1729,8 @@ namespace EM.Entities.Repositories
             entity.PPT_PRT_SHOWLONGSHARES = pp.ShowLongShares ? "Y" : "N";
             entity.PPT_PRT_SHOWWARRANTS = pp.ShowWarrants ? "Y" : "N";
             entity.PPT_SHOWREVIEWESTIMATEDTAXES = pp.ShowReviewEstimatedTaxes ? "Y" : "N";
+            entity.PPT_GRANT_DETAILS_SHOW_FMV = pp.ShowFMVPortfolioInDetailsSummary ? "Y" : "N";
+            entity.PPT_GRNTDET_TERMDET = pp.ShowTerminationDetailsOnGrantDetailsView ? "Y" : "N";
 
             // Portfolio Columns Settings
             // stock option
@@ -1879,8 +1879,6 @@ namespace EM.Entities.Repositories
         {
             return new OtherSettings()
             {
-                ShowFMVPortfolioInDetailsSummary = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_GRANT_DETAILS_SHOW_FMV, "Y", StringComparison.InvariantCultureIgnoreCase),
-                ShowTerminationDetailsOnGrantDetailsView = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_GRNTDET_TERMDET, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowRSTaxElectionWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RSTAX_ELECT_WIZ, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PaymentInstructionsForEmployeeExercise = entity.EMS_COMPANY_EXTENDED.EMPEXERCISEMESSAGE,
                 EnableExerciseVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2060,7 +2058,9 @@ namespace EM.Entities.Repositories
                 ShowAllRepricedGrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWREPRICEDGRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowLongShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWLONGSHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowWarrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PRT_SHOWWARRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
-                ShowReviewEstimatedTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWREVIEWESTIMATEDTAXES, "Y", StringComparison.InvariantCultureIgnoreCase)
+                ShowReviewEstimatedTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWREVIEWESTIMATEDTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowFMVPortfolioInDetailsSummary = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_GRANT_DETAILS_SHOW_FMV, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowTerminationDetailsOnGrantDetailsView = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_GRNTDET_TERMDET, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
         /// <summary>

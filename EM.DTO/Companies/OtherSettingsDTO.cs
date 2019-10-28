@@ -2,8 +2,6 @@
 {
     public class OtherSettingsDTO
     {
-        public bool ShowFMVPortfolioInDetailsSummary { get; set; }
-        public bool ShowTerminationDetailsOnGrantDetailsView { get; set; }
         public bool ShowRSTaxElectionWizard { get; set; }
         public string PaymentInstructionsForEmployeeExercise { get; set; }
         public bool EnableExerciseVisibility { get; set; }

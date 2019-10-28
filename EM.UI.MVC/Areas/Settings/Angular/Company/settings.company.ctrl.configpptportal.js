@@ -32,6 +32,8 @@
         me.portfolioColumnsSection.open = true;
         me.dashboardPortfolioDetailSection = {};
         me.dashboardPortfolioDetailSection.open = true;
+        me.statementSection = {};
+        me.statementSection.open = true;
 
         me.toggleAllText = "Collapse All";
         me.toggleAll = function() {
@@ -44,6 +46,7 @@
                 me.portfolioPageSettings.open = false;
                 me.portfolioColumnsSection.open = false;
                 me.dashboardPortfolioDetailSection.open = false;
+                me.statementSection.open = false;
                 me.toggleAllText = "Expand All";
             } else {
                 me.companyLogoAndMessagingSection.open = true;
@@ -54,6 +57,7 @@
                 me.portfolioPageSettings.open = true;
                 me.portfolioColumnsSection.open = true;
                 me.dashboardPortfolioDetailSection.open = true;
+                me.statementSection.open = true;
                 me.toggleAllText = "Collapse All";
             }
         }

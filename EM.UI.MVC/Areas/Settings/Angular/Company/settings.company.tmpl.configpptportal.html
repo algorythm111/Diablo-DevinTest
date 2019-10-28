@@ -54,13 +54,21 @@
                     </uib-accordion-heading>
                     <ng-include src="'../../Areas/Settings/Angular/Company/configpptportal.partials/settings.company.tmpl.portfolioColumnsSection.html'"></ng-include>
                 </uib-accordion-group>
-                
+
                 <uib-accordion-group class="card card-default card-section" is-open="ctrl.dashboardPortfolioDetailSection.open">
                     <uib-accordion-heading>
                         <span class="card-heading no-border">Labels for Portfolio and Detail Pages</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.dashboardPortfolioDetailSection.open, 'glyphicon-chevron-right': !ctrl.dashboardPortfolioDetailSection.open}"></i>
                     </uib-accordion-heading>
                     <ng-include src="'../../Areas/Settings/Angular/Company/configpptportal.partials/settings.company.tmpl.portfolioDetailPages.html'"></ng-include>
+                </uib-accordion-group>
+
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.statementSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Statement Settings</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.statementSection.open, 'glyphicon-chevron-right': !ctrl.statementSection.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/Company/configpptportal.partials/settings.company.tmpl.statementSettings.html'"></ng-include>
                 </uib-accordion-group>
 
             </uib-accordion>

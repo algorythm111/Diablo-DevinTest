@@ -14,17 +14,7 @@ namespace EM.BusinessLogic.Companies
         public bool ShowLongShares { get; set; }
         public bool ShowWarrants { get; set; }
         public bool ShowReviewEstimatedTaxes { get; set; }
-
-        public PortfolioPageSettings()
-        { }
-
-        public PortfolioPageSettings(bool showCancelledGrants, bool showRepricedGrants, bool showLongShares, bool showWarrants)
-        {
-            ShowAllCanceledGrants = showCancelledGrants;
-            ShowAllRepricedGrants = showRepricedGrants;
-            ShowLongShares = showLongShares;
-            ShowWarrants = showWarrants;
-        }
-
+        public bool ShowFMVPortfolioInDetailsSummary { get; set; }
+        public bool ShowTerminationDetailsOnGrantDetailsView { get; set; }
     }
 }
