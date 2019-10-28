@@ -49,6 +49,11 @@
         // same variable used for process RS event and performance event
         $scope.selectedRecords = { rows: [] };
 
+        me.isLongSharesEnabled = function () {
+            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
+                $localStorage.userProfileLocal.enableLongShares;
+        };
+
         me.nextStep = function () {
             if (me.currentState.includes("Grantees")) {
                 $state.go("Details");
@@ -423,6 +428,25 @@
             ];
         }
 
+        me.preProcessSelectedEventsForRS = function () {
+            uiAlertsService.clearAlerts();
+
+            if (me.isLongSharesEnabled()) {
+
+                // Display a confirmation message to create lot for new RS release event.
+                $confirm({ text: "Share lots will be created. Lots must be released to broker for allocation to participants' accounts." },
+                    { size: "sm" })
+                    .then(function () {
+                            me.processSelectedEventsForRS();
+                    });
+
+
+            }
+            else {
+                me.processSelectedEventsForRS();
+            }
+        }
+
         me.processSelectedEventsForRS = function () {
 
             uiAlertsService.clearAlerts();
@@ -647,7 +671,7 @@
                     me.actionList.push(
                         {
                             displayName: "PROCESS SELECTED",
-                            action: me.processSelectedEventsForRS,
+                            action: me.preProcessSelectedEventsForRS,
                             disabled: true
                         }
                     );

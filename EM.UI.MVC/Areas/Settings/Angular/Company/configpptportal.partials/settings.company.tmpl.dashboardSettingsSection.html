@@ -231,6 +231,15 @@
                     <input type="text" class="form-control input-sm" name="transactionsTabText" id="transactionsTabText" element-modifier="inputValModifier"
                            ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.transactionsTabText" />
                 </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form form-group">
+                            <label class="control-label" for="transactionsStartDate">TRANSACTION START DATE</label>
+                            <date-picker-input input-id="transactionsStartDate" input-name="transactionsStartDate" is-required="true"
+                                               date-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.transactionsStartDate"></date-picker-input>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="col-sm-12">
                 <div class="form form-group">

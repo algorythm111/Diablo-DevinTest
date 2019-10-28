@@ -11,6 +11,7 @@ using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
@@ -43,10 +44,11 @@ namespace EM.Entities.Repositories
         private readonly ISecuritiesRepository _securityRepo;
         private readonly IBrokerRepository _brokerRepo;
         private readonly ISeedCapitalRepository _seedCapRepo;
-
+        private readonly ILongSharesRepository _longSharesRepo;
 
         public TransactionRepository(IOracleContext databaseContext, IAwardRepository awardRepo, ITaxRepository taxRepo,
-            IEquityHolderRepository equityHolderRepo, ISecuritiesRepository securityRepo, IBrokerRepository brokerRepo, ISeedCapitalRepository seedCapRepo)
+            IEquityHolderRepository equityHolderRepo, ISecuritiesRepository securityRepo, IBrokerRepository brokerRepo, ISeedCapitalRepository seedCapRepo,
+            ILongSharesRepository longSharesRepo)
             : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -55,6 +57,7 @@ namespace EM.Entities.Repositories
             _securityRepo = securityRepo;
             _brokerRepo = brokerRepo;
             _seedCapRepo = seedCapRepo;
+            _longSharesRepo = longSharesRepo;
         }
 
         public int GetPendingExerciseByStatusCount(int companyId, string status, DateTime searchStart,
@@ -622,25 +625,6 @@ namespace EM.Entities.Repositories
                 result.AddError("Error updating approval");
             }
             return result;
-        }
-
-        public List<Order> GetOrders(int companyId)
-        {
-            var predicate = PredicateBuilder.True<EMS_ORDER>();
-            predicate = predicate.And(x => x.COMPANYID == companyId);
-
-            var orders = QueryOrders(predicate);
-            return orders;
-        }
-
-        public Order GetOrder(int companyId, int orderId)
-        {
-            var predicate = PredicateBuilder.True<EMS_ORDER>();
-            predicate = predicate.And(x => x.COMPANYID == companyId);
-            predicate = predicate.And(x => x.ORDERID == orderId);
-
-            var order = QueryOrders(predicate, orderId);
-            return order.FirstOrDefault();
         }
 
         public ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate,
@@ -1782,6 +1766,19 @@ namespace EM.Entities.Repositories
             {
                 // check for required approvals. this is new code as approvals seem borked in legacy.
                 ProcessApprovalNotications(id, userId, roleId);
+
+                // Create/Update Lot for valid Exercises 
+                var equityHolderId = (exerSubmission != null) ? exerSubmission.EquityHolderId : exer.EquityHolderId;
+                var lsEnumTranslator = new LongSharesEnumTranslator();
+                var sourceEvent = lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
+                var lotCreateUpdateResult = _longSharesRepo.CreateLot(companyId, equityHolderId, id, sourceEvent);
+                if (!lotCreateUpdateResult.Successful)
+                {
+                    foreach (var errorstr in lotCreateUpdateResult.Errors)
+                    {
+                        result.Warnings.Add(errorstr);
+                    }
+                }
             }
 
             return result;
@@ -2699,212 +2696,6 @@ namespace EM.Entities.Repositories
             }
 
             return oracleParams;
-        }
-
-        private List<Order> QueryOrders(Expression<Func<EMS_ORDER, bool>> predicate, int? orderId = null)
-        {
-            var entities = context.EMS_ORDERS.AsExpandable().Where(predicate).Select(x => new
-            {
-                x.ORDERID,
-                x.ORDSEQUENCENO,
-                x.TRANSACTIONTYPECODE,
-                ExerSeqNo =
-                x.EXERCISEID.HasValue
-                    ? (decimal?)
-                    context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
-                        .Max(y => y.EXERCISESEQUENCENO)
-                    : null,
-                ExerDate =
-                x.EXERCISEID.HasValue
-                    ? (DateTime?)
-                    context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
-                        .Max(y => y.EXERCISEDATE)
-                    : null,
-                ExerShares =
-                x.EXERCISEID.HasValue
-                    ? (decimal?)
-                    context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
-                        .Max(y => y.SHARESEXERCISED)
-                    : null,
-                GrantId =
-                x.EXERCISEID.HasValue
-                    ? (decimal?)
-                    context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
-                        .Max(y => y.GRANTID)
-                    : null,
-                AwardId =
-                x.RSTAXABLEEVENTID.HasValue
-                    ? (decimal?)
-                    context.EMS_RS_TAXABLE_EVENTS.Where(y => y.RSTAXABLEEVENTID == x.RSTAXABLEEVENTID)
-                        .Max(y => y.RSAWARDID)
-                    : null,
-                x.FIXORDERID,
-                ClientExerId =
-                x.EXERCISEID.HasValue
-                    ? context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
-                        .Max(y => y.CLIENTSEQUENCENO)
-                    : "",
-                ExerciseStatus =
-                x.EXERCISEID.HasValue
-                    ? context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
-                        .Max(y => y.STATUS)
-                    : "",
-                x.SECURITYID,
-                x.EQUITYHOLDERID,
-                x.COMPANYID,
-                x.EXERCISEID,
-                x.BROKERID,
-                x.BROKERNAME,
-                x.BROKERORDERID,
-                x.BROKERSTATUS,
-                x.STATUSMESSAGE,
-                x.ORDERSUBMISSIONDATE,
-                x.ORDEREXPIRATIONDATE,
-                x.ADVISORID,
-                x.ADVISORNAME,
-                x.TICKERSYMBOL,
-                x.REQUESTEDLIMITPRICE,
-                x.REQUESTEDSHAREQUANTITY,
-                x.FILLEDPRICE,
-                x.FILLEDQUANTITY,
-                x.FORM10B51FILEDFLAG,
-                x.FORM144FILEDFLAG,
-                x.ACTION,
-                x.STATUS,
-                x.STATUSLASTUPDATED,
-                CancelReason =
-                x.CANCELLATIONREASONID.HasValue ? x.EMS_EXERCISE_ORDER_CANC_REASON.CANCELLATIONREASON : null,
-                x.CANCELREJECTED,
-                x.GRANTPRICEPAYMENTMETHOD,
-                x.TAXPAYMENTMETHOD,
-                x.SHAREELECTION,
-                x.ACCOUNTNUMBER,
-                x.ORDERCOMMENTS,
-                x.CREATEDATETIME,
-                x.EXERERRORCODE,
-                x.EQUITYHOLDERNAME,
-                EqhCode =
-                context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
-                x.LASTMODDATETIME,
-                x.FIRSTELECTEDSAVEUSERID,
-                x.FIRSTELECTEDSAVEROLEID,
-                x.FIRSTELECTEDSAVEDATE,
-                ReleaseForSettle =
-                context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID)
-                    .Max(y => y.READYTOSETTLEOPSFLAG),
-                SettleDate =
-                context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID)
-                    .Max(y => y.SETTLEMENTDATE),
-                SalePrice =
-                context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID).Max(y => y.TRADEPRICE),
-                SameDayShares =
-                (decimal?)
-                context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID)
-                    .Max(y => y.SAMEDAYSALESHARES),
-                ContactId = context.BS__EMS_USERS.Where(y => y.USERID == x.ADVISORID).Max(y => y.CONTACTINFOID)
-
-            }).OrderBy(x => x.ORDSEQUENCENO);
-
-            var orders = new List<Order>();
-            var taxTranslator = new TaxEnumTranslator();
-            var awardTranslator = new AwardEnumTranslator();
-            var transactionTranslator = new TransactionEnumTranslator();
-            var exerciseTranslator = new ExerciseEnumTranslator();
-            foreach (var entity in entities.ToList())
-            {
-                var order = new Order();
-                order.Id = entity.ORDERID.ToInt();
-                order.OrderSequenceNumber = entity.ORDSEQUENCENO.ToInt();
-                order.ExerciseSequenceNumber = entity.ExerSeqNo.ToInt();
-                order.TransactionType = transactionTranslator.TranslateTransactionType(entity.TRANSACTIONTYPECODE, true);
-                order.FIXOrderId = entity.FIXORDERID.ToInt();
-                order.ClientExerciseId = entity.ClientExerId;
-                order.SecurityId = entity.SECURITYID.ToInt();
-                order.EquityholderId = entity.EQUITYHOLDERID.ToInt();
-                order.CompanyId = entity.COMPANYID.ToInt();
-                order.ExerciseId = entity.EXERCISEID?.ToInt();
-                order.BrokerId = entity.BROKERID?.ToInt();
-                order.BrokerNameAtOrder = entity.BROKERNAME;
-                order.BrokerOrderId = entity.BROKERORDERID;
-                order.BrokerStatus = entity.BROKERSTATUS;
-                order.StatusMessage = entity.STATUSMESSAGE;
-                order.OrderSubmission = entity.ORDERSUBMISSIONDATE;
-                order.OrderExpiration = entity.ORDEREXPIRATIONDATE;
-                order.AdvisorId = entity.ADVISORID.ToInt();
-                order.AdvisorNameAtOrder = entity.ADVISORNAME;
-                order.Ticker = entity.TICKERSYMBOL;
-                order.RequestedLimitPrice = entity.REQUESTEDLIMITPRICE;
-                order.RequestedShares = entity.REQUESTEDSHAREQUANTITY;
-                order.FilledQuantity = entity.FILLEDQUANTITY;
-                order.FilledPrice = entity.FILLEDPRICE ?? 0;
-                order.Form10B51Filed = entity.FORM10B51FILEDFLAG == "Y";
-                order.Form144Filed = entity.FORM144FILEDFLAG == "Y";
-                order.OrderActionType = transactionTranslator.TranslateOrderActionType(entity.ACTION ?? "", true);
-                order.OrderStatus = transactionTranslator.TranslateOrderStatus(entity.STATUS ?? "", true);
-                order.LastOrderStatusUpdate = entity.STATUSLASTUPDATED;
-                order.OrderCancellationRejected = entity.CANCELREJECTED == "Y";
-                order.AwardPaymentMethod = awardTranslator.TranslateAwardPaymentMethod(entity.GRANTPRICEPAYMENTMETHOD);
-                order.TaxPaymentMethod = taxTranslator.TranslateTaxPaymentMethod(entity.TAXPAYMENTMETHOD);
-                order.ShareElectionMethod = awardTranslator.TranslateShareElectionMethod(entity.SHAREELECTION);
-                order.DestinationAccountNumber = entity.ACCOUNTNUMBER;
-                order.OrderComments = entity.ORDERCOMMENTS;
-                order.SystemEntryDate = entity.CREATEDATETIME;
-                order.ExerciseErrorMessage = entity.EXERERRORCODE;
-                order.ParticipantName = entity.EQUITYHOLDERNAME ?? "";
-                order.ParticipantCode = entity.EqhCode ?? "";
-                order.ExerciseDate = entity.ExerDate;
-                order.ExercisedShares = entity.ExerShares;
-                if (!string.IsNullOrEmpty(entity.ExerciseStatus))
-                {
-                    order.ExerciseStatus = exerciseTranslator.TranslateExerciseStatus(entity.ExerciseStatus);
-                }
-                order.AssociatedAwardId = entity.AwardId?.ToInt();
-                order.AssociatedGrantId = entity.GrantId?.ToInt();
-                order.LastUpdate = entity.LASTMODDATETIME;
-                order.FirstElectedSaveUserId = entity.FIRSTELECTEDSAVEUSERID?.ToInt();
-                order.FirstElectedSaveRoleId = entity.FIRSTELECTEDSAVEROLEID?.ToInt();
-                order.FirstElectedSaveDate = entity.FIRSTELECTEDSAVEDATE;
-                if (entity.SameDayShares > 0) order.SameDaySaleDate = entity.SettleDate;
-                order.ReleaseForSettlement = entity.ReleaseForSettle == "Y";
-                order.SettlementDate = entity.SettleDate?.Date;
-                order.SalePrice = entity.SalePrice ?? 0;
-                order.GrossProceeds = entity.SalePrice ?? 0*entity.SameDayShares ?? 0;
-                if (order.OrderStatus == OrderStatus.Busted) order.BustedTradeDate = entity.LASTMODDATETIME;
-                order.LimitOrderExpiration = entity.ORDEREXPIRATIONDATE;
-                if (order.OrderStatus == OrderStatus.Cancelled) order.OrderCancellationDate = entity.LASTMODDATETIME;
-                if (!string.IsNullOrEmpty(entity.CancelReason))
-                {
-                    order.OrderCancellationReason =
-                        transactionTranslator.TranslateOrderCancellationReason(entity.CancelReason);
-                }
-                order.Advisor = new Advisor()
-                {
-                    PhoneNumber = context.BS__EMS_CONTACT_INFO.Where(x => x.CONTACTINFOID == entity.ContactId).Select(x => x.OFFICEPHONE).FirstOrDefault()
-                };
-                var fixOrderDetails = context.EMS_FIX_ORDERS.Where(x => x.ORDERID == order.Id).Select( x=> new
-                {
-                    x.FIXORDERID,
-                    x.TRANSACTIONDATETIME,
-                    x.BROKERSTATUS,
-                    x.FIXMESSAGETYPE,
-                    x.PRICE,
-                    x.STATUSMESSAGE
-                });
-                foreach (var fixOrder in fixOrderDetails.ToList())
-                {
-                    var fixOrderDetail = new FixOrder();
-                    fixOrderDetail.Id = fixOrder.FIXORDERID.ToInt();
-                    fixOrderDetail.TransactionDate = fixOrder.TRANSACTIONDATETIME;
-                    fixOrderDetail.BrokerStatus = fixOrder.BROKERSTATUS;
-                    fixOrderDetail.OrderType = transactionTranslator.TranslateOrderType(fixOrder.FIXMESSAGETYPE);
-                    fixOrderDetail.Price = fixOrder.PRICE;
-                    fixOrderDetail.StatusMessage = fixOrder.BROKERSTATUS;
-                    order.FixOrderDetails.Add(fixOrderDetail);
-                }
-                orders.Add(order);
-            }
-
-            return orders;
         }
 
         private List<SecurityTransaction> QuerySecurityIssuances(int companyId, int pageSize, int page,
@@ -4178,26 +3969,260 @@ namespace EM.Entities.Repositories
 
         #endregion Seed Capital
 
-        [Obsolete]
-        public List<LongSharesTransaction> GetLongSharesTransactions(int lotId)
+        #region Orders
+        public List<Order> GetOrders(int companyId)
         {
-            var result =
-                context.EMS_LONG_SHARES_TRANSACTIONS.Where(a => a.LOTID == lotId)
-                       .Select(a =>
-                                   new LongSharesTransaction
-                                   {
-                                      transactionid     = a.TRANSACTIONID,
-                                      transactiondate   = a.TRANSACTIONDATE,
-                                      lotid             = a.LOTID,
-                                      fixorderid        = a.FIXORDERID,
-                                      transactiontype   = a.TRANSACTIONTYPE,
-                                      transactionshares = a.TRANSACTIONSHARES,
-                                      marketprice       = a.MARKETPRICE,
-                                      status            = a.STATUS
-                            }).OrderBy(a => a.transactiondate).ToList();
+            var predicate = PredicateBuilder.True<EMS_ORDER>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
 
+            var orders = QueryOrders(predicate);
+            return orders;
+        }
 
-            return !result.Any() ? new List<LongSharesTransaction>() : result;
+        public Order GetOrder(int companyId, int orderId)
+        {
+            var predicate = PredicateBuilder.True<EMS_ORDER>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => x.ORDERID == orderId);
+
+            var order = QueryOrders(predicate, orderId);
+            return order.FirstOrDefault();
+        }
+
+        private List<Order> QueryOrders(Expression<Func<EMS_ORDER, bool>> predicate, int? orderId = null)
+        {
+            var entities = context.EMS_ORDERS.AsExpandable().Where(predicate).Select(x => new
+            {
+                x.ORDERID,
+                x.ORDSEQUENCENO,
+                x.TRANSACTIONTYPECODE,
+                ExerSeqNo =
+                x.EXERCISEID.HasValue
+                    ? (decimal?)
+                    context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
+                        .Max(y => y.EXERCISESEQUENCENO)
+                    : null,
+                ExerDate =
+                x.EXERCISEID.HasValue
+                    ? (DateTime?)
+                    context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
+                        .Max(y => y.EXERCISEDATE)
+                    : null,
+                ExerShares =
+                x.EXERCISEID.HasValue
+                    ? (decimal?)
+                    context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
+                        .Max(y => y.SHARESEXERCISED)
+                    : null,
+                GrantId =
+                x.EXERCISEID.HasValue
+                    ? (decimal?)
+                    context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
+                        .Max(y => y.GRANTID)
+                    : null,
+                AwardId =
+                x.RSTAXABLEEVENTID.HasValue
+                    ? (decimal?)
+                    context.EMS_RS_TAXABLE_EVENTS.Where(y => y.RSTAXABLEEVENTID == x.RSTAXABLEEVENTID)
+                        .Max(y => y.RSAWARDID)
+                    : null,
+                x.FIXORDERID,
+                ClientExerId =
+                x.EXERCISEID.HasValue
+                    ? context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
+                        .Max(y => y.CLIENTSEQUENCENO)
+                    : "",
+                ExerciseStatus =
+                x.EXERCISEID.HasValue
+                    ? context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID.Value)
+                        .Max(y => y.STATUS)
+                    : "",
+                x.SECURITYID,
+                x.EQUITYHOLDERID,
+                x.COMPANYID,
+                x.EXERCISEID,
+                x.BROKERID,
+                x.BROKERNAME,
+                x.BROKERORDERID,
+                x.BROKERSTATUS,
+                x.STATUSMESSAGE,
+                x.ORDERSUBMISSIONDATE,
+                x.ORDEREXPIRATIONDATE,
+                x.ADVISORID,
+                x.ADVISORNAME,
+                x.TICKERSYMBOL,
+                x.REQUESTEDLIMITPRICE,
+                x.REQUESTEDSHAREQUANTITY,
+                x.FILLEDPRICE,
+                x.FILLEDQUANTITY,
+                x.FORM10B51FILEDFLAG,
+                x.FORM144FILEDFLAG,
+                x.ACTION,
+                x.STATUS,
+                x.STATUSLASTUPDATED,
+                CancelReason =
+                x.CANCELLATIONREASONID.HasValue ? x.EMS_EXERCISE_ORDER_CANC_REASON.CANCELLATIONREASON : null,
+                x.CANCELREJECTED,
+                x.GRANTPRICEPAYMENTMETHOD,
+                x.TAXPAYMENTMETHOD,
+                x.SHAREELECTION,
+                x.ACCOUNTNUMBER,
+                x.ORDERCOMMENTS,
+                x.CREATEDATETIME,
+                x.EXERERRORCODE,
+                x.EQUITYHOLDERNAME,
+                EqhCode =
+                context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
+                x.LASTMODDATETIME,
+                x.FIRSTELECTEDSAVEUSERID,
+                x.FIRSTELECTEDSAVEROLEID,
+                x.FIRSTELECTEDSAVEDATE,
+                ReleaseForSettle =
+                context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID)
+                    .Max(y => y.READYTOSETTLEOPSFLAG),
+                SettleDate =
+                context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID)
+                    .Max(y => y.SETTLEMENTDATE),
+                SalePrice =
+                context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID).Max(y => y.TRADEPRICE),
+                SameDayShares =
+                (decimal?)
+                context.BS__EMS_STOCK_OPTION_EXERCISES.Where(y => y.EXERCISEID == x.EXERCISEID)
+                    .Max(y => y.SAMEDAYSALESHARES),
+                ContactId = context.BS__EMS_USERS.Where(y => y.USERID == x.ADVISORID).Max(y => y.CONTACTINFOID)
+
+            }).OrderBy(x => x.ORDSEQUENCENO);
+
+            var orders = new List<Order>();
+            var taxTranslator = new TaxEnumTranslator();
+            var awardTranslator = new AwardEnumTranslator();
+            var transactionTranslator = new TransactionEnumTranslator();
+            var exerciseTranslator = new ExerciseEnumTranslator();
+            foreach (var entity in entities.ToList())
+            {
+                var order = new Order();
+                order.Id = entity.ORDERID.ToInt();
+                order.OrderSequenceNumber = entity.ORDSEQUENCENO.ToInt();
+                order.ExerciseSequenceNumber = entity.ExerSeqNo.ToInt();
+                order.TransactionType = transactionTranslator.TranslateTransactionType(entity.TRANSACTIONTYPECODE, true);
+                order.FIXOrderId = entity.FIXORDERID.ToInt();
+                order.ClientExerciseId = entity.ClientExerId;
+                order.SecurityId = entity.SECURITYID.ToInt();
+                order.EquityholderId = entity.EQUITYHOLDERID.ToInt();
+                order.CompanyId = entity.COMPANYID.ToInt();
+                order.ExerciseId = entity.EXERCISEID?.ToInt();
+                order.BrokerId = entity.BROKERID?.ToInt();
+                order.BrokerNameAtOrder = entity.BROKERNAME;
+                order.BrokerOrderId = entity.BROKERORDERID;
+                order.BrokerStatus = entity.BROKERSTATUS;
+                order.StatusMessage = entity.STATUSMESSAGE;
+                order.OrderSubmission = entity.ORDERSUBMISSIONDATE;
+                order.OrderExpiration = entity.ORDEREXPIRATIONDATE;
+                order.AdvisorId = entity.ADVISORID.ToInt();
+                order.AdvisorNameAtOrder = entity.ADVISORNAME;
+                order.Ticker = entity.TICKERSYMBOL;
+                order.RequestedLimitPrice = entity.REQUESTEDLIMITPRICE;
+                order.RequestedShares = entity.REQUESTEDSHAREQUANTITY;
+                order.FilledQuantity = entity.FILLEDQUANTITY;
+                order.FilledPrice = entity.FILLEDPRICE ?? 0;
+                order.Form10B51Filed = entity.FORM10B51FILEDFLAG == "Y";
+                order.Form144Filed = entity.FORM144FILEDFLAG == "Y";
+                order.OrderActionType = transactionTranslator.TranslateOrderActionType(entity.ACTION ?? "", true);
+                order.OrderStatus = transactionTranslator.TranslateOrderStatus(entity.STATUS ?? "", true);
+                order.LastOrderStatusUpdate = entity.STATUSLASTUPDATED;
+                order.OrderCancellationRejected = entity.CANCELREJECTED == "Y";
+                order.AwardPaymentMethod = awardTranslator.TranslateAwardPaymentMethod(entity.GRANTPRICEPAYMENTMETHOD);
+                order.TaxPaymentMethod = taxTranslator.TranslateTaxPaymentMethod(entity.TAXPAYMENTMETHOD);
+                order.ShareElectionMethod = awardTranslator.TranslateShareElectionMethod(entity.SHAREELECTION);
+                order.DestinationAccountNumber = entity.ACCOUNTNUMBER;
+                order.OrderComments = entity.ORDERCOMMENTS;
+                order.SystemEntryDate = entity.CREATEDATETIME;
+                order.ExerciseErrorMessage = entity.EXERERRORCODE;
+                order.ParticipantName = entity.EQUITYHOLDERNAME ?? "";
+                order.ParticipantCode = entity.EqhCode ?? "";
+                order.ExerciseDate = entity.ExerDate;
+                order.ExercisedShares = entity.ExerShares;
+                if (!string.IsNullOrEmpty(entity.ExerciseStatus))
+                {
+                    order.ExerciseStatus = exerciseTranslator.TranslateExerciseStatus(entity.ExerciseStatus);
+                }
+                order.AssociatedAwardId = entity.AwardId?.ToInt();
+                order.AssociatedGrantId = entity.GrantId?.ToInt();
+                order.LastUpdate = entity.LASTMODDATETIME;
+                order.FirstElectedSaveUserId = entity.FIRSTELECTEDSAVEUSERID?.ToInt();
+                order.FirstElectedSaveRoleId = entity.FIRSTELECTEDSAVEROLEID?.ToInt();
+                order.FirstElectedSaveDate = entity.FIRSTELECTEDSAVEDATE;
+                if (entity.SameDayShares > 0) order.SameDaySaleDate = entity.SettleDate;
+                order.ReleaseForSettlement = entity.ReleaseForSettle == "Y";
+                order.SettlementDate = entity.SettleDate?.Date;
+                order.SalePrice = entity.SalePrice ?? 0;
+                order.GrossProceeds = entity.SalePrice ?? 0 * entity.SameDayShares ?? 0;
+                if (order.OrderStatus == OrderStatus.Busted) order.BustedTradeDate = entity.LASTMODDATETIME;
+                order.LimitOrderExpiration = entity.ORDEREXPIRATIONDATE;
+                if (order.OrderStatus == OrderStatus.Cancelled) order.OrderCancellationDate = entity.LASTMODDATETIME;
+                if (!string.IsNullOrEmpty(entity.CancelReason))
+                {
+                    order.OrderCancellationReason =
+                        transactionTranslator.TranslateOrderCancellationReason(entity.CancelReason);
+                }
+                order.Advisor = new Advisor()
+                {
+                    PhoneNumber = context.BS__EMS_CONTACT_INFO.Where(x => x.CONTACTINFOID == entity.ContactId).Select(x => x.OFFICEPHONE).FirstOrDefault()
+                };
+                var fixOrderDetails = context.EMS_FIX_ORDERS.Where(x => x.ORDERID == order.Id).Select(x => new
+                {
+                    x.FIXORDERID,
+                    x.TRANSACTIONDATETIME,
+                    x.BROKERSTATUS,
+                    x.FIXMESSAGETYPE,
+                    x.PRICE,
+                    x.STATUSMESSAGE
+                });
+                foreach (var fixOrder in fixOrderDetails.ToList())
+                {
+                    var fixOrderDetail = new FixOrder();
+                    fixOrderDetail.Id = fixOrder.FIXORDERID.ToInt();
+                    fixOrderDetail.TransactionDate = fixOrder.TRANSACTIONDATETIME;
+                    fixOrderDetail.BrokerStatus = fixOrder.BROKERSTATUS;
+                    fixOrderDetail.OrderType = transactionTranslator.TranslateOrderType(fixOrder.FIXMESSAGETYPE);
+                    fixOrderDetail.Price = fixOrder.PRICE;
+                    fixOrderDetail.StatusMessage = fixOrder.BROKERSTATUS;
+                    order.FixOrderDetails.Add(fixOrderDetail);
+                }
+                orders.Add(order);
+            }
+
+            return orders;
+        }
+        #endregion
+
+        public List<LongSharesTransaction> GetLongSharesTransactions(int lotId, int companyId)
+        {
+            /*
+             * TODO Validate:
+             * 0. Move this logic to LSRepo
+             * 1. LS feature is enabled for caller's company
+             */
+
+            var result = context.EMS_LONG_SHARES_LOTS
+                .Where(l => l.COMPANYID == companyId && l.LOTID == lotId)
+                .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION)
+                .Select(a =>
+                    new LongSharesTransaction
+                    {
+                        transactionid = a.TRANSACTIONID,
+                        transactiondate = a.DATETIMECREATED,
+                        lotid = a.LOTID,
+                        fixorderid = a.EMS_ORDER == null ? null : a.EMS_ORDER.FIXORDERID,
+                        transactiontype = a.TRANSACTIONTYPE,
+                        transactionshares = a.SHARESFILLED ?? a.SHARESREQUESTED,
+                        marketprice = a.SALEPRICE,
+                        status = a.STATUS
+                    })
+                .OrderBy(a => a.transactiondate)
+                .ToList();
+
+            return result;
         }
     }
 }

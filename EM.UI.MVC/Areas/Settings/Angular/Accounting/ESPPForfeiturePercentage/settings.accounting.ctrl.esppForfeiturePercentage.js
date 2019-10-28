@@ -1,10 +1,10 @@
 ﻿(function () {
     angular.module("settings.accounting").controller("settingsEsppForfeiturePercentageController", ctrlFn);
-    ctrlFn.$inject = ["settingsEsppForfeiturePercentageService", "$confirm", "uiAlertsService", "$scope", "$q", "validationService", "$localStorage", "$state", "uiGridConstants", "$uibModal", "isReadOnly"];
+    ctrlFn.$inject = ["settingsEsppForfeiturePercentageService", "$confirm", "uiAlertsService", "$scope", "$q", "validationService", "$localStorage", "$state", "uiGridConstants", "$uibModal"];
 
-    function ctrlFn(settingsEsppForfeiturePercentageService, $confirm, uiAlertsService, $scope, $q,  validationService,  $localStorage, $state, uiGridConstants, $uibModal, isReadOnly) {
+    function ctrlFn(settingsEsppForfeiturePercentageService, $confirm, uiAlertsService, $scope, $q,  validationService,  $localStorage, $state, uiGridConstants, $uibModal) {
         var vm = this;
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
         vm.valSvc = validationService;
         uiAlertsService.alerts = [];

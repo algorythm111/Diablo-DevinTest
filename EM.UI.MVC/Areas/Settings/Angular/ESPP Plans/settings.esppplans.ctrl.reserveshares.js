@@ -1,16 +1,14 @@
 ﻿(function () {
     angular.module("settings.esppplans").controller("settingsESPPPlansReserveSharesController", ctrlFn);
-    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService", "$localStorage", "isReadOnly"];
+    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService", "$localStorage"];
 
-    function ctrlFn(esppPlansService, $scope, validationService, $localStorage, isReadOnly) {
+    function ctrlFn(esppPlansService, $scope, validationService, $localStorage) {
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
         vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
         vm.valSvc = validationService;
         vm.esppPlanService = esppPlansService;
         vm.esppPlanService.validationContext.activeForm = 'ReserveShares';
-        vm.safeForReadOnly = isReadOnly.getReadOnly();
-
 
         vm.rsDate = new Date();
         vm.rshareShares = 0;

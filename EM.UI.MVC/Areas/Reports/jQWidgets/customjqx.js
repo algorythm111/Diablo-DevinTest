@@ -4624,7 +4624,7 @@ var subModuleG = (function (jqxGrid, window) {
             if (serverData !== null && serverData.overideDefault == true) {
                 // for development
                 //customState = JSON.parse(localStorage.getItem('customSaveState')); // use for development 
-                var customState = JSON.parse(data.Report.InteractiveData); // use for integration 
+                var customState = JSON.parse(data.Report.InteractiveData); // use for integration
                 if (data) {
                     $.each(data.ColumnInformation, function (i, el) {
                         if (el.ShowOnReport === false) {
@@ -10046,7 +10046,6 @@ var subModuleJ = (function (jqxGrid, window) {
             this.parentElement.parentElement.style.width = 'auto';
         });
     }
-
     var _calcAggr = function (ctrls, elem, col) {
         var _reportcolumns = CustomJQX.getreportColumns();
         var columnType = '';
@@ -10876,8 +10875,8 @@ var subModuleJ = (function (jqxGrid, window) {
                 _setFormatDataObj(ctrls);
                 _setFormattedColumn(ctrls, CustomJQX.columnheadercell);
                 _saveFormatDataCustomState(CustomJQX.columnheadercell);
-                //ctrls.grid.jqxGrid('refreshaggregates');
                 ctrls.grid.jqxGrid('refreshdata');
+                setTableHeaderAggr();
                 ctrls.createFormatData.jqxWindow('close');
             }
         });

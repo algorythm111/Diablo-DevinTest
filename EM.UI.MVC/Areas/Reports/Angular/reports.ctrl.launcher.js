@@ -369,18 +369,19 @@
                 disabled: true,
                 hide: vm.hideInteractive
             },
-            {
-                displayName: "RUN STANDARD CLASSIC",
-                action: vm.runStandardV1,
-                disabled: true,
-                hide: !vm.hideInteractive || vm.hideVersion1
-            },
+
             {
                 displayName: "CUSTOMIZE REPORT",
                 action: vm.runInteractive,
                 disabled: true,
                 hide: vm.hideInteractive
             },
+            {
+                displayName: "RUN STANDARD CLASSIC",
+                action: vm.runStandardV1,
+                disabled: true,
+                hide: !vm.hideInteractive || vm.hideVersion1
+            },            
             {
                 displayName: "RUN INTERACTIVE",
                 action: vm.runInteractiveV1,
@@ -547,6 +548,7 @@
                                 action.hide = true;
                             // old code has the following code instead
                             // action.disabled = newVal.isCustomBirt && !newVal.isInteractive; 
+                            action.displayName = (vm.hideInteractive) ? "RUN INTERACTIVE" : "RUN INTERACTIVE CLASSIC";
                         } else if (action.displayName === "RUN STANDARD") {
                             //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
                             //If it is a BIRT report and not new Interactive then disable New Standard reports

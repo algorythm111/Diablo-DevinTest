@@ -61,6 +61,10 @@ namespace EM.Entities.Brokers
         [StringLength(1)]
         public string PENDINGTOTRANSACTEDFMVFLAG { get; set; }
 
+        [Required]
+        [StringLength(1)]
+        public string PARTIALFILLSAUTOSPLITFLAG { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<EASIMGT_BROKER_REP> EASIMGT_BROKER_REP { get; set; }

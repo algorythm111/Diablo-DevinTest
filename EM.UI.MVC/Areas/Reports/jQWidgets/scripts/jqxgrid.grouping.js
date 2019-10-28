@@ -287,7 +287,6 @@ License: https://jqwidgets.com/license/
                                     item.label = '<span class ="aggLabel" >' + value + ' Group Total</span>';
                                 }
 
-
                             }
 
                             if (olditem != null) {
@@ -1950,7 +1949,7 @@ License: https://jqwidgets.com/license/
                 else {
                     var scrollValue = this.hScrollBar.css('visibility') == 'hidden' ? 0 : this.hScrollInstance.max;
                     cellToRender.style.width = tablewidth + scrollValue - indent - scrollIndent + 'px';
-                  
+
                     var width = content.width();
                     content.css('margin-left', -width);
                 }
