@@ -1810,6 +1810,17 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_POEXCERCISED = pc.POExcercised ? "Y" : "N";
             entity.PPT_PC_POEXCERCISABLE = pc.POExcercisable ? "Y" : "N";
             entity.PPT_PC_POGRANTPRICE = pc.POGrantPrice ? "Y" : "N";
+            // cash dividends
+            entity.PPT_PC_DIDIVID = pc.DIDivId ? "Y" : "N";
+            entity.PPT_PC_DITRANSACTIONID = pc.DITransactionId ? "Y" : "N";
+            entity.PPT_PC_DISEQUENCENUMBER = pc.DISequenceNumber ? "Y" : "N";
+            entity.PPT_PC_DIRECORDDATE = pc.DIRecordDate ? "Y" : "N";
+            entity.PPT_PC_DIPAYMENTDATE = pc.DIPaymentDate ? "Y" : "N";
+            entity.PPT_PC_DISECURITYAWARDTYPE = pc.DISecurityAwardType ? "Y" : "N";
+            entity.PPT_PC_DICASGPERSHAREUNIT = pc.DICashPerShareUnit ? "Y" : "N";
+            entity.PPT_PC_DISHARESUNITSHELD = pc.DISharesUnitsHeld ? "Y" : "N";
+            entity.PPT_PC_DICASHVALUE = pc.DICashValue ? "Y" : "N";
+            entity.PPT_PC_DITOTAL = pc.DITotal ? "Y" : "N";
 
             if (EntityAddedOrHasChanges(entity))
             {
@@ -2031,7 +2042,18 @@ namespace EM.Entities.Repositories
                 POUnvestedOutstanding = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POUNVESTEDOUTSTANDING, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POExcercised = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEXCERCISED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POExcercisable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POEXCERCISABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
-                POGrantPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTPRICE, "Y", StringComparison.InvariantCultureIgnoreCase)
+                POGrantPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                // Cash Dividends
+                DIDivId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DIDIVID, "Y", StringComparison.InvariantCultureIgnoreCase),
+                DITransactionId = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DITRANSACTIONID, "Y", StringComparison.InvariantCultureIgnoreCase),
+                DISequenceNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DISEQUENCENUMBER, "Y", StringComparison.InvariantCultureIgnoreCase),
+                DIRecordDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DIRECORDDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                DIPaymentDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DIPAYMENTDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                DISecurityAwardType = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DISECURITYAWARDTYPE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                DICashPerShareUnit = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DICASGPERSHAREUNIT, "Y", StringComparison.InvariantCultureIgnoreCase),
+                DISharesUnitsHeld = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DISHARESUNITSHELD, "Y", StringComparison.InvariantCultureIgnoreCase),
+                DICashValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DICASHVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                DITotal = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_DITOTAL, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
 
