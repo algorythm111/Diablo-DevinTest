@@ -92,6 +92,18 @@
         public bool POExcercisable { get; set; }
         public bool POGrantPrice { get; set; }
 
+        //Cash Dividends Columns
+        public bool DIDivId { get; set; }
+        public bool DITransactionId { get; set; }
+        public bool DISequenceNumber { get; set; }
+        public bool DIRecordDate { get; set; }
+        public bool DIPaymentDate { get; set; }
+        public bool DISecurityAwardType { get; set; }
+        public bool DICashPerShareUnit { get; set; }
+        public bool DISharesUnitsHeld { get; set; }
+        public bool DICashValue { get; set; }
+        public bool DITotal { get; set; }
+
         public PortfolioColumnsSettings()
         { }
 
@@ -103,13 +115,15 @@
             bool rAUnvestedValue, bool rAReleasable, bool rADeferredVested,
             bool pAGrantNumber, bool pAGrantDate, bool pAGrantType, bool pAValAtGrant, bool pAPlan, bool pAGranted,
             bool pAVested, bool pAReleased, bool pACancelled, bool pAUnvested, bool pACurrMktShare, bool pAVestedValue,
-            bool pAUnvestedValue, bool pAReleasable, bool pADeferredVested, bool cDId, bool cDIssueDate, bool cDPrincipal, 
-            bool cDInterestRate, bool cDInterestAccrued, bool cDConversionPrice, bool cDDiscountPercent, bool cDDiscountPrice, 
-            bool cDEstimatedConversionShares, bool cDConversionSecurity, bool cDConverted, bool cDConversionDate, 
-            bool cDMaturityDate, bool sFId, bool sFIssueDate, bool sFPrincipal, bool sFConversionPrice, bool sFDiscountPercent, 
+            bool pAUnvestedValue, bool pAReleasable, bool pADeferredVested, bool cDId, bool cDIssueDate, bool cDPrincipal,
+            bool cDInterestRate, bool cDInterestAccrued, bool cDConversionPrice, bool cDDiscountPercent, bool cDDiscountPrice,
+            bool cDEstimatedConversionShares, bool cDConversionSecurity, bool cDConverted, bool cDConversionDate,
+            bool cDMaturityDate, bool sFId, bool sFIssueDate, bool sFPrincipal, bool sFConversionPrice, bool sFDiscountPercent,
             bool sFDiscountPrice, bool sFEstimatedConversionShares, bool sFConversionSecurity, bool sFConverted, bool sFConversionDate,
-            bool pOGrantNumber, bool pOAction, bool pOGrantType, bool pOGrantDate, bool pOSharesGranted, bool pOUnvestedOutstanding, 
-            bool pOExcercised, bool pOExcercisable, bool pOGrantPrice)
+            bool pOGrantNumber, bool pOAction, bool pOGrantType, bool pOGrantDate, bool pOSharesGranted, bool pOUnvestedOutstanding,
+            bool pOExcercised, bool pOExcercisable, bool pOGrantPrice, bool dIDivId, bool dITransactionId, bool dISequenceNumber,
+            bool dIRecordDate, bool dIPaymentDate, bool dISecurityAwardType, bool dICashPerShareUnit, bool dISharesUnitsHeld, 
+            bool dICashValue, bool dITotal)
         {
             SOGrantNumber = sOGrantNumber;
             SOGrantDate = sOGrantDate;
@@ -189,6 +203,16 @@
             POExcercised = pOExcercised;
             POExcercisable = pOExcercisable;
             POGrantPrice = pOGrantPrice;
+            DIDivId = dIDivId;
+            DITransactionId = dITransactionId;
+            DISequenceNumber = dISequenceNumber;
+            DIRecordDate = dIRecordDate;
+            DIPaymentDate = dIPaymentDate;
+            DISecurityAwardType = dISecurityAwardType;
+            DICashPerShareUnit = dICashPerShareUnit;
+            DISharesUnitsHeld = dISharesUnitsHeld;
+            DICashValue = dICashValue;
+            DITotal = dITotal;
         }
     }
 }

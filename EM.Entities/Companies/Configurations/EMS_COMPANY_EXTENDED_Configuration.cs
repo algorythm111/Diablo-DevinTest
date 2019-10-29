@@ -456,6 +456,46 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.PPT_PC_DIDIVID)
+                .IsFixedLength()
+                .IsUnicode(false);
+            
+            Property(e => e.PPT_PC_DITRANSACTIONID)
+                .IsFixedLength()
+                .IsUnicode(false);
+            
+            Property(e => e.PPT_PC_DISEQUENCENUMBER)
+                .IsFixedLength()
+                .IsUnicode(false);
+            
+            Property(e => e.PPT_PC_DIRECORDDATE)
+                .IsFixedLength()
+                .IsUnicode(false);
+            
+            Property(e => e.PPT_PC_DIPAYMENTDATE)
+                .IsFixedLength()
+                .IsUnicode(false);
+            
+            Property(e => e.PPT_PC_DISECURITYAWARDTYPE)
+                .IsFixedLength()
+                .IsUnicode(false);
+            
+            Property(e => e.PPT_PC_DICASHPERSHAREUNIT)
+                .IsFixedLength()
+                .IsUnicode(false);
+            
+            Property(e => e.PPT_PC_DISHARESUNITSHELD)
+                .IsFixedLength()
+                .IsUnicode(false);
+            
+            Property(e => e.PPT_PC_DICASHVALUE)
+                .IsFixedLength()
+                .IsUnicode(false);
+            
+            Property(e => e.PPT_PC_DITOTAL)
+                .IsFixedLength()
+                .IsUnicode(false);
+            
             Property(e => e.EMDEFAULTREPORTTYPE)
                 .IsUnicode(false);
 
