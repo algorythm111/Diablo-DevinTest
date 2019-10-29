@@ -2131,7 +2131,6 @@ namespace EM.Entities.Repositories
                 HDAvailable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_HDAVAILABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDEstimatedGain = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_HDESTGAIN, "Y", StringComparison.InvariantCultureIgnoreCase),
                 HDEstimatedProceed = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_HDESTPROCEED, "Y", StringComparison.InvariantCultureIgnoreCase)
-                POGrantPrice = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_POGRANTPRICE, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
 
