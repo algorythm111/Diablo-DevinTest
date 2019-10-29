@@ -470,6 +470,10 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.PPT_DECIMALIZATION)
+                .IsFixedLength()
+                .IsUnicode(false);
+
         }
     }
 }
