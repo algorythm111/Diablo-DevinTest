@@ -152,7 +152,9 @@
                 </div>
             </div>
         </div>
-        <div class="row" ng-show="ctrl.filterConfig.scheduleType.dayLabel2">
+        <!-- Use ng-if here so that it does not render as part of the dom and cause validation errors
+            for requirements.-->
+        <div class="row" ng-if="ctrl.filterConfig.scheduleType.dayLabel2">
             <div class="col-sm-offset-3 col-sm-2">
                 <div class="form form-group">
                     <label class="control-label">{{ctrl.filterConfig.scheduleType.dayLabel2}}</label>
@@ -161,6 +163,7 @@
                             ng-disabled="!ctrl.filterConfig.scheduleType.values"
                             ng-required="ctrl.filterConfig.scheduleType.valueRequired"
                             ng-options="item.label for item in ctrl.filterConfig.scheduleType.values"></select>
+                </div>
             </div>
         </div>
         <div class="row">

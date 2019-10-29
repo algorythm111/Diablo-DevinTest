@@ -112,8 +112,16 @@
             });
             saveItem.filter = translatedFilter;
 
+            // Order matters here as the object vm is the same as
+            // saveItem and setting saveItem.scheduleType before this
+            // if block loses data about scheduleType properties.
+            if (vm.filterConfig.scheduleType.dayLabel2 === null) {
+                saveItem.scheduleDay = vm.filterConfig.scheduleDay.id;
+            }
+            else {
+                saveItem.scheduleDay = vm.filterConfig.scheduleDay.id + ';' + vm.filterConfig.scheduleDay2.id;
+            }
             saveItem.scheduleType = vm.filterConfig.scheduleType.id;
-            saveItem.scheduleDay = vm.filterConfig.scheduleDay.id + ';' + vm.filterConfig.scheduleDay2.id;
 
             return saveItem;
         };
@@ -392,7 +400,7 @@
             // Map schedule type to data model
             if (filterConfig.scheduleType !== undefined && filterConfig.scheduleType) {
                 filterConfig.scheduleType = vm.lists.scheduleTypeList
-                    .filter(l => l.id === filterConfig.scheduleType)[0];
+                    .filter(function (l) { return l.id === filterConfig.scheduleType; })[0];
             }
 
             // Set values from values array, if any are defined
@@ -401,12 +409,14 @@
 
                 // Set first day
                 filterConfig.scheduleDay = filterConfig.scheduleType
-                    .values.filter(v => v.id === values[0])[0];
+                    .values
+                    .filter(function (v) { return v.id === values[0]; })[0];
 
                 // Set second day if defined
                 if (values[1] !== undefined && values[1]) {
                     filterConfig.scheduleDay2 = filterConfig.scheduleType
-                        .values.filter(v => v.id === values[1])[0];
+                        .values
+                        .filter(function (v) { return v.id === values[1]; })[0];
                 }
             }
 
