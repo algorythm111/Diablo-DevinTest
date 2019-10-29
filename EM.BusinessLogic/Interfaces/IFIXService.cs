@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Interfaces
         (int fixOrderId, string errorMessage) CreateFIXOrder(
             string webserviceHost,
             string SUID,
-            decimal brokerID,
+            decimal fixBrokerID,
             string accountNumber,
             string tickerSymbol,
             decimal shareQuantity,

@@ -49,6 +49,14 @@
 
                 <uib-accordion-group class="card card-default card-section" is-open="ctrl.dashboardPieChartSection.open">
                     <uib-accordion-heading>
+                        <span class="card-heading no-border">Grant Types - Alternate Labels</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.companyGrantTypesSelection.open, 'glyphicon-chevron-right': !ctrl.companyGrantTypesSelection.open}"></i>
+                    </uib-accordion-heading>
+                    <ng-include src="'../../Areas/Settings/Angular/Company/configpptportal.partials/settingscompany.tmpl.companyGrantTypesSelection.html'"></ng-include>
+                </uib-accordion-group>
+
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.dashboardPieChartSection.open">
+                    <uib-accordion-heading>
                         <span class="card-heading no-border">Dashboard Pie Chart - Alternate Labels</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.dashboardPieChartSection.open, 'glyphicon-chevron-right': !ctrl.dashboardPieChartSection.open}"></i>
                     </uib-accordion-heading>
