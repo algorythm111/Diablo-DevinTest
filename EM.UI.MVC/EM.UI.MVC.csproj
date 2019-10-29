@@ -904,6 +904,7 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
+    <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settingscompany.tmpl.companyGrantTypesSelection.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.imagesListController.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.messageNew.js" />

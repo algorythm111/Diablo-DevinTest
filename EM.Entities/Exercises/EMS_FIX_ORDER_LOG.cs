@@ -96,6 +96,10 @@ namespace EM.Entities.Exercises
 
         public decimal? CANCELLATIONREASONID { get; set; }
 
+        public decimal PARTIALFILLEDQUANTITY { get; set; }
+
+        public decimal? PARTIALFILLFIRSTFIXORDERID { get; set; }
+
         public virtual EMS_FIX_ORDER EMS_FIX_ORDER { get; set; }
     }
 

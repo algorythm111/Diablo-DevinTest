@@ -87,7 +87,7 @@ License: https://jqwidgets.com/license/
                 toolbarheight: 36,
                 showstatusbar: false,
                 showstatusbartop: false,
-                statusbarheight: 60,
+                statusbarheight: 70,
                 enableellipsis: true,
                 // adds groups.
                 groups: [],
@@ -6969,6 +6969,7 @@ License: https://jqwidgets.com/license/
                 }
                 else {
                     self._rendervisualrows();
+                    subModuleJ.setWidthGroupTotal();
                 }
 
                 if (self.virtualmode && self.showaggregates && self._updateaggregates) {
@@ -8197,7 +8198,7 @@ License: https://jqwidgets.com/license/
         },
 
         _rendervisualcell: function (rendercellfunc, cellclass, selected, hasdetails, showdetails, hasgroups, groupslength, tablerow, renderrow, rendercolumn, renderedrows, scrolling) {
-    
+
             var cell = null;
             var column = this.columns.records[rendercolumn];
             if (column.hidden || column.adaptivehidden) {
@@ -8206,7 +8207,7 @@ License: https://jqwidgets.com/license/
                 return;
             }
 
-            cellvalue = this._getcellvalue(column, renderrow);
+            cellvalue = this._getcellvalue(column, renderrow, rendercolumn);
             var tablecell = tablerow.cells[rendercolumn];
             var classname = cellclass;
 
@@ -8326,10 +8327,10 @@ License: https://jqwidgets.com/license/
                 if (hasgroups || this.rowdetails) {
                     if (this._hiddencolumns) {
                         var $tablecell = $(tablecell);
-                      //  console.log(this.columns.records[rendercolumn])
+                        //  console.log(this.columns.records[rendercolumn])
                         var cellwidth = this.columns.records[rendercolumn].width;
                         if (parseInt(tablecell.style.width) != cellwidth) {
-                       //     console.log(parseInt(tablecell.style.width))
+                            //     console.log(parseInt(tablecell.style.width))
                             $tablecell.width(cellwidth);
                         }
                     }
@@ -9077,8 +9078,8 @@ License: https://jqwidgets.com/license/
                 this.__columnsbydatafield = new Array();
             }
 
-            if (this.__columnsbydatafield[datafield])
-                return this.__columnsbydatafield[datafield];
+            //if (this.__columnsbydatafield[datafield])
+            //    return this.__columnsbydatafield[datafield];
 
             var columnname = datafield;
             var column = null;
@@ -9300,7 +9301,7 @@ License: https://jqwidgets.com/license/
             return cellvalue;
         },
 
-        _getcellvalue: function (column, row) {
+        _getcellvalue: function (column, row, rendercolumn) {
             var value = null;
             value = row.bounddata[column.datafield];
             if (column.displayfield != null) {
@@ -9308,6 +9309,7 @@ License: https://jqwidgets.com/license/
             }
 
             if (value == null) value = "";
+            if (rendercolumn == 0 && row.bounddata.label) value = row.bounddata.label;
             return value;
         },
 
@@ -10510,6 +10512,7 @@ License: https://jqwidgets.com/license/
             me._updatescrollbarsafterrowsprerender();
             if (hasgroups) {
                 me._renderrows(me.virtualsizeinfo);
+                subModuleJ.setWidthGroupTotal();
             }
         },
 
@@ -10690,7 +10693,7 @@ License: https://jqwidgets.com/license/
                     //  console.log("rdatauid");
                     for (var j = 0; j < columnslength; j++) {
                         var columnrecord = me.columns.records[j];
- 
+
                         var width = columnrecord.width;
                         if (width < columnrecord.minwidth) width = columnrecord.minwidth;
                         if (width > columnrecord.maxwidth) width = columnrecord.maxwidth;
@@ -12728,7 +12731,9 @@ License: https://jqwidgets.com/license/
             var columnheaderheight = this.showheader ? this.columnsheader.height() + 2 : 0;
             var groupsheaderheight = this._groupsheader() ? this.groupsheader.height() : 0;
             var toolbarheight = this.showtoolbar ? this.toolbarheight : 0;
+            var statusbarheight = this.showstatusbartop ? this.statusbarheight : 0;
             groupsheaderheight += toolbarheight;
+            groupsheaderheight += statusbarheight;
 
             var hostoffset = this.host.coord();
             if (this.hasTransform) {

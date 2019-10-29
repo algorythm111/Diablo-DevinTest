@@ -141,5 +141,6 @@ namespace EM.BusinessLogic.Companies
         public string USETEFORDTAREVERSALS { get; set; }
         public string VANITYURLPREFIX { get; set; }
         public string ZEROMARKETPRICE { get; set; }
+        public string SIGNATUREAGREEMENTTEXT { get; set; }
     }
 }

@@ -130,6 +130,14 @@ namespace EM.Entities.Exercises.Configurations
             Property(e => e.CANCELLATIONREASONID)
             .HasPrecision(38, 0);
 
+
+            Property(e => e.PARTIALFILLEDQUANTITY)
+            .HasPrecision(38, 0);
+
+
+            Property(e => e.PARTIALFILLFIRSTFIXORDERID)
+            .HasPrecision(38, 0);
+
         }
     }
 }

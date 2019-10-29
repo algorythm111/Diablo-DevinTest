@@ -658,8 +658,6 @@ namespace EM.Entities
         public DbSet<EMS_LONG_SHARES_TRANSACTION> EMS_LONG_SHARES_TRANSACTIONS { get; set; }
         public DbSet<EMS_LONG_SHARES_EVENT_ERROR> EMS_LONG_SHARES_EVENT_ERRORS { get; set; }
         public DbSet<EMS_LONG_SHARES_EVENT_LOG> EMS_LONG_SHARES_EVENT_LOG { get; set; }
-        public DbSet<EMS_LONG_SHARES_SALE> EMS_LONG_SHARES_SALE { get; set; }
-        public DbSet<EMS_LONG_SHARES_SALE_LOT> EMS_LONG_SHARES_SALE_LOT { get; set; }
 
         //schema properties
         public DbSet<EMS_SCHEMA_PROPERTY_MAST_NAME> EMS_SCHEMA_PROPERTY_MAST_NAME { get; set; }
@@ -756,7 +754,6 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_EMS_GET_CERT_PREFIX_AND_NUM_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EXER_NET_PROCEEDS_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EMS_GET_SHARES_VESTED_Convention());
-            modelBuilder.Conventions.Add(new F_WRAP_GET_TRANSACTION_SHARES_Convention());
             modelBuilder.Conventions.Add(new F_PART_BROKERAGE_ACCT_COUNT_Convention());
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
@@ -1239,8 +1236,6 @@ namespace EM.Entities
             //long shares
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_LOT_Configuration());
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_TRANSACTION_Configuration());
-            modelBuilder.Configurations.Add(new EMS_LONG_SHARES_SALE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_LONG_SHARES_SALE_LOT_Configuration());
 
             //schema properties
             modelBuilder.Configurations.Add(new EMS_SCHEMA_PROPERTY_MAST_NAME_Configuration());

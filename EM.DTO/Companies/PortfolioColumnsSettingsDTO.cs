@@ -91,5 +91,17 @@
         public bool POExcercised { get; set; }
         public bool POExcercisable { get; set; }
         public bool POGrantPrice { get; set; }
+
+        //Cash Dividends Columns
+        public bool DIDivId { get; set; }
+        public bool DITransactionId { get; set; }
+        public bool DISequenceNumber { get; set; }
+        public bool DIRecordDate { get; set; }
+        public bool DIPaymentDate { get; set; }
+        public bool DISecurityAwardType { get; set; }
+        public bool DICashPerShareUnit { get; set; }
+        public bool DISharesUnitsHeld { get; set; }
+        public bool DICashValue { get; set; }
+        public bool DITotal { get; set; }
     }
 }

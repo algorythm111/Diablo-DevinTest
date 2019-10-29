@@ -92,6 +92,7 @@ namespace EM.Tests
         public ISessionProvider SessionProvider => _container.GetInstance<ISessionProvider>();
         public IFIXService FIXService => _container.GetInstance<IFIXService>();
         public ILongSharesRepository LongSharesRepository => _container.GetInstance<ILongSharesRepository>();
+        public LongSharesEnumTranslator LongSharesEnumTranslator => _container.GetInstance<LongSharesEnumTranslator>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -184,6 +185,7 @@ namespace EM.Tests
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
             container.Register<LongSharesEnumTranslator, LongSharesEnumTranslator>(Lifestyle.Scoped);
+            container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));
