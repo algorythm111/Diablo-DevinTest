@@ -396,6 +396,10 @@ namespace EM.Entities.Exercises.Configurations
                 .IsUnicode(false);
 
             
+                Property(e => e.PARTIALFILLFIRSTEXERCISEID)
+                .HasPrecision(38, 0);
+
+            
                 HasMany(e => e.BS__EMS_SAR_EXERCISE)
                 .WithOptional(e => e.BS__EMS_STOCK_OPTION_EXERCISE)
                 .HasForeignKey(e => e.OPTIONEXERCISEID);

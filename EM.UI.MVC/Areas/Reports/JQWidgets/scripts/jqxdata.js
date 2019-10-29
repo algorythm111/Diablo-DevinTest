@@ -2044,7 +2044,8 @@ License: https://jqwidgets.com/license/
                         data[aggregate.name]['avg'] = 0;
                     }
                     else {
-                        data[aggregate.name]['avg'] = value / dataValues;
+                        //45628 - Averages are getting divided twice.  Once in customjqx @ line 9921 and once here.
+                        data[aggregate.name]['avg'] = value; // / dataValues;
                     }
                 }
                 else if (data[aggregate.name]['count'] != undefined) {

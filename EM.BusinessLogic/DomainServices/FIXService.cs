@@ -17,13 +17,12 @@ namespace EM.BusinessLogic.DomainServices
         private const string FIXOrderWebservicePath = "sys/EASIFIX/Orders.asmx";
 
         public FIXService()
-        {
-        }
+        { }
 
         public (int fixOrderId, string errorMessage) CreateFIXOrder(
             string webserviceHost,
             string SUID,
-            decimal brokerID,
+            decimal fixBrokerID,
             string accountNumber,
             string tickerSymbol,
             decimal shareQuantity,
@@ -45,7 +44,7 @@ namespace EM.BusinessLogic.DomainServices
                     timeInForce,
                     transactionType.ToString(),
                     transactionID,
-                    (int)brokerID,
+                    (int)fixBrokerID,
                     accountNumber,
                     tickerSymbol,
                     (int)shareQuantity,

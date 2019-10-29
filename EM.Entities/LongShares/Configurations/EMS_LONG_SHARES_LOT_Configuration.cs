@@ -35,8 +35,8 @@ namespace EM.Entities.LongShares.Configurations
             .HasPrecision(38, 0);
 
             HasMany(e => e.EMS_LONG_SHARES_TRANSACTION)
-            .WithOptional(e => e.EMS_LONG_SHARES_LOT)
-            .WillCascadeOnDelete();
+            .WithRequired(e => e.EMS_LONG_SHARES_LOT)
+            .WillCascadeOnDelete(true);
         }
     }
 }
