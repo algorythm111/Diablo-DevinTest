@@ -91,5 +91,16 @@
         public bool POExcercised { get; set; }
         public bool POExcercisable { get; set; }
         public bool POGrantPrice { get; set; }
+
+        //Holdings
+        public bool HDAcquiredDate { get; set; }
+        public bool HDSource { get; set; }
+        public bool HDCostBasis { get; set; }
+        public bool HDQuantity { get; set; }
+        public bool HDTransferred { get; set; }
+        public bool HDPendingSale { get; set; }
+        public bool HDAvailable { get; set; }
+        public bool HDEstimatedGain { get; set; }
+        public bool HDEstimatedProceed { get; set; }
     }
 }

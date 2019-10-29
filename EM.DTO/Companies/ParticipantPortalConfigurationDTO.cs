@@ -19,6 +19,7 @@ namespace EM.DTO.Companies
         public StatementsSettingsDTO StatementsSettings { get; set; }
         public PortfolioColumnsSettingsDTO PortfolioColumnsSettings { get; set; }
         public PortfolioPageSettingsDTO PortfolioPageSettings { get; set; }
+        public EsppColumnsSettingsDTO EsppColumnsSettings { get; set; }
 
         public string ParticipantPortalLabels { get; set; }
         

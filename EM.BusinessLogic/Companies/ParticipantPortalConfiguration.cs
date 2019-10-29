@@ -11,6 +11,7 @@
             TabsSettings = new TabsSettings();
             StatementsSettings = new StatementsSettings();
             PortfolioPageSettings = new PortfolioPageSettings();
+            EsppColumnsSettings = new EsppColumnsSettings();
         }
 
         public byte[] CompanyLogo { get; set; }
@@ -28,6 +29,7 @@
         public StatementsSettings StatementsSettings { get; set; }
         public PortfolioColumnsSettings PortfolioColumnsSettings { get; set; }
         public PortfolioPageSettings PortfolioPageSettings { get; set; }
+        public EsppColumnsSettings EsppColumnsSettings { get; set; }
 
 
         public string ParticipantPortalLabels { get; set; }

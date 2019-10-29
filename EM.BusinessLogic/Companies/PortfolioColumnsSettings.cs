@@ -92,103 +92,15 @@
         public bool POExcercisable { get; set; }
         public bool POGrantPrice { get; set; }
 
-        public PortfolioColumnsSettings()
-        { }
-
-        public PortfolioColumnsSettings(bool sOGrantNumber, bool sOGrantDate, bool sOGrantType, bool sOGrantPrice,
-            bool sOPlan, bool sOGranted, bool sOVested, bool sOExercised, bool sOCancelled, bool sOExercisable,
-            bool sOUnvested, bool sOCurrMktShare, bool sOVestedValue, bool sOUnvestedValue, bool sOExercisableValue, bool sOExercisePending,
-            bool rAGrantNumber, bool rAGrantDate, bool rAGrantType, bool rAValAtGrant, bool rAPlan, bool rAGranted,
-            bool rAVested, bool rAReleased, bool rACancelled, bool rAUnvested, bool rACurrMktShare, bool rAVestedValue,
-            bool rAUnvestedValue, bool rAReleasable, bool rADeferredVested,
-            bool pAGrantNumber, bool pAGrantDate, bool pAGrantType, bool pAValAtGrant, bool pAPlan, bool pAGranted,
-            bool pAVested, bool pAReleased, bool pACancelled, bool pAUnvested, bool pACurrMktShare, bool pAVestedValue,
-            bool pAUnvestedValue, bool pAReleasable, bool pADeferredVested, bool cDId, bool cDIssueDate, bool cDPrincipal, 
-            bool cDInterestRate, bool cDInterestAccrued, bool cDConversionPrice, bool cDDiscountPercent, bool cDDiscountPrice, 
-            bool cDEstimatedConversionShares, bool cDConversionSecurity, bool cDConverted, bool cDConversionDate, 
-            bool cDMaturityDate, bool sFId, bool sFIssueDate, bool sFPrincipal, bool sFConversionPrice, bool sFDiscountPercent, 
-            bool sFDiscountPrice, bool sFEstimatedConversionShares, bool sFConversionSecurity, bool sFConverted, bool sFConversionDate,
-            bool pOGrantNumber, bool pOAction, bool pOGrantType, bool pOGrantDate, bool pOSharesGranted, bool pOUnvestedOutstanding, 
-            bool pOExcercised, bool pOExcercisable, bool pOGrantPrice)
-        {
-            SOGrantNumber = sOGrantNumber;
-            SOGrantDate = sOGrantDate;
-            SOGrantType = sOGrantType;
-            SOGrantPrice = sOGrantPrice;
-            SOPlan = sOPlan;
-            SOGranted = sOGranted;
-            SOVested = sOVested;
-            SOExercised = sOExercised;
-            SOCancelled = sOCancelled;
-            SOExercisable = sOExercisable;
-            SOUnvested = sOUnvested;
-            SOCurrMktShare = sOCurrMktShare;
-            SOVestedValue = sOVestedValue;
-            SOUnvestedValue = sOUnvestedValue;
-            SOExercisableValue = sOExercisableValue;
-            SOExercisePending = sOExercisePending;
-            RAGrantNumber = rAGrantNumber;
-            RAGrantDate = rAGrantDate;
-            RAGrantType = rAGrantType;
-            RAValAtGrant = rAValAtGrant;
-            RAPlan = rAPlan;
-            RAGranted = rAGranted;
-            RAVested = rAVested;
-            RAReleased = rAReleased;
-            RACancelled = rACancelled;
-            RAUnvested = rAUnvested;
-            RACurrMktShare = rACurrMktShare;
-            RAVestedValue = rAVestedValue;
-            RAUnvestedValue = rAUnvestedValue;
-            RAReleasable = rAReleasable;
-            RADeferredVested = rADeferredVested;
-            PAGrantNumber = pAGrantNumber;
-            PAGrantDate = pAGrantDate;
-            PAGrantType = pAGrantType;
-            PAValAtGrant = pAValAtGrant;
-            PAPlan = pAPlan;
-            PAGranted = pAGranted;
-            PAVested = pAVested;
-            PAReleased = pAReleased;
-            PACancelled = pACancelled;
-            PAUnvested = pAUnvested;
-            PACurrMktShare = pACurrMktShare;
-            PAVestedValue = pAVestedValue;
-            PAUnvestedValue = pAUnvestedValue;
-            PAReleasable = pAReleasable;
-            PADeferredVested = pADeferredVested;
-            CDId = cDId;
-            CDIssueDate = cDIssueDate;
-            CDPrincipal = cDPrincipal;
-            CDInterestRate = cDInterestRate;
-            CDInterestAccrued = cDInterestAccrued;
-            CDConversionPrice = cDConversionPrice;
-            CDDiscountPercent = cDDiscountPercent;
-            CDDiscountPrice = cDDiscountPrice;
-            CDEstimatedConversionShares = cDEstimatedConversionShares;
-            CDConversionSecurity = cDConversionSecurity;
-            CDConverted = cDConverted;
-            CDConversionDate = cDConversionDate;
-            CDMaturityDate = cDMaturityDate;
-            SFId = sFId;
-            SFIssueDate = sFIssueDate;
-            SFPrincipal = sFPrincipal;
-            SFConversionPrice = sFConversionPrice;
-            SFDiscountPercent = sFDiscountPercent;
-            SFDiscountPrice = sFDiscountPrice;
-            SFEstimatedConversionShares = sFEstimatedConversionShares;
-            SFConversionSecurity = sFConversionSecurity;
-            SFConverted = sFConverted;
-            SFConversionDate = sFConversionDate;
-            POGrantNumber = pOGrantNumber;
-            POAction = pOAction;
-            POGrantType = pOGrantType;
-            POGrantDate = pOGrantDate;
-            POSharesGranted = pOSharesGranted;
-            POUnvestedOutstanding = pOUnvestedOutstanding;
-            POExcercised = pOExcercised;
-            POExcercisable = pOExcercisable;
-            POGrantPrice = pOGrantPrice;
-        }
+        //Holdings
+        public bool HDAcquiredDate { get; set; }
+        public bool HDSource { get; set; }
+        public bool HDCostBasis { get; set; }
+        public bool HDQuantity { get; set; }
+        public bool HDTransferred { get; set; }
+        public bool HDPendingSale { get; set; }
+        public bool HDAvailable { get; set; }
+        public bool HDEstimatedGain { get; set; }
+        public bool HDEstimatedProceed { get; set; }
     }
 }

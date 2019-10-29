@@ -220,6 +220,7 @@
     <Compile Include="Companies\CompanyExtendedShallow.cs" />
     <Compile Include="Companies\CompanyExtendedRaw.cs" />
     <Compile Include="Companies\Enums\CompanyType.cs" />
+    <Compile Include="Companies\EsppColumnsSettings.cs" />
     <Compile Include="Companies\LabelInfo.cs" />
     <Compile Include="Companies\ParticipantPortalSettings.cs" />
     <Compile Include="Companies\PortfolioPageSettings.cs" />

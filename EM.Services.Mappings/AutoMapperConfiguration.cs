@@ -195,6 +195,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToLabelInfoDTOProfile());
                 config.AddProfile(new ToCompanyQualifierDTOProfile());
                 config.AddProfile(new ToParticipantPortalSettingsDTOProfile());
+                config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
 
                 // dividends
                 config.AddProfile(new ToDividendDTOProfile());
@@ -666,6 +667,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromPortfolioPageSettingsDTOProfile());
                 config.AddProfile(new FromLabelInfoDTOProfile());
                 config.AddProfile(new FromParticipantPortalSettingsDTOProfile());
+                config.AddProfile(new FromEsppColumnsSettingsDTOProfile());
 
                 // dividends
                 config.AddProfile(new FromDividendDTOProfile());
