@@ -4,9 +4,9 @@
 
     angular.module('reports.audit').controller('auditFiltersController', dirFn);
 
-    dirFn.$inject = ["$state", "auditSvc", "$scope"];
+    dirFn.$inject = ["$state", "auditSvc"];
 
-    function dirFn($state, auditSvc, $scope) {
+    function dirFn($state, auditSvc) {
         var vm = this;
         vm.service = auditSvc;
         vm.service.currentState = $state;

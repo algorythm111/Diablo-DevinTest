@@ -212,7 +212,7 @@ namespace EM.Services.Controllers
         /// every select of the data from audit table will also include the data like who modified, their role and company
         /// </summary>
         /// <returns></returns>
-        [HttpGet]
+        [HttpPost]
         [Route("records")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
         public HttpResponseMessage GetAuditRecords(string tableName, string[] columns, int pageSize, int page,  [FromUri]string filters = "", [FromUri]string dataTypes = "", [FromUri]string sort = null)

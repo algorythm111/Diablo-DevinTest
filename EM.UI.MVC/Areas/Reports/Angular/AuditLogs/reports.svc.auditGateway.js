@@ -6,9 +6,14 @@
     function gwFn($resource, gatewaySvc, $q) {
         var me = this;
 
-        me.getAuditHierarchy = function () {
-            var getAuditHierarchyResource = gatewaySvc.createResource("/EM/api/audit/hierarch");
-            return getAuditHierarchyResource.query().$promise;
+        me.getColumnDefinitions = function (tableName) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/audit/columns', { tableName: tableName });
+            return resource.query().$promise;
+        };
+
+        me.getAuditRecords = function (tableName, columns, pageSize, page) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/audit/records', { tableName: tableName, pageSize: pageSize, page: page });
+            return resource.set(columns).$promise;
         };
     }
 })();

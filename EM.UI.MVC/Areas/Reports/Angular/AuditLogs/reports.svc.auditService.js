@@ -8,6 +8,9 @@
         vm.currentNode = null;
         vm.currentState = null;
         vm.gateway = auditGatewaySvc;
+        vm.columnDefs = [];
+        vm.defaultCols = [];
+        vm.selectedCols = [];
         vm.filters = [];
         vm.filterValues = {};
         vm.awardTree = {
@@ -208,8 +211,14 @@
             }
         }
 
-        vm.loadAuditHierarchy = function () {
-            return vm.gateway.getAuditHierarchy();
+        vm.loadColmnDef = function () {
+            if (vm.currentNode) {
+                return vm.gateway.getColumnDefinitions(vm.currentNode.nodeDataItem.data.audit_table);
+            }
+        }
+
+        vm.loadAuditRecords = function () {
+            return vm.gateway.getAuditRecords(vm.currentNode.nodeDataItem.data.audit_table, vm.selectedCols, 100, 1);
         }
     }
 })();

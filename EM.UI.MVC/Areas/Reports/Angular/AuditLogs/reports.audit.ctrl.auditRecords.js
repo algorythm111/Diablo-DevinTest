@@ -4,12 +4,15 @@
 
     angular.module('reports.audit').controller('auditRecordsController', dirFn);
 
-    dirFn.$inject = ["reportAuditHeaderController"];
+    dirFn.$inject = [];
 
-    function dirFn(reportAuditHeaderController) {
+    function dirFn() {
         var vm = this;
-        vm.header = reportAuditHeaderController;
-      
+
+        var promiseTwo = vm.service.loadAuditRecords();
+        promiseTwo.then(function (results) {
+            console.log(results.data);
+        });
     }
 
 })();
