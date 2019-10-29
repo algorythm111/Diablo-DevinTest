@@ -63,7 +63,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateFavoriteReport(int companyId, int roleId, int userId, string reportCode, bool isFavorite);
         ISaveResult SaveReportCriteria(int companyId, string reportCode, string criteriaName, ReportFilterGraph filterGraph, bool useCamelcase = false);
         ISaveResult UpdateCategorizationOptions(int companyId, string reportCode, ReportOptions options);
-        ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId);
+        ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId, int roleID);
         ISaveResult SaveCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId, int userId);
         ISaveResult DeleteReport(Report report);
 
