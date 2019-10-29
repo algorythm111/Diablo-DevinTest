@@ -510,6 +510,9 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.SIGNATUREAGREEMENTTEXT)
+                .IsUnicode(false);
+
         }
     }
 }
