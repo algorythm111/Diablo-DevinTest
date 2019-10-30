@@ -31,6 +31,7 @@ namespace EM.BusinessLogic.Companies
         public bool PCWPerfGrantsExercisable { get; set; }
         public bool PCWRestrictedShareAwards { get; set; }
         public bool PCWSharesOwned { get; set; }
+        public bool PCWWarrants { get; set; }
 
         public DashboardSettings()
         { }
@@ -41,7 +42,7 @@ namespace EM.BusinessLogic.Companies
                                  bool showFMVModeler, bool PCWVestedExercisable, bool PCWUnvestedExercisable,
                                  bool PCWUnvestedOptions, bool PCWExercisePending, bool PCWUnvestedAwards,
                                  bool PCWReleasableAwards, bool PCWAwardsDeferredVested, bool PCWEarnablePerfAwards, 
-                                 bool PCWEarnablePerfGrants, bool PCWPerfGrantsExercisable, bool PCWRestrictedShareAwards, bool PCWSharesOwned)
+                                 bool PCWEarnablePerfGrants, bool PCWPerfGrantsExercisable, bool PCWRestrictedShareAwards, bool PCWSharesOwned, bool PCWWarrants)
         {
             SplashScreenMessage = splashScreenMessage;
             ShowActionsWidget = showActionsWidget;
@@ -65,6 +66,7 @@ namespace EM.BusinessLogic.Companies
             this.PCWPerfGrantsExercisable = PCWPerfGrantsExercisable;
             this.PCWRestrictedShareAwards = PCWRestrictedShareAwards;
             this.PCWSharesOwned = PCWSharesOwned;
+            this.PCWWarrants = PCWWarrants;
 
         }
     }
