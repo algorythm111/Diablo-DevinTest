@@ -56,12 +56,13 @@
         
         <div class="row-spacer"></div>
         <div class="container full-width">
-            <div class="row">
-                <div class="col-sm-12">
-                    <div ui-view></div>
+            <treasure-overlay-spinner active="!headerCtrl.service.isInitialized">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div ui-view></div>
+                    </div>
                 </div>
-            </div>
+            </treasure-overlay-spinner>
         </div>
-
     </div>
 </div>

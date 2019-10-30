@@ -9,26 +9,37 @@
     function dirFn(auditSvc) {
         var vm = this;
         vm.service = auditSvc;
+        vm.service.isInitialized = false;
         vm.selectButtonDisable = true;
         vm.unselectButtonDisable = true;
         vm.previouslySelectedIndex = -1;
+        vm.defaultCols = [];
         vm.availableColumns = [];
         vm.selectedColumns = [];
         vm.currentSelectedColumns = [];
         vm.currentAvailableColumns = [];
 
-        var loadPromise = vm.service.loadColmnDef();
-        loadPromise.then(function (results) {
-            var buildColumns = [];
-            vm.service.selectedCols = [];
-            results.data.forEach(function(item) {
-                buildColumns.push({ field: item.columN_NAME, displayName: item.columN_NAME, visible: true });
-                vm.service.selectedCols.push(item.columN_NAME);
+        if (true) { // need to check if table has been changed
+            var loadPromise = vm.service.loadColmnDef();
+            loadPromise.then(function(results) {
+                var buildColumns = [];
+                vm.service.selectedCols = [];
+                results.data.forEach(function(item) {
+                    buildColumns.push({
+                        field: item.columN_NAME.toLowerCase(),
+                        displayName: item.columN_NAME,
+                        visible: true
+                    });
+                    vm.service.selectedCols.push(item.columN_NAME);
+                });
+                vm.service.columnDefs = buildColumns;
+                vm.defaultCols = vm.service.selectedCols.slice();
+                vm.service.availableCols = getAvailableColumns(vm.service.columnDefs, vm.service.selectedCols);
+                vm.service.isInitialized = true;
             });
-            vm.service.columnDefs = buildColumns;
-            vm.service.defaultCols = vm.service.selectedCols.slice();
-            vm.availableColumns = getAvailableColumns(vm.service.columnDefs, vm.service.selectedCols);
-        });
+        } else {
+
+        }
 
         function getAvailableColumns(columnDefs, selectedCols) {
             var cols = [];
@@ -53,20 +64,20 @@
             var columnsToAdd = [];
             if ($event.shiftKey && vm.previouslySelectedIndex != -1) {
                 var firstIndex = vm.previouslySelectedIndex;
-                var secondIndex = vm.availableColumns.indexOf(column);
-                if (vm.availableColumns.indexOf(column) < vm.previouslySelectedIndex) {
+                var secondIndex = vm.service.availableCols.indexOf(column);
+                if (vm.service.availableCols.indexOf(column) < vm.previouslySelectedIndex) {
                     var temp = firstIndex;
                     firstIndex = secondIndex;
                     secondIndex = temp;
                 }
-                columnsToAdd = vm.availableColumns.slice(firstIndex, secondIndex + 1);
+                columnsToAdd = vm.service.availableCols.slice(firstIndex, secondIndex + 1);
             } else {
                 if (!$event.ctrlKey) {
                     vm.currentAvailableColumns = [];
                 }
                 columnsToAdd.push(column);
             }
-            vm.previouslySelectedIndex = vm.availableColumns.indexOf(column);
+            vm.previouslySelectedIndex = vm.service.availableCols.indexOf(column);
             columnsToAdd.forEach(function (column) {
                 if (vm.currentAvailableColumns.indexOf(column) > -1) {
                     var index = vm.currentAvailableColumns.indexOf(column);
@@ -113,8 +124,8 @@
             if (vm.currentAvailableColumns.length > 0) {
                 vm.currentAvailableColumns.forEach(function (column) {
                     vm.service.selectedCols.push(column);
-                    var removalIndex = vm.availableColumns.indexOf(column);
-                    vm.availableColumns.splice(removalIndex, 1);
+                    var removalIndex = vm.service.availableCols.indexOf(column);
+                    vm.service.availableCols.splice(removalIndex, 1);
                 });
                 vm.selectButtonDisable = true;
                 vm.unselectButtonDisable = false;
@@ -127,7 +138,7 @@
         vm.unselectSelectedColumn = function () {
             if (vm.currentSelectedColumns.length > 0) {
                 vm.currentSelectedColumns.forEach(function (column) {
-                    vm.availableColumns.push(column);
+                    vm.service.availableCols.push(column);
                     var removalIndex = vm.service.selectedCols.indexOf(column);
                     vm.service.selectedCols.splice(removalIndex, 1);
 
@@ -141,8 +152,8 @@
         }
 
         vm.reset = function () {
-            vm.service.selectedCols = vm.service.defaultCols;
-            vm.availableColumns = [];
+            vm.service.selectedCols = vm.defaultCols;
+            vm.service.availableCols = [];
         }
     }
 })();

@@ -1,0 +1,25 @@
+﻿<!-- header -->
+<div class="modal-header">
+    <h3 class="modal-title">Record Details</h3>
+</div>
+
+<!-- body -->
+<div class="modal-body" >
+    <div class="row">
+        <div class="col-sm-12">
+            <div ng-repeat="row in ctrl.service.columnDefs track by $index">
+                <div class="col-md-4">
+                    <label class="form-label">{{row.displayName}}:</label>
+                    <div class="form form-group">
+                        <input class="form-control input-sm" readonly type="text" id="{{row.displayName}}" ng-value="ctrl.record[row.field]"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.cancel()">Done</button>
+</div>

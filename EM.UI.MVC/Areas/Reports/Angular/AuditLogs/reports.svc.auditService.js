@@ -7,9 +7,10 @@
         var vm = this;
         vm.currentNode = null;
         vm.currentState = null;
+        vm.isInitialized = false;
         vm.gateway = auditGatewaySvc;
         vm.columnDefs = [];
-        vm.defaultCols = [];
+        vm.availableCols = [];
         vm.selectedCols = [];
         vm.filters = [];
         vm.filterValues = {};
@@ -218,7 +219,7 @@
         }
 
         vm.loadAuditRecords = function () {
-            return vm.gateway.getAuditRecords(vm.currentNode.nodeDataItem.data.audit_table, vm.selectedCols, 100, 1);
+            return vm.gateway.getAuditRecords(vm.currentNode.nodeDataItem.data.audit_table.toUpperCase(), vm.selectedCols, 100, 1);
         }
     }
 })();

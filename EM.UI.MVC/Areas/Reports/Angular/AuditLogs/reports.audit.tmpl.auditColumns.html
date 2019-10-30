@@ -26,7 +26,7 @@
         <div class="row">
             <div class="col-sm-5">
                 <ul class="list-group bounded-height">
-                    <li ng-repeat="aCol in ctrl.availableColumns track by $index" class="list-group-item"
+                    <li ng-repeat="aCol in ctrl.service.availableCols track by $index" class="list-group-item"
                         ng-click="ctrl.clickAvailableColumn(aCol, $event)" ng-class="{active:ctrl.currentAvailableColumns.indexOf(aCol) > -1}">{{aCol}}</li>
                 </ul>
             </div>
