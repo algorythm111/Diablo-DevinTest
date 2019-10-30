@@ -11,6 +11,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;

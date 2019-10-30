@@ -11,7 +11,6 @@ using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
@@ -1767,19 +1766,6 @@ namespace EM.Entities.Repositories
             {
                 // check for required approvals. this is new code as approvals seem borked in legacy.
                 ProcessApprovalNotications(id, userId, roleId);
-
-                // Create/Update Lot for valid Exercises 
-                var equityHolderId = (exerSubmission != null) ? exerSubmission.EquityHolderId : exer.EquityHolderId;
-                var lsEnumTranslator = new LongSharesEnumTranslator();
-                var sourceEvent = lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
-                var lotCreateUpdateResult = _longSharesRepo.CreateLot(companyId, equityHolderId, id, sourceEvent);
-                if (!lotCreateUpdateResult.Successful)
-                {
-                    foreach (var errorstr in lotCreateUpdateResult.Errors)
-                    {
-                        result.Warnings.Add(errorstr);
-                    }
-                }
             }
 
             return result;
