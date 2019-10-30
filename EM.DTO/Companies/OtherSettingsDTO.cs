@@ -14,5 +14,6 @@
         public string MarketPriceChoice { get; set; }
         public int MarketPriceSecurityId { get; set; }
         public string SignatureAgreementTextForPrivateCompany { get; set; }
+        public object Decimalization { get; set; }
     }
 }

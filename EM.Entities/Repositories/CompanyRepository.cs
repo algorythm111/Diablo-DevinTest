@@ -225,6 +225,7 @@ namespace EM.Entities.Repositories
                         ShowFMVPortfolioInDetailsSummary = string.Equals(raw.PPT_GRANT_DETAILS_SHOW_FMV ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowRSTaxElectionWizard = string.Equals(raw.PPT_RSTAX_ELECT_WIZ ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowTerminationDetailsOnGrantDetailsView = string.Equals(raw.PPT_GRNTDET_TERMDET ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject(raw.PPT_DECIMALIZATION ?? "{}"),
                         SignatureAgreementTextForPrivateCompany = raw.SIGNATUREAGREEMENTTEXT
                     },
                     ParticipantPortalLabels = raw.PPT_LABELS,
@@ -1686,6 +1687,7 @@ namespace EM.Entities.Repositories
             entity.PPT_ENBL_CASHDIV = os.EnableCashDivVisibility ? "Y" : "N";
             entity.PPTPORTALSECURITYPRICECHOICE = os.MarketPriceChoice;
             entity.PPTPORTALMARKETPRICESECURITYID = os.MarketPriceSecurityId == 0 ? null : os.MarketPriceSecurityId;
+            entity.PPT_DECIMALIZATION = Newtonsoft.Json.JsonConvert.SerializeObject(os.Decimalization);
             entity.SIGNATUREAGREEMENTTEXT = os.SignatureAgreementTextForPrivateCompany;
 
             // Tabs Settings
@@ -1885,6 +1887,7 @@ namespace EM.Entities.Repositories
                 EnableCashDivVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_CASHDIV, "Y", StringComparison.InvariantCultureIgnoreCase),
                 MarketPriceChoice = entity.EMS_COMPANY_EXTENDED.PPTPORTALSECURITYPRICECHOICE,
                 MarketPriceSecurityId = (int?)entity.EMS_COMPANY_EXTENDED.PPTPORTALMARKETPRICESECURITYID,
+                Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject(entity.EMS_COMPANY_EXTENDED.PPT_DECIMALIZATION ?? "{}"),
                 SignatureAgreementTextForPrivateCompany = entity.EMS_COMPANY_EXTENDED.SIGNATUREAGREEMENTTEXT
             };
         }

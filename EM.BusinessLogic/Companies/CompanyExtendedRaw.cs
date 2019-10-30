@@ -142,5 +142,6 @@ namespace EM.BusinessLogic.Companies
         public string VANITYURLPREFIX { get; set; }
         public string ZEROMARKETPRICE { get; set; }
         public string SIGNATUREAGREEMENTTEXT { get; set; }
+        public string PPT_DECIMALIZATION { get; set; }
     }
 }

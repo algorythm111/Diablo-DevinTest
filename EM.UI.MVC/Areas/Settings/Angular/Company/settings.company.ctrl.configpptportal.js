@@ -34,6 +34,27 @@
         me.dashboardPortfolioDetailSection.open = true;
 
         me.toggleAllText = "Collapse All";
+        me.shareQuantityPrecisions = [0,1,2,3,4,5,6];
+        me.stockPricePrecisions = [0,1,2,3,4,5,6];
+        me.dollarAmountPrecisions = [0,1,2];
+        me.roundingTreatments = [
+            {
+                id: 1,
+                displayValue: "Up"
+            },
+            {
+                id: 2,
+                displayValue: "Down"
+            },
+            {
+                id: 3,
+                displayValue: "5/4"
+            },
+            {
+                id: 4,
+                displayValue: "Drop"
+            },
+        ];
         me.toggleAll = function() {
             if (me.toggleAllText == "Collapse All") {
                 me.companyLogoAndMessagingSection.open = false;

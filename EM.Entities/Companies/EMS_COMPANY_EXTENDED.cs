@@ -601,6 +601,9 @@ namespace EM.Entities.Companies
         [StringLength(4000)]
         public string SIGNATUREAGREEMENTTEXT { get; set; }
 
+        [StringLength(4000)]
+        public string PPT_DECIMALIZATION { get; set; }
+
         [StringLength(1)]
         public string PPT_PCW_WARRANTS { get; set; }
 
