@@ -17,12 +17,14 @@
         public bool EnableCashDivVisibility { get; set; }
         public object Decimalization { get; set; }
 
+        public string SignatureAgreementTextForPrivateCompany { get; set; }
+
         public OtherSettings()
         { }
 
         public OtherSettings(bool showFMVPortfolioInDetailsSummary, bool showTerminationDetailsOnGrantDetailsView, bool showRSTaxElectionWizard, 
                              string paymentInstructionsForEmployeeExercise, bool enableExerciseVisibility, bool enablePublicCompanyExerciseWizard, 
-                             bool enableCashDivVisibility, string marketPriceChoice, int? marketPriceSecurityId)
+                             bool enableCashDivVisibility, string marketPriceChoice, int? marketPriceSecurityId, string signatureAgreementTextForPrivateCompany)
         {
             ShowFMVPortfolioInDetailsSummary = showFMVPortfolioInDetailsSummary;
             ShowTerminationDetailsOnGrantDetailsView = showTerminationDetailsOnGrantDetailsView;
@@ -33,6 +35,7 @@
             EnableCashDivVisibility = enableCashDivVisibility;
             MarketPriceChoice = marketPriceChoice;
             MarketPriceSecurityId = marketPriceSecurityId;
+            SignatureAgreementTextForPrivateCompany = signatureAgreementTextForPrivateCompany;
         }
     }
 }

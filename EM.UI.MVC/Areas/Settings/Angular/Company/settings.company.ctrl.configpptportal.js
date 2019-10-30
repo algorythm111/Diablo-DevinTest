@@ -22,6 +22,8 @@
         me.otherSection.open = true;
         me.dashboardSettingsSection = {};
         me.dashboardSettingsSection.open = true;
+        me.companyGrantTypesSelection = {};
+        me.companyGrantTypesSelection.open = true;
         me.dashboardPieChartSection = {};
         me.dashboardPieChartSection.open = true;
         me.portfolioPageSettings = {};
@@ -59,6 +61,7 @@
                 me.otherSection.open = false;
                 me.dashboardSettingsSection.open = false;
                 me.dashboardPieChartSection.open = false;
+                me.companyGrantTypesSelection = false;
                 me.portfolioPageSettings.open = false;
                 me.portfolioColumnsSection.open = false;
                 me.dashboardPortfolioDetailSection.open = false;
@@ -67,6 +70,7 @@
                 me.companyLogoAndMessagingSection.open = true;
                 me.otherSection.open = true;
                 me.dashboardSettingsSection.open = true;
+                me.companyGrantTypesSelection = true;
                 me.dashboardPieChartSection.open = true;
                 me.portfolioPageSettings.open = true;
                 me.portfolioColumnsSection.open = true;
