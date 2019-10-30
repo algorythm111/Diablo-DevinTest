@@ -1,14 +1,18 @@
 ﻿(function () {
     angular.module("settings.esppplans").controller("settingsESPPPlansReserveSharesController", ctrlFn);
-    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService", "$localStorage"];
+    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService", "$localStorage", "roleEnum"];
 
-    function ctrlFn(esppPlansService, $scope, validationService, $localStorage) {
+    function ctrlFn(esppPlansService, $scope, validationService, $localStorage, roleEnum) {
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
         vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
         vm.valSvc = validationService;
         vm.esppPlanService = esppPlansService;
         vm.esppPlanService.validationContext.activeForm = 'ReserveShares';
+        vm.disableTab = false;
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
+            vm.disableTab = true;
+        }
 
         vm.rsDate = new Date();
         vm.rshareShares = 0;

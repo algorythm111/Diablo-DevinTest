@@ -1,12 +1,16 @@
 ﻿(function () {
     angular.module("settings.esppplans").controller("settingsESPPPlansElectionSettingsController", ctrlFn);
-    ctrlFn.$inject = ["esppPlansService", "$scope","uiAlertsService", "validationService"];
+    ctrlFn.$inject = ["esppPlansService", "$scope","uiAlertsService", "validationService", "$localStorage", "roleEnum"];
 
-    function ctrlFn(esppPlansService, $scope, uiAlertsService, validationService) {
+    function ctrlFn(esppPlansService, $scope, uiAlertsService, validationService, $localStorage, roleEnum) {
         var vm = this;
         vm.valSvc = validationService;
         vm.esppPlanService = esppPlansService;
         vm.esppPlanService.validationContext.activeForm = 'electionSettings';
+        vm.disableTab = false;
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
+            vm.disableTab = true;
+        }
 
         vm.payrollDeductionSection = {}
         vm.payrollDeductionSection.open = true;

@@ -1,12 +1,21 @@
 ﻿(function() {
     angular.module("settings.esppplans").controller("settingsESPPPlansProfileController", ctrlFn);
-    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService", "uiAlertsService"];
+    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService", "uiAlertsService", "$localStorage", "roleEnum", "$state"];
 
-    function ctrlFn(esppPlansService, $scope, validationService, uiAlertsService) {
+    function ctrlFn(esppPlansService, $scope, validationService, uiAlertsService, $localStorage, roleEnum, $state) {
         var vm = this;
+        vm.currentState = $state;
         vm.valSvc = validationService;
         vm.esppPlanService = esppPlansService;
         vm.esppPlanService.validationContext.activeForm = 'Profile';
+        //setting timeout so this context gets set when on this page,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
+        //console.log("currentContext in profile before set: ", currentContext.get().toString());
+        //setTimeout(function () { currentContext.set("SETTINGS.ESPPPLANS.ESPPPLANDETAILS.PROFILE") }, 10);
+        //console.log("currentContext in profile after set: ", currentContext.get().toString());
+        vm.disableTab = false;
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
+            vm.disableTab = true;
+        }
       
         vm.profileSection = {}
         vm.profileSection.open = true;
@@ -39,6 +48,16 @@
                 }
             }
         });
+
+        $scope.$watch(function () {
+            return vm.currentState.current.name;
+        },
+            function () {
+                if (vm.currentState.current.name) {
+                    console.log("current state in profile: ", vm.currentState.current.name);
+                    console.log("current context in profile: ", currentContext.get());
+                }
+            });
 
         vm.display718Warning = function () {
             uiAlertsService.clearAlerts();

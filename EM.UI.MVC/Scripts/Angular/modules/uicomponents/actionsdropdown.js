@@ -21,6 +21,9 @@
                         angular.isDefined(storage["readOnlyMenusPerRole"]) &&
                         storage["readOnlyMenusPerRole"].length > 0) {
                         isReadonlyForARole = storage["readOnlyMenusPerRole"].indexOf(currentContext.get()) > -1;
+
+                        console.log("currentContext in actionsDropDown: ", currentContext.get().toString());
+                        console.log("isReadonlyForARole: ", isReadonlyForARole.toString());
                     }
 
                     if (angular.isDefined(action.safeForReadOnly)) {

@@ -14,7 +14,10 @@
             {
                 url: "/plans",
                 templateUrl: '/EM/Areas/Settings/Angular/ESPP Plans/settings.esppplans.tmpl.list.html',
-                controller: "settingsEsppPlanController as ctrl"
+                controller: "settingsEsppPlanController as ctrl",
+                onEnter: function () {
+                    currentContext.set('SETTINGS.ESPPPLANS');
+                }
             });
       
       $stateProvider.state('Profile',

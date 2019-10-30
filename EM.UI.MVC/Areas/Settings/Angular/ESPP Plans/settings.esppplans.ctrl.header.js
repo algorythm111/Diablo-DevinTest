@@ -13,6 +13,7 @@
         uiAlertsService.clearAlerts();
         vm.localStorage = $localStorage["userProfileLocal"];
         vm.accessibleMenus = vm.localStorage["accessibleMenus"];
+        vm.currentState = $state;
 
         vm.isNewPlan = isNewPlan(planId);
         if (planId === "Detail") {
@@ -193,7 +194,7 @@
 
                 alert.type = "success";
                 uiAlertsService.addNewAlert(alert);
-                console.log($state);
+                console.log($state);                
                 window.location.href = '/em/Settings/EsppPlans/Detail/' + resp.createdPlanId + '#/' + $state.current.name;
 
             });
@@ -311,6 +312,43 @@
             return true;
         }
 
+        //$scope.$watch(function () {
+        //    return vm.currentState.current.name;
+        //},
+        //    function () {
+        //        if (vm.currentState.current.name) {
+        //            console.log("current state in header: ", vm.currentState.current.name);
+        //            console.log("current context in header: ", currentContext.get());
+        //        }
+        //    });
 
+        //var watchInitialize =
+        //    $scope.$watch(function () {
+        //        return vm.currentState.current.name;
+        //    },
+        //        function () {
+        //            if (vm.currentState.current.name === 'Profile') {
+        //                currentContext.set('SETTINGS.ESPPPLANS.ESPPPLANDETAILS.PROFILE');
+        //                console.log("current state in header: ", vm.currentState.current.name);
+        //                console.log("current context in header: ", currentContext.get());
+        //                vm.actionList = [
+        //                    {
+        //                        displayName: "Save",
+        //                        action: vm.savePlan,
+        //                        safeForReadOnly: false
+        //                    },
+        //                    {
+        //                        displayName: "Save & Exit",
+        //                        action: vm.savePlanAndExit,
+        //                        safeForReadOnly: false
+        //                    },
+        //                    {
+        //                        displayName: "Exit without Saving",
+        //                        action: vm.exit
+        //                    }
+        //                ];
+        //                watchInitialize();
+        //            }
+        //        });
     }
 })();
