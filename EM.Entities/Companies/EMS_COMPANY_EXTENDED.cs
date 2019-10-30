@@ -422,6 +422,36 @@ namespace EM.Entities.Companies
         public string PPT_PC_POGRANTPRICE { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_DIDIVID { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DITRANSACTIONID { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DISEQUENCENUMBER { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DIRECORDDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DIPAYMENTDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DISECURITYAWARDTYPE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DICASHPERSHAREUNIT { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DISHARESUNITSHELD { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DICASHVALUE { get; set; } 
+        
+        [StringLength(1)]
+        public string PPT_PC_DITOTAL { get; set; }
+
+        [StringLength(1)]
         public string PPT_SHOWDASHBOARD { get; set; }
 
         [StringLength(1)]
@@ -567,6 +597,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PCW_SHARESOWNED { get; set; }
+
+        [StringLength(4000)]
+        public string SIGNATUREAGREEMENTTEXT { get; set; }
 
         [StringLength(1)]
         public string PPT_PCW_WARRANTS { get; set; }
