@@ -651,67 +651,78 @@ namespace EM.Entities.Repositories
                     null;
             }
 
-            var existingLotEvents = context.EMS_LONG_SHARES_EVENT_LOG
-                .Where(el => el.EVENTTYPE == updEventType);
-
             var saleLots = context.EMS_LONG_SHARES_TRANSACTIONS
                 .Include(t => t.EMS_ORDER)
                 .Include(l => l.EMS_LONG_SHARES_LOT)
                 .Where(t => lotIds.Contains(t.LOTID) && t.STATUS == soldSaleStatus)
-                .LeftJoin(
-                    existingLotEvents,
-                    t => new { t.LOTID, FIXORDERID = t.EMS_ORDER != null ? t.EMS_ORDER.FIXORDERID ?? 0 : 0 },
-                    el => new { el.LOTID, FIXORDERID = el.ORDERID },
-                    (LotTransaction, LotEvent) => new
-                    {
-                        LotTransaction,
-                        LotEvent
-                    }
-                )
-                .Where(grp => grp.LotEvent == null || grp.LotEvent.EVENTSTATUS == requestedEventStatus)
                 .ToList();
+
+            // TODO revisit after Oracle 18 upgrade
+            // EF will generate unsupported OUTER APPLY in order to get LS Event LOG in a single query
+            // To avoid doing that, we'll have to make additional DB call to get lot events and match things in the code
+            var soldLotIds = saleLots
+                .Where(sl => sl.EMS_ORDER != null)
+                .Select(sl => sl.LOTID)
+                .ToArray();
+            var eventStatusesToQuery = new[] { errorEventStatus, requestedEventStatus };
+            var existingLotEvents = context.EMS_LONG_SHARES_EVENT_LOG
+                .Where(el =>
+                    el.ORDERID != null &&
+                    soldLotIds.Contains(el.LOTID) &&
+                    el.EVENTTYPE == updEventType &&
+                    eventStatusesToQuery.Contains(el.EVENTSTATUS))
+                .GroupBy(el => new { el.LOTID, FIXORDERID = el.ORDERID ?? 0 })
+                .Select(grp => new { grp.Key, grp } )
+                .ToDictionary(
+                    el => el.Key,
+                    el => el.grp
+                        .OrderByDescending(e => e.EVENTSTATUS == errorEventStatus)  // ensure error events go first
+                        .FirstOrDefault());
+
+            int maxRetries = partnerAPIClient != null ?
+                partnerAPIClient.GetMaxApiRetries() :
+                PartnerAPIClient.DEFAULT_MAX_RETRIES;
 
             foreach (var saleLot in saleLots)
             {
-                int maxRetries = partnerAPIClient != null ? partnerAPIClient.GetMaxApiRetries() : PartnerAPIClient.DEFAULT_MAX_RETRIES;
-                decimal fixOrderId = saleLot.LotTransaction.EMS_ORDER?.FIXORDERID ?? 0;
-                int sharesFilled = saleLot.LotTransaction.SHARESFILLED.GetValueOrDefault(0).ToInt();
-
-                EMS_LONG_SHARES_EVENT_LOG lsEventLog = saleLot.LotEvent;
-                if (lsEventLog == null)
+                decimal fixOrderId = saleLot.EMS_ORDER?.FIXORDERID ?? 0;
+                if (existingLotEvents.TryGetValue(new { saleLot.LOTID, FIXORDERID = fixOrderId }, out EMS_LONG_SHARES_EVENT_LOG lsEventLog)) {
+                    // skip processing sale transaction if update event log is in Error state. See TODO above for ways to simplify this contraption
+                    if (lsEventLog.EVENTSTATUS == errorEventStatus)
+                    {
+                        continue;
+                    }
+                    lsEventLog.RETRYCOUNT++;
+                }
+                else
                 {
                     // Create an entry in the ems_long_shares_event_log with status 'Requested'
                     lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
                     {
                         EVENTTYPE = updEventType,
                         EVENTSTATUS = requestedEventStatus,
-                        NUMBEROFSHARES = sharesFilled,
+                        NUMBEROFSHARES = saleLot.SHARESFILLED.GetValueOrDefault(0),
                         ORDERID = fixOrderId,
                         TRANSFERDATETIME = null,
                         LASTMODUSERID = 0,
                         RETRYCOUNT = 0,
-                        LOTID = saleLot.LotTransaction.LOTID
                     };
-                    CreateLongSharesEventLog(saleLot.LotTransaction.EMS_LONG_SHARES_LOT, lsEventLog);
-                }
-                else
-                {
-                    lsEventLog.RETRYCOUNT++;
+                    CreateLongSharesEventLog(saleLot.EMS_LONG_SHARES_LOT, lsEventLog);
                 }
 
                 if (lsEventLog.RETRYCOUNT > maxRetries)
                 {
-                    Log.Warn($"Cannot update Lot {lsEventLog.LOTID} trxId {saleLot.LotTransaction.TRANSACTIONID} after {maxRetries} retries.");
+                    Log.Warn($"Cannot update Lot {lsEventLog.LOTID} trxId {saleLot.TRANSACTIONID} after {maxRetries} retries.");
                     lsEventLog.EVENTSTATUS = errorEventStatus;
                     continue;
                 }
 
                 var updLot = new UpdateLotDetails
                 {
-                    LotId = saleLot.LotTransaction.LOTID.ToInt(),
-                    Shares = sharesFilled,
-                    Lot = saleLot.LotTransaction.EMS_LONG_SHARES_LOT,
-                    OrderId = saleLot.LotTransaction.ORDERID.GetValueOrDefault().ToInt()
+                    LotId = saleLot.LOTID.ToInt(),
+                    Shares = lsEventLog.NUMBEROFSHARES.ToInt(),
+                    Lot = saleLot.EMS_LONG_SHARES_LOT,
+                    OrderId = saleLot.ORDERID.GetValueOrDefault().ToInt()
                 };
                 updateLotRequests.Add(updLot);
             }
@@ -2191,10 +2202,16 @@ namespace EM.Entities.Repositories
                     _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
                 entity.LASTMODDATETIME = DateTime.Now;
 
-                if (d.Result != (int)ResultCodes.SUCCESSFUL)
+                bool hasErrorDetails = d.ResultDetails != null && d.ResultDetails.Any();
+                if (d.Result == (int)ResultCodes.SUCCESSFUL && !hasErrorDetails)
                 {
-                    // TODO if details are null or empty, we won't catch that event
-                    if (d.ResultDetails != null && d.ResultDetails.Any())
+                    UpdateLotStatus(entity.LOTID.ToInt(), _lsEnumTranslator.TranslateLotStatus(LotStatus.Pending));
+                    // Add the lotid of the successful Deposit Request to depositLotIds 
+                    depositLotIds.Add(entity.LOTID);
+                }
+                else
+                {
+                    if (hasErrorDetails)
                     {
                         d.ResultDetails.ForEach(e =>
                         {
@@ -2202,13 +2219,10 @@ namespace EM.Entities.Repositories
                             CreateLongSharesEventError(d.LotId, eventId.ToInt(), e);
                         });
                     }
-                }
-                else
-                {
-                    UpdateLotStatus(entity.LOTID.ToInt(), _lsEnumTranslator.TranslateLotStatus(LotStatus.Pending));
-
-                    // Add the lotid of the successful Deposit Request to depositLotIds 
-                    depositLotIds.Add(entity.LOTID);
+                    else
+                    {
+                        CreateLongSharesEventError(d.LotId, eventId.ToInt(), (int)ConfirmationError.UNKNOWN);
+                    }
                 }
                 context.SaveChanges();
             }
@@ -2225,7 +2239,7 @@ namespace EM.Entities.Repositories
         {
             var lseventerror = new EMS_LONG_SHARES_EVENT_ERROR();
             var lsEventErrorId =
-                context.Database.SqlQuery<Int64>(
+                context.Database.SqlQuery<decimal>(
                     "select seq_ems_longshares_event_error.NextVal from dual").FirstOrDefault();
 
             lseventerror.LSEVENTERRORID = lsEventErrorId;
