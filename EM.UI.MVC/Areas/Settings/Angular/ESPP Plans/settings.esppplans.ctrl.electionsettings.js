@@ -7,9 +7,9 @@
         vm.valSvc = validationService;
         vm.esppPlanService = esppPlansService;
         vm.esppPlanService.validationContext.activeForm = 'electionSettings';
-        vm.disableTab = false;
+        vm.disableForm = false;
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
-            vm.disableTab = true;
+            vm.disableForm = true;
         }
 
         vm.payrollDeductionSection = {}
