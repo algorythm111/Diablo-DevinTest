@@ -167,6 +167,19 @@
                         </div>
                     </td>
                 </tr>
+                <tr class="form form-group">
+                    <td>Warrants</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.warrants" /></td>
+                    <td>Warrants</td>
+                    <td>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="pcwWarrants" id="pcwWarrants"
+                                   element-modifier="inputValModifier"
+                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwWarrants" />
+                            <label class="control-label" for="pcwWarrants"></label>
+                        </div>
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>
