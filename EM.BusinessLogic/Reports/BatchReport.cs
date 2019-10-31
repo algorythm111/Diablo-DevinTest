@@ -36,11 +36,15 @@ namespace EM.BusinessLogic.Reports
         /// </summary>
         public List<BatchReportEntry> Reports { get; set; }
 
+        //Below 1 property added by Shravan 28-Nov-18
+        public List<BatchReportJob> Jobs { get; set; }
+
         public BatchReport()
         {
             Reports = new List<BatchReportEntry>();
             FtpProfile = new FtpProfile();
             Schedule = new BatchReportSchedule();
+            Jobs = new List<BatchReportJob>();
         }
 
         public ValidationResult Validate()

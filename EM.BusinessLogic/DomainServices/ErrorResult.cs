@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.BusinessLogic.DomainServices
@@ -11,6 +12,20 @@ namespace EM.BusinessLogic.DomainServices
         public IList<string> Warnings { get; set; }
         public int RecordsChanged { get; set; }
         public List<int> CreatedIds { get; set; }
+
+        public DateTime StartTime
+        {
+            get;
+
+            set;
+        }
+
+        public DateTime EndTime
+        {
+            get;
+
+            set;
+        }
 
         public ErrorResult()
         {

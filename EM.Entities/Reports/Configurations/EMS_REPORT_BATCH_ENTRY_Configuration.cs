@@ -31,8 +31,16 @@ namespace EM.Entities.Reports.Configurations
                 Property(e => e.CSVFILENAME)
                 .IsUnicode(false);
 
-            
-                Property(e => e.CREATEPDFFLAG)
+
+            Property(e => e.CREATECCSVFLAG)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+
+            Property(e => e.CCSVFILENAME)
+                .IsUnicode(false);
+
+            Property(e => e.CREATEPDFFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
