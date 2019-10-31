@@ -239,9 +239,7 @@ namespace EM.Tests.RepositoryTests
                     {
                         EnablePublicCompanyExerciseWizard = true,
                         EnableExerciseVisibility = true,
-                        ShowFMVPortfolioInDetailsSummary = true,
-                        ShowRSTaxElectionWizard = true,
-                        MarketPriceChoice = "U"
+                        ShowRSTaxElectionWizard = true
                     },
                     PortfolioColumnsSettings = new PortfolioColumnsSettings(),
                     StatementsSettings = new StatementsSettings

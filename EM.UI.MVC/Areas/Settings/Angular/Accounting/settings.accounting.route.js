@@ -8,8 +8,11 @@
     function routeConfig($stateProvider, $urlRouterProvider) {
 
         // default route
-        $urlRouterProvider.when('', 'AccountingSetup');
-        window.currentContext.set("SETTINGS.ACCOUNTING");
+        if (userProfile.roleId === 250) {
+            $urlRouterProvider.when('', 'Modeling');
+        } else {
+            $urlRouterProvider.when('', 'AccountingSetup');
+        }
         $stateProvider.state('AccountingSetup',
         {
             url: '/AccountingSetup',

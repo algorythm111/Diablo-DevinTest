@@ -10,7 +10,7 @@
         // we track which plan ID we are on
         me.planId = 0;
         // data structures of the whole plan
-        me.isInitialized = { intialized: false };
+        me.isInitialized = { initialized: false };
         me.esppSecurityList = [];
         me.esppPlanDetail = {};
         me.planReserveShares = [];
@@ -212,7 +212,6 @@
             me.esppPlanDetail.applyMidcycleChangeTo = "O";
             me.isInitialized.initialized = true;
         }
-
 
     }
 })();
