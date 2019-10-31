@@ -193,7 +193,7 @@
 
                 alert.type = "success";
                 uiAlertsService.addNewAlert(alert);
-                console.log($state);
+                console.log($state);                
                 window.location.href = '/em/Settings/EsppPlans/Detail/' + resp.createdPlanId + '#/' + $state.current.name;
 
             });
@@ -310,7 +310,6 @@
             }
             return true;
         }
-
 
     }
 })();

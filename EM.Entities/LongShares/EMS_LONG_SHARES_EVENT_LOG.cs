@@ -25,7 +25,7 @@ namespace EM.Entities.LongShares
         public decimal EXERCISEFUNDAMOUNT { get; set; }
         public decimal COVERAMOUNT { get; set; }
         public int UPDATETYPE { get; set; }
-        public decimal ORDERID { get; set; }
+        public decimal? ORDERID { get; set; }
         public decimal SHARESSOLD { get; set; }
         public decimal SALEPRICE { get; set; }
         public decimal REMAININGTOBESOLD { get; set; }

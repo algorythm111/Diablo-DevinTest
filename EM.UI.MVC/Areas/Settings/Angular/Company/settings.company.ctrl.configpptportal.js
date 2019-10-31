@@ -18,6 +18,8 @@
 
         me.companyLogoAndMessagingSection = {};
         me.companyLogoAndMessagingSection.open = true;
+        me.participantPortalSettingsSection = {};
+        me.participantPortalSettingsSection.open = true;
         me.otherSection = {};
         me.otherSection.open = true;
         me.dashboardSettingsSection = {};
@@ -32,11 +34,37 @@
         me.portfolioColumnsSection.open = true;
         me.dashboardPortfolioDetailSection = {};
         me.dashboardPortfolioDetailSection.open = true;
+        me.statementSection = {};
+        me.statementSection.open = true;
+        me.esppColumnsSection = {};
+        me.esppColumnsSection.open = true;
 
         me.toggleAllText = "Collapse All";
+        me.shareQuantityPrecisions = [0,1,2,3,4,5,6];
+        me.stockPricePrecisions = [0,1,2,3,4,5,6];
+        me.dollarAmountPrecisions = [0,1,2];
+        me.roundingTreatments = [
+            {
+                id: 1,
+                displayValue: "Up"
+            },
+            {
+                id: 2,
+                displayValue: "Down"
+            },
+            {
+                id: 3,
+                displayValue: "5/4"
+            },
+            {
+                id: 4,
+                displayValue: "Drop"
+            },
+        ];
         me.toggleAll = function() {
             if (me.toggleAllText == "Collapse All") {
                 me.companyLogoAndMessagingSection.open = false;
+                me.participantPortalSettingsSection.open = false;
                 me.otherSection.open = false;
                 me.dashboardSettingsSection.open = false;
                 me.dashboardPieChartSection.open = false;
@@ -44,9 +72,12 @@
                 me.portfolioPageSettings.open = false;
                 me.portfolioColumnsSection.open = false;
                 me.dashboardPortfolioDetailSection.open = false;
+                me.statementSection.open = false;
+                me.esppColumnsSection.open = false;
                 me.toggleAllText = "Expand All";
             } else {
                 me.companyLogoAndMessagingSection.open = true;
+                me.participantPortalSettingsSection.open = true;
                 me.otherSection.open = true;
                 me.dashboardSettingsSection.open = true;
                 me.companyGrantTypesSelection = true;
@@ -54,6 +85,8 @@
                 me.portfolioPageSettings.open = true;
                 me.portfolioColumnsSection.open = true;
                 me.dashboardPortfolioDetailSection.open = true;
+                me.statementSection.open = true;
+                me.esppColumnsSection.open = true;
                 me.toggleAllText = "Collapse All";
             }
         }

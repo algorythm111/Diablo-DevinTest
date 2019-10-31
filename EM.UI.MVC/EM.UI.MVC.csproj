@@ -904,6 +904,9 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
+    <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.esppColumnsSection.html" />
+    <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.participantPortalSettingsSection.html" />
+    <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.statementSettings.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settingscompany.tmpl.companyGrantTypesSelection.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.imagesListController.js" />
@@ -1089,7 +1092,6 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modeling.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.chooseticker.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.rechargedetails.html" />
-    <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.otherSection.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.portfolioPageSettings.html" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.espplans.ctrl.list.js" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.accounting.js" />

@@ -28,5 +28,6 @@ namespace EM.DTO.Companies
         public bool PCWPerfGrantsExercisable { get; set; }
         public bool PCWRestrictedShareAwards { get; set; }
         public bool PCWSharesOwned { get; set; }
+        public bool PCWWarrants { get; set; }
     }
 }
