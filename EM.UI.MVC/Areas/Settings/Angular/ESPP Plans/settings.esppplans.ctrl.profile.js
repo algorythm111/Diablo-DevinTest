@@ -12,9 +12,9 @@
         //console.log("currentContext in profile before set: ", currentContext.get().toString());
         //setTimeout(function () { currentContext.set("SETTINGS.ESPPPLANS.ESPPPLANDETAILS.PROFILE") }, 10);
         //console.log("currentContext in profile after set: ", currentContext.get().toString());
-        vm.disableTab = false;
+        vm.disableForm = false;
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
-            vm.disableTab = true;
+            vm.disableForm = true;
         }
       
         vm.profileSection = {}
