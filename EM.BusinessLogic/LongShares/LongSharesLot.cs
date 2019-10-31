@@ -34,7 +34,7 @@ namespace EM.BusinessLogic.LongShares
         #region calculated values
         public decimal sharesSoldOrTransfered { get; set; }
         public decimal availableshares { get; set; }
-        public decimal sharesPendingSale { get; set; }
+        public decimal sharesPending { get; set; }
         #endregion
     }
 }
