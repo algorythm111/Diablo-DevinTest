@@ -11,6 +11,7 @@
         vm.transactionSvc.exerciseId = Number($stateParams.id);
         vm.transactionSvc.rsEventId = Number($stateParams.id);
         vm.transactionSvc.prevExerciseStatus = null;
+        vm.transactionSvc.sourceEvent = null;
         vm.transactionSvc.isInitialized.initialized = false;
 
         $scope.rsEventDetailForm = {};
@@ -137,7 +138,7 @@
                     $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
                         { size: "sm" })
                         .then(function () {
-                            vm.persistExercise(shouldExit);
+                            vm.persistExercise(shouldExit, true);
                         }, function () {
                             vm.transactionSvc.exercise.transaction.exerciseStatus = vm.transactionSvc.prevExerciseStatus;
                         });
@@ -269,14 +270,16 @@
             ];
         }
 
-        vm.persistExercise = function (shouldExit) {
+        vm.persistExercise = function (shouldExit, createLot) {
             uiAlertsService.clearAlerts();
             uiAlertsService.createSavingAlert();
             vm.transactionSvc.isInitialized.initialized = false;
+            vm.transactionSvc.sourceEvent = null;
             
             var activeForm = $scope.rsEventDetailForm.eventDetailForm;
 
             var savePromise;
+            var lotPromise;
             if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
 
                 if (activeForm.$invalid) {
@@ -306,6 +309,7 @@
                     vm.transactionSvc.isInitialized.initialized = true;
                     return null;
                 }
+                vm.transactionSvc.sourceEvent = "OptionExercise";
                 savePromise = vm.transactionSvc.updateExercise();
             }
             savePromise.then(function () {
@@ -314,6 +318,16 @@
                 }
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavedAlert();
+
+                // Check if we need to create a lot
+                if (createLot) {
+                    if (vm.transactionSvc.sourceEvent === "OptionExercise") {
+                        lotpromise = vm.transactionSvc.createlot(vm.transactionSvc.exercise.equityholder.id, vm.transactionSvc.exerciseId, vm.transactionSvc.sourceEvent);
+                    }
+                    lotPromise.catch(function (response) {
+                        uiAlertsService.createWarningAlerts(response.errors);
+                    });
+                }
 
                 if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent') {
                     $state.go("Transactions.EquityTransactions.Details.RSEvent",

@@ -1188,6 +1188,27 @@ namespace EM.Services.Controllers
             };
             return result;
         }
+
+        /// <summary>
+        /// Creates a lot for an exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("longshares")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateLot(int equityholderId, int sourceId, string sourceEvent)
+        {
+            var result = _longsharesRepository.CreateLot(SessionVars.CompanyID, equityholderId, sourceId, sourceEvent);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
         #endregion Long Shares
     }
 }

@@ -788,7 +788,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public ISaveResult CreateLot(int companyId, int equityHolderId, int sourceId, LotSource lotSource)
+        public ISaveResult CreateLot(int companyId, int equityHolderId, int sourceId, string sourceEvent)
         {
             var featureTranslator = new FeatureCodeEnumTranslator();
             string featureCode = featureTranslator.TranslateFeatureCode(FeatureCode.LongShares);
@@ -816,7 +816,7 @@ namespace EM.Entities.Repositories
             }
 
             var result = new SaveResult();
-            var sourceEvent = _lsEnumTranslator.TranslateLotSource(lotSource);
+            var lotSource = _lsEnumTranslator.TranslateLotSource(sourceEvent);
             switch (lotSource)
             {
                 case LotSource.OptionExercise:

@@ -43,11 +43,9 @@ namespace EM.Entities.Repositories
         private readonly ISecuritiesRepository _securityRepo;
         private readonly IBrokerRepository _brokerRepo;
         private readonly ISeedCapitalRepository _seedCapRepo;
-        private readonly ILongSharesRepository _longSharesRepo;
 
         public TransactionRepository(IOracleContext databaseContext, IAwardRepository awardRepo, ITaxRepository taxRepo,
-            IEquityHolderRepository equityHolderRepo, ISecuritiesRepository securityRepo, IBrokerRepository brokerRepo, ISeedCapitalRepository seedCapRepo,
-            ILongSharesRepository longSharesRepo)
+            IEquityHolderRepository equityHolderRepo, ISecuritiesRepository securityRepo, IBrokerRepository brokerRepo, ISeedCapitalRepository seedCapRepo)
             : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -56,7 +54,6 @@ namespace EM.Entities.Repositories
             _securityRepo = securityRepo;
             _brokerRepo = brokerRepo;
             _seedCapRepo = seedCapRepo;
-            _longSharesRepo = longSharesRepo;
         }
 
         public int GetPendingExerciseByStatusCount(int companyId, string status, DateTime searchStart,
