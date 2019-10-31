@@ -26,15 +26,6 @@
             }
         });
 
-        $stateProvider.state('Columns', {
-            url: '/Columns',
-            templateUrl: '/EM/Areas/Reports/Angular/AuditLogs/reports.audit.tmpl.auditColumns.html',
-            controller: 'auditColumnsController as ctrl',
-            onEnter: function() {
-                currentContext.set('REPORTS.AUDITLOGS.COLUMN');
-            }
-        });
-
         $stateProvider.state('Records', {
             url: '/Records',
             templateUrl: '/EM/Areas/Reports/Angular/AuditLogs/reports.audit.tmpl.auditRecords.html',

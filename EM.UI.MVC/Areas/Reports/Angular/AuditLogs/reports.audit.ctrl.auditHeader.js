@@ -6,6 +6,7 @@
     function ctrlFn($scope, $state, auditSvc) {
         var vm = this;
         vm.service = auditSvc;
+
     }
 
 })();

@@ -4,15 +4,31 @@
 
     angular.module('reports.audit').controller('auditRecordsController', dirFn);
 
-    dirFn.$inject = ["auditSvc", "$scope", "$uibModal"];
+    dirFn.$inject = ["auditSvc", "$scope", "$uibModal", "$state"];
 
-    function dirFn(auditSvc, $scope, $uibModal) {
+    function dirFn(auditSvc, $scope, $uibModal, $state) {
         var vm = this;
         vm.service = auditSvc;
         vm.pageName = "Audit Records";
         vm.actionList = [];
+        vm.filters = {};
+        vm.dataTypes = {};
         vm.service.isInitialized = false;
         $scope.selectedRows = { rows: [] };
+
+        if (!vm.service.currentNode) {
+            $state.go("Trees");
+        }
+
+        Object.values(vm.service.filterValues).forEach(function(entry) {
+            Object.entries(entry).forEach(function (keyVal) {
+                if (keyVal[0] && keyVal[1]) {
+                    vm.filters[keyVal[0]] = [keyVal[1]];
+                    vm.dataTypes[keyVal[0]] = vm.service.dataTypes[keyVal[0].toUpperCase()];
+                };
+            });
+        });
+        
 
         vm.documentDetail = function (rowEntity) {
             $uibModal.open({
@@ -58,7 +74,7 @@
             vm.service.columnDefs = sortedDefs;
         }
         
-        vm.dataSourcePromise = vm.service.loadAuditRecords();
+        vm.dataSourcePromise = vm.service.loadAuditRecords(vm.filters, vm.dataTypes);
         vm.dataSourcePromise.then(function (results) {
             vm.service.isInitialized = true;
         });

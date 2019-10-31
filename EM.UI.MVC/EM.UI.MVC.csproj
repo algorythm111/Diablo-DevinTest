@@ -525,14 +525,12 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.profile.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.tmpl.html" />
-    <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditColumns.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditFilters.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditHeader.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditRecordDetails.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditRecords.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.modal.auditRecordDetails.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.routes.js" />
-    <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditColumns.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditTrees.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditFilters.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.module.js" />

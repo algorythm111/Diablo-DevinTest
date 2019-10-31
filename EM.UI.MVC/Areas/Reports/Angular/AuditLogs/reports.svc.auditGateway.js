@@ -11,8 +11,8 @@
             return resource.query().$promise;
         };
 
-        me.getAuditRecords = function (tableName, columns, pageSize, page) {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/audit/records', { tableName: tableName, pageSize: pageSize, page: page });
+        me.getAuditRecords = function (tableName, columns, pageSize, page, filters, dataTypes) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/audit/records', { tableName: tableName, pageSize: pageSize, page: page, filters: filters, dataTypes: dataTypes });
             return resource.set(columns).$promise;
         };
     }

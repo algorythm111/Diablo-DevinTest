@@ -6,13 +6,14 @@
     function svcFn(auditGatewaySvc, $state) {
         var vm = this;
         vm.currentNode = null;
+        vm.previousNode = null;
         vm.currentState = null;
         vm.isInitialized = false;
         vm.gateway = auditGatewaySvc;
         vm.columnDefs = [];
         vm.availableCols = [];
         vm.selectedCols = [];
-        vm.filters = [];
+        vm.dataTypes = [];
         vm.filterValues = {};
         vm.awardTree = {
             "id": 1,
@@ -20,9 +21,9 @@
             "type": "Root",
             "description": "Audit User Info",
             "tags": "Audit",
-            "table": "ah_user",
-            "audit_table": "ah_user",
-            "primary_keys": ["userid", "roleid", "company"],
+            "table": "ah_audit",
+            "audit_table": "ah_audit",
+            "primary_keys": ["name", "participantid", "grantnumber", "granttype"],
             "children": [
                 {
                     "id": 2,
@@ -169,8 +170,8 @@
             "type": "Root",
             "description": "Audit User Info",
             "tags": "Audit",
-            "table": "ah_user",
-            "audit_table": "ah_user",
+            "table": "ah_audit",
+            "audit_table": "ah_audit",
             "primary_keys": ["userid", "roleid", "company"],
             "children": [
                 {
@@ -196,16 +197,12 @@
             if (vm.currentState.includes("Trees")) {
                 $state.go("Filters");
             } else if (vm.currentState.includes("Filters")) {
-                $state.go("Columns");
-            } else if (vm.currentState.includes("Columns")) {
                 $state.go("Records");
             }
         }
 
         vm.previousStep = function () {
             if (vm.currentState.includes("Records")) {
-                $state.go("Columns");
-            } else if (vm.currentState.includes("Columns")) {
                 $state.go("Filters");
             } else if (vm.currentState.includes("Filters")) {
                 $state.go("Trees");
@@ -213,13 +210,11 @@
         }
 
         vm.loadColmnDef = function () {
-            if (vm.currentNode) {
-                return vm.gateway.getColumnDefinitions(vm.currentNode.nodeDataItem.data.audit_table);
-            }
+            return vm.gateway.getColumnDefinitions(vm.currentNode.nodeDataItem.data.audit_table);
         }
 
-        vm.loadAuditRecords = function () {
-            return vm.gateway.getAuditRecords(vm.currentNode.nodeDataItem.data.audit_table.toUpperCase(), vm.selectedCols, 100, 1);
+        vm.loadAuditRecords = function (filters, dataTypes) {
+            return vm.gateway.getAuditRecords(vm.currentNode.nodeDataItem.data.audit_table.toUpperCase(), vm.selectedCols, 100, 1, JSON.stringify(filters), JSON.stringify(dataTypes));
         }
     }
 })();

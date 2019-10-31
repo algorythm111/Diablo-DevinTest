@@ -2,7 +2,7 @@
 <div class="card card-default">
     <div class="row">
         <div class="col-sm-6">
-            <div class="card-heading no-border no-border">Filters: {{ctrl.service.currentNode.nodeDataItem.data.name}}</div>
+            <div class="card-heading no-border no-border">Set Filters: </div>
         </div>
     </div>
 
@@ -12,7 +12,7 @@
         <div class="row">
             <div class="col-sm-12">
                 <div class="card-body">
-                    <div ng-repeat="filter in ctrl.service.filters track by $index">
+                    <div ng-repeat="filter in ctrl.filters track by $index">
                         <h4>{{filter.name}}</h4>
                         <div class="row">
                             <div class="col-md-3" ng-repeat="key in filter.primary_keys">
@@ -24,6 +24,60 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-default">
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="card-heading no-border no-border">Column Chooser: </div>
+        </div>
+    </div>
+
+    <hr class="settings-perfcycles-divider" />
+
+    <div class="row">
+        <div class="col-sm-2 col-sm-offset-11">
+            <button class="btn btn-primary" type="button" ng-click="ctrl.reset()">Reset</button>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-5">
+                <h4>Available Columns</h4>
+            </div>
+            <div class="col-sm-2"></div>
+            <div class="col-sm-5">
+                <h4>Selected Columns</h4>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-5">
+                <ul class="list-group bounded-height">
+                    <li ng-repeat="aCol in ctrl.service.availableCols track by $index" class="list-group-item"
+                        ng-click="ctrl.clickAvailableColumn(aCol, $event)" ng-class="{active:ctrl.currentAvailableColumns.indexOf(aCol) > -1}">{{aCol}}</li>
+                </ul>
+            </div>
+            <div class="col-sm-2">
+                <div class="row text-center">
+                    <button class="btn btn-default" ng-disabled="ctrl.currentAvailableColumns.length === 0" ng-click="ctrl.selectAvailableColumn()">
+                        <i class="fa fa-arrow-right"></i>
+                    </button>
+                </div>
+                <div class="row text-center">
+                    <button class="btn btn-default" ng-disabled="ctrl.currentSelectedColumns.length === 0" ng-click="ctrl.unselectSelectedColumn()">
+                        <i class="fa fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-sm-5">
+                <ul class="list-group bounded-height" ui-sortable ng-model="ctrl.service.selectedCols">
+                    <li ng-repeat="sCol in ctrl.service.selectedCols track by $index" class="list-group-item"
+                        ng-click="ctrl.clickSelectedColumn(sCol, $event)" ng-class="{active: ctrl.currentSelectedColumns.indexOf(sCol) > -1}">{{sCol}}</li>
+                </ul>
             </div>
         </div>
     </div>
