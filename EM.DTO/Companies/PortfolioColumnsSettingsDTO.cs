@@ -103,5 +103,16 @@
         public bool DISharesUnitsHeld { get; set; }
         public bool DICashValue { get; set; }
         public bool DITotal { get; set; }
+
+        //Holdings
+        public bool HDAcquiredDate { get; set; }
+        public bool HDSource { get; set; }
+        public bool HDCostBasis { get; set; }
+        public bool HDQuantity { get; set; }
+        public bool HDTransferred { get; set; }
+        public bool HDPendingSale { get; set; }
+        public bool HDAvailable { get; set; }
+        public bool HDEstimatedGain { get; set; }
+        public bool HDEstimatedProceed { get; set; }
     }
 }
