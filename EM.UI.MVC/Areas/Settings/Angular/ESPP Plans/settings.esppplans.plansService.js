@@ -2,16 +2,15 @@
 
     angular.module("settings.esppplans").service("esppPlansService", svcFn);
 
-    svcFn.$inject = ["esppPlansGateway", "$q", "$state"];
+    svcFn.$inject = ["esppPlansGateway", "$q"];
 
-    function svcFn(esppPlansGateway, $q, $state) {
+    function svcFn(esppPlansGateway, $q) {
 
         var me = this;
-        me.currentState = $state;
         // we track which plan ID we are on
         me.planId = 0;
         // data structures of the whole plan
-        me.isInitialized = { intialized: false };
+        me.isInitialized = { initialized: false };
         me.esppSecurityList = [];
         me.esppPlanDetail = {};
         me.planReserveShares = [];
@@ -173,8 +172,6 @@
                 return true;
             } else {
                 var promise = initializeData();
-                //currentContext.set('SETTINGS.ESPPPLANS.ESPPPLANDETAILS.PROFILE');
-                //console.log("currentContext in esppplanssvc: ", currentContext.get().toString());
                 window.location.href = '/em/Settings/EsppPlans/Detail/' + planId + '#/Profile';
                 return promise;
             }
@@ -216,13 +213,5 @@
             me.isInitialized.initialized = true;
         }
 
-
-        if (me.currentState.current.name) {
-            console.log("current state in svc: ", me.currentState.current.name);
-            console.log("current context in svc: ", currentContext.get());
-        } else {
-            console.log("no state in service");
-            console.log("current context in svc: ", currentContext.get());
-        }
     }
 })();
