@@ -226,6 +226,7 @@ namespace EM.Entities.Repositories
                         EnablePublicCompanyExerciseWizard = string.Equals(raw.PPT_ENBL_EXER_FIXORDERS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PaymentInstructionsForEmployeeExercise = raw.EMPEXERCISEMESSAGE,
                         ShowRSTaxElectionWizard = string.Equals(raw.PPT_RSTAX_ELECT_WIZ ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject(raw.PPT_DECIMALIZATION ?? "{}"),
                         SignatureAgreementTextForPrivateCompany = raw.SIGNATUREAGREEMENTTEXT
                     },
                     ParticipantPortalLabels = raw.PPT_LABELS,
@@ -1676,6 +1677,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PCW_PERFGRANTSEXERCISABLE = npo.PCWPerfGrantsExercisable ? "Y" : "N";
             entity.PPT_PCW_RESTRICTEDSHAREAWARDS = npo.PCWRestrictedShareAwards ? "Y" : "N";
             entity.PPT_PCW_SHARESOWNED = npo.PCWSharesOwned ? "Y" : "N";
+            entity.PPT_PCW_WARRANTS = npo.PCWWarrants ? "Y" : "N";
 
             // Other Settings 
             var os = company.ParticipantPortalConfiguration.OtherSettings;
@@ -1684,6 +1686,7 @@ namespace EM.Entities.Repositories
             entity.PPT_ENBL_EXER = os.EnableExerciseVisibility ? "Y" : "N";
             entity.PPT_ENBL_EXER_FIXORDERS = os.EnablePublicCompanyExerciseWizard ? "Y" : "N";
             entity.PPT_ENBL_CASHDIV = os.EnableCashDivVisibility ? "Y" : "N";
+            entity.PPT_DECIMALIZATION = Newtonsoft.Json.JsonConvert.SerializeObject(os.Decimalization);
             entity.SIGNATUREAGREEMENTTEXT = os.SignatureAgreementTextForPrivateCompany;
 
 
@@ -1879,7 +1882,8 @@ namespace EM.Entities.Repositories
                 PCWEarnablePerfGrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_EARNABLEPERFGRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPerfGrantsExercisable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PERFGRANTSEXERCISABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWRestrictedShareAwards = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_RESTRICTEDSHAREAWARDS, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PCWSharesOwned = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESOWNED, "Y", StringComparison.InvariantCultureIgnoreCase)
+                PCWSharesOwned = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESOWNED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWWarrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_WARRANTS, "Y", StringComparison.InvariantCultureIgnoreCase)
                 //ShowTerminationDetailsOnGrantDetails = String.Equals(entity.N_ShowTerminationDetailsOnGrantDetails, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
@@ -1907,6 +1911,7 @@ namespace EM.Entities.Repositories
                 EnableExerciseVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnablePublicCompanyExerciseWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER_FIXORDERS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnableCashDivVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_CASHDIV, "Y", StringComparison.InvariantCultureIgnoreCase),
+                Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject(entity.EMS_COMPANY_EXTENDED.PPT_DECIMALIZATION ?? "{}"),
                 SignatureAgreementTextForPrivateCompany = entity.EMS_COMPANY_EXTENDED.SIGNATUREAGREEMENTTEXT
             };
         }

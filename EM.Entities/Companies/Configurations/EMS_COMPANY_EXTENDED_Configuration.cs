@@ -513,6 +513,10 @@ namespace EM.Entities.Companies.Configurations
             Property(e => e.SIGNATUREAGREEMENTTEXT)
                 .IsUnicode(false);
 
+            Property(e => e.PPT_DECIMALIZATION)
+                .IsFixedLength()
+                .IsUnicode(false);
+
         }
     }
 }

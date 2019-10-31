@@ -33,6 +33,102 @@
                         ng-options="item as item.displaySecurityName for item in ctrl.companySvc.securities | orderBy: 'displaySecurityName' track by item.id" id="securityList"></select>
             </div>
             <div class="form form-group">
+                <label class="control-label">Share Quantity</label>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <label class="control-label" for="shareQuantityPrecisionList">Precision</label>
+                        <select name="name"
+                                ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.shareQuantityPrecision"
+                                class="form-control input-sm" element-modifier="inputValModifier"
+                                ng-options="item as item for item in ctrl.shareQuantityPrecisions" id="shareQuantityPrecisionList"></select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="control-label" for="shareQuantityRoundingTreatmentList">Rounding Treatment</label>
+                        <select name="name"
+                                ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.shareQuantityRoundingTreatment"
+                                class="form-control input-sm" element-modifier="inputValModifier"
+                                ng-options="item as item.displayValue for item in ctrl.roundingTreatments track by item.id"
+                                id="shareQuantityRoundingTreatmentList"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="form form-group">
+                <label class="control-label">Stock Price</label>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <label class="control-label" for="stockPricePrecisionList">Precision</label>
+                        <select name="name"
+                                ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.stockPricePrecision"
+                                class="form-control input-sm" element-modifier="inputValModifier"
+                                ng-options="item as item for item in ctrl.stockPricePrecisions" id="stockPricePrecisionList"></select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="control-label" for="stockPriceRoundingTreatmentList">Rounding Treatment</label>
+                        <select name="name"
+                                ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.stockPriceRoundingTreatment"
+                                class="form-control input-sm" element-modifier="inputValModifier"
+                                ng-options="item as item.displayValue for item in ctrl.roundingTreatments track by item.id"
+                                id="stockPriceRoundingTreatmentList"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="form form-group">
+                <label class="control-label">Dollar Amount (Excluding Stock Prices)</label>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <label class="control-label" for="dollarAmountPrecisionList">Precision</label>
+                        <select name="name"
+                                ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.dollarAmountPrecision"
+                                class="form-control input-sm" element-modifier="inputValModifier"
+                                ng-options="item as item for item in ctrl.dollarAmountPrecisions" id="dollarAmountPrecisionList"></select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="control-label" for="dollarAmountRoundingTreatmentList">Rounding Treatment</label>
+                        <select name="name"
+                                ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.dollarAmountRoundingTreatment"
+                                class="form-control input-sm" element-modifier="inputValModifier"
+                                ng-options="item as item.displayValue for item in ctrl.roundingTreatments track by item.id"
+                                id="dollarAmountRoundingTreatmentList"></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-4">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" name="showRSTaxElectionWizard" id="showRSTaxElectionWizard" element-modifier="inputValModifier"
+                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.showRSTaxElectionWizard" />
+                    <label class="control-label" for="showRSTaxElectionWizard"> Enable RS Tax Election</label>
+                </div>
+            </div>
+            <div class="form form-group">
+                <label class="control-label" for="paymentInstructionsForEmployeeExercise">PAYMENT INSTRUCTIONS FOR EMPLOYEE EXERCISE</label>
+                <textarea rows="8" class="form-control input-sm" name="paymentInstructionsForEmployeeExercise" id="paymentInstructionsForEmployeeExercise" element-modifier="inputValModifier"
+                          ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.paymentInstructionsForEmployeeExercise"></textarea>
+            </div>
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" name="enableExerciseVisibility" id="enableExerciseVisibility" element-modifier="inputValModifier"
+                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.enableExerciseVisibility" />
+                    <label class="control-label" for="enableExerciseVisibility"> Enable Exercise Visibility</label>
+                </div>
+            </div>
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" name="enablePublicCompanyExerciseWizard" id="enablePublicCompanyExerciseWizard" element-modifier="inputValModifier"
+                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.enablePublicCompanyExerciseWizard" />
+                    <label class="control-label" for="enablePublicCompanyExerciseWizard"> Enable Public Company Exercise Wizard</label>
+                </div>
+            </div>
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" name="enableCashDivVisibility" id="enableCashDivVisibility" element-modifier="inputValModifier"
+                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.enableCashDivVisibility" />
+                    <label class="control-label" for="enableCashDivVisibility"> Display Cash Dividends</label>
+                </div>
+            </div>
+            <div class="form form-group">
                 <label class="control-label" for="signatureAgreementTextForPrivateCompany">Signature Agreement Text for Private Company</label>
                 <textarea rows="8" class="form-control input-sm" name="signatureAgreementTextForPrivateCompany" id="signatureAgreementTextForPrivateCompany" element-modifier="inputValModifier"
                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.signatureAgreementTextForPrivateCompany"></textarea>
@@ -137,66 +233,6 @@
                         <label class="control-label" for="documentsTabText">Documents Tab Text</label>
                         <input type="text" class="form-control input-sm" name="documentsTabText" id="documentsTabText" element-modifier="inputValModifier"
                                ng-model="ctrl.companySvc.company.participantPortalConfiguration.tabsSettings.documentsTabText" />
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-4">
-            <div class="row">
-                <div class="col-sm-12">
-                    <h4>Other</h4>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="showRSTaxElectionWizard" id="showRSTaxElectionWizard" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.showRSTaxElectionWizard" />
-                            <label class="control-label" for="showRSTaxElectionWizard"> Enable RS Tax Election</label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="form form-group">
-                        <label class="control-label" for="paymentInstructionsForEmployeeExercise">PAYMENT INSTRUCTIONS FOR EMPLOYEE EXERCISE</label>
-                        <textarea rows="8" class="form-control input-sm" name="paymentInstructionsForEmployeeExercise" id="paymentInstructionsForEmployeeExercise" element-modifier="inputValModifier"
-                                  ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.paymentInstructionsForEmployeeExercise"></textarea>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="enableExerciseVisibility" id="enableExerciseVisibility" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.enableExerciseVisibility" />
-                            <label class="control-label" for="enableExerciseVisibility"> Enable Exercise Visibility</label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="enablePublicCompanyExerciseWizard" id="enablePublicCompanyExerciseWizard" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.enablePublicCompanyExerciseWizard" />
-                            <label class="control-label" for="enablePublicCompanyExerciseWizard"> Enable Public Company Exercise Wizard</label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="form form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" name="enableCashDivVisibility" id="enableCashDivVisibility" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.enableCashDivVisibility" />
-                            <label class="control-label" for="enableCashDivVisibility"> Display Cash Dividends</label>
-                        </div>
                     </div>
                 </div>
             </div>
