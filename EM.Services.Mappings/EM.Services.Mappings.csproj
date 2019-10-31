@@ -140,6 +140,7 @@
     <Compile Include="FromDTO\Companies\FromCompanyOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyTransactionFeesDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromDashboardSettingsDTOProfile.cs" />
+    <Compile Include="FromDTO\Companies\FromEsppColumnsSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromExecutiveCompDisclousreInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromFixExerciseSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromFixSettingsDTOProfile.cs" />
@@ -147,6 +148,7 @@
     <Compile Include="FromDTO\Companies\FromLegacyPortalOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromOtherSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromParticipantPortalConfigurationDTOProfile.cs" />
+    <Compile Include="FromDTO\Companies\FromParticipantPortalSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromPortfolioColumnsSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromPortfolioPageSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromStatementsSettingsDTOProfile.cs" />
@@ -456,6 +458,7 @@
     <Compile Include="ToDTO\Companies\Enums\ToMarketPriceEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToParticipantTaxLocationDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToTreasuryStockAcctMethodEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Companies\ToEsppColumnsSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToBasicCompanyDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToCompanyDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToCompanyExtendedShallowDTOProfile.cs" />
@@ -470,6 +473,7 @@
     <Compile Include="ToDTO\Companies\ToLegacyPortalOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToOtherSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToParticipantPortalConfigurationDTOProfile.cs" />
+    <Compile Include="ToDTO\Companies\ToParticipantPortalSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToPortfolioColumnsSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToPortfolioPageSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToStatementsSettingsDTOProfile.cs" />
