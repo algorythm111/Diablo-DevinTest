@@ -279,7 +279,6 @@
             var activeForm = $scope.rsEventDetailForm.eventDetailForm;
 
             var savePromise;
-            var lotPromise;
             if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
 
                 if (activeForm.$invalid) {
@@ -321,11 +320,21 @@
 
                 // Check if we need to create a lot
                 if (createLot) {
+                    var lotPromise;
                     if (vm.transactionSvc.sourceEvent === "OptionExercise") {
-                        lotpromise = vm.transactionSvc.createlot(vm.transactionSvc.exercise.equityholder.id, vm.transactionSvc.exerciseId, vm.transactionSvc.sourceEvent);
+                        lotPromise = vm.transactionSvc.createlot(vm.transactionSvc.exercise.equityholder.id, vm.transactionSvc.exerciseId, vm.transactionSvc.sourceEvent);
                     }
-                    lotPromise.catch(function (response) {
-                        uiAlertsService.createWarningAlerts(response.errors);
+                    lotPromise.then(function (result) {
+                        if (!result.successful) {
+                            alert.type = "warning";
+                            alert.message = result.errors[0];
+                            uiAlertsService.addNewAlert(alert);
+                        }
+                    });
+                    lotPromise.catch(function (result) {
+                        alert.type = "warning";
+                        alert.message = "Failed to create lot.";
+                        uiAlertsService.addNewAlert(alert);
                     });
                 }
 
