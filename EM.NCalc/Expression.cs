@@ -87,7 +87,7 @@ namespace EM.NCalc
                 foreach (string key in keysToRemove)
                 {
                     _compiledExpressions.Remove(key);
-                    Trace.TraceInformation("Cache entry released: " + key);
+                  //  Trace.TraceInformation("Cache entry released: " + key);
                 }
             }
             finally
@@ -110,7 +110,7 @@ namespace EM.NCalc
 
                     if (_compiledExpressions.ContainsKey(expression))
                     {
-                        Trace.TraceInformation("Expression retrieved from cache: " + expression);
+                  //      Trace.TraceInformation("Expression retrieved from cache: " + expression);
                         var wr = _compiledExpressions[expression];
                         logicalExpression = wr.Target as LogicalExpression;
                     
@@ -152,7 +152,7 @@ namespace EM.NCalc
 
                     CleanCache();
 
-                    Trace.TraceInformation("Expression added to cache: " + expression);
+                //    Trace.TraceInformation("Expression added to cache: " + expression);
                 }
             }
 
@@ -215,7 +215,7 @@ namespace EM.NCalc
 
                     CleanCache();
 
-                    Trace.TraceInformation("Expression added to cache: " + expression);
+                 //   Trace.TraceInformation("Expression added to cache: " + expression);
                 }
             }
 

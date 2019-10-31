@@ -11,9 +11,9 @@
     <title></title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="icon" type="image/ico" href="@Url.Content("~/content/favicon.ico")" />
-    <link rel="icon" href="@Url.Content("~/content/favicon.ico")" />
-    <link href="~/Areas/Reports/jQWidgets/styles/jqx.base.css?802" rel="stylesheet" />
-    <link href="~/Areas/Reports/jQWidgets/styles/jqx.light.css?802" rel="stylesheet" />
+    <link rel="icon" href="@Url.Content("~/content/favicon.ico")" /> 
+    <link href="~/Areas/Reports/jQWidgets/styles/jqx.base.css?819" rel="stylesheet" /> 
+    <link href="~/Areas/Reports/jQWidgets/styles/jqx.light.css?819" rel="stylesheet" />
     <style type="text/css">
         .report-table {
             font-size: 12px;
@@ -154,7 +154,7 @@
         }
     </style>
 
-    <link href="~/Areas/Reports/jQWidgets/customCSS.css?802" rel="stylesheet" />
+    <link href="~/Areas/Reports/jQWidgets/customCSS.css?819" rel="stylesheet" />
 
 </head>
 <body class='defaultgrid'>
@@ -173,7 +173,7 @@
         </div>
     </div>
 
-    <div id='jqxWidget'>
+    <div id='jqxWidget' onclick="interactiveReport.keepAlive()">
         <div id="grid">
         </div>
     </div>
@@ -215,6 +215,8 @@
                     <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
                     <span>&nbsp;&nbsp;</span>
                     <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
+                    <span>&nbsp;&nbsp;</span>
+                    <button class="btn btn-primary" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">Delete Report</button>
                 </div>
             </div>
         </div>
@@ -231,39 +233,176 @@
 
     @*Javascript files reference for interactive report*@
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jquery-3.3.1.min.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcore.js?802"></script> 
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdata.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcore.js?819"></script> 
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdata.js?819"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxbuttons.js"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxscrollbar.js"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxmenu.js"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxpanel.js"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcheckbox.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxlistbox.js?803"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdropdownlist.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxlistbox.js?819"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdropdownlist.js?819"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxradiobutton.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxeditor.js?802"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.js??802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxeditor.js?819"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.js??819"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.columnsresize.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.columnsreorder.js?802"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.sort.js?802"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.pager.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.columnsreorder.js?819"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.sort.js?819"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.pager.js?819"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.selection.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.edit.js?802"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.filter.js?802"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.storage.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.edit.js?819"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.filter.js?819"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.storage.js?819"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcolorpicker.js"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxwindow.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdropdownbutton.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdropdownbutton.js?819"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxvalidator.js"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxwindow.js"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxinput.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxtextarea.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxtextarea.js?819"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jquery.dform-1.1.0.min.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.aggregates.js?802"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/jqxinitilization.js?802"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/customjqx.js?803"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.grouping.js?802"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.aggregates.js?819"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/jqxinitilization.js?819"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/customjqx.js?819"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.grouping.js?819"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/moment.min.js"></script>
+
+    <script type="text/javascript">
+        function linkReport(reportCodeLinked, value, valueId, rowIndex) {
+            var protocol = location.protocol;
+            var host = location.host;
+            var reportURL = protocol + "//" + host + "/em/Reports/Interactive";
+            var standardLaunchUrl = protocol + "//" + host + "/em/Reports/Loader";
+
+            var xhr = new XMLHttpRequest();
+            var url = reportURL;
+
+
+            var reportName = "";
+            var bodyTag = document.getElementsByTagName("body")[0];
+
+            xhr.open("POST", url, true);
+            xhr.setRequestHeader("Content-type", "application/json");
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var htmlStr = xhr.responseText;
+                    var target = "child" + rowIndex;
+                    var w = window.open(standardLaunchUrl,
+                        target,
+                        "top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no");
+                    var ie = navigator.userAgent.indexOf("Trident") >= 0;
+
+                    // elements to load
+                    var div = w.document.createElement("div");
+
+                    div.innerHTML = htmlStr;
+
+                    if (ie) {
+                        w.onload = new function () {
+                            var doc = w.document;
+                            doc.title = reportName;
+                            // It keeps checking if doc state is ready and then appendChild.
+                            // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
+                            var tid = setInterval(function () {
+                                if (doc.readyState !== 'complete') return;
+                                doc.body.appendChild(div);
+                                clearInterval(tid);
+                            }, 1000);
+                        }
+                    }
+                    else {
+                        w.onload = function () {
+                            var doc = w.document;
+                            doc.title = reportName;
+                            doc.body.appendChild(div);
+                        };
+                    }
+                    w.focus();
+                }
+                bodyTag.style.cursor = "auto";
+            };
+
+            // setting the values for the new report
+            var newFilterObj = initFilterObj();
+            newFilterObj.reportCode = reportCodeLinked;
+            var filter = {};
+            if (reportCodeLinked === "AWARD_DETAIL") {
+                reportName = "Award Detail";
+                var newFilter = initFilter();
+                newFilter.filterCode = "AwardNumber";
+                newFilter.filterName = "Grant Number:";
+                newFilter.filterType = "SearchAndAdd";
+                newFilter.sortOrder = 100003;
+                newFilter.id = 19;
+
+                var reportFilterItem = initReportFilterItem();
+                reportFilterItem.id = valueId;
+                reportFilterItem.value = value;
+
+                var selectedFilterItem = initReportFilterItem();
+                selectedFilterItem.id = valueId;
+                selectedFilterItem.value = value;
+
+                newFilter.reportFilterItems.push(reportFilterItem);
+                newFilter.selectedFilterItems.push(selectedFilterItem);
+                newFilterObj.filters.push(newFilter);
+
+                for (var i = 0, m = filterObj.filters.length; i < m; i++) {
+                    filter = filterObj.filters[i];
+
+                    if (filter.filterCode === "AcctStandard") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "AwardType") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "MonthQuarter") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "ReportDateRange") {
+                        newFilterObj.filters.push(filter);
+                    } else if (filter.filterCode === "ReportType") {
+                        newFilterObj.filters.push(filter);
+                    }
+                }
+            }
+            var data = JSON.stringify(newFilterObj);
+            bodyTag.style.cursor = "wait";
+
+            xhr.send(data);
+        }
+
+        function initFilterObj() {
+            return {
+                isSummary: false,
+                isBirtReport: false,
+                isCustomBirt: false,
+                userLegacyReport: false,
+                includeCSV: false,
+                emailOnComplete: false,
+                reportCode: "",
+                filters: []
+            }
+        }
+
+        function initFilter() {
+            return {
+                id: 0,
+                filterType: "",
+                filterCode: "",
+                filterName: "",
+                sortOrder: 0,
+                isRange: false,
+                reportFilterItems: [],
+                selectedFilterItems: []
+            }
+        }
+
+        function initReportFilterItem() {
+            return {
+                id: 0,
+                value: 0,
+                isSelected: false
+            }
+        }
+    </script>
 
     <script type="text/javascript">
         function linkReport(reportCodeLinked, value, valueId, rowIndex) {
@@ -431,11 +570,21 @@
             vm.saveInteractiveUrl;
             vm.computedColumnUrl;
             vm.deleteComputedColumnUrl;
+            vm.isChangeForSaving;
+            vm.isChangeReportUserCode;
+            
             //construct this
-            vm.reportUserCode;
-            vm.reportUserCode;
             vm.hashinputvar;
             vm.hashnumber;
+            
+            //keepAlive
+            vm.lastTimeUpdate;
+            vm.waitingTime;
+            vm.keepAliveUrl;
+            vm.isKeepAlive;
+
+            //deleteReport
+            vm.deleteReportUrl;
 
             //save report params
             vm.interactiveDataId;
@@ -454,7 +603,17 @@
 
                 CustomJQX.setDefaultState()
                 CustomJQX.getCustomSaveStateObj().defaultJqxState = {};
-
+                if (createNew || (!createNew && vm.isStandard)) {
+                    if (vm.isChangeReportUserCode && createNew) {
+                        vm.hashinputvar = vm.companyId + vm.userId + vm.reportTitle + '\'' + String(Math.random());
+                        vm.hashnumber = Math.abs(hashvalue(vm.hashinputvar)) + Math.round(Math.random() * 1000);
+                        vm.reportUserCode = "USER" + String(vm.hashnumber);
+                        document.getElementById("reportUserCode").value = vm.reportUserCode;
+                    }
+                    CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = "Report Nbr: " + vm.reportUserCode;
+                    CustomJQX.getCustomSaveStateObj().reportHeader.title.text = vm.reportTitle;
+                    vm.isChangeForSaving = true;
+                }
                 var customInteractiveReport = {
                     reportTitle: vm.reportTitle,
                     userCode: vm.reportUserCode,
@@ -463,7 +622,11 @@
                     reportCode: vm.reportCode,
                     interactiveJSON: JSON.stringify(CustomJQX.getCustomSaveStateObj()),
                     IsCreateNew: createNew
-                };
+                };   
+                if (!createNew && vm.isStandard) {
+                    customInteractiveReport.reportCode = vm.reportUserCode;
+                    customInteractiveReport.reportTitle = vm.reportTitle;
+                }
 
                 var promise = new Promise(function (resolve, reject) {
                     var request = new XMLHttpRequest();
@@ -485,9 +648,15 @@
                         alert.type = "success";
                         alert.message = "Custom report saved successfully";
                         vm.addAlert(alert);
-                        //setTimeout(function () {
-                          //  vm.clearAlerts();
-                        //}, 5000);
+                        document.getElementById('btnSaveAs').style.display = 'initial';
+                        if (vm.isChangeForSaving) {
+                            CustomJQX.getCustomSaveStateObj().reportHeader.title.text = $("#title")[0].textContent;//title
+                            CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = $("#reportCode")[0].textContent;//reportCode
+                            vm.isChangeForSaving = false;
+                        }
+                        if (createNew) {
+                            vm.isChangeReportUserCode = true;                           
+                        }
                     })
                     .catch(
                     function (error) {
@@ -614,13 +783,106 @@
                         CustomJQX.callDeleteAction(sendbackctrl, retStatus, true);
                     })
                     .catch(
-                    function (error) {
-                        CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
-                        vm.clearAlerts();
-                        alert.type = "danger";
-                        alert.message = error;
-                        vm.addAlert(alert);
+                        function (error) {
+                            CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
+                            vm.clearAlerts();
+                            alert.type = "danger";
+                            alert.message = error;
+                            vm.addAlert(alert);
+                        });
+            }
+
+            function keepAlive() {
+                var currTime = new Date();
+                if (getNextUpdateTime() <= currTime) {
+                    var promise = new Promise(function (resolve, reject) {
+
+                        var request = new XMLHttpRequest();
+                        request.open('GET', vm.keepAliveUrl);
+                        request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
+                        request.setRequestHeader("Authorization", "Bearer " + vm.token);
+
+                        request.onload = function () {
+                            if (request.status === 204) {
+                                vm.lastTimeUpdate = currTime;
+                                resolve(request.response);
+                            }
+                            else {
+                                reject(request.response);
+
+                            }
+                        };
+                        request.onerror = function () {
+                            reject(request.response);//"Request failed"
+                        };
+                        request.send();
                     });
+                    promise.then(
+                        function () {
+                            console.log("Session time is updated");
+                        })
+                        .catch(
+                            function () {
+                                vm.clearAlerts();
+                                vm.isKeepAlive = false;
+                                alert.type = "danger";
+                                alert.message = "Session timeout";
+                                vm.addAlert(alert);
+                            });
+                }
+
+            }
+
+            function deleteReport() {
+
+                var isDeleted = confirm("Deleting a report is permanent and cannot be undone. Continue?");
+
+                if (isDeleted) {
+                    //me.reportService.deleteReport(me.reportCode)
+                    var promise = new Promise(function (resolve, reject) {
+
+                        var request = new XMLHttpRequest();
+                        request.open('GET', vm.deleteReportUrl + vm.reportCode);
+                        request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
+                        request.setRequestHeader("Authorization", "Bearer " + vm.token);
+
+                        request.onload = function () {
+                            if (request.status === 200) {
+                                resolve(request.response);
+                            }
+                            else {
+                                reject(request.response);
+
+                            }
+                        };
+                        request.onerror = function () {
+                            reject(request.response);
+                        };
+                        request.send();
+                    });
+                    promise.then(
+                        function () {
+                            vm.clearAlerts();
+                            alert.type = "danger";
+                            alert.message = "Report Deleted.  Close After 5 Seconds";
+                            vm.addAlert(alert);
+                            window.opener.location.href = location.protocol + "//" + location.host + "/EM/Reports/Index";
+                            setTimeout(function () {
+                                window.close();
+                            }, 5000);
+                        })
+                        .catch(
+                            function () {
+                                vm.clearAlerts();
+                                alert.type = "danger";
+                                alert.message = "Report no deleted";
+                                vm.addAlert(alert);
+                            });
+                }
+            };
+
+            function getNextUpdateTime() {
+                return new Date(vm.lastTimeUpdate.getTime() + vm.waitingTime)
             }
 
             vm.addAlert = function (alert) {
@@ -670,11 +932,22 @@
                         vm.roleId = inObj.Report.Role;
                         vm.isStandard = inObj.Report.StandardReport;
                         vm.interactiveDataId = inObj.InteractiveJSONdataId;
+                        vm.isChangeForSaving = false;
+                        vm.isChangeReportUserCode = false;
                         // computed
                         vm.hashinputvar = vm.companyId + vm.userId + vm.reportTitle + '\'' + String(Math.random());
                         vm.hashnumber = Math.abs(hashvalue(vm.hashinputvar)) + Math.round(Math.random() * 1000);
                         vm.reportUserCode = "USER" + String(vm.hashnumber);
                         vm.reportCategory = "USER DEFINED";
+
+                        //keepAlive
+                        vm.lastTimeUpdate = new Date();
+                        vm.waitingTime = 15 * 60000;
+                        vm.keepAliveUrl = '/EM/api/reports/KeepAlive';
+                        vm.isKeepAlive = true;
+                        
+                        //deleteReport
+                        vm.deleteReportUrl = '/EM/api/reports/DeleteReport/';
 
                         vm.reportSubcategories = subCategories;
                         vm.token = token;
@@ -687,8 +960,13 @@
                         var controls = document.getElementById("soaControls");
                         if (!(vm.roleId == 22 || vm.roleId == 23 || vm.roleId == 550794 || vm.roleId == 201))
                             controls.style.display = "none";
-                        if (vm.isStandard)
+                        if (vm.isStandard) {
                             document.getElementById('btnSaveAs').style.display = "none";
+                        }
+                        if (vm.reportCode.slice(0, 4) != "USER") {
+                            document.getElementById('btnDelete').style.display = "none";
+                        }
+                           
                         // create select
                         $('#rptFooter').removeClass('hidden');
                         $('.modalbox').hide();
@@ -714,23 +992,32 @@
 
                 },
                 saveReport: function (createNew) {
-                    window.scrollTo(0, 0);
-                    alert.type = "info";
-                    alert.message = "Saving...";
-                    vm.addAlert(alert);
+                    if (vm.isKeepAlive) {
+                        window.scrollTo(0, 0);
+                        alert.type = "info";
+                        alert.message = "Saving...";
+                        vm.addAlert(alert);
 
-                    vm.reportTitle = document.getElementById("reportTitle").value;
-                    vm.reportSubcategory = document.getElementById("reportSubcategory").value;
+                        vm.reportTitle = document.getElementById("reportTitle").value;
+                        vm.reportSubcategory = document.getElementById("reportSubcategory").value;
 
-                    if (vm.reportTitle == null || vm.reportTitle == "") {
+                        if (vm.reportTitle == null || vm.reportTitle == "") {
+                            vm.clearAlerts();
+                            alert.type = "danger";
+                            alert.message = "Please enter a report title";
+                            vm.addAlert(alert);
+                            return false;
+                        }
+                        saveReportToDB(createNew);
+                        vm.saveCount = vm.saveCount + 1;
+                    }
+                    else {
                         vm.clearAlerts();
                         alert.type = "danger";
-                        alert.message = "Please enter a report title";
+                        alert.message = "Session timeout";
                         vm.addAlert(alert);
-                        return false;
                     }
-                    saveReportToDB(createNew);
-                    vm.saveCount = vm.saveCount + 1;
+                    
                 },
                 init: function () {
                     vm.reportData = rptDefination;
@@ -765,6 +1052,12 @@
                 },
                 deleteComputedColumn: function (ctrl, def) {
                     deleteComputedColumn(ctrl, def);
+                },
+                keepAlive: function () {
+                    keepAlive();
+                },
+                deleteReport: function () {
+                    deleteReport();
                 }
 
             };

@@ -354,12 +354,8 @@ namespace EM.Entities.Results
                 if (filter.ReportFilterItems.First().Value != null)
                     allSelected = filter.ReportFilterItems.First().Value.ToString().ToLower().Contains("all");
 
-                if (!skipSupport && !allSelected && filter.FilterType != FilterType.Checkbox) ReportSupport.UpdateWithFilter(filter.FilterCode, isMultiSelect);
-
-                if (!skipSupport && filter.FilterType == FilterType.Checkbox && filter.ReportFilterItems[0].Value == "True")
-                {
+                if (!skipSupport && !allSelected)
                     ReportSupport.UpdateWithFilter(filter.FilterCode, isMultiSelect);
-                }
                 //ReportSupport.prmGranteeName == "y" selectedParameters.Append($";Name={gname}"); // where does gname come from
 
                 switch (filter.FilterCode.ToLower()) // ems_reports_launch_page.aspx.vb ln 1024 => Drop Down filter for ReportType breaks away without writing into conditions string
