@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://tempuri.org/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
+      <s:element name="InitializeSession">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="username" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="password" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="clientCompanyID" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="SUID" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="ftpPassword" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="InitializeSessionResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="InitializeSessionResult" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="SUID" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="ftpPassword" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="InitializeSessionNewPassword">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="username" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="currPassword" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="newPassword" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="clientCompanyID" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="SUID" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="ftpPassword" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="InitializeSessionNewPasswordResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="InitializeSessionNewPasswordResult" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="SUID" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="ftpPassword" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="KillSession">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="SUID" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="KillSessionResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="KillSessionResult" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="SUID" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="IsBrokerConnectionAlive">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="SUID" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="brokerID" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="IsAlive" type="s:boolean" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="IsBrokerConnectionAliveResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="IsBrokerConnectionAliveResult" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="IsAlive" type="s:boolean" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="CreateOrder">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="SUID" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="orderType" type="tns:FixOrderType" />
+            <s:element minOccurs="1" maxOccurs="1" name="side" type="tns:FixSide" />
+            <s:element minOccurs="1" maxOccurs="1" name="timeInForce" type="tns:FixTimeInForce" />
+            <s:element minOccurs="0" maxOccurs="1" name="transactionType" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="transactionID" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="brokerID" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="accountNumber" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="tickerSymbol" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="shareQuantity" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="sharePrice" type="s:decimal" />
+            <s:element minOccurs="1" maxOccurs="1" name="expirationDate" type="s:dateTime" />
+            <s:element minOccurs="1" maxOccurs="1" name="fixOrderID" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="errorMessage" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:simpleType name="FixOrderType">
+        <s:restriction base="s:string">
+          <s:enumeration value="Market" />
+          <s:enumeration value="Limit" />
+        </s:restriction>
+      </s:simpleType>
+      <s:simpleType name="FixSide">
+        <s:restriction base="s:string">
+          <s:enumeration value="Buy" />
+          <s:enumeration value="Sell" />
+        </s:restriction>
+      </s:simpleType>
+      <s:simpleType name="FixTimeInForce">
+        <s:restriction base="s:string">
+          <s:enumeration value="Day" />
+          <s:enumeration value="GoodTillCancel" />
+        </s:restriction>
+      </s:simpleType>
+      <s:element name="CreateOrderResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="CreateOrderResult" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="fixOrderID" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="errorMessage" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="CancelOrder">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="SUID" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="origFixOrderID" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="side" type="tns:FixSide" />
+            <s:element minOccurs="1" maxOccurs="1" name="brokerID" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="accountNumber" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="tickerSymbol" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="fixOrderID" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="errorMessage" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="CancelOrderResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="CancelOrderResult" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="fixOrderID" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="errorMessage" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="CancelReplaceOrder">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="SUID" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="origFixOrderID" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="side" type="tns:FixSide" />
+            <s:element minOccurs="1" maxOccurs="1" name="brokerID" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="accountNumber" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="tickerSymbol" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="shareQuantity" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="sharePrice" type="s:decimal" />
+            <s:element minOccurs="1" maxOccurs="1" name="expirationDate" type="s:dateTime" />
+            <s:element minOccurs="1" maxOccurs="1" name="fixOrderID" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="errorMessage" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="CancelReplaceOrderResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="CancelReplaceOrderResult" type="s:int" />
+            <s:element minOccurs="1" maxOccurs="1" name="fixOrderID" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="errorMessage" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetReturnCodeDescription">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="RetCode" type="tns:ReturnCode" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:simpleType name="ReturnCode">
+        <s:restriction base="s:string">
+          <s:enumeration value="None" />
+          <s:enumeration value="Success" />
+          <s:enumeration value="InvalidLoginCredentials" />
+          <s:enumeration value="MaximumLoginsExceeded" />
+          <s:enumeration value="AccountDisabled" />
+          <s:enumeration value="PasswordMustChange" />
+          <s:enumeration value="PasswordInvalid" />
+          <s:enumeration value="CurrentPasswordInvalid" />
+          <s:enumeration value="NewPasswordNotComplex" />
+          <s:enumeration value="InvalidSUID" />
+          <s:enumeration value="CompanyHasNoBroker" />
+          <s:enumeration value="InvalidClientCompanyID" />
+          <s:enumeration value="DownloadsNotYetApproved" />
+          <s:enumeration value="DatabaseConnectError" />
+          <s:enumeration value="DatabaseError" />
+          <s:enumeration value="BrokerSessionError" />
+          <s:enumeration value="BrokerSessionDown" />
+          <s:enumeration value="FixOrderNotFound" />
+          <s:enumeration value="FixOrderError" />
+          <s:enumeration value="ExchangeClosedOrderQueued" />
+          <s:enumeration value="UnknownFailure" />
+        </s:restriction>
+      </s:simpleType>
+      <s:element name="GetReturnCodeDescriptionResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetReturnCodeDescriptionResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="InitializeSessionSoapIn">
+    <wsdl:part name="parameters" element="tns:InitializeSession" />
+  </wsdl:message>
+  <wsdl:message name="InitializeSessionSoapOut">
+    <wsdl:part name="parameters" element="tns:InitializeSessionResponse" />
+  </wsdl:message>
+  <wsdl:message name="InitializeSessionNewPasswordSoapIn">
+    <wsdl:part name="parameters" element="tns:InitializeSessionNewPassword" />
+  </wsdl:message>
+  <wsdl:message name="InitializeSessionNewPasswordSoapOut">
+    <wsdl:part name="parameters" element="tns:InitializeSessionNewPasswordResponse" />
+  </wsdl:message>
+  <wsdl:message name="KillSessionSoapIn">
+    <wsdl:part name="parameters" element="tns:KillSession" />
+  </wsdl:message>
+  <wsdl:message name="KillSessionSoapOut">
+    <wsdl:part name="parameters" element="tns:KillSessionResponse" />
+  </wsdl:message>
+  <wsdl:message name="IsBrokerConnectionAliveSoapIn">
+    <wsdl:part name="parameters" element="tns:IsBrokerConnectionAlive" />
+  </wsdl:message>
+  <wsdl:message name="IsBrokerConnectionAliveSoapOut">
+    <wsdl:part name="parameters" element="tns:IsBrokerConnectionAliveResponse" />
+  </wsdl:message>
+  <wsdl:message name="CreateOrderSoapIn">
+    <wsdl:part name="parameters" element="tns:CreateOrder" />
+  </wsdl:message>
+  <wsdl:message name="CreateOrderSoapOut">
+    <wsdl:part name="parameters" element="tns:CreateOrderResponse" />
+  </wsdl:message>
+  <wsdl:message name="CancelOrderSoapIn">
+    <wsdl:part name="parameters" element="tns:CancelOrder" />
+  </wsdl:message>
+  <wsdl:message name="CancelOrderSoapOut">
+    <wsdl:part name="parameters" element="tns:CancelOrderResponse" />
+  </wsdl:message>
+  <wsdl:message name="CancelReplaceOrderSoapIn">
+    <wsdl:part name="parameters" element="tns:CancelReplaceOrder" />
+  </wsdl:message>
+  <wsdl:message name="CancelReplaceOrderSoapOut">
+    <wsdl:part name="parameters" element="tns:CancelReplaceOrderResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetReturnCodeDescriptionSoapIn">
+    <wsdl:part name="parameters" element="tns:GetReturnCodeDescription" />
+  </wsdl:message>
+  <wsdl:message name="GetReturnCodeDescriptionSoapOut">
+    <wsdl:part name="parameters" element="tns:GetReturnCodeDescriptionResponse" />
+  </wsdl:message>
+  <wsdl:portType name="OrdersSoap">
+    <wsdl:operation name="InitializeSession">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Initializes a session with the EASi DBI.</wsdl:documentation>
+      <wsdl:input message="tns:InitializeSessionSoapIn" />
+      <wsdl:output message="tns:InitializeSessionSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="InitializeSessionNewPassword">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Initializes a session with the EASi DBI and changes the password.</wsdl:documentation>
+      <wsdl:input message="tns:InitializeSessionNewPasswordSoapIn" />
+      <wsdl:output message="tns:InitializeSessionNewPasswordSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="KillSession">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Initializes a session with the EASi DBI.</wsdl:documentation>
+      <wsdl:input message="tns:KillSessionSoapIn" />
+      <wsdl:output message="tns:KillSessionSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="IsBrokerConnectionAlive">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Tests a FIX broker connection.</wsdl:documentation>
+      <wsdl:input message="tns:IsBrokerConnectionAliveSoapIn" />
+      <wsdl:output message="tns:IsBrokerConnectionAliveSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="CreateOrder">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Creates a fix order.</wsdl:documentation>
+      <wsdl:input message="tns:CreateOrderSoapIn" />
+      <wsdl:output message="tns:CreateOrderSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="CancelOrder">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Cancel all of the remaining quantity of an existing order.</wsdl:documentation>
+      <wsdl:input message="tns:CancelOrderSoapIn" />
+      <wsdl:output message="tns:CancelOrderSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="CancelReplaceOrder">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Change the parameters of an existing order.</wsdl:documentation>
+      <wsdl:input message="tns:CancelReplaceOrderSoapIn" />
+      <wsdl:output message="tns:CancelReplaceOrderSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetReturnCodeDescription">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Get the decription of a return code.</wsdl:documentation>
+      <wsdl:input message="tns:GetReturnCodeDescriptionSoapIn" />
+      <wsdl:output message="tns:GetReturnCodeDescriptionSoapOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="OrdersSoap" type="tns:OrdersSoap">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="InitializeSession">
+      <soap:operation soapAction="http://tempuri.org/InitializeSession" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="InitializeSessionNewPassword">
+      <soap:operation soapAction="http://tempuri.org/InitializeSessionNewPassword" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="KillSession">
+      <soap:operation soapAction="http://tempuri.org/KillSession" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="IsBrokerConnectionAlive">
+      <soap:operation soapAction="http://tempuri.org/IsBrokerConnectionAlive" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateOrder">
+      <soap:operation soapAction="http://tempuri.org/CreateOrder" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CancelOrder">
+      <soap:operation soapAction="http://tempuri.org/CancelOrder" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CancelReplaceOrder">
+      <soap:operation soapAction="http://tempuri.org/CancelReplaceOrder" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetReturnCodeDescription">
+      <soap:operation soapAction="http://tempuri.org/GetReturnCodeDescription" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="OrdersSoap12" type="tns:OrdersSoap">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="InitializeSession">
+      <soap12:operation soapAction="http://tempuri.org/InitializeSession" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="InitializeSessionNewPassword">
+      <soap12:operation soapAction="http://tempuri.org/InitializeSessionNewPassword" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="KillSession">
+      <soap12:operation soapAction="http://tempuri.org/KillSession" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="IsBrokerConnectionAlive">
+      <soap12:operation soapAction="http://tempuri.org/IsBrokerConnectionAlive" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateOrder">
+      <soap12:operation soapAction="http://tempuri.org/CreateOrder" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CancelOrder">
+      <soap12:operation soapAction="http://tempuri.org/CancelOrder" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CancelReplaceOrder">
+      <soap12:operation soapAction="http://tempuri.org/CancelReplaceOrder" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetReturnCodeDescription">
+      <soap12:operation soapAction="http://tempuri.org/GetReturnCodeDescription" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="Orders">
+    <wsdl:port name="OrdersSoap" binding="tns:OrdersSoap">
+      <soap:address location="http://localhost/sys/EASIFIX/Orders.asmx" />
+    </wsdl:port>
+    <wsdl:port name="OrdersSoap12" binding="tns:OrdersSoap12">
+      <soap12:address location="http://localhost/sys/EASIFIX/Orders.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

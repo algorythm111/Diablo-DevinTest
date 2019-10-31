@@ -3,30 +3,30 @@
     ctrlFn.$inject = ["esppPlansService", "$scope","uiAlertsService", "validationService"];
 
     function ctrlFn(esppPlansService, $scope, uiAlertsService, validationService) {
-        var me = this;
-        me.valSvc = validationService;
-        me.esppPlanService = esppPlansService;
-        me.esppPlanService.validationContext.activeForm = 'electionSettings';
+        var vm = this;
+        vm.valSvc = validationService;
+        vm.esppPlanService = esppPlansService;
+        vm.esppPlanService.validationContext.activeForm = 'electionSettings';
 
-        me.payrollDeductionSection = {}
-        me.payrollDeductionSection.open = true;
-        me.midcycleSection = {}
-        me.midcycleSection.open = true;
-        me.participantWithdrawalSection = {}
-        me.participantWithdrawalSection.open = true;
-        me.toggleAllText = "Collapse All";
-        me.toggleAll = function () {
-            if (me.toggleAllText === "Collapse All") {
-                me.payrollDeductionSection.open = me.midcycleSection.open = me.participantWithdrawalSection.open = false;
-                me.toggleAllText = "Expand All";
+        vm.payrollDeductionSection = {}
+        vm.payrollDeductionSection.open = true;
+        vm.midcycleSection = {}
+        vm.midcycleSection.open = true;
+        vm.participantWithdrawalSection = {}
+        vm.participantWithdrawalSection.open = true;
+        vm.toggleAllText = "Collapse All";
+        vm.toggleAll = function () {
+            if (vm.toggleAllText === "Collapse All") {
+                vm.payrollDeductionSection.open = vm.midcycleSection.open = vm.participantWithdrawalSection.open = false;
+                vm.toggleAllText = "Expand All";
             } else {
-                me.payrollDeductionSection.open = me.midcycleSection.open = me.participantWithdrawalSection.open = true;
-                me.toggleAllText = "Collapse All";
+                vm.payrollDeductionSection.open = vm.midcycleSection.open = vm.participantWithdrawalSection.open = true;
+                vm.toggleAllText = "Collapse All";
             }
         }
 
 
-        me.EnablePayrollIncrease = function () {
+        vm.EnablePayrollIncrease = function () {
             var val = $('#Increases').val();
              
             if (val === "Limit Increases To") {
@@ -35,7 +35,7 @@
                 return false;
             }
         }
-        me.EnablePayrollDecrease = function () {
+        vm.EnablePayrollDecrease = function () {
             var val = $('#Decreases').val();
             if (val === "Limit Decreases To") {
                 return true;
@@ -44,7 +44,7 @@
             }
         }
 
-        me.EnablePayrollChange = function () {
+        vm.EnablePayrollChange = function () {
             var val = $('#Changes').val();
             if (val === "Limit Changes To") {
                 return true;
@@ -54,17 +54,17 @@
         }
 
         //Round to the nearest whole number(if decimal).
-        me.roundToNearestWholeNumber = function () {
-            me.esppPlanService.esppPlanDetail.percentContribMin = Math.round(me.esppPlanService.esppPlanDetail.percentContribMin);
-            me.esppPlanService.esppPlanDetail.amountContribMin = parseFloat(me.esppPlanService.esppPlanDetail.amountContribMin.toFixed(2));
-            me.esppPlanService.esppPlanDetail.amountContribMax = parseFloat(me.esppPlanService.esppPlanDetail.amountContribMax.toFixed(2));
-            me.esppPlanService.esppPlanDetail.percentContribMax = Math.round(me.esppPlanService.esppPlanDetail.percentContribMax);
+        vm.roundToNearestWholeNumber = function () {
+            vm.esppPlanService.esppPlanDetail.percentContribMin = Math.round(vm.esppPlanService.esppPlanDetail.percentContribMin);
+            vm.esppPlanService.esppPlanDetail.amountContribMin = parseFloat(vm.esppPlanService.esppPlanDetail.amountContribMin.toFixed(2));
+            vm.esppPlanService.esppPlanDetail.amountContribMax = parseFloat(vm.esppPlanService.esppPlanDetail.amountContribMax.toFixed(2));
+            vm.esppPlanService.esppPlanDetail.percentContribMax = Math.round(vm.esppPlanService.esppPlanDetail.percentContribMax);
             //mid-cycle 
-            me.esppPlanService.esppPlanDetail.midcycleDecAlllowedTimes = Math.round(me.esppPlanService.esppPlanDetail.midcycleDecAlllowedTimes);
-            me.esppPlanService.esppPlanDetail.midcycleIncAllowedTimes = Math.round(me.esppPlanService.esppPlanDetail.midcycleIncAllowedTimes);
-            me.esppPlanService.esppPlanDetail.lockoutPriortoPP = Math.round(me.esppPlanService.esppPlanDetail.lockoutPriortoPP);
-            me.esppPlanService.esppPlanDetail.midcycleChangeAllowedTimes = Math.round(me.esppPlanService.esppPlanDetail.midcycleChangeAllowedTimes);
-            me.esppPlanService.esppPlanDetail.withdrawBeforeXDays = Math.round(me.esppPlanService.esppPlanDetail.withdrawBeforeXDays);
+            vm.esppPlanService.esppPlanDetail.midcycleDecAlllowedTimes = Math.round(vm.esppPlanService.esppPlanDetail.midcycleDecAlllowedTimes);
+            vm.esppPlanService.esppPlanDetail.midcycleIncAllowedTimes = Math.round(vm.esppPlanService.esppPlanDetail.midcycleIncAllowedTimes);
+            vm.esppPlanService.esppPlanDetail.lockoutPriortoPP = Math.round(vm.esppPlanService.esppPlanDetail.lockoutPriortoPP);
+            vm.esppPlanService.esppPlanDetail.midcycleChangeAllowedTimes = Math.round(vm.esppPlanService.esppPlanDetail.midcycleChangeAllowedTimes);
+            vm.esppPlanService.esppPlanDetail.withdrawBeforeXDays = Math.round(vm.esppPlanService.esppPlanDetail.withdrawBeforeXDays);
         }
     }
 

@@ -19,24 +19,53 @@ namespace EM.BusinessLogic.Companies
         public EstimatedValueMethod MethodForEstimatedValueColumn { get; set; }
         public bool ShowFMVEstimatedValueColumnHeader { get; set; }
         public bool ShowFMVModeler { get; set; }
+        public bool PCWVestedExercisable { get; set; }
+        public bool PCWUnvestedExercisable { get; set; }
+        public bool PCWUnvestedOptions { get; set; }
+        public bool PCWExercisePending { get; set; }
+        public bool PCWUnvestedAwards { get; set; }
+        public bool PCWReleasableAwards { get; set; }
+        public bool PCWAwardsDeferredVested { get; set; }
+        public bool PCWEarnablePerfAwards { get; set; }
+        public bool PCWEarnablePerfGrants { get; set; }
+        public bool PCWPerfGrantsExercisable { get; set; }
+        public bool PCWRestrictedShareAwards { get; set; }
+        public bool PCWSharesOwned { get; set; }
+
         public DashboardSettings()
         { }
 
         public DashboardSettings(string splashScreenMessage, bool showActionsWidget, bool showNewsAndUpdatesWidget, DateTime activityStartDate, 
                                  bool showActivityWidget, bool showChartWidget, bool showEstimatedValueColumn, 
                                  EstimatedValueMethod methodForEstimatedValueColumn, bool showFMVEstimatedValueColumnHeader, 
-                                 bool showFMVModeler)
+                                 bool showFMVModeler, bool PCWVestedExercisable, bool PCWUnvestedExercisable,
+                                 bool PCWUnvestedOptions, bool PCWExercisePending, bool PCWUnvestedAwards,
+                                 bool PCWReleasableAwards, bool PCWAwardsDeferredVested, bool PCWEarnablePerfAwards, 
+                                 bool PCWEarnablePerfGrants, bool PCWPerfGrantsExercisable, bool PCWRestrictedShareAwards, bool PCWSharesOwned)
         {
             SplashScreenMessage = splashScreenMessage;
-            ShowActionsWidget = showActionsWidget; ;
-            ShowNewsAndUpdatesWidget = showNewsAndUpdatesWidget; ;
+            ShowActionsWidget = showActionsWidget;
+            ShowNewsAndUpdatesWidget = showNewsAndUpdatesWidget;
             ActivityStartDate = activityStartDate;
-            ShowActivityWidget = showActivityWidget; ;
-            ShowChartWidget = showChartWidget; ;
-            ShowEstimatedValueColumn = showEstimatedValueColumn; ;
+            ShowActivityWidget = showActivityWidget;
+            ShowChartWidget = showChartWidget;
+            ShowEstimatedValueColumn = showEstimatedValueColumn;
             MethodForEstimatedValueColumn = methodForEstimatedValueColumn;
-            ShowFMVEstimatedValueColumnHeader = showFMVEstimatedValueColumnHeader; ;
-            ShowFMVModeler = showFMVModeler; ;
+            ShowFMVEstimatedValueColumnHeader = showFMVEstimatedValueColumnHeader;
+            ShowFMVModeler = showFMVModeler;
+            this.PCWVestedExercisable = PCWVestedExercisable;
+            this.PCWUnvestedExercisable = PCWUnvestedExercisable;
+            this.PCWUnvestedOptions = PCWUnvestedOptions;
+            this.PCWExercisePending = PCWExercisePending;
+            this.PCWUnvestedAwards = PCWUnvestedAwards;
+            this.PCWReleasableAwards = PCWReleasableAwards;
+            this.PCWAwardsDeferredVested = PCWAwardsDeferredVested;
+            this.PCWEarnablePerfAwards = PCWEarnablePerfAwards;
+            this.PCWEarnablePerfGrants = PCWEarnablePerfGrants;
+            this.PCWPerfGrantsExercisable = PCWPerfGrantsExercisable;
+            this.PCWRestrictedShareAwards = PCWRestrictedShareAwards;
+            this.PCWSharesOwned = PCWSharesOwned;
+
         }
     }
 }

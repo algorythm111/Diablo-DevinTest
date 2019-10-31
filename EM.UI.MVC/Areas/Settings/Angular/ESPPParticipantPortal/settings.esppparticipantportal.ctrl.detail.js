@@ -3,39 +3,39 @@
     ctrlFn.$inject = ["settingsEsppParticipantPortalService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "validationService", "deleteService", "$localStorage", "$state", "uiGridConstants", "$sessionStorage"];
 
     function ctrlFn(settingsEsppParticipantPortalService, $confirm, uiAlertsService, $scope, $q, profileState, validationService, deleteService, $localStorage, $state, uiGridConstants, $sessionStorage) {
-        var me = this;
-        me.settingsEsppParticipantPortalService = settingsEsppParticipantPortalService;
-        me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        var vm = this;
+        vm.settingsEsppParticipantPortalService = settingsEsppParticipantPortalService;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         //setting timeout so this context gets set when on this page,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
         setTimeout(function () { currentContext.set("SETTINGS.ESPPPARTICIPANTPORTAL") }, 10);
-        me.showErrorMsg = false;
-        me.spinnerStatus = { active: true };
-        me.refreshAfterDelDirFn = null;
-        me.isOnFocus = true;
-        me.storage = $sessionStorage;
-        me.settingsEsppParticipantPortalService.isInitialized.initialized = false;
-        me.shouldExitAfterOperation = false;
+        vm.showErrorMsg = false;
+        vm.spinnerStatus = { active: true };
+        vm.refreshAfterDelDirFn = null;
+        vm.isOnFocus = true;
+        vm.storage = $sessionStorage;
+        vm.settingsEsppParticipantPortalService.isInitialized.initialized = false;
+        vm.shouldExitAfterOperation = false;
         // name of the page to be passed into the list page directive
-        me.pageName = "Participant Portal Configuration";
-        me.participantportal = {};
+        vm.pageName = "Participant Portal Configuration";
+        vm.participantportal = {};
 
-        me.setRefreshAfterDelFn = function (directiveFn) {
-            me.refreshAfterDelDirFn = directiveFn;
+        vm.setRefreshAfterDelFn = function (directiveFn) {
+            vm.refreshAfterDelDirFn = directiveFn;
         };
 
-        me.persistParticipantPortal = function(shouldExit, event) {
-            me.shouldExitAfterOperation = shouldExit;
+        vm.persistParticipantPortal = function(shouldExit, event) {
+            vm.shouldExitAfterOperation = shouldExit;
             uiAlertsService.clearAlerts();
-            me.settingsEsppParticipantPortalService.isInitialized.initialized = false;
-            pp = me.participantportal;
+            vm.settingsEsppParticipantPortalService.isInitialized.initialized = false;
+            pp = vm.participantportal;
             var promise = settingsEsppParticipantPortalService.updateEsppParticipantPortal(pp);
             promise.then(function result(resp) {
                 var alert = {};
                 alert.type = "success";
                 alert.message = "Update successful";
                 uiAlertsService.addNewAlert(alert);
-                if (me.shouldExitAfterOperation) {
-                    me.exit();
+                if (vm.shouldExitAfterOperation) {
+                    vm.exit();
                 }
             });
             promise.catch(function (err) {
@@ -47,33 +47,33 @@
                         uiAlertsService.closeAlert(i);
                     }
                 };
-                me.settingsEsppParticipantPortalService.isInitialized.initialized = true;
+                vm.settingsEsppParticipantPortalService.isInitialized.initialized = true;
 
             });
         };
 
-        me.saveParticipantPortal = function () {
-            me.persistParticipantPortal(false);
+        vm.saveParticipantPortal = function () {
+            vm.persistParticipantPortal(false);
         }
 
-        me.saveParticipantPortalAndExit = function () {
-            me.persistParticipantPortal(true);
+        vm.saveParticipantPortalAndExit = function () {
+            vm.persistParticipantPortal(true);
         }
         // action list to be passed into the list page directive
-        me.actionList = [
+        vm.actionList = [
             {
                 displayName: 'Save',
-                action: me.saveParticipantPortal,
+                action: vm.saveParticipantPortal,
                 safeForReadOnly: false
             }
         ];
 
         // Data load
-        var dataPromise = me.settingsEsppParticipantPortalService.getEsppParticipantPortalDetail();
+        var dataPromise = vm.settingsEsppParticipantPortalService.getEsppParticipantPortalDetail();
         dataPromise.then(function(result) {
-            me.participantportal = result;
-            me.spinnerStatus.active = false;
-            me.settingsEsppParticipantPortalService.isInitialized.initialized = true;
+            vm.participantportal = result;
+            vm.spinnerStatus.active = false;
+            vm.settingsEsppParticipantPortalService.isInitialized.initialized = true;
         });
 
 

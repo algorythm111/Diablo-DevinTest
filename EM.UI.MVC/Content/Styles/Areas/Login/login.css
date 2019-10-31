@@ -1,13 +1,11 @@
 ﻿.login-page-wrapper {
   display: block;
-  height: 100%;
   min-height: 100%;
   text-align: center; }
 
 .login-page {
   background: url(../../../assets/certent/certent_login_bkgrnd.jpg) no-repeat center;
   background-size: cover;
-  height: 100%;
   min-height: 100%; }
 
 .login-page a {
@@ -36,6 +34,9 @@ body {
   height: 35px;
   width: 335px;
   background-color: #F5F6FA !important; }
+  @media (max-width: 450px) {
+    .login-form input[type=text], .login-form input[type=password], .login-form select {
+      width: 100% !important; } }
 
 .login-form .login-btn, .login-btn-continue-to-login {
   height: 35px;
@@ -46,6 +47,9 @@ body {
   font-size: 14px; }
   .login-form .login-btn:hover, .login-btn-continue-to-login:hover {
     opacity: 0.8; }
+  @media (max-width: 450px) {
+    .login-form .login-btn, .login-btn-continue-to-login {
+      width: 100% !important; } }
 
 .login-form {
   margin-top: 31.5vh; }
@@ -79,10 +83,16 @@ body {
     /* Internet Explorer 10-11 */
     color: #B6C0C1; }
 
-.login-form-logo {
-  display: block;
-  width: 225px;
-  margin: 25px 50px 25px 55px; }
+.logo-wrapper {
+  padding: 15px 50px 10px 50px; }
+  .logo-wrapper .login-form-logo {
+    display: block;
+    width: 225px; }
+  @media (max-width: 450px) {
+    .logo-wrapper {
+      padding: 25px 45px; }
+      .logo-wrapper .login-form-logo {
+        width: 100%; } }
 
 .login-error {
   /*color: #465A65 !important;*/
@@ -104,9 +114,16 @@ body {
 .login-center {
   border: solid 5px #e97024;
   background-color: white;
-  height: 400px;
+  min-height: 400px;
   width: 425px;
-  padding: 0 45px 45px 45px; }
+  padding: 25px 45px 35px 45px;
+  margin-left: auto;
+  margin-right: auto;
+  float: none; }
+  @media (max-width: 450px) {
+    .login-center {
+      width: 100%;
+      padding: 0 30px 30px 30px; } }
 
 .login-center-profile {
   border: solid 5px #e97024;
@@ -118,7 +135,6 @@ body {
 .login-content-text {
   font-size: 13px;
   margin-top: 5px;
-  margin-bottom: 20px;
   color: #B6C0C1; }
 
 .treasure-overlay-spinner-container {

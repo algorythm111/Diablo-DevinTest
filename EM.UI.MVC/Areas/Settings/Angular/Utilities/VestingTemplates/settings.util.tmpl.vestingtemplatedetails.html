@@ -86,7 +86,7 @@
                 </div>
                 <div class="col-sm-2">
                     <div class="form form-group">
-                        <input class="form-control input-sm" type="number" ng-model="segment.periodicUnits" min="0" id="periodicUnits-{{$index}}" required />
+                        <input class="form-control input-sm" type="text" ng-model="segment.periodicUnits" id="periodicUnits-{{$index}}" format-numbers ng-blur="ctrl.formatDecimal($index)" required />
                     </div>
                 </div>
                 <div class="col-sm-2">

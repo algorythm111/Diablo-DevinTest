@@ -3,26 +3,26 @@
 
     angular.module("reports").controller("launchReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "roleEnum"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, roleEnum) {
 
-        var me = this;
+        var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
-        me.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
-        me.hideInteractive = profileStorage["hideInteractive"] === "Y";
-        me.hideVersion1 = profileStorage["hideInteractiveV1"] === "Y";
+        vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
+        vm.hideInteractive = profileStorage["hideInteractive"] === "Y";
+        vm.hideVersion1 = profileStorage["hideInteractiveV1"] === "Y";
         uiAlertsService.clearAlerts();
 
         currentContext.set("REPORTS.RUNREPORTS");
 
-        me.downloadFileSvc = downloadFileSvc;
-        me.reportService = reportSvc;
-        me.gateway = reportGatewaySvc;
-        me.audienceOptions = me.reportService.options.audiences;
-        me.frequencyOptions = me.reportService.options.frequencies;
-        me.roleId = profileState.storage.roleId;
+        vm.downloadFileSvc = downloadFileSvc;
+        vm.reportService = reportSvc;
+        vm.gateway = reportGatewaySvc;
+        vm.audienceOptions = vm.reportService.options.audiences;
+        vm.frequencyOptions = vm.reportService.options.frequencies;
+        vm.roleId = profileState.storage.roleId;
 
-        me.catSaveState = "SAVE CATEGORIZATION";
+        vm.catSaveState = "SAVE CATEGORIZATION";
 
 
         var pathArray = window.location.pathname.split("/");
@@ -30,37 +30,37 @@
         if (reportCode === "") {
             reportCode = pathArray.pop();
         }
-        if (me.reportService.reportCode !== reportCode) {
-            me.reportService.initializeData(reportCode);
+        if (vm.reportService.reportCode !== reportCode) {
+            vm.reportService.initializeData(reportCode);
         };
 
-        me.quickLook = function () {
-            var cshid = me.reportService.getCSHID(me.reportService.reportCode);
-            if (me.roleId !== 23) {
+        vm.quickLook = function () {
+            var cshid = vm.reportService.getCSHID(vm.reportService.reportCode);
+            if (vm.roleId !== roleEnum.ESPP_Plan_Admin && vm.roleId !== roleEnum.ESPP_ACCOUNTING_ADMIN) {
                 MadCap.OpenHelp(cshid, null, null, null, "../../help");
             } else {
                 MadCap.OpenHelp(cshid, null, null, null, "../../help_espp");
             }
         };
 
-        me.favoriteClick = function () {
-            me.reportService.updateFavorite();
+        vm.favoriteClick = function () {
+            vm.reportService.updateFavorite();
         };
 
-        me.saveCriteria = function () {
+        vm.saveCriteria = function () {
             uiAlertsService.clearAlerts();
-            if (me.reportService.criteriaName === "" || me.reportService.criteriaName === undefined) {
+            if (vm.reportService.criteriaName === "" || vm.reportService.criteriaName === undefined) {
                 uiAlertsService.addNew("validation", null, "Empty criteria name");
                 return;
             }
 
-            if (/&|\/|%/g.test(me.reportService.criteriaName)) {
+            if (/&|\/|%/g.test(vm.reportService.criteriaName)) {
                 uiAlertsService.addNew("danger", " - The following characters are illegal: &, %, \/.  Please remove them from your Criteria Name and save again.");
             }
 
             uiAlertsService.addNew("saving", "Criteria");
 
-            var promise = me.reportService.saveCriteria();
+            var promise = vm.reportService.saveCriteria();
             promise.then(function (response) {
                 if (!response.data.successful) {
                     errorAlert(response);
@@ -76,17 +76,17 @@
             });
         };
 
-        me.saveCategorization = function () {
+        vm.saveCategorization = function () {
             uiAlertsService.clearAlerts();
             uiAlertsService.addNew("saving", "Categorization");
 
             var options = {
-                frequencies: me.reportService.report.frequencies,
-                audiences: me.reportService.report.audiences,
+                frequencies: vm.reportService.report.frequencies,
+                audiences: vm.reportService.report.audiences,
                 types: []
             };
 
-            var promise = me.gateway.updateOptions(me.reportService.reportCode, options);
+            var promise = vm.gateway.updateOptions(vm.reportService.reportCode, options);
             promise.then(function (response) {
                 uiAlertsService.addNew("saved", "Categorization");
             });
@@ -98,11 +98,11 @@
             });
         };
 
-        me.closeAlert = function (index) {
+        vm.closeAlert = function (index) {
             uiAlertsService.closeAlert(index);
         };
 
-        me.totangoLogging = function (reportCode) {
+        vm.totangoLogging = function (reportCode) {
             // totango tracking
             if (useTotango && reportCode) {
                 var reportCodeUpper = reportCode.toUpperCase();
@@ -134,15 +134,15 @@
             }
         }
 
-        me.runStandard = function () {
+        vm.runStandard = function () {
             var isValid = validateFields();
             if (!isValid) return;
 
-            me.reportService.isInitialized.initialized = false;
-            me.totangoLogging(me.reportService.reportCode);
-            var promise = me.reportService.runStandardReport();
+            vm.reportService.isInitialized.initialized = false;
+            vm.totangoLogging(vm.reportService.reportCode);
+            var promise = vm.reportService.runStandardReport();
 
-            if (promise === "undefined" || me.reportService.reportFormat === "html") return;
+            if (promise === "undefined" || vm.reportService.reportFormat === "html") return;
 
             promise.then(function (response) {
                 // detected octet-stream means I'm receiving a csv.
@@ -151,23 +151,23 @@
                     var fileName = headers["content-disposition"].split("=").splice(-1)[0];
                     var contentType = headers["content-type"];
 
-                    me.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
 
-                    me.reportService.isInitialized.initialized = true;
+                    vm.reportService.isInitialized.initialized = true;
                     return;
                 }
             });
         };
 
-        me.runStandardV1 = function () {
+        vm.runStandardV1 = function () {
             var isValid = validateFields();
             if (!isValid) return;
 
-            me.reportService.isInitialized.initialized = false;
-            me.totangoLogging(me.reportService.reportCode);
-            var promise = me.reportService.runStandardReportV1();
+            vm.reportService.isInitialized.initialized = false;
+            vm.totangoLogging(vm.reportService.reportCode);
+            var promise = vm.reportService.runStandardReportV1();
 
-            if (promise === "undefined" || me.reportService.reportFormat === "html") return;
+            if (promise === "undefined" || vm.reportService.reportFormat === "html") return;
 
             promise.then(function (response) {
                 // detected octet-stream means I'm receiving a csv.
@@ -176,47 +176,47 @@
                     var fileName = headers["content-disposition"].split("=").splice(-1)[0];
                     var contentType = headers["content-type"];
 
-                    me.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
 
-                    me.reportService.isInitialized.initialized = true;
+                    vm.reportService.isInitialized.initialized = true;
                     return;
                 }
             });
         };
 
-        me.runInteractive = function (response) {
+        vm.runInteractive = function (response) {
             var isValid = validateFields();
             if (!isValid) return;
 
-            me.reportService.isInitialized.initialized = false;
-            me.totangoLogging(me.reportService.reportCode);
-            var promise = me.reportService.runInteractiveReport();
+            vm.reportService.isInitialized.initialized = false;
+            vm.totangoLogging(vm.reportService.reportCode);
+            var promise = vm.reportService.runInteractiveReport();
 
             if (promise === "undefined") { return; }
 
-            //RunModalPromise(me.reportService.runInteractiveReport(),
+            //RunModalPromise(vm.reportService.runInteractiveReport(),
             //    "/em/Areas/Reports/Angular/reports.modal.interactiveReportView.html",
             //    "interactiveViewCtrl"
             //);
         };
 
-        me.runInteractiveV1 = function (response) {
+        vm.runInteractiveV1 = function (response) {
             var isValid = validateFields();
             if (!isValid) return;
 
-            me.reportService.isInitialized.initialized = false;
-            me.totangoLogging(me.reportService.reportCode);
-            var promise = me.reportService.runInteractiveReportV1();
+            vm.reportService.isInitialized.initialized = false;
+            vm.totangoLogging(vm.reportService.reportCode);
+            var promise = vm.reportService.runInteractiveReportV1();
 
             if (promise === "undefined") { return; }
 
-            //RunModalPromise(me.reportService.runInteractiveReport(),
+            //RunModalPromise(vm.reportService.runInteractiveReport(),
             //    "/em/Areas/Reports/Angular/reports.modal.interactiveReportView.html",
             //    "interactiveViewCtrl"
             //);
         };
 
-        me.runHandsFree = function () {
+        vm.runHandsFree = function () {
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -228,16 +228,16 @@
             });
         };
 
-        me.dropDownSelectChange = function (filterName, selectedValue) {
+        vm.dropDownSelectChange = function (filterName, selectedValue) {
 
             if (filterName === "ESPP Offering Period:") {
                 $timeout(function () {
-                    $scope.esppOfferingPeriodValue = _.find(me.reportService.reportFilterObj.filters,
+                    $scope.esppOfferingPeriodValue = _.find(vm.reportService.reportFilterObj.filters,
                         function (filter) { return filter.filterName === filterName }).selectedFilterItems;
-                    $scope.ppFilter = _.find(me.reportService.reportFilterObj.filters, function (filter) { return filter.filterName === "ESPP Purchase Period:" });
+                    $scope.ppFilter = _.find(vm.reportService.reportFilterObj.filters, function (filter) { return filter.filterName === "ESPP Purchase Period:" });
 
                     if ($scope.ppFilter.filterName === "ESPP Purchase Period:") {
-                        var promise = me.reportService.getPurchasePeriodsForEsppReports($scope.esppOfferingPeriodValue.id);
+                        var promise = vm.reportService.getPurchasePeriodsForEsppReports($scope.esppOfferingPeriodValue.id);
                         promise.then(function (result) {
                             if (result.data && result.data.length > 0) {
                                 $scope.ppFilter.reportFilterItems = [];
@@ -257,34 +257,34 @@
             }
         }
 
-        me.actionList = [
+        vm.actionList = [
             {
                 displayName: "RUN STANDARD",
-                action: me.runStandard,
+                action: vm.runStandard,
                 disabled: true,
-                hide: me.hideInteractive
+                hide: vm.hideInteractive
             },
             {
                 displayName: "CUSTOMIZE REPORT",
-                action: me.runInteractive,
+                action: vm.runInteractive,
                 disabled: true,
-                hide: me.hideInteractive
+                hide: vm.hideInteractive
             },
             {
                 displayName: "RUN STANDARD CLASSIC",
-                action: me.runStandardV1,
+                action: vm.runStandardV1,
                 disabled: true,
-                hide: !me.hideInteractive || me.hideVersion1
+                hide: !vm.hideInteractive || vm.hideVersion1
             },           
             {
                 displayName: "RUN INTERACTIVE",
-                action: me.runInteractiveV1,
+                action: vm.runInteractiveV1,
                 disabled: true,
-                hide: me.hideVersion1
+                hide: vm.hideVersion1
             },
             {
                 displayName: "RUN HANDS-FREE",
-                action: me.runHandsFree,
+                action: vm.runHandsFree,
                 disabled: true
             }
         ];
@@ -298,9 +298,9 @@
                     var fileName = headers["content-disposition"].split("=").splice(-1)[0];
                     var contentType = headers["content-type"];
 
-                    me.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
 
-                    me.reportService.isInitialized.initialized = true;
+                    vm.reportService.isInitialized.initialized = true;
                     return;
                 }
                 if (response.successful) {
@@ -315,11 +315,11 @@
                             reportData: function () { return response.reportData; },
                             reportInfo: function () { return response.report; },
                             columnData: function () { return response.columnInformation; },
-                            profileData: function () { return me.reportService.state; }
+                            profileData: function () { return vm.reportService.state; }
                         } :
                             {
                                 reportInfo: function () { return response; },
-                                profileData: function () { return me.reportService.state; }
+                                profileData: function () { return vm.reportService.state; }
                             }
                     }).closed.then(function () {
                         //for (var key in actuate) {
@@ -330,7 +330,7 @@
                     uiAlertsService.addNew("error", "", "Report failed to load: " + response.messages[0]);
                 }
             }, function (fail) {
-                me.reportService.isInitialized.initialized = true;
+                vm.reportService.isInitialized.initialized = true;
                 uiAlertsService.addNew("error", "", "Oops! An unexpected error has occurred... ");
                 console.log(fail.data.exceptionMessage);
             });
@@ -394,14 +394,14 @@
                     reportData: function () { return response.reportData; },
                     reportInfo: function () { return response.report; },
                     columnData: function () { return response.columnInformation; },
-                    profileData: function () { return me.reportService.state; }
+                    profileData: function () { return vm.reportService.state; }
                 } :
                     {
                         reportInfo: function () { return response; },
-                        profileData: function () { return me.reportService.state; },
+                        profileData: function () { return vm.reportService.state; },
                     }
             });
-            me.reportService.isInitialized.initialized = true;
+            vm.reportService.isInitialized.initialized = true;
         }
 
 
@@ -414,11 +414,11 @@
         //      must show old link
         //    - If reports aren't enabled in Batch then it can't run in new Standard
         $scope.$watch(function() {
-                return me.reportService.report;
+                return vm.reportService.report;
             },
             function(newVal) {
                 if (typeof (newVal.isInteractive) != "undefined") {
-                    me.actionList.forEach(function(action) {
+                    vm.actionList.forEach(function(action) {
                         if (action.displayName === "RUN INTERACTIVE") {
                             //if not an Actuate (BIRT) report or is a new interactive report then disable Actuate Interactive
                             action.disabled = !newVal.isBirtReport || newVal.isInteractive;
@@ -427,7 +427,7 @@
                                 action.hide = true;
                             // old code has the following code instead
                             // action.disabled = newVal.isCustomBirt && !newVal.isInteractive; 
-                            action.displayName = (me.hideInteractive) ? "RUN INTERACTIVE" : "RUN INTERACTIVE CLASSIC";
+                            action.displayName = (vm.hideInteractive) ? "RUN INTERACTIVE" : "RUN INTERACTIVE CLASSIC";
                         } else if (action.displayName === "RUN STANDARD") {
                             //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
                             //If it is a BIRT report and not new Interactive then disable New Standard reports
@@ -442,12 +442,12 @@
                             //if Standard Classic is currently hidden, but the report is not interactive then show
                             if (action.hide && !newVal.isInteractive)
                                 action.hide = false;
-                            action.displayName = (me.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
+                            action.displayName = (vm.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
                         } else if (action.displayName === "CUSTOMIZE REPORT") {
                             //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
                             //action.disabled = newVal.isCustomBirt;
                             action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;
-                            //if (!me.hideInteractive && me.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
+                            //if (!vm.hideInteractive && vm.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
                             //    action.hide = true;  
 
                         } else {
