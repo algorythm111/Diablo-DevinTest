@@ -267,6 +267,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_SOUNVESTEDVAL { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_SONETSHARES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_RAGRANTNUM { get; set; }
 
         [StringLength(1)]
@@ -393,6 +396,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_NETSHARES { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_POGRANTNUM { get; set; }

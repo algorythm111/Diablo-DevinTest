@@ -100,6 +100,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_SOUNVESTEDVAL { get; set; }
         public string PPT_PC_SOVESTED { get; set; }
         public string PPT_PC_SOVESTEDVAL { get; set; }
+        public string PPT_PC_SONETSHARES { get; set; }
         public string PPT_PRT_ESPP { get; set; }
         public string PPT_PRT_SHOWCANCELEDGRANTS { get; set; }
         public string PPT_PRT_SHOWREPRICEDGRANTS { get; set; }
