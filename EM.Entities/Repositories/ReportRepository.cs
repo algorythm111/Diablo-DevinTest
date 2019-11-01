@@ -3698,7 +3698,8 @@ namespace EM.Entities.Repositories
                 {
                     result.Report.ReportOrderBy += " order by ";
                     var orderByList =
-                        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER == "D" ? " desc" : " asc"))
+                        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER.IndexOf("D") >= 0 ? " desc" : " asc"))
+//                        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER == "D" ? " desc" : " asc"))
                             .ToList();
                     result.Report.ReportOrderBy += string.Join(", ", orderByList);
                 }
@@ -3985,7 +3986,8 @@ namespace EM.Entities.Repositories
             {
                 result.Report.ReportOrderBy += " order by ";
                 var orderByList =
-                    sqlColumn.Select(column => column.SqlColumnName + (column.SortOrder == "D" ? " desc" : " asc"))
+                    sqlColumn.Select(column => column.SqlColumnName + (column.SortOrder.IndexOf("D") >= 0 ? " desc" : " asc"))
+                    //sqlColumn.Select(column => column.SqlColumnName + (column.SortOrder == "D" ? " desc" : " asc"))
                         .ToList();
                 result.Report.ReportOrderBy += string.Join(", ", orderByList);
             }
