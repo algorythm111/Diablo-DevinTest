@@ -37,6 +37,7 @@
         public bool RAUnvestedValue { get; set; }
         public bool RAReleasable { get; set; }
         public bool RADeferredVested { get; set; }
+        public bool RANetShares { get; set; }
 
         //Performance Awards Columns
         public bool PAGrantNumber { get; set; }
@@ -54,6 +55,7 @@
         public bool PAUnvestedValue { get; set; }
         public bool PAReleasable { get; set; }
         public bool PADeferredVested { get; set; }
+        public bool PANetShares { get; set; }
 
         //Convertible Debt Columns
         public bool CDId { get; set; }
@@ -92,6 +94,7 @@
         public bool POExcercised { get; set; }
         public bool POExcercisable { get; set; }
         public bool POGrantPrice { get; set; }
+        public bool PONetShares { get; set; }
 
         //Cash Dividends Columns
         public bool DIDivId { get; set; }
