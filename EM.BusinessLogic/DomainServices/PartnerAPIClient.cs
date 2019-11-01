@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.DomainServices
 {
     public class PartnerAPIClient
     {
+        public const int DEFAULT_MAX_RETRIES = 3;
         private const string BalanceAndPositionsApiUrlKey = "LS_BalanceAndPositions";
         private const string KeyExpiresIn = "expires_in";
 
@@ -22,18 +23,11 @@ namespace EM.BusinessLogic.DomainServices
         private string _baseUrl { get; set; }
         private string _token { get; set; }
         private DateTime _tokenExpiration { get; set; }
-        public int _apiMaxRetryCount { get; set; }
-        public int _partnerId { get; set; }
-        public int _partnerCompanyId { get; set; }
 
         public PartnerAPIClient(Dictionary<string, string> partnerDictionary, int partnerId, int partnerCompanyId)
         {
             _partnerDictionary = partnerDictionary;
-            _partnerId = partnerId;
-            _partnerCompanyId = partnerCompanyId;
             _baseUrl = GetPartnerDictionaryKeyValue("LS_BaseURL");
-            var retryCount = 0;
-            _apiMaxRetryCount = (int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out retryCount)) ? retryCount : 3;
         }
 
         /// <summary>
@@ -147,6 +141,12 @@ namespace EM.BusinessLogic.DomainServices
             }
             return false;
         }
+
+        public int GetMaxApiRetries()
+        {
+            return int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out int retryCount) ? retryCount : DEFAULT_MAX_RETRIES;
+        }
+
 
         private string GetPartnerDictionaryKeyValue(string keyName)
         {

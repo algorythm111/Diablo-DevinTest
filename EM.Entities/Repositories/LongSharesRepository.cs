@@ -474,7 +474,7 @@ namespace EM.Entities.Repositories
                             var partnerApiClient = new PartnerAPIClient(partnerDictionary, p.partnerId.ToInt(), p.companyId.ToInt());
 
                             // Get all partner issuer
-                            var issuers = context.PARTINT_ISSUERS.Where(i => i.PARTNERID == partnerApiClient._partnerId).ToList();
+                            var issuers = context.PARTINT_ISSUERS.Where(i => i.PARTNERID == p.partnerId).ToList();
 
                             var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
                             var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
@@ -484,11 +484,11 @@ namespace EM.Entities.Repositories
                             {
                                 // Get all Queued Shares Deposit Request Event for Option Exercises
                                 var entities = context.EMS_LONG_SHARES_EVENT_LOG
-                                .Where(l => l.EVENTSTATUS == lotEventStatus
-                                         && l.EVENTTYPE == lotEventType
-                                         && l.EMS_LONG_SHARES_LOT.COMPANYID == issuer.COMPANYID)
-                                .OrderBy(l => l.EVENTID)
-                                .ToList();
+                                    .Where(l => l.EVENTSTATUS == lotEventStatus
+                                             && l.EVENTTYPE == lotEventType
+                                             && l.EMS_LONG_SHARES_LOT.COMPANYID == issuer.COMPANYID)
+                                    .OrderBy(l => l.EVENTID)
+                                    .ToList();
 
                                 // Process all queued shares deposit transactions for Option Exercises 
                                 ProcessQueuedSharesDepositItems(partnerApiClient, issuer.COMPANYID.ToInt(), entities);
@@ -636,8 +636,20 @@ namespace EM.Entities.Repositories
             var updateLotRequests = new List<UpdateLotDetails>();
             var saleTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
             var soldSaleStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold);
-            var eventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
-            var eventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot);
+            var requestedEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
+            var errorEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error);
+            var updEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot);
+
+            // Get Partner Info
+            PartnerAPIClient partnerAPIClient = null;
+            var partner = GetPartner(companyId);
+            if (partner != null)
+            {
+                var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
+                partnerAPIClient = partnerDictionary != null ?
+                    new PartnerAPIClient(partnerDictionary, partner.PARTNERID.ToInt(), partner.COMPANYID.ToInt()) :
+                    null;
+            }
 
             var saleLots = context.EMS_LONG_SHARES_TRANSACTIONS
                 .Include(t => t.EMS_ORDER)
@@ -645,29 +657,51 @@ namespace EM.Entities.Repositories
                 .Where(t => lotIds.Contains(t.LOTID) && t.STATUS == soldSaleStatus)
                 .ToList();
 
+            // TODO revisit after Oracle 18 upgrade
+            // EF will generate unsupported OUTER APPLY in order to get LS Event LOG in a single query
+            // To avoid doing that, we'll have to make additional DB call to get lot events and match things in the code
+            var soldLotIds = saleLots
+                .Where(sl => sl.EMS_ORDER != null)
+                .Select(sl => sl.LOTID)
+                .ToArray();
+            var eventStatusesToQuery = new[] { errorEventStatus, requestedEventStatus };
+            var existingLotEvents = context.EMS_LONG_SHARES_EVENT_LOG
+                .Where(el =>
+                    el.ORDERID != null &&
+                    soldLotIds.Contains(el.LOTID) &&
+                    el.EVENTTYPE == updEventType &&
+                    eventStatusesToQuery.Contains(el.EVENTSTATUS))
+                .GroupBy(el => new { el.LOTID, FIXORDERID = el.ORDERID ?? 0 })
+                .Select(grp => new { grp.Key, grp } )
+                .ToDictionary(
+                    el => el.Key,
+                    el => el.grp
+                        .OrderByDescending(e => e.EVENTSTATUS == errorEventStatus)  // ensure error events go first
+                        .FirstOrDefault());
+
+            int maxRetries = partnerAPIClient != null ?
+                partnerAPIClient.GetMaxApiRetries() :
+                PartnerAPIClient.DEFAULT_MAX_RETRIES;
+
             foreach (var saleLot in saleLots)
             {
-                try
+                decimal fixOrderId = saleLot.EMS_ORDER?.FIXORDERID ?? 0;
+                if (existingLotEvents.TryGetValue(new { saleLot.LOTID, FIXORDERID = fixOrderId }, out EMS_LONG_SHARES_EVENT_LOG lsEventLog)) {
+                    // skip processing sale transaction if update event log is in Error state. See TODO above for ways to simplify this contraption
+                    if (lsEventLog.EVENTSTATUS == errorEventStatus)
+                    {
+                        continue;
+                    }
+                    lsEventLog.RETRYCOUNT++;
+                }
+                else
                 {
-                    var fixOrderId = (saleLot.EMS_ORDER?.FIXORDERID ?? 0).ToInt();
-                    var sharesFilled = saleLot.SHARESFILLED.GetValueOrDefault(0).ToInt();
-                    var updLot = new UpdateLotDetails
-                    {
-                        LotId = saleLot.LOTID.ToInt(),
-                        Shares = sharesFilled,
-                        Lot = saleLot.EMS_LONG_SHARES_LOT,
-                        OrderId = saleLot.ORDERID.GetValueOrDefault().ToInt()
-                    };
-                    updateLotRequests.Add(updLot);
-
-                    // TODO Don't create new EVENT LOG record if it already exists.
-                    // Increment retrycount instead.
                     // Create an entry in the ems_long_shares_event_log with status 'Requested'
-                    var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
+                    lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
                     {
-                        EVENTTYPE = eventType,
-                        EVENTSTATUS = eventStatus,
-                        NUMBEROFSHARES = sharesFilled,
+                        EVENTTYPE = updEventType,
+                        EVENTSTATUS = requestedEventStatus,
+                        NUMBEROFSHARES = saleLot.SHARESFILLED.GetValueOrDefault(0),
                         ORDERID = fixOrderId,
                         TRANSFERDATETIME = null,
                         LASTMODUSERID = 0,
@@ -675,36 +709,35 @@ namespace EM.Entities.Repositories
                     };
                     CreateLongSharesEventLog(saleLot.EMS_LONG_SHARES_LOT, lsEventLog);
                 }
-                catch (Exception ex)
+
+                if (lsEventLog.RETRYCOUNT > maxRetries)
                 {
-                    //catch and log exception
-                    Log.Error(string.Format("Failed to create updateLots request for lotid - {0}", saleLot.LOTID), ex);
+                    Log.Warn($"Cannot update Lot {lsEventLog.LOTID} trxId {saleLot.TRANSACTIONID} after {maxRetries} retries.");
+                    lsEventLog.EVENTSTATUS = errorEventStatus;
+                    continue;
                 }
+
+                var updLot = new UpdateLotDetails
+                {
+                    LotId = saleLot.LOTID.ToInt(),
+                    Shares = lsEventLog.NUMBEROFSHARES.ToInt(),
+                    Lot = saleLot.EMS_LONG_SHARES_LOT,
+                    OrderId = saleLot.ORDERID.GetValueOrDefault().ToInt()
+                };
+                updateLotRequests.Add(updLot);
             }
             context.SaveChanges();
 
-            if (!updateLotRequests.Any())
+            if (!updateLotRequests.Any() || partnerAPIClient == null)
             {
                 return result;
             }
 
+            // TODO separate concerns!
             try
             {
-                // Get Partner Info
-                var partner = GetPartner(companyId);
-                if (partner == null)
-                {
-                    return result;
-                }
-                var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
-                if (partnerDictionary == null)
-                {
-                    return result;
-                }
-
                 // Map order to sold lots on partner side (tda)
-                var partnerApiClient = new PartnerAPIClient(partnerDictionary, partner.PARTNERID.ToInt(), partner.COMPANYID.ToInt());
-                SendUpdateLotRequestsAndLogResponse(partnerApiClient, updateLotRequests);
+                SendUpdateLotRequestsAndLogResponse(partnerAPIClient, updateLotRequests);
 
                 // Complete sales
                 List<decimal> saleIds = updateLotRequests.Select(ul => (decimal)ul.OrderId).Distinct().ToList();
@@ -1313,7 +1346,7 @@ namespace EM.Entities.Repositories
 
             try
             {
-                var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_LONG_SHARES_EVENT_LOG.NEXTVAL FROM DUAL");
+                var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_LONG_SHARES_EVENT_LOG.NEXTVAL FROM DUAL");
                 lsEventLog.EVENTID = key.FirstOrDefault();
                 lsEventLog.EVENTDATE = DateTime.Now;
                 lsEventLog.LOTID = lot.LOTID;
@@ -1341,7 +1374,7 @@ namespace EM.Entities.Repositories
                     lsEventLog.PURCHASESOURCE = lsEventLog.TAXSOURCE = GetTaxSource(lot);
                     if (lsEventLog.EVENTSTATUS == _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued))
                     {
-                        lsEventLog.DEPOSITID = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_LONG_SHARES_DEPOSIT_ID.NEXTVAL FROM DUAL").FirstOrDefault();
+                        lsEventLog.DEPOSITID = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_LONG_SHARES_DEPOSIT_ID.NEXTVAL FROM DUAL").FirstOrDefault();
                     }
                 }
                 else if (lsEventLog.EVENTTYPE == _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale))
@@ -1526,12 +1559,12 @@ namespace EM.Entities.Repositories
         private void ProcessQueuedSharesDepositItems(PartnerAPIClient partnerApiClient, int companyId, List<EMS_LONG_SHARES_EVENT_LOG> entities)
         {
             var depositRequests = new List<DepositRequest>();
-
+            int maxRetries = partnerApiClient.GetMaxApiRetries();
             // Process queued shares deposit items
             foreach (var entity in entities)
             {
                 // Process if retry count is less than MAXRETRYCOUNT
-                if (entity.RETRYCOUNT < partnerApiClient._apiMaxRetryCount)
+                if (entity.RETRYCOUNT < maxRetries)
                 {
                     var depositReq = GetSharesDepositRequest(entity);
                     if (depositReq.DepositID > 0)
@@ -1548,13 +1581,6 @@ namespace EM.Entities.Repositories
             }
             context.SaveChanges();
             SendSharesDepositRequests(partnerApiClient, companyId, depositRequests);
-        }
-
-        private async Task<List<DepositResponse>> SendSharesDepositRequestAsync(PartnerAPIClient partnerApiClient, SharesDepositRequests sharesDepositRequests)
-        {
-            var jsonRequest = JsonConvert.SerializeObject(sharesDepositRequests);
-            var depositResponse = await partnerApiClient.SendDepositRequestAsync<List<DepositResponse>>(jsonRequest);
-            return depositResponse;
         }
 
         private bool LongSharesFeatureEnabledForParticipant(int companyId)
@@ -1878,6 +1904,7 @@ namespace EM.Entities.Repositories
             var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
             var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
             var pendingLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Pending);
+            int maxRetries = partnerApiClient.GetMaxApiRetries();
 
             // Get all Queued RS Sale Request Event with 'Pending' lot status 
             // Pending lot status means that the Shares Deposit has been requested.
@@ -1891,7 +1918,7 @@ namespace EM.Entities.Repositories
             foreach (var entity in entities)
             {
                 // Process if retry count is less than MAXRETRYCOUNT
-                if (entity.RETRYCOUNT < partnerApiClient._apiMaxRetryCount)
+                if (entity.RETRYCOUNT < maxRetries)
                 {
                     // Get the Broker Id
                     var brokerId = GetBrokerId(entity.EMS_LONG_SHARES_LOT.COMPANYID.ToInt()).brokerId;
@@ -2125,60 +2152,86 @@ namespace EM.Entities.Repositories
 
         private void SendSharesDepositRequests(PartnerAPIClient partnerApiClient, int companyId, List<DepositRequest> depositRequests)
         {
-            var sharesDepositRequests = new SharesDepositRequests();
-            sharesDepositRequests.deposits = depositRequests;
-
-            if (depositRequests.Count > 0)
+            if (depositRequests == null || !depositRequests.Any())
             {
-                // Send Shares Deposit Requests
-                var depositResponse = SendSharesDepositRequestAsync(partnerApiClient, sharesDepositRequests).Result;
+                Log.Warn("Unable to send shares deposit request. depositRequests is null or empty");
+                return;
+            }
 
-                // Update the Deposit Request event status to 'Requested'
-                if (depositResponse != null)
+            var sharesDepositRequests = new SharesDepositRequests
+            {
+                deposits = depositRequests
+            };
+
+            // Send Shares Deposit Requests
+            // TODO try catch and retries
+            var jsonRequest = JsonConvert.SerializeObject(sharesDepositRequests);
+            var depositResponseTask = partnerApiClient.SendDepositRequestAsync<List<DepositResponse>>(jsonRequest);
+            depositResponseTask.Wait();
+            var depositResponse = depositResponseTask.Result;
+
+            if (depositResponse == null)
+            {
+                Log.Warn("Unable to send shares deposit request. Bad API response");
+                return;
+            }
+
+            // Update the Deposit Request event status to 'Requested'
+            var depositLotIds = new List<decimal>();
+            var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+            var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
+
+            foreach (DepositResponse d in depositResponse)
+            {
+                var entity = context.EMS_LONG_SHARES_EVENT_LOG
+                    .Where(t =>
+                        t.LOTID == d.LotId &&
+                        t.EVENTSTATUS == lotEventStatus &&
+                        t.EVENTTYPE == lotEventType)
+                    .FirstOrDefault();
+
+                if (entity == null)
                 {
-                    var depositLotIds = new List<decimal>();
-                    var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
-                    var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
+                    continue;
+                }
 
-                    depositResponse.ForEach(d =>
+                var eventId = entity.EVENTID;
+
+                entity.EVENTSTATUS = (d.Result == (int)ResultCodes.SUCCESSFUL) ?
+                    _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested) :
+                    _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+                entity.LASTMODDATETIME = DateTime.Now;
+
+                bool hasErrorDetails = d.ResultDetails != null && d.ResultDetails.Any();
+                if (d.Result == (int)ResultCodes.SUCCESSFUL && !hasErrorDetails)
+                {
+                    UpdateLotStatus(entity.LOTID.ToInt(), _lsEnumTranslator.TranslateLotStatus(LotStatus.Pending));
+                    // Add the lotid of the successful Deposit Request to depositLotIds 
+                    depositLotIds.Add(entity.LOTID);
+                }
+                else
+                {
+                    if (hasErrorDetails)
                     {
-                        var entity = context.EMS_LONG_SHARES_EVENT_LOG
-                                            .Where(t => t.LOTID == d.LotId
-                                                     && t.EVENTSTATUS == lotEventStatus
-                                                     && t.EVENTTYPE == lotEventType)
-                                                .FirstOrDefault();
-                        var eventId = entity.EVENTID;
-
-                        entity.EVENTSTATUS = (d.Result == (int)ResultCodes.SUCCESSFUL) ? _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested) : _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
-                        entity.LASTMODDATETIME = DateTime.Now;
-
-                        if (d.Result != (int)ResultCodes.SUCCESSFUL)
+                        d.ResultDetails.ForEach(e =>
                         {
-                            if (d.ResultDetails != null && d.ResultDetails.Count > 0)
-                            {
-                                d.ResultDetails.ForEach(e =>
-                                {
-                                    // Add the resultdetails into the ems_long_shares_event_error
-                                    CreateLongSharesEventError(d.LotId, eventId.ToInt(), e);
-                                });
-                            }
-                        }
-                        else
-                        {
-                            UpdateLotStatus(entity.LOTID.ToInt(), _lsEnumTranslator.TranslateLotStatus(LotStatus.Pending));
-
-                            // Add the lotid of the successful Deposit Request to depositLotIds 
-                            depositLotIds.Add(entity.LOTID);
-                        }
-                        context.SaveChanges();
-                    });
-
-                    if (depositLotIds.Count > 0)
+                            // Add the resultdetails into the ems_long_shares_event_error
+                            CreateLongSharesEventError(d.LotId, eventId.ToInt(), e);
+                        });
+                    }
+                    else
                     {
-                        //Update TDA Lots
-                        UpdateLots(companyId, depositLotIds);
+                        CreateLongSharesEventError(d.LotId, eventId.ToInt(), (int)ConfirmationError.UNKNOWN);
                     }
                 }
+                context.SaveChanges();
+            }
+
+            // TODO Separate concerns
+            if (depositLotIds.Count > 0)
+            {
+                //Update TDA Lots
+                UpdateLots(companyId, depositLotIds);
             }
         }
 
@@ -2186,7 +2239,7 @@ namespace EM.Entities.Repositories
         {
             var lseventerror = new EMS_LONG_SHARES_EVENT_ERROR();
             var lsEventErrorId =
-                context.Database.SqlQuery<Int64>(
+                context.Database.SqlQuery<decimal>(
                     "select seq_ems_longshares_event_error.NextVal from dual").FirstOrDefault();
 
             lseventerror.LSEVENTERRORID = lsEventErrorId;
