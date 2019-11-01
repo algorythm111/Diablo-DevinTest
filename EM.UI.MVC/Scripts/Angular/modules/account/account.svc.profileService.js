@@ -27,14 +27,13 @@
         me.proxyEquityholderSpinner = { active: false };
         me.continueButtonSpinner = { active: false };
 
-        me.profileChanged = false;
-
         me.errMessage = '';
 
         me.selectRole = function () {
             var defer = $q.defer();
             me.isValid = false;
             me.companySpinner.active = true;
+            debugger
             var roleId = me.selectedRole.id;
             me.state.roleId = roleId;
             me.errMessage = '';
@@ -79,25 +78,10 @@
                 if (me.selectedRole.proxyCompanyRequired) {
                     me.initializeProxyCompanies();
                 } else {
-
-                    if (me.companyList.length === 1 && !me.profileChanged) {
-                        var stateReloadpromise = me.state.reload(true);
-                        stateReloadpromise.finally(function() {
-                            me.proxyCompanySpinner.active = false;
-                            me.continueButtonSpinner.active = false;
-                            if (!me.selectedRole) {
-                                me.errMessage = "Invalid role";
-                                return;
-                            }
-                            me.redirect();
-                        });
-                    } else {
-                        me.profileChanged = false;
-                        me.state.reload(true);
-                        me.proxyCompanySpinner.active = false;
-                        me.continueButtonSpinner.active = false;
-                        me.isValid = true;
-                    }
+                    me.state.reload(true);
+                    me.proxyCompanySpinner.active = false;
+                    me.continueButtonSpinner.active = false;
+                    me.isValid = true;
                 }
                 defer.resolve();
             });
@@ -192,26 +176,23 @@
             var rolePromise = me.initializeRoles();
             var acctPromise = accountSvc.getAccountPromise();
             // wait to see if we already have a role/company/prox
-            var acct;
             $q.all([rolePromise, acctPromise]).then(function (values) {
-                acct = values[1];
-                if (acct.role.id > 0 && acct.company.id > 0) me.profileChanged = true;
+                var acct = values[1];
                 // haz role?
-                var setRolePromise;
                 if (acct.role.id > 0 && acct.role.name !== "Report Builder") {
                     // set the role in the session
                     me.selectedRole = acct.role;
-                    setRolePromise = me.selectRole(acct.role.id);
+                    var setRolePromise = me.selectRole(acct.role.id);
                     // when that's done, haz company?
                     if (me.selectedRole.companyRequired) {
-                        $q.all([setRolePromise]).then(function () {
+                        $q.all([setRolePromise]).then(function() {
                             if (acct.company.id > 0) {
                                 // set the company in the session
                                 me.selectedCompany = { id: acct.company.id, value: acct.company.companyName };
                                 var setCompanyPromise = me.selectCompany(acct.company.id);
                                 // when that's done, haz proxy company? only do this if the role requires a proxy company
                                 if (me.selectedRole.proxyCompanyRequired) {
-                                    $q.all([setCompanyPromise]).then(function () {
+                                    $q.all([setCompanyPromise]).then(function() {
                                         if (acct.proxyCompany.id > 0) {
                                             // set the proxy company in session
                                             me.selectedProxyCompany = { id: acct.proxyCompany.id, value: acct.proxyCompany.companyName };
@@ -223,17 +204,6 @@
                             }
                         });
                     }
-                } else if (values[0].data.length === 1 && values[0].data[0].name !== "Report Builder") {
-                    acct = values[0].data[0];
-                    me.selectedRole = acct;
-                    me.selectRole(acct.id);
-                } else if (values[0].data.length === 2) {
-                    var indexOfReportBuilder = values[0].data.map(function (item) { return item.name; }).indexOf('Report Builder');
-                    if (indexOfReportBuilder >= 0) {
-                        acct = indexOfReportBuilder > 0 ? values[0].data[0] : values[0].data[1];
-                        me.selectedRole = acct;
-                        me.selectRole(acct.id);
-                    }
                 }
             });
 
@@ -243,11 +213,11 @@
             me.roleSpinner.active = true;
             var promise = me.getRoleList();
             promise.then(function (result) {
-                result.data.forEach(function(role) {
+                result.data.forEach(function (role) {
                     if (role.name !== "Report Builder") {
                         me.roleList.push(role);
                     }
-                });
+                })
                 me.roleSpinner.active = false;
             });
             promise.catch(function(err) {
@@ -266,10 +236,11 @@
                 me.companySpinner.active = false;
                 // Removing this because selecting a default company causes a duplicate request 
                 // In the case we come from legacy from the report builder role one of those requests were failing.
-                if (me.companyList.length === 1 && !me.profileChanged) {
-                    me.selectedCompany = me.companyList[0];
-                    me.selectCompany();
-                }
+                //if (me.companyList.length === 1) {
+
+                    //me.selectedCompany = me.companyList[0];
+                    //me.selectCompany();
+                //}
                 
             });
             promise.catch(function (err) {
@@ -392,7 +363,7 @@
             promise.then(function (acctUi) {
                 var url;
                 if (!acctUi.useLegacyParticipantPortal) {
-                    url = '/sys/ParticipantPortal2?suid=' + acctUi.suid;
+                    url = '/sys/ParticipantPortal/Default.html?suid=' + acctUi.suid;
                     $window.location.href = url;
                 } else {
                     url = '/sys/participant/default.aspx?suid=' + acctUi.suid;

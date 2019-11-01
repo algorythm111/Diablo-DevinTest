@@ -167,7 +167,7 @@ namespace EM.Entities.Repositories
             System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds);
             return companyExtended;
         }
-
+            
         private CompanyExtendedShallow MapRawToBusinessObject(CompanyExtendedRaw raw)
         {
             var companyExtended = new CompanyExtendedShallow()
