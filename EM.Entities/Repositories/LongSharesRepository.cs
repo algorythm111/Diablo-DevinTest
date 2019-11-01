@@ -1318,7 +1318,7 @@ namespace EM.Entities.Repositories
                     CreationDate = (DateTime)ls.lotdate,
                     OriginalShares = (int)ls.numberofshares,
                     SharesSold = (int)ls.sharessold,
-                    SalesPending = (int)ls.sharesPendingSale,
+                    SalesPending = (int)ls.sharesPending,
                     SharesTransferredOut = (int)ls.transferOutPartner,
                     CostBasis = ls.costbasis,
                     DepositsPending = (("Active, InActive").Contains(ls.status)) ? 0 : (int)ls.numberofshares,
@@ -1617,6 +1617,7 @@ namespace EM.Entities.Repositories
         private List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
         {
+            var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
             var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
                 .Select(x => new LongSharesLot
                 {
@@ -1641,7 +1642,7 @@ namespace EM.Entities.Repositories
 
                     // calculated in memory
                     availableshares = 0,
-                    sharesPendingSale = 0,
+                    sharesPending = 0,
                     sharessold = 0,
                     sharesSoldOrTransfered = 0,
                     transferInPartner = 0,
@@ -1668,15 +1669,21 @@ namespace EM.Entities.Repositories
                 dto.transferInPartner = sum.TransferedIntoPartner;
                 dto.transferOutPartner = sum.TransferedOutPartner;
                 dto.sharessold = sum.Sold;
-                dto.sharesPendingSale = sum.PendingSale;
+                dto.sharesPending = sum.PendingSale;
 
                 dto.sharesSoldOrTransfered = this.CalculateSharesSoldOrTransfered(dto.sharessold, dto.transferOutPartner);
                 dto.availableshares = this.CalculateSharesAvailableForSale(
                     dto.numberofshares,
                     dto.transferInPartner,
                     dto.sharessold,
-                    dto.sharesPendingSale,
+                    dto.sharesPending,
                     dto.transferOutPartner);
+
+                if (dto.status != activeLotStatus)
+                {
+                    dto.sharesPending = dto.availableshares;
+                    dto.availableshares = 0;
+                }
             }
             return lotDtos;
         }
@@ -1743,7 +1750,7 @@ namespace EM.Entities.Repositories
                     // calculated in memory
                     availableshares = 0,
                     sharessold = 0,
-                    sharesPendingSale = 0,
+                    sharesPending = 0,
                     sharesSoldOrTransfered = 0,
                     transferInPartner = 0,
                     transferOutPartner = 0,
@@ -1761,9 +1768,16 @@ namespace EM.Entities.Repositories
                 lotDetails.grantNumber,
                 lotDetails.awardNumber);
 
+            if (lotDetails.brokerId.HasValue && lotDetails.equityHolderId.HasValue)
+            {
+                lotDetails.tdaaccount = this.GetAccountNumberAndAdvisorId(
+                    (int)lotDetails.brokerId.Value, lotDetails.equityHolderId.Value)
+                    .AccountNumber;
+            }
+
             var sum = CategorizeLSTransactionShares(lotDetails.transactions.ToList());
             lotDetails.sharessold = sum.Sold;
-            lotDetails.sharesPendingSale = sum.PendingSale;
+            lotDetails.sharesPending = sum.PendingSale;
             lotDetails.transferOutPartner = sum.TransferedOutPartner;
             lotDetails.transferInPartner = sum.TransferedIntoPartner;
 
@@ -1771,13 +1785,14 @@ namespace EM.Entities.Repositories
             lotDetails.availableshares = this.CalculateSharesAvailableForSale(lotDetails.numberofshares,
                 lotDetails.transferInPartner,
                 lotDetails.sharessold,
-                lotDetails.sharesPendingSale,
+                lotDetails.sharesPending,
                 lotDetails.transferOutPartner);
-            if (lotDetails.brokerId.HasValue && lotDetails.equityHolderId.HasValue)
+
+            var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+            if (lotDetails.status != activeLotStatus)
             {
-                lotDetails.tdaaccount = this.GetAccountNumberAndAdvisorId(
-                    (int)lotDetails.brokerId.Value, lotDetails.equityHolderId.Value)
-                    .AccountNumber;
+                lotDetails.sharesPending = lotDetails.availableshares;
+                lotDetails.availableshares = 0;
             }
 
             return lotDetails;
@@ -2594,23 +2609,21 @@ namespace EM.Entities.Repositories
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
 
+            decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);
             var hasBalance = CheckAccountSharesBalance(
                 companyId,
                 brokerId,
                 accountNumber,
                 equityHolderId,
                 ticker,
-                lotSales.Sum(ls => ls.RequestedShares));
+                totalSharesToSell);
             if (!hasBalance)
             {
                 return new LotSaleReviewResult(LOT_SALE_SHARES_BALANCE_ERR);
             }
 
-            // get market price and ticker
+            // get market price for a ticker
             double marketPrice = GetCurrentMarketPrice(ticker);
-
-            // calculate fees
-            decimal totalSharesToSell = lotSales.Select(lot => lot.RequestedShares).Sum();
             decimal? fees = this.GetLotSaleFees(totalSharesToSell, marketPrice, companyId);
 
             return new LotSaleReviewResult
@@ -2644,7 +2657,8 @@ namespace EM.Entities.Repositories
                         status = l.Lot.status,
                         taxpaymentmethod = l.Lot.taxpaymentmethod,
                         transferInPartner = l.Lot.transferInPartner,
-                        transferOutPartner = l.Lot.transferOutPartner
+                        transferOutPartner = l.Lot.transferOutPartner,
+                        sharesPending = l.Lot.sharesPending
                     }).ToList()
             };
         }
