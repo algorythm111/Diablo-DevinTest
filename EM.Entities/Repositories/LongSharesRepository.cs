@@ -2027,6 +2027,16 @@ namespace EM.Entities.Repositories
                     depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.DEPOSIT_ID_NOT_FOUND);
                 }
 
+                // Validate if the SharesDepositRequest is already confirmed.
+                if (!IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed), d.DepositID))
+                {
+                    // Update Result code
+                    depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
+
+                    // Add error code to resultDetails
+                    depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.DEPOSIT_REQUEST_CONFIRMED);
+                }
+
                 var lsLot = context.EMS_LONG_SHARES_LOTS.FirstOrDefault(a => a.LOTID == d.LotId);
                 if (lsLot != null)
                 {
@@ -2128,12 +2138,12 @@ namespace EM.Entities.Repositories
             // Check payment method
             AwardPaymentMethod[] qualifiedGrantPaymentMethods = new AwardPaymentMethod[]
             {
-                AwardPaymentMethod.CashCheck, AwardPaymentMethod.FromAccount
+                AwardPaymentMethod.CashCheck, AwardPaymentMethod.FromAccount, AwardPaymentMethod.WithholdToCover
             };
 
             TaxPaymentMethod[] qualifiedTaxPaymentMethods = new TaxPaymentMethod[]
             {
-                TaxPaymentMethod.CashCheck, TaxPaymentMethod.FromAccount
+                TaxPaymentMethod.CashCheck, TaxPaymentMethod.FromAccount, TaxPaymentMethod.WithholdToCover
             };
             
             if (qualifiedGrantPaymentMethods.Contains(exercise.PaymentMethod)
