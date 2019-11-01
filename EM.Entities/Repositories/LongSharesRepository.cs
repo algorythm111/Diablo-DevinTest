@@ -490,7 +490,7 @@ namespace EM.Entities.Repositories
                                     .OrderBy(l => l.EVENTID)
                                     .ToList();
 
-                                // Process all queued shares deposit transactions for Option Exercises 
+                                // Process all queued shares deposit transactions 
                                 ProcessQueuedSharesDepositItems(partnerApiClient, issuer.COMPANYID.ToInt(), entities);
 
                                 // Process all queued RS Sale Requests
@@ -1356,7 +1356,11 @@ namespace EM.Entities.Repositories
                 {
                     if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise))
                     {
-                        lsEventLog.NUMBEROFSHARES = lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED;
+                        var taxpaymentmethod = _taxEnumTranslator.TranslateTaxPaymentMethod(lot.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD);
+                        var grantpaymentmethod = _awardEnumTranslator.TranslateAwardPaymentMethod(lot.BS__EMS_STOCK_OPTION_EXERCISE.GRANTPRICEPAYMENTMETHOD);
+                        var isWTC = (taxpaymentmethod == TaxPaymentMethod.WithholdToCover || grantpaymentmethod == AwardPaymentMethod.WithholdToCover);
+
+                        lsEventLog.NUMBEROFSHARES = (isWTC) ? lot.NUMBEROFSHARES.Value : lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED;
                     }
                     else if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease))
                     {
