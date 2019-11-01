@@ -2201,7 +2201,7 @@ namespace EM.Entities.Repositories
                     _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
                 entity.LASTMODDATETIME = DateTime.Now;
 
-                bool hasErrorDetails = d.ResultDetails != null && d.ResultDetails.Any();
+                bool hasErrorDetails = d.ResultDetail != null && d.ResultDetail.Any();
                 if (d.Result == (int)ResultCodes.SUCCESSFUL && !hasErrorDetails)
                 {
                     UpdateLotStatus(entity.LOTID.ToInt(), _lsEnumTranslator.TranslateLotStatus(LotStatus.Pending));
@@ -2212,7 +2212,7 @@ namespace EM.Entities.Repositories
                 {
                     if (hasErrorDetails)
                     {
-                        d.ResultDetails.ForEach(e =>
+                        d.ResultDetail.ForEach(e =>
                         {
                             // Add the resultdetails into the ems_long_shares_event_error
                             CreateLongSharesEventError(d.LotId, eventId.ToInt(), e);
