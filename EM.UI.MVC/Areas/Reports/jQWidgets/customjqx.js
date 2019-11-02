@@ -8053,8 +8053,10 @@ var subModuleJ = (function (jqxGrid, window) {
                 var endbsqracket = (tempVal.match(/]/g) || []).length;
                 var startbracket = (tempVal.match(/[(]/g) || []).length;
                 var endbracket = (tempVal.match(/[)]/g) || []).length;
+                var startbrcount = tempVal.match(/"[(].*?"/g) !== null ? tempVal.match(/"[(].*?"/g).length : 0
+                var endbrcount = tempVal.match(/"[)].*?"/g) !== null ? tempVal.match(/"[)].*?"/g).length : 0 
                 if (startsqbracket != endbsqracket) { chkformula = false; }
-                if (startbracket != endbracket) { chkformula = false; }
+                if (startbracket - startbrcount != endbracket - endbrcount) { chkformula = false; }
                 if (chkformula == false) {
                     ctrls.grid.jqxGrid('hideloadelement');
                     $('.modalbox').hide();
@@ -9319,9 +9321,6 @@ var subModuleJ = (function (jqxGrid, window) {
 
     var _setUnsetDNRV = function (ctrls, col, flg) {
         var preValue = '';
-        var countcellclassname = 0;
-        var currValue = '';
-        var cellClsName = '';
         var custClass, existingClass = '';
         var _reportcolumns = CustomJQX.getreportColumns();
         var columnType = ''
@@ -9356,7 +9355,6 @@ var subModuleJ = (function (jqxGrid, window) {
                     } else {
                         custClass = " hideRepeat " + existingClass;
                     }
-                    //custClass = " hideRepeat " + custClass;
 
 
                 } else {
@@ -9369,31 +9367,6 @@ var subModuleJ = (function (jqxGrid, window) {
                     custClass = subModuleG._getFontcellclass(subModuleG.objfontcellclass, true, rowdata);
                     if (custClass === undefined) {
                         custClass = existingClass;
-                    }
-                    // if (countcellclassname == $('#grid').jqxGrid('pagesize') - 1) {
-                    //     preValue = "";
-                    //     countcellclassname = 0;
-                    // }
-                    // else {
-                    //     countcellclassname++;
-                    // }
-                }
-
-                if (row !== -1) {
-                    var countsize;
-                    var _pg = $('#grid').jqxGrid('pagesize');
-                    var _allrows = $('#grid').jqxGrid('getrows');
-                    if (_allrows.length < _pg) {
-                        countsize = _allrows.length;
-                    } else {
-                        countsize = _pg;
-                    }
-                    if (countcellclassname == countsize - 1) {
-                        preValue = "";
-                        countcellclassname = 0;
-                    }
-                    else {
-                        countcellclassname++;
                     }
                 }
                 return custClass;
