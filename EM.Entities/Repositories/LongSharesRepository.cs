@@ -2043,7 +2043,7 @@ namespace EM.Entities.Repositories
                 }
 
                 // Validate if the SharesDepositRequest is already confirmed.
-                if (!IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed), d.DepositID))
+                if (IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed), d.DepositID))
                 {
                     // Update Result code
                     depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
