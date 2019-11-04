@@ -19,7 +19,7 @@
         public bool SOUnvestedValue { get; set; }
         public bool SOExercisableValue { get; set; }
         public bool SOExercisePending { get; set; }
-        public bool SOGrantExpitation { get; set; }
+        public bool SOGrantExpiration { get; set; }
 
         //Restricted Awards Columns
         public bool RAGrantNumber { get; set; }

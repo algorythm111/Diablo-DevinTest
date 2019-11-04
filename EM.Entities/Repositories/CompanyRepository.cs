@@ -278,7 +278,7 @@ namespace EM.Entities.Repositories
                         SOUnvestedValue = string.Equals(raw.PPT_PC_SOUNVESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         SOVested = string.Equals(raw.PPT_PC_SOVESTED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         SOVestedValue = string.Equals(raw.PPT_PC_SOVESTEDVAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
-                        SOGrantExpitation = string.Equals(raw.PPT_PC_SOGRANTEXPIRATION ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase)
+                        SOGrantExpiration = string.Equals(raw.PPT_PC_SOGRANTEXPIRATION ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase)
                     },
                     PortfolioPageSettings = new PortfolioPageSettings()
                     {
@@ -1757,7 +1757,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_SOUNVESTEDVAL = pc.SOUnvestedValue ? "Y" : "N";
             entity.PPT_PC_SOEXERCISABLEVAL = pc.SOExercisableValue ? "Y" : "N";
             entity.PPT_PC_SOEXERCISEPEND = pc.SOExercisePending ? "Y" : "N";
-            entity.PPT_PC_SOGRANTEXPIRATION = pc.SOGrantExpitation ? "Y" : "N";
+            entity.PPT_PC_SOGRANTEXPIRATION = pc.SOGrantExpiration ? "Y" : "N";
 
             // restricted award
             entity.PPT_PC_RAGRANTNUM = pc.RAGrantNumber ? "Y" : "N";
@@ -2059,7 +2059,7 @@ namespace EM.Entities.Repositories
                 SOUnvestedValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SOUNVESTEDVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SOExercisableValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SOEXERCISABLEVAL, "Y", StringComparison.InvariantCultureIgnoreCase),
                 SOExercisePending = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SOEXERCISEPEND, "Y", StringComparison.InvariantCultureIgnoreCase),
-                SOGrantExpitation = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SOGRANTEXPIRATION, "Y", StringComparison.InvariantCultureIgnoreCase),
+                SOGrantExpiration = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_SOGRANTEXPIRATION, "Y", StringComparison.InvariantCultureIgnoreCase),
                 //RestrictedAwards
                 RAGrantNumber = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAGRANTNUM, "Y", StringComparison.InvariantCultureIgnoreCase),
                 RAGrantDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_RAGRANTDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
