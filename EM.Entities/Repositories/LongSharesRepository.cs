@@ -250,9 +250,6 @@ namespace EM.Entities.Repositories
                                 LASTMODDATETIME = DateTime.Now
                             };
 
-                            CreateLongShareTransaction(newTrx, transactionType);
-                            context.SaveChanges();
-                            activeLotTrx.Add(projector.Invoke(newTrx));
 
                         }
                         else
