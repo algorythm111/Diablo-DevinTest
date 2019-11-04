@@ -620,7 +620,7 @@ namespace EM.Services.Controllers
                     dto.IsJobCompleted = false;
             } else
             {
-                dto.JobStatus = "Failed to process.";
+                dto.JobStatus = "Waiting on print job...";
                 done = true;
             }
 
