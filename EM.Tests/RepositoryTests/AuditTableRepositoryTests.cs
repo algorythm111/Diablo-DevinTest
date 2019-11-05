@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using EM.BusinessLogic.Audits;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -159,6 +160,34 @@ namespace EM.Tests.RepositoryTests
         public void GetColumnsTest()
         {
             var rec = AuditTableRepository.GetColumns("ah_rs_award");
+            Assert.NotNull(rec);
+        }
+
+        [Fact]
+        public void GetAuditTableRecordsWithAuditParam001AwardTest()
+        {
+            var auditParam = new AuditParam
+            {
+                TableName = "ah_rs_award",
+                CompanyId = 153560,
+                Columns = new []{"rsawardid, awarddate, awardnumber, vestingscheduleid, vestingtemplateid"},
+                DefaultParentWhere = "a.companyid = :defaultCompanyId"
+            };
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 153560, auditParam);
+            Assert.NotNull(rec);
+        }
+
+        [Fact]
+        public void GetAuditTableRecordsWithAuditParam001VestingScheduleTest()
+        {
+            var auditParam = new AuditParam
+            {
+                TableName = "ah_bs_vesting_schedule",
+                CompanyId = 153560,
+                Columns = new []{"vestingscheduleid, vestingyears, lastmodroleid, asofdate, status"},
+                DefaultParentWhere = "a.companyid = :defaultCompanyId"
+            };
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 153560, auditParam);
             Assert.NotNull(rec);
         }
     }

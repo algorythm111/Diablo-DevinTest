@@ -59,6 +59,8 @@
     <Compile Include="Accounting\ValuationAssumptions\PeerGroupTickerPriceDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValuesDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetailsDTO.cs" />
+    <Compile Include="Audits\AuditParamDTO.cs" />
+    <Compile Include="AuditTable\GenericResponse.cs" />
     <Compile Include="AuditHistory\AuditNodeDTO.cs" />
     <Compile Include="AuditHistory\AuditTypeDTO.cs" />
     <Compile Include="AuditHistory\GenericResponse.cs" />
@@ -456,6 +458,7 @@
     </None>
     <None Include="packages.config" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
