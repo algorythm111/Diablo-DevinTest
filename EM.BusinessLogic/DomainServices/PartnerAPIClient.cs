@@ -41,7 +41,7 @@ namespace EM.BusinessLogic.DomainServices
         /// <exception cref="HttpRequestException">The HTTP response was unsuccessful.</exception>
         /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
         public async Task<BalanceAndPositions> GetAccountBalanceAndPositionsAsync(string accountNumber,
-            string tickerSymbol, CancellationToken token = default(CancellationToken))
+            string tickerSymbol, CancellationToken token = default)
         {
             if (string.IsNullOrWhiteSpace(accountNumber)) {
                 throw new ArgumentException("Account number is requried", nameof(accountNumber));
@@ -54,69 +54,49 @@ namespace EM.BusinessLogic.DomainServices
             await RequestToken().ConfigureAwait(false);
 
             var uriBuilder = new UriBuilder(_baseUrl)
-                             {
-                                 Path = string.Format(GetPartnerDictionaryKeyValue(BalanceAndPositionsApiUrlKey), accountNumber),
-                                 Query = $"tickerSymbol={tickerSymbol}"
-                             };
+            {
+                Path = string.Format(GetPartnerDictionaryKeyValue(BalanceAndPositionsApiUrlKey), accountNumber),
+                Query = $"tickerSymbol={tickerSymbol}"
+            };
 
-            using (var request = new HttpRequestMessage(HttpMethod.Get, uriBuilder.ToString())) {
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
-                request.Headers.Accept.Clear();
-                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-
-                using (var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token)) {
-                    response.EnsureSuccessStatusCode();
-                    return await ReadResponseStreamAsync<BalanceAndPositions>(response);
-                }
+            using (var request = new HttpRequestMessage(HttpMethod.Get, uriBuilder.ToString())) 
+            using (var response = await SendHttpMessage(request, token).ConfigureAwait(false)) {
+                response.EnsureSuccessStatusCode();
+                return await ReadResponseStreamAsync<BalanceAndPositions>(response).ConfigureAwait(false);
             }
         }
 
+
+
         public async Task<T> SendDepositRequestAsync<T>(string jsonRequest)
         {
-            await RequestToken();
+            await RequestToken().ConfigureAwait(false);
             var sharesDepositUrl = GetPartnerDictionaryKeyValue("LS_SharesDepositUrl");
             string url = string.Format("{0}{1}", _baseUrl, sharesDepositUrl);
             using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, url))
             {
-                msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
-                msg.Headers.Accept.Clear();
-                msg.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 msg.Content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
-                using (var response = await httpClient.SendAsync(msg, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+                using (var response = await SendHttpMessage(msg, default).ConfigureAwait(false))
                 {
-                    using (Stream responseStream = response.Content.ReadAsStreamAsync().Result)
-                    using (StreamReader sr = new StreamReader(responseStream))
-                    using (JsonReader jr = new JsonTextReader(sr))
-                    {
-                        JsonSerializer serializer = new JsonSerializer();
-                        var deserializedResponse = serializer.Deserialize<T>(jr);
-                        return deserializedResponse;
-                    }
+                    response.EnsureSuccessStatusCode();
+                    return await ReadResponseStreamAsync<T>(response);
                 }
             }
         }
 
         public async Task<bool> SendRSSaleRequestAsync(string jsonRequest)
         {
-            await RequestToken();
+            await RequestToken().ConfigureAwait(false);
             var rsSaleRequestsUrl = GetPartnerDictionaryKeyValue("LS_RSSaleRequestUrl");
             string url = string.Format("{0}{1}", _baseUrl, rsSaleRequestsUrl);
             using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, url))
             {
-                msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
-                msg.Headers.Accept.Clear();
-                msg.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 msg.Content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
-                using (var response = await httpClient.SendAsync(msg, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+                using (var response = await SendHttpMessage(msg, default).ConfigureAwait(false))
                 {
-                    if (response.StatusCode == HttpStatusCode.OK
-                    ||  response.StatusCode == HttpStatusCode.Accepted)
-                    {
-                        return true;
-                    }
+                    return response.IsSuccessStatusCode;
                 }
             }
-            return false;
         }
 
         public async Task<bool> SendUpdateLotsRequestAsync(string jsonRequest)
@@ -126,27 +106,18 @@ namespace EM.BusinessLogic.DomainServices
             string url = string.Format("{0}{1}", _baseUrl, updateLotsRequestUrl);
             using (HttpRequestMessage msg = new HttpRequestMessage(new HttpMethod("PATCH"), url))
             {
-                msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
-                msg.Headers.Accept.Clear();
-                msg.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 msg.Content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
-                using (var response = await httpClient.SendAsync(msg, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+                using (var response = await SendHttpMessage(msg, default).ConfigureAwait(false))
                 {
-                    if (response.StatusCode == HttpStatusCode.OK
-                    || response.StatusCode == HttpStatusCode.Accepted)
-                    {
-                        return true;
-                    }
+                    return response.IsSuccessStatusCode;
                 }
             }
-            return false;
         }
 
         public int GetMaxApiRetries()
         {
             return int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out int retryCount) ? retryCount : DEFAULT_MAX_RETRIES;
         }
-
 
         private string GetPartnerDictionaryKeyValue(string keyName)
         {
@@ -161,6 +132,21 @@ namespace EM.BusinessLogic.DomainServices
             return keyValue;
         }
 
+        private async Task<HttpResponseMessage> SendHttpMessage(HttpRequestMessage request, CancellationToken token)
+        {
+            var authorization = new AuthenticationHeaderValue("Bearer", _token);
+            return await SendHttpMessage(request, authorization, token);
+        }
+
+        private async Task<HttpResponseMessage> SendHttpMessage(HttpRequestMessage request, AuthenticationHeaderValue authHeader, CancellationToken token)
+        {
+            request.Headers.Authorization = authHeader;
+            request.Headers.Accept.Clear();
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            // TODO Polly retry
+            return await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+        }
+
         /// <summary>
         /// Reads the specified response message's content as a stream and returns the deserialized result.
         /// </summary>
@@ -170,59 +156,54 @@ namespace EM.BusinessLogic.DomainServices
         /// <returns>The deserialized <typeparamref name="TResult"/> object.</returns>
         private static async Task<TResult> ReadResponseStreamAsync<TResult>(HttpResponseMessage response)
         {
-            using (var stream = await response.Content.ReadAsStreamAsync()) {
-                using (var reader = new StreamReader(stream)) {
-                    using (var jsonReader = new JsonTextReader(reader)) {
-                        var serializer = new JsonSerializer();
-                        return serializer.Deserialize<TResult>(jsonReader);
-                    }
-                }
+            using (var stream = await response.Content.ReadAsStreamAsync()) 
+            using (var reader = new StreamReader(stream)) 
+            using (var jsonReader = new JsonTextReader(reader))
+            { 
+                var serializer = new JsonSerializer();
+                return serializer.Deserialize<TResult>(jsonReader);
             }
         }
 
         private async Task RequestToken()
         {
             // Request new token if token is null or expired
-            if (string.IsNullOrEmpty(_token) || _tokenExpiration < DateTime.Now)
+            if (!string.IsNullOrEmpty(_token) && _tokenExpiration >= DateTime.Now)
             {
-                string accessToken = string.Empty;
-                string username = GetPartnerDictionaryKeyValue("LS_RequestTokenUserName");
-                string password = GetPartnerDictionaryKeyValue("LS_RequestTokenPassword");
-                string tokenUrl = GetPartnerDictionaryKeyValue("LS_RequestTokenURL");
-                string grantType = GetPartnerDictionaryKeyValue("LS_RequestTokenGrantType");
-                string contentType = GetPartnerDictionaryKeyValue("LS_RequestTokenContentType");
-                string tokenKeyName = GetPartnerDictionaryKeyValue("LS_RequestTokenKeyName");
+                return;
+            }
 
-                string url = string.Format("{0}{1}", _baseUrl, tokenUrl);
-                using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, url))
+            string accessToken = string.Empty;
+            string username = GetPartnerDictionaryKeyValue("LS_RequestTokenUserName");
+            string password = GetPartnerDictionaryKeyValue("LS_RequestTokenPassword");
+            string tokenUrl = GetPartnerDictionaryKeyValue("LS_RequestTokenURL");
+            string grantType = GetPartnerDictionaryKeyValue("LS_RequestTokenGrantType");
+            string contentType = GetPartnerDictionaryKeyValue("LS_RequestTokenContentType");
+            string tokenKeyName = GetPartnerDictionaryKeyValue("LS_RequestTokenKeyName");
+
+            string url = string.Format("{0}{1}", _baseUrl, tokenUrl);
+            using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, url))
+            {
+                var authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}")));
+                msg.Content = new StringContent(string.Format("grant_type={0}", grantType), Encoding.UTF8, contentType);
+                using (var response = await SendHttpMessage(msg, authorization, default).ConfigureAwait(false))
+                using (Stream responseStream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                using (StreamReader sr = new StreamReader(responseStream))
+                using (JsonReader jr = new JsonTextReader(sr))
                 {
-                    msg.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}")));
-                    msg.Headers.Accept.Clear();
-                    msg.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                    msg.Content = new StringContent(string.Format("grant_type={0}", grantType), Encoding.UTF8, contentType);
-                    using (var response = await httpClient.SendAsync(msg, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+                    JsonSerializer serializer = new JsonSerializer();
+                    var jsonResponse = serializer.Deserialize<Dictionary<string, string>>(jr);
+                    if (jsonResponse != null)
                     {
-                        using (Stream responseStream = response.Content.ReadAsStreamAsync().Result)
-                        using (StreamReader sr = new StreamReader(responseStream))
-                        using (JsonReader jr = new JsonTextReader(sr))
+                        if (jsonResponse.ContainsKey(tokenKeyName) && !string.IsNullOrWhiteSpace(jsonResponse[tokenKeyName]))
                         {
-                            JsonSerializer serializer = new JsonSerializer();
-                            var jsonResponse = serializer.Deserialize<Dictionary<string, string>>(jr);
-                            if (jsonResponse != null)
-                            {
-                                if (jsonResponse.ContainsKey(tokenKeyName)
-                                && !string.IsNullOrWhiteSpace(jsonResponse[tokenKeyName]))
-                                {
-                                    _token = jsonResponse[tokenKeyName];
-                                }
+                            _token = jsonResponse[tokenKeyName];
+                        }
 
-                                if (jsonResponse.ContainsKey(KeyExpiresIn)
-                                && !string.IsNullOrWhiteSpace(jsonResponse[KeyExpiresIn]))
-                                {
-                                    var secondsToLive = int.Parse(jsonResponse[KeyExpiresIn]);
-                                    _tokenExpiration = DateTime.Now.AddSeconds(secondsToLive);
-                                }
-                            }
+                        if (jsonResponse.ContainsKey(KeyExpiresIn) && !string.IsNullOrWhiteSpace(jsonResponse[KeyExpiresIn]))
+                        {
+                            var secondsToLive = int.Parse(jsonResponse[KeyExpiresIn]);
+                            _tokenExpiration = DateTime.Now.AddSeconds(secondsToLive);
                         }
                     }
                 }
