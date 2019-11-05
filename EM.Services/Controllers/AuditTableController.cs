@@ -249,5 +249,26 @@ namespace EM.Services.Controllers
             }
         }
 
+        /// <summary>
+        /// Returns list of audit section types
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("types")]
+        [ResponseType(typeof(MetaData<List<dynamic>>))]
+        public HttpResponseMessage GetAuditSectionTypes()
+        {
+            try
+            {
+                var auditTypes = _auditTableRepository.GetAuditTypes();
+                var response = Request.CreateResponseMessage(auditTypes);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error retrieving audit types.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieving audit types");
+            }
+        }
     }
 }

@@ -305,6 +305,39 @@ namespace EM.Entities.Repositories
             }
         }
 
+        public List<dynamic> GetAuditTypes()
+        {
+            return GetAuditTypesRequest().ToList();
+        }
+
+        private IEnumerable<dynamic> GetAuditTypesRequest()
+        {
+            using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
+            {
+                var sql = new StringBuilder($"select * from AH_AUDIT_TYPE");
+
+                using (var command = new OracleCommand(sql.ToString(), con))
+                {
+                    con.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            yield return GetDynamicData(reader);
+                        }
+                    }
+
+                    //commit after select
+                    command.CommandText = "commit";
+                    command.CommandType = CommandType.Text;
+                    command.ExecuteNonQuery();
+
+                    con.Close();
+                }
+
+            }
+        }
+
         private dynamic GetDynamicData(OracleDataReader reader)
         {
             var expandoObject = new ExpandoObject() as IDictionary<string, object>;

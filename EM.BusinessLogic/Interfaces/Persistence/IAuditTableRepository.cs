@@ -23,5 +23,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IDictionary<int, string> GetCompanies();
 
         List<dynamic> GetColumns(string tableName);
+        List<dynamic> GetAuditTypes();
     }
 }

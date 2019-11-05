@@ -4,9 +4,9 @@
 
     angular.module('reports.audit').controller('auditFiltersController', dirFn);
 
-    dirFn.$inject = ["$state", "auditSvc"];
+    dirFn.$inject = ["$state", "auditSvc", "$localStorage"];
 
-    function dirFn($state, auditSvc) {
+    function dirFn($state, auditSvc, $localStorage) {
         var vm = this;
         vm.service = auditSvc;
         vm.service.currentState = $state;
@@ -14,6 +14,7 @@
         if (!vm.service.currentNode) {
             $state.go("Trees");
         }
+        vm.isSupport = $localStorage["userProfileLocal"].certentSupport;
         vm.nodeItem = vm.service.currentNode.nodeDataItem;
         vm.filters = []; 
         vm.selectButtonDisable = true;
@@ -26,10 +27,22 @@
         vm.currentAvailableColumns = [];
 
         while (vm.nodeItem != null) {
-            vm.filters.push(vm.nodeItem.data);
-            vm.filters.reverse();
+            var node = vm.nodeItem.data;
+            if (!vm.isSupport) {
+                node.keys = node.keys.filter(function(value) {
+                    if (value.toUpperCase().includes("ID")) {
+                        return false;
+                    } else {
+                        return true;
+                    }
+                });
+            }
+            if (node.keys.length !== 0) {
+                vm.filters.push(node);
+            }
             vm.nodeItem = vm.nodeItem.parent;
         }
+        vm.filters.reverse();
 
         if (vm.service.previousNode === null || vm.service.currentNode.nodeDataItem.data.name !== vm.service.previousNode.nodeDataItem.data.name) {
             var loadPromise = vm.service.loadColmnDef();
@@ -37,13 +50,15 @@
                 var buildColumns = [];
                 vm.service.selectedCols = [];
                 results.data.forEach(function (item) {
-                    buildColumns.push({
-                        field: item.columN_NAME.toLowerCase(),
-                        displayName: item.columN_NAME,
-                        visible: true,
-                    });
-                    vm.service.dataTypes[item.columN_NAME] = item.datA_TYPE;
-                    vm.service.selectedCols.push(item.columN_NAME);
+                    if (item.columN_NAME.toUpperCase() !== "AUDID") {
+                        buildColumns.push({
+                            field: item.columN_NAME.toLowerCase(),
+                            displayName: item.columN_NAME,
+                            visible: true,
+                        });
+                        vm.service.dataTypes[item.columN_NAME] = item.datA_TYPE;
+                        vm.service.selectedCols.push(item.columN_NAME);
+                    }
                 });
                 vm.service.columnDefs = buildColumns;
                 vm.defaultCols = vm.service.selectedCols.slice();

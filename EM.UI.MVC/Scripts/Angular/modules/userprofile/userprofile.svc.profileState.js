@@ -36,6 +36,7 @@
         me.companyCity = "";
         me.companyState = "";
         me.certentEmployee = false;
+        me.certentSupport = false;
         me.showChangePasswordLink = false;
         me.showChat = false;
         me.defaultSchema = "";
@@ -94,6 +95,7 @@
             me.enableSeedCapital = false;
             me.enableTotango = false;
             me.enablePGV = false;
+            me.certentSupport = false;
             me.sharePrecision = 0;
         }
 
@@ -173,7 +175,7 @@
                     me.hideInteractive = result.company.hideInteractive;
                     me.hideInteractiveV1 = result.company.hideInteractiveV1;
                     me.enableLongShares = result.company.enableLongShares;
-
+                    me.certentSupport = result.certentSupport;
                     saveToCache();
                     me.initializing = false;
                     me.initialized = true;
@@ -233,6 +235,7 @@
             me.enableTotango = me.storage["enableTotango"];
             me.enablePGV = me.storage["enablePGV"];
             me.sharePrecision = me.storage["sharePrecision"];
+            me.certentSupport = me.storage["certentSupport"];
         }
 
         function saveToCache() {
@@ -284,6 +287,7 @@
             me.storage["enableTotango"] = me.enableTotango;
             me.storage["enablePGV"] = me.enablePGV;
             me.storage["sharePrecision"] = me.sharePrecision;
+            me.storage["certentSupport"] = me.certentSupport;
         }
 
     }

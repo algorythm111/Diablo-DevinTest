@@ -30,5 +30,6 @@ namespace EM.DTO.Users
         public bool EnableSeedCapital { get; set; }
         public bool EnableTotango { get; set; }
         public int SharePrecision { get; set; }
+        public bool CertentSupport { get; set; }
     }
 }
