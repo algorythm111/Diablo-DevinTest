@@ -96,9 +96,9 @@
             return cols;
         }
 
-        vm.clickAvailableColumn = function (column, $event) {
+        vm.clickAvailableColumn = function(column, $event) {
             var columnsToAdd = [];
-            if ($event.shiftKey && vm.previouslySelectedIndex != -1) {
+            if ($event.shiftKey && vm.previouslySelectedIndex !== -1) {
                 var firstIndex = vm.previouslySelectedIndex;
                 var secondIndex = vm.service.availableCols.indexOf(column);
                 if (vm.service.availableCols.indexOf(column) < vm.previouslySelectedIndex) {
@@ -114,7 +114,7 @@
                 columnsToAdd.push(column);
             }
             vm.previouslySelectedIndex = vm.service.availableCols.indexOf(column);
-            columnsToAdd.forEach(function (column) {
+            columnsToAdd.forEach(function(column) {
                 if (vm.currentAvailableColumns.indexOf(column) > -1) {
                     var index = vm.currentAvailableColumns.indexOf(column);
                     if (!$event.shiftKey) {
@@ -124,11 +124,11 @@
                     vm.currentAvailableColumns.push(column);
                 }
             });
-        }
+        };
 
-        vm.clickSelectedColumn = function (column, $event) {
+        vm.clickSelectedColumn = function(column, $event) {
             var columnsToAdd = [];
-            if ($event.shiftKey && vm.previouslySelectedIndex != -1) {
+            if ($event.shiftKey && vm.previouslySelectedIndex !== -1) {
                 var firstIndex = vm.previouslySelectedIndex;
                 var secondIndex = vm.service.selectedCols.indexOf(column);
                 if (vm.service.selectedCols.indexOf(column) < vm.previouslySelectedIndex) {
@@ -144,7 +144,7 @@
                 columnsToAdd.push(column);
             }
             vm.previouslySelectedIndex = vm.service.selectedCols.indexOf(column);
-            columnsToAdd.forEach(function (column) {
+            columnsToAdd.forEach(function(column) {
                 if (vm.currentSelectedColumns.indexOf(column) > -1) {
                     var index = vm.currentSelectedColumns.indexOf(column);
                     if (!$event.shiftKey) {
@@ -154,11 +154,11 @@
                     vm.currentSelectedColumns.push(column);
                 }
             });
-        }
+        };
 
-        vm.selectAvailableColumn = function () {
+        vm.selectAvailableColumn = function() {
             if (vm.currentAvailableColumns.length > 0) {
-                vm.currentAvailableColumns.forEach(function (column) {
+                vm.currentAvailableColumns.forEach(function(column) {
                     vm.service.selectedCols.push(column);
                     var removalIndex = vm.service.availableCols.indexOf(column);
                     vm.service.availableCols.splice(removalIndex, 1);
@@ -169,11 +169,11 @@
                 vm.currentAvailableColumns = [];
             }
             vm.previouslySelectedIndex = -1;
-        }
+        };
 
-        vm.unselectSelectedColumn = function () {
+        vm.unselectSelectedColumn = function() {
             if (vm.currentSelectedColumns.length > 0) {
-                vm.currentSelectedColumns.forEach(function (column) {
+                vm.currentSelectedColumns.forEach(function(column) {
                     vm.service.availableCols.push(column);
                     var removalIndex = vm.service.selectedCols.indexOf(column);
                     vm.service.selectedCols.splice(removalIndex, 1);
@@ -185,12 +185,12 @@
                 vm.currentSelectedColumns = [];
             }
             vm.previouslySelectedIndex = -1;
-        }
+        };
 
-        vm.reset = function () {
+        vm.reset = function() {
             vm.service.selectedCols = vm.defaultCols;
             vm.service.availableCols = [];
-        }
+        };
 
     }
 })();

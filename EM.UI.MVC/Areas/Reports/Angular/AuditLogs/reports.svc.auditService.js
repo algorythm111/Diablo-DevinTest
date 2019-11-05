@@ -2,8 +2,8 @@
 
     angular.module("reports.audit").service("auditSvc", svcFn);
 
-    svcFn.$inject = ["auditGatewaySvc", "$state"];
-    function svcFn(auditGatewaySvc, $state) {
+    svcFn.$inject = ["auditGatewaySvc", "$state", "uiAlertsService"];
+    function svcFn(auditGatewaySvc, $state, uiAlertsService) {
         var vm = this;
         vm.currentNode = null;
         vm.previousNode = null;
@@ -182,25 +182,32 @@
         };
         vm.selectedTreeType = vm.treeTypes["Award"];
 
-        vm.nextStep = function () {
-            if (vm.currentState.includes("Trees")) {
+        vm.nextStep = function() {
+            uiAlertsService.clearAlerts();
+            if (!vm.currentNode) {
+                uiAlertsService.createErrorAlert("A node must be selected.");
+            } else if (vm.currentState.includes("Trees")) {
                 $state.go("Filters");
             } else if (vm.currentState.includes("Filters")) {
                 $state.go("Records");
             }
-        }
+        };
 
-        vm.previousStep = function () {
+        vm.previousStep = function() {
             if (vm.currentState.includes("Records")) {
                 $state.go("Filters");
             } else if (vm.currentState.includes("Filters")) {
                 $state.go("Trees");
             }
-        }
+        };
 
-        vm.loadColmnDef = function () {
+        vm.startOver = function () {
+            $state.go("Trees");
+        };
+
+        vm.loadColmnDef = function() {
             return vm.gateway.getColumnDefinitions(vm.currentNode.nodeDataItem.data.audit_table);
-        }
+        };
 
         vm.loadAuditRecords = function (filters, dataTypes) {
             return vm.gateway.getAuditRecords(vm.currentNode.nodeDataItem.data.audit_table.toUpperCase(), vm.selectedCols, 100, 1, JSON.stringify(filters), JSON.stringify(dataTypes));

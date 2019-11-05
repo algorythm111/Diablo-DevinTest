@@ -7,56 +7,65 @@
     <div ng-controller="reportAuditHeaderController as headerCtrl">
         <div class="container-fluid title-bar-container">
 
-            <div class="row title-bar">
+            <div class="row title-bar static-first-row">
                 <div class="col-sm-4 pull-left">
                     <h1>
-                        <span class="disabled-gray">Audit Logs</span>
+                        <span class="disabled-gray">AUDIT LOGS</span>
                     </h1>
                 </div>
             </div>
 
-            <div class="row">
+            <div class="row static-third-row">
                 <div class="col-sm-6 col-sm-offset-3 top-buffer">
-                     <!-- TODO add alerts if needed -->
+                    <form-alert class="borderless"></form-alert>
                 </div>
             </div>
 
-            <div class="row">
+            <div class="row static-second-row">
                 <div class="col-sm-8">
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
                         <li role="presentation">
-                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Trees') ? 'tab-title-active': ''">1. SELECT TREE</a>
+                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Trees') ? 'tab-title-active': ''">1. SELECT AUDIT TYPE</a>
                         </li>
                         <li role="presentation">
-                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Filters') ? 'tab-title-active': ''">2. SET FILTERS</a>
+                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Filters') ? 'tab-title-active': ''">2. SET INITIAL FILTERS &amp; COLUMNS</a>
                         </li>
                         <li role="presentation">
                             <a role="tab" ng-class="headerCtrl.service.currentState.includes('Records') ? 'tab-title-active': ''">3. VIEW RECORDS</a>
                         </li>
                     </ul>
                 </div>
-                <div class="col-sm-2 col-sm-offset-2" ng-cloak>
-                    <button type="button" 
-                            class="btn btn-default" 
-                            ng-disabled="headerCtrl.service.currentState.includes('Trees')"
-                            ng-click="headerCtrl.service.previousStep()">BACK</button>
+                <div class="col-sm-4 text-right" ng-cloak>
+                    <div class="form form-group">
+                        <button type="button"
+                                class="btn btn-default"
+                                ng-disabled="headerCtrl.service.currentState.includes('Trees')"
+                                ng-click="headerCtrl.service.startOver()">START OVER</button>
 
-                    <button type="button" 
-                            class="btn btn-primary" 
-                            ng-click="headerCtrl.service.nextStep()"
-                            ng-disabled="headerCtrl.service.currentState.includes('Records')">NEXT
-                    </button>
+                        <button type="button"
+                                class="btn btn-default"
+                                ng-disabled="headerCtrl.service.currentState.includes('Trees')"
+                                ng-click="headerCtrl.service.previousStep()">BACK</button>
+
+                        <button type="button"
+                                class="btn btn-primary"
+                                ng-click="headerCtrl.service.nextStep()"
+                                ng-disabled="headerCtrl.service.currentState.includes('Records')">NEXT</button>
+                    </div>
+                    
                 </div>
             </div>
 
         </div>
         
         <div class="row-spacer"></div>
-        <div class="container full-width">
+        <div class="container static-header-view-container full-width">
             <treasure-overlay-spinner active="!headerCtrl.service.isInitialized">
                 <div class="row">
                     <div class="col-sm-12">
+
                         <div ui-view></div>
+
                     </div>
                 </div>
             </treasure-overlay-spinner>

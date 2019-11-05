@@ -1,45 +1,18 @@
-﻿
-<div class="card card-default">
-    <div class="row">
-        <div class="col-sm-6">
-            <div class="card-heading no-border no-border">Set Filters: </div>
-        </div>
-    </div>
+﻿<div class="col-sm-7">
+    <div ng-repeat="filter in ctrl.filters track by $index">
+        <div class="card card-default">
+            <div class="card-heading no-border no-border">
+                {{filter.name | uppercase}} FILTERS
+            </div>
 
-    <hr class="settings-perfcycles-divider" />
-    
-    <div ng-form="ctrl.service.filtersForm">
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="card-body">
-                    <div>
-                        <h4>Audit</h4>
-                        <div class="row">
-                            <div class="col-md-3">
-                                <label class="form-label">Login Id:</label>
-                                <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['Audit']['loginid']" id="audit-loginid" />
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Role Name:</label>
-                                <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['Audit']['rolename']" id="audit-rolename" />
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Company Name:</label>
-                                <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['Audit']['companyname']" id="audit-companyname" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div ng-repeat="filter in ctrl.filters track by $index">
-                        <h4>{{filter.name}}</h4>
-                        <div class="row">
-                            <div class="col-md-3" ng-repeat="key in filter.keys">
-                                <label class="form-label">{{key}}:</label>
+            <hr class="settings-perfcycles-divider" />
+
+            <div ng-form="ctrl.service.filtersForm">
+                <div class="row">
+                    <div class="card-body">
+                        <div class="row col-sm-12">
+                            <div class="col-md-3" ng-repeat="key in filter.primary_keys">
+                                <label class="form-label">{{key | uppercase}}</label>
                                 <div class="form form-group">
                                     <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[filter.name][key]" id="{{filter.name}}-{{key}}" />
                                 </div>
@@ -52,58 +25,57 @@
     </div>
 </div>
 
-<div class="card card-default">
-    <div class="row">
-        <div class="col-sm-6">
-            <div class="card-heading no-border no-border">Column Chooser: </div>
-        </div>
-    </div>
 
-    <hr class="settings-perfcycles-divider" />
-
-    <div class="row">
-        <div class="col-sm-2 col-sm-offset-11">
-            <button class="btn btn-primary" type="button" ng-click="ctrl.reset()">Reset</button>
-        </div>
-    </div>
-
-    <div class="card-body">
+<div class="col-sm-5">
+    <div class="card card-default">
         <div class="row">
-            <div class="col-sm-5">
-                <h4>Available Columns</h4>
-            </div>
-            <div class="col-sm-2"></div>
-            <div class="col-sm-5">
-                <h4>Selected Columns</h4>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-sm-5">
-                <ul class="list-group bounded-height">
-                    <li ng-repeat="aCol in ctrl.service.availableCols track by $index" class="list-group-item"
-                        ng-click="ctrl.clickAvailableColumn(aCol, $event)" ng-class="{active:ctrl.currentAvailableColumns.indexOf(aCol) > -1}">{{aCol}}</li>
-                </ul>
-            </div>
-            <div class="col-sm-2">
-                <div class="row text-center">
-                    <button class="btn btn-default" ng-disabled="ctrl.currentAvailableColumns.length === 0" ng-click="ctrl.selectAvailableColumn()">
-                        <i class="fa fa-arrow-right"></i>
-                    </button>
-                </div>
-                <div class="row text-center">
-                    <button class="btn btn-default" ng-disabled="ctrl.currentSelectedColumns.length === 0" ng-click="ctrl.unselectSelectedColumn()">
-                        <i class="fa fa-arrow-left"></i>
-                    </button>
+            <div class="col-sm-12">
+                <div class="card-heading no-border no-border">
+                    SELECT WHICH COLUMNS TO VIEW
+                    <button class="btn btn-default pull-right" type="button" ng-click="ctrl.reset()">RESET COLUMNS</button>
                 </div>
             </div>
-            <div class="col-sm-5">
-                <ul class="list-group bounded-height" ui-sortable ng-model="ctrl.service.selectedCols">
-                    <li ng-repeat="sCol in ctrl.service.selectedCols track by $index" class="list-group-item"
-                        ng-click="ctrl.clickSelectedColumn(sCol, $event)" ng-class="{active: ctrl.currentSelectedColumns.indexOf(sCol) > -1}">{{sCol}}</li>
-                </ul>
+        </div>
+
+        <hr class="settings-perfcycles-divider" />
+
+        <div id="auditColumnChooser" class="card-body">
+            <div class="row">
+                <div class="col-sm-5">
+                    <label class="form-label">AVAILABLE COLUMNS</label>
+                    </div>
+                <div class="col-sm-2"></div>
+                <div class="col-sm-5">
+                    <label class="form-label">SELECTED COLUMNS</label>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-5">
+                    <ul class="list-group bounded-height">
+                        <li ng-repeat="aCol in ctrl.service.availableCols track by $index" class="list-group-item"
+                            ng-click="ctrl.clickAvailableColumn(aCol, $event)" ng-class="{active:ctrl.currentAvailableColumns.indexOf(aCol) > -1}">{{aCol}}</li>
+                    </ul>
+                </div>
+                <div class="col-sm-2">
+                    <div class="row text-center">
+                        <button class="btn btn-default" ng-disabled="ctrl.currentAvailableColumns.length === 0" ng-click="ctrl.selectAvailableColumn()">
+                            <i class="fa fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="row text-center">
+                        <button class="btn btn-default" ng-disabled="ctrl.currentSelectedColumns.length === 0" ng-click="ctrl.unselectSelectedColumn()">
+                            <i class="fa fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-sm-5">
+                    <ul class="list-group bounded-height" ui-sortable ng-model="ctrl.service.selectedCols">
+                        <li ng-repeat="sCol in ctrl.service.selectedCols track by $index" class="list-group-item"
+                            ng-click="ctrl.clickSelectedColumn(sCol, $event)" ng-class="{active: ctrl.currentSelectedColumns.indexOf(sCol) > -1}">{{sCol}}</li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
+
 </div>
-
-
