@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading;
@@ -14,11 +13,14 @@ namespace EM.BusinessLogic.DomainServices
 {
     public class PartnerAPIClient
     {
+        private static readonly HttpClient httpClient = new HttpClient();
+
+
+
         public const int DEFAULT_MAX_RETRIES = 3;
         private const string BalanceAndPositionsApiUrlKey = "LS_BalanceAndPositions";
         private const string KeyExpiresIn = "expires_in";
 
-        private static readonly HttpClient httpClient = new HttpClient();
         private Dictionary<string, string> _partnerDictionary { get; set; }
         private string _baseUrl { get; set; }
         private string _token { get; set; }
@@ -51,7 +53,7 @@ namespace EM.BusinessLogic.DomainServices
                 throw new ArgumentException("Ticker symbol is requried", nameof(tickerSymbol));
             }
 
-            await RequestToken().ConfigureAwait(false);
+            await RequestAndSetToken().ConfigureAwait(false);
 
             var uriBuilder = new UriBuilder(_baseUrl)
             {
@@ -66,11 +68,9 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
-
-
-        public async Task<T> SendDepositRequestAsync<T>(string jsonRequest)
+        public async Task<List<DepositResponse>> SendDepositRequestAsync(string jsonRequest)
         {
-            await RequestToken().ConfigureAwait(false);
+            await RequestAndSetToken().ConfigureAwait(false);
             var sharesDepositUrl = GetPartnerDictionaryKeyValue("LS_SharesDepositUrl");
             string url = string.Format("{0}{1}", _baseUrl, sharesDepositUrl);
             using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, url))
@@ -79,14 +79,14 @@ namespace EM.BusinessLogic.DomainServices
                 using (var response = await SendHttpMessage(msg, default).ConfigureAwait(false))
                 {
                     response.EnsureSuccessStatusCode();
-                    return await ReadResponseStreamAsync<T>(response);
+                    return await ReadResponseStreamAsync<List<DepositResponse>>(response);
                 }
             }
         }
 
         public async Task<bool> SendRSSaleRequestAsync(string jsonRequest)
         {
-            await RequestToken().ConfigureAwait(false);
+            await RequestAndSetToken().ConfigureAwait(false);
             var rsSaleRequestsUrl = GetPartnerDictionaryKeyValue("LS_RSSaleRequestUrl");
             string url = string.Format("{0}{1}", _baseUrl, rsSaleRequestsUrl);
             using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, url))
@@ -101,7 +101,7 @@ namespace EM.BusinessLogic.DomainServices
 
         public async Task<bool> SendUpdateLotsRequestAsync(string jsonRequest)
         {
-            await RequestToken();
+            await RequestAndSetToken().ConfigureAwait(false);
             var updateLotsRequestUrl = GetPartnerDictionaryKeyValue("LS_UpdateLotsUrl");
             string url = string.Format("{0}{1}", _baseUrl, updateLotsRequestUrl);
             using (HttpRequestMessage msg = new HttpRequestMessage(new HttpMethod("PATCH"), url))
@@ -165,7 +165,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
-        private async Task RequestToken()
+        private async Task RequestAndSetToken()
         {
             // Request new token if token is null or expired
             if (!string.IsNullOrEmpty(_token) && _tokenExpiration >= DateTime.Now)
@@ -173,7 +173,6 @@ namespace EM.BusinessLogic.DomainServices
                 return;
             }
 
-            string accessToken = string.Empty;
             string username = GetPartnerDictionaryKeyValue("LS_RequestTokenUserName");
             string password = GetPartnerDictionaryKeyValue("LS_RequestTokenPassword");
             string tokenUrl = GetPartnerDictionaryKeyValue("LS_RequestTokenURL");
@@ -181,32 +180,40 @@ namespace EM.BusinessLogic.DomainServices
             string contentType = GetPartnerDictionaryKeyValue("LS_RequestTokenContentType");
             string tokenKeyName = GetPartnerDictionaryKeyValue("LS_RequestTokenKeyName");
 
+            string key = $"{tokenUrl}_{username}_{password}";
+
+
             string url = string.Format("{0}{1}", _baseUrl, tokenUrl);
             using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, url))
             {
                 var authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}")));
                 msg.Content = new StringContent(string.Format("grant_type={0}", grantType), Encoding.UTF8, contentType);
                 using (var response = await SendHttpMessage(msg, authorization, default).ConfigureAwait(false))
-                using (Stream responseStream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
-                using (StreamReader sr = new StreamReader(responseStream))
-                using (JsonReader jr = new JsonTextReader(sr))
                 {
-                    JsonSerializer serializer = new JsonSerializer();
-                    var jsonResponse = serializer.Deserialize<Dictionary<string, string>>(jr);
-                    if (jsonResponse != null)
+                    if (!response.IsSuccessStatusCode)
                     {
-                        if (jsonResponse.ContainsKey(tokenKeyName) && !string.IsNullOrWhiteSpace(jsonResponse[tokenKeyName]))
-                        {
-                            _token = jsonResponse[tokenKeyName];
-                        }
-
-                        if (jsonResponse.ContainsKey(KeyExpiresIn) && !string.IsNullOrWhiteSpace(jsonResponse[KeyExpiresIn]))
-                        {
-                            var secondsToLive = int.Parse(jsonResponse[KeyExpiresIn]);
-                            _tokenExpiration = DateTime.Now.AddSeconds(secondsToLive);
-                        }
+                        resetTokenAndExpiration();
+                        return;
                     }
+
+                    var jsonResponse = await ReadResponseStreamAsync<Dictionary<string, string>>(response).ConfigureAwait(false);
+                    if (jsonResponse == null)
+                    {
+                        resetTokenAndExpiration();
+                        return;
+                    }
+
+                    _token = jsonResponse.TryGetValue(tokenKeyName, out string tokenValue) ? tokenValue : null;
+                    _tokenExpiration = jsonResponse.TryGetValue(KeyExpiresIn, out string expIn) && int.TryParse(expIn, out int expiresIn) ?
+                        DateTime.Now.AddSeconds(expiresIn) :
+                        _tokenExpiration;
                 }
+            }
+
+            void resetTokenAndExpiration()
+            {
+                _token = null;
+                _tokenExpiration = DateTime.Now.AddDays(-1);
             }
         }
     }

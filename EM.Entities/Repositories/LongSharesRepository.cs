@@ -2181,7 +2181,7 @@ namespace EM.Entities.Repositories
             // Send Shares Deposit Requests
             // TODO try catch and retries
             var jsonRequest = JsonConvert.SerializeObject(sharesDepositRequests);
-            var depositResponseTask = partnerApiClient.SendDepositRequestAsync<List<DepositResponse>>(jsonRequest);
+            var depositResponseTask = partnerApiClient.SendDepositRequestAsync(jsonRequest);
             depositResponseTask.Wait();
             var depositResponse = depositResponseTask.Result;
 
