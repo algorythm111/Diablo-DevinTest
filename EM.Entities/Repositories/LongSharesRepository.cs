@@ -22,7 +22,6 @@ using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using Hangfire;
 using LinqKit;
-using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
@@ -30,7 +29,6 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -1115,7 +1113,7 @@ namespace EM.Entities.Repositories
                 var response = client.GetAccountBalanceAndPositionsAsync(accountNumber, ticker).Result;
                 hasCashBalance = response != null && response.CashBalance > 0 && response.CashBalance >= totalCost;
             }
-            catch (HttpRequestException exception)
+            catch (Exception exception)
             {
                 Log.Error("An error occurred attempting to check account cash balance and positions", exception);
             }
