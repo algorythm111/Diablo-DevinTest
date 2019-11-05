@@ -11,6 +11,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.LongShares;
 using EM.Entities.Exercises;
@@ -44,6 +45,7 @@ namespace EM.Entities.Repositories
         private readonly IBrokerRepository _brokerRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly ITransactionRepository _transactionRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly IXignite _xignite;
         private readonly IFIXService _fixService;
@@ -56,7 +58,8 @@ namespace EM.Entities.Repositories
 
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
-            IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
+            IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository, 
+            ITransactionRepository transactionRepository,
             LongSharesEnumTranslator longSharesEnumTranslator, IXignite xignite, IFIXService fixService) : base(databaseContext)
         {
             _awardEnumTranslator = new AwardEnumTranslator();
@@ -64,6 +67,7 @@ namespace EM.Entities.Repositories
             _brokerRepository = brokerRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _featureRepository = featureRepository;
+            _transactionRepository = transactionRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
             _xignite = xignite;
             _fixService = fixService;
@@ -490,7 +494,7 @@ namespace EM.Entities.Repositories
                                     .OrderBy(l => l.EVENTID)
                                     .ToList();
 
-                                // Process all queued shares deposit transactions for Option Exercises 
+                                // Process all queued shares deposit transactions 
                                 ProcessQueuedSharesDepositItems(partnerApiClient, issuer.COMPANYID.ToInt(), entities);
 
                                 // Process all queued RS Sale Requests
@@ -849,9 +853,8 @@ namespace EM.Entities.Repositories
             }
 
             var result = new SaveResult();
-            var enumSourceEvent = _lsEnumTranslator.TranslateLotSource(sourceEvent);
-
-            switch (enumSourceEvent)
+            var lotSource = _lsEnumTranslator.TranslateLotSource(sourceEvent);
+            switch (lotSource)
             {
                 case LotSource.OptionExercise:
                      return(CreateLotForOptionExercise(companyId, equityHolderId, sourceId, sourceEvent));
@@ -1357,7 +1360,11 @@ namespace EM.Entities.Repositories
                 {
                     if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise))
                     {
-                        lsEventLog.NUMBEROFSHARES = lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED;
+                        var taxpaymentmethod = _taxEnumTranslator.TranslateTaxPaymentMethod(lot.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD ?? "");
+                        var grantpaymentmethod = _awardEnumTranslator.TranslateAwardPaymentMethod(lot.BS__EMS_STOCK_OPTION_EXERCISE.GRANTPRICEPAYMENTMETHOD ?? "");
+                        var isWTC = (taxpaymentmethod == TaxPaymentMethod.WithholdToCover || grantpaymentmethod == AwardPaymentMethod.WithholdToCover);
+
+                        lsEventLog.NUMBEROFSHARES = (isWTC) ? lot.NUMBEROFSHARES.Value : lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED;
                     }
                     else if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease))
                     {
@@ -2035,6 +2042,16 @@ namespace EM.Entities.Repositories
                     depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.DEPOSIT_ID_NOT_FOUND);
                 }
 
+                // Validate if the SharesDepositRequest is already confirmed.
+                if (IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed), d.DepositID))
+                {
+                    // Update Result code
+                    depositConfirmedResult.Result = (int)ResultCodes.BAD_REQUEST;
+
+                    // Add error code to resultDetails
+                    depositConfirmedResult.ResultDetail.Add((int)ConfirmationError.DEPOSIT_REQUEST_CONFIRMED);
+                }
+
                 var lsLot = context.EMS_LONG_SHARES_LOTS.FirstOrDefault(a => a.LOTID == d.LotId);
                 if (lsLot != null)
                 {
@@ -2068,25 +2085,34 @@ namespace EM.Entities.Repositories
                     {
                         // Update Lot Status based on the sum of the Shares Deposit Confirmed successfully.
                         decimal totalSharesConfirmed = GetTotalSharesConfirmed(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed));
+                        var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+                        var lotSource = _lsEnumTranslator.TranslateLotSource(lsLot.ACQUISITIONSOURCE);
                         if (depositConfirmedResult.Result == (int)ResultCodes.SUCCESSFUL
                         &&  totalSharesConfirmed >= lsLot.NUMBEROFSHARES
-                        &&  lsLot.STATUS != _lsEnumTranslator.TranslateLotStatus(LotStatus.Active))
+                        &&  lsLot.STATUS != activeLotStatus)
                         {
                             // Check if Acquisition source is RSRelease and Tax Payment Method = STC
-                            var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
+                            var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);                            
                             if (lsLot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease)
                             &&  lsLot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == sellToCover)
                             {
                                 // Make sure RSSaleRequest is complete before setting Lot Status to 'Active'
                                 if (IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)))
                                 {
-                                    lsLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+                                    lsLot.STATUS = activeLotStatus;
                                 }
                             }
                             else
                             {
                                 // Update lot status to Active for other acquisition source 
-                                lsLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+                                lsLot.STATUS = activeLotStatus;
+                            }
+
+                            
+                            if (lsLot.STATUS == activeLotStatus  &&  lotSource == LotSource.OptionExercise)
+                            {
+                                // Check and update if the exercise status needs to be set to 'Settled'
+                                CheckUpdateExerciseStatus(lsLot.COMPANYID.ToInt(), lsLot.EXERCISEID.ToInt(), ExerciseStatus.Settled);
                             }
                         }
                     }
@@ -2114,6 +2140,33 @@ namespace EM.Entities.Repositories
             }
 
             return depositConfirmedResult;
+        }
+
+        private void CheckUpdateExerciseStatus(int companyId, int exerciseId, ExerciseStatus status)
+        {
+            // Get the OptionExercise record
+            var exercise = _transactionRepository.GetExercise(companyId, exerciseId);
+
+            // Set exercise status 
+            exercise.ExerciseStatus = status;
+
+            // Check payment method
+            AwardPaymentMethod[] qualifiedGrantPaymentMethods = new AwardPaymentMethod[]
+            {
+                AwardPaymentMethod.CashCheck, AwardPaymentMethod.FromAccount, AwardPaymentMethod.WithholdToCover
+            };
+
+            TaxPaymentMethod[] qualifiedTaxPaymentMethods = new TaxPaymentMethod[]
+            {
+                TaxPaymentMethod.CashCheck, TaxPaymentMethod.FromAccount, TaxPaymentMethod.WithholdToCover
+            };
+            
+            if (qualifiedGrantPaymentMethods.Contains(exercise.PaymentMethod)
+            &&  qualifiedTaxPaymentMethods.Contains(exercise.TaxPayment))
+            {
+                // Update exercise status to 'Settled'
+                _transactionRepository.UpdateExercise(companyId, 0, 0, exercise, false, true);
+            }
         }
 
         private void UpdateLotStatus(int lotId, string lotStatus)
@@ -2217,7 +2270,7 @@ namespace EM.Entities.Repositories
                     _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
                 entity.LASTMODDATETIME = DateTime.Now;
 
-                bool hasErrorDetails = d.ResultDetails != null && d.ResultDetails.Any();
+                bool hasErrorDetails = d.ResultDetail != null && d.ResultDetail.Any();
                 if (d.Result == (int)ResultCodes.SUCCESSFUL && !hasErrorDetails)
                 {
                     UpdateLotStatus(entity.LOTID.ToInt(), _lsEnumTranslator.TranslateLotStatus(LotStatus.Pending));
@@ -2228,7 +2281,7 @@ namespace EM.Entities.Repositories
                 {
                     if (hasErrorDetails)
                     {
-                        d.ResultDetails.ForEach(e =>
+                        d.ResultDetail.ForEach(e =>
                         {
                             // Add the resultdetails into the ems_long_shares_event_error
                             CreateLongSharesEventError(d.LotId, eventId.ToInt(), e);
