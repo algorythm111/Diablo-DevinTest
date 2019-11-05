@@ -1,4 +1,5 @@
 ﻿using System;
+using System.CodeDom;
 using System.Collections.Generic;
 using System.Data;
 using System.Dynamic;
@@ -307,14 +308,48 @@ namespace EM.Entities.Repositories
 
         public List<dynamic> GetAuditTypes()
         {
-            return GetAuditTypesRequest().ToList();
+            List<dynamic> dataTree = new List<dynamic>();
+            var types = GetAuditTypesRequest().ToList();
+            foreach (var type in types)
+            { 
+                dataTree.Add(new { name = type.TYPENAME, value = GetTypeTree(type.TYPENAME) });
+            }
+            return types;
+        }
+
+        private IEnumerable<dynamic> GetTypeTree(string treeName)
+        {
+            using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
+            {
+                var sql = new StringBuilder($"select * from AH_AUDIT_TYPE where ISVISIBLE = 'Y'");
+
+                using (var command = new OracleCommand(sql.ToString(), con))
+                {
+                    con.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            yield return GetDynamicData(reader);
+                        }
+                    }
+
+                    //commit after select
+                    command.CommandText = "commit";
+                    command.CommandType = CommandType.Text;
+                    command.ExecuteNonQuery();
+
+                    con.Close();
+                }
+
+            }
         }
 
         private IEnumerable<dynamic> GetAuditTypesRequest()
         {
             using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
             {
-                var sql = new StringBuilder($"select * from AH_AUDIT_TYPE");
+                var sql = new StringBuilder($"select * from AH_AUDIT_TYPE where ISVISIBLE = 'Y'");
 
                 using (var command = new OracleCommand(sql.ToString(), con))
                 {

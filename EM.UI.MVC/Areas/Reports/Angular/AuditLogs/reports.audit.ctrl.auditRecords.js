@@ -4,9 +4,9 @@
 
     angular.module('reports.audit').controller('auditRecordsController', dirFn);
 
-    dirFn.$inject = ["auditSvc", "$scope", "$uibModal", "$state"];
+    dirFn.$inject = ["auditSvc", "$scope", "$uibModal", "$state", "$location", "$sessionStorage"];
 
-    function dirFn(auditSvc, $scope, $uibModal, $state) {
+    function dirFn(auditSvc, $scope, $uibModal, $state, $location, $sessionStorage) {
         var vm = this;
         vm.service = auditSvc;
         vm.pageName = "Audit Records";
@@ -19,6 +19,9 @@
         if (!vm.service.currentNode) {
             $state.go("Trees");
         }
+
+        var storagePrefix = "ui-grid-" + $location.absUrl();
+        $sessionStorage[storagePrefix] = null;
 
         Object.values(vm.service.filterValues).forEach(function(entry) {
             Object.entries(entry).forEach(function (keyVal) {

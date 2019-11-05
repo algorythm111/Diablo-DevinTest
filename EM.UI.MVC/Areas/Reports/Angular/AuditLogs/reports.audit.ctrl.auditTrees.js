@@ -12,12 +12,9 @@
 
         vm.dataSourcePromise = vm.service.loadAuditTypes();
         vm.dataSourcePromise.then(function (results) {
-            foreach(item in results.data)
-            {
-                if (item.visibile === "Y") {
+            results.data.forEach(function(item) {
 
-                }
-            }
+            });
             vm.service.isInitialized = true;
         });
         vm.dataSourcePromise.catch(function(err) {

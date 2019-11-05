@@ -50,7 +50,7 @@
                 var buildColumns = [];
                 vm.service.selectedCols = [];
                 results.data.forEach(function (item) {
-                    if (item.columN_NAME.toUpperCase() !== "AUDID") {
+                    if (vm.isSupport || item.columN_NAME.toUpperCase() !== "AUDID") {
                         buildColumns.push({
                             field: item.columN_NAME.toLowerCase(),
                             displayName: item.columN_NAME,

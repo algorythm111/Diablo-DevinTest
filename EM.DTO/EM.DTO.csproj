@@ -59,7 +59,9 @@
     <Compile Include="Accounting\ValuationAssumptions\PeerGroupTickerPriceDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValuesDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetailsDTO.cs" />
-    <Compile Include="AuditTable\GenericResponse.cs" />
+    <Compile Include="AuditHistory\AuditNodeDTO.cs" />
+    <Compile Include="AuditHistory\AuditTypeDTO.cs" />
+    <Compile Include="AuditHistory\GenericResponse.cs" />
     <Compile Include="Awards\AwardFairValueOverrideDTO.cs" />
     <Compile Include="Awards\AwardOptionsDTO.cs" />
     <Compile Include="Awards\AwardProcessingDefaultDTO.cs" />

@@ -138,6 +138,8 @@
     <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="AuditHistory\AuditNode.cs" />
+    <Compile Include="AuditHistory\AuditType.cs" />
     <Compile Include="Awards\AwardAndOption.cs" />
     <Compile Include="Awards\AwardOptionFactory.cs" />
     <Compile Include="Awards\AwardOptions.cs" />
@@ -1347,6 +1349,7 @@
   <ItemGroup>
     <WCFMetadataStorage Include="Service References\FIXServiceReference\" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

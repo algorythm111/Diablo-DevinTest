@@ -9,7 +9,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.Services.Helpers;
 using System.Net.Http;
-using EM.DTO.AuditTable;
+using EM.DTO.AuditHistory;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;

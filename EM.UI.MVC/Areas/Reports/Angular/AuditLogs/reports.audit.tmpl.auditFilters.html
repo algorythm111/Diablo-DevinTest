@@ -1,20 +1,54 @@
 ﻿<div class="col-sm-7">
+    <div class="card card-default">
+        <div class="card-heading no-border no-border">
+            AUDIT FILTERS
+        </div>
+
+        <hr class="settings-perfcycles-divider" />
+
+        <div ng-form="ctrl.service.filtersForm">
+            <div class="row">
+                <div class="card-body">
+                    <div class="row col-sm-12">
+                        <div class="col-md-3">
+                            <label class="form-label">LOGIN ID:</label>
+                            <div class="form form-group">
+                                <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['Audit']['loginid']" id="audit-loginid" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">ROLE NAME:</label>
+                            <div class="form form-group">
+                                <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['Audit']['rolename']" id="audit-rolename" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">COMPANY NAME:</label>
+                            <div class="form form-group">
+                                <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['Audit']['companyname']" id="audit-companyname" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div ng-repeat="filter in ctrl.filters track by $index">
         <div class="card card-default">
             <div class="card-heading no-border no-border">
                 {{filter.name | uppercase}} FILTERS
             </div>
 
-            <hr class="settings-perfcycles-divider" />
+            <hr class="settings-perfcycles-divider"/>
 
             <div ng-form="ctrl.service.filtersForm">
                 <div class="row">
                     <div class="card-body">
                         <div class="row col-sm-12">
-                            <div class="col-md-3" ng-repeat="key in filter.primary_keys">
+                            <div class="col-md-3" ng-repeat="key in filter.keys">
                                 <label class="form-label">{{key | uppercase}}</label>
                                 <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[filter.name][key]" id="{{filter.name}}-{{key}}" />
+                                    <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[filter.name][key]" id="{{filter.name}}-{{key}}"/>
                                 </div>
                             </div>
                         </div>
