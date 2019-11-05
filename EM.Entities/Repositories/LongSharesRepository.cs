@@ -471,7 +471,7 @@ namespace EM.Entities.Repositories
                         if (partnerDictionary != null)
                         {
                             // Create an instance of the PatnerAPIClient
-                            var partnerApiClient = new PartnerAPIClient(partnerDictionary, p.partnerId.ToInt(), p.companyId.ToInt());
+                            var partnerApiClient = new PartnerAPIClient(partnerDictionary);
 
                             // Get all partner issuer
                             var issuers = context.PARTINT_ISSUERS.Where(i => i.PARTNERID == p.partnerId).ToList();
@@ -647,7 +647,7 @@ namespace EM.Entities.Repositories
             {
                 var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
                 partnerAPIClient = partnerDictionary != null ?
-                    new PartnerAPIClient(partnerDictionary, partner.PARTNERID.ToInt(), partner.COMPANYID.ToInt()) :
+                    new PartnerAPIClient(partnerDictionary) :
                     null;
             }
 
@@ -1101,7 +1101,7 @@ namespace EM.Entities.Repositories
             var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
-            var client = new PartnerAPIClient(partnerDictionary, partnerId, companyId);
+            var client = new PartnerAPIClient(partnerDictionary);
             var totalCost = GetTotalFeesForExercise(companyId, exerciseId, equityHolderId);
 
             if (totalCost == null)
@@ -1110,11 +1110,9 @@ namespace EM.Entities.Repositories
             }
 
             var hasCashBalance = false;
-            BalanceAndPositions response = null;
-
             try
             {
-                response = client.GetAccountBalanceAndPositionsAsync(accountNumber, ticker).Result;
+                var response = client.GetAccountBalanceAndPositionsAsync(accountNumber, ticker).Result;
                 hasCashBalance = response != null && response.CashBalance > 0 && response.CashBalance >= totalCost;
             }
             catch (HttpRequestException exception)
@@ -1238,12 +1236,12 @@ namespace EM.Entities.Repositories
         /// <param name="tickerSymbol"></param>
         /// <param name="totalRequestedShares">The total number of shares that the participant wants to sell.</param>
         /// <returns><c>true</c> if the account has enough shares to cover the sale request; otherwise <c>false</c>.</returns>
-        private bool CheckAccountSharesBalance(int companyId, int brokerId, string accountNumber, int equityHolderId, string tickerSymbol,
+        private bool CheckAccountSharesBalance(int companyId, string accountNumber, string tickerSymbol,
             decimal totalRequestedShares)
         {
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
-            var client = new PartnerAPIClient(partnerDictionary, partnerId, companyId);
+            var client = new PartnerAPIClient(partnerDictionary);
 
             BalanceAndPositions response = null;
 
@@ -1253,7 +1251,6 @@ namespace EM.Entities.Repositories
             }
             catch (Exception exception)
             {
-                // TODO retry based on status code?
                 Log.Error("An error occurred attempting to check account balance and positions", exception);
             }
 
@@ -1982,9 +1979,7 @@ namespace EM.Entities.Repositories
 
         private async Task<bool> SendRSSaleRequestAsync(PartnerAPIClient partnerApiClient, RSSaleRequests rsSaleRequests)
         {
-            var jsonRequest = JsonConvert.SerializeObject(rsSaleRequests);
-            var response = await partnerApiClient.SendRSSaleRequestAsync(jsonRequest);
-            return response;
+            return await partnerApiClient.SendRSSaleRequestAsync(rsSaleRequests);
         }
 
         private IEnumerable<LotTransactionDetails> GetLotTransactionDetailsRaw(int lotId, int equityHolderId)
@@ -2135,10 +2130,8 @@ namespace EM.Entities.Repositories
         }
 
         private async Task<bool> SendUpdateLotsRequestAsync(PartnerAPIClient partnerApiClient, UpdateLotsRequests updLotsRequests)
-        {
-            var jsonRequest = JsonConvert.SerializeObject(updLotsRequests);
-            var updateLotResponse = await partnerApiClient.SendUpdateLotsRequestAsync(jsonRequest);
-            return updateLotResponse;
+        {   
+            return await partnerApiClient.SendUpdateLotsRequestAsync(updLotsRequests);
         }
 
         private DepositRequest GetSharesDepositRequest(EMS_LONG_SHARES_EVENT_LOG eventLog)
@@ -2179,11 +2172,17 @@ namespace EM.Entities.Repositories
             };
 
             // Send Shares Deposit Requests
-            // TODO try catch and retries
-            var jsonRequest = JsonConvert.SerializeObject(sharesDepositRequests);
-            var depositResponseTask = partnerApiClient.SendDepositRequestAsync(jsonRequest);
-            depositResponseTask.Wait();
-            var depositResponse = depositResponseTask.Result;
+            List<DepositResponse> depositResponse = null;
+            try
+            {
+                var depositResponseTask = partnerApiClient.SendDepositRequestAsync(sharesDepositRequests);
+                depositResponseTask.Wait();
+                depositResponse = depositResponseTask.Result;
+            }
+            catch (Exception exception)
+            {
+                Log.Error("An error occurred attempting to send share deposit request", exception);
+            }
 
             if (depositResponse == null)
             {
@@ -2612,9 +2611,7 @@ namespace EM.Entities.Repositories
             decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);
             var hasBalance = CheckAccountSharesBalance(
                 companyId,
-                brokerId,
                 accountNumber,
-                equityHolderId,
                 ticker,
                 totalSharesToSell);
             if (!hasBalance)
