@@ -111,11 +111,14 @@ namespace EM.Entities.Repositories
                     throw new ArgumentNullException(nameof(brokerId));
                 }
 
-
-                //TODO(Dheeraj) : Does lot ID belong to accountholder? 
-                // Check if lotid exists
+                // Get EquityHolderID from ems_participant_advisor 
+                // using brokerid and accountnumber
+                int equityHolderId = GetEquityHolderId(brokerId, bo.AccountNumber);
+ 
+                // Check if lotid exists and belongs to equityholder and correct company
                 var lsLot = context.EMS_LONG_SHARES_LOTS
                     .Include(l => l.EMS_LONG_SHARES_TRANSACTION)
+                    .Where(l => l.EQUITYHOLDERID == equityHolderId && l.COMPANYID == companyId)
                     .FirstOrDefault(a => a.LOTID == bo.LotId);
 
                 List<LotTransaction> lotTrx = new List<LotTransaction>();
@@ -127,9 +130,7 @@ namespace EM.Entities.Repositories
                         .ToList();
                 }
 
-                // Get EquityHolderID from ems_participant_advisor 
-                // using brokerid and accountnumber
-                int equityHolderId = GetEquityHolderId(brokerId, bo.AccountNumber);
+
 
                 if (transactionType == LSTransactionType.TransferOutOfPartnerAccount)
                 {
@@ -241,23 +242,27 @@ namespace EM.Entities.Repositories
                         // If shares Outstanding is < transfer out shares, use FIFO starting with given LotId.
                         if (sharesOutstanding < numberOfSharesRemainingToDebit)
                         {
-                            //debit from given lot first, then go into fifo logic 
-                            var newTrx = new EMS_LONG_SHARES_TRANSACTION
+                            if(sharesOutstanding > 0)
                             {
-                                STATUS = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed),
-                                SHARESFILLED = sharesOutstanding,
-                                LOTID = lsLot.LOTID,
-                                SALEPRICE = bo.CostBasis,
-                                DATETIMECREATED = bo.TransactionDateTime,
-                                LASTMODUSERID = userId,
-                                LASTMODDATETIME = DateTime.Now
-                            };
+                                //debit from given lot first, then go into fifo logic 
+                                var newTrx = new EMS_LONG_SHARES_TRANSACTION
+                                {
+                                    STATUS = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed),
+                                    SHARESFILLED = sharesOutstanding,
+                                    LOTID = lsLot.LOTID,
+                                    SALEPRICE = bo.CostBasis,
+                                    DATETIMECREATED = bo.TransactionDateTime,
+                                    LASTMODUSERID = userId,
+                                    LASTMODDATETIME = DateTime.Now
+                                };
 
-                            CreateLongShareTransaction(newTrx, transactionType);
-                            context.SaveChanges();
-                            lotTrx.Add(projector.Invoke(newTrx));
+                                CreateLongShareTransaction(newTrx, transactionType);
+                                context.SaveChanges();
+                                lotTrx.Add(projector.Invoke(newTrx));
 
-                            numberOfSharesRemainingToDebit = numberOfSharesRemainingToDebit - sharesOutstanding;
+                                numberOfSharesRemainingToDebit = numberOfSharesRemainingToDebit - sharesOutstanding;
+                            }
+
 
                             foreach (var activeLot in activeLotsForParticipant)
                             {
@@ -272,7 +277,7 @@ namespace EM.Entities.Repositories
 
                                 if (currentLotSharesOutstanding >= numberOfSharesRemainingToDebit)
                                 {
-                                    newTrx = new EMS_LONG_SHARES_TRANSACTION
+                                    var newTrx = new EMS_LONG_SHARES_TRANSACTION
                                     {
                                         STATUS = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed),
                                         SHARESFILLED = numberOfSharesRemainingToDebit,
@@ -305,7 +310,7 @@ namespace EM.Entities.Repositories
                                 }
                                 else
                                 {
-                                     newTrx = new EMS_LONG_SHARES_TRANSACTION
+                                     var newTrx = new EMS_LONG_SHARES_TRANSACTION
                                     {
                                         STATUS = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed),
                                         SHARESFILLED = currentLotSharesOutstanding,
@@ -377,7 +382,7 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-t
+
                 // Create LOT record for Transfer Into Partner Account
                 if (lsLot == null && transactionType == LSTransactionType.TransferIntoPartnerAccount) 
                 {
@@ -410,6 +415,11 @@ t
                 //if lot already exists, then create transaction
                 else if (lsLot != null && transactionType == LSTransactionType.TransferIntoPartnerAccount)
                 {
+                    if(lsLot.STATUS != _lsEnumTranslator.TranslateLotStatus(LotStatus.Active))
+                    {
+                        throw new ArgumentException("Cannot deposit into an inactive lot");
+                    }
+
                     var newTrx = new EMS_LONG_SHARES_TRANSACTION
                     {
                         STATUS = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed),
