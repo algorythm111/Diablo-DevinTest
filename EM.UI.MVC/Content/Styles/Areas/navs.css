@@ -11,7 +11,9 @@
 .nav-tabs > li {
   padding-top: 1px; }
   .nav-tabs > li a:hover {
-    background-color: #F5F5F5; }
+    background-color: #ffffff;
+    border-color: #ffffff;
+    cursor: default; }
 
 .navbar-nav > li > a {
   height: 63px !important;

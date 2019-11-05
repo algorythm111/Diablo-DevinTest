@@ -8,7 +8,21 @@
         vm.service = auditSvc;
         vm.service.currentState = $state;
         vm.oldVal = -1;
-        vm.service.isInitialized = true;
+        vm.service.isInitialized = false;
+
+        vm.dataSourcePromise = vm.service.loadAuditTypes();
+        vm.dataSourcePromise.then(function (results) {
+            foreach(item in results.data)
+            {
+                if (item.visibile === "Y") {
+
+                }
+            }
+            vm.service.isInitialized = true;
+        });
+        vm.dataSourcePromise.catch(function(err) {
+            vm.service.isInitialized = true;
+        });
 
         vm.treePlugin = new d3.mitchTree.boxedTree()
             .setData(vm.service.selectedTreeType)

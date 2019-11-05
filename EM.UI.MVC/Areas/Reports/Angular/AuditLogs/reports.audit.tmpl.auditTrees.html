@@ -1,23 +1,26 @@
 ﻿
 <div class="card card-default">
-    <div class="row">
+    <!--<div class="row">
         <div class="col-sm-6">
-            <div class="card-heading no-border no-border">Logs Hierarchy: Select Node</div>
+            <div class="card-heading no-border no-border">SELECT THE NODE YOU WISH TO AUDIT</div>
         </div>
-    </div>
+    </div>-->
 
-    <hr class="settings-perfcycles-divider" />
+    <!--<hr class="settings-perfcycles-divider" />-->
     <div class="card-body">
         <div class="row">
             <div class="col-sm-2">
                 <div class="form form-group">
-                    <label class="control-label" for="treeType">Audit Section: </label>
+                    <label class="control-label" for="treeType">AUDIT TYPE </label>
                     <select name="treeType" id="treeType" class="input-sm form-control"
                             ng-model="ctrl.service.selectedTreeType"
                             ng-change="ctrl.updateTreeType()"
                             ng-options="key for (key,value) in ctrl.service.treeTypes"></select>
                 </div>
             </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-8"><br/>Using the tree below, click on a node to drill-down and find the specific table you wish to audit.  When finished, click the <strong>'NEXT'</strong> button to continue.</div>
         </div>
     </div>
 
@@ -31,6 +34,6 @@
             </div>
         </div>
     </div>
-</div>
+<!--</div>-->
   
 

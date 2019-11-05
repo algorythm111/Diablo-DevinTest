@@ -895,6 +895,7 @@ namespace EM.Services.Controllers
             dto.SharePrecision = _companyRepo.GetMaxPlanSharePrecision(SessionVars.CompanyID);
             var role = _userRepo.GetRoleById(SessionVars.RoleID);
             dto.RoleName = role.Name;
+            dto.CertentSupport = _userRepo.IsUserSA(SessionVars.UserID);
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }
 

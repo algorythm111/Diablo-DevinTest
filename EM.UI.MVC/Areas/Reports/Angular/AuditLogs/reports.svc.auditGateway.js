@@ -15,5 +15,10 @@
             var resource = gatewaySvc.createResourceWithParams('/em/api/audit/records', { tableName: tableName, pageSize: pageSize, page: page, filters: filters, dataTypes: dataTypes });
             return resource.set(columns).$promise;
         };
+
+        me.getAuditTypes = function() {
+            var resource = gatewaySvc.createResource("/em/api/audit/types");
+            return resource.query().$promise;
+        }
     }
 })();

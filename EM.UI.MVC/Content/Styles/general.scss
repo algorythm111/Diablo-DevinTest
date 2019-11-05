@@ -492,6 +492,75 @@ body {
     -ms-overflow-style: scrollbar;
 }
 
+// audit history
 .audit-container {
     height: 600px;
 }
+
+#auditColumnChooser {
+    .list-group.bounded-height {
+        max-height: calc(100vh - 330px);
+        overflow-y: scroll;
+    }
+
+    .list-group-item {
+        margin-bottom: 0;
+        box-shadow: none;
+        border-bottom-width: 0;
+    }
+
+    .list-group-item:last-child {
+        border-bottom-width: 1px;
+    }
+}
+
+// audit history tree widget
+.mitch-d3-tree.boxed-tree.default {
+
+    .node {
+        .body-group .body-box {
+            stroke: $certent-primary !important;
+            stroke-width: 1px !important;
+            cursor: pointer !important;
+            fill: #ffffff !important;
+        }
+
+        .title-group {
+            display: none !important;
+        }
+
+        text {
+            text-transform: uppercase !important;
+            fill: $certent-contrast !important;
+            cursor: pointer !important;
+        }
+
+        &.collapsed .body-group {
+            .body-box {
+                fill: rgba($certent-primary, .2) !important;
+                cursor: pointer !important;
+
+                &:hover {
+                    fill: rgba($certent-primary, .5) !important;
+                }
+            }
+        }
+
+        &.selected .body-group {
+            .body-box {
+                fill: $certent-primary !important;
+                cursor: pointer !important;
+
+                &:hover {
+                    fill: rgba($certent-primary, 1) !important;
+                }
+            }
+
+            text {
+                font-weight: bold !important;
+                fill: #ffffff !important;
+            }
+        }
+    }
+}
+    
