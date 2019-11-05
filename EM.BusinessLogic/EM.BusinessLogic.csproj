@@ -515,6 +515,7 @@
     <Compile Include="LongShares\Deposit.cs" />
     <Compile Include="LongShares\DepositRequest.cs" />
     <Compile Include="LongShares\DepositResponse.cs" />
+    <Compile Include="LongShares\DivvyFilledSharesResult.cs" />
     <Compile Include="LongShares\Enums\ConfirmationError.cs" />
     <Compile Include="LongShares\Enums\LotSource.cs" />
     <Compile Include="LongShares\Enums\LotStatus.cs" />

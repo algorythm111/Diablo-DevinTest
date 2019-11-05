@@ -232,5 +232,11 @@ namespace EM.Tests.RepositoryTests
         {
             LongSharesRepository.CheckOrderAndUpdateSaleStatus();
         }
+
+        [Fact]
+        public void SplitDayAndExpiredLotOrdersTest()
+        {
+            LongSharesRepository.LotSaleOrdersSplitDayAndCancelExpired();
+        }
     }
 }
