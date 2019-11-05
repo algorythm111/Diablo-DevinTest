@@ -274,7 +274,6 @@ License: https://jqwidgets.com/license/
                                         }
                                     }
                                 }
-
                                 if (item.totalsrow) {
                                     var value = group.group;
                                     var col = self.groups[group.level];
@@ -298,7 +297,6 @@ License: https://jqwidgets.com/license/
                                 item.uniqueid = self.generatekey();
                                 self.rows[visualRows] = item;
                                 self.loadedrecords[visualRows++] = item;
-
                                 item.totalsrow = true;
                                 //     console.log(self.rows)
                                 //     console.log(self.loadedrecords);
@@ -371,9 +369,6 @@ License: https://jqwidgets.com/license/
                         }
                         return visualRows; // added by intelliswift
                     }
-                }
-                if (status.onGrp && status.onGrpHeaderMax > 0) {
-                    totals(group, true);
                 }
                 if (status.onGrp && status.onGrpHeaderMax > 0) {
                     totals(group, true);
@@ -588,7 +583,6 @@ License: https://jqwidgets.com/license/
                                 var addTotalValue = function (subItems) {
                                     for (var m = 0; m < columns.length; m++) {
                                         if (columns[m].aggregates) {
-
                                             var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
                                             for (var i = 0; i < columns[m].aggregates.length; i++) {
                                                 console.log('IN Down')
@@ -923,9 +917,10 @@ License: https://jqwidgets.com/license/
         },
 
         // collapses a group.
-        collapsegroup: function (index) {
+        collapsegroup: function (index, grplevel) {
+         //   console.log(grplevel)
             if (index >= 0 && index.toString().indexOf(".") === -1) {
-                return this._setrootgroupstate(index, false);
+                return this._setrootgroupstate(index, false, undefined, undefined, grplevel);
             }
             var groupsToExpand = index.toString().split('.');
             var group = null;
@@ -943,7 +938,7 @@ License: https://jqwidgets.com/license/
                     if (subGroup) {
                         group = subGroup;
                         if (i == groupsToExpand.length - 1) {
-                            this._setgroupstate(group, false, true);
+                            this._setgroupstate(group, false, true, undefined, grplevel);
                             this.groupsVisibility[group.group] = null;
                         }
                     }
@@ -952,9 +947,9 @@ License: https://jqwidgets.com/license/
         },
 
         // expands a group.
-        expandgroup: function (index) {
+        expandgroup: function (index, grplevel) {
             if (index >= 0 && index.toString().indexOf(".") === -1) {
-                return this._setrootgroupstate(index, true);
+                return this._setrootgroupstate(index, true, undefined, undefined, grplevel);
             }
 
             var groupsToExpand = index.toString().split('.');
@@ -963,7 +958,7 @@ License: https://jqwidgets.com/license/
                 var index = parseInt(groupsToExpand[i]);
                 if (i == 0) {
                     var group = this.dataview.loadedrootgroups[index];
-                    this._setrootgroupstate(index, true);
+                    this._setrootgroupstate(index, true, undefined, undefined, grplevel);
                     if (!this.groupsVisibility) {
                         this.groupsVisibility = new Array();
                     }
@@ -973,7 +968,7 @@ License: https://jqwidgets.com/license/
                     var subGroup = group.subGroups[index];
                     if (subGroup) {
                         group = subGroup;
-                        this._setgroupstate(group, true, true);
+                        this._setgroupstate(group, true, true, undefined, grplevel);
                         if (!this.groupsVisibility) {
                             this.groupsVisibility = new Array();
                         }
@@ -1087,7 +1082,7 @@ License: https://jqwidgets.com/license/
             return true;
         },
 
-        _setrootgroupstate: function (index, expanded, refresh, applytosubgroups) {
+        _setrootgroupstate: function (index, expanded, refresh, applytosubgroups, grplevel) {
             if (index == undefined || index == null || index < 0)
                 return false;
 
@@ -1112,7 +1107,7 @@ License: https://jqwidgets.com/license/
                     }
                 }
 
-                return this._setgroupstate(group, expanded, update, applytosubgroups);
+                return this._setgroupstate(group, expanded, update, applytosubgroups, grplevel);
             }
 
             return false;
@@ -1152,7 +1147,8 @@ License: https://jqwidgets.com/license/
             } return result;
         },
 
-        _setgroupstate: function (group, expanded, update, applytosubgroups) {
+        _setgroupstate: function (group, expanded, update, applytosubgroups, grplevel) {
+
             if (group == null || group == undefined)
                 return false;
 
@@ -1175,7 +1171,7 @@ License: https://jqwidgets.com/license/
             if (isDirty) {
                 this.expandedgroups[group.uniqueid] = { expanded: expanded, group: group };
 
-                this._setsubgroupsvisibility(this, group, !expanded, applytosubgroups);
+                this._setsubgroupsvisibility(this, group, !expanded, applytosubgroups, grplevel);
                 if (update) {
                     var scrollBarVisibility = this.vScrollBar[0].style.visibility;
                     this.rendergridcontent(true, false);
@@ -1201,13 +1197,21 @@ License: https://jqwidgets.com/license/
             return false;
         },
 
-        _setgroupitemsvisibility: function (self, group, hidden) {
+        _setgroupitemsvisibility: function (self, group, hidden, grplevel) {
+            //  console.log('IN group item ***********************************')
+            //  console.log(grplevel)
             for (var m = 0; m < group.subItems.length; m++) {
-                self._setrowvisibility(group.subItems[m].visibleindex, hidden, false);
+                if (group.subItems[m].level !== grplevel) {
+                    self._setrowvisibility(group.subItems[m].visibleindex, hidden, false);
+                    //   }else if(group.subItems[m].level !== grplevel){
+                    //        self._setrowvisibility(group.subItems[m].visibleindex, hidden, false);
+                }
             }
         },
 
-        _setsubgroupsvisibility: function (self, group, hidden, applytosubgroups) {
+        _setsubgroupsvisibility: function (self, group, hidden, applytosubgroups, grplevel) {
+            //debugger
+            //     console.log(grplevel)
             if (group.parentItem != null) {
                 if (this.hiddens[group.parentItem.visibleindex])
                     return;
@@ -1220,7 +1224,8 @@ License: https://jqwidgets.com/license/
             for (subGroup in group.subGroups) {
                 var currentGroup = group.subGroups[subGroup];
 
-                if (!hidden) {
+                if (!hidden) { 
+                                     
                     self._setrowvisibility(currentGroup.visibleindex, hidden, false);
                 }
 
@@ -1240,19 +1245,21 @@ License: https://jqwidgets.com/license/
 
                 if (currentGroup.subGroups) {
                     if (currentGroup.subGroups.length > 0) {
-                        self._setsubgroupsvisibility(self, currentGroup, !expanded || hidden, applytosubgroups);
+                        self._setsubgroupsvisibility(self, currentGroup, !expanded || hidden, applytosubgroups, grplevel);
                     }
                     else if (currentGroup.subItems.length > 0) {
-                        self._setgroupitemsvisibility(self, currentGroup, !expanded || hidden);
+                        self._setgroupitemsvisibility(self, currentGroup, !expanded || hidden, grplevel);
                     }
                 }
 
-                if (hidden) {
-                    self._setrowvisibility(currentGroup.visibleindex, hidden, false);
+                if (hidden) {    
+                   if(!currentGroup.totalsrow){              
+                    self._setrowvisibility(currentGroup.visibleindex, hidden, false);  
+                    }   
                 }
             }
             if (group.subItems && group.subItems.length > 0) {
-                self._setgroupitemsvisibility(self, group, hidden);
+                self._setgroupitemsvisibility(self, group, hidden, grplevel);
             }
         },
 
@@ -1850,6 +1857,7 @@ License: https://jqwidgets.com/license/
             if (this.groupsrenderer != null) {
                 /////////////////By Intelliswift to set date format
                 var column = this._getcolumnbydatafield(this.groups[renderrow.level]);
+                if (column !== null){
                 if (column.cellsformat) {
                     if ($.jqx.dataFormat) {
                         if ($.jqx.dataFormat.isDate(renderrow.group)) {
@@ -1859,6 +1867,7 @@ License: https://jqwidgets.com/license/
                             value = subModuleJ.setFormattedAggrData('ctrls', column.datafield, renderrow.group, 'number');
                         }
                     }
+                  }
                 }
                 var groupdata = { group: renderrow.group, level: renderrow.level, parent: renderrow.bounddata.parentItem, subGroups: renderrow.bounddata.subGroups, subItems: renderrow.bounddata.subItems, groupcolumn: this._getColumnText(this.groups[renderrow.level]).column };
                 var html = this.groupsrenderer(text + ': ' + value, value, expanded, groupdata);

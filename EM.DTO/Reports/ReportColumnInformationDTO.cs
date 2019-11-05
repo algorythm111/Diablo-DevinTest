@@ -40,8 +40,6 @@ namespace EM.DTO.Reports
         public decimal? DontPrintRepeatingValuesKey { get; set; }
         public string PageBreakBeforeValue { get; set; }
 
-        public string UseFractionalSharePrecision { get; set; }
-
         //Below property added by Shravan 26-Oct-18
         public string ComputedColumnData { get; set; }
         public bool IsComputedColumn { get; set; }

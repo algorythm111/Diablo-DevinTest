@@ -24,8 +24,10 @@ using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.BusinessLogic.Reports.Enums;
-using Newtonsoft.Json;
 using EM.NCalc;
+using System.Web;
+using System.Web.Caching;
+using Newtonsoft.Json;
 using System.Net.Http.Formatting;
 using Newtonsoft.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -42,7 +44,6 @@ namespace EM.Services.Controllers
             log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         private readonly IReportRepository _reportRepository;
-
         // Below line added by Shravan 
         private readonly ILegacyRepository _legacyRepository;
 
@@ -107,7 +108,7 @@ namespace EM.Services.Controllers
                 if (node?.Attributes != null) url = node.Attributes["Link"].Value;
             }
 
-            var dto = new PrimitiveDTO() {Value = url};
+            var dto = new PrimitiveDTO() { Value = url };
 
             var response = Request.CreateResponse(dto);
             return response;
@@ -126,7 +127,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage Search(string filter, string value)
         {
-            if (value == null || !(new[] {"1", "A", "2", "F", "3", "G", "P"}).Contains(filter))
+            if (value == null || !(new[] { "1", "A", "2", "F", "3", "G", "P" }).Contains(filter))
                 return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Incorrect filter name");
 
             var items = _reportRepository.SearchFilterItems(SessionVars.CompanyID, filter, value);
@@ -144,7 +145,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{reportCode}")]
         [ResponseType(typeof(ReportDTO))]
-        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo 
+        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo         
         public HttpResponseMessage GetReport(string reportCode)
         {
             var report = _reportRepository.GetReport(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID,
@@ -154,17 +155,19 @@ namespace EM.Services.Controllers
             {
                 var dtos = Mapper.Map<ReportDTO>(report);
                 var response = Request.CreateResponse(dtos);
+                HttpContext.Current.Response.Cache.SetNoStore();
                 return response;
             }
             else
             {
                 var errorController = new ErrorController();
+                if (_reportRepository.IsDeletedReport(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID, reportCode))
+                {
+                    return Request.CreateResponse("DELETED");
+                }
 
                 return errorController.Handle404();
-                //var errResult = new SaveResult();
-                //errResult.Errors.Add("Report not found.");
-                //var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-                //return errResponse;
+
             }
         }
 
@@ -197,12 +200,11 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage SaveCustomReport([FromBody]CustomInteractiveReport customReport)
         {
-            var result = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID);
+            var result = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
             var sr = new SaveResult();
             var response = Request.CreateResponseMessage(sr);
             return response;
         }
-
 
         /// <summary>
         /// 
@@ -220,6 +222,35 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        [HttpGet]
+        [Route("KeepAlive")]
+        public void KeepAlive()
+        {
+        }
+
+        [HttpGet]
+        [Route("DeleteReport/{reportCode}")]
+        [SkipURLCheck]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeleteReport(string reportCode)
+        {
+            var report = _reportRepository.GetReport(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID,
+                reportCode);
+
+            if (report != null)
+            {
+                var result = _reportRepository.DeleteReport(report);
+                return Request.CreateResponse(result);
+            }
+            else
+            {
+                var errorController = new ErrorController();
+
+                return errorController.Handle404();
+
+            }
+
+        }
         /// <summary>
         /// Updates a report's favorite status
         /// </summary>
@@ -329,8 +360,6 @@ namespace EM.Services.Controllers
             return response;
         }
 
-
-
         ///// <summary>
         ///// 
         ///// </summary>
@@ -364,6 +393,58 @@ namespace EM.Services.Controllers
         //    return response;
         //}
 
+        //Method commmented by Shravan 22-Oct-18 and replacecd with below new method
+        ///// <summary>
+        ///// 
+        ///// </summary>
+        ///// <param name="filterGraph"></param>
+        ///// <returns></returns>
+        //[HttpPost]
+        //[Route("standard")]
+        //[ResponseType(typeof(ReportResultDTO))]
+        //[SkipReadOnlyCheck]
+        //public HttpResponseMessage RunStandardReport(ReportFilterGraphDTO filterGraph)
+        //{
+        //    var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
+
+        //    var reportResponseFormat = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType")?.ReportFilterItems.First().Id ?? "html";
+
+        //    var runReport =
+        //        _reportRepository.RunStandardReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
+        //            SessionVars.CompanyID, ReportType.Standard, bo, reportResponseFormat) as ReportResult;
+        //    var dtoReport = Mapper.Map<ReportResultDTO>(runReport);
+
+        //    var result = new HttpResponseMessage(HttpStatusCode.OK);
+        //    if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))
+        //    {
+        //        result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
+        //        result.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+        //        result.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+        //        {
+        //            FileName =
+        //                reportResponseFormat.Equals("csv") ? dtoReport.Report.CsvFileName : dtoReport.Report.TxtFileName
+        //        };
+        //        return result;
+        //    }
+
+        //    var response = Request.CreateResponse(dtoReport);
+        //    return response;
+
+        //    #region razor
+
+        //    //result = new HttpResponseMessage(HttpStatusCode.OK);
+
+        //    ////string template = File.ReadAllText("/Views/standardReport.cshtml");
+        //    ////var razorHtml = Engine.Razor.RunCompile(template, "standardReportTemplate", typeof(ReportResult), result);
+
+        //    //var razorHtml = RenderPartialViewToString($"{Request.RequestUri}/HtmlTemplates/", "standardReport", "_StandardReport.cshtml", runReport);
+        //    //result.Content = new StringContent(razorHtml);
+        //    //result.Content.Headers.ContentType = new MediaTypeHeaderValue("text/html");
+
+        //    //return result;
+
+        //    #endregion
+        //}
 
 
         //Method added by Shravan 22-Oct-18 for submitting run standard job to que
@@ -393,7 +474,6 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="filterGraph"></param>
         /// <returns></returns>
-        ///
         [HttpPost]
         [Route("standardv1")]
         [ResponseType(typeof(ReportResultDTO))]
@@ -410,14 +490,14 @@ namespace EM.Services.Controllers
             var dtoReport = Mapper.Map<ReportResultDTO>(runReport);
 
             var result = new HttpResponseMessage(HttpStatusCode.OK);
-            if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))
+            if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("csv") ||reportResponseFormat.Equals("txt"))
             {
                 result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
                 result.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
                 result.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
                 {
                     FileName =
-                        reportResponseFormat.Equals("csv") ? dtoReport.Report.CsvFileName : dtoReport.Report.TxtFileName
+                        reportResponseFormat.Equals("csv") ? dtoReport.Report.CsvFileName : (reportResponseFormat.Equals("ccsv") ? dtoReport.Report.CcsvFileName : dtoReport.Report.TxtFileName)
                 };
                 return result;
             }
@@ -460,8 +540,8 @@ namespace EM.Services.Controllers
 
             var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
             var dto = new ReportPoolingResultDTO();
+
             dto.RunTime = starttime;
-            
             if (batchJob != null)
             {
                 switch (batchJob.JobStatusCode)
@@ -514,16 +594,18 @@ namespace EM.Services.Controllers
                 {
                     int reportFormat = 0;
 
-                if (reportType.ToLower() == "pdf")
-                    reportFormat = 1;
-                else if (reportType.ToLower() == "csv")
-                    reportFormat = 2;
-                else if (reportType.ToLower() == "html")
-                    reportFormat = 3;
-                else if (reportType.ToLower() == "xlsx")
-                    reportFormat = 4;
-                else if (reportType.ToLower() == "tsv" || reportType.ToLower() == "txt")
-                    reportFormat = 5;
+                    if (reportType.ToLower() == "pdf")
+                        reportFormat = 1;
+                    else if (reportType.ToLower() == "csv")
+                        reportFormat = 2;
+                    else if (reportType.ToLower() == "html")
+                        reportFormat = 3;
+                    else if (reportType.ToLower() == "xlsx")
+                        reportFormat = 4;
+                    else if (reportType.ToLower() == "tsv" || reportType.ToLower() == "txt")
+                        reportFormat = 5;
+                    else if (reportType.ToLower() == "ccsv")
+                        reportFormat = 6;
 
                     var reportFile = _reportRepository.DownloadFile(SessionVars.CompanyID, batchJob.Id, reportFormat);
                     dto = Mapper.Map<ReportPoolingResultDTO>(reportFile);
@@ -538,13 +620,14 @@ namespace EM.Services.Controllers
                     dto.IsJobCompleted = false;
             } else
             {
-                dto.JobStatus = "Failed to process.";
+                dto.JobStatus = "Waiting on print job...";
                 done = true;
             }
 
             dto.RunTime = DateTime.Now;
             var response = Request.CreateResponse(dto);
             return response;
+            
         }
 
 
@@ -598,7 +681,6 @@ namespace EM.Services.Controllers
             return response;
         }
         */
-
 
         //////////////Below method added by Shravan 25-Jul-18
         /// <summary>
@@ -859,13 +941,12 @@ namespace EM.Services.Controllers
 
                                         //Set Default type
                                         predictedDataType = "".GetType();
-
+                                        double[] arrrunningsum = {0};
                                         for (int j = 0; j < dsReportData.Tables[0].Rows.Count; j++)
                                         {
                                             e.EvaluateParameter += delegate (string name, ParameterArgs args)
                                             {
                                                 args.Result = dsReportData.Tables[0].Rows[j][name];
-
                                                 switch (dto.ColumnInformation.FirstOrDefault(t => t.SqlColumnName.ToLower() == name.ToLower()).ColumnTypeCode.Substring(0, 3))
                                                 {
                                                     case "dat":
@@ -889,6 +970,7 @@ namespace EM.Services.Controllers
                                                             else
                                                                 args.Result = dsReportData.Tables[0].Rows[j][name];
                                                         }
+                  
                                                         break;
 
                                                     case "cur":
@@ -910,6 +992,7 @@ namespace EM.Services.Controllers
                                                         break;
                                                 }
 
+
                                             };
 
                                             try
@@ -924,7 +1007,16 @@ namespace EM.Services.Controllers
                                                 if (objResult.GetType().Name == "DateTime" && objResult != null && !customCol[d].FunctionName.Contains("NOW"))
                                                     dsReportData.Tables[0].Rows[j][newComputedColumnName] = Convert.ToDateTime(objResult).ToString("MM/dd/yyyy");
                                                 else
-                                                    dsReportData.Tables[0].Rows[j][newComputedColumnName] = objResult;
+                                                {
+                                                    if (customCol[d].FunctionName.Contains("RUNNING_SUM"))
+                                                    {
+                                                        arrrunningsum[0] = arrrunningsum[0] + Convert.ToDouble(objResult);
+                                                        dsReportData.Tables[0].Rows[j][newComputedColumnName] = objResult = arrrunningsum[0];
+                                                    }
+                                                    else  
+                                                        dsReportData.Tables[0].Rows[j][newComputedColumnName] = objResult;
+                                                }
+                                                   
 
                                             }
                                             catch (Exception ex)
@@ -1701,7 +1793,7 @@ namespace EM.Services.Controllers
         [SkipReadOnlyCheck]
         public HttpResponseMessage SubmitBatch(int batchReportId, SubmitBatch submitBatch)
         {
-            if(batchReportId != submitBatch.BatchReportId)
+            if (batchReportId != submitBatch.BatchReportId)
                 return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Report Type not supported");
 
             var result = submitBatch.Submit(_reportRepository, SessionVars.RoleID, SessionVars.UserID, SessionVars.CompanyID);
@@ -1726,7 +1818,7 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(dto);
             return response;
         }
-        
+
         /// <summary>
         /// 
         /// </summary>
@@ -1742,7 +1834,7 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(dto);
             return response;
         }
-        
+
         /// <summary>
         /// 
         /// </summary>
@@ -1760,7 +1852,7 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(result);
             return response;
         }
-        
+
         /// <summary>
         /// 
         /// </summary>
@@ -1803,7 +1895,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage DownloadFile(int jobId, int batchType)
         {
             var document = _reportRepository.DownloadFile(SessionVars.CompanyID, jobId, batchType);
-            
+
             var response = new HttpResponseMessage(HttpStatusCode.OK);
 
             var fileName = !string.IsNullOrEmpty(document.FileName) ? document.FileName.Replace(" ", "_") : "";
@@ -1840,5 +1932,113 @@ namespace EM.Services.Controllers
         #endregion
 
 
+        //Below Complete Region Added By Shravan 26-Dec-18
+        #region Report Builder
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sourceType"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("sourceCategory/{sourceType}")]
+        [SkipURLCheck]
+        [ResponseType(typeof(MetaData<List<ReportSubcategoryDTO>>))]
+        public HttpResponseMessage GetReportBuilderSourceCategory(int sourceType)
+        {
+            var result = _reportRepository.GetReportBuilderSourceCategory(SessionVars.CompanyID, sourceType, SessionVars.RoleID);
+            var dto = Mapper.Map<List<ReportSubcategoryDTO>>(result);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sourceType"></param>
+        /// <param name="categoryId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("sourceSubCategory/{sourceType}/{categoryId}")]
+        [SkipURLCheck]
+        [ResponseType(typeof(MetaData<List<ReportSubcategoryDTO>>))]
+        public HttpResponseMessage GetReportBuilderSourceSubCategory(int sourceType, int categoryId)
+        {
+            var result = _reportRepository.GetReportBuilderSourceSubCategory(SessionVars.CompanyID, sourceType, categoryId, SessionVars.RoleID);
+            var dto = Mapper.Map<List<ReportSubcategoryDTO>>(result);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sourceType"></param>
+        /// <param name="categoryId"></param>
+        /// <param name="subCategoryId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("sourceReports/{sourceType}/{categoryId}/{subCategoryId}")]
+        [SkipURLCheck]
+        [ResponseType(typeof(MetaData<List<ReportFilterItemDTO>>))]
+        public HttpResponseMessage GetSourceReports(int sourceType, int categoryId, int subCategoryId)
+        {
+            var result = _reportRepository.GetSourceReports(SessionVars.CompanyID, sourceType, categoryId, subCategoryId, SessionVars.RoleID);
+            var dto = Mapper.Map<List<ReportFilterItemDTO>>(result);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="sourceType"></param>
+        /// <param name="reportCode"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("reportDetails/{sourceType}/{reportCode}")]
+        [SkipURLCheck]
+        [ResponseType(typeof(ReportDetailsDTO))]
+        public HttpResponseMessage GetReportDetails(int sourceType, string reportCode)
+        {
+            var result = _reportRepository.GetReportDetails(SessionVars.CompanyID, reportCode, sourceType, SessionVars.SessionID);
+            var dto = Mapper.Map<ReportDetailsDTO>(result);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="columnId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("columnSpecification/{columnId}")]
+        [SkipURLCheck]
+        [ResponseType(typeof(ReportColumnInformationDTO))]
+        public HttpResponseMessage GetColumnSpecification(int columnId)
+        {
+            var result = _reportRepository.GetColumnSpecification(columnId, SessionVars.SessionID);
+            var dto = Mapper.Map<ReportColumnInformationDTO>(result);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="reportDetails"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("reportBuilder/submitReport")]
+        [ResponseType(typeof(ISaveResult))]
+        [SkipURLCheck]
+        public HttpResponseMessage SubmitReport([FromBody]ReportDetails reportDetails)
+        {
+            var result = _reportRepository.SaveReport(reportDetails, SessionVars.SessionID);
+            return Request.CreateResponse(result);
+        }
+        //ISaveResult SaveReport(ReportDetails reportDetails, int sessionId)
+        #endregion
     }
 }

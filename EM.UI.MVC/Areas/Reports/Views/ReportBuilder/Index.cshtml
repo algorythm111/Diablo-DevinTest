@@ -1,0 +1,66 @@
+﻿@{
+    ViewBag.Title = "Report Builder";
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+
+<div id="reports.reportbuilder">
+    <div ng-controller="reportBuilderController as ctrl">
+        <div class="container-fluid title-bar-container" ng-cloak>
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-6">
+                    <h1>
+                       Report Builder
+                    </h1>
+                </div>
+            </div>
+        </div>
+        <div class="container static-second-row " ng-cloak>
+            <div class="row">
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+        </div>
+
+        <div class="row-spacer"></div>
+
+        <div class="container ng-cloak static-tabless-header-view-container" >
+            <treasure-overlay-spinner active="trues">
+
+                <div class="container" >
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="card card-default card-section panel panel-default panel-group" is-open="ctrl.selectSource.open">
+                                <div class="panel-heading">
+                                    <h4 class="panel-title">
+                                        <span class="card-heading no-border">Select Source</span>
+                                        <button class="pull-right btn btn-primary" ng-click="ctrl.saveReport()">Save</button>
+                                    </h4>
+                                </div>
+                                <div class="panel-collapse">
+                                    <div class="panel-body">
+                                        <ng-include src="'../../Areas/Reports/Angular/ReportBuilder/reports.builder.tmpl.selectSource.html'"></ng-include>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <uib-accordion close-others="false">
+                                    <uib-accordion-group class="card card-default card-section" is-open="ctrl.selectColumns.open">
+                                        <uib-accordion-heading>
+                                            <span class="card-heading no-border">Columns Setting</span>
+                                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.selectColumns.open, 'glyphicon-chevron-right': !ctrl.selectColumns.open}"></i>
+                                        </uib-accordion-heading>
+                                        <ng-include src="'../../Areas/Reports/Angular/ReportBuilder/reports.builder.tmpl.selectColumns.html'"></ng-include>
+                                    </uib-accordion-group>
+                               
+                                 
+                                </uib-accordion>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+    </div>
+</div>
+

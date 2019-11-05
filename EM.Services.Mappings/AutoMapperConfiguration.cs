@@ -480,6 +480,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToFormReportFilterDTOProfile());
                 config.AddProfile(new ToReportParameterDTOProfile());
                 config.AddProfile(new ToReportPoolingResultDTOProfile());
+                config.AddProfile(new ToInteractiveReportDTOProfile());
+                config.AddProfile(new ToInteractiveReportResultDTOProfile());
 
 
                 //cap table analytics

@@ -55,7 +55,7 @@
             me.reportCode = "";
 
         // for form
-        me.formFilterObj = initFormFilterObj();
+        me.formFilterObj = initFormFilterObj();        
 
         var resetReport = function () {
             me.report = {};
@@ -160,6 +160,10 @@
 
             $q.all([promise1, promise2, promise3, promise4])
                 .then(function (results) {
+                    if (results[1][0] == "D") {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert("Report Deleted");
+                    }
                     me.isInitialized.initialized = true;
                     preCheckDefaults();
                     return true;
@@ -214,6 +218,19 @@
                 minWidth: 400,
                 cellTemplate:
                     "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-title-ellipsis report-text-down-5'>{{row.entity.title}}</div>"
+            },
+            {
+                field: "isCustomizable",
+                displayName: "CUSTOMIZABLE",
+                width: 150,
+                visible: true,
+                cellFilter: "friendlyBoolFilter",
+                filterCellFiltered: true,
+                filter: {
+                    term: "1",
+                    type: uiGridConstants.filter.SELECT,
+                    selectOptions: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }]
+                }
             },
             { field: "displayFrequency", displayName: "FREQUENCY", visible: true, minWidth: 75, filter: { type: "select" } },
             { field: "displayAudience", displayName: "AUDIENCE", visible: true, minWidth: 75, filter: { type: "select" } },
@@ -498,6 +515,7 @@
             //} else {
             //    return me.gateway.runReport("standard", filterObj, me.responseAsByteArray);
             //}
+           
         };
 
         me.runStandardReportV1 = function () {
@@ -630,9 +648,9 @@
                     me.createInteractivePopupWindow(data, [script]);
                     //   reportPopupSvc.popUpInteractive(data, loaderUrl, me.report.name, [script]);
                 });
-            // } else {
-            // return me.gateway.runReport("interactive", filterObj, me.responseAsByteArray);
-            // }
+        // } else {
+        // return me.gateway.runReport("interactive", filterObj, me.responseAsByteArray);
+        // }     
         };
 
         me.createInteractivePopupWindow = function (data, scripts) {
@@ -744,7 +762,6 @@
             //(me.loadScript = function () {
             //    $("<script>").attr({ src: "http://engihub1.easiadmin.local:8700/iportal/jsapi" }).appendTo("body");
             //})();
-
             var filterObj = getCleanFilters();
 
             $http.post(interactivev1ReportURL, filterObj)
@@ -752,8 +769,6 @@
                     me.isInitialized.initialized = true;
                     me.createInteractiveV1PopupWindow(data);
                 });
-
-
             //return me.gateway.runReport("interactive", filterObj, false);
 
         };
@@ -813,6 +828,10 @@
 
             var filterObj = getCleanFilters();
             filterObj.includeCSV = me.handsFree.includeCSV;
+            filterObj.includeCCSV = me.handsFree.includeCCSV;
+            filterObj.includeHTML = me.handsFree.includeHTML;
+            filterObj.includeXLSX = me.handsFree.includeXLSX;
+            filterObj.includeTXT = me.handsFree.includeTXT;
             filterObj.emailOnComplete = me.handsFree.emailOnComplete;
             filterObj.emailAddress = me.handsFree.emailAddress;
 
@@ -826,13 +845,51 @@
             return promise;
         };
 
+        me.deleteReport = function (reportId) {
+            var promise = me.gateway.deleteReport(reportId);
+            promise.then(function () {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert("Report Deleted.  Redirecting After 5 Seconds.");
+                setTimeout(function () {
+                    me.toReports()
+                }, 5000);
+            });
+            promise.catch(function () {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert('Report no delete');
+            });
+        };
+        
+        me.keepAlive = function () {
+            var currTime = new Date();
+            if (getNextUpdateTime() <= currTime) {
+                var promise = me.gateway.keepAlive();
+                promise.then(function () {
+                    uiAlertsService.clearAlerts();
+                    me.lastTimeUpdate = currTime;
+                });
+                promise.catch(function () {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert('Timeout Session');
+                });
+            }
+        };
+        me.toReports = function () {
+            var url = protocol + "://" + host + "/EM/Reports/Index";
+            $window.location.href = url;
+        }
+
+        function getNextUpdateTime() {
+            return new Date(me.lastTimeUpdate.getTime() + me.waitingTime)
+        };
+
         function getCleanFilters() {
             var filterObj = newFilterObject(me.reportFilterObj);
             filterObj.isBirtReport = me.report.isBirtReport;
             filterObj.isCustomBirt = me.report.isCustomBirt;
 
             return filterObj;
-        }
+        };
 
         function newFilterObject(filters) {
             var filterObj = {};
