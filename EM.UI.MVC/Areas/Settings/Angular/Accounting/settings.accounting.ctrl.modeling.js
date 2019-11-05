@@ -14,7 +14,7 @@
 		vm.alertsSvc = uiAlertsService;
 		vm.accountingSvc = accountingSvc;
 		vm.valSvc = validationService;
-        vm.isInitialized = true;
+		vm.isInitialized = true;
 
 		var protocol = $location.protocol();
 		var host = $location.host();
@@ -127,24 +127,24 @@
 			vm.reportFilterItems.filters.push(generateFilter("Text", "SharesGranted", vm.expenseModel.expenseParams.sharesGranted));
 
 			if (vm.expenseModel.expenseParams.forfeitureRate != null && vm.expenseModel.expenseParams.effectiveDate != null) {
-			    vm.reportFilterItems.filters.push(generateFilter("Text", "PostForfRate", vm.expenseModel.expenseParams.effectiveDate.formatMMDDYYYY() + "," + vm.expenseModel.expenseParams.forfeitureRate, true));
+			    vm.reportFilterItems.filters.push(generateFilter("Text", "PostForfRate", vm.expenseModel.expenseParams.effectiveDate.toLocaleDateString() + "," + vm.expenseModel.expenseParams.forfeitureRate, true));
 			}
 			if (vm.expenseModel.expenseParams.forfeitureRate1 != null && vm.expenseModel.expenseParams.effectiveDate1 != null) {
-                vm.reportFilterItems.filters.push(generateFilter("Text", "PostForfRate", vm.expenseModel.expenseParams.effectiveDate1.formatMMDDYYYY() + "," + vm.expenseModel.expenseParams.forfeitureRate1, true));
+			    vm.reportFilterItems.filters.push(generateFilter("Text", "PostForfRate", vm.expenseModel.expenseParams.effectiveDate1.toLocaleDateString() + "," + vm.expenseModel.expenseParams.forfeitureRate1, true));
 			}
 
 			for (var i = 0; i < vm.expenseModel.vestingScheduleTranches.length; i++) {
 			    vm.sumOfShares = (vm.expenseModel.vestingScheduleTranches[i].sharesVested*1 + vm.sumOfShares*1);
-                vm.reportFilterItems.filters.push(generateFilter("Text", "VestingTranche", vm.expenseModel.vestingScheduleTranches[i].dateVested.formatMMDDYYYY() + ',' + vm.expenseModel.vestingScheduleTranches[i].sharesVested, true));
-            }
-            
+			    vm.reportFilterItems.filters.push(generateFilter("Text", "VestingTranche", vm.expenseModel.vestingScheduleTranches[i].dateVested.toLocaleDateString() + ',' + vm.expenseModel.vestingScheduleTranches[i].sharesVested, true));
+			}
+
 		}
 
 		vm.viewReport = function () {
 		    vm.alertsSvc.clearAlerts();
-            vm.isInitialized = false;
+		    vm.isInitialized = false;
 
-            var activeForm = $scope.modelingForm;
+		    var activeForm = $scope.modelingForm;
 		    if (!activeForm.$valid) {
 		        vm.alertsSvc.clearAndError(null, "Missing required fields.");
 		        vm.isInitialized = true;
@@ -167,17 +167,47 @@
 			    vm.alertsSvc.clearAndError(null, "Vest date is less than Grant Date");
 			    vm.isInitialized = true;
 			    return;
-            }
-		    $http.post(standardReportURL, vm.reportFilterItems)
+			}
+			$http.post(standardReportURL, vm.reportFilterItems)
                    .success(function (data, textStatus, jqXhr) {
                        vm.isInitialized = true;
-                       reportPopupSvc.popUpPrint(data, standardLauncherURL, reportWindowTitle);
+                       vm.createPopupWindow(data);
                    });
 		};
 
+		vm.createPopupWindow = function (data) {
+		    //var ua = window.navigator.userAgent;
+		    //var msie = ua.indexOf("MSIE");
+		    //var target = msie > 0 ? "windowOpenTab" : "_blank";
+		    var target = "_blank";
+		    var w = window.open("", target, "fullscreen=no,location=no,status=no,resizable=yes,scrollbars=yes,titlebar=no,top=10,toolbar=no");
+
+		    $(w.document.body).html(data);
+		    var script = document.createElement("script");
+		    script.setAttribute("type", "text/javascript");
+		    script.text = "var textFile = null; " +
+                "var createTextFile = function(text){ " +
+                "    var textData = text.replace(/\\n/g, '\\r\\n');" +
+                "    var data = new Blob([textData], { type: 'text/plain' } ); " +
+                "    if(textFile !== null){ " +
+                "       window.URL.revokeObjectURL(textFile); " +
+                "    } " +
+                "    textFile = window.URL.createObjectURL(data); " +
+                "    return textFile; " +
+                "}; " +
+                "var msgLink = document.getElementById('viewErrors'); " +
+                "var errors = document.getElementById('errorMsgs');" +
+                "msgLink.href = createTextFile(errors.innerText); " +
+                "msgLink.style.display = 'block'; ";
+
+		    w.document.body.appendChild(script);
+		    w.focus();
+		};
+        
 		$scope.$on("manualValidation", function (event, data) {
 		    vm.valSvc.setFormDirty($scope.modelingForm);
 		});
-        
+
+
 	}
 })();

@@ -517,7 +517,7 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = "FIND(\"" + GetNativeExcelFormula(function.Expressions[0]) + "\"," + GetNativeExcelFormula(function.Expressions[1]) + "," + GetNativeExcelFormula(function.Expressions[2]) + " )";
+                        ExcelNativeFormulaResult = "IFERROR(FIND(\"" + GetNativeExcelFormula(function.Expressions[0]) + "\"," + GetNativeExcelFormula(function.Expressions[1]) + "," + GetNativeExcelFormula(function.Expressions[2]) + " ),0)";
                     }
                     else
                     {
@@ -1343,8 +1343,8 @@ namespace EM.NCalc.Domain
                             decuppplace = 1;
                         else
                             decuppplace = Convert.ToInt16(Evaluate(function.Expressions[1]));
-
-                        Result = Math.Round(Convert.ToDouble(Evaluate(function.Expressions[0])), decuppplace, MidpointRounding.AwayFromZero);
+                        double adjustment = Math.Pow(10, decuppplace);
+                        Result = Math.Ceiling(Convert.ToDouble(Evaluate(function.Expressions[0])) * adjustment) / adjustment;
                     }
 
                     break;
@@ -1461,7 +1461,7 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = "IF(FIND(" + GetNativeExcelFormula(function.Expressions[0]) + "),TRUE,FALSE)";
+                        ExcelNativeFormulaResult = "IF(IFERROR(FIND(" + GetNativeExcelFormula(function.Expressions[0]) + "," + GetNativeExcelFormula(function.Expressions[1]) + " ),0),TRUE,FALSE)";
                     }
                     else
                     {
@@ -1542,7 +1542,7 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = "IF(FIND(" + GetNativeExcelFormula(function.Expressions[0]) + "),TRUE,FALSE)";
+                        ExcelNativeFormulaResult = "IF(IFERROR(FIND(" + GetNativeExcelFormula(function.Expressions[1]) + "," + GetNativeExcelFormula(function.Expressions[0]) + " ),0),TRUE,FALSE)";
                     }
                     else
                     {
@@ -1582,7 +1582,20 @@ namespace EM.NCalc.Domain
                     break;
 
                 #endregion
+                #region RUNNING_SUM
+                case "RUNNING_SUM":  
+                    
+                    if (function.Expressions.Length < 1)
+                        throw new ArgumentException("NOTNULL() takes at least 1 arguments");
 
+
+                    if (SkipActualEvaluation)
+                        ExcelNativeFormulaResult = function.Expressions[0];
+                    else
+                        Result = Convert.ToDouble(Evaluate(function.Expressions[0]));
+                    break;
+   
+                #endregion
                 default:
                     throw new ArgumentException("Function not found",
                         function.Identifier.Name);

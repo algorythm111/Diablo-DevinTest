@@ -165,14 +165,19 @@ namespace EM.NCalc.Domain
 
         public override void Visit(Function function)
         {
-            Result.Append(function.Identifier.Name);
-
+         
             if (function.Identifier.Name == "ABS")
             {
-                Result.Append("(IF(ISNUMBER(VALUE(");
+                Result.Append(function.Identifier.Name);
+                Result.Append("(IF(ISNUMBER(VALUE("); 
+            }
+            else if (function.Identifier.Name.ToLower() == "find")
+            {
+                Result.Append("IFERROR(FIND(");
             }
             else
             {
+                Result.Append(function.Identifier.Name);
                 Result.Append("(");
             }
 
@@ -194,6 +199,10 @@ namespace EM.NCalc.Domain
             if (function.Identifier.Name == "ABS")
             {
                 Result.Append("))," + function.Expressions[0].ToString() + ", 0)) ");
+            }
+            else if (function.Identifier.Name.ToLower() == "find")
+            {
+                Result.Append("),0) ");
             }
             else
             {

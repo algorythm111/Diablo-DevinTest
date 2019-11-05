@@ -22,12 +22,14 @@ namespace EM.BusinessLogic.Reports
             ReportName = report.Name;
             ReportProcessingOrder = report.ProcessingOrder;
             CreateCSV = report.IsCsv;
+            CreateCCSV = report.IsCcsv;
             CreatePDF = report.IsPdf;
             CreateHTML = report.IsHtml;
             CreateXLSX = report.IsXlsx;
             CreateTSV = report.IsTsv;
             PDFFileName = report.PdfFileName;
             CSVFileName = report.CsvFileName;
+            CCSVFileName = report.CcsvFileName;
             HTMLFileName = report.HtmlFileName;
             XLSXFileName = report.XlsxFileName;
             TSVFileName = report.TsvFileName;
@@ -46,6 +48,7 @@ namespace EM.BusinessLogic.Reports
         public int ReportProcessingOrder { get; set; }
         public bool IsBIRTReport { get; set; }
         public bool CreateCSV { get; set; }
+        public bool CreateCCSV { get; set; }
         public bool CreatePDF { get; set; }
 
         //Below 3 properties (CreateHTML,CreateXLSX,CreateTSV) added by Shravan 7-Dec-18
@@ -55,6 +58,7 @@ namespace EM.BusinessLogic.Reports
 
         public string PDFFileName { get; set; }
         public string CSVFileName { get; set; }
+        public string CCSVFileName { get; set; }
 
         //Below 3 properties (HTMLFileName,XLSXFileName,TSVFileName) added by Shravan 7-Dec-18
         public string HTMLFileName { get; set; }
