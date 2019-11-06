@@ -20,6 +20,7 @@
         public bool SOExercisableValue { get; set; }
         public bool SOExercisePending { get; set; }
         public bool SONetShares { get; set; }
+        public bool SOGrantExpiration { get; set; }
 
         //Restricted Awards Columns
         public bool RAGrantNumber { get; set; }

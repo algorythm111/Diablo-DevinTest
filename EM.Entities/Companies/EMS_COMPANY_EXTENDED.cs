@@ -270,6 +270,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_SONETSHARES { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_SOGRANTEXPIRATION { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_RAGRANTNUM { get; set; }
 
         [StringLength(1)]
