@@ -472,8 +472,8 @@ namespace EM.UI.MVC.Controllers
                 SortOrder = 3,
                 IsVisible = whiteList.Contains("REPORTS.REPORTBUILDER"),
                 Area = "Reports",
-                Controller = "ReportBuilder",
-                Action = "Index"
+                Controller = "Reports",
+                Action = "ReportsBuilder"
             };
             //var batchReportConsole = new NavigationLinkViewModel()
             //{
