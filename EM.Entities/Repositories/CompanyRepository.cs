@@ -1760,6 +1760,9 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_SOUNVESTEDVAL = pc.SOUnvestedValue ? "Y" : "N";
             entity.PPT_PC_SOEXERCISABLEVAL = pc.SOExercisableValue ? "Y" : "N";
             entity.PPT_PC_SOEXERCISEPEND = pc.SOExercisePending ? "Y" : "N";
+            entity.PPT_PC_SONETSHARES = pc.SONetShares ? "Y" : "N";
+            entity.PPT_PC_SOGRANTEXPIRATION = pc.SOGrantExpiration ? "Y" : "N";
+
             // restricted award
             entity.PPT_PC_RAGRANTNUM = pc.RAGrantNumber ? "Y" : "N";
             entity.PPT_PC_RAGRANTDATE = pc.RAGrantDate ? "Y" : "N";
