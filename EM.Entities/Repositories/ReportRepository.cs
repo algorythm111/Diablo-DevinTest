@@ -3753,7 +3753,8 @@ namespace EM.Entities.Repositories
                                 ShowOnReport = x.SHOWONREPORT == "Y",
                                 SortOrder = x.SORTORDER ?? "",
                                 SqlColumnName = x.SQLCOLUMNNAME,
-                                SubTotalFlag = x.SUBTOTALFLAG
+                                SubTotalFlag = x.SUBTOTALFLAG,
+                                UseFractionalSharePrecision = x.USEFRACTIONALSHAREPRECISION
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var sqlColumn =
