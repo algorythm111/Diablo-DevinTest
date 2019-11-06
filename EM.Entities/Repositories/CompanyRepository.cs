@@ -227,7 +227,8 @@ namespace EM.Entities.Repositories
                         PaymentInstructionsForEmployeeExercise = raw.EMPEXERCISEMESSAGE,
                         ShowRSTaxElectionWizard = string.Equals(raw.PPT_RSTAX_ELECT_WIZ ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject(raw.PPT_DECIMALIZATION ?? "{}"),
-                        SignatureAgreementTextForPrivateCompany = raw.SIGNATUREAGREEMENTTEXT
+                        SignatureAgreementTextForPrivateCompany = raw.SIGNATUREAGREEMENTTEXT,
+                        EnableGrantAcceptance = string.Equals(raw.PPT_GRANT_ACCEPTANCE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase)
                     },
                     ParticipantPortalLabels = raw.PPT_LABELS,
                     PortfolioColumnsSettings = new PortfolioColumnsSettings()
@@ -1644,7 +1645,7 @@ namespace EM.Entities.Repositories
             entity.ZEROMARKETPRICE = lpo.SetMarketPriceToZeroOnPortfolio ? "Y" : "N";
             entity.PPTPORTSHOWSALESASNAONEXERCISE = lpo.ShowSalePriceAsNAOnExerciseDetail ? "Y" : "N";
             entity.PPTPORTALSHOWSECURITIESLIST = lpo.ShowSecuritiesListOnTransactionPage ? "Y" : "N";
-            entity.SHOWRSTAXELECTIONWIZARD = lpo.ShowRSElectionsWizard ? "Y" : "N";
+            entity.SHOWRSTAXELECTIONWIZARD = lpo.ShowRSElectionsWizard ? "Y" : "N";           
             entity.ALLOWPPTSALEPRICEENTRY = lpo.AllowSalePriceEntryOnModeling ? "Y" : "N";
             entity.PPT_LGCY_GRID_HDR_SHOW_FMV = lpo.ShowFMVOnGridIfSingle ? "Y" : "N";
             entity.PPT_LGCY_HDR_SHOW_COMPANY_NAME = lpo.ShowCompanyNameOnHeader ? "Y" : "N";
@@ -1688,6 +1689,7 @@ namespace EM.Entities.Repositories
             entity.PPT_ENBL_CASHDIV = os.EnableCashDivVisibility ? "Y" : "N";
             entity.PPT_DECIMALIZATION = Newtonsoft.Json.JsonConvert.SerializeObject(os.Decimalization);
             entity.SIGNATUREAGREEMENTTEXT = os.SignatureAgreementTextForPrivateCompany;
+            entity.PPT_GRANT_ACCEPTANCE = os.EnableGrantAcceptance ? "Y" : "N";
 
 
             // PPT Settings
@@ -1954,13 +1956,14 @@ namespace EM.Entities.Repositories
         {
             return new OtherSettings()
             {
-                ShowRSTaxElectionWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RSTAX_ELECT_WIZ, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowRSTaxElectionWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RSTAX_ELECT_WIZ, "Y", StringComparison.InvariantCultureIgnoreCase),             
                 PaymentInstructionsForEmployeeExercise = entity.EMS_COMPANY_EXTENDED.EMPEXERCISEMESSAGE,
                 EnableExerciseVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnablePublicCompanyExerciseWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER_FIXORDERS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnableCashDivVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_CASHDIV, "Y", StringComparison.InvariantCultureIgnoreCase),
                 Decimalization = Newtonsoft.Json.JsonConvert.DeserializeObject(entity.EMS_COMPANY_EXTENDED.PPT_DECIMALIZATION ?? "{}"),
-                SignatureAgreementTextForPrivateCompany = entity.EMS_COMPANY_EXTENDED.SIGNATUREAGREEMENTTEXT
+                SignatureAgreementTextForPrivateCompany = entity.EMS_COMPANY_EXTENDED.SIGNATUREAGREEMENTTEXT,
+                EnableGrantAcceptance = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_GRANT_ACCEPTANCE, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
         /// <summary> 
@@ -2025,7 +2028,7 @@ namespace EM.Entities.Repositories
                 SetMarketPriceToZeroOnPortfolio = String.Equals(entity.EMS_COMPANY_EXTENDED.ZEROMARKETPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowSalePriceAsNAOnExerciseDetail = String.Equals(entity.EMS_COMPANY_EXTENDED.PPTPORTSHOWSALESASNAONEXERCISE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowSecuritiesListOnTransactionPage = String.Equals(entity.EMS_COMPANY_EXTENDED.PPTPORTALSHOWSECURITIESLIST, "Y", StringComparison.InvariantCultureIgnoreCase),
-                ShowRSElectionsWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.SHOWRSTAXELECTIONWIZARD, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowRSElectionsWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.SHOWRSTAXELECTIONWIZARD, "Y", StringComparison.InvariantCultureIgnoreCase),               
                 AllowSalePriceEntryOnModeling = String.Equals(entity.EMS_COMPANY_EXTENDED.ALLOWPPTSALEPRICEENTRY, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowFMVOnHeader = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_LGCY_HDR_SHOW_FMV, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowFMVOnGridIfSingle = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_LGCY_GRID_HDR_SHOW_FMV, "Y", StringComparison.InvariantCultureIgnoreCase),

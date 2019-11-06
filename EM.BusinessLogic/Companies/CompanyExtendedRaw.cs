@@ -116,6 +116,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_RPT_TAX_3921 { get; set; }
         public string PPT_RPT_TAX_3922 { get; set; }
         public string PPT_RSTAX_ELECT_WIZ { get; set; }
+        public string PPT_GRANT_ACCEPTANCE { get; set; }
         public string PPT_SHOWDASHBOARD { get; set; }
         public string PPT_SHOWDOCUMENTS { get; set; }
         public string PPT_SHOWESPP { get; set; }

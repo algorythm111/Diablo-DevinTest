@@ -213,6 +213,9 @@ namespace EM.Entities.Companies
         public string PPT_RSTAX_ELECT_WIZ { get; set; }
 
         [StringLength(1)]
+        public string PPT_GRANT_ACCEPTANCE { get; set; }
+
+        [StringLength(1)]
         public string PPT_PRT_ESPP { get; set; }
 
         [StringLength(1)]

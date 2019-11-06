@@ -327,6 +327,9 @@ namespace EM.Entities.Companies.Configurations
             .IsFixedLength()
             .IsUnicode(false);
 
+            Property(e => e.PPT_GRANT_ACCEPTANCE)
+            .IsFixedLength()
+            .IsUnicode(false);
 
             Property(e => e.PPT_PRT_ESPP)
             .IsFixedLength()
