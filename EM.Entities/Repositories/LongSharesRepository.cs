@@ -2515,7 +2515,7 @@ namespace EM.Entities.Repositories
 
         private string GetTaxSource(EMS_LONG_SHARES_LOT lot)
         {
-            string taxSource = string.Empty;
+            string taxSource = _lsEnumTranslator.TranslateTaxSource(string.Empty);
             if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise))
             {
                 var exercise = context.BS__EMS_STOCK_OPTION_EXERCISES
