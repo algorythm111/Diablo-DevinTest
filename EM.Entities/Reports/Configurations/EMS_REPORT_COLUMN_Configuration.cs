@@ -114,12 +114,6 @@ namespace EM.Entities.Reports.Configurations
             
                 Property(e => e.DONTPRINTREPEATINGVALUESKEY)
                 .HasPrecision(38, 0);
-
-                Property(e => e.USEFRACTIONALSHAREPRECISION)
-                .IsFixedLength()
-                .IsUnicode(false);
-
-
         }
     }
 }

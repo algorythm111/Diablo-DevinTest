@@ -29,7 +29,9 @@ namespace EM.BusinessLogic.Reports
         public int SortOrder { get; set; }
         public string PdfFileName { get; set; }
         public string CsvFileName { get; set; }
+        public string CcsvFileName { get; set; }
         public bool IncludeCsv { get; set; }
+        public bool IncludeCcsv { get; set; }
         public bool IncludePdf { get; set; }
         public bool IncludeHTML { get; set; }
         public bool IncludeXLSX { get; set; }
@@ -37,6 +39,7 @@ namespace EM.BusinessLogic.Reports
         public string DestinationFolder { get; set; }
         public bool PDFExists { get; set; }
         public bool CSVExists { get; set; }
+        public bool CCSVExists { get; set; }
         public bool HTMLExists { get; set; }
         public bool XLSExists { get; set; }
         public bool TXTExists { get; set; }

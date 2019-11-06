@@ -34,7 +34,7 @@ namespace EM.Entities.Reports.Configurations
                 Property(e => e.CSVFILENAME)
                 .IsUnicode(false);
 
-            
+
                 Property(e => e.REPORTURL)
                 .IsUnicode(false);
 
@@ -96,7 +96,7 @@ namespace EM.Entities.Reports.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
+
                 Property(e => e.ENABLETXTFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);

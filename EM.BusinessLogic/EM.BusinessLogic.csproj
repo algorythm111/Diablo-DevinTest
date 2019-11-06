@@ -604,6 +604,7 @@
     <Compile Include="Reports\InteractiveData.cs" />
     <Compile Include="Reports\ReportBatch.cs" />
     <Compile Include="Reports\ReportBatchEntry.cs" />
+	<Compile Include="Reports\ReportBuilderReport.cs" />
     <Compile Include="Reports\ReportColumnInformation.cs" />
     <Compile Include="Reports\ReportDetails.cs" />
     <Compile Include="Reports\ReportParameter.cs" />
