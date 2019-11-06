@@ -3008,6 +3008,7 @@ namespace EM.Entities.Repositories
 
         private void CancelExpiredLotSaleOrders(LotUpdateManager lotUpdateManager)
         {
+            var midnightTonight = DateTime.Today.AddDays(1);
             var orderActions = new[] {
                 _transactionEnumTranslator.Value.TranslateOrderActionType(OrderActionType.DayLimit, useOracleCode: true),
                 _transactionEnumTranslator.Value.TranslateOrderActionType(OrderActionType.GoodTillCancelled, useOracleCode: true),
@@ -3033,7 +3034,7 @@ namespace EM.Entities.Repositories
                     && x.EMS_ORDER.TRANSACTIONTYPECODE != null
                     && x.TRANSACTIONTYPE == transactionTypeSale
                     && x.EMS_ORDER.TRANSACTIONTYPECODE == orderTransactionTypeCodeLongShareSale
-                    && x.EMS_ORDER.ORDEREXPIRATIONDATE < DateTime.Today.AddDays(1)
+                    && x.EMS_ORDER.ORDEREXPIRATIONDATE < midnightTonight
                     && (x.STATUS == null || transactionStatus.Contains(x.STATUS))
                     && (x.EMS_ORDER.STATUS == null || orderStatus.Contains(x.EMS_ORDER.STATUS))
                     && orderActions.Contains(x.EMS_ORDER.ACTION))

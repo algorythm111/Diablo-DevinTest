@@ -234,7 +234,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        public void SplitDayAndExpiredLotOrdersTest()
+        public void LotSaleOrdersSplitDayAndCancelExpiredTest()
         {
             LongSharesRepository.LotSaleOrdersSplitDayAndCancelExpired();
         }
