@@ -136,7 +136,7 @@
         me.getColumnSpecification = function (columnId) {
 
             me.initializer.columnSpec.isInitialized = false;
-            const availColIndex = me.builder.reportDetails.availableColumns.findIndex(t => t.id === columnId);
+            const availColIndex = me.builder.reportDetails.availableColumns.findIndex(function (t) { return t.id === columnId });            
 
             if (me.builder.reportDetails.availableColumns[availColIndex].columnSpecification != undefined) {
                 me.builder.columnSpecification = me.builder.reportDetails.availableColumns[availColIndex].columnSpecification;
@@ -148,7 +148,7 @@
                     promise.then(function (result) {
                         if (result) {
                             me.builder.columnSpecification = result;
-                            const index = me.builder.reportDetails.sortPriorityColumns.findIndex(t => parseInt(t.id) === result.id);
+                            const index = me.builder.reportDetails.sortPriorityColumns.findIndex(function (t) { return parseInt(t.id) === result.id });
                             if (index > 0)
                                 me.builder.columnSpecification.isAdded = true;
 
@@ -162,11 +162,11 @@
 
         me.AddColumnToPriorityList = function (columnId) {
             var sortPriorityListIndex = -1;
-            const index = me.builder.reportDetails.availableColumns.findIndex(t => parseInt(t.id) === columnId);
+            const index = me.builder.reportDetails.availableColumns.findIndex(function (t) { return parseInt(t.id) === columnId });
             var selectedCol = me.builder.reportDetails.availableColumns[index];
 
             if (me.builder.reportDetails.sortPriorityColumns != undefined)
-                sortPriorityListIndex = me.builder.reportDetails.sortPriorityColumns.findIndex(t => parseInt(t.id) === columnId);
+                sortPriorityListIndex = me.builder.reportDetails.sortPriorityColumns.findIndex(function (t) { return parseInt(t.id) === columnId });
 
             if (selectedCol != undefined && sortPriorityListIndex == -1) {
                 me.builder.reportDetails.sortPriorityColumns.push(selectedCol);
@@ -178,7 +178,7 @@
             debugger
             if (cols != undefined && cols.length > 0) {
                 for (var i = 0; i < cols.length; i++) {
-                    const index = me.builder.reportDetails.sortPriorityColumns.findIndex(t => t.id === cols[i]);
+                    const index = me.builder.reportDetails.sortPriorityColumns.findIndex(function (t) { return t.id === cols[i] });
                     if (index > -1)
                         me.builder.reportDetails.sortPriorityColumns.splice(index, 1);
                 }
@@ -187,7 +187,7 @@
         }
 
         me.updateColumnHeading = function (colSpec) {
-            const sortListIndex = me.builder.reportDetails.sortPriorityColumns.findIndex(t => parseInt(t.id) === colSpec.id);
+            const sortListIndex = me.builder.reportDetails.sortPriorityColumns.findIndex(function (t) { return parseInt(t.id) === colSpec.id });
             if (sortListIndex > -1) {
                 me.builder.reportDetails.sortPriorityColumns[sortListIndex].columnHeading = colSpec.columnHeading;
             }
