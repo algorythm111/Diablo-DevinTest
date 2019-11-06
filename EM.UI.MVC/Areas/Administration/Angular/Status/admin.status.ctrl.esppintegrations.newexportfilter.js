@@ -51,6 +51,11 @@
                 return;
             }
 
+            if (!vm.filterConfig.scheduleType.validateDateSelection(vm.filterConfig)) {
+                modalAlertService.addNewAlert({ type: "danger", message: "The date selection is invalid for the selected schedule." });
+                return;
+            }
+
             var saveItem = vm.translateFilterConfigForSave(vm.filterConfig);
             $uibModalInstance.close(saveItem);
         };
@@ -188,6 +193,8 @@
             { id: "CSV", label: "CSV" }
         ];
 
+        vm.noValidate = function (obj) { return true; };
+
         vm.getScheduleTypeList_Daily = function () {
             return {
                 id: "Daily",
@@ -198,7 +205,8 @@
                 values: [
                     { id: "Every day", label: "Everyday" },
                     { id: "Weekdays", label: "Weekdays" }
-                ]
+                ],
+                validateDateSelection: vm.noValidate
             };
         };
 
@@ -217,7 +225,8 @@
                     { id: "Thursday", label: "Thursday" },
                     { id: "Friday", label: "Friday" },
                     { id: "Saturday", label: "Saturday" }
-                ]
+                ],
+                validateDateSelection: vm.noValidate
             };
         };
 
@@ -236,7 +245,8 @@
                     { id: "Thursday", label: "Thursday" },
                     { id: "Friday", label: "Friday" },
                     { id: "Saturday", label: "Saturday" }
-                ]
+                ],
+                validateDateSelection: vm.noValidate
             };
         };
 
@@ -252,7 +262,10 @@
                     { id: "Last|weekday", label: "Last Weekday" },
                     { id: "First|day", label: "First Day" },
                     { id: "Last|day", label: "Last Day" }
-                ]
+                ],
+                validateDateSelection: function (filterConfig) {
+                    return filterConfig.scheduleDay.id !== filterConfig.scheduleDay2.id;
+                }
             };
 
             for (var i = 1; i < 32; i++) {
@@ -273,7 +286,8 @@
                     { id: 'First|weekday', label: 'First Weekday' },
                     { id: 'Last|day', label: 'Last Day' },
                     { id: 'Last|weekday', label: 'Last Weekday' }
-                ]
+                ],
+                validateDateSelection: vm.noValidate
             };
 
             for (var i = 1; i < 32; i++) {
@@ -294,7 +308,8 @@
                     { id: 'First|weekday', label: 'First Weekday' },
                     { id: 'Last|day', label: 'Last Day' },
                     { id: 'Last|weekday', label: 'Last Weekday' }
-                ]
+                ],
+                validateDateSelection: vm.noValidate
             };
 
             for (var i = 1; i < 32; i++) {
@@ -311,7 +326,8 @@
                 dayLabel1: null,
                 dayLabel2: null,
                 valueRequired: false,
-                values: null
+                values: null,
+                validateDateSelection: vm.noValidate
             };
         };
 
@@ -322,7 +338,8 @@
                 dayLabel1: "BUSINESS DAYS",
                 dayLabel2: null,
                 valueRequired: true,
-                values: []
+                values: [],
+                validateDateSelection: vm.noValidate
             };
 
             for (var i = 1; i < 21; i++) {

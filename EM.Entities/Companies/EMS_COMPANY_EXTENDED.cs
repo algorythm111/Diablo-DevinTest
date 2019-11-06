@@ -267,6 +267,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_SOUNVESTEDVAL { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_SONETSHARES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_SOGRANTEXPIRATION { get; set; }
 
         [StringLength(1)]
@@ -307,6 +310,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_RAUNVESTEDVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RANETSHARES { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISEPEND { get; set; }
@@ -395,6 +401,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PAUNVESTEDVAL { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PANETSHARES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
 
         [StringLength(1)]
@@ -423,6 +432,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_POGRANTPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PONETSHARES { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_HDACQUIREDDATE { get; set; }

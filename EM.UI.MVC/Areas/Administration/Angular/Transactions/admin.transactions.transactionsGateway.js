@@ -373,6 +373,12 @@
         vm.ExportAllLongShares = function (responseAsByteArray) {
             var resource = gatewaySvc.createResourceWithParams("/em/api/transaction/longshares/exportalllongshares", {}, null, false, responseAsByteArray);
             return resource.set().$promise;
+        };
+
+        vm.createLot = function (equityHolderId, sourceId, sourceEvent) {
+            var createLotPromise = gatewaySvc.createResourceWithParams("/em/api/longshares/lot", { equityholderId: equityHolderId, sourceId: sourceId, sourceEvent: sourceEvent });
+            return createLotPromise.set().$promise;
         }
+
     }
 })();

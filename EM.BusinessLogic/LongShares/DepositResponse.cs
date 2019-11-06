@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.LongShares
         public string AccountNumber { get; set; }
         public int LotId { get; set; }
         public int Result { get; set; }
-        public List<int> ResultDetails { get; set; }
+        public List<int> ResultDetail { get; set; }
 
     }
 }

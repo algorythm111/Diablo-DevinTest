@@ -1069,6 +1069,14 @@
     <Content Include="Areas\Reports\Angular\reports.modal.standardReportView.html" />
     <Content Include="Areas\Reports\Angular\reports.modal.runHandsFree.html" />
     <Content Include="Areas\Reports\Angular\reports.tmpl.searchAndAdd.html" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.tmpl.editColumns.html" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.tmpl.selectColumns.html" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.tmpl.selectSource.html" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.module.js" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.routes.js" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.svc.reportBuilderGateway.js" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.svc.reportBuilderService.js" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.ctrl.reportBuilder.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.countryrule.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.exercisemarketvalues.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.countryrule.html" />
@@ -2676,7 +2684,9 @@
     <Content Include="Scripts\Angular\modules\util\util.hotKeysSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
     <Content Include="Scripts\currentContext.js" />
-    <Content Include="App.config" />
+    <Content Include="App.config">
+      <SubType>Designer</SubType>
+    </Content>
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.module.js" />
     <Content Include="Content\Styles\Areas\Administration\Status\uploadStatus.scss" />
     <Content Include="Areas\Settings\Views\DashboardEditor\Index.cshtml" />
@@ -2768,6 +2778,14 @@
     <Content Include="Areas\Reports\Views\Reports\Index.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\Favorites.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\Recents.cshtml" />
+    <Content Include="Areas\Reports\Views\ReportBuilder\BatchReportDetail.cshtml" />
+    <Content Include="Areas\Reports\Views\ReportBuilder\Console.cshtml" />
+    <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
+    <Content Include="Areas\Reports\Views\Reports\InteractiveReportV1.cshtml" />
+    <Content Include="Areas\Reports\Views\Reports\LauncherV1.cshtml" />
+    <Content Include="Areas\Reports\Views\Reports\LaunchReportV1.cshtml" />
+    <Content Include="Areas\Reports\Views\Reports\LoaderV1.cshtml" />
+    <Content Include="Areas\Reports\Views\Reports\StandardReportV1.cshtml" />
     <Content Include="Areas\Settings\Views\Accounting\Index.cshtml" />
     <Content Include="Areas\Settings\Views\Company\Index.cshtml" />
     <Content Include="Areas\Settings\Views\Plan\Index.cshtml" />
@@ -2788,17 +2806,13 @@
     <Content Include="Areas\Navigation\Views\Shared\_NavigationLayout.cshtml" />
     <Content Include="Areas\Navigation\Views\Navigation\Index.cshtml" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.ctrl.docDetails.js" />
-    <Content Include="Areas\Reports\Views\Reports\StandardReportV1.cshtml" />
-    <Content Include="Areas\Reports\Views\Reports\InteractiveReportV1.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\CAP003.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\CAP001.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\LEG001.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\Part_Summary.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\ACT_PARTSTMT_COMP.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\ACT_PARTSTMT_RS.cshtml" />
-    <Content Include="Areas\Reports\Views\Reports\LoaderV1.cshtml" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.modeling.js" />
-    <Content Include="Areas\Reports\Views\Reports\LauncherV1.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPPlan\Index.cshtml" />
     <Content Include="Areas\Administration\Views\ESPPOfferingPeriods\Index.cshtml" />
     <Content Include="Areas\DeveloperOperations\Views\Shared\_DeveloperOperationsLayout.cshtml" />
@@ -2986,6 +3000,7 @@
     <Compile Include="Areas\Home\HomeAreaRegistration.cs" />
     <Compile Include="Areas\Reports\Controllers\BatchReportingController.cs" />
     <Compile Include="Areas\Reports\Controllers\ReportsController.cs" />
+    <Compile Include="Areas\Reports\Controllers\ReportBuilderController.cs" />
     <Compile Include="Areas\Reports\ReportsAreaRegistration.cs" />
     <Compile Include="Areas\SessionProfile\Controllers\ProfileController.cs" />
     <Compile Include="Areas\SessionProfile\Models\SessionProfileViewModel.cs" />
