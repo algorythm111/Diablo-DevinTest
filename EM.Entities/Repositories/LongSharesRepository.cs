@@ -103,6 +103,7 @@ namespace EM.Entities.Repositories
 
             try
             {
+                var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
                 var transactionType = _lsEnumTranslator.TranslateLSTransactionType(bo.UpdateType);
                 var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
                 var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
@@ -111,15 +112,39 @@ namespace EM.Entities.Repositories
                     throw new ArgumentNullException(nameof(brokerId));
                 }
 
-                // Get EquityHolderID from ems_participant_advisor 
-                // using brokerid and accountnumber
+                // Get EquityHolderID from ems_participant_advisor using brokerid and accountnumber
                 int equityHolderId = GetEquityHolderId(brokerId, bo.AccountNumber);
- 
-                // Check if lotid exists and belongs to equityholder and correct company
+
+                if(bo.NumberOfShares <= 0)
+                {
+                    //TODO: throw some error
+                }
+
                 var lsLot = context.EMS_LONG_SHARES_LOTS
+                    .Include(l => l.EMS_LONG_SHARES_TRANSACTION)
+                    .FirstOrDefault(a => a.LOTID == bo.LotId);
+         
+
+                if(bo.LotId!= null && lsLot == null)
+                {
+                    //Not found
+                    // TODO: Talk to Elena to ask usage of resultdetails
+                    //throw; 
+                }
+
+
+                // Check if lotid exists and belongs to equityholder and correct company
+                var lsLotForUser = context.EMS_LONG_SHARES_LOTS
                     .Include(l => l.EMS_LONG_SHARES_TRANSACTION)
                     .Where(l => l.EQUITYHOLDERID == equityHolderId && l.COMPANYID == companyId)
                     .FirstOrDefault(a => a.LOTID == bo.LotId);
+
+                if(lsLot!= null && lsLotForUser == null)
+                {
+                    //Doesn't belong to user or company
+                    // TODO: Implement forbidden logic
+                    //throw; 
+                }
 
                 List<LotTransaction> lotTrx = new List<LotTransaction>();
                 var projector = GetTrxProjector();
@@ -134,20 +159,32 @@ namespace EM.Entities.Repositories
 
                 if (transactionType == LSTransactionType.TransferOutOfPartnerAccount)
                 {
+
                     decimal currentLotSharesOutstanding = 0;
                     decimal numberOfSharesRemainingToDebit = bo.NumberOfShares;
 
+                    decimal outstandingSharesForParticipant = getOutstandingSharesForParticipant(equityHolderId);
 
-                    //TODO(Dheeraj) : Implement case where participant doesn't have enough shares to debit even after using fifo 
 
+                    if (bo.LotId != null && lsLot != null && lsLot.STATUS != activeLotStatus)
+                    {
+                        //Trying to transfer out of inactive lot 
+                        //throw; 
+                    }
 
-                    var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+                    //case in which number of shares being asked to debit more than the outstanding shares currently with participant 
+                    if (outstandingSharesForParticipant < bo.NumberOfShares)
+                    {
+                        //TODO: Throw here talk to elena
+                        
+                    }
+
 
                     IQueryable<EMS_LONG_SHARES_LOT> activeLotsForParticipant = context.EMS_LONG_SHARES_LOTS
                                                                            .Include(l => l.EMS_LONG_SHARES_TRANSACTION)
                                                                            .Where(l => l.EQUITYHOLDERID == equityHolderId
                                                                            && l.STATUS == activeLotStatus)
-                                                                           .OrderByDescending(l => l.LOTDATE);
+                                                                           .OrderByDescending(l => l.LOTDATE);                    
 
 
                     List<LotTransaction> activeLotTrx = new List<LotTransaction>();
@@ -415,9 +452,11 @@ namespace EM.Entities.Repositories
                 //if lot already exists, then create transaction
                 else if (lsLot != null && transactionType == LSTransactionType.TransferIntoPartnerAccount)
                 {
+                    //if trying to deposit to inactive lot, then activate it before making deposit
                     if(lsLot.STATUS != _lsEnumTranslator.TranslateLotStatus(LotStatus.Active))
                     {
-                        throw new ArgumentException("Cannot deposit into an inactive lot");
+                        lsLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+                        context.SaveChanges();
                     }
 
                     var newTrx = new EMS_LONG_SHARES_TRANSACTION
@@ -447,18 +486,57 @@ namespace EM.Entities.Repositories
 
             return lotId;
 
-            decimal getSharesOutstanding(List<LotTransaction> lotTransactions, decimal lotShares)
-            {
-                var sum = CategorizeLSTransactionShares(lotTransactions);
-                var availableShares = CalculateSharesAvailableForSale(
-                    lotShares,
-                    sum.TransferedIntoPartner,
-                    sum.Sold,
-                    sum.PendingSale,
-                    sum.TransferedOutPartner);
-                return availableShares;
-            }
+            //decimal getSharesOutstanding(List<LotTransaction> lotTransactions, decimal lotShares)
+            //{
+            //    var sum = CategorizeLSTransactionShares(lotTransactions);
+            //    var availableShares = CalculateSharesAvailableForSale(
+            //        lotShares,
+            //        sum.TransferedIntoPartner,
+            //        sum.Sold,
+            //        sum.PendingSale,
+            //        sum.TransferedOutPartner);
+            //    return availableShares;
+            //}
         }
+
+        private decimal getOutstandingSharesForParticipant(int equityHolderId)
+        {
+            var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+
+            IQueryable<EMS_LONG_SHARES_LOT> activeLotsForParticipant = context.EMS_LONG_SHARES_LOTS
+                                                                           .Include(l => l.EMS_LONG_SHARES_TRANSACTION)
+                                                                           .Where(l => l.EQUITYHOLDERID == equityHolderId 
+                                                                           && l.STATUS == activeLotStatus);
+
+            decimal outstandingSharesForParticipant = 0;
+            List<LotTransaction> activeLotTrx = new List<LotTransaction>();
+            var projector = GetTrxProjector();
+
+            foreach (EMS_LONG_SHARES_LOT activeLot in activeLotsForParticipant) {
+
+                activeLotTrx = activeLot.EMS_LONG_SHARES_TRANSACTION
+                               .Select(t => projector.Invoke(t))
+                               .ToList();
+
+                outstandingSharesForParticipant = outstandingSharesForParticipant + getSharesOutstanding(activeLotTrx, activeLot.NUMBEROFSHARES.Value);
+
+            }
+                                                                       
+            return outstandingSharesForParticipant;
+        }
+
+        private decimal getSharesOutstanding(List<LotTransaction> lotTransactions, decimal lotShares)
+        {
+            var sum = CategorizeLSTransactionShares(lotTransactions);
+            var availableShares = CalculateSharesAvailableForSale(
+                lotShares,
+                sum.TransferedIntoPartner,
+                sum.Sold,
+                sum.PendingSale,
+                sum.TransferedOutPartner);
+            return availableShares;
+        }
+
 
         public LotDetails GetLotDetail(int companyId, string accountNumber, int roleId)
         {
