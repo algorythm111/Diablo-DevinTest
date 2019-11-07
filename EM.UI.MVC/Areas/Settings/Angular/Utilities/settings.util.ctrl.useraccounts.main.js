@@ -19,9 +19,6 @@
         }
         vm.localStorage = $localStorage["userProfileLocal"];
 
-        if (vm.localStorage.accessibleMenus.indexOf("SETTINGS.UTILITIES.USERACCOUNTS") === -1) {
-            $state.go("LookupTables");
-        }
         // data to be passed into the list page directive
         vm.datasource = { data: [] };
 
