@@ -226,17 +226,5 @@ namespace EM.Tests.RepositoryTests
             bool hasSoldLots = lots.Any(l => l.SharesSold > 0);
             Assert.True(hasSoldLots);
         }
-
-        [Fact]
-        public void CheckOrderAndUpdateSaleStatusTest()
-        {
-            LongSharesRepository.CheckOrderAndUpdateSaleStatus();
-        }
-
-        [Fact]
-        public void LotSaleOrdersSplitDayAndCancelExpiredTest()
-        {
-            LongSharesRepository.LotSaleOrdersSplitDayAndCancelExpired();
-        }
     }
 }
