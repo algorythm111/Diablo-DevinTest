@@ -10,6 +10,8 @@
     var isEmProd = string.IsNullOrEmpty(environment);
 
     var isTdaEnv = BrandingHelper.IsTdaBrand(companyName.ToLower());
+
+    var isTdaBrokerPartner = (Model.BrokerPartnerName == BrandingHelper.TDA_BRAND_COMPANY).ToString().ToLower();
 }
 
 <nav class="navbar navbar-default @colorScheme" ng-app="nav">
@@ -248,7 +250,7 @@
                     @if (companyName.ToLower() != "baml")
                     {
                         <li>
-                            <a ng-click="ctrl.showHelp('@Url.Action("Netsuite", "Header")', '@ConfigurationManager.AppSettings["ColorScheme"].ToLower()')">
+                            <a ng-click="ctrl.showHelp('@Url.Action("Netsuite", "Header")', '@ConfigurationManager.AppSettings["ColorScheme"].ToLower()', '@isTdaBrokerPartner')">
                                 <span class="icon">Support</span>
                             </a>
                         </li>

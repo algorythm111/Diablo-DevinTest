@@ -2,12 +2,8 @@
 using EM.BusinessLogic.FIXServiceReference;
 using EM.BusinessLogic.Interfaces;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.DomainServices
 {

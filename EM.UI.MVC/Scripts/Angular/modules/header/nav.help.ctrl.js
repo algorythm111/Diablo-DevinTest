@@ -24,6 +24,10 @@
         me.profileState = profileState;
         me.showContactUs = false;
 
+        if(userProfile && userProfile["brokerPartner"]) {
+            me.brokerPartner = userProfile["brokerPartner"];
+        }
+
         if (userProfile && userProfile["showChat"]) {
             me.chatEnabled = true;
         }
@@ -48,15 +52,9 @@
             me.userId = userProfile["userId"];
         }
 
-
-        me.isTdaBrand = function () {
-            return false;		
-            // return $window.document.body.classList.contains('tda');
-        }
-
         me.caseNumberModal = function () {
             GetAvailableAgents(me.authKey, me.AvailabilityCallBack, me.serviceID, me.queueID);
-        }
+        };
 
         me.back = function () {
             me.showContactUs = false;
@@ -157,7 +155,7 @@
         }
 
         me.getCompanyAndIssuerSubject = function() {
-            return (me.companyName && me.userId) ? '?subject=['+ me.companyName + ', IS$' + me.userId + ']' : '';
+            return (me.companyName && me.userId) ? '?subject=['+ me.companyName + ', IS' + me.userId + ']' : '';
         }
     }
 })();

@@ -15,6 +15,8 @@ namespace EM.UI.MVC.Helpers
 
         public const string TDA_BRAND = "tda";
 
+        public const string TDA_BRAND_COMPANY = "TD Ameritrade";
+
         public static bool IsTdaBrand(string companyName)
         {
             return TDA_BRAND_NAMES.Contains(companyName);
