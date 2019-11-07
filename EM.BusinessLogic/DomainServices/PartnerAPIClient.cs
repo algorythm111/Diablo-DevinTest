@@ -66,6 +66,7 @@ namespace EM.BusinessLogic.DomainServices
 
                 using (var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token)) {
                     response.EnsureSuccessStatusCode();
+                    var rawJson = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                     return await ReadResponseStreamAsync<BalanceAndPositions>(response);
                 }
             }

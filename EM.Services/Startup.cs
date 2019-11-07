@@ -127,7 +127,7 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
-                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "0 30 14 1/1 * ? *");
+                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 14 * * *");
                 }
                 catch (Exception e)
                 {
@@ -257,7 +257,12 @@ namespace EM.Services
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
+            container.Register<AwardEnumTranslator>(Lifestyle.Scoped);
+            container.Register<ExerciseEnumTranslator>(Lifestyle.Scoped);
+            container.Register<FeatureCodeEnumTranslator>(Lifestyle.Scoped);
             container.Register<LongSharesEnumTranslator>(Lifestyle.Scoped);
+            container.Register<TaxEnumTranslator>(Lifestyle.Scoped);
+            container.Register<TransactionEnumTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
 
             //conditional registration
