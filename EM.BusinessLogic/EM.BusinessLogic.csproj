@@ -51,6 +51,12 @@
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.12.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="Polly, Version=7.0.0.0, Culture=neutral, PublicKeyToken=c8a3ffc3f8f825cc, processorArchitecture=MSIL">
+      <HintPath>..\packages\Polly.7.1.0\lib\netstandard2.0\Polly.dll</HintPath>
+    </Reference>
+    <Reference Include="Polly.Extensions.Http, Version=3.0.0.0, Culture=neutral, PublicKeyToken=c8a3ffc3f8f825cc, processorArchitecture=MSIL">
+      <HintPath>..\packages\Polly.Extensions.Http.3.0.0\lib\netstandard2.0\Polly.Extensions.Http.dll</HintPath>
+    </Reference>
     <Reference Include="Rebex.Common">
       <HintPath>Libs\Rebex.Common.dll</HintPath>
     </Reference>
@@ -221,7 +227,9 @@
     <Compile Include="Companies\CompanyExtendedShallow.cs" />
     <Compile Include="Companies\CompanyExtendedRaw.cs" />
     <Compile Include="Companies\Enums\CompanyType.cs" />
+    <Compile Include="Companies\EsppColumnsSettings.cs" />
     <Compile Include="Companies\LabelInfo.cs" />
+    <Compile Include="Companies\ParticipantPortalSettings.cs" />
     <Compile Include="Companies\PortfolioPageSettings.cs" />
     <Compile Include="Companies\Validation\LabelInfoValidator.cs" />
     <Compile Include="Connectors\Connector.cs" />
@@ -516,8 +524,9 @@
     <Compile Include="LongShares\Enums\ConfirmationError.cs" />
     <Compile Include="LongShares\Enums\LotSource.cs" />
     <Compile Include="LongShares\Enums\LotStatus.cs" />
+    <Compile Include="LongShares\Enums\LSTransactionStatus.cs" />
+    <Compile Include="LongShares\Enums\LSTransactionType.cs" />
     <Compile Include="LongShares\Enums\ResultCodes.cs" />
-    <Compile Include="LongShares\Enums\SaleStatus.cs" />
     <Compile Include="LongShares\Enums\LotEventStatus.cs" />
     <Compile Include="LongShares\Enums\LotEventType.cs" />
     <Compile Include="LongShares\Holding.cs" />
@@ -526,8 +535,10 @@
     <Compile Include="LongShares\LongSharesLotPptDto.cs" />
     <Compile Include="LongShares\LongSharesPptResponse.cs" />
     <Compile Include="LongShares\LotDetails.cs" />
+    <Compile Include="LongShares\LotTransaction.cs" />
     <Compile Include="LongShares\LotTransactionDetails.cs" />
     <Compile Include="LongShares\LotTransactionDetailsPptDto.cs" />
+    <Compile Include="LongShares\LotTransactionSummary.cs" />
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
     <Compile Include="LongShares\RSSaleRequests.cs" />
     <Compile Include="LongShares\RSReleaseRequest.cs" />
@@ -600,6 +611,7 @@
     <Compile Include="Reports\InteractiveData.cs" />
     <Compile Include="Reports\ReportBatch.cs" />
     <Compile Include="Reports\ReportBatchEntry.cs" />
+	<Compile Include="Reports\ReportBuilderReport.cs" />
     <Compile Include="Reports\ReportColumnInformation.cs" />
     <Compile Include="Reports\ReportDetails.cs" />
     <Compile Include="Reports\ReportParameter.cs" />
@@ -642,9 +654,12 @@
     <Compile Include="TokenStore\Token.cs" />
     <Compile Include="TokenStore\Enums\TokenValidity.cs" />
     <Compile Include="TokenStore\Validation\TokenValidator.cs" />
+    <Compile Include="Transactions\Enums\FixMessageType.cs" />
+    <Compile Include="Transactions\Enums\FixOrderStatus.cs" />
     <Compile Include="Transactions\Enums\PerformanceOverrideAcctEffectiveDateType.cs" />
     <Compile Include="Transactions\Enums\PerformanceEventType.cs" />
     <Compile Include="Transactions\Enums\SeedCapitalSecurityIssueStatus.cs" />
+    <Compile Include="Transactions\Enums\OrderTransactionTypeCode.cs" />
     <Compile Include="Transactions\ExerciseAndEvent.cs" />
     <Compile Include="Transactions\Enums\IssueStatus.cs" />
     <Compile Include="Transactions\Enums\IssueType.cs" />

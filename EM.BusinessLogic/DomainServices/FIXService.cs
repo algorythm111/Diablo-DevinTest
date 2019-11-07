@@ -2,12 +2,8 @@
 using EM.BusinessLogic.FIXServiceReference;
 using EM.BusinessLogic.Interfaces;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -17,13 +13,12 @@ namespace EM.BusinessLogic.DomainServices
         private const string FIXOrderWebservicePath = "sys/EASIFIX/Orders.asmx";
 
         public FIXService()
-        {
-        }
+        { }
 
         public (int fixOrderId, string errorMessage) CreateFIXOrder(
             string webserviceHost,
             string SUID,
-            decimal brokerID,
+            decimal fixBrokerID,
             string accountNumber,
             string tickerSymbol,
             decimal shareQuantity,
@@ -45,7 +40,7 @@ namespace EM.BusinessLogic.DomainServices
                     timeInForce,
                     transactionType.ToString(),
                     transactionID,
-                    (int)brokerID,
+                    (int)fixBrokerID,
                     accountNumber,
                     tickerSymbol,
                     (int)shareQuantity,

@@ -195,6 +195,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToCompanyExtendedShallowDTOProfile());
                 config.AddProfile(new ToLabelInfoDTOProfile());
                 config.AddProfile(new ToCompanyQualifierDTOProfile());
+                config.AddProfile(new ToParticipantPortalSettingsDTOProfile());
+                config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
 
                 // dividends
                 config.AddProfile(new ToDividendDTOProfile());
@@ -481,6 +483,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToFormReportFilterDTOProfile());
                 config.AddProfile(new ToReportParameterDTOProfile());
                 config.AddProfile(new ToReportPoolingResultDTOProfile());
+                config.AddProfile(new ToInteractiveReportDTOProfile());
+                config.AddProfile(new ToInteractiveReportResultDTOProfile());
 
 
                 //cap table analytics
@@ -666,6 +670,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromPortfolioColumnsSettingsDTOProfile());
                 config.AddProfile(new FromPortfolioPageSettingsDTOProfile());
                 config.AddProfile(new FromLabelInfoDTOProfile());
+                config.AddProfile(new FromParticipantPortalSettingsDTOProfile());
+                config.AddProfile(new FromEsppColumnsSettingsDTOProfile());
 
                 // dividends
                 config.AddProfile(new FromDividendDTOProfile());

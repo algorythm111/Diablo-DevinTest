@@ -12,12 +12,14 @@ namespace EM.DTO.Companies
         public string ParticipantPortalMessage { get; set; }
 
         public LegacyPortalOptionsDTO LegacyPortalOptions { get; set; }
+        public ParticipantPortalSettingsDTO ParticipantPortalSettings { get; set; }
         public DashboardSettingsDTO DashboardSettings { get; set; }
         public OtherSettingsDTO OtherSettings { get; set; }
         public TabsSettingsDTO TabsSettings { get; set; }
         public StatementsSettingsDTO StatementsSettings { get; set; }
         public PortfolioColumnsSettingsDTO PortfolioColumnsSettings { get; set; }
         public PortfolioPageSettingsDTO PortfolioPageSettings { get; set; }
+        public EsppColumnsSettingsDTO EsppColumnsSettings { get; set; }
 
         public string ParticipantPortalLabels { get; set; }
         

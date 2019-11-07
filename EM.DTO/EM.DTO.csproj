@@ -114,7 +114,9 @@
     <Compile Include="Brokers\BrokerPartnerDTO.cs" />
     <Compile Include="Companies\CompanyQualifierDTO.cs" />
     <Compile Include="Companies\CompanyExtendedShallowDTO.cs" />
+    <Compile Include="Companies\EsppColumnsSettingsDTO.cs" />
     <Compile Include="Companies\LabelInfoDTO.cs" />
+    <Compile Include="Companies\ParticipantPortalSettingsDTO.cs" />
     <Compile Include="Companies\PortfolioPageSettingsDTO.cs" />
     <Compile Include="Connectors\ConnectorCompanyFileDTO.cs" />
     <Compile Include="Connectors\ConnectorCompanyIssuerProfileDTO.cs" />

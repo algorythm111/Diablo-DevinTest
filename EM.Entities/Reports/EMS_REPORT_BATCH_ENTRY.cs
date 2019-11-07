@@ -34,6 +34,13 @@ namespace EM.Entities.Reports
 
         [Required]
         [StringLength(1)]
+        public string CREATECCSVFLAG { get; set; }
+
+        [StringLength(100)]
+        public string CCSVFILENAME { get; set; }
+
+        [Required]
+        [StringLength(1)]
         public string CREATEPDFFLAG { get; set; }
 
         [StringLength(100)]

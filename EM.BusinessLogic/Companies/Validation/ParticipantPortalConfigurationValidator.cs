@@ -11,6 +11,9 @@ namespace EM.BusinessLogic.Companies.Validation
             RuleFor(x => x.OtherSettings).SetValidator(new OtherSettingsValidator());
             RuleFor(x => x.TabsSettings).SetValidator(new TabsSettingsValidator());
             RuleFor(x => x.StatementsSettings).SetValidator(new StatementsSettingsValidator());
+            RuleFor(x => x.DisplayLine1).Length(0, 50);
+            RuleFor(x => x.DisplayLine2).Length(0, 50);
+            RuleFor(x => x.DisplayLine3).Length(0, 250);
         }
     }
 }

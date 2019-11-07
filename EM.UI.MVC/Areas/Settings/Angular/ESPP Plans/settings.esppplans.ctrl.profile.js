@@ -1,12 +1,16 @@
 ﻿(function() {
     angular.module("settings.esppplans").controller("settingsESPPPlansProfileController", ctrlFn);
-    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService", "uiAlertsService"];
+    ctrlFn.$inject = ["esppPlansService", "$scope", "validationService", "uiAlertsService", "$localStorage", "roleEnum"];
 
-    function ctrlFn(esppPlansService, $scope, validationService, uiAlertsService) {
+    function ctrlFn(esppPlansService, $scope, validationService, uiAlertsService, $localStorage, roleEnum) {
         var vm = this;
         vm.valSvc = validationService;
         vm.esppPlanService = esppPlansService;
         vm.esppPlanService.validationContext.activeForm = 'Profile';
+        vm.disableForm = false;
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
+            vm.disableForm = true;
+        }
       
         vm.profileSection = {}
         vm.profileSection.open = true;

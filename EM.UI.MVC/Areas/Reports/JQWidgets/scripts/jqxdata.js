@@ -1930,17 +1930,19 @@ License: https://jqwidgets.com/license/
             if (length == undefined) return;
            
             var outputArr = [];
+            var recordArr = []; // added by intelliswift for weighted average aggregation
+            
             for (var i = 0; i < length; i++) {
                 
                 var record = dataRecords[i];
-
                 for (var j = 0; j < aggregates.length; j++) {                    
                     var aggregate = aggregates[j];
-                  //  console.log(aggregate);
                     var value = record[aggregate.name];
                     if (value !== undefined) {
                         outputArr.push(value);
+                        recordArr.push(record); // added by intelliswift for weighted average aggregation
                     }
+                    
                     
         //            if (value === null) continue;
                     if (aggregate.aggregates) {
@@ -1955,9 +1957,8 @@ License: https://jqwidgets.com/license/
                                     data[aggregate.name][obj] = 0;
                                     oldValue = 0;
                                 }
-                                if ($.isFunction(aggObject[obj])) {
-                                    
-                                    oldValue = aggObject[obj](oldValue, value, aggregate.name, record, level, outputArr);
+                                if ($.isFunction(aggObject[obj])) {                                    
+                                    oldValue = aggObject[obj](oldValue, value, aggregate.name, record, level, outputArr, recordArr); // edited by intelliswift for weighted average aggregation
                                 }
                                 data[aggregate.name][obj] = oldValue;
                             }
@@ -2044,7 +2045,8 @@ License: https://jqwidgets.com/license/
                         data[aggregate.name]['avg'] = 0;
                     }
                     else {
-                        data[aggregate.name]['avg'] = value / dataValues;
+                        //45628 - Averages are getting divided twice.  Once in customjqx @ line 9921 and once here.
+                        data[aggregate.name]['avg'] = value; // / dataValues;
                     }
                 }
                 else if (data[aggregate.name]['count'] != undefined) {

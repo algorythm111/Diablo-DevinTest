@@ -4,10 +4,7 @@
     {
         CoverSent,
         Deposit,
-        LSSale,
         RSSale,
-        TransferIntoPartnerAccount,
-        TransferOutOfPartnerAccount,
         UpdateLot
     }
 }

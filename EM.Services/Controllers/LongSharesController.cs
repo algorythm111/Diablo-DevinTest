@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.DTO;
 using EM.DTO.Awards;
@@ -81,7 +82,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(LotDetailsDTO))]
         public HttpResponseMessage LotsDetail(string accountNumber)
         {
-            var lotDetail = _longSharesRepository.GetLotDetail(SessionVars.CompanyID, accountNumber);
+            var lotDetail = _longSharesRepository.GetLotDetail(SessionVars.CompanyID, accountNumber, SessionVars.RoleID);
             var dto = Mapper.Map<LotDetailsDTO>(lotDetail);
             return Request.CreateResponse(dto);
         }
@@ -131,6 +132,22 @@ namespace EM.Services.Controllers
             var result = _longSharesRepository.GetCoverResponse(SessionVars.UserID, depositIds);
             var response = Mapper.Map<CoverResponseDTO>(result);
             return Request.CreateResponse(response);
+        }
+
+        /// <summary>
+        /// Creates a lot for an exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("lot")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateLot(int equityholderId, int sourceId, string sourceEvent)
+        {
+            var result = _longSharesRepository.CreateLot(SessionVars.CompanyID, equityholderId, sourceId, sourceEvent);
+            var response = Request.CreateResponse(result);
+            return response;
         }
     }
 }

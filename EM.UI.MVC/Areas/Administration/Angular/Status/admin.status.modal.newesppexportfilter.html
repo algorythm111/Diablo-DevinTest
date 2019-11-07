@@ -66,7 +66,7 @@
                                  show-all="true"
                                  multiple="true"
                                  element-modifier="inputValModifier"
-                                 ng-disabled ="ctrl.lists.siteIDList.length === 0">
+                                 ng-disabled="ctrl.lists.siteIDList.length === 0">
                     </multiselect>
                 </div>
             </div>
@@ -123,18 +123,17 @@
                     <label class="control-label">SCHEDULE </label>
                     <select type="text" class="form-control input-sm" id="scheduleType" name="scheduleType" element-modifier="inputValModifier" required
                             ng-model="ctrl.filterConfig.scheduleType"
-                            ng-change="ctrl.onScheduleTypeChange()"
-                            ng-options="item.id as item.label for item in ctrl.lists.scheduleTypeList"></select>
+                            ng-options="item.label for item in ctrl.lists.scheduleTypeList"></select>
                 </div>
             </div>
             <div class="col-sm-2">
                 <div class="form form-group">
-                    <label class="control-label">{{ctrl.dayLabel}}</label>
+                    <label class="control-label">{{ctrl.filterConfig.scheduleType.dayLabel1}}</label>
                     <select type="text" class="form-control input-sm" id="scheduleDay" name="scheduleDay" element-modifier="inputValModifier"
                             ng-model="ctrl.filterConfig.scheduleDay"
-                            ng-disabled="ctrl.filterConfig.scheduleType === 'Enrollment Window Close'"
-                            ng-required="ctrl.filterConfig.scheduleType === 'Daily' || ctrl.filterConfig.scheduleType === 'Weekly' || ctrl.filterConfig.scheduleType === 'Monthly' || ctrl.filterConfig.scheduleType === 'Bi-weekly' || ctrl.filterConfig.scheduleType === 'Prior to Purchase Date'"
-                            ng-options="item.id as item.label for item in ctrl.lists.scheduleDayList"></select>
+                            ng-disabled="!ctrl.filterConfig.scheduleType.values"
+                            ng-required="ctrl.filterConfig.scheduleType.valueRequired"
+                            ng-options="item.label for item in ctrl.filterConfig.scheduleType.values"></select>
                 </div>
             </div>
             <div class="col-sm-3">
@@ -150,6 +149,20 @@
                     <div class="time-picker-button">
                         <md-time-picker disable-autovalidate-message ng-model="ctrl.filterConfig.startTime" message="{ hour: 'Hour is required', minute: 'Minute is required'}" mandatory="true"></md-time-picker>
                     </div>
+                </div>
+            </div>
+        </div>
+        <!-- Use ng-if here so that it does not render as part of the dom and cause validation errors
+            for requirements.-->
+        <div class="row" ng-if="ctrl.filterConfig.scheduleType.dayLabel2">
+            <div class="col-sm-offset-3 col-sm-2">
+                <div class="form form-group">
+                    <label class="control-label">{{ctrl.filterConfig.scheduleType.dayLabel2}}</label>
+                    <select type="text" class="form-control input-sm" id="scheduleDay" name="scheduleDay" element-modifier="inputValModifier"
+                            ng-model="ctrl.filterConfig.scheduleDay2"
+                            ng-disabled="!ctrl.filterConfig.scheduleType.values"
+                            ng-required="ctrl.filterConfig.scheduleType.valueRequired"
+                            ng-options="item.label for item in ctrl.filterConfig.scheduleType.values"></select>
                 </div>
             </div>
         </div>

@@ -1,5 +1,6 @@
 ﻿using System;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.BusinessLogic.FIXServiceReference;
 
 namespace EM.Entities.Helpers
 {
@@ -127,15 +128,28 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a OrderStatus enum");
         }
 
-        public string TranslateOrderStatus(OrderStatus code)
+        public string TranslateOrderStatus(OrderStatus code, bool useOracleCode = false)
         {
-            if (code == OrderStatus.Pending) return "Pending";
-            if (code == OrderStatus.Cancelled) return "Cancelled";
-            if (code == OrderStatus.ErroredOut) return "Errored Out";
-            if (code == OrderStatus.Filled) return "Filled";
-            if (code == OrderStatus.PartialFill) return "Partial Fill";
-            if (code == OrderStatus.Busted) return "Busted";
-            if (code == OrderStatus.PendingCancellation) return "Pending Cancellation";
+            if (useOracleCode)
+            {
+                if (code == OrderStatus.Pending) return "P";
+                if (code == OrderStatus.Cancelled) return "C";
+                if (code == OrderStatus.ErroredOut) return "X";
+                if (code == OrderStatus.Filled) return "F";
+                if (code == OrderStatus.PartialFill) return "I";
+                if (code == OrderStatus.Busted) return "B";
+                if (code == OrderStatus.PendingCancellation) return "Q";
+            }
+            else
+            {
+                if (code == OrderStatus.Pending) return "Pending";
+                if (code == OrderStatus.Cancelled) return "Cancelled";
+                if (code == OrderStatus.ErroredOut) return "Errored Out";
+                if (code == OrderStatus.Filled) return "Filled";
+                if (code == OrderStatus.PartialFill) return "Partial Fill";
+                if (code == OrderStatus.Busted) return "Busted";
+                if (code == OrderStatus.PendingCancellation) return "Pending Cancellation";
+            }
             throw new ArgumentException("Unsupported value for " + code);
         }
 
@@ -162,12 +176,22 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a OrderActionType enum");
         }
 
-        public string TranslateOrderActionType(OrderActionType code)
+        public string TranslateOrderActionType(OrderActionType code, bool useOracleCode = false)
         {
-            if (code == OrderActionType.Market) return "Market";
-            if (code == OrderActionType.GoodTillCancelled) return "Good Until Cancel";
-            if (code == OrderActionType.DayLimit) return "Day Limit";
-            if (code == OrderActionType.NonMarketSale) return "Non-Market Sale";
+            if (useOracleCode)
+            {
+                if (code == OrderActionType.Market) return "MKT";
+                if (code == OrderActionType.GoodTillCancelled) return "GTC";
+                if (code == OrderActionType.DayLimit) return "DAY";
+                if (code == OrderActionType.NonMarketSale) return "SELLMARKET";
+            }
+            else
+            {
+                if (code == OrderActionType.Market) return "Market";
+                if (code == OrderActionType.GoodTillCancelled) return "Good Until Cancel";
+                if (code == OrderActionType.DayLimit) return "Day Limit";
+                if (code == OrderActionType.NonMarketSale) return "Non-Market Sale";
+            }
             throw new ArgumentException("Unsupported value for " + code);
         }
 
@@ -240,6 +264,129 @@ namespace EM.Entities.Helpers
             if (code == "F") return  OrderType.Cancel;
             if (code == "G") return OrderType.PriceChange;
             throw  new ArgumentException("Unsupported value for " + code);
+        }
+
+        public FixOrderStatus TranslateFixOrderStatus(string code)
+        {
+            if (!string.IsNullOrWhiteSpace(code))
+            {
+                code = code.Trim();
+                if ("C".Equals(code, StringComparison.InvariantCultureIgnoreCase)) return FixOrderStatus.Complete;
+                if ("P".Equals(code, StringComparison.InvariantCultureIgnoreCase)) return FixOrderStatus.Pending;
+                if ("R".Equals(code, StringComparison.InvariantCultureIgnoreCase)) return FixOrderStatus.Report;
+                if ("S".Equals(code, StringComparison.InvariantCultureIgnoreCase)) return FixOrderStatus.Submitted;
+                if ("T".Equals(code, StringComparison.InvariantCultureIgnoreCase)) return FixOrderStatus.TimedOut;
+            }
+            throw new ArgumentException($"Unable to translate \"{code ?? "null"}\" to a FixOrderStatus enumeration");
+        }
+
+        public string TranslateFixOrderStatus(FixOrderStatus status)
+        {
+            var type = typeof(FixOrderStatus);
+            if (Enum.IsDefined(type, status))
+            {
+                if (status == FixOrderStatus.Complete) return "C";
+                if (status == FixOrderStatus.Pending) return "P";
+                if (status == FixOrderStatus.Report) return "R";
+                if (status == FixOrderStatus.Submitted) return "S";
+                if (status == FixOrderStatus.TimedOut) return "T";
+                throw new ArgumentException($"Unsupported FIX order status {Enum.GetName(type, status)} ({(int)status})");
+            }
+            throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)status}, Type: {type.FullName}");
+        }
+
+        public OrderTransactionTypeCode TranslateOrderTransactionTypeCode(string code)
+        {
+            var type = typeof(OrderTransactionTypeCode);
+            if (!string.IsNullOrWhiteSpace(code))
+            {
+                code = code.Trim();
+                foreach (OrderTransactionTypeCode defined in Enum.GetValues(type))
+                {
+                    if (Enum.GetName(type, defined).Equals(code, StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        return defined;
+                    }
+                }
+            }
+            throw new ArgumentException($"Unable to translate \"{code ?? "null"}\" to a {type.FullName} enumeration");
+        }
+
+        public string TranslateOrderTransactionTypeCode(OrderTransactionTypeCode code)
+        {
+            var type = typeof(OrderTransactionTypeCode);
+            if (Enum.IsDefined(type, code))
+            {
+                return Enum.GetName(type, code);
+            }
+            throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
+        }
+
+        public FixMessageType TranslateFixMessageType(string code)
+        {
+            if (!string.IsNullOrWhiteSpace(code))
+            {
+                code = code.Trim();
+                if ("D".Equals(code, StringComparison.InvariantCultureIgnoreCase)) return FixMessageType.NewOrderSingle;
+                if ("F".Equals(code, StringComparison.InvariantCultureIgnoreCase)) return FixMessageType.OrderCancel;
+                if ("G".Equals(code, StringComparison.InvariantCultureIgnoreCase)) return FixMessageType.OrderCancelReplace;
+            }
+            throw new ArgumentException($"Unable to translate \"{code ?? "null"}\" to a FixMessageType enumeration");
+        }
+
+        public string TranslateFixMessageType(FixMessageType status)
+        {
+            var type = typeof(FixMessageType);
+            if (Enum.IsDefined(type, status))
+            {
+                if (status == FixMessageType.NewOrderSingle) return "D";
+                if (status == FixMessageType.OrderCancel) return "F";
+                if (status == FixMessageType.OrderCancelReplace) return "G";
+                throw new ArgumentException($"Unsupported FIX message type {Enum.GetName(type, status)} ({(int)status})");
+            }
+            throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)status}, Type: {type.FullName}");
+        }
+
+        public FixTimeInForce TranslateFixTimeEnforce(decimal? value)
+        {
+            if (!value.HasValue)
+            {
+                return FixTimeInForce.Day;
+            }
+            if (Enum.IsDefined(typeof(FixTimeInForce), value.Value))
+            {
+                return (FixTimeInForce)value.Value;
+            }
+            throw new ArgumentException(string.Format("Unable to translate \"{0}\" to a {1} enumeration", value.HasValue ? value.Value.ToString() : "null", nameof(FixTimeInForce)));
+        }
+
+        public decimal TranslateFixTimeEnforce(FixTimeInForce code)
+        {
+            var type = typeof(FixTimeInForce);
+            if (Enum.IsDefined(type, code))
+            {
+                return (decimal)code;
+            }
+            throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
+        }
+
+        public FixSide TranslateFixSide(decimal value)
+        {
+            if (Enum.IsDefined(typeof(FixSide), value - 1))
+            {
+                return (FixSide)value;
+            }
+            throw new ArgumentException($"Unable to translate \"{value}\" to a {nameof(FixSide)} enumeration");
+        }
+
+        public decimal TranslateFixSide(FixSide code)
+        {
+            var type = typeof(FixSide);
+            if (Enum.IsDefined(type, code))
+            {
+                return (decimal)code + 1;
+            }
+            throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
         }
     }
 }

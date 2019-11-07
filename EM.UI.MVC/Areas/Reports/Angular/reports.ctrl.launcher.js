@@ -3,8 +3,8 @@
 
     angular.module("reports").controller("launchReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "roleEnum"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, roleEnum) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "roleEnum", "deleteService"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, roleEnum, deleteService) {
 
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
@@ -24,7 +24,11 @@
 
         vm.catSaveState = "SAVE CATEGORIZATION";
 
+        //for keepAlive
+        vm.lastTimeUpdate = new Date();
+        vm.waitingTime = 15 * 60000;
 
+        
         var pathArray = window.location.pathname.split("/");
         var reportCode = pathArray.pop();
         if (reportCode === "") {
@@ -134,7 +138,12 @@
             }
         }
 
-        vm.runStandard = function () {
+        vm.runStandard = function(withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (vm.keepAlive(true, 1)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -144,22 +153,30 @@
 
             if (promise === "undefined" || vm.reportService.reportFormat === "html") return;
 
-            promise.then(function (response) {
-                // detected octet-stream means I'm receiving a csv.
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
-                    var headers = response.headers;
-                    var fileName = headers["content-disposition"].split("=").splice(-1)[0];
-                    var contentType = headers["content-type"];
+            if (promise !== "undefined") {
+                promise.then(function(response) {
+                    // detected octet-stream means I'm receiving a csv.
+                    if (response.headers !== undefined &&
+                        response.headers["content-type"] === "application/octet-stream") {
+                        var headers = response.headers;
+                        var fileName = headers["content-disposition"].split("=").splice(-1)[0];
+                        var contentType = headers["content-type"];
 
-                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+                        vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
 
-                    vm.reportService.isInitialized.initialized = true;
-                    return;
-                }
-            });
+                        vm.reportService.isInitialized.initialized = true;
+                        return;
+                    }
+                });
+            }
         };
 
-        vm.runStandardV1 = function () {
+        vm.runStandardV1 = function(withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (vm.keepAlive(true, 2)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -169,9 +186,10 @@
 
             if (promise === "undefined" || vm.reportService.reportFormat === "html") return;
 
-            promise.then(function (response) {
+            promise.then(function(response) {
                 // detected octet-stream means I'm receiving a csv.
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
+                if (response.headers !== undefined &&
+                    response.headers["content-type"] === "application/octet-stream") {
                     var headers = response.headers;
                     var fileName = headers["content-disposition"].split("=").splice(-1)[0];
                     var contentType = headers["content-type"];
@@ -184,7 +202,12 @@
             });
         };
 
-        vm.runInteractive = function (response) {
+        vm.runInteractive = function(withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (vm.keepAlive(true, 3)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -192,7 +215,9 @@
             vm.totangoLogging(vm.reportService.reportCode);
             var promise = vm.reportService.runInteractiveReport();
 
-            if (promise === "undefined") { return; }
+            if (promise === "undefined") {
+                return;
+            }
 
             //RunModalPromise(vm.reportService.runInteractiveReport(),
             //    "/em/Areas/Reports/Angular/reports.modal.interactiveReportView.html",
@@ -200,7 +225,12 @@
             //);
         };
 
-        vm.runInteractiveV1 = function (response) {
+        vm.runInteractiveV1 = function(withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (vm.keepAlive(true, 4)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -208,7 +238,9 @@
             vm.totangoLogging(vm.reportService.reportCode);
             var promise = vm.reportService.runInteractiveReportV1();
 
-            if (promise === "undefined") { return; }
+            if (promise === "undefined") {
+                return;
+            }
 
             //RunModalPromise(vm.reportService.runInteractiveReport(),
             //    "/em/Areas/Reports/Angular/reports.modal.interactiveReportView.html",
@@ -216,7 +248,12 @@
             //);
         };
 
-        vm.runHandsFree = function () {
+        vm.runHandsFree = function(withOutKeepAlive) {
+            if (!withOutKeepAlive)
+                if (vm.keepAlive(true, 5)) {
+                    return;
+                }
+
             var isValid = validateFields();
             if (!isValid) return;
 
@@ -228,24 +265,92 @@
             });
         };
 
-        vm.dropDownSelectChange = function (filterName, selectedValue) {
+        vm.keepAlive = function(noCompareTime, action) {
+            var currTime = new Date();
+            if (getNextUpdateTime() <= currTime || noCompareTime) {
+                var promise = vm.gateway.keepAlive();
+                promise.then(function() {
+                    uiAlertsService.clearAlerts();
+                    vm.lastTimeUpdate = currTime;
+                    switch (action) {
+                    case 1:
+                    {
+                        vm.runStandard(true);
+                        break;
+                    }
+                    case 2:
+                    {
+                        vm.runStandardV1(true);
+                        break;
+                    }
+                    case 3:
+                    {
+                        vm.runInteractive(true);
+                        break;
+                    }
+                    case 4:
+                    {
+                        vm.runInteractiveV1(true);
+                        break;
+                    }
+                    case 5:
+                    {
+                        vm.runHandsFree(true);
+                        break;
+                    }
+                    default:
+                    {
+                        console.log("Session time is updated")
+                    }
+                    }
+                });
+                promise.catch(function() {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNew("error", "", "Oops! Session is timeout ");
+                });
+            }
+            return true;
+        };
+
+        vm.deleteReport = function() {
+
+            var success = deleteService.confirmAndDelete(
+                'Deleting a report is permanent and cannot be undone. Continue?',
+                'sm',
+                [vm.reportService.report],
+                'reportCode',
+                vm,
+                vm.reportService.isInitialized.initialized,
+                uiAlertsService,
+                vm.reportService.deleteReport,
+                ['reportCode']
+            );
+        };
+
+        vm.dropDownSelectChange = function(filterName, selectedValue) {
 
             if (filterName === "ESPP Offering Period:") {
-                $timeout(function () {
+                $timeout(function() {
                     $scope.esppOfferingPeriodValue = _.find(vm.reportService.reportFilterObj.filters,
-                        function (filter) { return filter.filterName === filterName }).selectedFilterItems;
-                    $scope.ppFilter = _.find(vm.reportService.reportFilterObj.filters, function (filter) { return filter.filterName === "ESPP Purchase Period:" });
+                        function(filter) { return filter.filterName === filterName }).selectedFilterItems;
+                    $scope.ppFilter = _.find(vm.reportService.reportFilterObj.filters,
+                        function(filter) { return filter.filterName === "ESPP Purchase Period:" });
 
                     if ($scope.ppFilter.filterName === "ESPP Purchase Period:") {
-                        var promise = vm.reportService.getPurchasePeriodsForEsppReports($scope.esppOfferingPeriodValue.id);
-                        promise.then(function (result) {
+                        var promise =
+                            vm.reportService.getPurchasePeriodsForEsppReports($scope.esppOfferingPeriodValue.id);
+                        promise.then(function(result) {
                             if (result.data && result.data.length > 0) {
                                 $scope.ppFilter.reportFilterItems = [];
                                 for (var i = 0; i < result.data.length; i++) {
                                     var id = result.data[i].purchasePeriodId;
-                                    var value = $scope.esppOfferingPeriodValue.value.split(',')[0] + '. PP' + result.data[i].purchasePeriodNum;
+                                    var value = $scope.esppOfferingPeriodValue.value.split(',')[0] +
+                                        '. PP' +
+                                        result.data[i].purchasePeriodNum;
                                     $scope.ppFilter.reportFilterItems.push({
-                                        id: id, value: value, isSelected: false
+                                        id: id,
+                                        value: value,
+                                        isSelected: false
                                     });
                                 }
 
@@ -264,6 +369,7 @@
                 disabled: true,
                 hide: vm.hideInteractive
             },
+
             {
                 displayName: "CUSTOMIZE REPORT",
                 action: vm.runInteractive,
@@ -275,7 +381,7 @@
                 action: vm.runStandardV1,
                 disabled: true,
                 hide: !vm.hideInteractive || vm.hideVersion1
-            },           
+            },            
             {
                 displayName: "RUN INTERACTIVE",
                 action: vm.runInteractiveV1,
@@ -286,59 +392,72 @@
                 displayName: "RUN HANDS-FREE",
                 action: vm.runHandsFree,
                 disabled: true
+            },
+            {
+                displayName: "DELETE REPORT",
+                action: vm.deleteReport,
+                disabled: true,
+                hide: true
             }
         ];
 
+        function getNextUpdateTime() {
+            return new Date(vm.lastTimeUpdate.getTime() + vm.waitingTime)
+        };
+
         function RunModalPromise(promise, templateUrl, ctrlName, resolveObj) {
             var reportPromise = promise;
-            reportPromise.then(function (response) {
-                //if(response)
-                if (response.headers !== undefined && response.headers["content-type"] === "application/octet-stream") {
-                    var headers = response.headers;
-                    var fileName = headers["content-disposition"].split("=").splice(-1)[0];
-                    var contentType = headers["content-type"];
+            reportPromise.then(function(response) {
+                    //if(response)
+                    if (response.headers !== undefined &&
+                        response.headers["content-type"] === "application/octet-stream") {
+                        var headers = response.headers;
+                        var fileName = headers["content-disposition"].split("=").splice(-1)[0];
+                        var contentType = headers["content-type"];
 
-                    vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
+                        vm.downloadFileSvc.downloadFile(response.data, fileName, contentType);
 
+                        vm.reportService.isInitialized.initialized = true;
+                        return;
+                    }
+                    if (response.successful) {
+
+                        var modalInstance = $uibModal.open({
+                            templateUrl: templateUrl,
+                            controller: ctrlName,
+                            controllerAs: "ctrl",
+                            size: "bulk-edit",
+                            resolve: ctrlName !== "interactiveViewCtrl"
+                                ? {
+                                    headerData: function() { return response.selectedParameters; },
+                                    reportData: function() { return response.reportData; },
+                                    reportInfo: function() { return response.report; },
+                                    columnData: function() { return response.columnInformation; },
+                                    profileData: function() { return vm.reportService.state; }
+                                }
+                                : {
+                                    reportInfo: function() { return response; },
+                                    profileData: function() { return vm.reportService.state; }
+                                }
+                        }).closed.then(function() {
+                            //for (var key in actuate) {
+
+                            //}
+                        });
+                    } else {
+                        uiAlertsService.addNew("error", "", "Report failed to load: " + response.messages[0]);
+                    }
+                },
+                function(fail) {
                     vm.reportService.isInitialized.initialized = true;
-                    return;
-                }
-                if (response.successful) {
-
-                    var modalInstance = $uibModal.open({
-                        templateUrl: templateUrl,
-                        controller: ctrlName,
-                        controllerAs: "ctrl",
-                        size: "bulk-edit",
-                        resolve: ctrlName !== "interactiveViewCtrl" ? {
-                            headerData: function () { return response.selectedParameters; },
-                            reportData: function () { return response.reportData; },
-                            reportInfo: function () { return response.report; },
-                            columnData: function () { return response.columnInformation; },
-                            profileData: function () { return vm.reportService.state; }
-                        } :
-                            {
-                                reportInfo: function () { return response; },
-                                profileData: function () { return vm.reportService.state; }
-                            }
-                    }).closed.then(function () {
-                        //for (var key in actuate) {
-
-                        //}
-                    });
-                } else {
-                    uiAlertsService.addNew("error", "", "Report failed to load: " + response.messages[0]);
-                }
-            }, function (fail) {
-                vm.reportService.isInitialized.initialized = true;
-                uiAlertsService.addNew("error", "", "Oops! An unexpected error has occurred... ");
-                console.log(fail.data.exceptionMessage);
-            });
+                    uiAlertsService.addNew("error", "", "Oops! An unexpected error has occurred... ");
+                    console.log(fail.data.exceptionMessage);
+                });
         }
 
         function errorAlert(resp, itemSaved) {
             if (angular.isDefined(resp.data)) {
-                resp.data.errors.forEach(function (errorMsg) {
+                resp.data.errors.forEach(function(errorMsg) {
                     uiAlertsService.addNew("error", itemSaved + " ", errorMsg);
                 });
             } else {
@@ -359,7 +478,8 @@
             var activeForm = $scope.launchReportForm;
             if (activeForm.$invalid) {
                 alert.type = "danger";
-                alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                alert.message =
+                    "There are missing fields required for save. See the tabs and fields indicated below.";
                 uiAlertsService.addNewAlert(alert);
                 validationService.setFormDirty($scope.launchReportForm);
                 return false;
@@ -389,16 +509,17 @@
                 controller: ctrlName,
                 controllerAs: "ctrl",
                 size: "bulk-edit",
-                resolve: ctrlName !== "interactiveViewCtrl" ? {
-                    headerData: function () { return response.selectedParameters; },
-                    reportData: function () { return response.reportData; },
-                    reportInfo: function () { return response.report; },
-                    columnData: function () { return response.columnInformation; },
-                    profileData: function () { return vm.reportService.state; }
-                } :
-                    {
-                        reportInfo: function () { return response; },
-                        profileData: function () { return vm.reportService.state; },
+                resolve: ctrlName !== "interactiveViewCtrl"
+                    ? {
+                        headerData: function() { return response.selectedParameters; },
+                        reportData: function() { return response.reportData; },
+                        reportInfo: function() { return response.report; },
+                        columnData: function() { return response.columnInformation; },
+                        profileData: function() { return vm.reportService.state; }
+                    }
+                    : {
+                        reportInfo: function() { return response; },
+                        profileData: function() { return vm.reportService.state; },
                     }
             });
             vm.reportService.isInitialized.initialized = true;
@@ -415,7 +536,7 @@
         //    - If reports aren't enabled in Batch then it can't run in new Standard
         $scope.$watch(function() {
                 return vm.reportService.report;
-            },
+         },
             function(newVal) {
                 if (typeof (newVal.isInteractive) != "undefined") {
                     vm.actionList.forEach(function(action) {
@@ -445,11 +566,13 @@
                             action.displayName = (vm.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
                         } else if (action.displayName === "CUSTOMIZE REPORT") {
                             //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
-                            //action.disabled = newVal.isCustomBirt;
-                            action.disabled = newVal.isCustomBirt && !newVal.isInteractive; //!newVal.isReportBatchable;
-                            //if (!vm.hideInteractive && vm.hideVersion1 && newVal.isBirtReport && !newVal.isReportBatchable)
-                            //    action.hide = true;  
-
+                            action.disabled =
+                                newVal.isCustomBirt &&
+                                !newVal.isInteractive; //!newVal.isReportBatchable;                       
+                        } else if (action.displayName === "DELETE REPORT") {
+                            var isDeleted = vm.reportService.reportCode.slice(0, 4) == "USER";
+                            action.hide = !isDeleted;
+                            action.disabled = !isDeleted;
                         } else {
                             // action.displayName === "RUN HANDS-FREE"
                             action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;
@@ -458,7 +581,6 @@
                 }
             });
 
-
-    }
-
+     }
+   
 })();

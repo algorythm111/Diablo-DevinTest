@@ -1,13 +1,11 @@
 ﻿namespace EM.BusinessLogic.LongShares.Enums
 {
-    public enum SaleStatus
+    public enum LSTransactionStatus
     {
         Cancelled,
-        Complete,
-        Created,        
-        Filled,
+        Completed,
+        Created,
         Pending,
-        PartialFilled,
         Sold
     }
 }
