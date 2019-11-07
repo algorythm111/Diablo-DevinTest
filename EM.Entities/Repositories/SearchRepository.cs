@@ -197,6 +197,7 @@ namespace EM.Entities.Repositories
             var filterPredicate = BuildReportFilterPredicate(filters, searchText);
             predicate = predicate.And(filterPredicate);
             predicate = predicate.And(x => cmpRolePredicate.Contains(x.REPORTCODE));
+            predicate = predicate.And(x => x.ISDELETED == "N");
 
 
             //Check and block Financial Reports, if necessary
@@ -218,6 +219,7 @@ namespace EM.Entities.Repositories
             {
             
                 var exactPredicate = PredicateBuilder.True<EMS_REPORT>();
+                exactPredicate = exactPredicate.And(x => x.ISDELETED == "N");
                 exactPredicate = exactPredicate.And(x => cmpRolePredicate.Contains(x.REPORTCODE));
                 exactPredicate = exactPredicate.And(x => x.REPORTTITLE.ToLower().StartsWith(searchText.ToLower()));
 

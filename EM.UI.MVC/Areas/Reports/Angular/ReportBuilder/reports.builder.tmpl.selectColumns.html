@@ -1,0 +1,124 @@
+﻿<div class="card-body">
+    <treasure-overlay-spinner active="!ctrl.initializer.reportDetails.isInitialized">
+        <div class="row">
+            <div class="col-sm-3">
+                <label class="control-label" for="selectedColumns">SELECT COLUMNS</label>
+                <div class="clearfix"></div>
+                <br />
+                <div class="panel panel-default bounded-height" style="min-height:255px;">
+                    <div class="panel-body">
+                        <label ng-repeat="avlCol in ctrl.builder.reportDetails.availableColumns" class="d-block">
+                            <input type="checkbox" checklist-model="ctrl.builder.reportDetails.selectedAvailableColumns" checklist-value="avlCol" >
+                            <a href="#" ng-click="ctrl.getColumnSpecification(avlCol.id)"> {{avlCol.columnHeading}}</a>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+              
+            </div>
+            <div class="col-sm-6">
+                <label class="control-label" for="selectedColumns">COLUMN SPECIFICATION</label>
+                <div class="clearfix"></div>
+                <br />
+                <treasure-overlay-spinner active="!ctrl.initializer.columnSpec.isInitialized">
+                    <table class="table">
+                        <colgroup>
+                            <col class="col-sm-4" />
+                            <col class="col-sm-4" />
+                        </colgroup>
+                        <thead>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Column Heading:</td>
+                                <td>
+                                    <input type="text" id="columnHeading" ng-blur="ctrl.updateColumnHeading(ctrl.builder.columnSpecification)"
+                                           ng-model="ctrl.builder.columnSpecification.columnHeading" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Column Alignment Code:</td>
+                                <td>
+                                    <select name="state" id="columnAlignmentCode" required
+                                            ng-model="ctrl.builder.columnSpecification.columnAlignmentCode">
+                                        <option value="L">Left</option>
+                                        <option value="C">Center</option>
+                                        <option value="R">Right</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr ng-if="ctrl.builder.columnSpecification.columnTypeCode=='dec' ||ctrl.builder.columnSpecification.columnTypeCode=='cur' ">
+                                <td>Decimal Precision:</td>
+                                <td>
+                                    <input type="number" id="decimalPrecision"
+                                           ng-model="ctrl.builder.columnSpecification.decimalPrecision">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Display Above Column Headings?</td>
+                                <td>
+                                    <input type="checkbox" id="displayAboveColumnHeadings"
+                                           ng-model="ctrl.builder.columnSpecification.displayInHeader">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Don't Print Repeating Values?</td>
+                                <td>
+                                    <input type="checkbox" id="dontRepeatValues"
+                                           ng-model="ctrl.builder.columnSpecification.dontPrintRepeatingValues">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Subtotal This Column? (Numeric Only)</td>
+                                <td>
+                                    <input type="checkbox" id="subtotalColumn" ng-true-value="'Y'" ng-false-value="'N'"
+                                           ng-model="ctrl.batchReportSvc.batchReport.subTotalFlag" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Page Break When Value Changes?</td>
+                                <td>
+                                    <input type="checkbox" id="pagebreak" ng-true-value="'Y'" ng-false-value="'N'"
+                                           ng-model="ctrl.batchReportSvc.batchReport.pageBreak" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Create Subtotal When Value Changes?</td>
+                                <td>
+                                    <input type="checkbox" id="createSubtotal"
+                                           ng-model="ctrl.builder.columnSpecification.createSubTotalOnChange" />
+                                    <label for="appendJobNumberInName"> Only applies if column is in sort priority list. </label>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2"><button type="button" style="width:50%;" ng-if="!ctrl.builder.columnSpecification.isAdded" 
+                                                        class="btn btn-primary form-control"
+                                                        ng-click="ctrl.AddColumnToPriorityList(ctrl.builder.columnSpecification.id)"
+                                                        >Add this column to Sort Priority List</button></td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </treasure-overlay-spinner>
+            </div>
+            <div class="col-sm-3">
+                <label class="control-label" for="selectedColumns">SORT PRIORITY LIST</label>
+                <div class="clearfix"></div>
+                <br />
+                <div class="panel panel-default bounded-height" style="min-height:255px;">
+                    <div class="panel-body">
+                        <label ng-repeat="selCol in ctrl.builder.reportDetails.sortPriorityColumns" class="d-block">
+                            <input type="checkbox" checklist-model="ctrl.builder.reportDetails.selectedSortPriorityColumns" checklist-value="selCol.id"> {{selCol.columnHeading}}
+                        </label>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <br />
+                <button type="button" class="btn btn-primary form-control"  ng-click="ctrl.RemoveColumnsFromPriorityList(ctrl.builder.reportDetails.selectedSortPriorityColumns)" >Remove selected column from Sort Priority List</button>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+
