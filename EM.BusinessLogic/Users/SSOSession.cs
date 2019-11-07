@@ -654,7 +654,7 @@ namespace EM.BusinessLogic.Users
 
             // verification of role/company happens in the manual login sequence
             string password = _userRepository.GetPassword(LoginId);
-            var userSession = new UserSession(_userRepository, _legacyRepository, "");
+            var userSession = new UserSession(_userRepository, _companyRepository, _legacyRepository, "");
             var success = userSession.ManualLogin(LoginId, password, Role.Id, Company.Id, ipAddress);
 
             _userRepository.LogSsoTestDiabloMessages("3040 - var success = userSession.ManualLogin(LoginId, password,Role.Id,Company.Id,ipAddress);", _ssoLogId, ref _messageCount);

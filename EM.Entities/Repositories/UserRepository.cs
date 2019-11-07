@@ -367,7 +367,7 @@ namespace EM.Entities.Repositories
 
         public UserSession FindUserSessionDetailBySUID(string suid)
         {
-            UserSession session = new UserSession(this, _legacyRepository, suid);
+            UserSession session = new UserSession(this, _companyRepository, _legacyRepository, suid);
             if (string.IsNullOrEmpty(suid)) return session;
             var websiteSession = context.BS__EMS_WEB_SITE_SESSIONS
                 .Where(x => x.SUID == suid)
@@ -391,7 +391,7 @@ namespace EM.Entities.Repositories
 
         public UserSession FindUserSessionFullDetailBySUID(string suid, bool includeInnerObjects = false)
         {
-            UserSession session = new UserSession(this, _legacyRepository, suid);
+            UserSession session = new UserSession(this, _companyRepository, _legacyRepository, suid);
             if (string.IsNullOrEmpty(suid)) return session;
             var websiteSession = context.BS__EMS_WEB_SITE_SESSIONS
                 .Where(x => x.SUID == suid)

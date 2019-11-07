@@ -64,7 +64,7 @@ namespace EM.UI.MVC.Controllers
 
             var parameters = new List<KeyValuePair<string, string>>();
             parameters.Add(new KeyValuePair<string, string>("roleId", UserSession.Role.Id.ToString(CultureInfo.InvariantCulture)));
-            var companiesTask = Task.Run(() => api.GetData< MetaData<Dictionary<int, string>>>("account/company", parameters, out code));
+            var companiesTask = Task.Run(() => api.GetData<MetaData<Dictionary<int, string>>>("account/company", parameters, out code));
 
             // hard coded community link
             log.Debug("Header checking for SOA status");
@@ -198,6 +198,8 @@ namespace EM.UI.MVC.Controllers
             var viewModel = CreateNavItems(whiteList.Result);
             viewModel.RoleId = UserSession.Role.Id;
             viewModel.RoleName = UserSession.Role.Name;
+            viewModel.BrokerPartnerId = UserSession.BrokerPartner != null ? (int?)UserSession.BrokerPartner.CompanyId : null;
+            viewModel.BrokerPartnerName = UserSession.BrokerPartner != null ? UserSession.BrokerPartner.CompanyName : null;
 
             return PartialView("_MainHeader", viewModel);
         }

@@ -118,6 +118,7 @@
     <Compile Include="FromDTO\Awards\FromVestingTemplateSegmentDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\ReverseAwardEnumMapping.cs" />
     <Compile Include="FromDTO\Brokers\FromBrokerDTOProfile.cs" />
+    <Compile Include="FromDTO\Brokers\FromBrokerPartnerDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromCompanyBrokerSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromAddressDTOProfile.cs" />
@@ -408,6 +409,7 @@
     <Compile Include="ToDTO\Brokers\Enums\ToTransferTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToAdvisorDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToBrokerDTOProfile.cs" />
+    <Compile Include="ToDTO\Brokers\ToBrokerPartnerDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToCompanyBrokerSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToScheduleDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCapTableInfoDTOProfile.cs" />

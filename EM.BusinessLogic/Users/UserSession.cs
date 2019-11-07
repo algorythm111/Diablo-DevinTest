@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Globalization;
 using System.Linq;
+using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.com.netsuite.webservices;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Enums;
@@ -20,6 +21,7 @@ namespace EM.BusinessLogic.Users
     public class UserSession : BaseEntity
     {
         private readonly IUserRepository _userRepository;
+        private readonly ICompanyRepository _companyRepository;
         private readonly ILegacyRepository _legacyRepository;
         private const string BEARER_TOKEN = "BEARER_TOKEN";
 
@@ -74,6 +76,19 @@ namespace EM.BusinessLogic.Users
             }
             set { _proxyCompany = value; }
         }
+
+        private BrokerPartner _brokerPartner;
+        public BrokerPartner BrokerPartner
+        {
+            get
+            {
+                if (_brokerPartner != null) return _brokerPartner;
+                _brokerPartner = _companyRepository.GetBrokerPartnerByCompanyId(Company.Id);
+                return _brokerPartner;
+            }
+            set { _brokerPartner = value; }
+        }
+
 
         private EquityHolder _proxyEquityHolder;
         public EquityHolder ProxyEquityHolder
@@ -190,10 +205,11 @@ namespace EM.BusinessLogic.Users
             }
         }
 
-        public UserSession(IUserRepository userRepository, ILegacyRepository legacyRepository, string suid)
+        public UserSession(IUserRepository userRepository, ICompanyRepository companyRepository, ILegacyRepository legacyRepository, string suid)
         {
             _userRepository = userRepository;
             _legacyRepository = legacyRepository;
+            _companyRepository = companyRepository;
             SUID = suid;
         }
 
