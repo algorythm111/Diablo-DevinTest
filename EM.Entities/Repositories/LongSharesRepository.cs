@@ -100,6 +100,9 @@ namespace EM.Entities.Repositories
         public int UpdateLots(int companyId, int userId, Lot bo)
      {
             int lotId = 0;
+            TransferIntoOrOutOfLotResponse transferIntoOrOutOfLotResponse = new TransferIntoOrOutOfLotResponse();
+            List<LotOutstandingShares> lotsOutstandingShares = new List<LotOutstandingShares>();
+            var resultDetails = new List<int>();
 
             try
             {
@@ -117,7 +120,8 @@ namespace EM.Entities.Repositories
 
                 if(bo.NumberOfShares <= 0)
                 {
-                    //TODO: throw some error
+                    transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST; 
+                    resultDetails.Add((int)ConfirmationError.NUMBER_OF_SHARES_ERROR_MSG);
                 }
 
                 var lsLot = context.EMS_LONG_SHARES_LOTS
@@ -127,9 +131,8 @@ namespace EM.Entities.Repositories
 
                 if(bo.LotId!= null && lsLot == null)
                 {
-                    //Not found
-                    // TODO: Talk to Elena to ask usage of resultdetails
-                    //throw; 
+                    transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST;
+                    resultDetails.Add((int)ConfirmationError.LOT_ID_NOT_FOUND);
                 }
 
 
@@ -141,6 +144,7 @@ namespace EM.Entities.Repositories
 
                 if(lsLot!= null && lsLotForUser == null)
                 {
+                    transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.FORBIDDEN;
                     //Doesn't belong to user or company
                     // TODO: Implement forbidden logic
                     //throw; 
@@ -168,6 +172,7 @@ namespace EM.Entities.Repositories
 
                     if (bo.LotId != null && lsLot != null && lsLot.STATUS != activeLotStatus)
                     {
+                        transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST;
                         //Trying to transfer out of inactive lot 
                         //throw; 
                     }
@@ -175,8 +180,9 @@ namespace EM.Entities.Repositories
                     //case in which number of shares being asked to debit more than the outstanding shares currently with participant 
                     if (outstandingSharesForParticipant < bo.NumberOfShares)
                     {
-                        //TODO: Throw here talk to elena
-                        
+                        transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST;
+                        resultDetails.Add((int)ConfirmationError.INSUFFICIENT_OUTSTANDING_SHARES);
+                        //throw; 
                     }
 
 
@@ -421,7 +427,7 @@ namespace EM.Entities.Repositories
                 }
 
                 // Create LOT record for Transfer Into Partner Account
-                if (lsLot == null && transactionType == LSTransactionType.TransferIntoPartnerAccount) 
+                if (bo.LotId == null && transactionType == LSTransactionType.TransferIntoPartnerAccount) 
                 {
 
                     // Get Security ID
@@ -447,6 +453,15 @@ namespace EM.Entities.Repositories
                         NUMBEROFSHARES = bo.NumberOfShares,
                         LASTMODUSERID = userId
                     }).ToInt();
+
+                    LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                    {
+                        LotId = lotId,
+                        //no transactions yet, so directly the number of shares is the outstanding shares
+                        OutstandingShares = bo.NumberOfShares
+                    };
+
+                    lotsOutstandingShares.Add(lotOutstandingShares);
                     context.SaveChanges();
                 }
                 //if lot already exists, then create transaction
@@ -471,6 +486,16 @@ namespace EM.Entities.Repositories
                     };
 
                     CreateLongShareTransaction(newTrx, transactionType);
+
+                    decimal sharesOutstanding = getSharesOutstanding(lotTrx, lsLot.NUMBEROFSHARES.GetValueOrDefault());
+
+                    LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                    {
+                        LotId = lotId,
+                        OutstandingShares = sharesOutstanding
+                    };
+
+                    lotsOutstandingShares.Add(lotOutstandingShares);
                     context.SaveChanges();
                 }
             }
@@ -484,19 +509,11 @@ namespace EM.Entities.Repositories
 
             }
 
-            return lotId;
+            transferIntoOrOutOfLotResponse.LotsOutstandingShares = lotsOutstandingShares;
+            transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.SUCCESSFUL;
+            transferIntoOrOutOfLotResponse.ResultDetail = resultDetails;
 
-            //decimal getSharesOutstanding(List<LotTransaction> lotTransactions, decimal lotShares)
-            //{
-            //    var sum = CategorizeLSTransactionShares(lotTransactions);
-            //    var availableShares = CalculateSharesAvailableForSale(
-            //        lotShares,
-            //        sum.TransferedIntoPartner,
-            //        sum.Sold,
-            //        sum.PendingSale,
-            //        sum.TransferedOutPartner);
-            //    return availableShares;
-            //}
+            return lotId;
         }
 
         private decimal getOutstandingSharesForParticipant(int equityHolderId)
