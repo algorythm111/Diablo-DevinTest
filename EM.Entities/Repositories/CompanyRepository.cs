@@ -1877,13 +1877,14 @@ namespace EM.Entities.Repositories
             entity.PPT_EC_EMPERIOD = ec.EMPeriod ? "Y" : "N";
             entity.PPT_EC_EMPERIODSTATUS = ec.EMPeriodStatus ? "Y" : "N";
             entity.PPT_EC_EMPURCHASEDATE = ec.EMPurchaseDate ? "Y" : "N";
+            entity.PPT_EC_EMPURCHASEPERIOD = ec.EMPurchasePeriod ? "Y" : "N";
             entity.PPT_EC_EMSTATUS = ec.EMStatus ? "Y" : "N";
             entity.PPT_EC_EMSTATUSCHANGEDATE = ec.EMStatusChangeDate ? "Y" : "N";
             entity.PPT_EC_EMCONTRIBELECTION = ec.EMContributionElection ? "Y" : "N";
             entity.PPT_EC_EMCONTRIBBALDATE = ec.EMContributionBalanceDate ? "Y" : "N";
             entity.PPT_EC_EMACTION = ec.EMAction ? "Y" : "N";
 
-
+            //Purchase History
             entity.PPT_EC_PHPURCHASENUMBER = ec.PHPurchaseNumber ? "Y" : "N";
             entity.PPT_EC_PHOFFERINGPERIOD = ec.PHOfferingPeriod ? "Y" : "N";
             entity.PPT_EC_PHPURCHASEDATE = ec.PHPurchaseDate ? "Y" : "N";
@@ -1893,17 +1894,6 @@ namespace EM.Entities.Repositories
             entity.PPT_EC_PHAVAILABLESHARES = ec.PHAvailableShares ? "Y" : "N";
             entity.PPT_EC_PHSOLDDISPOSITE = ec.PHSoldDisposite ? "Y" : "N";
             entity.PPT_EC_PHESTIMATEDVALUE = ec.PHEstimatedValue ? "Y" : "N";
-
-            //Purchase History
-            entity.PPT_EC_HDACQUIREDDATE = pc.HDAcquiredDate ? "Y" : "N";
-            entity.PPT_EC_HDSOURCE = pc.HDSource ? "Y" : "N";
-            entity.PPT_EC_HDCOSTBASIS = pc.HDCostBasis ? "Y" : "N";
-            entity.PPT_EC_HDQUANTITY = pc.HDQuantity ? "Y" : "N";
-            entity.PPT_EC_HDTRANSFERRED = pc.HDTransferred ? "Y" : "N";
-            entity.PPT_EC_HDPENDINGSALE = pc.HDPendingSale ? "Y" : "N";
-            entity.PPT_EC_HDAVAILABLE = pc.HDAvailable ? "Y" : "N";
-            entity.PPT_EC_HDESTGAIN = pc.HDEstimatedGain ? "Y" : "N";
-            entity.PPT_EC_HDESTPROCEED = pc.HDEstimatedProceed ? "Y" : "N";
 
             //Holdings
             entity.PPT_EC_HDACQUIREDDATE = pc.HDAcquiredDate ? "Y" : "N";
@@ -2184,6 +2174,7 @@ namespace EM.Entities.Repositories
                 EMOfferingPeriod = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_EMOFFERINGPERIOD, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EMPeriod = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_EMPERIOD, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EMPeriodStatus = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_EMPERIODSTATUS, "Y", StringComparison.InvariantCultureIgnoreCase),
+                EMPurchasePeriod = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_EMPURCHASEPERIOD, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EMPurchaseDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_EMPURCHASEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EMStatus = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_EMSTATUS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EMStatusChangeDate = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_EC_EMSTATUSCHANGEDATE, "Y", StringComparison.InvariantCultureIgnoreCase),
