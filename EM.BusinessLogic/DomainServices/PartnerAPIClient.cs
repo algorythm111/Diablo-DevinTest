@@ -12,6 +12,7 @@ using System.Net;
 using Polly;
 using Polly.Extensions.Http;
 using System.Net.Http;
+using Polly.Retry;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -78,7 +79,7 @@ namespace EM.BusinessLogic.DomainServices
             var sharesDepositUrl = GetPartnerDictionaryKeyValue("LS_SharesDepositUrl");
             string url = $"{_baseUrl}{sharesDepositUrl}";
             string serialized = JsonConvert.SerializeObject(sharesDepositRequests);
-            using (var response = await SendHttpMessage(HttpMethod.Post, url, serialized, default).ConfigureAwait(false))
+            using (var response = await SendHttpMessage(HttpMethod.Post, url, default, serialized).ConfigureAwait(false))
             {
                 response.EnsureSuccessStatusCode();
                 return await ReadResponseStreamAsync<List<DepositResponse>>(response).ConfigureAwait(false);
@@ -94,7 +95,7 @@ namespace EM.BusinessLogic.DomainServices
             var rsSaleRequestsUrl = GetPartnerDictionaryKeyValue("LS_RSSaleRequestUrl");
             string url = $"{_baseUrl}{rsSaleRequestsUrl}";
             string serialized = JsonConvert.SerializeObject(rsSaleRequests);
-            using (var response = await SendHttpMessage(HttpMethod.Post, url, serialized, default).ConfigureAwait(false))
+            using (var response = await SendHttpMessage(HttpMethod.Post, url, default, serialized).ConfigureAwait(false))
             {
                 return response.IsSuccessStatusCode;
             }
@@ -109,7 +110,7 @@ namespace EM.BusinessLogic.DomainServices
             var updateLotsRequestUrl = GetPartnerDictionaryKeyValue("LS_UpdateLotsUrl");
             string url = $"{_baseUrl}{updateLotsRequestUrl}";
             string serialized = JsonConvert.SerializeObject(updLotsRequests);
-            using (var response = await SendHttpMessage(new HttpMethod("PATCH"), url, serialized, default).ConfigureAwait(false))
+            using (var response = await SendHttpMessage(new HttpMethod("PATCH"), url, default, serialized).ConfigureAwait(false))
             {
                 return response.IsSuccessStatusCode;
             }
@@ -133,18 +134,6 @@ namespace EM.BusinessLogic.DomainServices
             return keyValue;
         }
 
-        private async Task<HttpResponseMessage> SendHttpMessage(
-            HttpMethod method, string url, CancellationToken cancellationToken)
-        {
-            return await SendHttpMessage(method, url, null, null, null, cancellationToken).ConfigureAwait(false);
-        }
-
-        private async Task<HttpResponseMessage> SendHttpMessage(
-            HttpMethod method, string url, string body, CancellationToken cancellationToken)
-        {
-            return await SendHttpMessage(method, url, body, null, null, cancellationToken).ConfigureAwait(false);
-        }
-
         /// <summary>
         /// Create and send HTTP request. Retry on transient errors.
         /// Retry policy will also handle re-auth when necessary.
@@ -159,32 +148,51 @@ namespace EM.BusinessLogic.DomainServices
         /// <param name="cancelToken"></param>
         /// <returns></returns>
         private async Task<HttpResponseMessage> SendHttpMessage(
-            HttpMethod method, string url, string requestBody, string contentType, AuthenticationHeaderValue authHeader, CancellationToken cancelToken)
+            HttpMethod method,
+            string url,
+            CancellationToken cancelToken,
+            string requestBody = null,
+            string contentType = null,
+            AuthenticationHeaderValue authHeader = null)
         {
-            // setup retry policies
+            // setup retry policies based on re-auth requirements
             bool generateAuthHeader = authHeader == null;
-            var apiRetryAndReauthPolicy = HttpPolicyExtensions.HandleTransientHttpError()
-                .OrResult(r => HttpStatusCode.Unauthorized == r?.StatusCode && generateAuthHeader)
-                .WaitAndRetryAsync(
-                    retryCount: Math.Max(2, GetMaxApiRetries()),        // at least 2 retries to account for first auth
-                    sleepDurationProvider: (i) => TimeSpan.FromSeconds(DEFAULT_RETRY_DELAY_SEC * i),
-                    onRetryAsync: async (outcome, _, ctx) =>
-                    {
-                        if (HttpStatusCode.Unauthorized == outcome.Result?.StatusCode && generateAuthHeader)
-                        {
-                            var newTokenData = await GenerateNewBearerToken().ConfigureAwait(false);
-                            ctx[BearerTokenPollyCtxKey] = newTokenData.Token;
-                        }
-                    });
-            // setup request authentication context
-            var tokenUrl = GetTokenRequestUrl();
-            var tokenData = GetBearerToken(tokenUrl);
-            var requestAuthCtx = new Context()
+            var requestAuthCtx = new Context();
+            int maxRetries = GetMaxApiRetries();
+            AsyncRetryPolicy<HttpResponseMessage> apiRetryPolicy = null;
+            if (generateAuthHeader)
             {
-                { BearerTokenPollyCtxKey, tokenData?.Token }
-            };
+                // setup request authentication context
+                var tokenUrl = GetTokenRequestUrl();
+                var tokenData = GetBearerToken(tokenUrl);
+                requestAuthCtx.Add(BearerTokenPollyCtxKey, tokenData?.Token);
+
+                apiRetryPolicy = HttpPolicyExtensions
+                    .HandleTransientHttpError()
+                    .OrResult(r => HttpStatusCode.Unauthorized == r?.StatusCode)
+                    .WaitAndRetryAsync(
+                        retryCount: Math.Max(2, maxRetries),        // at least 2 retries to account for first auth
+                        sleepDurationProvider: (i) => TimeSpan.FromSeconds(DEFAULT_RETRY_DELAY_SEC * i),
+                        onRetryAsync: async (outcome, _, ctx) =>
+                        {
+                            if (HttpStatusCode.Unauthorized == outcome.Result?.StatusCode)
+                            {
+                                var newTokenData = await GenerateNewBearerToken().ConfigureAwait(false);
+                                ctx[BearerTokenPollyCtxKey] = newTokenData.Token;
+                            }
+                        });
+            }
+            else
+            {
+                apiRetryPolicy = HttpPolicyExtensions
+                    .HandleTransientHttpError()
+                    .WaitAndRetryAsync(
+                        retryCount: maxRetries,
+                        sleepDurationProvider: (i) => TimeSpan.FromSeconds(DEFAULT_RETRY_DELAY_SEC * i));
+            }
+
             // execute request then capture results and unhandled exceptions
-            var pollyResponse = await apiRetryAndReauthPolicy
+            var pollyResponse = await apiRetryPolicy
                 .ExecuteAndCaptureAsync(
                     action: async (ctx, cToken) =>
                     {
@@ -281,7 +289,7 @@ namespace EM.BusinessLogic.DomainServices
             {
                 var authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}")));
                 var content = $"grant_type={grantType}";
-                using (var response = await SendHttpMessage(HttpMethod.Post, tokenUrl, content, contentType, authorization, default).ConfigureAwait(false))
+                using (var response = await SendHttpMessage(HttpMethod.Post, tokenUrl, default, content, contentType, authorization).ConfigureAwait(false))
                 {
                     if (!response.IsSuccessStatusCode)
                     {
