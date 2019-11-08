@@ -3753,7 +3753,8 @@ namespace EM.Entities.Repositories
                                 ShowOnReport = x.SHOWONREPORT == "Y",
                                 SortOrder = x.SORTORDER ?? "",
                                 SqlColumnName = x.SQLCOLUMNNAME,
-                                SubTotalFlag = x.SUBTOTALFLAG
+                                SubTotalFlag = x.SUBTOTALFLAG,
+                                UseFractionalSharePrecision = x.USEFRACTIONALSHAREPRECISION
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var sqlColumn =
@@ -5824,16 +5825,19 @@ namespace EM.Entities.Repositories
                         if (repeatingValuesColumn.ContainsKey(col.ColumnName)) // if we do not print repeating values
                         {
                             row[col.ColumnName] = !Equals(prevRow[col.ColumnName], value) || keyChanged || isNewControlBreak ? value : "";
-                            prevRow[col.ColumnName] = value;
                         }
                         else
+                        {
                             row[col.ColumnName] = value;
+                        }
+
+                        prevRow[col.ColumnName] = value;
                     }
                     catch
                     {
                         row[col.ColumnName] = value;
-                        if (repeatingValuesColumn.ContainsKey(col.ColumnName))
-                            prevRow[col.ColumnName] = value;
+
+                        prevRow[col.ColumnName] = value;
                     }
                 }
                 if (!result.ReportSupport.BlnSummaryOnly)
