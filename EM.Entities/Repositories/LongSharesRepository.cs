@@ -97,7 +97,7 @@ namespace EM.Entities.Repositories
             return sharesDepositConfirmedResponse;
         }
 
-        public int UpdateLots(int companyId, int userId, Lot bo)
+        public TransferIntoOrOutOfLotResponse UpdateLots(int companyId, int userId, Lot bo)
      {
             int lotId = 0;
             TransferIntoOrOutOfLotResponse transferIntoOrOutOfLotResponse = new TransferIntoOrOutOfLotResponse();
@@ -491,7 +491,7 @@ namespace EM.Entities.Repositories
 
                     LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
                     {
-                        LotId = lotId,
+                        LotId = (int)lsLot.LOTID,
                         OutstandingShares = sharesOutstanding
                     };
 
@@ -513,7 +513,7 @@ namespace EM.Entities.Repositories
             transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.SUCCESSFUL;
             transferIntoOrOutOfLotResponse.ResultDetail = resultDetails;
 
-            return lotId;
+            return transferIntoOrOutOfLotResponse;
         }
 
         private decimal getOutstandingSharesForParticipant(int equityHolderId)

@@ -60,12 +60,12 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
         [Route("lot")]
-        [ResponseType(typeof(int))]
+        [ResponseType(typeof(TransferIntoOrOutOfLotResponse))]
         public HttpResponseMessage UpdateLot(LotDTO dto)
         {
             var bo = Mapper.Map<Lot>(dto);
-            var lotId = _longSharesRepository.UpdateLots(SessionVars.CompanyID, SessionVars.UserID, bo);
-            var response = Request.CreateResponse(HttpStatusCode.OK, lotId);
+            TransferIntoOrOutOfLotResponse transferIntoOrOutOfLotResponse = _longSharesRepository.UpdateLots(SessionVars.CompanyID, SessionVars.UserID, bo);
+            var response = Request.CreateResponse(HttpStatusCode.OK, transferIntoOrOutOfLotResponse);
             return response;
         }
 
