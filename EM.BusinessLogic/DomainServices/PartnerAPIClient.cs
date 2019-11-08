@@ -148,6 +148,8 @@ namespace EM.BusinessLogic.DomainServices
         /// <summary>
         /// Create and send HTTP request. Retry on transient errors.
         /// Retry policy will also handle re-auth when necessary.
+        /// Retry policies are implemented with the help of Polly middleware.
+        /// See documetation here: https://github.com/App-vNext/Polly
         /// </summary>
         /// <param name="method"></param>
         /// <param name="url"></param>
