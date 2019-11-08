@@ -155,7 +155,10 @@
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
-    <Compile Include="AuditHistory\AH_AUDIT_TYPE.cs" />
+    <Compile Include="Audits\AH_AUDIT_TYPE.cs" />
+    <Compile Include="Audits\AH_AUDIT_TYPE_NODE.cs" />
+    <Compile Include="Audits\Configurations\AH_AUDIT_TYPE_Configuration.cs" />
+    <Compile Include="Audits\Configurations\AH_AUDIT_TYPE_NODE_Configuration.cs" />
     <Compile Include="Awards\BS__EMS_NQSO_STATE_LIMITATIONS.cs" />
     <Compile Include="Awards\BS__EMS_OPTION_GRANT.cs" />
     <Compile Include="Awards\BS__EMS_OPTION_GRANT_NEXT_NUM.cs" />
@@ -1212,9 +1215,7 @@
     <Content Include="Libs\Syncfusion.OfficeChart.Base.dll" />
     <Content Include="Libs\Syncfusion.Pdf.Base.dll" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="AuditHistory\Configurations\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

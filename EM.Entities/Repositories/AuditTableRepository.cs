@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using EM.BusinessLogic.Audits;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.DTO.Audits;
 using EM.DTO.Connectors;
 using Oracle.ManagedDataAccess.Client;
 
@@ -481,71 +482,39 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public List<dynamic> GetAuditTypes()
+        public List<AuditSection> GetAuditTypes()
         {
-            List<dynamic> dataTree = new List<dynamic>();
-            var types = GetAuditTypesRequest().ToList();
+            List<AuditSection> sectionList = new List<AuditSection>();
+            var types = context.AH_AUDIT_TYPE.Where(x => x.ISVISIBLE == "Y").ToList();
             foreach (var type in types)
-            { 
-                dataTree.Add(new { name = type.TYPENAME, value = GetTypeTree(type.TYPENAME) });
-            }
-            return types;
-        }
-
-        private IEnumerable<dynamic> GetTypeTree(string treeName)
-        {
-            using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
             {
-                var sql = new StringBuilder($"select * from AH_AUDIT_TYPE where ISVISIBLE = 'Y'");
-
-                using (var command = new OracleCommand(sql.ToString(), con))
+                List<AuditNode> nodeList = new List<AuditNode>();
+                var nodes = context.AH_AUDIT_TYPE_NODE.Where(x => x.TYPEID == type.TYPEID).ToList();
+                foreach (var node in nodes)
                 {
-                    con.Open();
-                    using (var reader = command.ExecuteReader())
+                    nodeList.Add(new AuditNode
                     {
-                        while (reader.Read())
-                        {
-                            yield return GetDynamicData(reader);
-                        }
-                    }
-
-                    //commit after select
-                    command.CommandText = "commit";
-                    command.CommandType = CommandType.Text;
-                    command.ExecuteNonQuery();
-
-                    con.Close();
+                        filters = node.FILTERS,
+                        name = node.NAME,
+                        nodeId = node.NODEID,
+                        parentNodeId = node.PARENTNODEID,
+                        tableName = node.TABLENAME,
+                        typeId = node.TYPEID
+                    });
                 }
-
-            }
-        }
-
-        private IEnumerable<dynamic> GetAuditTypesRequest()
-        {
-            using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
-            {
-                var sql = new StringBuilder($"select * from AH_AUDIT_TYPE where ISVISIBLE = 'Y'");
-
-                using (var command = new OracleCommand(sql.ToString(), con))
+                sectionList.Add(new AuditSection
                 {
-                    con.Open();
-                    using (var reader = command.ExecuteReader())
+                    type = new AuditType
                     {
-                        while (reader.Read())
-                        {
-                            yield return GetDynamicData(reader);
-                        }
-                    }
-
-                    //commit after select
-                    command.CommandText = "commit";
-                    command.CommandType = CommandType.Text;
-                    command.ExecuteNonQuery();
-
-                    con.Close();
-                }
-
+                        typeName = type.ISVISIBLE,
+                        typeOrder = type.TYPEORDER,
+                        typeId = type.TYPEID
+                    },
+                    nodeList = nodeList
+                });
             }
+
+            return sectionList;
         }
 
         private dynamic GetDynamicData(OracleDataReader reader)

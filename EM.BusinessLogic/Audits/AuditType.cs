@@ -1,5 +1,5 @@
 ﻿
-namespace EM.BusinessLogic.AuditHistory
+namespace EM.BusinessLogic.Audits
 {
     public class AuditType
     {

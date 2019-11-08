@@ -60,10 +60,10 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValuesDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetailsDTO.cs" />
     <Compile Include="Audits\AuditParamDTO.cs" />
-    <Compile Include="AuditTable\GenericResponse.cs" />
-    <Compile Include="AuditHistory\AuditNodeDTO.cs" />
-    <Compile Include="AuditHistory\AuditTypeDTO.cs" />
-    <Compile Include="AuditHistory\GenericResponse.cs" />
+    <Compile Include="Audits\AuditNodeDTO.cs" />
+    <Compile Include="Audits\AuditSectionDTO.cs" />
+    <Compile Include="Audits\AuditTypeDTO.cs" />
+    <Compile Include="Audits\GenericResponse.cs" />
     <Compile Include="Awards\AwardFairValueOverrideDTO.cs" />
     <Compile Include="Awards\AwardOptionsDTO.cs" />
     <Compile Include="Awards\AwardProcessingDefaultDTO.cs" />

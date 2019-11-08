@@ -32,6 +32,7 @@ using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
+using EM.Entities.Audits;
 
 namespace EM.Entities
 {
@@ -459,6 +460,8 @@ namespace EM.Entities
         DbSet<EMS_SCHEMA_PROPERTY_MAST_VALUE> EMS_SCHEMA_PROPERTY_MAST_VALUE { get; set; }
         DbSet<TOKEN_STORE> TOKEN_STORE { get; set; }
         DbSet<TOKEN_VALIDITY> TOKEN_VALIDITY { get; set; }
+        DbSet<AH_AUDIT_TYPE> AH_AUDIT_TYPE { get; set; }
+        DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
 
         // Seed Capital related DbSet properties
         DbSet<EmsSeedCapital>                 SeedCapital               { get; set; }

@@ -67,6 +67,7 @@ using EM.Services.Mappings.FromDTO.Notifications;
 using EM.Services.Mappings.ToDTO.Notifications;
 using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO;
+using EM.Services.Mappings.ToDTO.Audits;
 
 namespace EM.Services.Mappings
 {
@@ -907,6 +908,11 @@ namespace EM.Services.Mappings
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());
                 config.AddProfile(new ToNotificationTokenAttemptResultDTOProfile());
+
+                // Audits
+                config.AddProfile(new ToAuditSectionDTOProfile());
+                config.AddProfile(new ToAuditTypeDTOProfile());
+                config.AddProfile(new ToAuditNodeDTOProfile());
 
                 //Partner Integrations
                 config.AddProfile(new ToPartnerDTOProfile());

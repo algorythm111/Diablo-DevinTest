@@ -9,7 +9,8 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.Services.Helpers;
 using System.Net.Http;
-using EM.DTO.AuditHistory;
+using AutoMapper;
+using EM.DTO.Audits;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
@@ -250,19 +251,19 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Returns list of audit section types
+        /// Returns list of audit section
         /// </summary>
         /// <returns></returns>
         [HttpGet]
         [Route("types")]
-        [ResponseType(typeof(MetaData<List<dynamic>>))]
+        [ResponseType(typeof(MetaData<List<AuditSectionDTO>>))]
         public HttpResponseMessage GetAuditSectionTypes()
         {
             try
             {
                 var auditTypes = _auditTableRepository.GetAuditTypes();
-                var response = Request.CreateResponseMessage(auditTypes);
-                return response;
+                var sectionsDTO = Mapper.Map<List<AuditSectionDTO>>(auditTypes);
+                return Request.CreateResponseMessage(sectionsDTO);
             }
             catch (Exception ex)
             {

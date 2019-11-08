@@ -1,4 +1,4 @@
-﻿namespace EM.DTO.AuditHistory
+﻿namespace EM.DTO.Audits
 {
     public class GenericResponse
     {

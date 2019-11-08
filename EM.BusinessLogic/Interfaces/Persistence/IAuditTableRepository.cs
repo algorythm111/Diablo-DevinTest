@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using EM.BusinessLogic.Audits;
+using EM.DTO.Audits;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -25,6 +26,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IDictionary<int, string> GetCompanies();
 
         List<dynamic> GetColumns(string tableName);
-        List<dynamic> GetAuditTypes();
+        List<AuditSection> GetAuditTypes();
     }
 }
