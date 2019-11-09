@@ -4791,6 +4791,18 @@ var subModuleG = (function (jqxGrid, window) {
                 tempDNR.notRepeat = true;
                 customState.customJqxState.doNotRepeat.push(tempDNR);
             }
+            if (el.ColumnTypeCode) {
+                if (el.ColumnTypeCode.substring(0, 3) == 'dec') {
+                    var tempFD = {};
+                    var tempFV = {};
+                    tempFD.elName = el.SqlColumnName.toLowerCase();
+                    tempFV.fd_drpDecimal = el.ColumnTypeCode.substring(3, 4);
+                    tempFV.fd_drpNegative = 'withSign';
+                    tempFD.formValues = tempFV;
+                    tempFD.formatType = 'fixed';
+                    customState.customJqxState.formatData.push(tempFD);
+                }
+            }
             if (el.SubTotalFlag == 'Y') {
                 var tempAggr = {};
                 var tempaggregateBy = {
