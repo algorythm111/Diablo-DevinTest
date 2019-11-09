@@ -2463,7 +2463,7 @@ namespace EM.Entities.Repositories
             if (trx == null) { return 0; }
 
             decimal trxId = context.Database
-                .SqlQuery<decimal>("SELECT SEQ_EMS_LS_TRANSACTION1.NEXTVAL FROM DUAL")
+                .SqlQuery<decimal>("SELECT SEQ_EMS_LS_TRANSACTION.NEXTVAL FROM DUAL")
                 .FirstOrDefault();
             trx.TRANSACTIONID = trxId;
             trx.TRANSACTIONTYPE = _lsEnumTranslator.TranslateLSTransactionType(trxType);
