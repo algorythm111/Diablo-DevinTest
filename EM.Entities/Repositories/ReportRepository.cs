@@ -5806,13 +5806,12 @@ namespace EM.Entities.Repositories
                     var value = reader[col.ColumnName] == DBNull.Value ? "" : reader[col.ColumnName].ToString();
                     try
                     {
-                        var valueChanged = repeatingValuesColumn != null && !Equals(prevRow[col.ColumnName], reader[col.ColumnName].ToString());
-                        //var valueChanged = (repeatingValuesColumn != null 
-                        //                        && repeatingValuesColumn.ContainsKey(col.ColumnName)
-                        //                        && repeatingValuesColumn[col.ColumnName]
-                        //                        && !Equals(prevRow[col.ColumnName], reader[col.ColumnName].ToString()))
-                        //                   || (repeatingValuesColumn != null
-                        //                        && !repeatingValuesColumn.ContainsKey(col.ColumnName));
+                        var valueChanged = (repeatingValuesColumn != null
+                                                 && repeatingValuesColumn.ContainsKey(col.ColumnName)
+                                                 && repeatingValuesColumn[col.ColumnName]
+                                                 && !Equals(prevRow[col.ColumnName], reader[col.ColumnName].ToString()))
+                                            || (repeatingValuesColumn != null
+                                                 && !repeatingValuesColumn.ContainsKey(col.ColumnName));
 
                         // Accumulators
                         if (subTotalColumns.Contains(col.ColumnName) && (valueChanged || keyChanged || isNewControlBreak))
