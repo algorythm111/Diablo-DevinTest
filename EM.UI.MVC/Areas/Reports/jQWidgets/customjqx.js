@@ -1223,8 +1223,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         ctrls.grid.jqxGrid('endupdate');
         ////////////////////For Report Header text change///////////////////////////////////////////////
-        _setReportTextChange(customSaveState.reportHeader.companyName, ctrls.genCompanyName);
-        _setReportTextChange(customSaveState.reportHeader.title, ctrls.genReportTitle);
+        _setReportTextChange(customSaveState.reportHeader.companyName, ctrls.genCompanyName);      
         _setReportTextChange(customSaveState.reportHeader.reportCode, ctrls.genReportCode);
 
         if (customSaveState.customJqxState.headertext.length !== 0) {
