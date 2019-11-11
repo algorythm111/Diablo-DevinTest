@@ -538,7 +538,9 @@ namespace EM.Entities.Repositories
                 {
                     return new List<LongSharesLot>();
                 }
-                return this.GetLongSharesRaw(companyId, roleId, equityHolderId, DefaultParticipantLotStatusFilter);
+                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, DefaultParticipantLotStatusFilter);
+                RecalculateAvailableShares(lots);
+                return lots;
             }
             catch (Exception ex)
             {
@@ -554,9 +556,14 @@ namespace EM.Entities.Repositories
                 {
                     return null;
                 }
-
                 LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId,
                     DefaultParticipantLotStatusFilter);
+                var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+                if (longShareDetail.status != activeLotStatus)
+                {
+                    longShareDetail.sharesPending = longShareDetail.availableshares;
+                    longShareDetail.availableshares = 0;
+                }
                 return longShareDetail;
             }
             catch (Exception ex)
@@ -1593,7 +1600,6 @@ namespace EM.Entities.Repositories
         private List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
         {
-            var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
             var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
                 .Select(x => new LongSharesLot
                 {
@@ -1653,12 +1659,6 @@ namespace EM.Entities.Repositories
                     dto.sharessold,
                     dto.sharesPending,
                     dto.transferOutPartner);
-
-                if (dto.status != activeLotStatus)
-                {
-                    dto.sharesPending = dto.availableshares;
-                    dto.availableshares = 0;
-                }
             }
             return lotDtos;
         }
@@ -2603,10 +2603,12 @@ namespace EM.Entities.Repositories
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
 
+            var eqHolderLots = this.GetLongSharesRaw(companyId, 2, equityHolderId, new[] { LotStatus.Active })
+                .ToList();
+            this.RecalculateAvailableShares(eqHolderLots);
             var lotSales = dto.lotShareSales
                 .GroupJoin(
-                    this.GetLongSharesRaw(companyId, 2, equityHolderId, new[] { LotStatus.Active })
-                        .ToList(),
+                    eqHolderLots,
                     req => req.lotId,
                     ls => ls.lotid,
                     (req, ls) => new
@@ -3480,6 +3482,23 @@ namespace EM.Entities.Repositories
                 Log.Error("An error occurred when getting the exercise record.", ex);
             }
             return null;
+        }
+
+        private void RecalculateAvailableShares(IEnumerable<LongSharesLot> lots)
+        {
+            if (lots == null || !lots.Any())
+            {
+                return;
+            }
+            var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+            foreach (var dto in lots)
+            {
+                if (dto.status != activeLotStatus)
+                {
+                    dto.sharesPending = dto.availableshares;
+                    dto.availableshares = 0;
+                }
+            }
         }
         #endregion
 
