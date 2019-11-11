@@ -225,6 +225,13 @@ namespace EM.Entities.Repositories
 
                                 currentLotSharesOutstanding = getSharesOutstanding(activeLotTrx, activeLot.NUMBEROFSHARES.GetValueOrDefault());
 
+                                LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                                {
+                                    LotId = (int)activeLot.LOTID,
+                                    OutstandingShares = currentLotSharesOutstanding
+                                };
+
+                                lotsOutstandingShares.Add(lotOutstandingShares);
 
                                 if (currentLotSharesOutstanding > 0)
                                 {
@@ -261,6 +268,13 @@ namespace EM.Entities.Repositories
 
                                 currentLotSharesOutstanding = getSharesOutstanding(activeLotTrx, activeLot.NUMBEROFSHARES.GetValueOrDefault());
 
+                                LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                                {
+                                    LotId = (int)activeLot.LOTID,
+                                    OutstandingShares = currentLotSharesOutstanding
+                                };
+
+                                lotsOutstandingShares.Add(lotOutstandingShares);
 
                                 if (currentLotSharesOutstanding > 0)
                                 {
@@ -304,6 +318,16 @@ namespace EM.Entities.Repositories
                                 lotTrx.Add(projector.Invoke(newTrx));
 
                                 numberOfSharesRemainingToDebit = numberOfSharesRemainingToDebit - sharesOutstanding;
+
+                                sharesOutstanding = getSharesOutstanding(activeLotTrx, lsLot.NUMBEROFSHARES.GetValueOrDefault());
+
+                                LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                                {
+                                    LotId = (int)lsLot.LOTID,
+                                    OutstandingShares = sharesOutstanding
+                                };
+
+                                lotsOutstandingShares.Add(lotOutstandingShares);
                             }
 
 
@@ -337,6 +361,13 @@ namespace EM.Entities.Repositories
 
                                     currentLotSharesOutstanding = getSharesOutstanding(activeLotTrx, activeLot.NUMBEROFSHARES.GetValueOrDefault());
 
+                                    LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                                    {
+                                        LotId = (int)activeLot.LOTID,
+                                        OutstandingShares = currentLotSharesOutstanding
+                                    };
+
+                                    lotsOutstandingShares.Add(lotOutstandingShares);
 
                                     if (currentLotSharesOutstanding > 0)
                                     {
@@ -373,6 +404,13 @@ namespace EM.Entities.Repositories
 
                                     currentLotSharesOutstanding = getSharesOutstanding(activeLotTrx, activeLot.NUMBEROFSHARES.GetValueOrDefault());
 
+                                    LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                                    {
+                                        LotId = (int)activeLot.LOTID,
+                                        OutstandingShares = currentLotSharesOutstanding
+                                    };
+
+                                    lotsOutstandingShares.Add(lotOutstandingShares);
 
                                     if (currentLotSharesOutstanding > 0)
                                     {
@@ -409,6 +447,14 @@ namespace EM.Entities.Repositories
                             lotTrx.Add(projector.Invoke(newTrx));
 
                             sharesOutstanding = getSharesOutstanding(lotTrx, lsLot.NUMBEROFSHARES.GetValueOrDefault());
+
+                            LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                            {
+                                LotId = (int)lsLot.LOTID,
+                                OutstandingShares = sharesOutstanding
+                            };
+
+                            lotsOutstandingShares.Add(lotOutstandingShares);
 
                             if (sharesOutstanding > 0)
                             {
@@ -486,6 +532,8 @@ namespace EM.Entities.Repositories
                     };
 
                     CreateLongShareTransaction(newTrx, transactionType);
+                    context.SaveChanges();
+                    lotTrx.Add(projector.Invoke(newTrx));
 
                     decimal sharesOutstanding = getSharesOutstanding(lotTrx, lsLot.NUMBEROFSHARES.GetValueOrDefault());
 
