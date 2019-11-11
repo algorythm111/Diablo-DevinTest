@@ -122,6 +122,7 @@ namespace EM.Entities.Repositories
                 {
                     transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST; 
                     resultDetails.Add((int)ConfirmationError.NUMBER_OF_SHARES_ERROR_MSG);
+                    throw new Exception();
                 }
 
                 var lsLot = context.EMS_LONG_SHARES_LOTS
@@ -133,6 +134,7 @@ namespace EM.Entities.Repositories
                 {
                     transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST;
                     resultDetails.Add((int)ConfirmationError.LOT_ID_NOT_FOUND);
+                    throw new Exception();
                 }
 
 
@@ -147,7 +149,7 @@ namespace EM.Entities.Repositories
                     transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.FORBIDDEN;
                     //Doesn't belong to user or company
                     // TODO: Implement forbidden logic
-                    //throw; 
+                    throw new Exception(); 
                 }
 
                 List<LotTransaction> lotTrx = new List<LotTransaction>();
@@ -174,7 +176,7 @@ namespace EM.Entities.Repositories
                     {
                         transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST;
                         //Trying to transfer out of inactive lot 
-                        //throw; 
+                        throw new Exception();
                     }
 
                     //case in which number of shares being asked to debit more than the outstanding shares currently with participant 
@@ -182,7 +184,7 @@ namespace EM.Entities.Repositories
                     {
                         transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST;
                         resultDetails.Add((int)ConfirmationError.INSUFFICIENT_OUTSTANDING_SHARES);
-                        //throw; 
+                        throw new Exception();
                     }
 
 
@@ -211,7 +213,7 @@ namespace EM.Entities.Repositories
                                 var newTrx = new EMS_LONG_SHARES_TRANSACTION
                                 {
                                     STATUS = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed),
-                                    SHARESFILLED = bo.NumberOfShares,
+                                    SHARESFILLED = numberOfSharesRemainingToDebit,
                                     LOTID = activeLot.LOTID,
                                     SALEPRICE = bo.CostBasis,
                                     DATETIMECREATED = bo.TransactionDateTime,
@@ -225,14 +227,6 @@ namespace EM.Entities.Repositories
 
                                 currentLotSharesOutstanding = getSharesOutstanding(activeLotTrx, activeLot.NUMBEROFSHARES.GetValueOrDefault());
 
-                                LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
-                                {
-                                    LotId = (int)activeLot.LOTID,
-                                    OutstandingShares = currentLotSharesOutstanding
-                                };
-
-                                lotsOutstandingShares.Add(lotOutstandingShares);
-
                                 if (currentLotSharesOutstanding > 0)
                                 {
                                     activeLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
@@ -244,7 +238,16 @@ namespace EM.Entities.Repositories
                                 context.SaveChanges();
 
                                 lotId = activeLot.LOTID.ToInt();
+
+                                LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                                {
+                                    LotId = (int)activeLot.LOTID,
+                                    OutstandingShares = currentLotSharesOutstanding
+                                };
+
+                                lotsOutstandingShares.Add(lotOutstandingShares);
                                 break;
+
                             }
                             else
                             {
@@ -268,13 +271,7 @@ namespace EM.Entities.Repositories
 
                                 currentLotSharesOutstanding = getSharesOutstanding(activeLotTrx, activeLot.NUMBEROFSHARES.GetValueOrDefault());
 
-                                LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
-                                {
-                                    LotId = (int)activeLot.LOTID,
-                                    OutstandingShares = currentLotSharesOutstanding
-                                };
 
-                                lotsOutstandingShares.Add(lotOutstandingShares);
 
                                 if (currentLotSharesOutstanding > 0)
                                 {
@@ -286,10 +283,17 @@ namespace EM.Entities.Repositories
                                 }
                                 context.SaveChanges();
 
+                                LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                                {
+                                    LotId = (int)activeLot.LOTID,
+                                    OutstandingShares = currentLotSharesOutstanding
+                                };
+
+                                lotsOutstandingShares.Add(lotOutstandingShares);
+
                             }
 
                         }
-
                     }
                     else
                     {
@@ -361,13 +365,6 @@ namespace EM.Entities.Repositories
 
                                     currentLotSharesOutstanding = getSharesOutstanding(activeLotTrx, activeLot.NUMBEROFSHARES.GetValueOrDefault());
 
-                                    LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
-                                    {
-                                        LotId = (int)activeLot.LOTID,
-                                        OutstandingShares = currentLotSharesOutstanding
-                                    };
-
-                                    lotsOutstandingShares.Add(lotOutstandingShares);
 
                                     if (currentLotSharesOutstanding > 0)
                                     {
@@ -380,6 +377,15 @@ namespace EM.Entities.Repositories
                                     context.SaveChanges();
 
                                     lotId = activeLot.LOTID.ToInt();
+
+
+                                    LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                                    {
+                                        LotId = (int)activeLot.LOTID,
+                                        OutstandingShares = currentLotSharesOutstanding
+                                    };
+
+                                    lotsOutstandingShares.Add(lotOutstandingShares);
                                     break;
                                 }
                                 else
@@ -404,14 +410,6 @@ namespace EM.Entities.Repositories
 
                                     currentLotSharesOutstanding = getSharesOutstanding(activeLotTrx, activeLot.NUMBEROFSHARES.GetValueOrDefault());
 
-                                    LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
-                                    {
-                                        LotId = (int)activeLot.LOTID,
-                                        OutstandingShares = currentLotSharesOutstanding
-                                    };
-
-                                    lotsOutstandingShares.Add(lotOutstandingShares);
-
                                     if (currentLotSharesOutstanding > 0)
                                     {
                                         activeLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
@@ -422,10 +420,15 @@ namespace EM.Entities.Repositories
                                     }
                                     context.SaveChanges();
 
+                                    LotOutstandingShares lotOutstandingShares = new LotOutstandingShares
+                                    {
+                                        LotId = (int)activeLot.LOTID,
+                                        OutstandingShares = currentLotSharesOutstanding
+                                    };
+
+                                    lotsOutstandingShares.Add(lotOutstandingShares);
                                 }
-
                             }
-
                             }
                         else
                         {
@@ -546,21 +549,22 @@ namespace EM.Entities.Repositories
                     lotsOutstandingShares.Add(lotOutstandingShares);
                     context.SaveChanges();
                 }
+                transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.SUCCESSFUL;
+                transferIntoOrOutOfLotResponse.LotsOutstandingShares = lotsOutstandingShares;
             }
             catch (Exception ex)
             {
                 // Set lotid to -1
                 lotId = -1;
-
+                if(transferIntoOrOutOfLotResponse.Result == 0)
+                {
+                    transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.INTERNAL_SERVER_ERROR;
+                }
                 //catch and log exception
                 Log.Error("Failed to update lot - ", ex);
 
             }
-
-            transferIntoOrOutOfLotResponse.LotsOutstandingShares = lotsOutstandingShares;
-            transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.SUCCESSFUL;
             transferIntoOrOutOfLotResponse.ResultDetail = resultDetails;
-
             return transferIntoOrOutOfLotResponse;
         }
 
@@ -2737,7 +2741,7 @@ namespace EM.Entities.Repositories
             if (trx == null) { return 0; }
 
             decimal trxId = context.Database
-                .SqlQuery<decimal>("SELECT SEQ_EMS_LS_TRANSACTION1.NEXTVAL FROM DUAL")
+                .SqlQuery<decimal>("SELECT SEQ_EMS_LS_TRANSACTION.NEXTVAL FROM DUAL")
                 .FirstOrDefault();
             trx.TRANSACTIONID = trxId;
             trx.TRANSACTIONTYPE = _lsEnumTranslator.TranslateLSTransactionType(trxType);
