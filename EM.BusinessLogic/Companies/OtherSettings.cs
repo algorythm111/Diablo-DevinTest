@@ -12,7 +12,7 @@
 
         // CASH DIVIDENDS
         public bool EnableCashDivVisibility { get; set; }
-        public object Decimalization { get; set; }
+        public DecimalizationSettings Decimalization { get; set; }
 
         public string SignatureAgreementTextForPrivateCompany { get; set; }
 
