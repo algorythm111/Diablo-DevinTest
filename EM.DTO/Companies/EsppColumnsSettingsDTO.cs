@@ -13,6 +13,7 @@ namespace EM.DTO.Companies
         public bool EMOfferingPeriod { get; set; }
         public bool EMPeriod { get; set; }
         public bool EMPeriodStatus { get; set; }
+        public bool EMPurchasePeriod { get; set; }
         public bool EMPurchaseDate { get; set; }
         public bool EMStatus { get; set; }
         public bool EMStatusChangeDate { get; set; }

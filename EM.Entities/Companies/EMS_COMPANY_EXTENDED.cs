@@ -653,6 +653,9 @@ namespace EM.Entities.Companies
         public string PPT_EC_EMPERIODSTATUS { get; set; }
 
         [StringLength(1)]
+        public string PPT_EC_EMPURCHASEPERIOD { get; set; }
+
+        [StringLength(1)]
         public string PPT_EC_EMPURCHASEDATE { get; set; }
 
         [StringLength(1)]
