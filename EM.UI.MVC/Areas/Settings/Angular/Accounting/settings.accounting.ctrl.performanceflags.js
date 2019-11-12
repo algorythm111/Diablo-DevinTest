@@ -41,12 +41,12 @@
         me.gridOptions = {
             columnDefs: [
                 {
-                    field: 'awardType', displayName: 'Award Type', enableColumnMenu: false, enableCellEdit: true, editableCellTemplate: 'ui-grid/dropdownEditor',
+                    field: 'awardType', displayName: 'Award Type', enableColumnMenu: false, enableCellEdit: true, editableCellTemplate: 'ui-grid/dropdownEditor', cellFilter: 'emptySelectFilter',
                     editDropdownOptionsFunction: function () { return me.awardTypes; }, filter: { type: 'select' }
                 },
                 { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: true, type: 'text' },
                 {
-                    field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: true,
+                    field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: true, cellFilter: 'emptySelectFilter',
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                             "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.planId\" ng-change=\"MODEL_COL_FIELD=row.entity.planId.value\"" +

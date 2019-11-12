@@ -60,7 +60,7 @@
                 { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: true },
                 { field: 'performanceFactor', displayName: 'EPS Performance Factor', enableColumnMenu: false, enableCellEdit: true },
                 {
-                    field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: true,
+                    field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: true, cellFilter: 'emptySelectFilter',
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                             "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.plan\" ng-change=\"MODEL_COL_FIELD=row.entity.plan\"" +
@@ -72,7 +72,7 @@
                     editDropdownOptionsFunction: vm.getPlanListOptions, filter: { type: 'select' }
                 },
                 {
-                    field: 'grantPackageCode', displayName: 'Grant Package Code', enableColumnMenu: false, enableCellEdit: true,
+                    field: 'grantPackageCode', displayName: 'Grant Package Code', enableColumnMenu: false, enableCellEdit: true, cellFilter: 'emptySelectFilter',
                     editableCellTemplate: "<div>" +
                     "<form name=\"inputForm\">" +
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.grantPackageCodeId\" ng-change=\"MODEL_COL_FIELD=row.entity.grantPackageCodeId\" " +
