@@ -604,6 +604,8 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
+            var fromSaleProceeds = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromSaleProceeds);
+            var sellAll = _awardEnumTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
 
             foreach (int lotId in lotIds)
             {
@@ -616,10 +618,11 @@ namespace EM.Entities.Repositories
                         QueueLongSharesLots(lot, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit));
                         lot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Queued);
 
-                        // If Acquisition source is RSRelease and Tax Payment Method = STC
+                        // If Acquisition source is RSRelease and Tax Payment Method = STC or ShareElection = 'SA' (SellAll)
                         // Queue long shares lot RSSale Transaction 
                         if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease)
-                        && lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == sellToCover)
+                        && ((lot.EMS_RS_TAXABLE_EVENT.SHAREELECTION != sellAll && lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == sellToCover) 
+                        ||  (lot.EMS_RS_TAXABLE_EVENT.SHAREELECTION == sellAll && lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == fromSaleProceeds)))
                         {
                             QueueLongSharesLots(lot, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale));
                         }
@@ -1355,7 +1358,18 @@ namespace EM.Entities.Repositories
                 }
                 else if (lsEventLog.EVENTTYPE == _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale))
                 {
-                    lsEventLog.COVERAMOUNT = GetTaxFundingAmount(lot, lsEventLog.EVENTTYPE);
+                    var shareElection = _awardEnumTranslator.TranslateShareElectionMethod(lot.EMS_RS_TAXABLE_EVENT.SHAREELECTION);
+                    var taxPaymentMethod = _taxEnumTranslator.TranslateTaxPaymentMethod(lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD);
+                    if (shareElection == ShareElectionMethod.SellAll && taxPaymentMethod == TaxPaymentMethod.FromSaleProceeds)
+                    {
+                        lsEventLog.SALEAMOUNT = lot.EMS_RS_TAXABLE_EVENT.SHARESTAXED.Value + lot.EMS_RS_TAXABLE_EVENT.DESHARESTAXED.Value;
+                        lsEventLog.SALEAMOUNTUNITS = _lsEnumTranslator.TranslateSaleAmountUnits(SaleAmountUnits.Shares);
+                    } 
+                    else if (shareElection != ShareElectionMethod.SellAll && taxPaymentMethod == TaxPaymentMethod.SellToCover)
+                    {
+                        lsEventLog.SALEAMOUNT = GetTaxFundingAmount(lot, lsEventLog.EVENTTYPE);
+                        lsEventLog.SALEAMOUNTUNITS = _lsEnumTranslator.TranslateSaleAmountUnits(SaleAmountUnits.Dollars);
+                    }
                 }
 
                 context.EMS_LONG_SHARES_EVENT_LOG.Add(lsEventLog);
@@ -1915,7 +1929,8 @@ namespace EM.Entities.Repositories
                     {
                         var rsReleaseReq = new RSReleaseRequest();
                         rsReleaseReq.LotId = entity.LOTID.ToInt();
-                        rsReleaseReq.CoverAmount = entity.COVERAMOUNT;
+                        rsReleaseReq.SaleAmount = entity.SALEAMOUNT;
+                        rsReleaseReq.SaleAmountUnits = entity.SALEAMOUNTUNITS;
                         rsReleaseRequests.Add(rsReleaseReq);
                     }
 
@@ -1929,6 +1944,7 @@ namespace EM.Entities.Repositories
             }
 
             var rsSaleRequests = new RSSaleRequests();
+            rsSaleRequests.processReleases = true;
             rsSaleRequests.releases = rsReleaseRequests;
 
             if (rsReleaseRequests.Count > 0)
