@@ -64,7 +64,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage UpdateLot(LotDTO dto)
         {
             var bo = Mapper.Map<Lot>(dto);
-            TransferIntoOrOutOfLotResponse transferIntoOrOutOfLotResponse = _longSharesRepository.UpdateLots(SessionVars.CompanyID, SessionVars.UserID, bo);
+            TransferIntoOrOutOfLotResponse transferIntoOrOutOfLotResponse = _longSharesRepository.TransactWithLot(SessionVars.CompanyID, SessionVars.UserID, bo);
             var response = Request.CreateResponse(HttpStatusCode.OK, transferIntoOrOutOfLotResponse);
             return response;
         }

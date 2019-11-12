@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         SharesDepositConfirmedResponse SharesDepositConfirmed(int userId, SharesDepositConfirmed bo);
         LotDetails GetLotDetail(int companyId, string accountNumber, int roleId);
-        TransferIntoOrOutOfLotResponse UpdateLots(int companyId, int userId, Lot bo);
+        TransferIntoOrOutOfLotResponse TransactWithLot(int companyId, int userId, Lot bo);
         List<LongShare> GetEquityHolderLongshares(int equityHolderId);
         RSSalesConfirmationResponse RSSalesConfirmation(int userId, RSSalesConfirmationRequests bo);
         void QueueLotsForProcessing();

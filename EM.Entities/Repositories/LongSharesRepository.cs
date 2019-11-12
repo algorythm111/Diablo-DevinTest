@@ -97,9 +97,8 @@ namespace EM.Entities.Repositories
             return sharesDepositConfirmedResponse;
         }
 
-        public TransferIntoOrOutOfLotResponse UpdateLots(int companyId, int userId, Lot bo)
+        public TransferIntoOrOutOfLotResponse TransactWithLot(int companyId, int userId, Lot bo)
      {
-            //int lotId = 0;
             TransferIntoOrOutOfLotResponse transferIntoOrOutOfLotResponse = new TransferIntoOrOutOfLotResponse();
             List<LotOutstandingShares> lotsOutstandingShares = new List<LotOutstandingShares>();
             var resultDetails = new List<int>();
@@ -122,7 +121,7 @@ namespace EM.Entities.Repositories
                 {
                     transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST;
                     resultDetails.Add((int)ConfirmationError.NUMBER_OF_SHARES_ERROR_MSG);
-                    throw new Exception();
+                    throw new ArgumentException("Request cannot have less than or equal to zero shares");
                 }
 
                 EMS_LONG_SHARES_LOT lsLot = context.EMS_LONG_SHARES_LOTS
@@ -130,14 +129,13 @@ namespace EM.Entities.Repositories
                     .FirstOrDefault(a => a.LOTID == bo.LotId);
 
 
-                //if lotid given but lot doesn't exist
+                //if lotid given on input but lot doesn't exist
                 if (bo.LotId != null && lsLot == null)
                 {
                     transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST;
                     resultDetails.Add((int)ConfirmationError.LOT_ID_NOT_FOUND);
-                    throw new Exception();
+                    throw new ArgumentException("lot Id doesn't exist", bo.LotId.ToString());
                 }
-
 
                 // Check if lotid exists and belongs to equityholder and correct company
                 var lsLotForUser = context.EMS_LONG_SHARES_LOTS
@@ -145,10 +143,11 @@ namespace EM.Entities.Repositories
                     .Where(l => l.EQUITYHOLDERID == equityHolderId && l.COMPANYID == companyId)
                     .FirstOrDefault(a => a.LOTID == bo.LotId);
 
+                //if lot exists and doesn't belong to user
                 if (lsLot != null && lsLotForUser == null)
                 {
                     transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.FORBIDDEN;
-                    throw new Exception();
+                    throw new ArgumentException("lotid doesn't belong to participant", lsLot.LOTID.ToString());
                 }
 
                 List<LotTransaction> lotTrx = new List<LotTransaction>();
@@ -173,7 +172,7 @@ namespace EM.Entities.Repositories
                     if (bo.LotId != null && lsLot != null && lsLot.STATUS != activeLotStatus)
                     {
                         transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST;
-                        throw new Exception();
+                        throw new ArgumentException("Cannot transfer out of invalid lot", lsLot.LOTID.ToString());
                     }
 
                     //case in which number of shares being asked to debit more than the outstanding shares currently with participant 
@@ -181,7 +180,7 @@ namespace EM.Entities.Repositories
                     {
                         transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.BAD_REQUEST;
                         resultDetails.Add((int)ConfirmationError.INSUFFICIENT_OUTSTANDING_SHARES);
-                        throw new Exception();
+                        throw new ArgumentException("participant has lesser shares than trying to debit");
                     }
 
 
@@ -194,6 +193,7 @@ namespace EM.Entities.Repositories
 
                     List<LotTransaction> activeLotTrx = new List<LotTransaction>();
 
+                    //case where lotid is not given
                     if (lsLot == null)
                     {
 
@@ -205,6 +205,7 @@ namespace EM.Entities.Repositories
 
                             currentLotSharesOutstanding = getSharesOutstanding(activeLotTrx, activeLot.NUMBEROFSHARES.GetValueOrDefault());
 
+                            //if there are enough shares to debit from the current lot, do it and break
                             if (currentLotSharesOutstanding >= numberOfSharesRemainingToDebit)
                             {
                                 EMS_LONG_SHARES_TRANSACTION newTrx = CreateTransactionObject(LSTransactionStatus.Completed, numberOfSharesRemainingToDebit, activeLot.LOTID, bo.CostBasis, bo.TransactionDateTime, userId, DateTime.Now);
@@ -223,6 +224,7 @@ namespace EM.Entities.Repositories
                                 break;
                             }
                             else
+                            //use all the shares from the active lot and move to the next one for the remaining
                             {
                                 EMS_LONG_SHARES_TRANSACTION newTrx = CreateTransactionObject(LSTransactionStatus.Completed, currentLotSharesOutstanding, activeLot.LOTID, bo.CostBasis, bo.TransactionDateTime, userId, DateTime.Now);
                                 CreateLongShareTransaction(newTrx, transactionType);
@@ -244,6 +246,7 @@ namespace EM.Entities.Repositories
                         }
                     }
                     else
+                    //case where lotid is supplied
                     {
                         // Get Shares Outstanding
                         decimal sharesOutstanding = getSharesOutstanding(lotTrx, lsLot.NUMBEROFSHARES.GetValueOrDefault());
@@ -317,7 +320,7 @@ namespace EM.Entities.Repositories
                         }
                         else
                         {
-
+                            //case where there are enough outstanding shares in the given lotid to be debited
                             EMS_LONG_SHARES_TRANSACTION newTrx = CreateTransactionObject(LSTransactionStatus.Completed, bo.NumberOfShares, lsLot.LOTID, bo.CostBasis, bo.TransactionDateTime, userId, DateTime.Now);
                             CreateLongShareTransaction(newTrx, transactionType);
                             context.SaveChanges();
