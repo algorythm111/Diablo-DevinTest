@@ -204,19 +204,6 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEmpty(lots);
         }
 
-        [Fact(Skip = "Dev Only")]
-        public void UpdateLots()
-        {
-            //UpdateLots(int companyId, int userId, Lot bo)
-            Lot l = new Lot
-            {
-                LotId = 1000054,
-                UpdateType = LongSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferOutOfPartnerAccount),
-                NumberOfShares = 10000000
-            };
-            int i = LongSharesRepository.UpdateLots(152943, 2, l);
-            Assert.True(i > 0);
-        }
 
         [Fact(Skip = "Dev Only")]
         public void GetEquityHolderLongshares()
