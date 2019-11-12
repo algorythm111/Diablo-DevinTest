@@ -6,16 +6,7 @@
 
     function routeConfig($stateProvider, $urlRouteProvider) {
 
-        $urlRouteProvider.when("", "Trees");
-
-        $stateProvider.state('Trees', {
-            url: '/Trees',
-            templateUrl: '/EM/Areas/Reports/Angular/AuditLogs/reports.audit.tmpl.auditTrees.html',
-            controller: 'auditTreesController as ctrl',
-            onEnter: function() {
-                currentContext.set('REPORTS.AUDITLOGS.TREE');
-            }
-        });
+        $urlRouteProvider.when("", "Filters");
 
         $stateProvider.state('Filters', {
             url: '/Filters',

@@ -17,11 +17,18 @@
         $scope.selectedRows = { rows: [] };
 
         if (!vm.service.currentNode) {
-            $state.go("Trees");
+            $state.go("Filters");
         }
 
+        // Testing login page after this, throws error if not done right
         var storagePrefix = "ui-grid-" + $location.absUrl();
-        $sessionStorage[storagePrefix] = null;
+        // $sessionStorage[storagePrefix] = null;
+        Object.keys(storagePrefix)
+                .forEach(function(val) {
+                    if (val.indexOf("_filter") > -1) {
+                        uiGridStorage[val] = null;
+                    }
+                });
 
         Object.values(vm.service.filterValues).forEach(function(entry) {
             Object.entries(entry).forEach(function (keyVal) {
@@ -57,32 +64,9 @@
             return null;
         }
 
-        vm.applyColumnSelection = function (selectedColumns, availableColumns) {
-            var sortedDefs = [];
-            var colLocations = [];
-            selectedColumns.forEach(function (col) {
-                var defIndex = vm.findWithAttr(vm.service.columnDefs, 'displayName', col);
-                var def = vm.service.columnDefs[defIndex];
-                def.visible = true;
-                sortedDefs.push(def);
-                colLocations.push(defIndex);
-            });
-
-            availableColumns.forEach(function (col) {
-                var defIndex = vm.findWithAttr(vm.service.columnDefs, 'displayName', col);
-                var def = vm.service.columnDefs[defIndex];
-                def.visible = false;
-                sortedDefs.push(def);
-            });
-            vm.service.columnDefs = sortedDefs;
-        }
-        
         vm.dataSourcePromise = vm.service.loadAuditRecords(vm.filters, vm.dataTypes);
         vm.dataSourcePromise.then(function (results) {
             vm.service.isInitialized = true;
         });
-
-        vm.applyColumnSelection(vm.service.selectedCols, vm.service.availableCols);
     }
-
 })();

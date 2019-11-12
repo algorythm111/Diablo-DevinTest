@@ -7,7 +7,6 @@
         var vm = this;
         vm.service = auditSvc;
         vm.record = record;
-        vm.test = record["audid"];
 
         vm.cancel = function () {
             $uibModalInstance.dismiss();

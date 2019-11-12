@@ -25,13 +25,10 @@
                 <div class="col-sm-8">
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
                         <li role="presentation">
-                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Trees') ? 'tab-title-active': ''">1. SELECT AUDIT TYPE</a>
+                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Filters') ? 'tab-title-active': ''">1. SET FILTERS</a>
                         </li>
                         <li role="presentation">
-                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Filters') ? 'tab-title-active': ''">2. SET INITIAL FILTERS &amp; COLUMNS</a>
-                        </li>
-                        <li role="presentation">
-                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Records') ? 'tab-title-active': ''">3. VIEW RECORDS</a>
+                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Records') ? 'tab-title-active': ''">2. VIEW RECORDS</a>
                         </li>
                     </ul>
                 </div>
@@ -39,12 +36,7 @@
                     <div class="form form-group">
                         <button type="button"
                                 class="btn btn-default"
-                                ng-disabled="headerCtrl.service.currentState.includes('Trees')"
-                                ng-click="headerCtrl.service.startOver()">START OVER</button>
-
-                        <button type="button"
-                                class="btn btn-default"
-                                ng-disabled="headerCtrl.service.currentState.includes('Trees')"
+                                ng-disabled="headerCtrl.service.currentState.includes('Filters')"
                                 ng-click="headerCtrl.service.previousStep()">BACK</button>
 
                         <button type="button"

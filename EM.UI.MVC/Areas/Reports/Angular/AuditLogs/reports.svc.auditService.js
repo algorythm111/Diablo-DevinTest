@@ -6,13 +6,10 @@
     function svcFn(auditGatewaySvc, $state, uiAlertsService) {
         var vm = this;
         vm.currentNode = null;
-        vm.previousNode = null;
         vm.currentState = null;
         vm.isInitialized = false;
         vm.gateway = auditGatewaySvc;
-        vm.columnDefs = [];
-        vm.availableCols = [];
-        vm.selectedCols = [];
+        vm.typeSelected = null;
         vm.dataTypes = [];
         vm.filterValues = {};
         vm.awardTree = 
@@ -184,25 +181,12 @@
 
         vm.nextStep = function() {
             uiAlertsService.clearAlerts();
-            if (!vm.currentNode) {
-                uiAlertsService.createErrorAlert("A node must be selected.");
-            } else if (vm.currentState.includes("Trees")) {
-                $state.go("Filters");
-            } else if (vm.currentState.includes("Filters")) {
-                $state.go("Records");
-            }
+            $state.go("Records");
         };
 
         vm.previousStep = function() {
-            if (vm.currentState.includes("Records")) {
-                $state.go("Filters");
-            } else if (vm.currentState.includes("Filters")) {
-                $state.go("Trees");
-            }
-        };
-
-        vm.startOver = function () {
-            $state.go("Trees");
+            uiAlertsService.clearAlerts();
+            $state.go("Filters");
         };
 
         vm.loadColmnDef = function() {
