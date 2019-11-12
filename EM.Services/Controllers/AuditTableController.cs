@@ -184,27 +184,27 @@ namespace EM.Services.Controllers
         }
 
 
-        /// <summary>
-        /// this api will return the columns for table name passed to display in column chooser
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("columns")]
-        [ResponseType(typeof(MetaData<List<dynamic>>))]
-        public HttpResponseMessage GetColumns(string tableName)
-        {
-            try
-            {
-                var columns = _auditTableRepository.GetColumns(tableName);
-                var response = Request.CreateResponseMessage(columns);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                Log.Error($"Error retrieving audit columns for the audit table - {tableName}", ex);
-                return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving audit columns for the audit table - {tableName}");
-            }
-        }
+        ///// <summary>
+        ///// this api will return the columns for table name passed to display in column chooser
+        ///// </summary>
+        ///// <returns></returns>
+        //[HttpGet]
+        //[Route("columns")]
+        //[ResponseType(typeof(MetaData<List<dynamic>>))]
+        //public HttpResponseMessage GetColumns(string tableName)
+        //{
+        //    try
+        //    {
+        //        var columns = _auditTableRepository.GetColumns(tableName);
+        //        var response = Request.CreateResponseMessage(columns);
+        //        return response;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Log.Error($"Error retrieving audit columns for the audit table - {tableName}", ex);
+        //        return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving audit columns for the audit table - {tableName}");
+        //    }
+        //}
 
         /// <summary>
         /// this function returns data for audit table. the columns should be specified.

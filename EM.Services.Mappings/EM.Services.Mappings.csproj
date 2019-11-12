@@ -71,6 +71,8 @@
     <Compile Include="FromDTO\Accounting\FromStatisticalVolatilityRateCalculationValuesDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromVolatilityRateDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\ReverseAccountingEnumMapping.cs" />
+    <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
+    <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardProcessingDefaultDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromBaseAwardDTOProfile.cs" />

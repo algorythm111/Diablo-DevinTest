@@ -117,6 +117,10 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToCountryRuleDTOProfile());
                 config.AddProfile(new ToLegalEntityDTOProfile());
 
+                //audits
+                config.AddProfile(new FromAuditJoinInfoDTOProfile());
+                config.AddProfile(new FromAuditParamDTOProfile());
+
                 // brokers
                 config.AddProfile(new ToBrokerDTOProfile());
                 config.AddProfile(new ToAdvisorDTOProfile());

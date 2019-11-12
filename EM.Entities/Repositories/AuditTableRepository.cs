@@ -1,14 +1,11 @@
-﻿using System;
-using System.CodeDom;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Data;
 using System.Dynamic;
 using System.Linq;
 using System.Text;
 using EM.BusinessLogic.Audits;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.DTO.Audits;
-using EM.DTO.Connectors;
+using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
@@ -64,10 +61,10 @@ namespace EM.Entities.Repositories
             return auditTableLookups;
         }
 
-        public List<dynamic> GetAuditTableRecords(int pageSize, int page, int companyId, AuditParam auditParam, string sortColumn = null,
+        public List<dynamic> GetAuditTableRecords(int pageSize, int page, AuditParam auditParam, string sortColumn = null,
             bool sortDescending = false)
         {
-            var auditTableRecords = GetData(pageSize, page, companyId, auditParam, true, sortColumn, sortDescending).ToList();
+            var auditTableRecords = GetData(pageSize, page, auditParam, true, sortColumn, sortDescending).ToList();
             return auditTableRecords;
         }
 
@@ -187,58 +184,18 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public List<dynamic> GetColumns(string tableName)
+        private List<dynamic> GetColumns(string tableName)
         {
-            var auditParam = new AuditParam
-            {
-                TableName = "all_tab_cols",
-                Columns = new []{"all_tab_cols"},
-                Filters = new Dictionary<string, List<string>>(),
-                DataTypes = new Dictionary<string, string>()
-            };
-
-            auditParam.Filters.Add("owner", new List<string>{ "AH1PROD" });
-            auditParam.Filters.Add("table_name", new List<string> { tableName.ToUpper() });
-
-            auditParam.DataTypes.Add("owner", "varchar2");
-            auditParam.DataTypes.Add("table_name", "string");
-
-            var columns = GetData(5000, 1,  0, auditParam, false, "column_id").ToList();
+            var sql = $"select column_name, data_type from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = UPPER('{tableName}') and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE') order by column_id";
+            var columns = context.Database.DynamicAuditSqlQuery(sql).ToList();
             return columns;
-
-
-
-            //var cols = new[] {"column_id", "column_name", "data_type"};
-
-            //var filters = new Dictionary<string, List<string>>();
-            //var dataTypes = new Dictionary<string, string>();
-
-            //filters.Add("owner", new List<string>{ "AH1PROD" });
-            //filters.Add("table_name", new List<string> { tableName.ToUpper() });
-
-            //dataTypes.Add("owner", "varchar2");
-            //dataTypes.Add("table_name", "string");
-
-            //var columns = GetData("all_tab_cols", cols, 5000, 1, 0, false, filters, dataTypes, "column_id").ToList();
-
-            //return columns;
         }
 
         public List<dynamic> GetColumns1(string tableName)
         {
-            var cols = new[] {"column_id", "column_name", "data_type"};
-
-            var filters = new Dictionary<string, List<string>>();
-            var dataTypes = new Dictionary<string, string>();
-
-            filters.Add("owner", new List<string>{ "AH1PROD" });
-            filters.Add("table_name", new List<string> { tableName.ToUpper() });
-
-            dataTypes.Add("owner", "varchar2");
-            dataTypes.Add("table_name", "string");
-
-            var columns = GetData("all_tab_cols", cols, 5000, 1, 0, false, filters, dataTypes, "column_id").ToList();
-
+            var sql = $"select column_name, data_type from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = UPPER('{tableName}') and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE') order by column_id";
+            //var columns = context.Database.SqlQuery<dynamic>("sql").ToList();
+            var columns = context.Database.DynamicSqlQuery(sql, true).ToList();
             return columns;
         }
 
@@ -364,16 +321,30 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private IEnumerable<dynamic> GetData(int pageSize, int page, int companyId, AuditParam auditParam, bool includeUserInfo = true, string sortColumn = null, bool sortDescending = false)
+        private IEnumerable<dynamic> GetData(int pageSize, int page, AuditParam auditParam, bool includeUserInfo = true, string sortColumn = null, bool sortDescending = false)
         {
-
 
             //var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
             var dbLink = "ah1.dblink";
-            var colsWithAlias = auditParam.Columns.Select(a => $"a.{a}").ToList();
+
+            var columns = GetColumns(auditParam.TableName);
+            var colsWithAlias = columns.Select(a => $"a.{a.COLUMN_NAME}").ToList();
             var cols = string.Join(", ", colsWithAlias);
 
+            Dictionary<string, string> dataTypes = null;
+
+            columns.ForEach(col =>
+            {
+                if (auditParam.Filters != null && auditParam.Filters.ContainsKey(col.COLUMN_NAME.ToLower()))
+                {
+                    if(dataTypes == null) dataTypes = new Dictionary<string, string>();
+                    if(!dataTypes.ContainsKey(col.COLUMN_NAME.ToLower())) dataTypes.Add(col.COLUMN_NAME.ToLower(), col.DATA_TYPE.ToLower());
+                }
+            });
+
             var sql = new StringBuilder();
+            var sortOrder = sortDescending ? "desc" : "asc";
+            var sortColumnParameter = string.IsNullOrEmpty(sortColumn) ? "a.transtype" : $"a.{sortColumn}";
             if (includeUserInfo)
             {
                 sql.AppendLine($"select * ");
@@ -410,76 +381,97 @@ namespace EM.Entities.Repositories
                 sql.AppendLine($"                    ) c where c.companyid = ah.companyid)  ");
                 sql.AppendLine($"             else null  ");
                 sql.AppendLine($"           end ahcompanyname, ");
-                sql.AppendLine($"           {cols}, row_number() over(order by a.transdate asc) rn ");
+                sql.AppendLine($"           {cols}, row_number() over(order by {sortColumnParameter} {sortOrder}) rn ");
                 sql.AppendLine($"      from {auditParam.TableName}@{dbLink} a, ah_audit@{dbLink} ah");
-                if (!string.IsNullOrEmpty(auditParam.DefaultParent))
+                if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
                 {
-                    var parentCols = string.Join(", ",  auditParam.ParentColumns);
-                
-                    sql.AppendLine($"      , ( ");
-                    sql.AppendLine($"          select distinct {parentCols} ");
-                    sql.AppendLine($"            from ( ");
-                    sql.AppendLine($"                    select {parentCols} from ems_rs_award ");
-                    sql.AppendLine($"                     union all ");
-                    sql.AppendLine($"                    select {parentCols} from ah_rs_award@{dbLink} ");
-                    sql.AppendLine($"               ) ");
-                    sql.AppendLine($"         ) b ");
+                    auditParam.JoinInfoList.ForEach(join =>
+                    {
+                        sql.AppendLine($"      , ( ");
+                        if (string.IsNullOrEmpty(join.AuditTableName))
+                        {
+                            sql.AppendLine($"          select distinct {join.DefaultSelect} ");
+                            sql.AppendLine($"            from {join.TableName} ");
+                        }
+                        else
+                        {
+                            sql.AppendLine($"          select distinct {join.DefaultSelect} ");
+                            sql.AppendLine($"            from ( ");
+                            sql.AppendLine($"                    select {join.DefaultSelect} from {join.TableName} ");
+                            sql.AppendLine($"                     union all ");
+                            sql.AppendLine($"                    select {join.DefaultSelect} from {join.AuditTableName}@{dbLink} ");
+                            sql.AppendLine($"               ) ");
+                            sql.AppendLine($"         ) {join.TableName} ");
+
+                        }
+                    });
                 }
                 sql.AppendLine($"     where a.audid = ah.audid ");
-                if(auditParam.ParentJoins != null && auditParam.ParentJoins.Length > 0) sql.AppendLine($"       and {string.Join(" and ", auditParam.ParentJoins)} ");
-                if (auditParam?.DefaultParentWhere?.Length > 0) sql.AppendLine($"       and {auditParam.DefaultParentWhere} ");
-                //sql.AppendLine($"     ) ");
+                if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
+                {
+                    auditParam.JoinInfoList.ForEach(join =>
+                    {
+                        sql.AppendLine($"       and {string.Join(" and ", join.Join)} ");
+                    });
+                    
+                }
             }
             else
             {
-                sql.AppendLine($"select * from(select {cols}, row_number() over(order by a.{sortColumn}) rn from {auditParam.TableName}@{dbLink} a where 1 = 1");
+                sql.AppendLine($"select column_name, data_type from all_tab_cols@{dbLink} where owner = 'AH1PROD' and table_name = '{auditParam.TableName}' and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE') order by column_id");
             }
 
             //filter
-            if (auditParam.Filters != null && auditParam.Filters.Any())
+            if (includeUserInfo && auditParam.Filters != null && auditParam.Filters.Any())
             {
-                sql.AppendLine(BuildFilters(auditParam.Filters, auditParam.DataTypes));
+                sql.AppendLine(BuildFilters(auditParam.Filters, dataTypes));
             }
 
-            var from = pageSize * (page - 1);
-            var to = from + pageSize;
-
-            sql.AppendLine($" ) b where b.rn between {from + 1} and {to} order by b.rn");
-
-            using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
+            if (includeUserInfo)
             {
-                using (var command = new OracleCommand(sql.ToString(), con))
-                {
-                    con.Open();
+                var from = pageSize * (page - 1);
+                var to = from + pageSize;
 
-                    if (auditParam?.DefaultParentWhere?.Length > 0)
-                    {
-                        var param = new OracleParameter();
-                        param.ParameterName = "defaultCompanyId";
-                        param.DbType = DbType.Int16;
-                        param.Direction = ParameterDirection.Input;
-                        param.Value = companyId;
-
-                        command.Parameters.Add(param);
-                    }
-
-                    using (var reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            yield return GetDynamicData(reader);
-                        }
-                    }
-
-                    //commit after select
-                    command.CommandText = "commit";
-                    command.CommandType = CommandType.Text;
-                    command.ExecuteNonQuery();
-
-                    con.Close();
-                }
-
+                sql.AppendLine($" ) b where b.rn between {from + 1} and {to} order by b.rn");
             }
+
+            var data = context.Database.DynamicAuditSqlQuery(sql.ToString());
+            return data;
+
+            //using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
+            //{
+            //    using (var command = new OracleCommand(sql.ToString(), con))
+            //    {
+            //        con.Open();
+
+            //        //if (auditParam?.DefaultParentWhere?.Length > 0)
+            //        //{
+            //        //    var param = new OracleParameter();
+            //        //    param.ParameterName = "defaultCompanyId";
+            //        //    param.DbType = DbType.Int16;
+            //        //    param.Direction = ParameterDirection.Input;
+            //        //    param.Value = companyId;
+
+            //        //    command.Parameters.Add(param);
+            //        //}
+
+            //        using (var reader = command.ExecuteReader())
+            //        {
+            //            while (reader.Read())
+            //            {
+            //                yield return GetDynamicData(reader);
+            //            }
+            //        }
+
+            //        //commit after select
+            //        command.CommandText = "commit";
+            //        command.CommandType = CommandType.Text;
+            //        command.ExecuteNonQuery();
+
+            //        con.Close();
+            //    }
+
+            //}
         }
 
         public List<AuditSection> GetAuditTypes()

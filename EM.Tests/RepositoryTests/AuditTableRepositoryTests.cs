@@ -156,12 +156,12 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(c);
         }
 
-        [Fact]
-        public void GetColumnsTest()
-        {
-            var rec = AuditTableRepository.GetColumns("ah_rs_award");
-            Assert.NotNull(rec);
-        }
+        //[Fact]
+        //public void GetColumnsTest()
+        //{
+        //    var rec = AuditTableRepository.GetColumns("ah_rs_award");
+        //    Assert.NotNull(rec);
+        //}
 
         [Fact]
         public void GetAuditTableRecordsWithAuditParam001AwardTest()
@@ -169,26 +169,50 @@ namespace EM.Tests.RepositoryTests
             var auditParam = new AuditParam
             {
                 TableName = "ah_rs_award",
-                CompanyId = 153560,
-                Columns = new []{"rsawardid, awarddate, awardnumber, vestingscheduleid, vestingtemplateid"},
-                DefaultParentWhere = "a.companyid = :defaultCompanyId"
             };
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 153560, auditParam);
+
+            auditParam.Filters = new Dictionary<string, List<string>>();
+            auditParam.Filters.Add("companyid", new List<string> {"153560"});
+
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam);
             Assert.NotNull(rec);
         }
 
         [Fact]
-        public void GetAuditTableRecordsWithAuditParam001VestingScheduleTest()
+        public void GetAuditTableRecordsWithAuditParamVestingScheduleChildCountOne001Test()
         {
             var auditParam = new AuditParam
             {
                 TableName = "ah_bs_vesting_schedule",
-                CompanyId = 153560,
-                Columns = new []{"vestingscheduleid, vestingyears, lastmodroleid, asofdate, status"},
-                DefaultParentWhere = "a.companyid = :defaultCompanyId"
+                JoinInfoList = new List<AuditJoinInfo>()
             };
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 153560, auditParam);
+
+            var joinInfo = new AuditJoinInfo
+            {
+                TableName = "ems_rs_award",
+                AuditTableName = "ah_rs_award",
+                DefaultSelect = "vestingscheduleid, companyid",
+                Join = "a.vestingscheduleid = b.vestingscheduleid and b.companyid = 153560"
+            };
+
+            auditParam.JoinInfoList.Add(joinInfo);
+
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam);
             Assert.NotNull(rec);
         }
+
+        //[Fact]
+        //public void GetAuditTableRecordsWithAuditParam001VestingScheduleTest()
+        //{
+        //    var auditParam = new AuditParam
+        //    {
+        //        TableName = "ah_bs_vesting_schedule",
+        //        CompanyId = 153560,
+        //        Columns = new []{"vestingscheduleid, vestingyears, lastmodroleid, asofdate, status"},
+        //        DefaultParentWhere = "a.companyid = :defaultCompanyId"
+        //    };
+        //    var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 153560, auditParam);
+        //    Assert.NotNull(rec);
+        //}
     }
 }
