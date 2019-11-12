@@ -183,12 +183,20 @@ namespace EM.Entities.Repositories
                         throw new ArgumentException("participant has lesser shares than trying to debit");
                     }
 
+                    var esppLotSource = _lsEnumTranslator.TranslateLotSource(LotSource.ESPP);
+
+                    var rsLotSource = _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease);
+
+                    var optionsLotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
 
                     IQueryable<EMS_LONG_SHARES_LOT> activeLotsForParticipant = context.EMS_LONG_SHARES_LOTS
                                                                            .Include(l => l.EMS_LONG_SHARES_TRANSACTION)
                                                                            .Where(l => l.EQUITYHOLDERID == equityHolderId
                                                                            && l.STATUS == activeLotStatus)
-                                                                           .OrderByDescending(l => l.LOTDATE);
+                                                                           .OrderByDescending(l => l.LOTDATE)
+                                                                           .ThenByDescending(l => l.ACQUISITIONSOURCE == esppLotSource)
+                                                                           .ThenByDescending(l => l.ACQUISITIONSOURCE == rsLotSource)
+                                                                           .ThenByDescending(l => l.ACQUISITIONSOURCE == optionsLotSource);
 
 
                     List<LotTransaction> activeLotTrx = new List<LotTransaction>();
