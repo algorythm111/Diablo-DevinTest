@@ -99,7 +99,7 @@ namespace EM.Entities.Repositories
 
         public TransferIntoOrOutOfLotResponse UpdateLots(int companyId, int userId, Lot bo)
      {
-            int lotId = 0;
+            //int lotId = 0;
             TransferIntoOrOutOfLotResponse transferIntoOrOutOfLotResponse = new TransferIntoOrOutOfLotResponse();
             List<LotOutstandingShares> lotsOutstandingShares = new List<LotOutstandingShares>();
             var resultDetails = new List<int>();
@@ -218,8 +218,6 @@ namespace EM.Entities.Repositories
 
                                 context.SaveChanges();
 
-                                lotId = activeLot.LOTID.ToInt();
-
                                 LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject((int)activeLot.LOTID, currentLotSharesOutstanding);
                                 lotsOutstandingShares.Add(lotOutstandingShares);
                                 break;
@@ -265,7 +263,7 @@ namespace EM.Entities.Repositories
 
                                 sharesOutstanding = getSharesOutstanding(lotTrx, lsLot.NUMBEROFSHARES.GetValueOrDefault());
 
-
+                                VerifyAndChangeLotStatus(sharesOutstanding, lsLot);
                                 LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject((int)lsLot.LOTID, sharesOutstanding);
                                 lotsOutstandingShares.Add(lotOutstandingShares);
                             }
@@ -291,8 +289,6 @@ namespace EM.Entities.Repositories
                                     VerifyAndChangeLotStatus(currentLotSharesOutstanding, activeLot);
 
                                     context.SaveChanges();
-
-                                    lotId = activeLot.LOTID.ToInt();
 
                                     LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject((int)activeLot.LOTID, currentLotSharesOutstanding);
                                     lotsOutstandingShares.Add(lotOutstandingShares);
@@ -335,9 +331,6 @@ namespace EM.Entities.Repositories
                             VerifyAndChangeLotStatus(sharesOutstanding, lsLot);
 
                             context.SaveChanges();
-
-                            lotId = lsLot.LOTID.ToInt();
-
                         }
                     }
                 }
@@ -360,7 +353,7 @@ namespace EM.Entities.Repositories
                     var securityId = (sec?.SECURITYID == null) ? 0 : (int)sec.SECURITYID;
 
                     // Create Long Shares Lot 
-                    lotId = AddLot(new EMS_LONG_SHARES_LOT
+                    int lotId = AddLot(new EMS_LONG_SHARES_LOT
                     {
                         LOTDATE = bo.TransactionDateTime,
                         SECURITYID = securityId,
@@ -406,8 +399,6 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                // Set lotid to -1
-                lotId = -1;
                 if(transferIntoOrOutOfLotResponse.Result == 0)
                 {
                     transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.INTERNAL_SERVER_ERROR;
