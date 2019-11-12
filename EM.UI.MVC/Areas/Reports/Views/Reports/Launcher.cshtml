@@ -486,31 +486,12 @@
                         }
                     }
 
-                    // var target = "child" + rowIndex;
-
-                    var ie = navigator.userAgent.indexOf("Trident") >= 0;
-
-                    if (ie) {
-
+                    {
                         var doc = w.document;
                         doc.title = reportName;
-                        // It keeps checking if doc state is ready and then appendChild.
-                        // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
-                        var tid = setInterval(function () {
-                            if (doc.readyState !== 'complete') return;
-                            doc.body.innerHTML = "";
-                            doc.body.appendChild(div);
-                            clearInterval(tid);
-                        }, 1000);
-                    }
-                    else {
-                        var doc = w.document;
-                        doc.title = reportName;
-                        //doc.body.innerHTML = "";
-                        //doc.body.appendChild(div);
                     }
                     w.focus();
-                }
+                
                 bodyTag.style.cursor = "auto";
 
             };
