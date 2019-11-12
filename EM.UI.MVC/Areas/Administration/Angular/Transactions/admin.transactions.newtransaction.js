@@ -1,9 +1,9 @@
 ﻿(function () {
     "use strict";
     angular.module("admin.transactions").controller("adminTransactionsNewTransactionsController", vmFn);
-    vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm", "$localStorage"];
+    vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm"];
 
-    function vmFn($interval, transactionSvc, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm, $localStorage) {
+    function vmFn($interval, transactionSvc, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm) {
         var vm = this;
         vm.grantDetails = {};
         vm.uiAlertsService = uiAlertsService;
@@ -118,11 +118,6 @@
  
         }
 
-        vm.isLongSharesEnabled = function () {
-            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
-                $localStorage.userProfileLocal.enableLongShares;
-        };
-
         vm.getExerciseableGrants = function (equityHolderId) {
             var grantsPromise = vm.transactionSvc.getExerciseableGrants(equityHolderId);
             grantsPromise.then(function (result) {
@@ -210,10 +205,10 @@
                     $confirm({ text: "A Section 83(b) election must be made within 30 days of the grant date." },
                             { size: "sm" })
                         .then(function() {
-                            vm.preSaveExercise();
+                            vm.saveExercise();
                         });
                 } else {
-                    vm.preSaveExercise();
+                    vm.saveExercise();
                 }
             } else {
                 uiAlertsService.clearAlerts();
@@ -222,26 +217,6 @@
                 alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
                 uiAlertsService.addNewAlert(alert);
                 $scope.$broadcast("manualValidation", true);
-            }
-        };
-
-        vm.preSaveExercise = function () {
-            // If LongShares is Enabled
-            if (vm.isLongSharesEnabled()) {
-                // Check if awardtype is not 'CSAR' and 
-                // exercise status is 'transacted' or 'settled 
-                if (vm.grant.awardType !== "CSAR" && (vm.exercise.exerciseStatus === "transacted" || vm.exercise.exerciseStatus === "settled")) {
-                    // Display a confirmation message to create lot when the exercise is saved.
-                    $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
-                        { size: "sm" })
-                        .then(function () {
-                            vm.saveExercise();
-                        });
-                } else {
-                    vm.saveExercise();
-                }
-            } else {
-                vm.saveExercise();
             }
         };
 

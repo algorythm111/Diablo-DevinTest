@@ -6,6 +6,9 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests", "EM.Tests\EM.Tests.csproj", "{3401AA71-ACA9-4780-B9F9-6425294155C5}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Entities", "EM.Entities\EM.Entities.csproj", "{8149EE10-AA21-4EDD-AB3A-B1FDD39304FC}"
+	ProjectSection(ProjectDependencies) = postProject
+		{5F014003-50D8-49E0-8AFE-91D38DCCC97C} = {5F014003-50D8-49E0-8AFE-91D38DCCC97C}
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.BusinessLogic", "EM.BusinessLogic\EM.BusinessLogic.csproj", "{EDCDF6A3-552E-4E42-9392-D9DD082FE6E6}"
 EndProject

@@ -63,149 +63,152 @@ $tda-navbar-color: $tda-white;
 
 //endregion
 
+//region Mixins
+@mixin link {
+    color: $tda-link-color !important;
+    text-decoration: underline !important;
+    font-weight: 500 !important;
+    font-size: 14px !important;
+    transition: 0.2s ease;
+    outline: none !important;
+    box-shadow: none !important;
+
+    > * {
+        color: $tda-link-color !important;
+        transition: 0.2s ease;
+    }
+
+    &:hover {
+        color: $tda-link-color-hover !important;
+        text-decoration-color: $tda-link-color-hover !important;
+
+        > * {
+            color: $tda-link-color-hover !important;
+        }
+    }
+}
+
+@mixin btn {
+    display: inline-block;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    background-image: none;
+    border: 1px solid transparent;
+    font-size: $tda-base-font-size;
+    border-radius: 22px;
+    -webkit-user-select: none;
+    font-weight: normal;
+    font-family: $tda-base-font-family;
+    box-shadow: none !important;
+    outline: none !important;
+    transition: 0.2s ease;
+}
+
+@mixin btn-type($colors, $borders, $backgrounds) {
+    background-color: map-get($backgrounds, default) !important;
+    border-color: map-get($borders, default) !important;
+    color: map-get($colors, default) !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transition: 0.2s ease;
+
+    > * {
+        color: map-get($colors, default) !important;
+    }
+
+    &:hover {
+        background-color: map-get($backgrounds, hover) !important;
+        border-color: map-get($borders, hover) !important;
+        color: map-get($colors, hover) !important;
+
+        > * {
+            color: map-get($colors, hover) !important;
+        }
+    }
+
+    &:active, &:focus {
+        background-color: map-get($backgrounds, active) !important;
+        border-color: map-get($borders, active) !important;
+        color: map-get($colors, active) !important;
+
+        > * {
+            color: map-get($colors, active) !important;
+        }
+    }
+
+    &.form-control[disabled] {
+        color: $tda-btn-disabled-color !important;
+        background-color: $tda-btn-disabled-bg !important;
+        border-color: $tda-btn-disabled-bg !important;
+
+        &:hover, &:focus, &:active {
+            background-color: $tda-btn-disabled-bg !important;
+            border-color: $tda-btn-disabled-bg !important;
+        }
+    }
+}
+
+@mixin btn-primary {
+
+    $colors: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
+
+    $borders: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
+
+    $backgrounds: (default: $tda-btn-primary-bg, hover: $tda-btn-primary-bg-hover, active: $tda-btn-primary-bg-active);
+
+    @include btn-type($colors, $borders, $backgrounds);
+}
+
+@mixin btn-secondary {
+
+    $colors: (default: $tda-btn-secondary-color, hover: $tda-btn-secondary-color, active: $tda-btn-secondary-color);
+
+    $borders: (default: $tda-btn-secondary-border, hover: $tda-btn-secondary-border-hover, active: $tda-btn-secondary-border-hover);
+
+    $backgrounds: (default: $tda-btn-secondary-bg, hover: $tda-btn-secondary-bg-hover, active: $tda-btn-secondary-bg-active);
+
+    @include btn-type($colors, $borders, $backgrounds);
+}
+
+@mixin input {
+    border: 1px solid $tda-gray-100;
+    background-color: $tda-gray-97;
+    transition: 0.2s ease;
+    border-radius: 0;
+    box-shadow: none !important;
+    outline: none !important;
+    color: $tda-text-secondary;
+
+    &:hover, &:focus {
+        border: 1px solid $tda-primary;
+    }
+
+    &:hover {
+        background-color: $tda-highlight;
+    }
+
+    &:focus {
+        background-color: $tda-gray-97;
+        color: #000;
+    }
+
+    &.form-control[disabled], &.form-control[readonly], &.fieldset[disabled] {
+        background-color: $tda-gray-91 !important;
+        border-color: $tda-gray-91 !important;
+        color: $tda-cool-gray-6 !important;
+    }
+}
+//endregion
+
+
 body.tda {
     color: $tda-text;
     background-color: $tda-background;
     font-size: $tda-base-font-size;
     font-family: $tda-base-font-family;
-    //region Mixins
-    @mixin link {
-        color: $tda-link-color !important;
-        text-decoration: underline !important;
-        font-weight: 500 !important;
-        font-size: 14px !important;
-        transition: 0.2s ease;
-        outline: none !important;
-        box-shadow: none !important;
-
-        > * {
-            color: $tda-link-color !important;
-            transition: 0.2s ease;
-        }
-
-        &:hover {
-            color: $tda-link-color-hover !important;
-            text-decoration-color: $tda-link-color-hover !important;
-
-            > * {
-                color: $tda-link-color-hover !important;
-            }
-        }
-    }
-
-    @mixin btn {
-        display: inline-block;
-        text-align: center;
-        white-space: nowrap;
-        vertical-align: middle;
-        cursor: pointer;
-        background-image: none;
-        border: 1px solid transparent;
-        font-size: $tda-base-font-size;
-        border-radius: 22px;
-        -webkit-user-select: none;
-        font-weight: normal;
-        font-family: $tda-base-font-family;
-        box-shadow: none !important;
-        outline: none !important;
-        transition: 0.2s ease;
-    }
-
-    @mixin btn-type($colors, $borders, $backgrounds) {
-        background-color: map-get($backgrounds, default) !important;
-        border-color: map-get($borders, default) !important;
-        color: map-get($colors, default) !important;
-        box-shadow: none !important;
-        outline: none !important;
-        transition: 0.2s ease;
-
-        > * {
-            color: map-get($colors, default) !important;
-        }
-
-        &:hover {
-            background-color: map-get($backgrounds, hover) !important;
-            border-color: map-get($borders, hover) !important;
-            color: map-get($colors, hover) !important;
-
-            > * {
-                color: map-get($colors, hover) !important;
-            }
-        }
-
-        &:active, &:focus {
-            background-color: map-get($backgrounds, active) !important;
-            border-color: map-get($borders, active) !important;
-            color: map-get($colors, active) !important;
-
-            > * {
-                color: map-get($colors, active) !important;
-            }
-        }
-
-        &.form-control[disabled] {
-            color: $tda-btn-disabled-color !important;
-            background-color: $tda-btn-disabled-bg !important;
-            border-color: $tda-btn-disabled-bg !important;
-
-            &:hover, &:focus, &:active {
-                background-color: $tda-btn-disabled-bg !important;
-                border-color: $tda-btn-disabled-bg !important;
-            }
-        }
-    }
-
-    @mixin btn-primary {
-
-        $colors: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
-
-        $borders: (default: $tda-btn-primary-color, hover: $tda-btn-primary-color, active: $tda-btn-primary-color);
-
-        $backgrounds: (default: $tda-btn-primary-bg, hover: $tda-btn-primary-bg-hover, active: $tda-btn-primary-bg-active);
-
-        @include btn-type($colors, $borders, $backgrounds);
-    }
-
-    @mixin btn-secondary {
-
-        $colors: (default: $tda-btn-secondary-color, hover: $tda-btn-secondary-color, active: $tda-btn-secondary-color);
-
-        $borders: (default: $tda-btn-secondary-border, hover: $tda-btn-secondary-border-hover, active: $tda-btn-secondary-border-hover);
-
-        $backgrounds: (default: $tda-btn-secondary-bg, hover: $tda-btn-secondary-bg-hover, active: $tda-btn-secondary-bg-active);
-
-        @include btn-type($colors, $borders, $backgrounds);
-    }
-
-    @mixin input {
-        border: 1px solid $tda-gray-100;
-        background-color: $tda-gray-97;
-        transition: 0.2s ease;
-        border-radius: 0;
-        box-shadow: none !important;
-        outline: none !important;
-        color: $tda-text-secondary;
-
-        &:hover, &:focus {
-            border: 1px solid $tda-primary;
-        }
-
-        &:hover {
-            background-color: $tda-highlight;
-        }
-
-        &:focus {
-            background-color: $tda-gray-97;
-            color: #000;
-        }
-
-        &.form-control[disabled], &.form-control[readonly], &.fieldset[disabled] {
-            background-color: $tda-gray-91 !important;
-            border-color: $tda-gray-91 !important;
-            color: $tda-cool-gray-6 !important;
-        }
-    }
-    //endregion
+   
     //region Common
     a {
         color: $tda-link-color;
@@ -741,7 +744,12 @@ body.tda {
         }
     }
     //endregion
-    //region Support Modal
+}
+
+
+//region Support Modal
+.tda-help {
+
     .help-modal {
         background-color: $tda-background;
         height: auto !important;
@@ -782,6 +790,18 @@ body.tda {
                 margin: 0;
             }
         }
+
+        .close-btn {
+            @include btn-primary;
+        }
     }
-    //endregion
+
+    .help-modal-body, .back-btn {
+        display: none !important;
+    }
+
+    .help-modal-body-tda {
+        display: block !important;
+    }
 }
+//endregion

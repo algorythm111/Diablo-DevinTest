@@ -23,5 +23,6 @@ namespace EM.BusinessLogic.LongShares
         public decimal sharesBlockedFromSale { get; set; }
         public decimal estimatedGain { get; set; }
         public decimal estimatedProceeds { get; set; }
+        public decimal sharesPending { get; set; }
     }
 }

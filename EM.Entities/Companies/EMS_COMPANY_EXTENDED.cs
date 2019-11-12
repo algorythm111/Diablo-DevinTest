@@ -267,6 +267,12 @@ namespace EM.Entities.Companies
         public string PPT_PC_SOUNVESTEDVAL { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_SONETSHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_SOGRANTEXPIRATION { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_RAGRANTNUM { get; set; }
 
         [StringLength(1)]
@@ -304,6 +310,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_RAUNVESTEDVAL { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RANETSHARES { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISEPEND { get; set; }
@@ -392,6 +401,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PAUNVESTEDVAL { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PANETSHARES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
 
         [StringLength(1)]
@@ -420,6 +432,66 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_POGRANTPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PONETSHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_HDACQUIREDDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_HDSOURCE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_HDCOSTBASIS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_HDQUANTITY { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_HDTRANSFERRED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_HDPENDINGSALE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_HDAVAILABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_HDESTGAIN { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_HDESTPROCEED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DIDIVID { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DITRANSACTIONID { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DISEQUENCENUMBER { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DIRECORDDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DIPAYMENTDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DISECURITYAWARDTYPE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DICASHPERSHAREUNIT { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DISHARESUNITSHELD { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_DICASHVALUE { get; set; } 
+        
+        [StringLength(1)]
+        public string PPT_PC_DITOTAL { get; set; }
 
         [StringLength(1)]
         public string PPT_SHOWDASHBOARD { get; set; }
@@ -567,6 +639,102 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PCW_SHARESOWNED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_EMOFFERINGNUMBER { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_EMOFFERINGPERIOD { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_EMPERIOD { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_EMPERIODSTATUS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_EMPURCHASEPERIOD { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_EMPURCHASEDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_EMSTATUS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_EMSTATUSCHANGEDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_EMCONTRIBELECTION { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_EMCONTRIBBALDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_EMACTION { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_PHPURCHASENUMBER { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_PHOFFERINGPERIOD { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_PHPURCHASEDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_PHCONTRIBUTION { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_PHSHARESPURCHASED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_PHPURCHASEPRICE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_PHAVAILABLESHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_PHSOLDDISPOSITE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_PHESTIMATEDVALUE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_HDACQUIREDDATE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_HDSOURCE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_HDCOSTBASIS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_HDQUANTITY { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_HDTRANSFERRED { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_HDPENDINGSALE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_HDAVAILABLE { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_HDESTGAIN { get; set; }
+
+        [StringLength(1)]
+        public string PPT_EC_HDESTPROCEED { get; set; }
+
+        [StringLength(4000)]
+        public string SIGNATUREAGREEMENTTEXT { get; set; }
+
+        [StringLength(4000)]
+        public string PPT_DECIMALIZATION { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_WARRANTS { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

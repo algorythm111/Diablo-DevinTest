@@ -89,7 +89,7 @@ namespace EM.Entities.Reports
         public decimal? DONTPRINTREPEATINGVALUESKEY { get; set; }
 
         [StringLength(1)]
-        public string USEFRACTIONALSHAREPRECISION{ get; set; }
+        public string USEFRACTIONALSHAREPRECISION { get; set; }
 
         public virtual EMS_REPORT EMS_REPORT { get; set; }
     }

@@ -559,44 +559,79 @@ body.tda {
     box-shadow: none !important;
     outline: none !important;
     text-decoration: none !important; }
-  body.tda .help-modal {
-    background-color: #FFFFFF;
-    height: auto !important; }
-    body.tda .help-modal__logo {
-      max-width: 300px;
-      margin-top: 25px; }
-      body.tda .help-modal__logo img {
-        width: 100%; }
-    body.tda .help-modal__heading {
-      font-size: 32px;
-      display: block;
-      margin-top: 15px; }
-    body.tda .help-modal__contacts a {
+
+.tda-help .help-modal {
+  background-color: #FFFFFF;
+  height: auto !important; }
+  .tda-help .help-modal__logo {
+    max-width: 300px;
+    margin-top: 25px; }
+    .tda-help .help-modal__logo img {
+      width: 100%; }
+  .tda-help .help-modal__heading {
+    font-size: 32px;
+    display: block;
+    margin-top: 15px; }
+  .tda-help .help-modal__contacts a {
+    color: #0055B7 !important;
+    text-decoration: underline !important;
+    font-weight: 500 !important;
+    font-size: 14px !important;
+    transition: 0.2s ease;
+    outline: none !important;
+    box-shadow: none !important;
+    font-size: 22px !important; }
+    .tda-help .help-modal__contacts a > * {
       color: #0055B7 !important;
-      text-decoration: underline !important;
-      font-weight: 500 !important;
-      font-size: 14px !important;
-      transition: 0.2s ease;
-      outline: none !important;
-      box-shadow: none !important;
-      font-size: 22px !important; }
-      body.tda .help-modal__contacts a > * {
-        color: #0055B7 !important;
-        transition: 0.2s ease; }
-      body.tda .help-modal__contacts a:hover {
-        color: #087900 !important;
-        text-decoration-color: #087900 !important; }
-        body.tda .help-modal__contacts a:hover > * {
-          color: #087900 !important; }
-    body.tda .help-modal__contacts-phone, body.tda .help-modal__contacts-email {
-      display: block;
-      margin-top: 40px;
-      font-size: 22px !important; }
-    body.tda .help-modal__additional {
-      display: block;
-      margin-top: 40px; }
-      body.tda .help-modal__additional p {
-        margin: 0; }
+      transition: 0.2s ease; }
+    .tda-help .help-modal__contacts a:hover {
+      color: #087900 !important;
+      text-decoration-color: #087900 !important; }
+      .tda-help .help-modal__contacts a:hover > * {
+        color: #087900 !important; }
+  .tda-help .help-modal__contacts-phone, .tda-help .help-modal__contacts-email {
+    display: block;
+    margin-top: 40px;
+    font-size: 22px !important; }
+  .tda-help .help-modal__additional {
+    display: block;
+    margin-top: 40px; }
+    .tda-help .help-modal__additional p {
+      margin: 0; }
+  .tda-help .help-modal .close-btn {
+    background-color: #087900 !important;
+    border-color: #FFFFFF !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transition: 0.2s ease; }
+    .tda-help .help-modal .close-btn > * {
+      color: #FFFFFF !important; }
+    .tda-help .help-modal .close-btn:hover {
+      background-color: #0A8F00 !important;
+      border-color: #FFFFFF !important;
+      color: #FFFFFF !important; }
+      .tda-help .help-modal .close-btn:hover > * {
+        color: #FFFFFF !important; }
+    .tda-help .help-modal .close-btn:active, .tda-help .help-modal .close-btn:focus {
+      background-color: #076600 !important;
+      border-color: #FFFFFF !important;
+      color: #FFFFFF !important; }
+      .tda-help .help-modal .close-btn:active > *, .tda-help .help-modal .close-btn:focus > * {
+        color: #FFFFFF !important; }
+    .tda-help .help-modal .close-btn.form-control[disabled] {
+      color: #FFFFFF !important;
+      background-color: #D8D8D8 !important;
+      border-color: #D8D8D8 !important; }
+      .tda-help .help-modal .close-btn.form-control[disabled]:hover, .tda-help .help-modal .close-btn.form-control[disabled]:focus, .tda-help .help-modal .close-btn.form-control[disabled]:active {
+        background-color: #D8D8D8 !important;
+        border-color: #D8D8D8 !important; }
+
+.tda-help .help-modal-body, .tda-help .back-btn {
+  display: none !important; }
+
+.tda-help .help-modal-body-tda {
+  display: block !important; }
 
 .btn-primary {
   color: #fff;
