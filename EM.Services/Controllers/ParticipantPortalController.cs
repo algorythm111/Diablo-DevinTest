@@ -3,9 +3,9 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.DTO.LongShares;
-using EM.Entities.Results;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -144,5 +144,21 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(hasCashBalance);
         }
 
+        /// <summary>
+        /// Gets a list of long share orders for the current user.
+        /// </summary>
+        /// <returns>An <see cref="IHttpActionResult"/> representing the response.</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("orders")]
+        [ResponseType(typeof(IEnumerable<LongShareOrderDto>))]
+        public IHttpActionResult GetOrders()
+        {
+            var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var orders = _longSharesRepository.GetLongShareOrders(companyId, SessionVars.EquityHolderID);
+            var dtos = Mapper.Map<List<LongShareOrderDto>>(orders);
+            return Ok(dtos);
+        }
     }
 }

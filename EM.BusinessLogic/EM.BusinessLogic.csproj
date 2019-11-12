@@ -530,6 +530,7 @@
     <Compile Include="LongShares\Enums\LotEventStatus.cs" />
     <Compile Include="LongShares\Enums\LotEventType.cs" />
     <Compile Include="LongShares\Holding.cs" />
+    <Compile Include="LongShares\LongShareOrder.cs" />
     <Compile Include="LongShares\LongSharesDetailPptDto.cs" />
     <Compile Include="LongShares\LongSharesSaleLot.cs" />
     <Compile Include="LongShares\LongSharesLotPptDto.cs" />
