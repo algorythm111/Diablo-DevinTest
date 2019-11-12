@@ -10,16 +10,16 @@ namespace EM.DTO.Companies
     {
         public class RoundingTreatmentValues
         {
-            public RoundingTreatment id { get; set; }
-            public string value { get; set; }
+            public RoundingTreatment Id { get; set; }
+            public string DisplayValue { get; set; }
         }
-        public int shareQuantityPrecision { get; set; }
-        public RoundingTreatmentValues shareQuantityRoundingTreatment { get; set; }
+        public int ShareQuantityPrecision { get; set; }
+        public RoundingTreatmentValues ShareQuantityRoundingTreatment { get; set; }
 
         public int stockPricePrecision { get; set; }
-        public RoundingTreatmentValues stockPriceTreatment { get; set; }
+        public RoundingTreatmentValues StockPriceRoundingTreatment { get; set; }
 
         public int dollarAmountPrecision { get; set; }
-        public RoundingTreatmentValues dollarAmountRoundingTreatment { get; set; }
+        public RoundingTreatmentValues DollarAmountRoundingTreatment { get; set; }
     }
 }
