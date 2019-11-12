@@ -543,6 +543,7 @@
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
     <Compile Include="LongShares\RSSaleRequests.cs" />
     <Compile Include="LongShares\RSReleaseRequest.cs" />
+    <Compile Include="LongShares\RSSaleResponse.cs" />
     <Compile Include="LongShares\RSSalesConfirmationRequests.cs" />
     <Compile Include="LongShares\RSSalesConfirmation.cs" />
     <Compile Include="LongShares\RSSalesConfirmationResponse.cs" />

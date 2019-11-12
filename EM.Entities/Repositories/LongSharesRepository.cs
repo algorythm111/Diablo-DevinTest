@@ -1947,32 +1947,80 @@ namespace EM.Entities.Repositories
             rsSaleRequests.processReleases = true;
             rsSaleRequests.releases = rsReleaseRequests;
 
-            if (rsReleaseRequests.Count > 0)
-            {
-                // Send RS Sale Requests
-                var requestAccepted = SendRSSaleRequestAsync(partnerApiClient, rsSaleRequests).Result;
-
-                // Update the Deposit Request event status to 'Requested'
-                if (requestAccepted)
-                {
-                    rsReleaseRequests.ForEach(r =>
-                    {
-                        var entity = context.EMS_LONG_SHARES_EVENT_LOG
-                            .Where(t => t.LOTID == r.LotId
-                                     && t.EVENTSTATUS == lotEventStatus
-                                     && t.EVENTTYPE == lotEventType)
-                            .FirstOrDefault();
-                        entity.EVENTSTATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
-                        entity.LASTMODDATETIME = DateTime.Now;
-                    });
-                    context.SaveChanges();
-                }
-            }
+            // Send RS Sale Requests
+            SendRSSaleRequests(partnerApiClient, rsSaleRequests);
         }
 
-        private async Task<bool> SendRSSaleRequestAsync(PartnerAPIClient partnerApiClient, RSSaleRequests rsSaleRequests)
+        private void SendRSSaleRequests(PartnerAPIClient partnerApiClient, RSSaleRequests rsSaleRequests)
         {
-            return await partnerApiClient.SendRSSaleRequestAsync(rsSaleRequests);
+            if (rsSaleRequests == null || !rsSaleRequests.releases.Any())
+            {
+                Log.Warn("Unable to send RS Sale request. rsSaleRequests is null or empty");
+                return;
+            }
+
+            // Send RS Sale Requests
+            List<RSSaleResponse> rsSaleResponse = null;
+            try
+            {
+                var rsSaleResponseTask = partnerApiClient.SendRSSaleRequestAsync(rsSaleRequests);
+                rsSaleResponseTask.Wait();
+                rsSaleResponse = rsSaleResponseTask.Result;
+            }
+            catch (Exception exception)
+            {
+                Log.Error("An error occurred attempting to send RS Sale request", exception);
+            }
+
+            if (rsSaleResponse == null)
+            {
+                Log.Warn("Unable to send RS Sale request. Bad API response");
+                return;
+            }
+
+            // Update the RS Sale Request event status to 'Requested'
+            var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+            var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
+
+            foreach (RSSaleResponse r in rsSaleResponse)
+            {
+                var entity = context.EMS_LONG_SHARES_EVENT_LOG
+                    .Where(t =>
+                        t.LOTID == r.LotId &&
+                        t.EVENTSTATUS == lotEventStatus &&
+                        t.EVENTTYPE == lotEventType)
+                    .FirstOrDefault();
+
+                if (entity == null)
+                {
+                    continue;
+                }
+
+                var eventId = entity.EVENTID;
+
+                entity.EVENTSTATUS = (r.Result == (int)ResultCodes.SUCCESSFUL) ?
+                    _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested) :
+                    _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+                entity.LASTMODDATETIME = DateTime.Now;
+
+                bool hasErrorDetails = r.ResultDetail != null && r.ResultDetail.Any();
+                if (r.Result != (int)ResultCodes.SUCCESSFUL)
+                { 
+                    if (hasErrorDetails)
+                    {
+                        r.ResultDetail.ForEach(e =>
+                        {
+                            // Add the resultdetails into the ems_long_shares_event_error
+                            CreateLongSharesEventError(r.LotId, eventId.ToInt(), e);
+                        });
+                    }
+                    else
+                    {
+                        CreateLongSharesEventError(r.LotId, eventId.ToInt(), (int)ConfirmationError.UNKNOWN);
+                    }
+                }
+                context.SaveChanges();
+            }
         }
 
         private IEnumerable<LotTransactionDetails> GetLotTransactionDetailsRaw(int lotId, int equityHolderId)

@@ -86,18 +86,19 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
-        public async Task<bool> SendRSSaleRequestAsync(RSSaleRequests rsSaleRequests)
+        public async Task<List<RSSaleResponse>> SendRSSaleRequestAsync(RSSaleRequests rsSaleRequests)
         {
             if (rsSaleRequests == null)
             {
-                return false;
+                return null;
             }
             var rsSaleRequestsUrl = GetPartnerDictionaryKeyValue("LS_RSSaleRequestUrl");
             string url = $"{_baseUrl}{rsSaleRequestsUrl}";
             string serialized = JsonConvert.SerializeObject(rsSaleRequests);
             using (var response = await SendHttpMessage(HttpMethod.Post, url, default, serialized).ConfigureAwait(false))
             {
-                return response.IsSuccessStatusCode;
+                response.EnsureSuccessStatusCode();
+                return await ReadResponseStreamAsync<List<RSSaleResponse>>(response).ConfigureAwait(false);
             }
         }
 
