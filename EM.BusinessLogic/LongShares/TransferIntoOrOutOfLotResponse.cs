@@ -12,10 +12,4 @@ namespace EM.BusinessLogic.LongShares
         public int Result { get; set; }
         public List<int> ResultDetail { get; set; }
     }
-
-    public class LotOutstandingShares
-    {
-        public int LotId { get; set; }
-        public decimal OutstandingShares { get; set; }
-    }
 }
