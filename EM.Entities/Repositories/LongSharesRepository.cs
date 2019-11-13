@@ -1152,8 +1152,7 @@ namespace EM.Entities.Repositories
 
             // create and submit fix order
             decimal securityId = review.LotsToReview.Select(ls => ls.securityid.GetValueOrDefault()).FirstOrDefault();
-            var broker = _brokerRepository.GetBrokerById(brokerId);
-            int fixBrokerId = broker?.CorporateBrokerageId > 0 ? broker.CorporateBrokerageId : brokerId;
+            int fixBrokerId = GetFixBrokerId(brokerId);
             decimal totalSharesToSell = review.LotsToReview.Sum(ls => ls.sharesToSell);
             (decimal? orderId, IEnumerable<string> errors) = CreateFixOrderForLotSale(
                 webserviceHost,
@@ -1229,67 +1228,6 @@ namespace EM.Entities.Repositories
                           Environment.NewLine);
             }
             return sb.ToString();
-        }
-
-        private decimal? GetLotSaleFees(decimal totalSharesToSell, double marketPrice, int companyId)
-        {
-            var brokerFees = context.EMS_COMPANY_BROKERS
-                .Include(b => b.EMS_COMPANY_BROKER_FEE)
-                .AsNoTracking()
-                .Where(b => b.COMPANYID == companyId)
-                .Select(bc => new
-                {
-                    companyBrokerId = bc.COMPANYBROKERID,
-                    minCommission = bc.MINIMUMCOMMISSIONAMOUNT,
-                    maxCommission = bc.MAXIMUMCOMMISSIONAMOUNT,
-                    applyCommissionPerShare = bc.COMMISSIONBASIS == "S",
-                    bc.EMS_COMPANY_BROKER_FEE,
-                    secFeeFlag = bc.SECFEEFLAG == "Y",
-                })
-                .FirstOrDefault();
-            if (brokerFees == null)
-            {
-                return 0;
-            }
-
-            // include SEC if required by broker
-            decimal secFeeToCharge = 0;
-            if (brokerFees.secFeeFlag)
-            {
-                const string secFeeSql = @"
-                    select rateOrAmount
-                    from ems_global_fee_rate
-                    where gfrType = 'R' and gfrCode = 'SECFEE'";
-                secFeeToCharge = this.context.Database.SqlQuery<decimal>(secFeeSql).FirstOrDefault();
-            }
-
-            // get commission rate tiers
-            const string tierSql = @"
-                select ts.tierlbound, ts.cost
-                from ems_company_broker_tier cbt
-                inner join ems_tier_schedule ts on cbt.tierscheduleid = ts.tierscheduleid
-                inner join ems_company_broker cb on cbt.companybrokerid = cb.companybrokerid
-                where cb.companyid = :companyId and ts.cost is not null 
-                order by ts.tierlbound ";
-
-            var compIdParam = new OracleParameter("companyId", companyId);
-            var tiers = context.Database.SqlQuery<BrokerFeeTier>(tierSql, compIdParam).ToList();
-            var brokerTrxFeeToCharge = brokerFees?.EMS_COMPANY_BROKER_FEE
-                .Where(trx => trx.CHARGEPARTICIPANTFLAG == "Y")
-                .Select(trx => trx.FEEAMOUNT)
-                .Sum();
-            var totalTransactionFee = brokerTrxFeeToCharge.GetValueOrDefault() + secFeeToCharge;
-            decimal grossSaleAmount = totalSharesToSell * (decimal)marketPrice;
-            decimal totalFees = CalculateFeesAndCommissions(
-                brokerFees.minCommission,
-                brokerFees.maxCommission,
-                tiers,
-                brokerFees.applyCommissionPerShare,
-                totalSharesToSell,
-                grossSaleAmount,
-                totalTransactionFee);
-
-            return totalFees;
         }
 
         public ISaveResult DeleteLot(int companyId, int lotId)
@@ -3756,6 +3694,75 @@ namespace EM.Entities.Repositories
                     dto.availableshares = 0;
                 }
             }
+        }
+
+        private int GetFixBrokerId(int brokerId)
+        {
+            var broker = _brokerRepository.GetBrokerById(brokerId);
+            bool useBranchBrokerId = !string.IsNullOrEmpty(broker?.CorporateOrBranchFlag) &&
+                "B".Equals(broker.CorporateOrBranchFlag, StringComparison.InvariantCultureIgnoreCase);
+            return useBranchBrokerId ? broker.CorporateBrokerageId : brokerId;
+        }
+
+        private decimal? GetLotSaleFees(decimal totalSharesToSell, double marketPrice, int companyId)
+        {
+            var brokerFees = context.EMS_COMPANY_BROKERS
+                .Include(b => b.EMS_COMPANY_BROKER_FEE)
+                .AsNoTracking()
+                .Where(b => b.COMPANYID == companyId)
+                .Select(bc => new
+                {
+                    companyBrokerId = bc.COMPANYBROKERID,
+                    minCommission = bc.MINIMUMCOMMISSIONAMOUNT,
+                    maxCommission = bc.MAXIMUMCOMMISSIONAMOUNT,
+                    applyCommissionPerShare = bc.COMMISSIONBASIS == "S",
+                    bc.EMS_COMPANY_BROKER_FEE,
+                    secFeeFlag = bc.SECFEEFLAG == "Y",
+                })
+                .FirstOrDefault();
+            if (brokerFees == null)
+            {
+                return 0;
+            }
+
+            // include SEC if required by broker
+            decimal secFeeToCharge = 0;
+            if (brokerFees.secFeeFlag)
+            {
+                const string secFeeSql = @"
+                    select rateOrAmount
+                    from ems_global_fee_rate
+                    where gfrType = 'R' and gfrCode = 'SECFEE'";
+                secFeeToCharge = this.context.Database.SqlQuery<decimal>(secFeeSql).FirstOrDefault();
+            }
+
+            // get commission rate tiers
+            const string tierSql = @"
+                select ts.tierlbound, ts.cost
+                from ems_company_broker_tier cbt
+                inner join ems_tier_schedule ts on cbt.tierscheduleid = ts.tierscheduleid
+                inner join ems_company_broker cb on cbt.companybrokerid = cb.companybrokerid
+                where cb.companyid = :companyId and ts.cost is not null 
+                order by ts.tierlbound ";
+
+            var compIdParam = new OracleParameter("companyId", companyId);
+            var tiers = context.Database.SqlQuery<BrokerFeeTier>(tierSql, compIdParam).ToList();
+            var brokerTrxFeeToCharge = brokerFees?.EMS_COMPANY_BROKER_FEE
+                .Where(trx => trx.CHARGEPARTICIPANTFLAG == "Y")
+                .Select(trx => trx.FEEAMOUNT)
+                .Sum();
+            var totalTransactionFee = brokerTrxFeeToCharge.GetValueOrDefault() + secFeeToCharge;
+            decimal grossSaleAmount = totalSharesToSell * (decimal)marketPrice;
+            decimal totalFees = CalculateFeesAndCommissions(
+                brokerFees.minCommission,
+                brokerFees.maxCommission,
+                tiers,
+                brokerFees.applyCommissionPerShare,
+                totalSharesToSell,
+                grossSaleAmount,
+                totalTransactionFee);
+
+            return totalFees;
         }
         #endregion
 
