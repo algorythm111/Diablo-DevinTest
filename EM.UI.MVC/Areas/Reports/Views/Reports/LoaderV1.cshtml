@@ -14,12 +14,12 @@
             border-color: #ff6017;
             text-transform:uppercase;
         }
-        .btn-primary:hover, .btn-primary:active {
-            color: #fff;
-            background-color: #fc4f00;
-            border-color: #d84400;
-            text-transform:uppercase;
-        }
+            .btn-primary:hover, .btn-primary:active {
+                color: #fff;
+                background-color: #fc4f00;
+                border-color: #d84400;
+                text-transform:uppercase;
+            }
         .actuate-window {
             width: auto !important;
             height:auto !important;
@@ -28,8 +28,8 @@
             width: auto !important;
             height:auto !important;
         }
-        
-
+    
+    
     </style>
     <script type="text/javascript" language="javascript" src="@Html.Raw(ViewBag.ActuateJsApiUrl)"></script>
     <script type="text/javascript">
@@ -40,7 +40,7 @@
         var is_ie5 = (navigator.appVersion.indexOf("MSIE 5.5") != -1) ? 1 : 0;
         var saveCount = 0;
         var path;
-        
+
         window.onresize = function () { resize(); };
         function resize() {
             var be = document.getElementsByClassName("interactive-report")[0];
@@ -83,7 +83,7 @@
             //
             me.fname;
             me.rname;
-            
+
             function findReport() {
                 if (me.fname != null) {
                     var homeFolder = me.fname;
@@ -208,7 +208,7 @@
                 viewer.registerEventHandler(actuate.viewer.EventConstants.ON_EXCEPTION, onErr);
                 viewer.registerEventHandler(actuate.viewer.EventConstants.ON_SESSION_TIMEOUT, refreshLogin);
 
-                
+
                 if (me.isStandard) {
                     viewer.setReportDesign("/" + me.dataSource + "/ReportCode.rptdesign;1");
                     viewer.setParameters({
@@ -231,7 +231,7 @@
                 viewer.setSize(be.offsetWidth - 30, be.offsetHeigth - 100);
                 viewer.submit(function(v) {
                     v.disableIV();
-                });                
+                });
             };
 
             me.generateCustomRptPath = function () {
@@ -276,10 +276,9 @@
                     //
                     var controls = document.getElementById("soaControls");
                     if (!(me.roleId == 22 || me.roleId == 201))
-                        controls.style.display = "none";                    
-                    if (me.isStandard) 
-                        document.getElementById('btnSaveAs').style.display = "none";
-                    
+                        controls.style.display = "none";
+
+
                     // create select
                     var selectElement = document.getElementById('reportSubcategory');
                     for (var i = 0; i < subCategories.length; i++) {
@@ -295,7 +294,7 @@
                 },
 
                 saveReport: function (createNew) {
-                    
+
                     alert.type = "info";
                     alert.message = "Saving...";
                     me.addAlert(alert);
@@ -335,7 +334,7 @@
                     me.saveCount = me.saveCount + 1;
                     viewer.saveReportDesign(path, findReport);
                 },
-                
+
                 init: function () {
                     if (me.retryCount === 1000) {
                         me.runned = false;
@@ -374,10 +373,6 @@
                 var err = " The session timed out.  Please go back to the launch page to regenerate the report.";
                 //populate the innerHTML of the div with the results
                 document.getElementById("unexpectedErr").innerHTML = err;
-                document.getElementById("BtnSaveAs").disabled = true;
-                if (document.getElementById("btnSave") != null) {
-                    document.getElementById("btnSave").disabled = true;
-                }
             }
 
             function getIconClass() {
@@ -393,8 +388,8 @@
             }
 
             ///////////////////////////////////////////////////////////////////////////////////////
-            
-         
+
+
 
             function saveCustomReportAgain() {
                 if (!viewer.isInteractive()) {
@@ -475,12 +470,12 @@
     <div class="interactive-report" id="interactive-modal">
         <div class="modal-body">
             <div id="errors" >
-                    <div class="row">
-                        <div id="alertContainer" class="col-sm-10 col-sm-offset-1 top-buffer">
-                           
-                        </div>
+                <div class="row">
+                    <div id="alertContainer" class="col-sm-10 col-sm-offset-1 top-buffer">
+
                     </div>
                 </div>
+            </div>
             <div id="actuate-container" style="border-width: 1px; border-style: solid;"></div>
 
         </div>
@@ -518,22 +513,15 @@
                     <div class="col-sm-3">
                         <div class="form form-group text-left">
                             <label for="reportSubcategory">Report Subcategory</label>
-                            <select name="reportSubCategory" class="form-control" disabled id="reportSubcategory">
-                            </select>
+                            <select name="reportSubCategory" class="form-control" disabled id="reportSubcategory"></select>
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <label>We are improving the ability to customize Certent reports. Please contact Support if need assistance while we complete this update &nbsp;&nbsp;&nbsp;&nbsp;</label>
-
-                    @*<div class="col-sm-offset-8 col-sm-4">
-                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
-                        <span>&nbsp;&nbsp;</span>
-                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
-                    </div>*@
                 </div>
             </div>
-            
+
         </div>
     </div>
 </body>
