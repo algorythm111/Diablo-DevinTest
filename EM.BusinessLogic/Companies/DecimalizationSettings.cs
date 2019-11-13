@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Enums;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,18 +10,22 @@ namespace EM.BusinessLogic.Companies
 {
     public class DecimalizationSettings
     {
-        public class RoundingTreatmentValues
-        {
-            public RoundingTreatment id { get; set; }
-            public string value { get; set;  }
-        }
-        public int shareQuantityPrecision { get; set; }
-        public RoundingTreatmentValues shareQuantityRoundingTreatment { get; set; }
+        [JsonProperty("shareQuantityPrecision")]
+        public int? ShareQuantityPrecision { get; set; }
 
-        public int stockPricePrecision { get; set; }
-        public RoundingTreatmentValues stockPriceTreatment { get; set; }
+        [JsonProperty("shareQuantityRoundingTreatment")]
+        public RoundingTreatment? ShareQuantityRoundingTreatment { get; set; }
 
-        public int dollarAmountPrecision { get; set; }
-        public RoundingTreatmentValues dollarAmountRoundingTreatment { get; set; }
+        [JsonProperty("stockPricePrecision")]
+        public int? StockPricePrecision { get; set; }
+
+        [JsonProperty("stockPriceRoundingTreatment")]
+        public RoundingTreatment? StockPriceRoundingTreatment { get; set; }
+
+        [JsonProperty("dollarAmountPrecision")]
+        public int? DollarAmountPrecision { get; set; }
+
+        [JsonProperty("dollarAmountRoundingTreatment")]
+        public RoundingTreatment? DollarAmountRoundingTreatment { get; set; }
     }
 }
