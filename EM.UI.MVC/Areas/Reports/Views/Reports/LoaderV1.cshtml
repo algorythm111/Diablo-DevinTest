@@ -506,7 +506,7 @@
                     <div class="col-sm-3">
                         <div class="form form-group text-left">
                             <label for="reportTitle">Report Title</label>
-                            <input id="reportTitle" type="text" class="form-control" value="" />
+                            <input id="reportTitle" type="text" class="form-control" disabled value="" />
                         </div>
                     </div>
                     <div class="col-sm-3">
@@ -518,17 +518,19 @@
                     <div class="col-sm-3">
                         <div class="form form-group text-left">
                             <label for="reportSubcategory">Report Subcategory</label>
-                            <select name="reportSubCategory" class="form-control" id="reportSubcategory">
+                            <select name="reportSubCategory" class="form-control" disabled id="reportSubcategory">
                             </select>
                         </div>
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-sm-offset-8 col-sm-4">
+                    <label>We are improving the ability to customize Certent reports. Please contact Support if need assistance while we complete this update &nbsp;&nbsp;&nbsp;&nbsp;</label>
+
+                    @*<div class="col-sm-offset-8 col-sm-4">
                         <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
                         <span>&nbsp;&nbsp;</span>
                         <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
-                    </div>
+                    </div>*@
                 </div>
             </div>
             
