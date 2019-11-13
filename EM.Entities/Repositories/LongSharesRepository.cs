@@ -1078,7 +1078,7 @@ namespace EM.Entities.Repositories
             }
 
             // Check if participant has account number
-            var brokerId = GetBrokerId(companyId).brokerId;
+            var brokerId = GetBrokerId(companyId);
             var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
             if (string.IsNullOrEmpty(accountNumber))
             {
@@ -1104,18 +1104,18 @@ namespace EM.Entities.Repositories
         public ILotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto dto, int companyId, int equityHolderId)
         {
             string ticker = GetTickerSymbol(companyId);
-            int brokerId = GetBrokerId(companyId).brokerId;
+            int brokerId = GetBrokerId(companyId);
             string accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
-            return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, brokerId, accountNumber);
+            return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountNumber);
         }
 
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId, int userId, string webserviceHost)
         {
             string ticker = GetTickerSymbol(companyId);
-            var (brokerId, fixBrokerId) = GetBrokerId(companyId);
+            int brokerId = GetBrokerId(companyId);
             EquityHolderAccountAndAdvisorId accountAndAdvisor = GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
 
-            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, brokerId, accountAndAdvisor.AccountNumber);
+            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountAndAdvisor.AccountNumber);
             if (review == null)
             {
                 return new LotSaleSubmittedResult();
@@ -1152,6 +1152,8 @@ namespace EM.Entities.Repositories
 
             // create and submit fix order
             decimal securityId = review.LotsToReview.Select(ls => ls.securityid.GetValueOrDefault()).FirstOrDefault();
+            var broker = _brokerRepository.GetBrokerById(brokerId);
+            int fixBrokerId = broker?.CorporateBrokerageId > 0 ? broker.CorporateBrokerageId : brokerId;
             decimal totalSharesToSell = review.LotsToReview.Sum(ls => ls.sharesToSell);
             (decimal? orderId, IEnumerable<string> errors) = CreateFixOrderForLotSale(
                 webserviceHost,
@@ -1337,7 +1339,7 @@ namespace EM.Entities.Repositories
         public bool HasCashBalance(int companyId, int equityHolderId, int exerciseId)
         {
             var ticker = GetTickerSymbol(companyId);
-            var brokerId = GetBrokerId(companyId).brokerId;
+            var brokerId = GetBrokerId(companyId);
             var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
@@ -1714,13 +1716,11 @@ namespace EM.Entities.Repositories
             return company.TICKERSYMBOL;
         }
 
-        private (int brokerId, int fixBrokerId) GetBrokerId(int companyId)
+        private int GetBrokerId(int companyId)
         {
             var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
             var brokerId = brokerRelation.DefaultBrokerId.GetValueOrDefault(brokerRelation.FixBrokerId.GetValueOrDefault());
-            //TODO: Update fixBrokerId to be the corporate broker
-            var fixBrokerId = brokerRelation.FixBrokerId.GetValueOrDefault(brokerRelation.DefaultBrokerId.GetValueOrDefault());
-            return (brokerId, fixBrokerId);
+            return brokerId;
         }
 
         private EquityHolderAccountAndAdvisorId GetAccountNumberAndAdvisorId(int brokerId, decimal equityHolderId)
@@ -2168,7 +2168,7 @@ namespace EM.Entities.Repositories
                 if (entity.RETRYCOUNT < maxRetries)
                 {
                     // Get the Broker Id
-                    var brokerId = GetBrokerId(entity.EMS_LONG_SHARES_LOT.COMPANYID.ToInt()).brokerId;
+                    var brokerId = GetBrokerId(entity.EMS_LONG_SHARES_LOT.COMPANYID.ToInt());
                     if (brokerId > 0)
                     {
                         var rsReleaseReq = new RSReleaseRequest();
@@ -2420,7 +2420,7 @@ namespace EM.Entities.Repositories
             var depositReq = new DepositRequest();
 
             // Get the Broker Id
-            var brokerId = GetBrokerId(eventLog.EMS_LONG_SHARES_LOT.COMPANYID.ToInt()).brokerId;
+            var brokerId = GetBrokerId(eventLog.EMS_LONG_SHARES_LOT.COMPANYID.ToInt());
             if (brokerId > 0)
             {
                 depositReq.DepositID = eventLog.DEPOSITID.ToInt();
@@ -2847,7 +2847,6 @@ namespace EM.Entities.Repositories
             int companyId,
             int equityHolderId,
             string ticker,
-            int brokerId,
             string accountNumber)
         {
             // validate request dto
