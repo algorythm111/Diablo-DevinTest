@@ -14,7 +14,6 @@ namespace EM.Services.Mappings.FromDTO.Companies
         public FromDecimalizationSettingsDTOProfile()
         {
             Mapper.CreateMap<DecimalizationSettingsDTO, DecimalizationSettings>();
-            Mapper.CreateMap<DecimalizationSettingsDTO.RoundingTreatmentValues, DecimalizationSettings.RoundingTreatmentValues>();
         }
     }
 }

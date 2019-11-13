@@ -47,7 +47,7 @@
                         <select name="name"
                                 ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.shareQuantityRoundingTreatment"
                                 class="form-control input-sm" element-modifier="inputValModifier"
-                                ng-options="item as item.displayValue for item in ctrl.roundingTreatments track by item.id"
+                                ng-options="item.id as item.displayValue for item in ctrl.roundingTreatments"
                                 id="shareQuantityRoundingTreatmentList"></select>
                     </div>
                 </div>
@@ -67,7 +67,7 @@
                         <select name="name"
                                 ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.stockPriceRoundingTreatment"
                                 class="form-control input-sm" element-modifier="inputValModifier"
-                                ng-options="item as item.displayValue for item in ctrl.roundingTreatments track by item.id"
+                                ng-options="item.id as item.displayValue for item in ctrl.roundingTreatments"
                                 id="stockPriceRoundingTreatmentList"></select>
                     </div>
                 </div>
@@ -87,7 +87,7 @@
                         <select name="name"
                                 ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.dollarAmountRoundingTreatment"
                                 class="form-control input-sm" element-modifier="inputValModifier"
-                                ng-options="item as item.displayValue for item in ctrl.roundingTreatments track by item.id"
+                                ng-options="item.id as item.displayValue for item in ctrl.roundingTreatments"
                                 id="dollarAmountRoundingTreatmentList"></select>
                     </div>
                 </div>
