@@ -121,7 +121,12 @@
             // saveItem and setting saveItem.scheduleType before this
             // if block loses data about scheduleType properties.
             if (vm.filterConfig.scheduleType.dayLabel2 === null) {
-                saveItem.scheduleDay = vm.filterConfig.scheduleDay.id;
+                if (vm.filterConfig.scheduleDay === undefined || vm.filterConfig.scheduleDay === null) {
+                    saveItem.scheduleDay = null;
+                }
+                else {
+                    saveItem.scheduleDay = vm.filterConfig.scheduleDay.id;
+                }
             }
             else {
                 saveItem.scheduleDay = vm.filterConfig.scheduleDay.id + ';' + vm.filterConfig.scheduleDay2.id;
