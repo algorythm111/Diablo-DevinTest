@@ -103,6 +103,13 @@
                 </div>
             </div>
             <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" name="enableGrantAcceptance" id="enableGrantAcceptance" element-modifier="inputValModifier"
+                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.enableGrantAcceptance" />
+                    <label class="control-label" for="enableGrantAcceptance"> Enable Grant Acceptance</label>
+                </div>
+            </div>
+            <div class="form form-group">
                 <label class="control-label" for="paymentInstructionsForEmployeeExercise">PAYMENT INSTRUCTIONS FOR EMPLOYEE EXERCISE</label>
                 <textarea rows="8" class="form-control input-sm" name="paymentInstructionsForEmployeeExercise" id="paymentInstructionsForEmployeeExercise" element-modifier="inputValModifier"
                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.paymentInstructionsForEmployeeExercise"></textarea>
