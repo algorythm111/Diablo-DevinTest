@@ -1568,8 +1568,8 @@ namespace EM.Entities.Repositories
                     .Select(t => new Transaction
                     {
                         TransactionDate = t.dateCreated,
-                        FIXOrderId = (int)t.fixOrderId,
-                        NumberOfShares = (int)(t.sharesFilled ?? t.sharesRequested),
+                        FIXOrderId = t.fixOrderId.GetValueOrDefault().ToInt(),
+                        NumberOfShares = t.sharesFilled.GetValueOrDefault(t.sharesRequested).ToInt(),
                         TransactionType = t.type,
                     })
                 .ToList();
