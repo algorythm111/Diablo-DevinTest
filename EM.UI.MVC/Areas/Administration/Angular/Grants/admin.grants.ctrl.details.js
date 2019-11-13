@@ -131,12 +131,6 @@
             me.grantService.grant.performanceAwardType = null;
             me.grantService.grant.performanceScheduleId = null;
             me.grantService.grant.vestingTemplateId = null;
-            me.grantService.grant.employeeAwardAccountingMethod =
-	            (me.grantService.grant.awardType === 'CSAR'
-                || me.grantService.grant.awardType === 'CPSU'
-                || me.grantService.grant.awardType === 'CRSU')
-	            ? 'Variable'
-	            : 'Fixed';
         }
 
         // validation

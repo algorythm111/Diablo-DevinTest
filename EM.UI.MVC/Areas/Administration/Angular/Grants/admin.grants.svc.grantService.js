@@ -565,6 +565,7 @@
             vm.grant.cancelledShares = 0;
             vm.grant.deferCertificateUntilPurchase = false;
             vm.grant.dividendEquivalentType = '';
+            vm.grant.employeeAwardAccountingMethod = "Fixed";
             vm.grant.equityHolder = {};
             vm.grant.exerciseRequiresApproval = false;
             vm.grant.exercisableSharesVested = 0;

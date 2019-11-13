@@ -77,19 +77,6 @@
                         <date-picker-input input-id="accountingCreateDate" input-name="accountingCreateDate" date-model="ctrl.grantService.grant.accountingCreateDate" is-required="true"></date-picker-input>
                     </div>
                 </div>
-                
-                <!-- Accounting Method (CSAR, CPSU, CRSU = Variable) - (All others = Fixed) -->
-                <div ng-if="ctrl.grantService.grant.awardType">
-                    <div class="col-sm-4">
-                        <div class="form form-group">
-                            <label class="control-label" for="accountingMethod">ACCOUNTING METHOD</label>
-                            <select name="accountingMethod" ng-model="ctrl.grantService.grant.employeeAwardAccountingMethod" class="form-control input-sm" required element-modifier="inputValModifier"
-                                    id="accountingMethod" ng-options="item as item for item in ctrl.employeeAwardAccountingMethods">
-                                <option></option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
             </div>
             <hr />
 
@@ -296,6 +283,18 @@
                                      selected-header="options selected" multiple="true"
                                      enable-filter="true" filter-placeholder="Filter..">
                         </multiselect>
+                    </div>
+                </div>
+                <!-- Accounting Method -->
+                <div ng-if="ctrl.grantService.grant.awardType">
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="accountingMethod">ACCOUNTING METHOD</label>
+                            <select name="accountingMethod" ng-model="ctrl.grantService.grant.employeeAwardAccountingMethod" class="form-control input-sm" required element-modifier="inputValModifier"
+                                    id="accountingMethod" ng-options="item as item for item in ctrl.employeeAwardAccountingMethods">
+                                <option></option>
+                            </select>
+                        </div>
                     </div>
                 </div>
             </div>
