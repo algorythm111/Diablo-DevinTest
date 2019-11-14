@@ -231,7 +231,7 @@ namespace EM.Services.Controllers
                 var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                           new Dictionary<string, List<string>>();
 
-                var auditTables = _auditTableRepository.GetAuditTableRecords(pageSize, page, tableInfo);
+                var auditTables = _auditTableRepository.GetAuditTableRecords(pageSize, page, tableInfo, SessionVars.CompanyID);
                 var response = Request.CreateResponseMessage(auditTables);
                 return response;
             }

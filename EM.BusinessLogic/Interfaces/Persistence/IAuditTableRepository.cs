@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         List<dynamic> GetAuditTableRecords(string tableName, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
         List<dynamic> GetAuditTableRecords(string tableName, string[] columns, int pageSize, int page, int companyId, bool includeUserInfo = false, Dictionary<string, List<string>> filters = null, Dictionary<string, string> dataTypes = null, string sortColumn = null, bool sortDescending = false);
-        List<dynamic> GetAuditTableRecords(int pageSize, int page, AuditParam auditParam, string sortColumn = null, bool sortDescending = false);
+        List<dynamic> GetAuditTableRecords(int pageSize, int page, AuditParam auditParam, int companyId, string sortColumn = null, bool sortDescending = false);
         int GetDeveloperOptionsAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null);
 
         int GetAuditRecordsCount(string tableName, string[] columns, int companyId, bool includeUserInfo = false,
