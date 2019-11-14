@@ -21,8 +21,9 @@
             results.data.forEach(function(item) {
                 // @TODO Data manipulation
             });
-            vm.service.isInitialized = true;
         }).catch(function(err) {
+            
+        }).finally(function(){
             vm.service.isInitialized = true;
         });
 
@@ -65,6 +66,8 @@
                     if (node.keys.length !== 0) {
                         vm.filters.push(node);
                     }
+                    vm.service.tableTypes[current.data.name] = current.data.audit_table; 
+                    vm.service.tableSelected = vm.service.tableTypes[current.data.name];
                     current = current.parent;
                 }
                 vm.filters.reverse();

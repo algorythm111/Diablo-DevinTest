@@ -10,7 +10,9 @@
         vm.currentState = null;
         vm.isInitialized = false;
         vm.typeSelected = null;
+        vm.tableSelected = null;
         vm.filterValues = {};
+        vm.tableTypes = {};
         vm.awardTree = 
         {
             "id": 1,
@@ -339,7 +341,7 @@
             $state.go("Filters");
         };
 
-        vm.loadColmnDef = function() {
+        vm.loadColumnDef = function() {
             return vm.gateway.getColumnDefinitions(vm.currentNode.nodeDataItem.data.audit_table);
         };
 
