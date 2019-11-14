@@ -401,7 +401,7 @@ namespace EM.Entities.Repositories
                             sql.AppendLine($"                     union all ");
                             sql.AppendLine($"                    select {join.DefaultSelect} from {join.AuditTableName}@{dbLink} ");
                             sql.AppendLine($"               ) ");
-                            sql.AppendLine($"         ) {join.TableName} ");
+                            sql.AppendLine($"         ) {join.Alias} ");
 
                         }
                     });
