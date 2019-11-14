@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.Companies.Enums
+namespace EM.BusinessLogic.Companies.Enums
 {
     public enum RoundingTreatment
     {
