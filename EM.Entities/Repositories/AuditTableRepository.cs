@@ -498,7 +498,7 @@ namespace EM.Entities.Repositories
                 {
                     type = new AuditType
                     {
-                        typeName = type.ISVISIBLE,
+                        typeName = type.TYPENAME,
                         typeOrder = type.TYPEORDER,
                         typeId = type.TYPEID
                     },
