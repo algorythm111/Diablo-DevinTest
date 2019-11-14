@@ -531,7 +531,6 @@
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditRecords.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.modal.auditRecordDetails.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.routes.js" />
-    <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditTrees.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditFilters.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.module.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditRecords.html" />
@@ -2711,7 +2710,6 @@
     <Content Include="Content\Styles\tda.scss" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.js" />
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
-    <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditTrees.js" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
