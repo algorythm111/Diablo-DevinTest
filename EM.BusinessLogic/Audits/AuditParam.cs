@@ -7,6 +7,7 @@ namespace EM.BusinessLogic.Audits
         public string TableName { get; set; }
         public List<AuditJoinInfo> JoinInfoList { get; set; }
         public Dictionary<string, List<string>> Filters { get; set; }
+        public bool IsCompnayfilter { get; set; }
     }
 
     public class AuditJoinInfo

@@ -156,12 +156,13 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(c);
         }
 
-        //[Fact]
-        //public void GetColumnsTest()
-        //{
-        //    var rec = AuditTableRepository.GetColumns("ah_rs_award");
-        //    Assert.NotNull(rec);
-        //}
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetColumnsTest()
+        {
+            var rec = AuditTableRepository.GetColumns("ah_rs_award");
+            Assert.NotNull(rec);
+        }
 
         [Fact]
         [Trait("Category", "Unit Test")]
@@ -170,12 +171,10 @@ namespace EM.Tests.RepositoryTests
             var auditParam = new AuditParam
             {
                 TableName = "ah_rs_award",
+                IsCompnayfilter = true
             };
 
-            auditParam.Filters = new Dictionary<string, List<string>>();
-            auditParam.Filters.Add("companyid", new List<string> {"153752"});
-
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam);
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam, 153752);
             Assert.NotNull(rec);
         }
 
@@ -195,10 +194,7 @@ namespace EM.Tests.RepositoryTests
                 AuditTableName = "ah_rs_award"
             };
 
-            auditParam.Filters = new Dictionary<string, List<string>>();
-            auditParam.Filters.Add("companyid", new List<string> {"153752"});
-
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam);
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam, 153752);
             Assert.NotNull(rec);
         }
 
@@ -209,22 +205,23 @@ namespace EM.Tests.RepositoryTests
             var auditParam = new AuditParam
             {
                 TableName = "ah_bs_vesting_sched_seg",
-                JoinInfoList = new List<AuditJoinInfo>()
+                JoinInfoList = new List<AuditJoinInfo>(),
+                IsCompnayfilter = false
             };
 
             var joinInfo = new AuditJoinInfo
             {
                 Alias = "bs__ems_vesting_sched_segment",
-                TableName = "(select a.vestingscheduleid, b.companyid from bs__ems_vesting_sched_segment a, ems_rs_award b where a.vestingscheduleid = b.vestingscheduleid)",
+                TableName = "(select a.vestingscheduleid, b.companyid from bs__ems_vesting_schedule a, ems_rs_award b where a.vestingscheduleid = b.vestingscheduleid)",
                 AuditTableName = "ah_bs_vesting_schedule",
-                Join = $"a.vestingscheduleid = bs__ems_vesting_sched_segment.vestingscheduleid and bs__ems_vesting_sched_segment.companyid = 153752",
+                Join = "a.vestingscheduleid = bs__ems_vesting_sched_segment.vestingscheduleid and bs__ems_vesting_sched_segment.companyid = :companyId",
                 DefaultSelect = "vestingscheduleid, companyid"
             };
 
             auditParam.JoinInfoList.Add(joinInfo); 
 
 
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam);
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam,153752);
             Assert.NotNull(rec);
         }
     }

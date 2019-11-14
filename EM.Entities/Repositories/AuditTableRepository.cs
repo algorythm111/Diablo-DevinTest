@@ -61,10 +61,10 @@ namespace EM.Entities.Repositories
             return auditTableLookups;
         }
 
-        public List<dynamic> GetAuditTableRecords(int pageSize, int page, AuditParam auditParam, string sortColumn = null,
+        public List<dynamic> GetAuditTableRecords(int pageSize, int page, AuditParam auditParam, int companyId, string sortColumn = null,
             bool sortDescending = false)
         {
-            var auditTableRecords = GetData(pageSize, page, auditParam, true, sortColumn, sortDescending).ToList();
+            var auditTableRecords = GetData(pageSize, page, auditParam, companyId, true, sortColumn, sortDescending).ToList();
             return auditTableRecords;
         }
 
@@ -186,8 +186,37 @@ namespace EM.Entities.Repositories
 
         public List<dynamic> GetColumns(string tableName)
         {
-            var sql = $"select column_name, data_type from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = UPPER('{tableName}') and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE') order by column_id";
-            var columns = context.Database.DynamicAuditSqlQuery(sql).ToList();
+            var sql = new StringBuilder();
+            sql.AppendLine("select column_name, data_type");
+            sql.AppendLine("  from (");
+            sql.AppendLine("    select 'AUDID' column_name, 'NUMBER' data_type, -999 column_id from dual");
+            sql.AppendLine("     union all");
+            sql.AppendLine("    select 'TRANSTYPE' column_name, 'CHAR' data_type, -998 column_id from dual");
+            sql.AppendLine("     union all");
+            sql.AppendLine("    select 'TRANSDATE' column_name, 'DATETIME' data_type, -997 column_id from dual");
+            sql.AppendLine("     union all");
+            sql.AppendLine("    select 'AHUSERID' column_name, 'NUMBER' data_type, -996 column_id from dual");
+            sql.AppendLine("     union all");
+            sql.AppendLine("    select 'AHLOGINID' column_name, 'VARCHAR' data_type, -995 column_id from dual");
+            sql.AppendLine("     union all");
+            sql.AppendLine("    select 'AHROLEID' column_name, 'NUMBER' data_type, -994 column_id from dual");
+            sql.AppendLine("     union all");
+            sql.AppendLine("    select 'AHROLENAME' column_name, 'VARCHAR' data_type, -993 column_id from dual");
+            sql.AppendLine("     union all");
+            sql.AppendLine("    select 'AHCOMPANYID' column_name, 'NUMBER' data_type, -992 column_id from dual");
+            sql.AppendLine("     union all");
+            sql.AppendLine("    select 'AHCOMPANYNAME' column_name, 'VARCHAR' data_type, -991 column_id from dual");
+            sql.AppendLine("     union all");
+            sql.AppendLine("    select column_name, data_type, column_id from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = :tableName and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE')");
+            sql.AppendLine("     )  ");
+            sql.AppendLine(" order by column_id");
+
+            var p1 = new OracleParameter("tableName", tableName.ToUpper());
+            var p = new object[] {p1};
+
+            var columns = context.Database.DynamicAuditSqlQuery(sql.ToString(), p).ToList();
+
+
             return columns;
         }
 
@@ -321,14 +350,21 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private IEnumerable<dynamic> GetData(int pageSize, int page, AuditParam auditParam, bool includeUserInfo = true, string sortColumn = null, bool sortDescending = false)
+        private IEnumerable<dynamic> GetData(int pageSize, int page, AuditParam auditParam, int companyId, bool includeUserInfo = true, string sortColumn = null, bool sortDescending = false)
         {
 
             //var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
             var dbLink = "ah1.dblink";
 
+            
             var columns = GetColumns(auditParam.TableName);
-            var colsWithAlias = columns.Select(a => $"a.{a.COLUMN_NAME}").ToList();
+            var colsWithAlias = columns
+                .Where(a => !new[]
+                {
+                    "AUDID", "TRANSTYPE", "TRANSDATE", "AHUSERID", "AHLOGINID", "AHROLEID", "AHROLENAME", "AHCOMPANYID",
+                    "AHCOMPANYNAME"
+                }.ToList().Contains(a.COLUMN_NAME.ToString())).Select(a => $"a.{a.COLUMN_NAME}").ToList();
+
             var cols = string.Join(", ", colsWithAlias);
 
             Dictionary<string, string> dataTypes = null;
@@ -427,6 +463,11 @@ namespace EM.Entities.Repositories
                 sql.AppendLine(BuildFilters(auditParam.Filters, dataTypes));
             }
 
+            if (auditParam.IsCompnayfilter)
+            {
+                sql.AppendLine( "and a.companyId = :companyId");
+            }
+
             if (includeUserInfo)
             {
                 var from = pageSize * (page - 1);
@@ -435,43 +476,12 @@ namespace EM.Entities.Repositories
                 sql.AppendLine($" ) b where b.rn between {from + 1} and {to} order by b.rn");
             }
 
-            var data = context.Database.DynamicAuditSqlQuery(sql.ToString());
+            var p1 = new OracleParameter("companyId", companyId);
+            var p = new object[] {p1};
+
+            var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p);
             return data;
 
-            //using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
-            //{
-            //    using (var command = new OracleCommand(sql.ToString(), con))
-            //    {
-            //        con.Open();
-
-            //        //if (auditParam?.DefaultParentWhere?.Length > 0)
-            //        //{
-            //        //    var param = new OracleParameter();
-            //        //    param.ParameterName = "defaultCompanyId";
-            //        //    param.DbType = DbType.Int16;
-            //        //    param.Direction = ParameterDirection.Input;
-            //        //    param.Value = companyId;
-
-            //        //    command.Parameters.Add(param);
-            //        //}
-
-            //        using (var reader = command.ExecuteReader())
-            //        {
-            //            while (reader.Read())
-            //            {
-            //                yield return GetDynamicData(reader);
-            //            }
-            //        }
-
-            //        //commit after select
-            //        command.CommandText = "commit";
-            //        command.CommandType = CommandType.Text;
-            //        command.ExecuteNonQuery();
-
-            //        con.Close();
-            //    }
-
-            //}
         }
 
         public List<AuditSection> GetAuditTypes()
@@ -553,28 +563,36 @@ namespace EM.Entities.Repositories
                         result.Append(new[] {"ahuserid", "ahcompanyid", "ahroleid"}.Contains(filter.Key)
                             ? " ah."
                             : " a.");
-                        switch (dataTypes[filter.Key].ToLower())
-                        {
-                            case "varchar":
-                            case "string":
-                            case "char":
-                            case "varchar2":
-                            case "nvarchar":
-                            case "nvarchar2":
-                            case "clob":
-                            case "raw":
-                                result.Append($"{filter.Key} = '{filter.Value[0]}'");
-                                break;
-                            case "date":
-                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy')");
-                                break;
-                            case "datetime":
-                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy hh:mi:ss am/pm')");
-                                break;
-                            default:
-                                result.Append($"{filter.Key} = {filter.Value[0]}");
-                                break;
 
+                        if (filter.Key.Equals("companyId"))
+                        {
+                            result.Append($"{filter.Key} = :comapanyId");
+                        }
+                        else
+                        {
+                            switch (dataTypes[filter.Key].ToLower())
+                            {
+                                case "varchar":
+                                case "string":
+                                case "char":
+                                case "varchar2":
+                                case "nvarchar":
+                                case "nvarchar2":
+                                case "clob":
+                                case "raw":
+                                    result.Append($"{filter.Key} = '{filter.Value[0]}'");
+                                    break;
+                                case "date":
+                                    result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy')");
+                                    break;
+                                case "datetime":
+                                    result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy hh:mi:ss am/pm')");
+                                    break;
+                                default:
+                                    result.Append($"{filter.Key} = {filter.Value[0]}");
+                                    break;
+
+                            }
                         }
                     }
                     else
