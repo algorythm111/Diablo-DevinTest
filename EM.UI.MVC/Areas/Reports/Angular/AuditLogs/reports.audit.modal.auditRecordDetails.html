@@ -7,11 +7,11 @@
 <div class="modal-body" >
     <div class="row">
         <div class="col-sm-12">
-            <div ng-repeat="row in ctrl.service.columnDefs track by $index">
+            <div ng-repeat="column in ctrl.columns track by $index">
                 <div class="col-md-4">
-                    <label class="form-label">{{row.displayName}}:</label>
+                    <label class="form-label">{{column}}:</label>
                     <div class="form form-group">
-                        <input class="form-control input-sm" readonly type="text" id="{{row.displayName}}" ng-value="ctrl.record[row.field]"/>
+                        <input class="form-control input-sm" readonly type="text" id="{{column}}" ng-value="ctrl.record[column]"/>
                     </div>
                 </div>
             </div>

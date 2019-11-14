@@ -21,8 +21,9 @@
             results.data.forEach(function(item) {
                 // @TODO Data manipulation
             });
-            vm.service.isInitialized = true;
         }).catch(function(err) {
+            
+        }).finally(function(){
             vm.service.isInitialized = true;
         });
 
@@ -65,6 +66,8 @@
                     if (node.keys.length !== 0) {
                         vm.filters.push(node);
                     }
+                    vm.service.tableTypes[current.data.name] = current.data.audit_table; 
+                    vm.service.tableSelected = vm.service.tableTypes[current.data.name];
                     current = current.parent;
                 }
                 vm.filters.reverse();
@@ -75,6 +78,7 @@
         vm.init = function () {
             // Node tree is set up 
             vm.treePlugin = new d3.mitchTree.boxedTree()
+            //.setIsFlatData(true)
             .setData(vm.service.selectedTreeType)
             .setAllowFocus(true)
             .setAllowZoom(false)
@@ -87,11 +91,11 @@
             .setChildrenAccessor(function (data) {
                 return data.children;
             })
+            .setParentIdAccessor(function (data) {
+                return data.parentId;
+            })
             .setBodyDisplayTextAccessor(function (data) {
                 return data.description;
-            })
-            .setTitleDisplayTextAccessor(function (data) {
-                return data.name;
             })
             .setMinScale(0)
             .on("nodeClick", function (event) {
@@ -104,6 +108,7 @@
                     vm.oldVal = event.nodeDataItem.data.id;
                 }
                 vm.service.currentNode = event;
+                
                 vm.buildFilters();
 				// event.continue = false;
             })

@@ -184,7 +184,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private List<dynamic> GetColumns(string tableName)
+        public List<dynamic> GetColumns(string tableName)
         {
             var sql = $"select column_name, data_type from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = UPPER('{tableName}') and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE') order by column_id";
             var columns = context.Database.DynamicAuditSqlQuery(sql).ToList();

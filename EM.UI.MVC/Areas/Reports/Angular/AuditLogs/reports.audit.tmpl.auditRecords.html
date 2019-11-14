@@ -1,9 +1,28 @@
-﻿
-<div class="tabbedList">
-    <list-page name="{{::ctrl.pageName}}"
-               datasourcepromise="ctrl.dataSourcePromise"
+﻿<div class="row title-bar">
+    <div class="col-sm-4 pull-left">
+        <h1>
+            <a style="color: gray">Audit Records</a>
+        </h1>
+    </div>
+</div>
+<div class="row">
+    <div class="card-body">
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <label class="control-label" for="tableSelect">Table Select</label>
+                <select name="tableSelect" id="tableSelect" class="input-sm form-control"
+                        ng-model="ctrl.service.tableSelected"
+                        ng-change="ctrl.updateSelectedTable()"
+                        ng-options="key for (key,value) in ctrl.service.tableTypes"></select>
+            </div>
+        </div>
+    </div>
+</div>
+<div>
+    <list-page name="{{ctrl.service.tableSelected}}"
+               dataPager="ctrl.dataPager"
                actionlist="ctrl.actionList"
-               columndefs="ctrl.service.columnDefs"
+               columndefs="ctrl.columnDefs"
                selectedrows="selectedRows.rows"
                onclickfunc="ctrl.documentDetail">
     </list-page>

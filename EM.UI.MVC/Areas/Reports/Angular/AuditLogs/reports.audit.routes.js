@@ -5,7 +5,6 @@
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
 
     function routeConfig($stateProvider, $urlRouteProvider) {
-
         $urlRouteProvider.when("", "Filters");
 
         $stateProvider.state('Filters', {
