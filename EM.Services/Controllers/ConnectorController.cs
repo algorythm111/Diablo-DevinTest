@@ -647,6 +647,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("issuer/{connectorId:int}/export")]
         [ResponseType(typeof(ISaveResult))]
+        [SkipReadOnlyCheck]
         public HttpResponseMessage IssuerExportNow(int connectorId, string exportType, DateTime asOfDate, DateTime? startDate, DateTime? endDate)
         {
             var trans = new ConnectorEnumTranslator();

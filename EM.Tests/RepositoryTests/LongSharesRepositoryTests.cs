@@ -1,6 +1,8 @@
 ﻿using EM.BusinessLogic.LongShares;
+using EM.BusinessLogic.LongShares.Enums;
 using EM.Entities.Repositories;
 using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -8,15 +10,17 @@ namespace EM.Tests.RepositoryTests
     public class LongSharesRepositoryTests : BaseTest
     {
         [Theory]
-        [InlineData(10, 0, 0, 0, 10)]
-        [InlineData(10, 10, 0, 0, 20)]
-        [InlineData(10, 0, 10, 0, 0)]
-        [InlineData(10, 10, 10, 10, 0)]
-        public void CalculateSharesAvailableForSaleTestValidValues(decimal lotShares, decimal sharesTransferedInto, decimal sharesSold, decimal sharesTransferedOut, decimal expected)
+        [InlineData(10, 0, 0, 0, 0, 10)]
+        [InlineData(10, 10, 0, 0, 0, 20)]
+        [InlineData(10, 10, 0, 0, 10, 10)]
+        [InlineData(10, 0, 10, 0, 0, 0)]
+        [InlineData(10, 10, 10, 10, 0, 0)]
+        [InlineData(20, 10, 10, 10, 10, 0)]
+        public void CalculateSharesAvailableForSaleTestValidValues(decimal lotShares, decimal sharesTransferedInto, decimal sharesSold, decimal sharesPending, decimal sharesTransferedOut, decimal expected)
         {
             // Arrange
             // Act
-            decimal actual = ((LongSharesRepository)LongSharesRepository).CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesTransferedOut);
+            decimal actual = ((LongSharesRepository)LongSharesRepository).CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesPending, sharesTransferedOut);
             // Assert
             Assert.Equal(expected, actual);
         }
@@ -36,15 +40,15 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory(Skip ="Invalid data handling will be handled in the follow up stories")]
-        [InlineData(10, 0, 20, 0, 0)]
-        [InlineData(0, -10, 0, 0, 0)]
-        [InlineData(10, 0, 10, -10, 0)]
-        [InlineData(10, 0, -10, 0, 10)]
-        public void CalculateSharesAvailableForSaleTestInvalidValues(decimal lotShares, decimal sharesTransferedInto, decimal sharesSold, decimal sharesTransferedOut, decimal expected)
+        [InlineData(10, 0, 20, 0, 0, 0)]
+        [InlineData(0, -10, 0, 0, 0, 0)]
+        [InlineData(10, 0, 10, -10, 0, 0)]
+        [InlineData(10, 0, -10, 0, 0, 10)]
+        public void CalculateSharesAvailableForSaleTestInvalidValues(decimal lotShares, decimal sharesTransferedInto, decimal sharesSold, decimal sharesPending, decimal sharesTransferedOut, decimal expected)
         {
             // Arrange
             // Act
-            decimal actual = ((LongSharesRepository)LongSharesRepository).CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesTransferedOut);
+            decimal actual = ((LongSharesRepository)LongSharesRepository).CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesPending, sharesTransferedOut);
             // Assert
             Assert.Equal(expected, actual);
         }
@@ -121,6 +125,76 @@ namespace EM.Tests.RepositoryTests
 
             // Assert
             Assert.Equal(expected, actual);
+        }
+
+        [Fact]
+        public void CategorizeLSTransactionShares()
+        {
+            // Arrange
+            var saleType = LongSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
+            var transInType = LongSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferIntoPartnerAccount);
+            var transOutType = LongSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferOutOfPartnerAccount);
+            var completedStatus = LongSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
+            var cancelledStatus = LongSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Cancelled);
+            var pendingStatus = LongSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
+
+            var completedSaleTrx = new LotTransaction
+            {
+                type = saleType,
+                status = completedStatus,
+                sharesRequested = 100,
+                sharesFilled = 50
+            };
+
+            var cancelledSaleTrx = new LotTransaction
+            {
+                type = saleType,
+                status = cancelledStatus,
+                sharesRequested = 100,
+                sharesFilled = 10
+            };
+
+            var pendingSaleTrx = new LotTransaction
+            {
+                type = saleType,
+                status = pendingStatus,
+                sharesRequested = 100,
+                sharesFilled = 0
+            };
+
+            var transInTrx = new LotTransaction
+            {
+                type = transInType,
+                status = completedStatus,
+                sharesRequested = 200,
+                sharesFilled = 200
+            };
+
+            var transOutTrx = new LotTransaction
+            {
+                type = transOutType,
+                status = completedStatus,
+                sharesRequested = 10,
+                sharesFilled = 10
+            };
+
+            var lotTrx = new List<LotTransaction>
+            {
+                completedSaleTrx,
+                cancelledSaleTrx,
+                pendingSaleTrx,
+                transInTrx,
+                transOutTrx
+            };
+            
+            // Act
+            var actual = ((LongSharesRepository)LongSharesRepository).CategorizeLSTransactionShares(lotTrx);
+
+            // Assert
+            Assert.Equal(50, actual.Sold);
+            Assert.Equal(100, actual.PendingSale);
+            Assert.Equal(200, actual.TransferedIntoPartner);
+            Assert.Equal(10, actual.TransferedOutPartner);
         }
     }
 }

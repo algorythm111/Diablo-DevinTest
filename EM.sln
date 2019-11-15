@@ -1,3 +1,4 @@
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio 15
 VisualStudioVersion = 15.0.28307.572
@@ -5,13 +6,13 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Tests", "EM.Tests\EM.Tests.csproj", "{3401AA71-ACA9-4780-B9F9-6425294155C5}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Entities", "EM.Entities\EM.Entities.csproj", "{8149EE10-AA21-4EDD-AB3A-B1FDD39304FC}"
+	ProjectSection(ProjectDependencies) = postProject
+		{5F014003-50D8-49E0-8AFE-91D38DCCC97C} = {5F014003-50D8-49E0-8AFE-91D38DCCC97C}
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.BusinessLogic", "EM.BusinessLogic\EM.BusinessLogic.csproj", "{EDCDF6A3-552E-4E42-9392-D9DD082FE6E6}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Services", "EM.Services\EM.Services.csproj", "{9BD3B3E1-9D99-4B56-B806-1708A76EF9EB}"
-	ProjectSection(ProjectDependencies) = postProject
-		{E62A90D9-5636-4475-AA05-C61FCB2F0E1D} = {E62A90D9-5636-4475-AA05-C61FCB2F0E1D}
-	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.Utilities", "EM.Utilities\EM.Utilities.csproj", "{794ACFE2-FC1D-47D5-9DEF-04D3AB9564C9}"
 EndProject

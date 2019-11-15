@@ -7,10 +7,6 @@
 
     function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state, roleEnum) {
         var vm = this;
-        if ($localStorage.userProfileLocal.roleId === roleEnum.Modeling) {
-            $state.go("Modeling");
-            return;
-        }
 
         // if current role is ESPP, disable some fields in accounting setup page
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||

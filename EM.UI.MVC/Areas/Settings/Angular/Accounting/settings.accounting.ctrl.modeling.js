@@ -2,9 +2,9 @@
 	'use strict';
 	angular.module('settings.accounting').controller('modelingController', controllerFn);
 
-	controllerFn.$inject = ["uiAlertsService", "$q", "$scope", "validationService", "deleteService", "$localStorage", "$location", "$http", "accountingSvc"];
+    controllerFn.$inject = ["uiAlertsService", "$q", "$scope", "validationService", "deleteService", "$localStorage", "$location", "$http", "accountingSvc", "reportPopupSvc"];
 
-	function controllerFn(uiAlertsService, $q, $scope, validationService, deleteService, $localStorage, $location, $http, accountingSvc) {
+    function controllerFn(uiAlertsService, $q, $scope, validationService, deleteService, $localStorage, $location, $http, accountingSvc, reportPopupSvc) {
 		var vm = this;
 		vm.dateRanges = {
             M: 'Monthly',

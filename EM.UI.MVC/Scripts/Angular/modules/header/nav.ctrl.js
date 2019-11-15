@@ -44,12 +44,14 @@
             });
         }
 
-        vm.showHelp = function (netSuiteUrl, colorScheme) {
+        vm.showHelp = function (netSuiteUrl, colorScheme, isTdaBrokerPartner) {
+            let isTdaBrokerPartnerBoolean = JSON.parse(isTdaBrokerPartner);
             $uibModal.open({
                 templateUrl: helpModal,
                 controller: 'helpController',
                 controllerAs: 'ctrl',
-                windowClass: 'modal-help-page ' + colorScheme,
+                // windowClass: 'modal-help-page ' + colorScheme + ' ' + (isTdaBrokerPartnerBoolean ? 'tda-help' : ''),
+                windowClass: 'modal-help-page ' + colorScheme
                 resolve:
                 {
                     netSuiteURL: function () { return netSuiteUrl; }

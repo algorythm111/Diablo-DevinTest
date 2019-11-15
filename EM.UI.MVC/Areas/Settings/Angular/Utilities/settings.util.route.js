@@ -9,22 +9,17 @@
 
         // default route
         //ESPP role only has the Look up Table & Importer template tabs
-        if ((userProfile.roleId === 23) ||
-            (userProfile.roleId === 550793) ||
-            (userProfile.roleId === 550794)) {
-        //NOTE: You can only pass providers into .config() functions.  The roleEnum is a service, so it can't be used here.  
-        //      Once a new way to define roleEnum is found that will allow it to be used in .config(), then the code below can replace the hardcoded role numbers above.
-        //      Explanation - https://tylermcginnis.com/angularjs-factory-vs-service-vs-provider/  
-        //if ((userProfile.roleId === roleEnum.ESPP_Plan_Admin) ||
-        //    (userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS) ||
-        //    (userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
-                $urlRouterProvider.when('', 'LookupTables');
+        //EM test drive goes to lookup tables by default
+        if (userProfile.roleId === 23 || userProfile.roleId === 550793 || userProfile.roleId === 550794 || userProfile.roleId === 30701) {
+            //NOTE: You can only pass providers into .config() functions.  The roleEnum is a service, so it can't be used here.
+            //      Once a new way to define roleEnum is found that will allow it to be used in .config(), then the code below can replace the hardcoded role numbers above.
+            //      Explanation - https://tylermcginnis.com/angularjs-factory-vs-service-vs-provider/
+            $urlRouterProvider.when('', 'LookupTables');
         }
         else {
             $urlRouterProvider.when('', 'UserAccounts');
         }
 
-        currentContext.set("SETTINGS.UTILITIES");
         $stateProvider.state('UserAccounts', {
             url: '/UserAccounts',
             templateUrl: '/EM/Areas/Settings/Angular/Utilities/settings.util.tmpl.useraccounts.html',

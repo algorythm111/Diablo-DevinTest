@@ -892,6 +892,10 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
+    <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.esppColumnsSection.html" />
+    <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.participantPortalSettingsSection.html" />
+    <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.statementSettings.html" />
+    <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settingscompany.tmpl.companyGrantTypesSelection.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.imagesListController.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.messageNew.js" />
@@ -917,6 +921,12 @@
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.min.css">
       <DependentUpon>loader_v1.css</DependentUpon>
     </Content>
+    <Content Include="Content\Styles\tda.css">
+      <DependentUpon>tda.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\tda.min.css">
+      <DependentUpon>tda.css</DependentUpon>
+    </Content>
     <Content Include="Scripts\Angular\modules\account\account.factory.accountConstants.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\inputNumberPrecisionValidation.js" />
     <Content Include="Content\primary.css">
@@ -931,6 +941,7 @@
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.svc.editorService.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.esppGeneral.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.esppGeneral.js" />
+    <Content Include="Scripts\Angular\modules\uicomponents\listpage.filter.emptySelect.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.floorNumber.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.percentage.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedcapital.module.js" />
@@ -1083,7 +1094,6 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modeling.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.chooseticker.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.rechargedetails.html" />
-    <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.otherSection.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.portfolioPageSettings.html" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.espplans.ctrl.list.js" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.accounting.js" />
