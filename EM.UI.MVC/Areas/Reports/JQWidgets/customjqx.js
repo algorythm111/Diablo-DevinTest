@@ -1223,8 +1223,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         ctrls.grid.jqxGrid('endupdate');
         ////////////////////For Report Header text change///////////////////////////////////////////////
-        _setReportTextChange(customSaveState.reportHeader.companyName, ctrls.genCompanyName);
-        _setReportTextChange(customSaveState.reportHeader.title, ctrls.genReportTitle);
+        _setReportTextChange(customSaveState.reportHeader.companyName, ctrls.genCompanyName);      
         _setReportTextChange(customSaveState.reportHeader.reportCode, ctrls.genReportCode);
 
         if (customSaveState.customJqxState.headertext.length !== 0) {
@@ -4790,6 +4789,18 @@ var subModuleG = (function (jqxGrid, window) {
                 tempDNR.elName = el.SqlColumnName.toLowerCase();
                 tempDNR.notRepeat = true;
                 customState.customJqxState.doNotRepeat.push(tempDNR);
+            }
+            if (el.ColumnTypeCode) {
+                if (el.ColumnTypeCode.substring(0, 3) == 'dec') {
+                    var tempFD = {};
+                    var tempFV = {};
+                    tempFD.elName = el.SqlColumnName.toLowerCase();
+                    tempFV.fd_drpDecimal = el.ColumnTypeCode.substring(3, 4);
+                    tempFV.fd_drpNegative = 'withSign';
+                    tempFD.formValues = tempFV;
+                    tempFD.formatType = 'fixed';
+                    customState.customJqxState.formatData.push(tempFD);
+                }
             }
             if (el.SubTotalFlag == 'Y') {
                 var tempAggr = {};
