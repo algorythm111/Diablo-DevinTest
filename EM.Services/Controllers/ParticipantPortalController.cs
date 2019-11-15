@@ -5,7 +5,6 @@ using EM.BusinessLogic.LongShares;
 using EM.DTO.LongShares;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -152,13 +151,14 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("orders")]
-        [ResponseType(typeof(IEnumerable<LongShareOrderDto>))]
+        [ResponseType(typeof(LongShareOrdersApiResponse))]
         public IHttpActionResult GetOrders()
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            var orders = _longSharesRepository.GetLongShareOrders(companyId, SessionVars.EquityHolderID);
+            var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
+            var orders = _longSharesRepository.GetLongShareOrders(companyId, equityHolderId);
             var dtos = Mapper.Map<List<LongShareOrderDto>>(orders);
-            return Ok(dtos);
+            return Ok(new LongShareOrdersApiResponse { Orders = dtos });
         }
     }
 }

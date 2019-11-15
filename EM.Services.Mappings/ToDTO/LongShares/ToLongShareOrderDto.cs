@@ -1,17 +1,21 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.LongShares;
 using EM.DTO.LongShares;
+using EM.Entities.Helpers;
 
 namespace EM.Services.Mappings.ToDTO.LongShares
 {
     public class ToLongShareOrderDto : Profile
     {
+        private static readonly TransactionEnumTranslator _translator = new TransactionEnumTranslator();
+
         protected override void Configure()
         {
             Mapper.CreateMap<LongShareOrder, LongShareOrderDto>()
-                .AfterMap((order, dto) => {
-                              dto.SharesRemainingToBeFilled = order.RequestedShares - order.SharesFilled;
-                          });
+                .ForMember(dto => dto.OrderStatus,
+                    config => config.ResolveUsing(order => _translator.TranslateOrderStatus(order.OrderStatus)))
+                .ForMember(dto => dto.OrderType,
+                    config => config.ResolveUsing(order => _translator.TranslateOrderActionType(order.OrderType)));
         }
     }
 }

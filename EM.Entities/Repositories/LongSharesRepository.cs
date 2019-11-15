@@ -520,6 +520,7 @@ namespace EM.Entities.Repositories
 
         public List<LongShareOrder> GetLongShareOrders(int companyId, int equityHolderId)
         {
+            var orderTranslator = new TransactionEnumTranslator();
             var query = context.EMS_ORDERS.AsNoTracking()
                 .Where(o => o.COMPANYID == companyId && o.EQUITYHOLDERID == equityHolderId)
                 .Join(context.EMS_LONG_SHARES_TRANSACTIONS,
@@ -545,8 +546,6 @@ namespace EM.Entities.Repositories
                     (l) => l.LOTID,
                     (ot, l) => new
                                {
-                                   CostBasis = l.COSTBASIS,
-                                   ot.FilledPrice,
                                    LotId = l.LOTID,
                                    ot.OrderDate,
                                    ot.OrderId,
@@ -566,12 +565,13 @@ namespace EM.Entities.Repositories
                                    LotId = otl.LotId.ToInt(),
                                    OrderDate = otl.OrderDate,
                                    OrderId = otl.OrderId.ToInt(),
+                                   OrderStatus = orderTranslator.TranslateOrderStatus(otl.OrderStatus, true),
+                                   OrderType = orderTranslator.TranslateOrderActionType(otl.OrderType, true),
                                    RequestedShares = otl.RequestedShares.ToInt(),
                                    SaleDate = otl.SaleDate,
                                    SalePrice = otl.SalePrice.HasValue ? otl.SalePrice.Value : 0m,
                                    SharesFilled = otl.SharesFilled.ToInt(),
-                                   Status = otl.OrderStatus,
-                                   Type = otl.OrderType
+                                   TransactionId = otl.TransactionId.ToInt()
                                });
 
             return orders.ToList();
