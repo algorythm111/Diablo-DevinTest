@@ -50,7 +50,8 @@
                 templateUrl: helpModal,
                 controller: 'helpController',
                 controllerAs: 'ctrl',
-                windowClass: 'modal-help-page ' + colorScheme + ' ' + (isTdaBrokerPartnerBoolean ? 'tda-help' : ''),
+                // windowClass: 'modal-help-page ' + colorScheme + ' ' + (isTdaBrokerPartnerBoolean ? 'tda-help' : ''),
+                windowClass: 'modal-help-page ' + colorScheme
                 resolve:
                 {
                     netSuiteURL: function () { return netSuiteUrl; }
