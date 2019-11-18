@@ -35,14 +35,9 @@
                 <div class="col-sm-4 text-right" ng-cloak>
                     <div class="form form-group">
                         <button type="button"
-                                class="btn btn-default"
+                                class="btn btn-primary btn-big"
                                 ng-disabled="headerCtrl.service.currentState.includes('Filters')"
-                                ng-click="headerCtrl.service.previousStep()">BACK</button>
-
-                        <button type="button"
-                                class="btn btn-primary"
-                                ng-click="headerCtrl.service.nextStep()"
-                                ng-disabled="headerCtrl.service.currentState.includes('Records')">NEXT</button>
+                                ng-click="headerCtrl.service.previousStep()">CHANGE FILTERS</button>
                     </div>
                     
                 </div>

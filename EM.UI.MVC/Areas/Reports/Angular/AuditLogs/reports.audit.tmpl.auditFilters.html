@@ -6,7 +6,7 @@
                     <div class="form form-group">
                         <label class="control-label" for="treeType">AUDIT AREA</label>
                         <select name="treeType" id="treeType" class="input-sm form-control"
-                                ng-model="ctrl.service.selectedTreeType"
+                                ng-model="ctrl.service.treeSelected"
                                 ng-change="ctrl.updateTreeType()"
                                 ng-options="key for (key,value) in ctrl.service.treeTypes"></select>
                     </div>
@@ -77,7 +77,7 @@
         <div class="row">
             <div class="card-body">
                 <div class="col-sm-6 align-center">
-                    <button ng-click="ctrl.nextPage()" type="button" class="btn btn-primary btn-block btn-big">
+                    <button ng-click="ctrl.service.nextStep()" type="button" class="btn btn-primary btn-block btn-big">
                             VIEW RECORDS
                     </button>
                 </div>

@@ -217,7 +217,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("records")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        public HttpResponseMessage GetAuditRecords(int pageSize, int page, AuditParamDTO tableInfoDTO,[FromUri]string filters, [FromUri]string sort = null)
+        public HttpResponseMessage GetAuditRecords(int pageSize, int page, AuditParamDTO tableInfoDTO,[FromUri]string filters = "", [FromUri]string sort = null)
         {
             try
             {

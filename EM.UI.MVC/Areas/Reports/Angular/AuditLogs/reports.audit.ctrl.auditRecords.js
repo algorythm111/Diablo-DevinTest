@@ -8,19 +8,9 @@
         var vm = this;
         vm.service = auditSvc;
         vm.actionList = [];
-        vm.columnDefs = [{
-                            field: 'audid', 
-                            displayName: 'Audid',
-            visible: true, enableColumnMenu: false 
-        }];
+        vm.columnDefs = [];
         vm.filters = {};
         $scope.selectedRows = { rows: [] };
-
-        if (!vm.service.currentNode) {
-            $state.go("Filters");
-        } else {
-            vm.service.isInitialized = false;
-        }
 
         vm.updateSelectedTable = function () {
             $state.reload();
@@ -61,12 +51,12 @@
             // Testing login page after this, throws error if not done right
             var storagePrefix = "ui-grid-" + $location.absUrl();
             // $sessionStorage[storagePrefix] = null;
-            Object.keys(storagePrefix)
+            /*Object.keys(storagePrefix)
                     .forEach(function(val) {
                         if (val.indexOf("_filter") > -1) {
                             uiGridStorage[val] = null;
                         }
-                    });
+                    });*/
 
             Object.values(vm.service.filterValues).forEach(function(entry) {
                 Object.entries(entry).forEach(function (keyVal) {
@@ -89,10 +79,8 @@
             }).catch(function(err){}
             ).finally(function(){
                 vm.service.isInitialized = true;
-            });
-        
+            }); 
         }
-
         vm.init();
     }
 })();
