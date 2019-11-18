@@ -941,6 +941,7 @@
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.svc.editorService.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.esppGeneral.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.esppGeneral.js" />
+    <Content Include="Scripts\Angular\modules\uicomponents\listpage.filter.emptySelect.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.floorNumber.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.percentage.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedcapital.module.js" />

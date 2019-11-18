@@ -3,6 +3,7 @@
     public class OtherSettings
     {
         public bool ShowRSTaxElectionWizard { get; set; }
+        public bool EnableGrantAcceptance { get; set; }
         public string PaymentInstructionsForEmployeeExercise { get; set; }
         public bool EnableExerciseVisibility { get; set; }
 

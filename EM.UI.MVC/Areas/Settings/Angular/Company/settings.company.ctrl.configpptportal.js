@@ -40,9 +40,10 @@
         me.esppColumnsSection.open = true;
 
         me.toggleAllText = "Collapse All";
-        me.shareQuantityPrecisions = [0,1,2,3,4,5,6];
-        me.stockPricePrecisions = [0,1,2,3,4,5,6];
-        me.dollarAmountPrecisions = [0,1,2];
+        var availablePrecisions = [0, 1, 2, 3, 4, 5, 6];
+        me.shareQuantityPrecisions = availablePrecisions;
+        me.stockPricePrecisions = availablePrecisions;
+        me.dollarAmountPrecisions = availablePrecisions;
         me.roundingTreatments = [
             {
                 id: 1,

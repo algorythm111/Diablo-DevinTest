@@ -4,13 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.BusinessLogic.Enums
+namespace EM.BusinessLogic.Companies.Enums
 {
     public enum RoundingTreatment
     {
         Up = 1,
         Down = 2,
-        Standart54 = 3,
+        Standard54 = 3,
         Drop = 4
     }
 }

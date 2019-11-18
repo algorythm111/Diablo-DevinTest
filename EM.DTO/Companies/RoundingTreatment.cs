@@ -10,7 +10,7 @@ namespace EM.DTO.Companies
     {
         Up = 1,
         Down = 2,
-        Standart54 = 3,
+        Standard54 = 3,
         Drop = 4
     }
 }
