@@ -24,7 +24,7 @@
                 $window.location = "/em/Reports/LaunchReport/" + rowEntity.reportCode;
             }
         };
-
+        
         // things to pass into the directive local scope
         vm.gridScopeObjects = {
             detailClick: function(row) {

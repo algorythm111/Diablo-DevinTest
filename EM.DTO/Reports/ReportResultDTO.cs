@@ -22,11 +22,16 @@ namespace EM.DTO.Reports
         public EquityholderStatementHeaderDTO HeaderInfo { get; set; }
         public InteractiveDataDTO InteractiveData { get; set; }
         public FormReportDTO FormReport { get; set; }
-
+    
         /// <summary>
         /// Is used for the Report Header
         /// </summary>
         public string SelectedParameters { get; set; }
 
+        //below property added by Shravan to grab time to check performance
+        public System.DateTime StartTime { get; set; }
+        public System.DateTime EndTime { get; set; }
     }
+
+
 }

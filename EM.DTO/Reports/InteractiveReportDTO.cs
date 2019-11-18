@@ -14,6 +14,7 @@ namespace EM.DTO.Reports
         public string Name { get; set; }
         public string CompanyName { get; set; }
         public string CsvFileName { get; set; }
+        public string CcsvFileName { get; set; }
         public string PdfFileName { get; set; }
         public string TxtFileName { get; set; }
         public string ReportFromDate { get; set; }

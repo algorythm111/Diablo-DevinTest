@@ -51,6 +51,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<Report> GetRecentReports(int companyId, int roleId, int userId);
         ReportFilterGraph GetFilters(int companyId, string reportCode, int roleId, int userId);
         FormReportFilter GetFormReportFilters(int companyId, int roleId, string reportCode);
+        bool IsDeletedReport(int companyId, int roleId, int userId, string reportCode);
 
         List<ReportFilterItem> SearchFilterItems(int companyId, string filter, string value);
         Dictionary<string, string> LoadFilterItemsFromSQLWithSearch(string filterName, int companyId, string searchValue);
@@ -62,30 +63,38 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateFavoriteReport(int companyId, int roleId, int userId, string reportCode, bool isFavorite);
         ISaveResult SaveReportCriteria(int companyId, string reportCode, string criteriaName, ReportFilterGraph filterGraph, bool useCamelcase = false);
         ISaveResult UpdateCategorizationOptions(int companyId, string reportCode, ReportOptions options);
-        ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId);
+        ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId, int roleID);
         ISaveResult SaveCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId, int userId);
+        ISaveResult DeleteReport(Report report);
 
         //// Run Reports
         //ISaveResult RunReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph);
 
         ISaveResult RunStandardReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string responseFormat);
+
+        //Standard Report - Actuate Version
         ISaveResult RunStandardReportV1(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string responseFormat);
+
         ISaveResult RunInteractiveReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, List<string> formulaColumns);
+
+        //Interactive Report - Actuate Version
         ISaveResult RunInteractiveReportV1(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph);
+
         ISaveResult RunHandsFreeReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph);
 
         ISaveResult RunFormReport(int sessionId, int roleId, int userId, int companyId, FormReportFilter formReportFilter);
-
+        
         //Report Builder - Added by Shravan 26-Dec-18
         List<ReportSubcategory> GetReportBuilderSourceCategory(int companyId, int sourceType, int roleId);
 
         List<ReportSubcategory> GetReportBuilderSourceSubCategory(int companyId, int sourceType, int categoryId, int roleId);
 
-        List<ReportFilterItem> GetSourceReports(int companyId, int sourceType, int categoryId, int subCategoryId, int roleId);
+       List<ReportFilterItem> GetSourceReports(int companyId, int sourceType, int categoryId, int subCategoryId, int roleId);
 
         ReportDetails GetReportDetails(int companyId, string origReportCode, int sourceType, int sessionId);
-        ReportColumnInformation GetColumnSpecification(int columnId, int sessionId);
-
+        ReportColumnInformation GetColumnSpecification(int columnId,  int sessionId);
+         
         ISaveResult SaveReport(ReportDetails reportDetails, int sessionId);
+
     }
 }

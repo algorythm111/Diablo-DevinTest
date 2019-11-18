@@ -126,6 +126,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToAdvisorDTOProfile());
                 config.AddProfile(new ToCompanyBrokerSettingsDTOProfile());
                 config.AddProfile(new ToScheduleDTOProfile());
+                config.AddProfile(new ToBrokerPartnerDTOProfile());
 
                 // connector
                 config.AddProfile(new ToTransferJobDTOProfile());
@@ -201,6 +202,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToCompanyQualifierDTOProfile());
                 config.AddProfile(new ToParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
+                config.AddProfile(new ToDecimalizationSettingsDTOProfile());
 
                 // dividends
                 config.AddProfile(new ToDividendDTOProfile());
@@ -487,6 +489,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToFormReportFilterDTOProfile());
                 config.AddProfile(new ToReportParameterDTOProfile());
                 config.AddProfile(new ToReportPoolingResultDTOProfile());
+                config.AddProfile(new ToInteractiveReportDTOProfile());
+                config.AddProfile(new ToInteractiveReportResultDTOProfile());
 
 
                 //cap table analytics
@@ -623,6 +627,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBrokerDTOProfile());
                 config.AddProfile(new FromCompanyBrokerSettingsDTOProfile());
                 config.AddProfile(new FromScheduleDTOProfile());
+                config.AddProfile(new FromBrokerPartnerDTOProfile());
 
                 // connectors
                 config.AddProfile(new FromTransferJobDTOProfile());
@@ -673,6 +678,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromLabelInfoDTOProfile());
                 config.AddProfile(new FromParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new FromEsppColumnsSettingsDTOProfile());
+                config.AddProfile(new FromDecimalizationSettingsDTOProfile());
 
                 // dividends
                 config.AddProfile(new FromDividendDTOProfile());

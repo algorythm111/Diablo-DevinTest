@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EM.DTO.Brokers;
 using EM.DTO.Companies;
 
 namespace EM.DTO.Users
@@ -30,6 +31,7 @@ namespace EM.DTO.Users
         public bool EnableSeedCapital { get; set; }
         public bool EnableTotango { get; set; }
         public int SharePrecision { get; set; }
+        public BrokerPartnerDTO BrokerPartner { get; set; }
         public bool CertentSupport { get; set; }
     }
 }

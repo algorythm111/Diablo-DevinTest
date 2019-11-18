@@ -196,41 +196,5 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(200, actual.TransferedIntoPartner);
             Assert.Equal(10, actual.TransferedOutPartner);
         }
-
-        [Fact(Skip = "Dev Only")]
-        public void GetTrxProjector()
-        {
-            var lots = LongSharesRepository.GetLongSharesForEquityHolder(152943, 2, 3782161);
-            Assert.NotEmpty(lots);
-        }
-
-        [Fact(Skip = "Dev Only")]
-        public void UpdateLots()
-        {
-            //UpdateLots(int companyId, int userId, Lot bo)
-            Lot l = new Lot
-            {
-                LotId = 1000054,
-                UpdateType = LongSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferOutOfPartnerAccount),
-                NumberOfShares = 10000000
-            };
-            int i = LongSharesRepository.UpdateLots(152943, 2, l);
-            Assert.True(i > 0);
-        }
-
-        [Fact(Skip = "Dev Only")]
-        public void GetEquityHolderLongshares()
-        {
-            var lots = LongSharesRepository.GetEquityHolderLongshares(3782161);
-            Assert.NotEmpty(lots);
-            bool hasSoldLots = lots.Any(l => l.SharesSold > 0);
-            Assert.True(hasSoldLots);
-        }
-
-        [Fact]
-        public void CheckOrderAndUpdateSaleStatusTest()
-        {
-            LongSharesRepository.CheckOrderAndUpdateSaleStatus();
-        }
     }
 }

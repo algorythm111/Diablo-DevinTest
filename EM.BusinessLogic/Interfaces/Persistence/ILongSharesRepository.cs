@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         SharesDepositConfirmedResponse SharesDepositConfirmed(int userId, SharesDepositConfirmed bo);
         LotDetails GetLotDetail(int companyId, string accountNumber, int roleId);
-        int UpdateLots(int companyId, int userId, Lot bo);
+        TransferIntoOrOutOfLotResponse TransactWithLot(int companyId, int userId, Lot bo);
         List<LongShare> GetEquityHolderLongshares(int equityHolderId);
         RSSalesConfirmationResponse RSSalesConfirmation(int userId, RSSalesConfirmationRequests bo);
         void QueueLotsForProcessing();
@@ -24,6 +24,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult CreateSharesDepositRequest(int companyId, List<int> lotIds);
         IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId);
         void CheckOrderAndUpdateSaleStatus();
+        void LotSaleOrdersSplitDayAndCancelExpired();
         ISaveResult CreateLot(int companyId, int equityHolderId, int sourceId, string sourceEvent);
         ILotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto lotSalesRequest, int companyId, int equityHolderId);
         ISaveResult DeleteLot(int companyId, int lotId);

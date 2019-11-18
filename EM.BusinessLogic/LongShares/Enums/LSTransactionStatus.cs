@@ -3,6 +3,7 @@
     public enum LSTransactionStatus
     {
         Cancelled,
+        CancelPending,
         Completed,
         Created,
         Pending,

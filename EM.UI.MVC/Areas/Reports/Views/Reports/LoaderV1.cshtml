@@ -1,10 +1,4 @@
-﻿@using System.Configuration
-@using System.Web.Optimization
-@using EM.UI.MVC.Helpers;
-
-@{
-    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
-}
+﻿
 <!DOCTYPE html>
 
 <html>
@@ -13,8 +7,30 @@
     <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10" />
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <title>Loader</title>
-
-    <link href="~/Content/Styles/Areas/Reports/Loader/loader_v1.min.css" rel="stylesheet" />
+    <style>
+        .btn-primary {
+            color: #fff;
+            background-color: #FF7130;
+            border-color: #ff6017;
+            text-transform:uppercase;
+        }
+            .btn-primary:hover, .btn-primary:active {
+                color: #fff;
+                background-color: #fc4f00;
+                border-color: #d84400;
+                text-transform:uppercase;
+            }
+        .actuate-window {
+            width: auto !important;
+            height:auto !important;
+        }
+        .actuate-window-body {
+            width: auto !important;
+            height:auto !important;
+        }
+    
+    
+    </style>
     <script type="text/javascript" language="javascript" src="@Html.Raw(ViewBag.ActuateJsApiUrl)"></script>
     <script type="text/javascript">
         var viewer = [];
@@ -261,8 +277,7 @@
                     var controls = document.getElementById("soaControls");
                     if (!(me.roleId == 22 || me.roleId == 201))
                         controls.style.display = "none";
-                    if (me.isStandard)
-                        document.getElementById('btnSaveAs').style.display = "none";
+
 
                     // create select
                     var selectElement = document.getElementById('reportSubcategory');
@@ -358,10 +373,6 @@
                 var err = " The session timed out.  Please go back to the launch page to regenerate the report.";
                 //populate the innerHTML of the div with the results
                 document.getElementById("unexpectedErr").innerHTML = err;
-                document.getElementById("BtnSaveAs").disabled = true;
-                if (document.getElementById("btnSave") != null) {
-                    document.getElementById("btnSave").disabled = true;
-                }
             }
 
             function getIconClass() {
@@ -455,10 +466,10 @@
         })();
     </script>
 </head>
-<body class="@BrandingHelper.GetBrandClass(companyName.ToLower())">
+<body>
     <div class="interactive-report" id="interactive-modal">
         <div class="modal-body">
-            <div id="errors">
+            <div id="errors" >
                 <div class="row">
                     <div id="alertContainer" class="col-sm-10 col-sm-offset-1 top-buffer">
 
@@ -490,7 +501,7 @@
                     <div class="col-sm-3">
                         <div class="form form-group text-left">
                             <label for="reportTitle">Report Title</label>
-                            <input id="reportTitle" type="text" class="form-control" value="" />
+                            <input id="reportTitle" type="text" class="form-control" disabled value="" />
                         </div>
                     </div>
                     <div class="col-sm-3">
@@ -502,15 +513,12 @@
                     <div class="col-sm-3">
                         <div class="form form-group text-left">
                             <label for="reportSubcategory">Report Subcategory</label>
-                            <select name="reportSubCategory" class="form-control" id="reportSubcategory"></select>
+                            <select name="reportSubCategory" class="form-control" disabled id="reportSubcategory"></select>
                         </div>
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-sm-offset-8 col-sm-4">
-                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
-                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
-                    </div>
+                    <label>We are improving the ability to customize Certent reports. Please contact Support if need assistance while we complete this update &nbsp;&nbsp;&nbsp;&nbsp;</label>
                 </div>
             </div>
 

@@ -34,6 +34,7 @@ using Newtonsoft.Json.Linq;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Log;
 using EM.Entities.Results;
+using EM.DTO.Brokers;
 
 namespace EM.Services.Controllers
 {
@@ -895,6 +896,7 @@ namespace EM.Services.Controllers
             dto.SharePrecision = _companyRepo.GetMaxPlanSharePrecision(SessionVars.CompanyID);
             var role = _userRepo.GetRoleById(SessionVars.RoleID);
             dto.RoleName = role.Name;
+            dto.BrokerPartner = Mapper.Map<BrokerPartnerDTO>(_companyRepo.GetBrokerPartnerByCompanyId(SessionVars.CompanyID));
             dto.CertentSupport = _userRepo.IsUserSA(SessionVars.UserID);
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }

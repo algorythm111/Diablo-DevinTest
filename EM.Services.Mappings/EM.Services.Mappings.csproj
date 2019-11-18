@@ -120,6 +120,7 @@
     <Compile Include="FromDTO\Awards\FromVestingTemplateSegmentDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\ReverseAwardEnumMapping.cs" />
     <Compile Include="FromDTO\Brokers\FromBrokerDTOProfile.cs" />
+    <Compile Include="FromDTO\Brokers\FromBrokerPartnerDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromCompanyBrokerSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromAddressDTOProfile.cs" />
@@ -142,6 +143,7 @@
     <Compile Include="FromDTO\Companies\FromCompanyOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyTransactionFeesDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromDashboardSettingsDTOProfile.cs" />
+    <Compile Include="FromDTO\Companies\FromDecimalizationSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromEsppColumnsSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromExecutiveCompDisclousreInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromFixExerciseSettingsDTOProfile.cs" />
@@ -413,6 +415,7 @@
     <Compile Include="ToDTO\Brokers\Enums\ToTransferTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToAdvisorDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToBrokerDTOProfile.cs" />
+    <Compile Include="ToDTO\Brokers\ToBrokerPartnerDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToCompanyBrokerSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToScheduleDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCapTableInfoDTOProfile.cs" />
@@ -463,6 +466,7 @@
     <Compile Include="ToDTO\Companies\Enums\ToMarketPriceEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToParticipantTaxLocationDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToTreasuryStockAcctMethodEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Companies\ToDecimalizationSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToEsppColumnsSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToBasicCompanyDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToCompanyDTOProfile.cs" />

@@ -14,6 +14,7 @@
         me.isPerformanceCycleDisabled = true;
 
         me.newGrant = {};
+        me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
 
         me.show = function () {
             console.log(me.grantService);

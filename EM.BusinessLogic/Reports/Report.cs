@@ -68,6 +68,7 @@ namespace EM.BusinessLogic.Reports
         }
 
         public bool IsCsv { get; set; }
+        public bool IsCcsv { get; set; }
         public bool IsPdf { get; set; }
 
         public bool IsHtml { get; set; }
@@ -76,19 +77,19 @@ namespace EM.BusinessLogic.Reports
 
         public bool IsSummary { get; set; }
         public string CsvFileName { get; set; }
+        public string CcsvFileName { get; set; }
         public string PdfFileName { get; set; }
         public string TxtFileName { get; set; }
-
         //Below 3 properties (HtmlFileName,XlsxFileName,TsvFileName) added by Shravan 7-Dec-18
         public string HtmlFileName { get; set; }
         public string XlsxFileName { get; set; }
         public string TsvFileName { get; set; }
 
+
         public string SessionId { get; set; }
         public bool IsBirtReport { get; set; }
         public bool IsCustomBirt { get; set; }
         public bool IsInteractive { get; set; }
-
         public bool EnableCsvFlag { get; set; }
         public bool EnableTxtFlag { get; set; }
 
@@ -103,7 +104,10 @@ namespace EM.BusinessLogic.Reports
         // Placeholder for order string when building up the sql
         public string ReportOrderBy { get; set; } = "";
 
+        //Added by Shravan 20-Sep-18
         public string InteractiveData { get; set; }
+        public bool IsCustomizable { get; set; }
+        public bool HasReportURL { get; set; }
 
         public Report()
         {
@@ -116,6 +120,7 @@ namespace EM.BusinessLogic.Reports
             Audiences = new List<ReportAudience>();
             Frequencies = new List<ReportFrequency>();
             ExcludedColumns = new List<string>();
+      
         }
 
         public Report(int roleId, int userId, string reportCode, int companyId, bool isSummary,

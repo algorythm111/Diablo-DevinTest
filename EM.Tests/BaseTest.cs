@@ -92,7 +92,12 @@ namespace EM.Tests
         public ISessionProvider SessionProvider => _container.GetInstance<ISessionProvider>();
         public IFIXService FIXService => _container.GetInstance<IFIXService>();
         public ILongSharesRepository LongSharesRepository => _container.GetInstance<ILongSharesRepository>();
+        public AwardEnumTranslator AwardEnumTranslator => _container.GetInstance<AwardEnumTranslator>();
+        public ExerciseEnumTranslator ExerciseEnumTranslator => _container.GetInstance<ExerciseEnumTranslator>();
+        public FeatureCodeEnumTranslator FeatureCodeEnumTranslator => _container.GetInstance<FeatureCodeEnumTranslator>();
         public LongSharesEnumTranslator LongSharesEnumTranslator => _container.GetInstance<LongSharesEnumTranslator>();
+        public TaxEnumTranslator TaxEnumTranslator => _container.GetInstance<TaxEnumTranslator>();
+        public TransactionEnumTranslator TransactionEnumTranslator => _container.GetInstance<TransactionEnumTranslator>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -183,7 +188,12 @@ namespace EM.Tests
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
+            container.Register<AwardEnumTranslator, AwardEnumTranslator>(Lifestyle.Scoped);
+            container.Register<ExerciseEnumTranslator, ExerciseEnumTranslator>(Lifestyle.Scoped);
+            container.Register<FeatureCodeEnumTranslator, FeatureCodeEnumTranslator>(Lifestyle.Scoped);
             container.Register<LongSharesEnumTranslator, LongSharesEnumTranslator>(Lifestyle.Scoped);
+            container.Register<TaxEnumTranslator, TaxEnumTranslator>(Lifestyle.Scoped);
+            container.Register<TransactionEnumTranslator, TransactionEnumTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
 
             // non-db dependency injection

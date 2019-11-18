@@ -509,6 +509,9 @@ jqx-grid-cell span {
     /*display:none;*/
     visibility: hidden;
 }
+.none {
+    visibility: hidden;
+}
 
 .none {
     visibility: hidden;

@@ -3,6 +3,7 @@
     public class OtherSettingsDTO
     {
         public bool ShowRSTaxElectionWizard { get; set; }
+        public bool EnableGrantAcceptance { get; set; }
         public string PaymentInstructionsForEmployeeExercise { get; set; }
         public bool EnableExerciseVisibility { get; set; }
         // EXERCISES
@@ -10,6 +11,6 @@
         // CASH DIVIDENDS
         public bool EnableCashDivVisibility { get; set; }
         public string SignatureAgreementTextForPrivateCompany { get; set; }
-        public object Decimalization { get; set; }
+        public DecimalizationSettingsDTO Decimalization { get; set; }
     }
 }

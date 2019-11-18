@@ -69,6 +69,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_PAVALATGRANT { get; set; }
         public string PPT_PC_PAVESTED { get; set; }
         public string PPT_PC_PAVESTEDVAL { get; set; }
+        public string PPT_PC_PANETSHARES { get; set; }
         public string PPT_PC_RACANCELLED { get; set; }
         public string PPT_PC_RACURRMKTSHARE { get; set; }
         public string PPT_PC_RADEFERREDVESTED { get; set; }
@@ -84,6 +85,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_RAVALATGRANT { get; set; }
         public string PPT_PC_RAVESTED { get; set; }
         public string PPT_PC_RAVESTEDVAL { get; set; }
+        public string PPT_PC_RANETSHARES { get; set; }
         public string PPT_PC_SOCANCELLED { get; set; }
         public string PPT_PC_SOCURRMKTSHARE { get; set; }
         public string PPT_PC_SOEXERCISABLE { get; set; }
@@ -100,6 +102,8 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_SOUNVESTEDVAL { get; set; }
         public string PPT_PC_SOVESTED { get; set; }
         public string PPT_PC_SOVESTEDVAL { get; set; }
+        public string PPT_PC_SONETSHARES { get; set; }
+        public string PPT_PC_SOGRANTEXPIRATION { get; set; }
         public string PPT_PRT_ESPP { get; set; }
         public string PPT_PRT_SHOWCANCELEDGRANTS { get; set; }
         public string PPT_PRT_SHOWREPRICEDGRANTS { get; set; }
@@ -116,6 +120,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_RPT_TAX_3921 { get; set; }
         public string PPT_RPT_TAX_3922 { get; set; }
         public string PPT_RSTAX_ELECT_WIZ { get; set; }
+        public string PPT_GRANT_ACCEPTANCE { get; set; }
         public string PPT_SHOWDASHBOARD { get; set; }
         public string PPT_SHOWDOCUMENTS { get; set; }
         public string PPT_SHOWESPP { get; set; }

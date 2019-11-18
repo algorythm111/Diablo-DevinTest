@@ -1,4 +1,5 @@
-﻿using EM.DTO.Companies;
+﻿using EM.DTO.Brokers;
+using EM.DTO.Companies;
 
 namespace EM.DTO.Users
 {
@@ -12,6 +13,7 @@ namespace EM.DTO.Users
         public BasicCompanyDTO Company { get; set; }
         public BasicCompanyDTO ProxyCompany { get; set; }
         public ProxyEquityHolderDTO ProxyEquityHolder { get; set; }
+        public BrokerPartnerDTO BrokerPartner { get; set; }
         public bool IsSsoEnabled { get; set; }
     }
 }

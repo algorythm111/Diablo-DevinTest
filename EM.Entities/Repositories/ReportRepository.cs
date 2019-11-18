@@ -62,6 +62,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Companies.Enums;
 using EM.Utilities.Helpers;
+using EM.NCalc;
 
 namespace EM.Entities.Repositories
 {
@@ -337,12 +338,14 @@ namespace EM.Entities.Repositories
                         ReportName = x.EMS_REPORT.REPORTNAME,
                         ReportProcessingOrder = (int)x.REPORTPROCESSINGORDER,
                         CreateCSV = x.CREATECSVFLAG == "Y",
+                        CreateCCSV = x.CREATECCSVFLAG == "Y",
                         CreatePDF = x.CREATEPDFFLAG == "Y",
                         CreateHTML = x.HTMLFILENAME == "Y",
                         CreateTSV = x.TSVFILENAME == "Y",
                         CreateXLSX = x.XLSXFILENAME == "Y",
                         PDFFileName = x.PDFFILENAME,
                         CSVFileName = x.CSVFILENAME,
+                        CCSVFileName = x.CCSVFILENAME,
                         XLSXFileName = x.XLSXFILENAME,
                         HTMLFileName = x.HTMLFILENAME,
                         TSVFileName = x.TSVFILENAME,
@@ -453,6 +456,7 @@ namespace EM.Entities.Repositories
                 ReportName = x.EMS_REPORT.REPORTNAME,
                 ReportProcessingOrder = (int)x.REPORTPROCESSINGORDER,
                 CreateCSV = x.CREATECSVFLAG == "Y",
+                CreateCCSV = x.CREATECCSVFLAG == "Y",
                 CreatePDF = x.CREATEPDFFLAG == "Y",
                 CreateHTML = x.CREATEHTMLFLAG == "Y",
                 CreateXLSX = x.CREATEXLSXFLAG == "Y",
@@ -577,7 +581,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODUSERID = userId;
 
                 //MUST ADD NEW CHECKBOXES HERE TO WORK IN BATCH ADMIN!!!
-                if (new[] { "AwardNumber", "UseEffectiveDateForCert" }.Contains(param.ParamCode))
+                if (new[] { "AwardNumber", "UseEffectiveDateForCert"}.Contains(param.ParamCode))
                 {
                     entity.PARAMVALUE = (!string.IsNullOrEmpty(param.ParamValue)) ? param.ParamValue : param.ParamId?.ToString() ?? "";
                 }
@@ -627,11 +631,13 @@ namespace EM.Entities.Repositories
             }
 
             entity.CREATECSVFLAG = bre.CreateCSV ? "Y" : "N";
+            entity.CREATECCSVFLAG = bre.CreateCCSV ? "Y" : "N";
             entity.CREATEPDFFLAG = bre.CreatePDF ? "Y" : "N";
             entity.CREATEHTMLFLAG = bre.CreateHTML ? "Y" : "N";
             entity.CREATEXLSXFLAG = bre.CreateXLSX ? "Y" : "N";
             entity.CREATETSVFLAG = bre.CreateTSV ? "Y" : "N";
             entity.CSVFILENAME = string.IsNullOrEmpty(bre.CSVFileName) ? entity.REPORTCODE + ".csv" : bre.CSVFileName;
+            entity.CCSVFILENAME = string.IsNullOrEmpty(bre.CCSVFileName) ? entity.REPORTCODE + "Custom.csv" : bre.CCSVFileName;
             entity.PDFFILENAME = string.IsNullOrEmpty(bre.PDFFileName) ? entity.REPORTCODE + ".pdf" : bre.PDFFileName;
             entity.HTMLFILENAME = string.IsNullOrEmpty(bre.HTMLFileName) ? entity.REPORTCODE + ".html" : bre.HTMLFileName;
             entity.XLSXFILENAME = string.IsNullOrEmpty(bre.XLSXFileName) ? entity.REPORTCODE + ".xlsx" : bre.XLSXFileName;
@@ -705,6 +711,7 @@ namespace EM.Entities.Repositories
             entity.REPORTCODE = batchEntry.ReportCode;
             entity.REPORTPROCESSINGORDER = batchEntry.ReportProcessingOrder;
             entity.CREATECSVFLAG = batchEntry.CreateCSV ? "Y" : "N";
+            entity.CREATECCSVFLAG = batchEntry.CreateCCSV ? "Y" : "N";
             entity.CREATEPDFFLAG = batchEntry.CreatePDF ? "Y" : "N";
 
             //Below 3 lines added by Shravan 7-Dec-18
@@ -715,6 +722,7 @@ namespace EM.Entities.Repositories
             entity.SUMMARYONLYFLAG = batchEntry.SummaryOnly ? "Y" : "N";
             entity.PDFFILENAME = batchEntry.PDFFileName;
             entity.CSVFILENAME = batchEntry.CSVFileName;
+            entity.CCSVFILENAME = batchEntry.CCSVFileName;
 
             //Below 3 lines added by Shravan 7-Dec-18
             entity.HTMLFILENAME = batchEntry.HTMLFileName;
@@ -812,10 +820,12 @@ namespace EM.Entities.Repositories
                         SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
                         PdfFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "pdffilename").Max(x => x.PARAMVALUE),
                         CsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "csvfilename").Max(x => x.PARAMVALUE),
+                        CcsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "ccsvfilename").Max(x => x.PARAMVALUE),
                         HtmlFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "htmlfilename").Max(x => x.PARAMVALUE),
                         XlsxFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "xlsxfilename").Max(x => x.PARAMVALUE),
                         TsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "tsvfilename").Max(x => x.PARAMVALUE),
                         IncludeCsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECSVFLAG),
+                        IncludeCcsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECCSVFLAG),
                         IncludePdf = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEPDFFLAG),
                         IncludeHtml = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEHTMLFLAG),
                         IncludeXlsx = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEXLSXFLAG),
@@ -854,10 +864,12 @@ namespace EM.Entities.Repositories
                 SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
                 PdfFileName = "",
                 CsvFileName = "",
+                CcsvFileName = "",
                 HtmlFileName = "",
                 XlsxFileName = "",
                 TsvFileName = "",
                 IncludeCsv = "N",
+                IncludeCcsv = "N",
                 IncludePdf = "N",
                 IncludeHtml = "N",
                 IncludeXlsx = "N",
@@ -972,6 +984,7 @@ namespace EM.Entities.Repositories
                 batchEntry.JobStatusDescr = e.JobStatusDescr;
                 batchEntry.SortOrder = e.SortOrder;
                 batchEntry.IncludeCsv = e.IncludeCsv == "Y";
+                batchEntry.IncludeCcsv = e.IncludeCcsv == "Y";
                 batchEntry.IncludePdf = e.IncludePdf == "Y";
                 batchEntry.IncludeHTML = e.IncludeHtml == "Y";
                 batchEntry.IncludeTSV = e.IncludeTsv == "Y";
@@ -1004,6 +1017,11 @@ namespace EM.Entities.Repositories
                                     "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
                                     parameters)
                                 .FirstOrDefault();
+                        batchEntry.CcsvFileName =
+                            context.Database.SqlQuery<string>(
+                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV','name') FROM DUAL",
+                                    parameters)
+                                .FirstOrDefault();
                         txtFileName =
                             context.Database.SqlQuery<string>(
                                     "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV','name') FROM DUAL",
@@ -1020,10 +1038,12 @@ namespace EM.Entities.Repositories
                                     parameters)
                                 .FirstOrDefault();
 
-                        fileStart = batchEntry.PdfFileName + batchEntry.CsvFileName + txtFileName + xlsxFileName + htmlFileName;
+                        fileStart = batchEntry.PdfFileName + batchEntry.CsvFileName + batchEntry.CcsvFileName + txtFileName + xlsxFileName + htmlFileName;
 
-                        fileStart = fileStart.Substring(0, fileStart.IndexOf("."));
-
+                        if (fileStart != "")
+                        {
+                            fileStart = fileStart.Substring(0, fileStart.IndexOf("."));
+                        }
 
                         //if (batchEntry.PdfFileName != null && (batchEntry.PdfFileName.Trim() != ""))
                         //{
@@ -1047,6 +1067,9 @@ namespace EM.Entities.Repositories
 
                                 if (batchEntry.CsvFileName != null && file.Contains(batchEntry.CsvFileName.ToUpper()))
                                     batchEntry.CSVExists = true;
+
+                                if (batchEntry.CcsvFileName != null && file.Contains(batchEntry.CcsvFileName.ToUpper()))
+                                    batchEntry.CCSVExists = true;
 
                                 if (htmlFileName != null && file.Contains(htmlFileName.ToUpper()))
                                     batchEntry.HTMLExists = true;
@@ -1612,6 +1635,15 @@ namespace EM.Entities.Repositories
                             parameters)
                         .FirstOrDefault();
             }
+            else if (fileType == 6)
+            {
+                //Added by Arpana 
+                document.FileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+            }
             else  //DEFAULT is HTML
             {
                 document.FileName =
@@ -1662,7 +1694,9 @@ namespace EM.Entities.Repositories
                   TsvFileName =
                         x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "tsvfilename").Select(jp => jp.PARAMVALUE),
                   CsvFileName =
-                        x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "csvfilename").Select(jp => jp.PARAMVALUE)
+                        x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "csvfilename").Select(jp => jp.PARAMVALUE),
+                  CcsvFileName =
+                      x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "ccsvfilename").Select(jp => jp.PARAMVALUE)
               }).FirstOrDefault();
 
             var ftpInfo = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => new
@@ -1696,6 +1730,9 @@ namespace EM.Entities.Repositories
                 case 5:
                     fileName = batchReport.TsvFileName.First();
                     break;
+                case 6:
+                    fileName = batchReport.CcsvFileName.First();
+                    break;
             }
 
             string outMsg = "";
@@ -1718,6 +1755,11 @@ namespace EM.Entities.Repositories
                              "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
                              parameters)
                          .FirstOrDefault();
+                var CcsvFileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
                 var HtmlFileName =
                     context.Database.SqlQuery<string>(
                             "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'HTML','name') FROM DUAL",
@@ -1790,6 +1832,13 @@ namespace EM.Entities.Repositories
                             File.Delete(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName);
                         }
                     }
+                    else if (fileType == 6)
+                    {
+                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName))
+                        {
+                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName);
+                        }
+                    }
                     else
                     {
                         outMsg = "Unable to delete file.";
@@ -1799,7 +1848,8 @@ namespace EM.Entities.Repositories
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName)
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName)
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName))
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName)
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName))
                     {
                         //if all files don't exist then set the status to D
 
@@ -1891,6 +1941,7 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+
 
         public List<BatchReportJob> GetAllBatchJobs(int companyId)
         {
@@ -2192,6 +2243,17 @@ namespace EM.Entities.Repositories
             }
             else return null;
         }
+        public bool IsDeletedReport(int companyId, int roleId, int userId, string reportCode)
+        {
+            if (HasAccess(companyId, roleId, userId, reportCode))
+            {
+                var report = context.EMS_REPORTS.First(x => x.REPORTCODE == reportCode);
+                if (report != null)
+                    if (report.ISDELETED == "Y")
+                        return true;
+            }
+            return false;
+        }
 
         public Dictionary<string, string> LoadFiltersFromSQL(string sql, int companyId, string reportCode = "")
         {
@@ -2246,6 +2308,7 @@ namespace EM.Entities.Repositories
                 ESPPDefaultReportType = company.ESPPDEFAULTREPORTTYPE,
 
                 //Added By Shravan 20-Dec-18
+                CcsvEnabled = company.HIDEINTERACTIVE == "N" && reportCode.StartsWith("USER") && report.INTERACTIVEDATA != null,
                 XlsxEnabled = company.HIDEINTERACTIVE == "N",
                 PdfEnabled = company.HIDEINTERACTIVE == "N"
             };
@@ -2310,12 +2373,12 @@ namespace EM.Entities.Repositories
                         if (rptInformation.CsvEnabled) dictionary.Add("csv", "Excel File (CSV)");
                     }
                 }
+                if (rptInformation.CcsvEnabled) dictionary.Add("ccsv", "Custom CSV File (CSV)");
                 if (rptInformation.TxtEnabled) dictionary.Add("txt", "Tab Delimited (TXT)");
 
                 //Added By Shravan 20-Dec-18
                 if (rptInformation.XlsxEnabled) dictionary.Add("xlsx", "Excel File (XLSX)");
                 if (rptInformation.PdfEnabled) dictionary.Add("pdf", "Pdf File (PDF)");
-                
             }
             else
             {
@@ -2578,7 +2641,7 @@ namespace EM.Entities.Repositories
                                                                     && (x.COMPANYID == 0 || x.COMPANYID == companyId)
                                                                     && (x.USERID == 0 /*|| x.USERID== userId)*/)).Select(x => x.REPORTCODE);
             var predicate = PredicateBuilder.True<EMS_REPORT>();
-          //  predicate = predicate.And(x => x.ISDELETED == "N");
+            predicate = predicate.And(x => x.ISDELETED == "N");
             var CompanyData = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).ToList();
 
             var cBlockESPPFinancialReports = CompanyData[0].BLOCKESPPFINANCIALREPORTS;
@@ -2648,7 +2711,8 @@ namespace EM.Entities.Repositories
                 Frequency = x.EMS_REPORT_FREQUENCY.Where(y => y.COMPANYID == companyId),
                 IsCustomBirt = x.ISCUSTOMBIRT,
                 IsBirtReport = x.ISBIRTREPORT,
-                IsInteractive = x.INTERACTIVEDATA != null
+                IsInteractive = x.INTERACTIVEDATA != null,
+                HasReportURL = x.REPORTURL !=null
             });
 
             var reports = new List<Report>();
@@ -2682,6 +2746,7 @@ namespace EM.Entities.Repositories
                 report.IsCustomBirt = entity.IsCustomBirt == "Y";
                 report.IsInteractive = entity.IsInteractive;
                 report.IsReportBatchable = isReportBatchable;
+                report.IsCustomizable = !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive) || entity.HasReportURL);
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
                     string[] awards = entity.AwardTypes.Split(',');
@@ -3470,6 +3535,7 @@ namespace EM.Entities.Repositories
             {
                 result.Report.IsHtml = filterReportType.ReportFilterItems.Any(t => t.Id == "html");
                 result.Report.IsCsv = filterReportType.ReportFilterItems.Any(t => t.Id == "csv");
+                result.Report.IsCcsv = filterReportType.ReportFilterItems.Any(t => t.Id == "ccsv");
                 result.Report.IsXlsx = filterReportType.ReportFilterItems.Any(t => t.Id == "xlsx");
                 result.Report.IsTsv = filterReportType.ReportFilterItems.Any(t => t.Id == "txt");
                 result.Report.IsPdf = filterReportType.ReportFilterItems.Any(t => t.Id == "pdf");
@@ -3479,6 +3545,7 @@ namespace EM.Entities.Repositories
 
             result.Report.PdfFileName = $"{result.Report.ReportCode}.pdf";
             result.Report.CsvFileName = $"{result.Report.ReportCode}.csv";
+            result.Report.CcsvFileName = $"{result.Report.ReportCode}Custom.csv";
 
             result.Report.HtmlFileName = $"{result.Report.ReportCode}.html";
             result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
@@ -3631,6 +3698,7 @@ namespace EM.Entities.Repositories
                 result.Report.ReportType = "standard";
                 result.Report.StoredProcedureName = emsReport.STOREDPROCNAME;
                 result.Report.CsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.csv";
+                result.Report.CcsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}Custom.csv";
                 result.Report.TxtFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.txt";
                 result.Report.SuppressAutomaticPageBreaks = emsReport.SUPPRESSAUTOMATICPAGEBREAKS == "Y";
                 result.Report.ReportParametersOnCsv =
@@ -3644,7 +3712,7 @@ namespace EM.Entities.Repositories
                 if (dateParam.Equals("E"))
                     result.Report.Title += " - By Entry Date";
 
-                if (result.ReportSupport.PrmNoActivityAwards == "Y")
+                if (filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "NoActivityAwds")?.ReportFilterItems[0].Value == "True")
                 {
                     result.Report.Title += " (Compressed)";
                 }
@@ -3698,7 +3766,8 @@ namespace EM.Entities.Repositories
                 {
                     result.Report.ReportOrderBy += " order by ";
                     var orderByList =
-                        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER == "D" ? " desc" : " asc"))
+                        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER.IndexOf("D") >= 0 ? " desc" : " asc"))
+//                        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER == "D" ? " desc" : " asc"))
                             .ToList();
                     result.Report.ReportOrderBy += string.Join(", ", orderByList);
                 }
@@ -3882,7 +3951,7 @@ namespace EM.Entities.Repositories
 
             result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters);
 
-
+          
 
             // using (var ctx = context.Database.Connection)
             // {
@@ -3918,6 +3987,7 @@ namespace EM.Entities.Repositories
             result.Report.ReportType = "standard";
             result.Report.StoredProcedureName = emsReport.STOREDPROCNAME;
             result.Report.CsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.csv";
+            result.Report.CcsvFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}Custom.csv";
             result.Report.TxtFileName = $"{emsReport.REPORTCODE.Trim().ToLower().ToReportCodeCase()}.txt";
             result.Report.SuppressAutomaticPageBreaks = emsReport.SUPPRESSAUTOMATICPAGEBREAKS == "Y";
             result.Report.ReportParametersOnCsv =
@@ -3971,7 +4041,8 @@ namespace EM.Entities.Repositories
                             ShowOnReport = x.SHOWONREPORT == "Y",
                             SortOrder = x.SORTORDER ?? "0",
                             SqlColumnName = x.SQLCOLUMNNAME,
-                            SubTotalFlag = x.SUBTOTALFLAG
+                            SubTotalFlag = x.SUBTOTALFLAG,
+                            UseFractionalSharePrecision = x.USEFRACTIONALSHAREPRECISION
                         }).OrderBy(x => x.ColumnOrder).ToList();
 
             //var namesString = result.ColumnInformation.Select(s => new { s.ColumnAlignmentCode, s.ColumnHeading }).ToList();
@@ -3985,7 +4056,8 @@ namespace EM.Entities.Repositories
             {
                 result.Report.ReportOrderBy += " order by ";
                 var orderByList =
-                    sqlColumn.Select(column => column.SqlColumnName + (column.SortOrder == "D" ? " desc" : " asc"))
+                    sqlColumn.Select(column => column.SqlColumnName + (column.SortOrder.IndexOf("D") >= 0 ? " desc" : " asc"))
+                    //sqlColumn.Select(column => column.SqlColumnName + (column.SortOrder == "D" ? " desc" : " asc"))
                         .ToList();
                 result.Report.ReportOrderBy += string.Join(", ", orderByList);
             }
@@ -4097,14 +4169,14 @@ namespace EM.Entities.Repositories
 
 
             result.ColumnInformation = result.ColumnInformation.OrderBy(x => Convert.ToInt16(x.SortOrder)).Select(t =>
-            {
-                if (!string.IsNullOrEmpty(t.SortOrder) && Convert.ToInt16(t.SortOrder) > 0 && t.ControlBreakLevel == 0)
-                {
-                    maxControlBreak++;
-                    t.SortOrder = maxControlBreak.ToString();
-                }
-                return t;
-            }).ToList();
+           {
+               if (!string.IsNullOrEmpty(t.SortOrder) && Convert.ToInt16(t.SortOrder) > 0 && t.ControlBreakLevel == 0)
+               {
+                   maxControlBreak++;
+                   t.SortOrder = maxControlBreak.ToString();
+               }
+               return t;
+           }).ToList();
 
 
             result.ColumnInformation = result.ColumnInformation.OrderBy(x => x.ColumnOrder).ToList();
@@ -4205,7 +4277,7 @@ namespace EM.Entities.Repositories
 
                 #region SAVING INTO EMS_REPORT_XML_PARAMS
 
-                if (result.ReportSupport.PrmNoActivityAwards == "Y")
+                if (filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "NoActivityAwds")?.ReportFilterItems[0].Value == "True")
                 {
                     result.Report.Title += " (Compressed)";
                 }
@@ -4271,13 +4343,15 @@ namespace EM.Entities.Repositories
             };
             result.Report.DeployContext = DeploymentContext.EASI;
             result.Report.IsCsv = filterGraph.IncludeCSV;
+            result.Report.IsCcsv = filterGraph.IncludeCCSV;
             result.Report.IsHtml = filterGraph.IncludeHTML;
             result.Report.IsXlsx = filterGraph.IncludeXLSX;
-            result.Report.IsTsv = filterGraph.IncludeTXT;
+            result.Report.IsTsv = filterGraph.IncludeTXT; 
             result.Report.ProcessingOrder = 1;
             result.Report.IsPdf = true;
             result.Report.PdfFileName = $"{result.Report.ReportCode}.pdf";
             result.Report.CsvFileName = $"{result.Report.ReportCode}.csv";
+            result.Report.CcsvFileName = $"{result.Report.ReportCode}Custom.csv";
             result.Report.HtmlFileName = $"{result.Report.ReportCode}.html";
             result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
@@ -4492,6 +4566,7 @@ namespace EM.Entities.Repositories
                     if (reader.HasRows)
                     {
                         ds = SafeLoad(reader, result);
+                        UseFractionalSharesPrecision(companyId, result);
                     }
                     var reportId = result.Report.GUID.ToString();
                     var errors = context.EMS_REPORT_ERROR_LOGS.Where(x => x.REPORTID == reportId).ToList();
@@ -5027,12 +5102,14 @@ namespace EM.Entities.Repositories
         /// <param name="reportCode"></param>
         /// <returns></returns>
         private object[] BuildParametersForCustomInteractiveReport(CustomInteractiveReport customReport, int companyId,
-            int userId)
+            int userId, int roleId)
         {
             return new[]
                 {
                  new OracleParameter("P_COMPANYID", OracleDbType.Varchar2, ParameterDirection.Input).Value = companyId,
                     new OracleParameter("P_USERID", OracleDbType.Int32, ParameterDirection.Input).Value = userId,
+                    new OracleParameter("P_ROLEID", OracleDbType.Int32, ParameterDirection.Input).Value = roleId,
+                    
                 new OracleParameter("P_REPORTTITLE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
                     customReport.ReportTitle,
                 new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
@@ -5109,6 +5186,7 @@ namespace EM.Entities.Repositories
                 {
                   //  new OracleParameter("P_COMPANYID", OracleDbType.Int32, ParameterDirection.Input).Value = companyId,
                     new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value = customReport.ReportCode,
+                    new OracleParameter("P_REPORTTITLE", OracleDbType.Varchar2, ParameterDirection.Input).Value = customReport.ReportTitle,
                     new OracleParameter("P_INTERACTIVEDATA", OracleDbType.Clob, ParameterDirection.Input).Value = customReport.InteractiveJSON,
 
                 };
@@ -5730,7 +5808,12 @@ namespace EM.Entities.Repositories
                     var value = reader[col.ColumnName] == DBNull.Value ? "" : reader[col.ColumnName].ToString();
                     try
                     {
-                        var valueChanged = repeatingValuesColumn != null && !Equals(prevRow[col.ColumnName], reader[col.ColumnName].ToString());
+                        var valueChanged = (repeatingValuesColumn != null
+                                                 && repeatingValuesColumn.ContainsKey(col.ColumnName)
+                                                 && repeatingValuesColumn[col.ColumnName]
+                                                 && !Equals(prevRow[col.ColumnName], reader[col.ColumnName].ToString()))
+                                            || (repeatingValuesColumn != null
+                                                 && !repeatingValuesColumn.ContainsKey(col.ColumnName));
 
                         // Accumulators
                         if (subTotalColumns.Contains(col.ColumnName) && (valueChanged || keyChanged || isNewControlBreak))
@@ -5749,16 +5832,19 @@ namespace EM.Entities.Repositories
                         if (repeatingValuesColumn.ContainsKey(col.ColumnName)) // if we do not print repeating values
                         {
                             row[col.ColumnName] = !Equals(prevRow[col.ColumnName], value) || keyChanged || isNewControlBreak ? value : "";
-                            prevRow[col.ColumnName] = value;
                         }
                         else
+                        {
                             row[col.ColumnName] = value;
+                        }
+
+                        prevRow[col.ColumnName] = value;
                     }
                     catch
                     {
                         row[col.ColumnName] = value;
-                        if (repeatingValuesColumn.ContainsKey(col.ColumnName))
-                            prevRow[col.ColumnName] = value;
+
+                        prevRow[col.ColumnName] = value;
                     }
                 }
                 if (!result.ReportSupport.BlnSummaryOnly)
@@ -5830,6 +5916,361 @@ namespace EM.Entities.Repositories
 
             return ds;
         }
+
+
+        //private void UpdateColumnPrecisionLength(DataSet ds, ReportResult result)
+        //{
+        //    Dictionary<String, String> precisionCol = result.ColumnInformation
+        //                .Where(x => x.AutoAdjustDecimalPlaces == "Y")
+        //                .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
+
+        //    int maxPrecision = 0;
+
+        //    foreach (KeyValuePair<string, string> kvp in precisionCol)
+        //    {
+        //        foreach (DataTable t in ds.Tables)
+        //        {
+        //            foreach (DataRow dr in t.Rows)
+        //            {
+        //                string numericValue = dr[kvp.Key].ToString();
+        //                int precisionCount = numericValue.Substring(numericValue.IndexOf(".") + 1).Length;
+        //                maxPrecision = (precisionCount > maxPrecision ? precisionCount : maxPrecision);
+        //            }
+        //        }
+
+        //DEPRECIATED METHOD REPLAED WITH ABOVE METHOD - BY SHRAVAN FOR NEW INTERACTIVE REPORT
+        //private DataSet SafeLoad(IDataReader reader, ReportResult result)
+        //{
+        //    int maxRecords = 200;
+        //    int rowCount = 0;
+
+
+        //    // 1. Build up dictionary with columns and datatype/precision on them.
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var columnType = result.ColumnInformation
+        //                            .Where(x => x.AutoAdjustDecimalPlaces == "N" && x.ShowOnReport)
+        //                            .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
+
+        //    // 2. extract column names that will be added to ColumnInformation and used to access the url param
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var linkUrlParams = result.ColumnInformation
+        //        .Where(x => !String.IsNullOrEmpty(x.LinkUrlParam) && x.ShowOnReport).Select(x => x.LinkUrlParam).ToList();
+
+        //    // exclude unnecessary columns execpt for columns that have link info, and there are so many unused columns
+        //    // the columns in the linkUrlParams will be removed in the cshtml
+        //    //BELOW LINE COMMENTED BY SHRAVAN TO SHOW ALL COLUMN ON INTERACTIVE REPORT AS PER DISCUSSION WITH SEAN
+        //    //result.ColumnInformation =
+        //    //    result.ColumnInformation.Where(x =>
+        //    //           x.ShowOnReport || linkUrlParams.Contains(x.SqlColumnName.ToLower())).ToList();
+
+        //    // this need to be fixed if later we have DontPrintRepeatingValuesKey greater than 1
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var repeatingValuesBreakKey =
+        //        result.ColumnInformation.FirstOrDefault(x => x.DontPrintRepeatingValuesKey != null && x.ShowOnReport)?
+        //            .SqlColumnName.ToLower();
+
+        //    // 3. Build up break control information
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var controlBreakColumns =
+        //        result.ColumnInformation.Where(x => x.ControlBreakLevel > 0 && x.ShowOnReport).OrderBy(x => x.ControlBreakLevel).ToList();
+        //    List<string> controlBreakColumnList = new List<string>();
+        //    foreach (ReportColumnInformation rci in controlBreakColumns)
+        //    {
+        //        controlBreakColumnList.Add(rci.SqlColumnName);
+        //    }
+
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var pageBreakColumns =
+        //        result.ColumnInformation.Where(x => x.PageBreak == "Y" && x.ShowOnReport).ToList();
+
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var subTotalColumns =
+        //        result.ColumnInformation.Where(x => x.SubTotalFlag == "Y" && x.ShowOnReport)
+        //            .Select(x => x.SqlColumnName.ToLower())
+        //            .ToArray();
+        //    var firstControlBreakRun = true;
+        //    var firstPageBreakRun = true;
+
+        //    // 4. Build up new Data Table
+        //    var dt = new DataTable(result.Report.ReportCode);
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    result.ColumnInformation.Where(x => x.ShowOnReport).ToList().ForEach(x => dt.Columns.Add(x.SqlColumnName.ToLower(), typeof(string)));
+        //    // add the link url params to the dt.Columns so that it can be used to fetch the data in the reader
+        //    foreach (var linkUrlParam in linkUrlParams)
+        //    {
+        //        dt.Columns.Add(linkUrlParam.ToLower(), typeof(string));
+        //    }
+        //    dt.Columns.Add("issummary", typeof(bool));
+
+        //    //5. don't repeat values
+        //    //(x.ShowOnReport) CONDITION ADDED BY SHRAVAN
+        //    var repeatingValuesColumn =
+        //        result.ColumnInformation.Where(x => x.DontPrintRepeatingValues && x.ShowOnReport)
+        //            .ToDictionary(x => x.SqlColumnName.ToLower(), x => x.DontPrintRepeatingValues);
+        //    var prevRow = dt.NewRow();
+
+        //    var grandTotalTable = new DataTable("Grand Totals");
+        //    grandTotalTable = dt.Copy();
+        //    grandTotalTable.TableName = "Grand Totals";
+        //    var grandTotalRow = grandTotalTable.NewRow();
+        //    grandTotalRow["issummary"] = true;
+
+        //    var controlBreakCurrent = new List<string>();
+        //    var controlBreakRows = controlBreakColumns.Select(ctrlColumn => dt.NewRow()).ToList();
+
+        //    var pageBreakCurrent = new List<string>();
+
+        //    var hasAccumulators = subTotalColumns.Length > 0;
+        //    var hasGrouping = controlBreakColumns.Count == 1 && subTotalColumns.Length < 1;
+
+        //    // Final DataSet
+        //    var ds = new DataSet();
+
+        //    // 5. Loop through reader
+        //    while (reader.Read())
+        //    {
+        //        //Below if condition added by Shravan for max 200 rows for interactive report
+        //        if (rowCount < maxRecords)
+        //        {
+        //            var row = dt.NewRow();
+
+        //            #region ACCUMULATOR LOGIC
+
+        //            if (hasAccumulators)
+        //            {
+        //                #region firstRun set breaks;
+
+        //                if (firstControlBreakRun)
+        //                {
+        //                    controlBreakCurrent.AddRange(controlBreakColumns.Select(ctrlColumn => reader[ctrlColumn.SqlColumnName].ToString()));
+        //                    firstControlBreakRun = false;
+        //                }
+
+        //                #endregion
+
+        //                #region flush rows
+
+        //                for (var i = 0; i <= controlBreakCurrent.Count - 1; i++)
+        //                {
+        //                    if (controlBreakCurrent[i] == reader[controlBreakColumns.ElementAt(i).SqlColumnName].ToString())
+        //                    {
+        //                        continue;
+        //                    }
+
+        //                    for (var k = controlBreakCurrent.Count - 1; k >= i; k--)
+        //                    {
+        //                        // add row to table
+        //                        controlBreakRows[k][0] = $"{controlBreakCurrent[k]} Total";
+        //                        controlBreakRows[k]["isSummary"] = true;
+        //                        dt.Rows.Add(controlBreakRows[k]);
+
+        //                        // clear up control breaks
+        //                        controlBreakRows[k] = dt.NewRow();
+        //                        controlBreakCurrent[k] = reader[controlBreakColumns.ElementAt(k).SqlColumnName].ToString();
+        //                    }
+        //                }
+
+        //                #endregion
+        //            }
+
+        //            #endregion
+
+        //            #region PAGE BREAK LOGIC
+
+        //            if (pageBreakColumns.Count > 0)
+        //            {
+        //                #region firstRun set breaks;
+
+        //                if (firstPageBreakRun)
+        //                {
+        //                    pageBreakCurrent.AddRange(pageBreakColumns.Select(ctrlColumn => reader[ctrlColumn.SqlColumnName].ToString()));
+        //                    firstPageBreakRun = false;
+        //                }
+
+        //                #endregion
+
+        //                #region flush rows
+
+        //                for (var i = 0; i <= pageBreakCurrent.Count - 1; i++)
+        //                {
+        //                    if (pageBreakCurrent[i] == reader[pageBreakColumns.ElementAt(i).SqlColumnName].ToString())
+        //                    {
+        //                        continue;
+        //                    }
+
+        //                    string tableName = string.Empty;
+
+        //                    for (var k = pageBreakCurrent.Count - 1; k >= 0; k--)
+        //                    {
+        //                        tableName += $"{pageBreakCurrent[k]}";
+        //                        //if (ds.Tables.Contains($"{pageBreakCurrent[k]}"))
+        //                        //{
+        //                        //    ds.Tables[$"{pageBreakCurrent[k]}"].Merge(dt);
+        //                        //    dt.Clear();
+        //                        //}
+        //                        //else
+        //                        //{
+
+        //                        //}
+
+        //                        pageBreakCurrent[k] = reader[pageBreakColumns.ElementAt(k).SqlColumnName].ToString();
+        //                    }
+        //                    var dt_copy = new DataTable(tableName);
+        //                    dt_copy = dt.Copy();
+        //                    dt_copy.TableName = tableName;
+        //                    if (ds.Tables.Contains(tableName))
+        //                    {
+        //                        ds.Tables[tableName].Merge(dt_copy);
+        //                    }
+        //                    else
+        //                    {
+        //                        ds.Tables.Add(dt_copy);
+        //                    }
+        //                    //This needs to be dt.Rows.Clear instead of dt.Clear.
+        //                    //dt.Clear will also clear out the values in the controlBreakRows array that keeps the running totals of the subtotals & need to persist 
+        //                    dt.Rows.Clear();
+
+        //                }
+
+        //                #endregion
+        //            }
+
+        //            #endregion
+        //            //NOTE 12/5/18: ems_report_column has both columns dontprintrepeatingvalues & dontprintrepeatingvalueskey.  Don't know the difference.
+        //            //              So be aware there are 2 different repeating changed columns & collection objects in this code (keyChanged vs valueChanged)
+        //            //              keyChanged is used to supress repeating values, valueChanged is used for including the numberic value in subtotals
+
+        //            //check if the repeatingValuesKey has changed. if changed, this controlls whether we print repeating values or not.
+        //            //var keyChanged = repeatingValuesBreakKey != null
+        //            //    ? !Equals(prevRow[repeatingValuesBreakKey], reader[repeatingValuesBreakKey])
+        //            //    : false;
+        //            var keyChanged = repeatingValuesBreakKey != null && !Equals(prevRow[repeatingValuesBreakKey], reader[repeatingValuesBreakKey]);
+        //            var isNewControlBreak = false;
+        //            foreach (string cbColName in controlBreakColumnList)
+        //            {
+        //                if (prevRow[cbColName].ToString() != reader[cbColName].ToString())
+        //                {
+        //                    isNewControlBreak = true;
+        //                    break;
+        //                }
+        //            }
+
+        //            foreach (DataColumn col in dt.Columns)
+        //            {
+        //                if (col.ColumnName == "issummary")
+        //                {
+        //                    row[col.ColumnName] = false;
+        //                    continue;
+        //                }
+
+        //                var value = reader[col.ColumnName] == DBNull.Value ? "" : reader[col.ColumnName].ToString();
+        //                try
+        //                {
+        //                    var valueChanged = repeatingValuesColumn != null && !Equals(prevRow[col.ColumnName], reader[col.ColumnName].ToString());
+
+        //                    // Accumulators
+        //                    if (subTotalColumns.Contains(col.ColumnName) && (valueChanged || keyChanged || isNewControlBreak))
+        //                    {
+        //                        foreach (var t in controlBreakRows)
+        //                        {
+        //                            t[col.ColumnName] = t[col.ColumnName].ToString().Length > 0
+        //                                ? (decimal.Parse(t[col.ColumnName].ToString()) + decimal.Parse(value)).ToString()
+        //                                : value;
+        //                        }
+
+        //                        grandTotalRow[col.ColumnName] = grandTotalRow[col.ColumnName].ToString().Length > 0
+        //                            ? (decimal.Parse(grandTotalRow[col.ColumnName].ToString()) + decimal.Parse(value)).ToString(CultureInfo.InvariantCulture)
+        //                            : value;
+        //                    }
+        //                    if (repeatingValuesColumn.ContainsKey(col.ColumnName)) // if we do not print repeating values
+        //                    {
+        //                        row[col.ColumnName] = !Equals(prevRow[col.ColumnName], value) || keyChanged || isNewControlBreak ? value : "";
+        //                        prevRow[col.ColumnName] = value;
+        //                    }
+        //                    else
+        //                        row[col.ColumnName] = value;
+        //                }
+        //                catch
+        //                {
+        //                    row[col.ColumnName] = value;
+        //                    if (repeatingValuesColumn.ContainsKey(col.ColumnName))
+        //                        prevRow[col.ColumnName] = value;
+        //                }
+        //            }
+        //            if (!result.ReportSupport.BlnSummaryOnly)
+        //            {
+        //                dt.Rows.Add(row);
+        //            }
+
+        //            rowCount++;
+        //        }
+        //        else
+        //            break;
+        //    }
+
+        //    if (hasGrouping)
+        //    {
+        //        if (!dt.Columns.Contains(controlBreakColumns.First().SqlColumnName)) return ds;
+
+        //        var groupedRows = dt.AsEnumerable()
+        //                .GroupBy(row => row.Field<string>(controlBreakColumns.First().SqlColumnName));
+        //        //.Select(x => x.CopyToDataTable());
+        //        foreach (var grp in groupedRows)
+        //        {
+        //            var grpDt = dt.Clone();
+        //            grpDt.TableName = grp.Key;
+        //            foreach (var row in grp)
+        //            {
+        //                grpDt.ImportRow(row);
+        //            }
+        //            try
+        //            {
+        //                ds.Tables.Add(grpDt);
+        //            }
+        //            catch (System.Data.DuplicateNameException)
+        //            {
+        //                ds.Tables[grpDt.TableName].Merge(grpDt);
+        //            }
+        //        }
+        //        return ds;
+        //    }
+
+        //    if (!hasAccumulators)
+        //    {
+        //        ds.Tables.Add(dt);
+        //        return ds;
+        //    }
+
+        //    if (controlBreakCurrent.Count > 0)
+        //    {
+        //        for (var i = controlBreakCurrent.Count - 1; i >= 0; i--)
+        //        {
+        //            controlBreakRows[i][0] = $"{controlBreakCurrent[i]} Total";
+        //            controlBreakRows[i]["isSummary"] = true;
+        //            dt.Rows.Add(controlBreakRows[i]);
+        //        }
+        //    }
+
+        //    if (hasAccumulators)
+        //    {
+        //        //add one last row (the grand totals)
+        //        // need to copy grandTotal as new row for dt. 
+        //        var dt_copy = new DataTable();
+        //        dt_copy = dt.Copy();
+        //        grandTotalRow[0] = "Grand Totals";
+        //        dt_copy.Rows.Add(grandTotalRow.ItemArray);
+
+        //        ds.Tables.Add(dt_copy);
+        //        dt.Clear();
+        //    }
+
+        //    //this would add the grand totals as a new table, but this functionality was not liked by business :(
+        //    //grandTotalTable.Rows.Add(grandTotalRow);
+        //    //ds.Tables.Add(grandTotalTable);
+
+        //    return ds;
+        //}
+
 
         private void UseFractionalSharesPrecision(int companyId, ReportResult result)
         {
@@ -6350,7 +6791,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
-        public ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId)
+        public ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId, int roleId)
         {
             var result = new SaveResult();
 
@@ -6358,13 +6799,14 @@ namespace EM.Entities.Repositories
             //elese we have to create a new report and also insert customization json in EMS_REPORT
             if (customReport.IsCreateNew)
             {
-                var parameters = BuildParametersForCustomInteractiveReport(customReport, companyId, userId);
+                var parameters = BuildParametersForCustomInteractiveReport(customReport, companyId, userId, roleId);
 
                 try
                 {
                     context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_SAVE_CUSTOM_REPORT(" +
                                                          "P_COMPANYID => :P_COMPANYID, " +
                                                         "P_USERID => :P_USERID, " +
+                                                        "P_ROLEID => :P_ROLEID, " +
                                                         "P_REPORTTITLE => :P_REPORTTITLE, " +
                                                         "P_REPORTCODE => :P_REPORTCODE, " +
                                                         "P_CATEGORYID => :P_CATEGORYID, " +
@@ -6390,6 +6832,7 @@ namespace EM.Entities.Repositories
                     context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_UPDATE_CUSTOM_REPORT(" +
                                                        //  "P_COMPANYID => :P_COMPANYID, " +
                                                        "P_REPORTCODE => :P_REPORTCODE, " +
+                                                       "P_REPORTTITLE => :P_REPORTTITLE, " +
                                                        "P_INTERACTIVEDATA => :P_INTERACTIVEDATA" +
                                                        ");" +
                                                        "END;", intrParametersForUpdate);
