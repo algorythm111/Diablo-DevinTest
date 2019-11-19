@@ -4,7 +4,7 @@ namespace EM.BusinessLogic.Audits
 {
     public class AuditSection
     {
-        public AuditType type { get; set; }
-        public List<AuditNode> nodeList { get; set; }
+        public AuditType Type { get; set; }
+        public List<AuditNode> NodeList { get; set; }
     }
 }

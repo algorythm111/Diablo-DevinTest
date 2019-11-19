@@ -3,11 +3,11 @@ namespace EM.DTO.Audits
 {
     public class AuditNodeDTO
     {
-        public decimal nodeId { get; set; }
-        public decimal typeId { get; set; }
-        public decimal? parentNodeId { get; set; }
-        public string name { get; set; }
-        public string tableName { get; set; }
-        public string filters { get; set; }
+        public decimal NodeId { get; set; }
+        public decimal TypeId { get; set; }
+        public decimal? ParentNodeId { get; set; }
+        public string Name { get; set; }
+        public string TableName { get; set; }
+        public string Filters { get; set; }
     }
 }

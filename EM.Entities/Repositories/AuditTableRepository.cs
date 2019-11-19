@@ -5,7 +5,9 @@ using System.Linq;
 using System.Text;
 using EM.BusinessLogic.Audits;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.Entities.Audits;
 using EM.Utilities.Extensions;
+using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
@@ -183,6 +185,7 @@ namespace EM.Entities.Repositories
                 .ToDictionary(a => a.Id, a => a.Value);
             return result;
         }
+
 
         public List<dynamic> GetColumns(string tableName)
         {
@@ -486,36 +489,47 @@ namespace EM.Entities.Repositories
 
         public List<AuditSection> GetAuditTypes()
         {
+            var auditTypes = QueryAuditTypes() ?? new List<AuditSection>();
+            return auditTypes;
+        }
+
+        public AuditSection GetAuditType(int? auditTypeId)
+        {
+            var auditType = QueryAuditTypes(auditTypeId).FirstOrDefault() ?? new AuditSection();
+            return auditType;
+        }
+
+        private List<AuditSection> QueryAuditTypes(int? auditTypeId = null)
+        {
+            var predicate = PredicateBuilder.True<AH_AUDIT_TYPE>();
+            if (auditTypeId.HasValue) predicate = predicate.And(a => a.TYPEID == auditTypeId);
+
+            var types = context.AH_AUDIT_TYPE.AsExpandable().Where(a => a.TYPEID == auditTypeId).ToList();
+
             List<AuditSection> sectionList = new List<AuditSection>();
-            var types = context.AH_AUDIT_TYPE.Where(x => x.ISVISIBLE == "Y").ToList();
-            foreach (var type in types)
+            types.ForEach(type =>
             {
                 List<AuditNode> nodeList = new List<AuditNode>();
-                var nodes = context.AH_AUDIT_TYPE_NODE.Where(x => x.TYPEID == type.TYPEID).ToList();
-                foreach (var node in nodes)
+                nodeList.AddRange(context.AH_AUDIT_TYPE_NODE.Where(x => x.TYPEID == type.TYPEID).Select(node => new AuditNode
                 {
-                    nodeList.Add(new AuditNode
-                    {
-                        filters = node.FILTERS,
-                        name = node.NAME,
-                        nodeId = node.NODEID,
-                        parentNodeId = node.PARENTNODEID,
-                        tableName = node.TABLENAME,
-                        typeId = node.TYPEID
-                    });
-                }
+                    Filters = node.FILTERS,
+                    Name = node.NAME,
+                    NodeId = node.NODEID,
+                    ParentNodeId = node.PARENTNODEID,
+                    TableName = node.TABLENAME,
+                    TypeId = node.TYPEID
+                }));
                 sectionList.Add(new AuditSection
                 {
-                    type = new AuditType
+                    Type = new AuditType
                     {
-                        typeName = type.TYPENAME,
-                        typeOrder = type.TYPEORDER,
-                        typeId = type.TYPEID
+                        TypeName = type.TYPENAME,
+                        TypeOrder = type.TYPEORDER,
+                        TypeId = type.TYPEID
                     },
-                    nodeList = nodeList
+                    NodeList = nodeList
                 });
-            }
-
+            });
             return sectionList;
         }
 
