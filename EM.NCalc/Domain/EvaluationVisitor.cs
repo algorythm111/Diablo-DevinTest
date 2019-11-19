@@ -1532,6 +1532,33 @@ namespace EM.NCalc.Domain
 
                 #endregion
 
+                #region ISBLANK
+                case "ISBLANK":
+
+                    CheckCase("ISBLANK", function.Identifier.Name);
+
+                    if (function.Expressions.Length < 1)
+                        throw new ArgumentException("ISNULL() takes at least 1 arguments");
+
+                    if (SkipActualEvaluation)
+                    {
+                        ExcelNativeFormulaResult = "ISBLANK(" + GetNativeExcelFormula(function.Expressions[0]) + ")";
+                    }
+                    else
+                    {
+                        object objVal = Evaluate(function.Expressions[0]);
+
+                        if (objVal == null)
+                            Result = true;
+                        else if (objVal != null && string.IsNullOrEmpty(objVal.ToString()))
+                            Result = true;
+                        else
+                            Result = false;
+                    }
+                    break;
+
+                #endregion
+
                 #region LIKE
                 case "LIKE":
 
