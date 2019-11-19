@@ -4,10 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.BusinessLogic.Orders
+namespace EM.BusinessLogic.Orders.Enums
 {
-    public class CancelPendingOrderRequest
+    public enum LimitOrderChangeType
     {
-        public decimal OrderId { get; set; }
+        LimitOrderPriceChange = 1
     }
 }

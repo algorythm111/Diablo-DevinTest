@@ -1,0 +1,33 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Orders
+{
+    public class CancelOrderResult
+    {
+        public bool Success { get; set; }
+        public List<string> Errors { get; set; }
+        public CancelOrderResult()
+        {
+            Errors = new List<string>();
+        }
+
+        public static CancelOrderResult CreateErrorResult(params string[] errors)
+        {
+            var result = new CancelOrderResult() { Success = false };
+            result.Errors.AddRange(errors);
+            return result;
+        }
+
+        public static CancelOrderResult CreateSuccessResult()
+        {
+            return new CancelOrderResult()
+            {
+                Success = true
+            };
+        }
+    }
+}

@@ -16,6 +16,8 @@ namespace EM.BusinessLogic.Orders
         public bool LimitOrderEnabled { get; set; }
         public bool GtcOrderEnabled { get; set; }
         public bool TickSizeEnabled { get; set; }
+        public decimal CompanyBrokerId { get; set; }
+        public bool CanChangeLimitOrder { get; set; }
 
         public BrokerOrderSetup()
         { }

@@ -585,9 +585,9 @@
     <Compile Include="Notifications\TypeCodeData\Onboarding.cs" />
     <Compile Include="Notifications\Validation\NotificationTokenValidator.cs" />
     <Compile Include="Orders\BrokerOrderSetup.cs" />
-    <Compile Include="Orders\CancelPendingOrderRequest.cs" />
-    <Compile Include="Orders\ChangeLimitOrderRequest.cs" />
+    <Compile Include="Orders\CancelOrderResult.cs" />
     <Compile Include="Orders\ChangeLimitOrderResult.cs" />
+    <Compile Include="Orders\Enums\LimitOrderChangeType.cs" />
     <Compile Include="PartnerIntegration\Partner.cs" />
     <Compile Include="PerformanceMonitor\BdbiDailyDetail.cs" />
     <Compile Include="PerformanceMonitor\BdbiCacheLoads.cs" />
@@ -1362,9 +1362,7 @@
   <ItemGroup>
     <WCFMetadataStorage Include="Service References\FIXServiceReference\" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Orders\Enums\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
