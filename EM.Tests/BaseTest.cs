@@ -98,6 +98,7 @@ namespace EM.Tests
         public LongSharesEnumTranslator LongSharesEnumTranslator => _container.GetInstance<LongSharesEnumTranslator>();
         public TaxEnumTranslator TaxEnumTranslator => _container.GetInstance<TaxEnumTranslator>();
         public TransactionEnumTranslator TransactionEnumTranslator => _container.GetInstance<TransactionEnumTranslator>();
+        public OrderRepository OrderRepository => _container.GetInstance<OrderRepository>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -195,6 +196,7 @@ namespace EM.Tests
             container.Register<TaxEnumTranslator, TaxEnumTranslator>(Lifestyle.Scoped);
             container.Register<TransactionEnumTranslator, TransactionEnumTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
+            container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));

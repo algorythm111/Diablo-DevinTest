@@ -854,6 +854,7 @@
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\Infrastructure\ConversionCalculator.cs" />
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
+    <Compile Include="Repositories\OrderRepository.cs" />
     <Compile Include="Repositories\SeedCapitalPaymentsRepository.cs" />
     <Compile Include="Repositories\FeatureRepository.cs" />
     <Compile Include="Repositories\LongSharesRepository.cs" />
