@@ -37,7 +37,7 @@
                             "<date-picker-input input-id=\"endDate\" input-name=\"endDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
                 },
                 {
-                    field: 'fiscalPeriodFrequency', displayName: 'PERIOD', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, editableCellTemplate: 'ui-grid/dropdownEditor',
+                    field: 'fiscalPeriodFrequency', displayName: 'PERIOD', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, editableCellTemplate: 'ui-grid/dropdownEditor', cellFilter: 'emptySelectFilter',
                     editDropdownOptionsArray: [
                         { id: 'Monthly', value: 'Monthly' },
                         { id: 'Quarterly', value: 'Quarterly' },

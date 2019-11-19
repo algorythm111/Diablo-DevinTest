@@ -1453,20 +1453,6 @@ namespace EM.Entities.Repositories
             context.Database.ExecuteSqlCommand(
                 "BEGIN PKG_EMS_RS_AWARD.AutoCreatePerformanceSchedule(InAwardID => :InAwardID,InAwardGroup => :InAwardGroup,Inlastmoduserid => :Inlastmoduserid,InMinfactor => :InMinfactor,InMaxfactor => :InMaxfactor,InMetricName => :InMetricName);END;",
                 parameters);
-
-            p1 = new OracleParameter("minperffactor", minPossibleMultiplier);
-            p2 = new OracleParameter("maxperffactor", maxPossibleMultiplier);
-            p3 = new OracleParameter("metricname", metricName);
-            p4 = new OracleParameter("rsawardid", awardId);
-            parameters = new[] { p1, p2, p3, p4 };
-            var cmd = new StringBuilder();
-            cmd.Append("update ems_rs_award a set a.perfscheduleid = ");
-            cmd.Append(
-                " (select min(s.perfscheduleid) from ems_perf_schedule s, ems_perf_segment_metric m where VESTINGTEMPLATEID = a.vestingtemplateid and s.perfscheduleid = m.perfscheduleid and m.minperffactor = :minperffactor and m.maxperffactor = :maxperffactor and m.metricname = :metricname) ");
-            cmd.Append(" where a.rsawardid = :rsawardid and a.vestingtemplateid is not null and a.vestingtemplateid > 0");
-
-            // add the performance schedule ID
-            context.Database.ExecuteSqlCommand(cmd.ToString(), parameters);
         }
 
         /// <summary>

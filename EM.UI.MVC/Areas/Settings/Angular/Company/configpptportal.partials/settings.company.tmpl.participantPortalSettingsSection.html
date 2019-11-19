@@ -47,7 +47,7 @@
                         <select name="name"
                                 ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.shareQuantityRoundingTreatment"
                                 class="form-control input-sm" element-modifier="inputValModifier"
-                                ng-options="item as item.displayValue for item in ctrl.roundingTreatments track by item.id"
+                                ng-options="item.id as item.displayValue for item in ctrl.roundingTreatments"
                                 id="shareQuantityRoundingTreatmentList"></select>
                     </div>
                 </div>
@@ -67,7 +67,7 @@
                         <select name="name"
                                 ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.stockPriceRoundingTreatment"
                                 class="form-control input-sm" element-modifier="inputValModifier"
-                                ng-options="item as item.displayValue for item in ctrl.roundingTreatments track by item.id"
+                                ng-options="item.id as item.displayValue for item in ctrl.roundingTreatments"
                                 id="stockPriceRoundingTreatmentList"></select>
                     </div>
                 </div>
@@ -87,7 +87,7 @@
                         <select name="name"
                                 ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.decimalization.dollarAmountRoundingTreatment"
                                 class="form-control input-sm" element-modifier="inputValModifier"
-                                ng-options="item as item.displayValue for item in ctrl.roundingTreatments track by item.id"
+                                ng-options="item.id as item.displayValue for item in ctrl.roundingTreatments"
                                 id="dollarAmountRoundingTreatmentList"></select>
                     </div>
                 </div>
@@ -100,6 +100,13 @@
                     <input type="checkbox" name="showRSTaxElectionWizard" id="showRSTaxElectionWizard" element-modifier="inputValModifier"
                            ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.showRSTaxElectionWizard" />
                     <label class="control-label" for="showRSTaxElectionWizard"> Enable RS Tax Election</label>
+                </div>
+            </div>
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" name="enableGrantAcceptance" id="enableGrantAcceptance" element-modifier="inputValModifier"
+                           ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.enableGrantAcceptance" />
+                    <label class="control-label" for="enableGrantAcceptance"> Enable Grant Acceptance</label>
                 </div>
             </div>
             <div class="form form-group">

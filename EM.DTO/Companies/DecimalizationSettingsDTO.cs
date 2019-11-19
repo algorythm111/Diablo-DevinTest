@@ -3,23 +3,28 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 
 namespace EM.DTO.Companies
 {
     public class DecimalizationSettingsDTO
     {
-        public class RoundingTreatmentValues
-        {
-            public RoundingTreatment Id { get; set; }
-            public string DisplayValue { get; set; }
-        }
-        public int ShareQuantityPrecision { get; set; }
-        public RoundingTreatmentValues ShareQuantityRoundingTreatment { get; set; }
+        [JsonProperty("shareQuantityPrecision")]
+        public int? ShareQuantityPrecision { get; set; }
 
-        public int stockPricePrecision { get; set; }
-        public RoundingTreatmentValues StockPriceRoundingTreatment { get; set; }
+        [JsonProperty("shareQuantityRoundingTreatment")]
+        public RoundingTreatment? ShareQuantityRoundingTreatment { get; set; }
 
-        public int dollarAmountPrecision { get; set; }
-        public RoundingTreatmentValues DollarAmountRoundingTreatment { get; set; }
+        [JsonProperty("stockPricePrecision")]
+        public int? StockPricePrecision { get; set; }
+
+        [JsonProperty("stockPriceRoundingTreatment")]
+        public RoundingTreatment? StockPriceRoundingTreatment { get; set; }
+
+        [JsonProperty("dollarAmountPrecision")]
+        public int? DollarAmountPrecision { get; set; }
+
+        [JsonProperty("dollarAmountRoundingTreatment")]
+        public RoundingTreatment? DollarAmountRoundingTreatment { get; set; }
     }
 }

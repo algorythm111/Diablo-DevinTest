@@ -266,7 +266,7 @@
     <Compile Include="Enums\FIXEngineReturnCode.cs" />
     <Compile Include="Enums\FixTransactionType.cs" />
     <Compile Include="Enums\OrderCancelReasonCode.cs" />
-    <Compile Include="Enums\RoundingTreatment.cs" />
+    <Compile Include="Companies\Enums\RoundingTreatment.cs" />
     <Compile Include="Equityholders\EquityHolderAccount.cs" />
     <Compile Include="Equityholders\ParticipantAdvisor.cs" />
     <Compile Include="Equityholders\EquityHolderDataRaw.cs" />
@@ -537,10 +537,12 @@
     <Compile Include="LongShares\LongSharesLotPptDto.cs" />
     <Compile Include="LongShares\LongSharesPptResponse.cs" />
     <Compile Include="LongShares\LotDetails.cs" />
+    <Compile Include="LongShares\LotOutstandingShares.cs" />
     <Compile Include="LongShares\LotTransaction.cs" />
     <Compile Include="LongShares\LotTransactionDetails.cs" />
     <Compile Include="LongShares\LotTransactionDetailsPptDto.cs" />
     <Compile Include="LongShares\LotTransactionSummary.cs" />
+    <Compile Include="LongShares\TransferIntoOrOutOfLotResponse.cs" />
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
     <Compile Include="LongShares\RSSaleRequests.cs" />
     <Compile Include="LongShares\RSReleaseRequest.cs" />

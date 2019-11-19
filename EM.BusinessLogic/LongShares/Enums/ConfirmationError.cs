@@ -60,6 +60,8 @@ namespace EM.BusinessLogic.LongShares.Enums
         [Description("Deposit ID not found")]
         DEPOSIT_ID_NOT_FOUND = 706,
         [Description("Deposit is already confirmed.")]
-        DEPOSIT_REQUEST_CONFIRMED = 707
+        DEPOSIT_REQUEST_CONFIRMED = 707,
+        [Description("Not enough shares in participant account")]
+        INSUFFICIENT_OUTSTANDING_SHARES = 708
     }
 }
