@@ -517,7 +517,7 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = "IFERROR(FIND(\"" + GetNativeExcelFormula(function.Expressions[0]) + "\"," + GetNativeExcelFormula(function.Expressions[1]) + "," + GetNativeExcelFormula(function.Expressions[2]) + " ),0)";
+                        ExcelNativeFormulaResult = "IFERROR(FIND(" + GetNativeExcelFormula(function.Expressions[0]) + "," + GetNativeExcelFormula(function.Expressions[1]) + "," + GetNativeExcelFormula(function.Expressions[2]) + " ),0)";
                     }
                     else
                     {
