@@ -679,6 +679,7 @@ namespace EM.Entities
         //audit
         public DbSet<AH_AUDIT_TYPE> AH_AUDIT_TYPE { get; set; }
         public DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
+        public DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -1261,6 +1262,7 @@ namespace EM.Entities
             //audit
             modelBuilder.Configurations.Add(new AH_AUDIT_TYPE_Configuration());
             modelBuilder.Configurations.Add(new AH_AUDIT_TYPE_NODE_Configuration());
+            modelBuilder.Configurations.Add(new AH_AUDIT_JOIN_INFO_Configuration());
         }
     }
 }

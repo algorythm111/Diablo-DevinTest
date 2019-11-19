@@ -462,6 +462,7 @@ namespace EM.Entities
         DbSet<TOKEN_VALIDITY> TOKEN_VALIDITY { get; set; }
         DbSet<AH_AUDIT_TYPE> AH_AUDIT_TYPE { get; set; }
         DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
+        DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
 
         // Seed Capital related DbSet properties
         DbSet<EmsSeedCapital>                 SeedCapital               { get; set; }
