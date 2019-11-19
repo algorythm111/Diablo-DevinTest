@@ -224,5 +224,42 @@ namespace EM.Tests.RepositoryTests
             var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam,153752);
             Assert.NotNull(rec);
         }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetAuditTableRecordsVestingScheduleSegmentChildC003Test()
+        {
+            var auditParam = new AuditParam
+            {
+                TableName = "ah_bs_vesting_sched_seg",
+                JoinInfoList = new List<AuditJoinInfo>(),
+                IsCompnayfilter = false
+            };
+
+            var joinInfo = new AuditJoinInfo
+            {
+                Alias = "bs__ems_vesting_sched_segment",
+                TableName = "bs__ems_vesting_schedule",
+                AuditTableName = "ah_bs_vesting_schedule",
+                Join = "a.vestingscheduleid = bs__ems_vesting_sched_segment.vestingscheduleid",
+                DefaultSelect = "vestingscheduleid"
+            };
+
+            var joinInfo1 = new AuditJoinInfo
+            {
+                Alias = "ems_rs_award",
+                TableName = "ems_rs_award",
+                AuditTableName = "ah_rs_award",
+                Join = "bs__ems_vesting_sched_segment.vestingscheduleid = ems_rs_award.vestingscheduleid and ems_rs_award.companyid = :companyId",
+                DefaultSelect = "vestingscheduleid, companyid"
+            };
+
+            auditParam.JoinInfoList.Add(joinInfo); 
+            auditParam.JoinInfoList.Add(joinInfo1); 
+
+
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam,153752);
+            Assert.NotNull(rec);
+        }
     }
 }

@@ -3,9 +3,9 @@ namespace EM.BusinessLogic.Audits
 {
     public class AuditType
     {
-        public decimal typeId { get; set; }
-        public decimal typeOrder { get; set; }
-        public string typeName { get; set; }
-        public string isVisible { get; set; }
+        public decimal TypeId { get; set; }
+        public decimal TypeOrder { get; set; }
+        public string TypeName { get; set; }
+        public string IsVisible { get; set; }
     }
 }
