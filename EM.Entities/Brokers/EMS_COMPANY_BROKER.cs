@@ -109,6 +109,13 @@ namespace EM.Entities.Brokers
         [StringLength(1)]
         public string SHAREORDOLLARAMOUNTCODE { get; set; }
 
+        [StringLength(1)]
+        public string SUPPORTMINPRICEINCREMENTFLAG { get; set; }
+
+        public decimal? MINPRICEINCREMENT { get; set; }
+
+        public string MINPRICEINCREMENTERRORMSG { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual EMS_BROKER EMS_BROKER { get; set; }

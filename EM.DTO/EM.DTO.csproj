@@ -214,7 +214,6 @@
     <Compile Include="LongShares\RSSalesConfirmationDTO.cs" />
     <Compile Include="LongShares\RSSalesConfirmationRequestsDTO.cs" />
     <Compile Include="LongShares\RSSalesConfirmationResponseDTO.cs" />
-    <Compile Include="LongShares\SaleOrderType.cs" />
     <Compile Include="LongShares\SharesDepositConfirmedDTO.cs" />
     <Compile Include="LongShares\LotDTO.cs" />
     <Compile Include="LongShares\SharesDepositConfirmedResponseDTO.cs" />
@@ -232,6 +231,7 @@
     <Compile Include="Lookup\LookupValueDTO.cs" />
     <Compile Include="Notifications\NotificationTokenAttemptResultDTO.cs" />
     <Compile Include="Notifications\NotificationTokenDTO.cs" />
+    <Compile Include="Orders\SaleOrderType.cs" />
     <Compile Include="PartnerIntegration\PartnerDTO.cs" />
     <Compile Include="Reports\BatchReportDTO.cs" />
     <Compile Include="Reports\BatchReportEntryDTO.cs" />

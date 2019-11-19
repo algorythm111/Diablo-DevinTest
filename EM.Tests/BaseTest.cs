@@ -98,7 +98,6 @@ namespace EM.Tests
         public LongSharesEnumTranslator LongSharesEnumTranslator => _container.GetInstance<LongSharesEnumTranslator>();
         public TaxEnumTranslator TaxEnumTranslator => _container.GetInstance<TaxEnumTranslator>();
         public TransactionEnumTranslator TransactionEnumTranslator => _container.GetInstance<TransactionEnumTranslator>();
-        public OrderRepository OrderRepository => _container.GetInstance<OrderRepository>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 

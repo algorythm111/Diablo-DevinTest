@@ -13,6 +13,7 @@ using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.LongShares;
+using EM.DTO.Orders;
 using EM.Entities.Exercises;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
