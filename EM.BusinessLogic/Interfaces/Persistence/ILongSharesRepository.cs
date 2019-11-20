@@ -32,5 +32,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string ExportAllLongShares(int companyId, int roleId);
         CoverResponse GetCoverResponse(int userId, string depositIds);
         bool HasCashBalance(int companyId, int equityHolderId, int exerciseId);
+        bool HasActiveLots(int companyId, int equityholderId, int sourceId);
     }
 }

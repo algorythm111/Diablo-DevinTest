@@ -149,5 +149,20 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(result);
             return response;
         }
+
+        /// <summary>
+        /// check if equityholder has enough cash balance for the exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
+        [Route("hasActiveLots")]
+        [ResponseType(typeof(bool))]
+        public HttpResponseMessage HasActiveLots(int equityholderId, int sourceId)
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            bool hasActiveLots = _longSharesRepository.HasActiveLots(companyId, equityholderId, sourceId);
+            return Request.CreateResponse(hasActiveLots);
+        }
     }
 }

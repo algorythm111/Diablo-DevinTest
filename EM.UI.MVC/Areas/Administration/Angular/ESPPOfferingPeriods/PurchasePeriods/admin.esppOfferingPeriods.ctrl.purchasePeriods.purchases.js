@@ -391,19 +391,36 @@
                  var alert = {
                      type: 'info',
                      message: 'Deleting ' + vm.selectedRows.length + ' purchase(s)...'
-                 }
+                 };
                  var alert2 = {
                      type: 'danger',
                      message: ''
-                 }
+                 };
                  uiAlertsService.addNewAlert(alert);
                  var promises = [];
                  var selectedDeletedRows = 0;
                  vm.selectedRows.forEach(function (purchase) {
                      if (purchase.approved == "Yes")
                      {
-                         selectedDeletedRows++;
-                         promises.push(adminEsppOfferingPeriodsService.deletePurchase(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, purchase.id));
+                         var hasActiveLotsPromise = vm.offeringPeriodsSvc.hasActiveLots(equityholderId, purchase.id);
+                         hasActiveLotsPromise.then(function (result) {
+                             if (result.value == true) {
+                                 uiAlertsService.addNewAlert({
+                                     type: 'error',
+                                     message: 'The selected transaction has associated long shares lots.  The lots must first be deleted to complete this action.'
+                                 });
+                             }
+                             else {
+                                 selectedDeletedRows++;
+                                 promises.push(adminEsppOfferingPeriodsService.deletePurchase(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, purchase.id));
+                             }
+                         });
+                         hasActiveLotsPromise.catch(function (errors) {
+                             modalAlertService.clearAlerts();
+                             modalAlertService.createErrorAlert(errors);
+                         });
+                         hasActiveLotsPromise.finally(function () {
+                         });
                      }
                  });
 
