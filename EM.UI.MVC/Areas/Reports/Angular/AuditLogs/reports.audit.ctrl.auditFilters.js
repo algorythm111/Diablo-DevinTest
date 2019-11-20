@@ -47,10 +47,10 @@
 
         vm.buildFilters = function () {
             vm.filters = [];
-            if(vm.service.nodeSelected != null) {
+            if(vm.service.nodeSelected !== null) {
                 vm.service.tableTypes = [];
                 var current = vm.service.nodeSelected.nodeDataItem;
-                while (current != null) {
+                while (current !== null) {
                     var node = current.data;
                     if (!vm.isSupport) {
                         node.keys = node.keys.filter(function(value) {
@@ -95,8 +95,7 @@
                             keys: node.filters.split(',')
                         });
                     });
-                    
-                    if (iIndex === 1) {
+                    if (iIndex === 0) {
                         vm.service.treeSelected = vm.service.treeTypes[item.type.typeName];
                     }
                 });
