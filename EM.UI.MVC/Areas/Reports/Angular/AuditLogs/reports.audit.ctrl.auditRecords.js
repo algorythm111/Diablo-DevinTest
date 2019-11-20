@@ -39,31 +39,31 @@
             });
         };
 
-        vm.dataPager = function(pageSize, pageNum, asOfDate, filters, sort) {
-            if (vm.filters) {
-                // Add intial filters
+        vm.dataPager = function(pageSize, pageNum, asOfDate, filters, sort) { 
+            if (!filters) {
+                filters = vm.filters;
             }
             var promise = vm.service.loadAuditRecords(pageSize, pageNum, filters, sort);
             return promise;
         };
 
         vm.init = function() {
-            // Testing login page after this, throws error if not done right
-            //var storagePrefix = "ui-grid-" + $location.absUrl();
-            //$sessionStorage[storagePrefix] = null;
-            //Object.keys(storagePrefix)
-            //        .forEach(function(val) {
-            //            if (val.indexOf("_filter") > -1) {
-            //                uiGridStorage[val] = null;
-            //            }
-            //        });
+            // Remove cached data
+            var storagePrefix = "ui-grid-" + $location.absUrl();
+            $sessionStorage[storagePrefix] = {
+                availableCols: [],
+                columnDefs: [],
+                selectedCols: []
+            }
 
-            Object.values(vm.service.filterValues).forEach(function(entry) {
-                Object.entries(entry).forEach(function(keyVal) {
-                    if (keyVal[0] && keyVal[1]) {
+            Object.entries(vm.service.filterValues).forEach(function(keyVal) {
+                if (keyVal[0] && keyVal[1]) {
+                    if(keyVal[0] === "TRANSDATE") {
+                        vm.filters[keyVal[0]] = keyVal[1];
+                    } else {
                         vm.filters[keyVal[0]] = [keyVal[1]];
-                    };
-                });
+                    }
+                } 
             });
 
             vm.service.loadColumnDef().then(function (results) {
