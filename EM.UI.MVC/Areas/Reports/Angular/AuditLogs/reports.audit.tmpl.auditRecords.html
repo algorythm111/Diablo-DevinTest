@@ -1,11 +1,11 @@
-﻿<div class="row title-bar">
+﻿<!--<div class="row title-bar">
     <div class="col-sm-4 pull-left">
         <h1>
             <a style="color: gray">Audit Records</a>
         </h1>
     </div>
-</div>
-<div class="row">
+</div>-->
+<!--<div class="row">
     <div class="card-body">
         <div class="col-sm-3">
             <div class="form form-group">
@@ -17,9 +17,9 @@
             </div>
         </div>
     </div>
-</div>
-<div>
-    <list-page name="{{ctrl.service.tableSelected}}"
+</div>-->
+<div class="tabbedList">
+    <list-page name="Audit Records for {{ctrl.service.nodeSelected.nodeDataItem.data.table}}"
                dataPager="ctrl.dataPager"
                actionlist="ctrl.actionList"
                columndefs="ctrl.columnDefs"

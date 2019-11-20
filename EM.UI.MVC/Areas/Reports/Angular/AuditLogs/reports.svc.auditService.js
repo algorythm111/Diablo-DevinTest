@@ -26,21 +26,16 @@
             $state.go("Filters");
         };
 
-        vm.loadColumnDef = function() {
+        vm.loadColumnDef = function () {
             return vm.gateway.getColumnDefinitions(vm.tableSelected);
         };
 
-        vm.loadAuditRecords = function (pageSize, pageNum, filters) {
-            return vm.gateway.getAuditRecords(pageSize, pageNum, {
-                 TableName: vm.tableSelected,
-                 JoinInfo: null,
-                 Filters: null
-            },
-            JSON.stringify(filters));
-        }
+        vm.loadAuditRecords = function (pageSize, pageNum, filters, sort) {
+            return vm.gateway.getAuditRecords(pageSize, pageNum, vm.nodeSelected.nodeDataItem.id, JSON.stringify(filters), sort);
+        };
 
-        vm.loadAuditTypes = function() {
+        vm.loadAuditTypes = function () {
             return vm.gateway.getAuditTypes();
-        }
+        };
     }
 })();

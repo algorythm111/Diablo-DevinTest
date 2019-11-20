@@ -37,15 +37,17 @@
                         <button type="button"
                                 class="btn btn-primary btn-big"
                                 ng-disabled="headerCtrl.service.currentState.includes('Filters')"
-                                ng-click="headerCtrl.service.previousStep()">CHANGE FILTERS</button>
+                                ng-click="headerCtrl.service.previousStep()">
+                            CHANGE FILTERS
+                        </button>
                     </div>
-                    
+
                 </div>
             </div>
 
         </div>
-        
-        <div class="row-spacer"></div>
+
+        @*<div class="row-spacer"></div>
         <div class="container static-header-view-container full-width">
             <treasure-overlay-spinner active="!headerCtrl.service.isInitialized">
                 <div class="row">
@@ -56,6 +58,19 @@
                     </div>
                 </div>
             </treasure-overlay-spinner>
+        </div>*@
+
+        <div class="container-fluid container-fluid-padded static-header-view-container">
+            <treasure-overlay-spinner active="!headerCtrl.service.isInitialized">
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <div ui-view></div>
+
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
         </div>
+
     </div>
 </div>
