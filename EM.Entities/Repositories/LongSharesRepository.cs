@@ -2966,7 +2966,9 @@ namespace EM.Entities.Repositories
                 companyIdParam, userIdParam, outNextOrderSeqNoParam);
             int orderSeqNo = outNextOrderSeqNoParam.Value.ToInt();
 
-            string orderStatus = orderType == SaleOrderType.NA ? "F" : "P";
+            string orderStatus = orderType == SaleOrderType.NA ? 
+                _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Filled, useOracleCode: true) :
+                _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true);
 
             FixOrderType fixOrder = orderType == SaleOrderType.MKT ?
                 FixOrderType.Market : FixOrderType.Limit;

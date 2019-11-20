@@ -589,6 +589,7 @@
     <Compile Include="Orders\ChangeLimitOrderResult.cs" />
     <Compile Include="Orders\Enums\LimitOrderChangeType.cs" />
     <Compile Include="Orders\Enums\StockExchange.cs" />
+    <Compile Include="Orders\OrderMessageProvider.cs" />
     <Compile Include="PartnerIntegration\Partner.cs" />
     <Compile Include="PerformanceMonitor\BdbiDailyDetail.cs" />
     <Compile Include="PerformanceMonitor\BdbiCacheLoads.cs" />
