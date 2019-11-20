@@ -12,6 +12,7 @@ using EM.Entities.Brokers;
 using EM.Entities.Exercises;
 using System.Data;
 using System.Data.Entity;
+using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
 {
@@ -104,6 +105,16 @@ namespace EM.Entities.Repositories
         {
             return dbContext.EMS_ORDERS
                 .FirstOrDefault(o => o.ORDERID == orderId && o.COMPANYID == companyId && o.EQUITYHOLDERID == equityHolderId);
+        }
+
+        public virtual DateTime GetNextExchangeOpenDateTime(StockExchange stockExchange)
+        {
+            const string sql = @"select pkg_ems_stock_exchange.NEXT_EXCHANGE_OPEN_DATETIME_PT(:ExchangeID) from dual";
+            DateTime nextOpenDateTime = dbContext.Database.SqlQuery<DateTime>(
+                sql,
+                new OracleParameter(":ExchangeId", stockExchange.ToString()))
+                .FirstOrDefault();
+            return nextOpenDateTime;
         }
         #endregion
     }
