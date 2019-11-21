@@ -20,14 +20,14 @@
                     <div class="form form-group">
                         <label class="control-label" for="startDate">START DATE</label>
                         <date-picker-input input-id="startDate" input-name="startDate"
-                            date-model="ctrl.service.filterValues['TRANSDATE'][0]"></date-picker-input>
+                            date-model="ctrl.service.filterValues['transdate'][0]"></date-picker-input>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form form-group">
                         <label class="control-label" for="startDate">END DATE</label>
                         <date-picker-input input-id="endDate" input-name="endDate"
-                            date-model="ctrl.service.filterValues['TRANSDATE'][1]"></date-picker-input>
+                            date-model="ctrl.service.filterValues['transdate'][1]"></date-picker-input>
                     </div>
                 </div>
             </div>
@@ -38,7 +38,7 @@
                 <div class="col-md-5">
                     <label class="form-label">LOGINID</label>
                     <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['LOGINID']" id="loginid" />
+                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['ahloginid']" id="loginid" />
                     </div>
                 </div>
             </div>
@@ -49,13 +49,13 @@
                 <div class="col-md-6">
                     <label class="form-label">FIRST NAME</label>
                     <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['FIRSTNAME']" id="firstName" />
+                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['firstname']" id="firstName" />
                     </div>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">LAST NAME</label>
                     <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['LASTNAME']" id="lastName" />
+                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['lastname']" id="lastName" />
                     </div>
                 </div>
             </div>
@@ -67,7 +67,7 @@
                 <div class="col-md-6" ng-repeat="key in filter.keys">
                     <label class="form-label">{{key | uppercase}}</label>
                     <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[filter.name][key]" id="{{filter.name}}-{{key}}" />
+                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[key]" id="{{filter.name}}-{{key}}" />
                     </div>
                 </div>
                 </div> 
@@ -78,7 +78,7 @@
             <div class="card-body">
                 <div class="col-sm-6 align-center">
                     <button ng-click="ctrl.service.nextStep()" type="button" class="btn btn-primary btn-block btn-big">
-                            VIEW RECORDS
+                        VIEW RECORDS
                     </button>
                 </div>
             </div>
