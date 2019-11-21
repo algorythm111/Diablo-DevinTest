@@ -10,6 +10,7 @@ namespace EM.BusinessLogic.Orders
     {
         public bool Success { get; set; }
         public List<string> Errors { get; set; }
+        public decimal? FixOrderId { get; set; }
         public CancelOrderResult()
         {
             Errors = new List<string>();
@@ -22,11 +23,12 @@ namespace EM.BusinessLogic.Orders
             return result;
         }
 
-        public static CancelOrderResult CreateSuccessResult()
+        public static CancelOrderResult CreateSuccessResult(decimal? fixOrderId = null)
         {
             return new CancelOrderResult()
             {
-                Success = true
+                Success = true,
+                FixOrderId = fixOrderId
             };
         }
     }

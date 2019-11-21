@@ -515,7 +515,6 @@
     <Compile Include="LongShares\AccountSecurity.cs" />
     <Compile Include="LongShares\BalanceAndPositions.cs" />
     <Compile Include="LongShares\BrokerFeeTier.cs" />
-    <Compile Include="LongShares\CancelFixResult.cs" />
     <Compile Include="LongShares\CoverData.cs" />
     <Compile Include="LongShares\CoverResponse.cs" />
     <Compile Include="LongShares\DepositConfResult.cs" />

@@ -50,6 +50,7 @@ namespace EM.Entities.Repositories
         private readonly ExerciseEnumTranslator _exerciseEnumTranslator;
         private readonly FeatureCodeEnumTranslator _featureCodeEnumTranslator;
         private readonly TransactionEnumTranslator _transactionEnumTranslator;
+        private readonly IOrderRepository _orderRepository;
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
         public const string LOT_SALE_INVALID_DTO_ERR = "LotSaleInvalidDtoError";
@@ -63,7 +64,8 @@ namespace EM.Entities.Repositories
             ITransactionRepository transactionRepository, LongSharesEnumTranslator longSharesEnumTranslator,
             IXignite xignite, IFIXService fixService, AwardEnumTranslator awardEnumTranslator,
             ExerciseEnumTranslator exerciseEnumTranslator, FeatureCodeEnumTranslator featureCodeEnumTranslator,
-            TaxEnumTranslator taxEnumTranslator, TransactionEnumTranslator transactionEnumTranslator) : base(databaseContext)
+            TaxEnumTranslator taxEnumTranslator, TransactionEnumTranslator transactionEnumTranslator,
+            IOrderRepository orderRepository) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -77,6 +79,7 @@ namespace EM.Entities.Repositories
             _exerciseEnumTranslator = exerciseEnumTranslator;
             _featureCodeEnumTranslator = featureCodeEnumTranslator;
             _transactionEnumTranslator = transactionEnumTranslator;
+            _orderRepository = orderRepository;
         }
 
         /// <summary>
@@ -3206,10 +3209,14 @@ namespace EM.Entities.Repositories
                 {
                     lotSaleInfo = GetLotSaleInfo(orderId);
                     currentOrderStatus = _transactionEnumTranslator.TranslateOrderStatus(lotSaleInfo.Order.STATUS, true);
-                    if (lotSaleInfo.FillAmount > 0)
+                    if (lotSaleInfo.UnreconciledShares > 0)
                     {
                         //Order has a unreconciled filled quantity
-                        DivvyFilledShares(lotUpdateManager, lotSaleInfo, currentOrderStatus == OrderStatus.Cancelled ? CancelCreateContext.Cancel : CancelCreateContext.None);
+                        var lotsToUpd = DivvyFilledShares(lotSaleInfo, currentOrderStatus == OrderStatus.Cancelled ? CancelCreateContext.Cancel : CancelCreateContext.None);
+                        foreach (var lot in lotsToUpd)
+                        {
+                            lotUpdateManager.Add(lot.CompanyId, lot.LotId);
+                        }
                     }
 
                     if (currentOrderStatus == OrderStatus.Cancelled && lotSaleInfo.SaleRecords != null)
@@ -3262,7 +3269,11 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    DivvyFilledShares(lotUpdateManager, GetLotSaleInfo(orderId));
+                    var lotsToUpd = DivvyFilledShares(GetLotSaleInfo(orderId));
+                    foreach (var lot in lotsToUpd)
+                    {
+                        lotUpdateManager.Add(lot.CompanyId, lot.LotId);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -3314,7 +3325,11 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    CancelLotSaleOrder(lotUpdateManager, GetLotSaleInfo(orderId), -121, ExerciseCancellationReason.OrderExpired);
+                    var lotsToUpd = CancelLotSaleOrder(GetLotSaleInfo(orderId), -121, ExerciseCancellationReason.OrderExpired);
+                    foreach (var lot in lotsToUpd)
+                    {
+                        lotUpdateManager.Add(lot.CompanyId, lot.LotId);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -3324,7 +3339,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        private void CancelLotSaleOrder(LotUpdateManager lotUpdateManager, LotSaleInfo lotSaleInfo, decimal userId, ExerciseCancellationReason reason)
+        private List<CompanyLotToUpdate> CancelLotSaleOrder(LotSaleInfo lotSaleInfo, decimal userId, ExerciseCancellationReason reason)
         {
             if (lotSaleInfo == null)
             {
@@ -3344,16 +3359,14 @@ namespace EM.Entities.Repositories
                 //FIX messages are not sent if...
                 //   Canceled reason is the order has expired
                 //   AND "STOPFIXEXPIRELIMITCANCELORDMSG" is 'Y' (default in 'N')
-                var supressFixMessage = reason == ExerciseCancellationReason.OrderExpired
-                        && lotSaleInfo.Order.BROKERID.HasValue
-                        && "Y".Equals(
-                            context.EMS_COMPANY_BROKERS.Where(x => x.COMPANYID == lotSaleInfo.Order.COMPANYID
-                                && x.BROKERID == lotSaleInfo.Order.BROKERID.Value).Select(x => x.STOPFIXEXPIRELIMITCANCELORDMSG).FirstOrDefault()
-                            , StringComparison.InvariantCultureIgnoreCase);
+                var brokerSetup = _orderRepository.GetBrokerSetupForOrders(
+                    lotSaleInfo.Order.BROKERID.GetValueOrDefault(),
+                    lotSaleInfo.Order.COMPANYID);
+                var suppressFixMessage = reason == ExerciseCancellationReason.OrderExpired && brokerSetup.SupressFixMessage;
+                var dto = lotSaleInfo.Order.EMS_FIX_ORDER.MapToDto();
+                var cancelFixResult = _orderRepository.CancelFixOrder(dto, userId, suppressFixMessage);
 
-                var cancelFixResult = CancelFixOrder(lotSaleInfo.Order.EMS_FIX_ORDER, userId, supressFixMessage);
-
-                if (cancelFixResult.Successful)
+                if (cancelFixResult.Success)
                 {
                     if (cancelFixResult.FixOrderId.HasValue && reason != ExerciseCancellationReason.OrderExpired)
                     {
@@ -3367,15 +3380,17 @@ namespace EM.Entities.Repositories
                 {
                     lotSaleInfo.Order.CANCELLATIONREASONID = _exerciseEnumTranslator.TranslateExerciseCancellationReason(ExerciseCancellationReason.SystemError);
                     lotSaleInfo.Order.STATUS = _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.ErroredOut, useOracleCode: true);
-                    lotSaleInfo.Order.STATUSMESSAGE = cancelFixResult.Messages;
+                    lotSaleInfo.Order.STATUSMESSAGE = string.Join(", ", cancelFixResult.Errors.ToArray());
                 }
             }
 
-            if (lotSaleInfo.FillAmount > 0)
+            List<CompanyLotToUpdate> companyLotsToUpd = null;
+            if (lotSaleInfo.UnreconciledShares > 0)
             {
-                DivvyFilledShares(lotUpdateManager, lotSaleInfo, cancelCreateContext);
+                companyLotsToUpd = DivvyFilledShares(lotSaleInfo, cancelCreateContext);
             }
 
+            // cancel long share sale transactions
             if (lotSaleInfo.SaleRecords != null)
             {
                 var transactionStatusPending = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
@@ -3390,7 +3405,6 @@ namespace EM.Entities.Repositories
                         sale.LASTMODUSERID = userId;
                         sale.STATUS = saleStatus;
                     }
-
                 }
                 else
                 {
@@ -3402,132 +3416,16 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
+            return companyLotsToUpd;
         }
 
-        private CancelFixResult CancelFixOrder(EMS_FIX_ORDER fixOrder, decimal userId, bool supressFixMessage = false)
+        private List<CompanyLotToUpdate> DivvyFilledShares(LotSaleInfo saleInfo, CancelCreateContext cancelCreateContext = CancelCreateContext.None)
         {
-            var result = new CancelFixResult();
-            var messages = new Lazy<List<string>>();
-            if (fixOrder == null)
-            {
-                throw new ArgumentNullException(nameof(fixOrder));
-            }
-            result.Successful = true;
-            if (string.IsNullOrWhiteSpace(fixOrder.FIXMESSAGETYPE))
-            {
-                result.Successful = false;
-                messages.Value.Add($"FIX order message type \"{fixOrder.FIXMESSAGETYPE ?? "null"}\" is invalid. Cancellation prohibited.");
-            }
-            else if (_transactionEnumTranslator.TranslateFixMessageType(fixOrder.FIXMESSAGETYPE) == FixMessageType.OrderCancel)
-            {
-                result.Successful = false;
-                messages.Value.Add($"Cancellation of FIX order message type {fixOrder.FIXMESSAGETYPE} ({nameof(FixMessageType.OrderCancel)}) prohibited.");
-            }
-            if (string.IsNullOrWhiteSpace(fixOrder.STATUS))
-            {
-                result.Successful = false;
-                messages.Value.Add($"FIX order status \"{fixOrder.FIXMESSAGETYPE ?? "null"}\" is invalid. Cancellation prohibited.");
-            }
-            else if (_transactionEnumTranslator.TranslateFixOrderStatus(fixOrder.STATUS) == FixOrderStatus.Complete)
-            {
-                result.Successful = false;
-                messages.Value.Add($"Cancellation of FIX order status {fixOrder.STATUS} ({nameof(FixOrderStatus.Complete)}) prohibited.");
-            }
-            if (fixOrder.BROKERID.HasValue)
-            {
-                if (string.IsNullOrWhiteSpace(context.EMS_FIX_BROKER_SESSIONS.Where(x => x.BROKERID == fixOrder.BROKERID.Value).Select(x => x.SESSIONID).FirstOrDefault()))
-                {
-                    result.Successful = false;
-                    messages.Value.Add($"FIX session not found for broker ID {fixOrder.BROKERID.Value}. Cancellation prohibited.");
-                }
-            }
-            else
-            {
-                result.Successful = false;
-                messages.Value.Add($"FIX order broker ID is null. Cancellation prohibited.");
-            }
-
-            if (!result.Successful)
-            {
-                result.Messages = string.Join(", ", messages);
-                return result;
-            }
-
-            if (_transactionEnumTranslator.TranslateFixOrderStatus(fixOrder.STATUS) != FixOrderStatus.Pending && !supressFixMessage)
-            {
-                result.FixOrderId = context.Database.SqlQuery<decimal>("select seq_ems_fix_order.nextval from dual").FirstOrDefault();
-                var newFixOrder = new EMS_FIX_ORDER()
-                {
-                    ACCOUNTNUMBER = fixOrder.ACCOUNTNUMBER,
-                    BROKERID = fixOrder.BROKERID,
-                    BROKERNAME = fixOrder.BROKERNAME,
-                    COMPANYID = fixOrder.COMPANYID,
-                    FIXMESSAGETYPE = _transactionEnumTranslator.TranslateFixMessageType(FixMessageType.OrderCancel),
-                    FIXORDERID = result.FixOrderId.Value,
-                    LASTMODDATETIME = DateTime.Now,
-                    LASTMODUSERID = userId,
-                    ORDERID = fixOrder.ORDERID,
-                    ORIGINALFIXORDERID = fixOrder.FIXORDERID,
-                    //PARTIALFILLEDQUANTITY = fixOrder.FILLEDQUANTITY,
-                    PARTIALFILLEDQUANTITY = 0,
-                    PARTIALFILLFIRSTFIXORDERID = fixOrder.FIXORDERID,
-                    PRICE = fixOrder.PRICE,
-                    SESSIONID = fixOrder.SESSIONID,
-                    //SHAREQUANTITY = fixOrder.SHAREQUANTITY - fixOrder.FILLEDQUANTITY,
-                    SHAREQUANTITY = fixOrder.SHAREQUANTITY,
-                    SIDE = _transactionEnumTranslator.TranslateFixSide(FixSide.Sell),
-                    STATUS = _transactionEnumTranslator.TranslateFixOrderStatus(FixOrderStatus.Pending),
-                    TICKERSYMBOL = fixOrder.TICKERSYMBOL,
-                    TRANSACTIONDATETIME = DateTime.Now,
-                    TRANSACTIONID = fixOrder.TRANSACTIONID,
-                    TRANSACTIONTYPEID = fixOrder.TRANSACTIONTYPEID
-                };
-                context.EMS_FIX_ORDERS.Add(newFixOrder);
-                context.EMS_FIX_ORDER_LOG.Add(new EMS_FIX_ORDER_LOG()
-                {
-                    ACCOUNTNUMBER = newFixOrder.ACCOUNTNUMBER,
-                    BROKERID = newFixOrder.BROKERID,
-                    BROKERNAME = newFixOrder.BROKERNAME,
-                    COMPANYID = newFixOrder.COMPANYID,
-                    FIXMESSAGETYPE = newFixOrder.FIXMESSAGETYPE,
-                    FIXORDERID = newFixOrder.FIXORDERID,
-                    LASTMODDATETIME = newFixOrder.LASTMODDATETIME,
-                    LASTMODUSERID = newFixOrder.LASTMODUSERID,
-                    ORIGINALFIXORDERID = newFixOrder.ORIGINALFIXORDERID,
-                    PARTIALFILLEDQUANTITY = newFixOrder.PARTIALFILLEDQUANTITY,
-                    PARTIALFILLFIRSTFIXORDERID = newFixOrder.PARTIALFILLFIRSTFIXORDERID,
-                    PRICE = newFixOrder.PRICE,
-                    SEQUENCENUMBER = 1,
-                    SESSIONID = newFixOrder.SESSIONID,
-                    SHAREQUANTITY = newFixOrder.SHAREQUANTITY,
-                    SIDE = newFixOrder.SIDE,
-                    STATUS = newFixOrder.STATUS,
-                    TICKERSYMBOL = newFixOrder.TICKERSYMBOL,
-                    TIMESTAMP = DateTime.Now,
-                    TRANSACTIONDATETIME = newFixOrder.TRANSACTIONDATETIME,
-                    TRANSACTIONID = newFixOrder.TRANSACTIONID,
-                    TRANSACTIONTYPEID = newFixOrder.TRANSACTIONTYPEID
-                });
-            }
-            else
-            {
-                fixOrder.STATUS = _transactionEnumTranslator.TranslateFixOrderStatus(FixOrderStatus.Complete);
-                fixOrder.BROKERSTATUS = "CANCELLED";
-                fixOrder.STATUSMESSAGE = "Cancelled";
-            }
-            return result;
-        }
-
-        private void DivvyFilledShares(LotUpdateManager lotUpdateManager, LotSaleInfo saleInfo, CancelCreateContext cancelCreateContext = CancelCreateContext.None)
-        {
-            if (lotUpdateManager == null)
-            {
-                throw new ArgumentNullException(nameof(lotUpdateManager));
-            }
             if (saleInfo == null)
             {
                 throw new ArgumentNullException(nameof(saleInfo));
             }
+            var companyLotsToUpdate = new List<CompanyLotToUpdate>();
             var cancelPendingStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.CancelPending);
             var pendingStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
             var soldStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold);
@@ -3546,38 +3444,43 @@ namespace EM.Entities.Repositories
                 //Iterate over the sale records that are not finished (ordered by lot ID, FIFO)
                 foreach (var sale in saleInfo.SaleRecords.Where(x => pendingStatus.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)
                         || cancelPendingStatus.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase))
-                    .OrderBy(x => x.EMS_LONG_SHARES_LOT.LOTID))
+                    .OrderBy(x => x.EMS_LONG_SHARES_LOT.LOTDATE))
                 {
-                    if (saleInfo.FillAmount <= 0) break; //No shares left to process
+                    if (saleInfo.UnreconciledShares <= 0) break; //No shares left to process
 
-                    lotUpdateManager.Add(saleInfo.Order.COMPANYID, sale.LOTID);
+                    companyLotsToUpdate.Add(new CompanyLotToUpdate()
+                    {
+                        CompanyId = saleInfo.Order.COMPANYID,
+                        LotId = sale.LOTID
+                    });
                     sale.FULFILLDATETIME = saleInfo.Order.EMS_FIX_ORDER.TRANSACTIONDATETIME ?? DateTime.Now;
                     sale.LASTMODDATETIME = DateTime.Now;
                     sale.SALEPRICE = saleInfo.Order.EMS_FIX_ORDER.PRICE;
                     sale.STATUS = soldStatus;
-                    if (sale.SHARESREQUESTED <= saleInfo.FillAmount)
+                    if (sale.SHARESREQUESTED <= saleInfo.UnreconciledShares)
                     {
                         //Fill amount completely fills sale record (possibly with left overs)
                         sale.SHARESFILLED = sale.SHARESREQUESTED;
-                        saleInfo.FillAmount -= sale.SHARESREQUESTED;
+                        saleInfo.UnreconciledShares -= sale.SHARESREQUESTED;
                     }
                     else
                     {
                         //Fill amount only fills part of the sale record resulting in a new sale record (split)
-                        sale.SHARESFILLED = saleInfo.FillAmount;
+                        sale.SHARESFILLED = saleInfo.UnreconciledShares;
                         CreateLongShareTransaction(new EMS_LONG_SHARES_TRANSACTION
                         {
                             DATETIMECREATED = DateTime.Now,
                             LASTMODDATETIME = DateTime.Now,
                             LOTID = sale.LOTID,
                             ORDERID = sale.ORDERID,
-                            SHARESREQUESTED = sale.SHARESREQUESTED - saleInfo.FillAmount,
+                            SHARESREQUESTED = sale.SHARESREQUESTED - saleInfo.UnreconciledShares,
                             STATUS = createdSaleStatus
                         }, LSTransactionType.Sale);
-                        saleInfo.FillAmount = 0;
+                        saleInfo.UnreconciledShares = 0;
                     }
                 }
             }
+            return companyLotsToUpdate;
         }
 
         private LotSaleInfo GetLotSaleInfo(decimal orderId)
@@ -3601,9 +3504,10 @@ namespace EM.Entities.Repositories
 
                 if (saleInfo.Order.EMS_FIX_ORDER != null && saleInfo.Order.EMS_FIX_ORDER.FILLEDQUANTITY > 0)
                 {
-                    //Fill amount is the filled quantity from the order
+                    //Unreconciled shares is the filled quantity from the order
                     //minus the sum of the shares filled from the associated sale records that are completed
-                    saleInfo.FillAmount = saleInfo.Order.EMS_FIX_ORDER.FILLEDQUANTITY - saleInfo.LotTransactionSummary.Sold;
+                    // TODO if cancel, pull latest EMS_FIX_ORDER_LOG with the latest fill quantity (workaround)
+                    saleInfo.UnreconciledShares = Math.Max(0, saleInfo.Order.EMS_FIX_ORDER.FILLEDQUANTITY - saleInfo.LotTransactionSummary.Sold);
                 }
             }
             else
@@ -3769,6 +3673,12 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
+        private class CompanyLotToUpdate
+        {
+            public decimal CompanyId { get; set; }
+            public decimal LotId { get; set; }
+        }
+
         private class UpdateLotDetails : UpdateLotTdaDto
         {
             public EMS_LONG_SHARES_LOT Lot { get; set; }
@@ -3819,7 +3729,7 @@ namespace EM.Entities.Repositories
             public EMS_ORDER Order { get; set; }
             public List<EMS_LONG_SHARES_TRANSACTION> SaleRecords { get; set; }
             public LotTransactionSummary LotTransactionSummary { get; set; }
-            public decimal FillAmount { get; set; }
+            public decimal UnreconciledShares { get; set; }
         }
 
         private enum CancelCreateContext

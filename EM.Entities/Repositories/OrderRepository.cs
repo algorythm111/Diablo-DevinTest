@@ -15,6 +15,8 @@ using System.Data.Entity;
 using Oracle.ManagedDataAccess.Client;
 using EM.Entities.Helpers;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.BusinessLogic.FIXServiceReference;
+using EM.DTO.Orders;
 
 namespace EM.Entities.Repositories
 {
@@ -51,11 +53,133 @@ namespace EM.Entities.Repositories
                 return CancelOrderResult.CreateErrorResult(OrderMessageProvider.OrderCannotBeCanceled);
             }
 
-            // try to cancel order
+            // try to cancel ems and fix orders
+            if (order.EMS_FIX_ORDER != null)
+            {
+                var dto = order.EMS_FIX_ORDER.MapToDto();
+                var brokerSetup = GetBrokerSetupForOrders(companyId, dto.BROKERID.GetValueOrDefault());
+                var fixCancelResult = CancelFixOrder(dto, -121, brokerSetup.SupressFixMessage);
+                if (!fixCancelResult.Success)
+                {
+                    var cancelErrors = string.Join(", ", fixCancelResult.Errors);
+                    Log.Error($"Cannot cancel the order {orderId}. Reason: {cancelErrors}.");
+                    return fixCancelResult;
+                }
+            }
 
-            // update order state
+            // TODO cancel ems_order
 
             return CancelOrderResult.CreateSuccessResult();
+        }
+
+        public virtual CancelOrderResult CancelFixOrder(FixOrderDto existingFixOrder, decimal userId, bool suppressFixMessage)
+        {
+            var messages = new List<string>();
+            if (existingFixOrder == null)
+            {
+                throw new ArgumentNullException(nameof(existingFixOrder));
+            }
+            bool successful = true;
+            if (string.IsNullOrWhiteSpace(existingFixOrder.FIXMESSAGETYPE))
+            {
+                successful = false;
+                messages.Add($"FIX order message type \"{existingFixOrder.FIXMESSAGETYPE ?? "null"}\" is invalid. Cancellation prohibited.");
+            }
+            else if (transactionEnumTranslator.TranslateFixMessageType(existingFixOrder.FIXMESSAGETYPE) == FixMessageType.OrderCancel)
+            {
+                successful = false;
+                messages.Add($"Cancellation of FIX order message type {existingFixOrder.FIXMESSAGETYPE} ({nameof(FixMessageType.OrderCancel)}) prohibited.");
+            }
+            if (string.IsNullOrWhiteSpace(existingFixOrder.STATUS))
+            {
+                successful = false;
+                messages.Add($"FIX order status \"{existingFixOrder.FIXMESSAGETYPE ?? "null"}\" is invalid. Cancellation prohibited.");
+            }
+            else if (transactionEnumTranslator.TranslateFixOrderStatus(existingFixOrder.STATUS) == FixOrderStatus.Complete)
+            {
+                successful = false;
+                messages.Add($"Cancellation of FIX order status {existingFixOrder.STATUS} ({nameof(FixOrderStatus.Complete)}) prohibited.");
+            }
+            if (existingFixOrder.BROKERID.HasValue)
+            {
+                if (!BrokerHasFixSession(existingFixOrder.BROKERID))
+                {
+                    successful = false;
+                    messages.Add($"FIX session not found for broker ID {existingFixOrder.BROKERID.Value}. Cancellation prohibited.");
+                }
+            }
+            else
+            {
+                successful = false;
+                messages.Add($"FIX order broker ID is null. Cancellation prohibited.");
+            }
+
+            if (!successful)
+            {
+                return CancelOrderResult.CreateErrorResult(messages.ToArray());
+            }
+
+            decimal? fixOrderId = null;
+            if (transactionEnumTranslator.TranslateFixOrderStatus(existingFixOrder.STATUS) != FixOrderStatus.Pending &&
+                !suppressFixMessage)
+            {
+                var newFixOrder = new EMS_FIX_ORDER()
+                {
+                    ACCOUNTNUMBER = existingFixOrder.ACCOUNTNUMBER,
+                    BROKERID = existingFixOrder.BROKERID,
+                    BROKERNAME = existingFixOrder.BROKERNAME,
+                    COMPANYID = existingFixOrder.COMPANYID,
+                    FIXMESSAGETYPE = transactionEnumTranslator.TranslateFixMessageType(FixMessageType.OrderCancel),
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = userId,
+                    ORDERID = existingFixOrder.ORDERID,
+                    ORIGINALFIXORDERID = existingFixOrder.FIXORDERID,
+                    PARTIALFILLEDQUANTITY = 0,
+                    PARTIALFILLFIRSTFIXORDERID = existingFixOrder.FIXORDERID,
+                    PRICE = existingFixOrder.PRICE,
+                    SESSIONID = existingFixOrder.SESSIONID,
+                    SHAREQUANTITY = existingFixOrder.SHAREQUANTITY,
+                    SIDE = transactionEnumTranslator.TranslateFixSide(FixSide.Sell),
+                    STATUS = transactionEnumTranslator.TranslateFixOrderStatus(FixOrderStatus.Pending),
+                    TICKERSYMBOL = existingFixOrder.TICKERSYMBOL,
+                    TRANSACTIONDATETIME = DateTime.Now,
+                    TRANSACTIONID = existingFixOrder.TRANSACTIONID,
+                    TRANSACTIONTYPEID = existingFixOrder.TRANSACTIONTYPEID
+                };
+                fixOrderId = CreateNewFixOrder(newFixOrder);
+
+                var newFixLogMsg = new EMS_FIX_ORDER_LOG()
+                {
+                    ACCOUNTNUMBER = newFixOrder.ACCOUNTNUMBER,
+                    BROKERID = newFixOrder.BROKERID,
+                    BROKERNAME = newFixOrder.BROKERNAME,
+                    COMPANYID = newFixOrder.COMPANYID,
+                    FIXMESSAGETYPE = newFixOrder.FIXMESSAGETYPE,
+                    LASTMODDATETIME = newFixOrder.LASTMODDATETIME,
+                    LASTMODUSERID = newFixOrder.LASTMODUSERID,
+                    ORIGINALFIXORDERID = newFixOrder.ORIGINALFIXORDERID,
+                    PARTIALFILLEDQUANTITY = newFixOrder.PARTIALFILLEDQUANTITY,
+                    PARTIALFILLFIRSTFIXORDERID = newFixOrder.PARTIALFILLFIRSTFIXORDERID,
+                    PRICE = newFixOrder.PRICE,
+                    SESSIONID = newFixOrder.SESSIONID,
+                    SHAREQUANTITY = newFixOrder.SHAREQUANTITY,
+                    SIDE = newFixOrder.SIDE,
+                    STATUS = newFixOrder.STATUS,
+                    TICKERSYMBOL = newFixOrder.TICKERSYMBOL,
+                    TIMESTAMP = DateTime.Now,
+                    TRANSACTIONDATETIME = newFixOrder.TRANSACTIONDATETIME,
+                    TRANSACTIONID = newFixOrder.TRANSACTIONID,
+                    TRANSACTIONTYPEID = newFixOrder.TRANSACTIONTYPEID
+                };
+                CreateNewFixOrderLogMessage(newFixLogMsg, fixOrderId.Value);
+            }
+            else
+            {
+                existingFixOrder.STATUS = transactionEnumTranslator.TranslateFixOrderStatus(FixOrderStatus.Complete);
+                existingFixOrder.BROKERSTATUS = "CANCELLED";
+                existingFixOrder.STATUSMESSAGE = "Cancelled";
+            }
+            return CancelOrderResult.CreateSuccessResult(fixOrderId);
         }
 
         /// <summary>
@@ -70,15 +194,28 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         public virtual string CheckIfOrderCanBeCancelled(EMS_ORDER order, DateTime exchangeNextOpenDate, RoleEnum role)
         {
-            if (order == null) { return OrderMessageProvider.OrderNotFound; }
-            if (role != RoleEnum.Employee && role != RoleEnum.Broker_CSR) { return OrderMessageProvider.InvalidRole; }
+            if (order == null)
+            {
+                return OrderMessageProvider.OrderNotFound;
+            }
+
+            if (role != RoleEnum.Employee && role != RoleEnum.Broker_CSR)
+            {
+                return OrderMessageProvider.InvalidRole;
+            }
 
             // Per Thierry/StockCross - if the Communication has been sent, but no responose (R Status) do not allow cancellations)
-            if (order.EMS_FIX_ORDER?.STATUS == "S") { return OrderMessageProvider.NoFixResponse; }
+            if (order.EMS_FIX_ORDER?.STATUS == "S")
+            {
+                return OrderMessageProvider.NoFixResponse;
+            }
 
             var partialFill = transactionEnumTranslator.TranslateOrderStatus(OrderStatus.PartialFill, useOracleCode: true);
             var pending = transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true);
-            if (order.STATUS != partialFill && order.STATUS != pending) { return OrderMessageProvider.OrderStatusNotCancellable; }
+            if (order.STATUS != partialFill && order.STATUS != pending)
+            {
+                return OrderMessageProvider.OrderStatusNotCancellable;
+            }
 
             if (exchangeNextOpenDate > order.ORDEREXPIRATIONDATE)
             {
@@ -86,11 +223,13 @@ namespace EM.Entities.Repositories
             }
 
             OrderActionType orderType = transactionEnumTranslator.TranslateOrderActionType(order.ACTION, useOracleCode: true);
-            if (orderType != OrderActionType.GoodTillCancelled && orderType != OrderActionType.Market && orderType != OrderActionType.DayLimit)
+            if (orderType != OrderActionType.GoodTillCancelled &&
+                orderType != OrderActionType.Market &&
+                orderType != OrderActionType.DayLimit)
             { 
                 return OrderMessageProvider.InvalidOrderType;
             }
-                        
+
             return null;
         }
 
@@ -119,15 +258,17 @@ namespace EM.Entities.Repositories
             if (companyBroker == null) { return null; }
 
             bool canChangeLimitOrder = companyBroker.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD?
-                .Any(c => c.LIMITORDERCHANGETYPEID == (int)LimitOrderChangeType.LimitOrderPriceChange) ?? false;
+                .Any(c => c.LIMITORDERCHANGETYPEID == (int)LimitOrderChangeType.LimitOrderPriceChange)
+                ?? false;
 
             return new BrokerOrderSetup()
             {
                 CompanyBrokerId = companyBroker.COMPANYBROKERID,
-                GtcOrderEnabled = "Y" == companyBroker.GTCLIMITORDERSUPPORTEDFLAG,
-                LimitOrderEnabled = "Y" == companyBroker.DAYLIMITORDERSUPPORTEDFLAG,
-                TickSizeEnabled = "Y" == companyBroker.SUPPORTMINPRICEINCREMENTFLAG,
-                UserDollarForMaxAmount = "D" == companyBroker.SHAREORDOLLARAMOUNTCODE,
+                GtcOrderEnabled = "Y".Equals(companyBroker.GTCLIMITORDERSUPPORTEDFLAG, StringComparison.InvariantCultureIgnoreCase),
+                LimitOrderEnabled = "Y".Equals(companyBroker.DAYLIMITORDERSUPPORTEDFLAG, StringComparison.InvariantCultureIgnoreCase),
+                TickSizeEnabled = "Y".Equals(companyBroker.SUPPORTMINPRICEINCREMENTFLAG, StringComparison.InvariantCultureIgnoreCase),
+                UserDollarForMaxAmount = "D".Equals(companyBroker.SHAREORDOLLARAMOUNTCODE, StringComparison.InvariantCultureIgnoreCase),
+                SupressFixMessage = "Y".Equals(companyBroker.STOPFIXEXPIRELIMITCANCELORDMSG, StringComparison.InvariantCultureIgnoreCase),
                 MaxTransactionAmount = companyBroker.MAXVALUEFIXTRANSACTION,
                 TickSize = companyBroker.MINPRICEINCREMENT,
                 TickSizeError = companyBroker.MINPRICEINCREMENTERRORMSG,
@@ -144,21 +285,49 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault(cb => cb.COMPANYID == companyId && cb.BROKERID == brokerId);
         }
 
+        public virtual bool BrokerHasFixSession(decimal? fixBrokerId)
+        {
+            if (!fixBrokerId.HasValue) { return false; }
+
+            return dbContext.EMS_FIX_BROKER_SESSIONS
+                .Any(x => x.BROKERID == fixBrokerId.Value && x.SESSIONID != null);
+        }
+
         public virtual EMS_ORDER GetOrderByIdForEquityHolder(decimal orderId, decimal companyId, decimal equityHolderId)
         {
             return dbContext.EMS_ORDERS
                 .Include(o => o.EMS_FIX_ORDER)
-                .FirstOrDefault(o => o.ORDERID == orderId && o.COMPANYID == companyId && o.EQUITYHOLDERID == equityHolderId);
+                .FirstOrDefault(o =>
+                    o.ORDERID == orderId &&
+                    o.COMPANYID == companyId &&
+                    o.EQUITYHOLDERID == equityHolderId);
         }
 
         public virtual DateTime GetNextExchangeOpenDateTime(StockExchange stockExchange)
         {
-            const string sql = @"select pkg_ems_stock_exchange.NEXT_EXCHANGE_OPEN_DATETIME_PT(:ExchangeID) from dual";
             DateTime nextOpenDateTime = dbContext.Database.SqlQuery<DateTime>(
-                sql,
+                @"select pkg_ems_stock_exchange.NEXT_EXCHANGE_OPEN_DATETIME_PT(:ExchangeID) from dual",
                 new OracleParameter(":ExchangeId", stockExchange.ToString()))
                 .FirstOrDefault();
             return nextOpenDateTime;
+        }
+
+        public virtual decimal CreateNewFixOrder(EMS_FIX_ORDER newFixOrder)
+        {
+            var newId = dbContext.Database.SqlQuery<decimal>(
+                @"select seq_ems_fix_order.nextval from dual")
+                .FirstOrDefault();
+            newFixOrder.FIXORDERID = newId;
+            dbContext.EMS_FIX_ORDERS.Add(newFixOrder);
+            return newId;
+        }
+
+        public virtual void CreateNewFixOrderLogMessage(EMS_FIX_ORDER_LOG newFixLogMsg, decimal fixOrderId)
+        {
+            newFixLogMsg.FIXORDERID = fixOrderId;
+            // magic alert, proper sequence number gets set by the before trigger T_BU_EMS_FIX_ORDER
+            newFixLogMsg.SEQUENCENUMBER = 1;
+            dbContext.EMS_FIX_ORDER_LOG.Add(newFixLogMsg);
         }
         #endregion
     }

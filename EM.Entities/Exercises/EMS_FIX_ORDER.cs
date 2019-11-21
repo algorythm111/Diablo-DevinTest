@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.DTO.Orders;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -116,6 +117,46 @@ namespace EM.Entities.Exercises
         public virtual ICollection<EMS_FIX_ORDER> EMS_FIX_ORDER1 { get; set; }
 
         public virtual EMS_FIX_ORDER EMS_FIX_ORDER2 { get; set; }
-    }
 
+        public FixOrderDto MapToDto()
+        {
+            return new FixOrderDto
+            {
+                FIXORDERID = this.FIXORDERID,
+                TRANSACTIONTYPEID = this.TRANSACTIONTYPEID,
+                TRANSACTIONID = this.TRANSACTIONID,
+                TRANSACTIONDATETIME = this.TRANSACTIONDATETIME,
+                COMPANYID = this.COMPANYID,
+                STATUS = this.STATUS,
+                SESSIONID = this.SESSIONID,
+                ACCOUNTNUMBER = this.ACCOUNTNUMBER,
+                ACTION = this.ACTION,
+                TICKERSYMBOL = this.TICKERSYMBOL,
+                SHAREQUANTITY = this.SHAREQUANTITY,
+                FILLEDQUANTITY = this.FILLEDQUANTITY,
+                PRICE = this.PRICE,
+                BROKERSTATUS = this.BROKERSTATUS,
+                STATUSMESSAGE = this.STATUSMESSAGE,
+                BROKERID = this.BROKERID,
+                BROKERNAME = this.BROKERNAME,
+                ADVISORID = this.ADVISORID,
+                ADVISORNAME = this.ADVISORNAME,
+                LASTMODDATETIME = this.LASTMODDATETIME,
+                LASTMODUSERID = this.LASTMODUSERID,
+                EXPIRATIONDATE = this.EXPIRATIONDATE,
+                LIMITPRICE = this.LIMITPRICE,
+                FIXMESSAGETYPE = this.FIXMESSAGETYPE,
+                ORDERTYPE = this.ORDERTYPE,
+                SIDE = this.SIDE,
+                TIMEINFORCE = this.TIMEINFORCE,
+                BROKERORDERID = this.BROKERORDERID,
+                ORIGINALFIXORDERID = this.ORIGINALFIXORDERID,
+                BROKERTEXT = this.BROKERTEXT,
+                CANCELLATIONREASONID = this.CANCELLATIONREASONID,
+                ORDERID = this.ORDERID,
+                PARTIALFILLEDQUANTITY = this.PARTIALFILLEDQUANTITY,
+                PARTIALFILLFIRSTFIXORDERID = this.PARTIALFILLFIRSTFIXORDERID,
+            };
+        }
+    }
 }

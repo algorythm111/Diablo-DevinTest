@@ -19,5 +19,6 @@ namespace EM.BusinessLogic.Orders
         public const string OrderStatusNotCancellable = "OrderStatusNotCancellable";
         public const string OrderExpired = "OrderExpired";
         public const string InvalidOrderType = "InvalidOrderType";
+        public const string FIXOrderNotFound = "FIXOrderNotFound";
     }
 }
