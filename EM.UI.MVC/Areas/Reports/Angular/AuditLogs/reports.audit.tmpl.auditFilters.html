@@ -20,14 +20,14 @@
                     <div class="form form-group">
                         <label class="control-label" for="startDate">START DATE</label>
                         <date-picker-input input-id="startDate" input-name="startDate"
-                            date-model="ctrl.service.filterValues['STARTDATE']"></date-picker-input>
+                            date-model="ctrl.service.filterValues['TRANSDATE'][0]"></date-picker-input>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form form-group">
                         <label class="control-label" for="startDate">END DATE</label>
                         <date-picker-input input-id="endDate" input-name="endDate"
-                            date-model="ctrl.service.filterValues['ENDDATE']"></date-picker-input>
+                            date-model="ctrl.service.filterValues['TRANSDATE'][1]"></date-picker-input>
                     </div>
                 </div>
             </div>
@@ -36,7 +36,7 @@
         <div class="row">
             <div class="card-body">
                 <div class="col-md-5">
-                    <label class="form-label">USERID</label>
+                    <label class="form-label">LOGINID</label>
                     <div class="form form-group">
                         <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['LOGINID']" id="loginid" />
                     </div>
