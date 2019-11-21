@@ -75,7 +75,8 @@
                             visible: true,
                             enableCellEdit: false,
                             enableColumnMenu: false,
-                            minWidth: 150
+                            minWidth: 150,
+                            width: "*"
                         }
                     );
                });

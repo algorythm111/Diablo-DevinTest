@@ -42,28 +42,6 @@ namespace EM.Tests.RepositoryTests
 
 
         [Fact]
-        public void GetAuditRecordsCountTest001()
-        {
-            var columns = new[] { "companyid", "publiclytraded", "tickersymbol", "fiscalyearend", "status", "companyname", "clientcompanyid" };
-            var a = AuditTableRepository.GetAuditRecordsCount("AH_COMPANY", columns, 153752, true);
-            Assert.True(a > 0);
-        }
-
-        [Fact]
-        public void GetAuditRecordsCountWithFilterTest001()
-        {
-            var columns = new[] { "rsawardid", "equityholderid", "awarddate", "sharesorunitsissued", "restrictedstocktypecode", "marketpriceataward", "vestingscheduleid", "vestingstartdate", "status" };
-            var filters = new Dictionary<string, List<string>>();
-            var dataTypes = new Dictionary<string, string>();
-
-            filters.Add("restrictedstocktypecode", new List<string> { "U" });
-
-            dataTypes.Add("restrictedstocktypecode", "varchar2");
-            var a = AuditTableRepository.GetAuditRecordsCount("ah_rs_award", columns, 101025, true, filters, dataTypes);
-            Assert.True(a > 0);
-        }
-
-        [Fact]
         public void GetDeveloperOptionsAuditTableRecordsCountTest()
         {
             var a = AuditTableRepository.GetDeveloperOperationsAuditTableRecordsCount("AH_RS_AWARD_CANCELLATION");
@@ -119,105 +97,31 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("Category", "Unit Test")]
-        public void GetAuditTableRecordsWithAuditParam001AwardTest()
+        public void GetAuditTableRecordsCountTest001()
         {
-            var auditParam = new AuditParam
-            {
-                TableName = "ah_rs_award",
-                IsCompnayfilter = true
-            };
-
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam, 153752);
+            var rec = AuditTableRepository.GetAuditTableRecordsCount(2, 153752);
             Assert.NotNull(rec);
+            Assert.True(rec > 0);
         }
 
         [Fact]
         [Trait("Category", "Unit Test")]
-        public void GetAuditTableRecordsVestingScheduleC002Test()
+        public void GetAuditTableRecordsCountTest002()
         {
-            var auditParam = new AuditParam
-            {
-                TableName = "ah_bs_vesting_schedule",
-                JoinInfoList = new List<AuditJoinInfo>()
-            };
+            var filters = new Dictionary<string, List<string>>();
+            filters.Add("ahloginid", new List<string> {"verylongloginidwhichcannotbefoundanywhereamirightandthisisanegativetest"});
+            filters.Add("ahcompanyname", new List<string> {"verylongcompanynamewhichcannotbefoundanywhereamirightandthisisanegativetest"});
 
-            var joinInfo = new AuditJoinInfo
-            {
-                TableName = "ems_rs_award",
-                AuditTableName = "ah_rs_award"
-            };
-
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam, 153752);
+            var rec = AuditTableRepository.GetAuditTableRecordsCount(2, 153752, filters);
             Assert.NotNull(rec);
+            Assert.True(rec == 0);
         }
+
+
 
         [Fact]
         [Trait("Category", "Unit Test")]
-        public void GetAuditTableRecordsVestingScheduleSegmentChildC002Test()
-        {
-            var auditParam = new AuditParam
-            {
-                TableName = "ah_bs_vesting_sched_seg",
-                JoinInfoList = new List<AuditJoinInfo>(),
-                IsCompnayfilter = false
-            };
-
-            var joinInfo = new AuditJoinInfo
-            {
-                Alias = "bs__ems_vesting_sched_segment",
-                TableName = "(select a.vestingscheduleid, b.companyid from bs__ems_vesting_schedule a, ems_rs_award b where a.vestingscheduleid = b.vestingscheduleid)",
-                AuditTableName = "ah_bs_vesting_schedule",
-                Join = "a.vestingscheduleid = bs__ems_vesting_sched_segment.vestingscheduleid and bs__ems_vesting_sched_segment.companyid = :companyId",
-                DefaultSelect = "vestingscheduleid, companyid"
-            };
-
-            auditParam.JoinInfoList.Add(joinInfo); 
-
-
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam,153752);
-            Assert.NotNull(rec);
-        }
-
-        [Fact]
-        [Trait("Category", "Unit Test")]
-        public void GetAuditTableRecordsVestingScheduleSegmentChildC003Test()
-        {
-            var auditParam = new AuditParam
-            {
-                TableName = "ah_bs_vesting_sched_seg",
-                JoinInfoList = new List<AuditJoinInfo>(),
-                IsCompnayfilter = false
-            };
-
-            var joinInfo = new AuditJoinInfo
-            {
-                Alias = "bs__ems_vesting_sched_segment",
-                TableName = "bs__ems_vesting_schedule",
-                AuditTableName = "ah_bs_vesting_schedule",
-                Join = "a.vestingscheduleid = bs__ems_vesting_sched_segment.vestingscheduleid",
-                DefaultSelect = "vestingscheduleid"
-            };
-
-            var joinInfo1 = new AuditJoinInfo
-            {
-                Alias = "ems_rs_award",
-                TableName = "ems_rs_award",
-                AuditTableName = "ah_rs_award",
-                Join = "bs__ems_vesting_sched_segment.vestingscheduleid = ems_rs_award.vestingscheduleid and ems_rs_award.companyid = :companyId",
-                DefaultSelect = "vestingscheduleid, companyid"
-            };
-
-            auditParam.JoinInfoList.Add(joinInfo); 
-            auditParam.JoinInfoList.Add(joinInfo1); 
-
-
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, auditParam,153752);
-            Assert.NotNull(rec);
-        }
-
-        [Fact]
-        [Trait("Category", "Unit Test")]
-        public void GetAuditTableRecordsParticipantTest()
+        public void GetAuditTableRecordsTest001()
         {
 
             var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 1, 153752);
@@ -228,7 +132,7 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("Category", "Unit Test")]
-        public void GetAuditTableRecordsParticipantWithFilterTest()
+        public void GetAuditTableRecordsFilterTest002()
         {
             var filters = new Dictionary<string, List<string>>();
             filters.Add("equityholdercode", new List<string> {"IS4210"});
@@ -239,7 +143,7 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("Category", "Unit Test")]
-        public void GetAuditTableRecordsRestrictedTest()
+        public void GetAuditTableRecordTest003()
         {
 
             var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 2, 153752);
@@ -250,19 +154,43 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("Category", "Unit Test")]
-        public void GetAuditTableRecordsRestrictedWithFilterTest()
+        public void GetAuditTableRecordsWithFilterTest004()
         {
 
             var filters = new Dictionary<string, List<string>>();
-            filters.Add("awardnumber", new List<string> {"1217202097"});
+            filters.Add("awardnumber", new List<string> {"IS4500"});
             
             var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 2, 153752, filters);
+            Assert.NotNull(rec);
+            Assert.True(rec.Count > 0);
+
+        }
+
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetAuditTableRecordsJoinTest005()
+        {
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 7, 153752);
             Assert.NotNull(rec);
             Assert.True(rec.Count == 5);
 
         }
 
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetAuditTableRecordsJoinTestFilter006()
+        {
 
+            var filters = new Dictionary<string, List<string>>();
+            filters.Add("vestingscheduleid", new List<string> {"13692403"});
+            filters.Add("segmentid", new List<string> {"1"});
+
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 7, 153752, filters);
+            Assert.NotNull(rec);
+            Assert.True(rec.Count > 0);
+
+        }
 
     }
 }

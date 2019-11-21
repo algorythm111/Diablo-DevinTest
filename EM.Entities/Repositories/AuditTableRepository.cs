@@ -55,27 +55,11 @@ namespace EM.Entities.Repositories
         }
 
 
-        public List<dynamic> GetAuditTableRecords(int pageSize, int page, AuditParam auditParam, int companyId, string sortColumn = null,
-            bool sortDescending = false)
-        {
-            var auditTableRecords = GetData(pageSize, page, auditParam, companyId, sortColumn, sortDescending).ToList();
-            return auditTableRecords;
-        }
-
         public List<dynamic> GetAuditTableRecords(int pageSize, int page, int nodeId, int companyId, Dictionary<string, List<string>> filters = null, string sortColumn = null,
             bool sortDescending = false)
         {
             var auditTableRecords = GetData(pageSize, page, nodeId, companyId, filters, sortColumn, sortDescending)?.ToList();
             return auditTableRecords;
-        }
-
-        public List<dynamic> GetAuditTableRecords(string tableName, string joins, string[] columns, int pageSize, int page, int companyId,
-            bool includeUserInfo = false, Dictionary<string, List<string>> filters = null, Dictionary<string, string> dataTypes = null, string sortColumn = null,
-            bool sortDescending = false)
-        {
-            var auditTableLookups = GetData($"{tableName}", columns, pageSize, page, companyId, includeUserInfo, filters,
-                dataTypes, string.IsNullOrEmpty(sortColumn) ? "transdate" : sortColumn, sortDescending).ToList();
-            return auditTableLookups;
         }
 
         public int GetDeveloperOperationsAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null)
@@ -92,47 +76,149 @@ namespace EM.Entities.Repositories
             return count;
         }
 
-        public int GetAuditRecordsCount(string tableName, string[] columns, int companyId, bool includeUserInfo = false, Dictionary<string, List<string>> filters = null, Dictionary<string, string> dataTypes = null)
+        public int GetAuditTableRecordsCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null)
         {
             //var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
             var dbLink = "ah1.dblink";
-            var columnName = "COMPANYID";
-            var p1 = new OracleParameter("tableName", tableName.ToUpper());
-            var p2 = new OracleParameter("columnName", columnName);
-            var parameters = new object[] { p1, p2 };
 
-            var companyCount = context.Database
-                                   .SqlQuery<int?>(
-                                       $"select count(1) from all_tab_cols@{dbLink} where owner = 'AH1PROD' and table_name = :tableName and column_name = :columnName",
-                                       parameters).FirstOrDefault() ?? 0;
+            var nodeInfo = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(a => a.NODEID == nodeId);
+            if (nodeInfo == null) return 0;
 
-            if (companyCount > 0)
+            var auditParam = new AuditParam
             {
-                if (filters == null) filters = new Dictionary<string, List<string>>();
-                if (dataTypes == null) dataTypes = new Dictionary<string, string>();
-                if (!filters.ContainsKey("companyid"))
+                TableName = nodeInfo.TABLENAME,
+                Filters = filters,
+                IsCompnayfilter = !string.IsNullOrEmpty(nodeInfo.ISCOMPANYFILTER) &&
+                                  nodeInfo.ISCOMPANYFILTER.Equals("Y"),
+            };
+
+            if (nodeInfo.AH_AUDIT_JOIN_INFO_LIST.Any())
+            {
+                auditParam.JoinInfoList = new List<AuditJoinInfo>();
+                nodeInfo.AH_AUDIT_JOIN_INFO_LIST.ToList().ForEach(join =>
                 {
-                    filters.Add("companyid", new List<string> { companyId.ToString() });
-                    dataTypes.Add("companyid", "number");
-                }
-                else
-                {
-                    filters["companyid"] = new List<string> { companyId.ToString() };
-                }
+                    auditParam.JoinInfoList.Add(new AuditJoinInfo
+                    {
+                        Alias = join.ALIAS,
+                        TableName = join.TABLENAME,
+                        AuditTableName = join.AUDITTABLENAME,
+                        DefaultSelect = join.DEFAULTSELECT,
+                        Join = join.JOINSTRING
+                    });
+                });
             }
 
-            var sql = new StringBuilder($"select count(1) from {tableName}@{dbLink} a");
-            if(includeUserInfo) sql.Append($", ah_audit@{dbLink} ah");
+            var columns = GetColumns(auditParam.TableName);
+            var colsWithAlias = columns
+                .Where(a => !new[]
+                {
+                    "AUDID", "TRANSTYPE", "TRANSDATE", "AHUSERID", "AHLOGINID", "AHROLEID", "AHROLENAME", "AHCOMPANYID",
+                    "AHCOMPANYNAME"
+                }.ToList().Contains(a.COLUMN_NAME.ToString())).Select(a => $"a.{a.COLUMN_NAME.ToLower()}").ToList();
+
+            var cols = string.Join(", ", colsWithAlias);
+
+            Dictionary<string, string> dataTypes = null;
+
+            columns.ForEach(col =>
+            {
+                if (auditParam.Filters != null && auditParam.Filters.ContainsKey(col.COLUMN_NAME.ToLower()))
+                {
+                    if (dataTypes == null) dataTypes = new Dictionary<string, string>();
+                    if (!dataTypes.ContainsKey(col.COLUMN_NAME.ToLower())) dataTypes.Add(col.COLUMN_NAME.ToLower(), col.DATA_TYPE.ToLower());
+                }
+            });
+
+            var sql = new StringBuilder();
+
+            sql.AppendLine($"  select count(1) count");
+            sql.AppendLine($"    from (");
+            sql.AppendLine($"      select a.*");
+            sql.AppendLine($"        from ( ");
+            sql.AppendLine($"          select ah.audid, ah.transtype, ah.transdate, ah.userid ahuserid,  ");
+            sql.AppendLine($"                 case  ");
+            sql.AppendLine($"                   when ah.userid is not null then ( ");
+            sql.AppendLine($"                     select max(u.loginid)  ");
+            sql.AppendLine($"                       from ( ");
+            sql.AppendLine($"                            select userid, loginid from bs__ems_user  ");
+            sql.AppendLine($"                             union all ");
+            sql.AppendLine($"                            select userid, loginid from ah_user@{dbLink} ");
+            sql.AppendLine($"                          ) u where u.userid = ah.userid)  ");
+            sql.AppendLine($"                   else null  ");
+            sql.AppendLine($"                 end ahloginid, ah.roleid ahroleid,  ");
+            sql.AppendLine($"                 case  ");
+            sql.AppendLine($"                   when ah.roleid is not null then ( ");
+            sql.AppendLine($"                     select max(r.rolename)  ");
+            sql.AppendLine($"                       from ( ");
+            sql.AppendLine($"                            select roleid, rolename from bs__ems_role  ");
+            sql.AppendLine($"                             union all  ");
+            sql.AppendLine($"                            select roleid, rolename from ah_role@{dbLink} ");
+            sql.AppendLine($"                          ) r where r.roleid = ah.roleid)  ");
+            sql.AppendLine($"                   else null  ");
+            sql.AppendLine($"                 end ahrolename, ah.companyid ahcompanyid,  ");
+            sql.AppendLine($"                 case  ");
+            sql.AppendLine($"                   when ah.companyid is not null then ( ");
+            sql.AppendLine($"                     select max(c.companyname)  ");
+            sql.AppendLine($"                       from ( ");
+            sql.AppendLine($"                            select companyid, companyname from bs__ems_company ");
+            sql.AppendLine($"                             union all ");
+            sql.AppendLine($"                            select companyid, companyname from ah_company@{dbLink} ");
+            sql.AppendLine($"                          ) c where c.companyid = ah.companyid)  ");
+            sql.AppendLine($"                   else null  ");
+            sql.AppendLine($"                 end ahcompanyname, ");
+            sql.AppendLine($"                 {cols}");
+            sql.AppendLine($"            from {auditParam.TableName}@{dbLink} a, ah_audit@{dbLink} ah");
+            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
+            {
+                auditParam.JoinInfoList.ForEach(join =>
+                {
+                    sql.AppendLine($"             , (");
+                    if (string.IsNullOrEmpty(join.AuditTableName))
+                    {
+                        sql.AppendLine($"                select distinct {join.DefaultSelect} ");
+                        sql.AppendLine($"                  from {join.TableName} ");
+                    }
+                    else
+                    {
+                        sql.AppendLine($"                select distinct {join.DefaultSelect} ");
+                        sql.AppendLine($"                  from ( ");
+                        sql.AppendLine($"                          select {join.DefaultSelect} from {join.TableName} ");
+                        sql.AppendLine($"                           union all ");
+                        sql.AppendLine($"                          select {join.DefaultSelect} from {join.AuditTableName}@{dbLink} ");
+                        sql.AppendLine($"                     ) ");
+                        sql.AppendLine($"               ) {join.Alias} ");
+
+                    }
+                });
+            }
+            sql.AppendLine($"           where a.audid = ah.audid ");
+            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
+            {
+                auditParam.JoinInfoList.ForEach(join =>
+                {
+                    sql.AppendLine($"             and {string.Join(" and ", join.Join)} ");
+                });
+
+            }
+
+            if (auditParam.IsCompnayfilter)
+            {
+                sql.AppendLine("             and a.companyId = :companyId");
+            }
+
+            sql.AppendLine($"           ) a");
             //filter
-            if (filters != null && filters.Any())
+            if (auditParam.Filters != null && auditParam.Filters.Any())
             {
-                if (!includeUserInfo) sql.Append(" where ");
-                sql.Append(BuildFilters(includeUserInfo, filters, dataTypes));
+                sql.Append(BuildFilters(auditParam.Filters, dataTypes));
             }
+            sql.AppendLine($"       ) a");
 
-            var count = context.Database.SqlQuery<int?>(sql.ToString()).FirstOrDefault() ?? 0;
+            var p1 = new OracleParameter("companyId", companyId);
+            var p = new object[] {p1};
 
-            return count;
+            var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p).FirstOrDefault();
+            return data == null ? 0 : (int)data.COUNT;
         }
 
         #endregion audit tables
@@ -269,207 +355,6 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private IEnumerable<dynamic> GetData(string tableName, string[] columns, int pageSize, int page, int companyId, bool includeUserInfo = false, Dictionary<string, List<string>> filters = null, Dictionary<string, string> dataTypes = null, string sortColumn = null, bool sortDescending = false)
-        {
-            //var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
-            var dbLink = "ah1.dblink";
-            var companyCount = context.Database
-                                  .SqlQuery<int?>(
-                                      $"select count(1) from all_tab_cols@{dbLink} where owner = 'AH1PROD' and table_name = '{tableName}' and column_name = 'COMPANYID'")
-                                  .FirstOrDefault() ?? 0;
-
-
-            if (companyCount > 0)
-            {
-                if (filters == null) filters = new Dictionary<string, List<string>>();
-                if (dataTypes == null) dataTypes = new Dictionary<string, string>();
-                if (!filters.ContainsKey("companyid"))
-                {
-                    filters.Add("companyid", new List<string> { companyId.ToString() });
-                    dataTypes.Add("companyid", "number");
-                }
-                else
-                {
-                    filters["companyid"] = new List<string> { companyId.ToString() };
-                }
-            }
-
-            using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
-            {
-
-                var colsWithAlias = columns.Select(a => $"a.{a}").ToList();
-                var cols = string.Join(", ", colsWithAlias);
-                //sql query
-                var sql = includeUserInfo
-                    ? new StringBuilder(
-                        $"select * from(select ah.userid ahuserid, ah.companyid ahcompanid, ah.roleid ahroleid, {cols}, row_number() over(order by a.{sortColumn} ")
-                    : new StringBuilder($"select * from(select {cols}, row_number() over(order by a.{sortColumn} ");
-                sql.Append(!sortDescending ? "asc" : "desc");
-                sql.Append($") rn from {tableName}@{dbLink} a");
-                if (includeUserInfo)
-                {
-                    sql.Append($", ah_audit@{dbLink} ah");
-                }
-                //filter
-                if (filters != null && filters.Any())
-                {
-                    if (!includeUserInfo) sql.Append(" where ");
-                    sql.Append(BuildFilters(includeUserInfo, filters, dataTypes));
-                }
-
-                var from = pageSize * (page - 1);
-                var to = from + pageSize;
-
-                sql.Append($" ) b where b.rn between {from + 1} and {to} order by b.rn");
-                using (var command = new OracleCommand(sql.ToString(), con))
-                {
-                    con.Open();
-                    using (var reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            yield return GetDynamicData(reader);
-                        }
-                    }
-
-                    //commit after select
-                    command.CommandText = "commit";
-                    command.CommandType = CommandType.Text;
-                    command.ExecuteNonQuery();
-
-                    con.Close();
-                }
-
-            }
-        }
-
-        private IEnumerable<dynamic> GetData(int pageSize, int page, AuditParam auditParam, int companyId, string sortColumn = null, bool sortDescending = false)
-        {
-
-            //var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
-            var dbLink = "ah1.dblink";
-
-
-            var columns = GetColumns(auditParam.TableName);
-            var colsWithAlias = columns
-                .Where(a => !new[]
-                {
-                    "AUDID", "TRANSTYPE", "TRANSDATE", "AHUSERID", "AHLOGINID", "AHROLEID", "AHROLENAME", "AHCOMPANYID",
-                    "AHCOMPANYNAME"
-                }.ToList().Contains(a.COLUMN_NAME.ToString())).Select(a => $"a.{a.COLUMN_NAME}").ToList();
-
-            var cols = string.Join(", ", colsWithAlias);
-
-            Dictionary<string, string> dataTypes = null;
-
-            columns.ForEach(col =>
-            {
-                if (auditParam.Filters != null && auditParam.Filters.ContainsKey(col.COLUMN_NAME.ToUpper()))
-                {
-                    if (dataTypes == null) dataTypes = new Dictionary<string, string>();
-                    if (!dataTypes.ContainsKey(col.COLUMN_NAME.ToLower())) dataTypes.Add(col.COLUMN_NAME.ToLower(), col.DATA_TYPE.ToLower());
-                }
-            });
-
-            var sql = new StringBuilder();
-            var sortOrder = sortDescending ? "desc" : "asc";
-            var sortColumnParameter = string.IsNullOrEmpty(sortColumn) ? "a.transtype" : $"a.{sortColumn}";
-
-            sql.AppendLine($"select * ");
-            sql.AppendLine($"  from ( ");
-            sql.AppendLine($"    select ah.audid, ah.transtype, ah.transdate, ah.userid ahuserid,  ");
-            sql.AppendLine($"           case  ");
-            sql.AppendLine($"             when ah.userid is not null then ( ");
-            sql.AppendLine($"               select max(u.loginid)  ");
-            sql.AppendLine($"                 from ( ");
-            sql.AppendLine($"                      select userid, loginid from bs__ems_user  ");
-            sql.AppendLine($"                       union all ");
-            sql.AppendLine($"                      select userid, loginid from ah_user@{dbLink} ");
-            sql.AppendLine($"                    ) u where u.userid = ah.userid)  ");
-            sql.AppendLine($"             else null  ");
-            sql.AppendLine($"           end ahloginid, ");
-            sql.AppendLine($"           ah.roleid ahroleid,  ");
-            sql.AppendLine($"           case  ");
-            sql.AppendLine($"             when ah.roleid is not null then ( ");
-            sql.AppendLine($"               select max(r.rolename)  ");
-            sql.AppendLine($"                 from ( ");
-            sql.AppendLine($"                      select roleid, rolename from bs__ems_role  ");
-            sql.AppendLine($"                       union all  ");
-            sql.AppendLine($"                      select roleid, rolename from ah_role@{dbLink} ");
-            sql.AppendLine($"                    ) r where r.roleid = ah.roleid)  ");
-            sql.AppendLine($"             else null  ");
-            sql.AppendLine($"           end ahrolename, ");
-            sql.AppendLine($"           ah.companyid ahcompanyid,  ");
-            sql.AppendLine($"           case  ");
-            sql.AppendLine($"             when ah.companyid is not null then ( ");
-            sql.AppendLine($"               select max(c.companyname)  ");
-            sql.AppendLine($"                 from ( ");
-            sql.AppendLine($"                      select companyid, companyname from bs__ems_company ");
-            sql.AppendLine($"                       union all select companyid, companyname from ah_company@{dbLink} ");
-            sql.AppendLine($"                    ) c where c.companyid = ah.companyid)  ");
-            sql.AppendLine($"             else null  ");
-            sql.AppendLine($"           end ahcompanyname, ");
-            sql.AppendLine($"           {cols}, row_number() over(order by {sortColumnParameter} {sortOrder}) rn ");
-            sql.AppendLine($"      from {auditParam.TableName}@{dbLink} a, ah_audit@{dbLink} ah");
-            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
-            {
-                auditParam.JoinInfoList.ForEach(join =>
-                {
-                    sql.AppendLine($"      , ( ");
-                    if (string.IsNullOrEmpty(join.AuditTableName))
-                    {
-                        sql.AppendLine($"          select distinct {join.DefaultSelect} ");
-                        sql.AppendLine($"            from {join.TableName} ");
-                    }
-                    else
-                    {
-                        sql.AppendLine($"          select distinct {join.DefaultSelect} ");
-                        sql.AppendLine($"            from ( ");
-                        sql.AppendLine($"                    select {join.DefaultSelect} from {join.TableName} ");
-                        sql.AppendLine($"                     union all ");
-                        sql.AppendLine($"                    select {join.DefaultSelect} from {join.AuditTableName}@{dbLink} ");
-                        sql.AppendLine($"               ) ");
-                        sql.AppendLine($"         ) {join.Alias} ");
-
-                    }
-                });
-            }
-            sql.AppendLine($"     where a.audid = ah.audid ");
-            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
-            {
-                auditParam.JoinInfoList.ForEach(join =>
-                {
-                    sql.AppendLine($"       and {string.Join(" and ", join.Join)} ");
-                });
-
-            }
-
-
-            //filter
-            if (auditParam.Filters != null && auditParam.Filters.Any())
-            {
-                sql.AppendLine(BuildFilters(auditParam.Filters, dataTypes));
-            }
-
-            if (auditParam.IsCompnayfilter)
-            {
-                sql.AppendLine("and a.companyId = :companyId");
-            }
-
-
-            var from = pageSize * (page - 1);
-            var to = from + pageSize;
-
-            sql.AppendLine($" ) b where b.rn between {from + 1} and {to} order by b.rn");
-
-            var p1 = new OracleParameter("companyId", companyId);
-            var p = new object[] {p1};
-
-            var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p);
-            return data;
-
-        }
-
         private IEnumerable<dynamic> GetData(int pageSize, int page, int nodeId, int companyId, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
         {
             //var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
@@ -488,6 +373,7 @@ namespace EM.Entities.Repositories
 
             if (nodeInfo.AH_AUDIT_JOIN_INFO_LIST.Any())
             {
+                auditParam.JoinInfoList = new List<AuditJoinInfo>(); 
                 nodeInfo.AH_AUDIT_JOIN_INFO_LIST.ToList().ForEach(join =>
                 {
                     auditParam.JoinInfoList.Add(new AuditJoinInfo
@@ -526,92 +412,93 @@ namespace EM.Entities.Repositories
             var sortOrder = sortDescending ? "desc" : "asc";
             var sortColumnParameter = string.IsNullOrEmpty(sortColumn) ? "a.transdate" : $"a.{sortColumn}";
 
-            sql.AppendLine($"select * ");
-            sql.AppendLine($"  from ( ");
-            sql.AppendLine($"    select ah.audid, ah.transtype, ah.transdate, ah.userid ahuserid,  ");
-            sql.AppendLine($"           case  ");
-            sql.AppendLine($"             when ah.userid is not null then ( ");
-            sql.AppendLine($"               select max(u.loginid)  ");
-            sql.AppendLine($"                 from ( ");
-            sql.AppendLine($"                      select userid, loginid from bs__ems_user  ");
-            sql.AppendLine($"                       union all ");
-            sql.AppendLine($"                      select userid, loginid from ah_user@{dbLink} ");
-            sql.AppendLine($"                    ) u where u.userid = ah.userid)  ");
-            sql.AppendLine($"             else null  ");
-            sql.AppendLine($"           end ahloginid, ");
-            sql.AppendLine($"           ah.roleid ahroleid,  ");
-            sql.AppendLine($"           case  ");
-            sql.AppendLine($"             when ah.roleid is not null then ( ");
-            sql.AppendLine($"               select max(r.rolename)  ");
-            sql.AppendLine($"                 from ( ");
-            sql.AppendLine($"                      select roleid, rolename from bs__ems_role  ");
-            sql.AppendLine($"                       union all  ");
-            sql.AppendLine($"                      select roleid, rolename from ah_role@{dbLink} ");
-            sql.AppendLine($"                    ) r where r.roleid = ah.roleid)  ");
-            sql.AppendLine($"             else null  ");
-            sql.AppendLine($"           end ahrolename, ");
-            sql.AppendLine($"           ah.companyid ahcompanyid,  ");
-            sql.AppendLine($"           case  ");
-            sql.AppendLine($"             when ah.companyid is not null then ( ");
-            sql.AppendLine($"               select max(c.companyname)  ");
-            sql.AppendLine($"                 from ( ");
-            sql.AppendLine($"                      select companyid, companyname from bs__ems_company ");
-            sql.AppendLine($"                       union all select companyid, companyname from ah_company@{dbLink} ");
-            sql.AppendLine($"                    ) c where c.companyid = ah.companyid)  ");
-            sql.AppendLine($"             else null  ");
-            sql.AppendLine($"           end ahcompanyname, ");
-            sql.AppendLine($"           {cols}, row_number() over(order by {sortColumnParameter} {sortOrder}) rn ");
-            sql.AppendLine($"      from {auditParam.TableName}@{dbLink} a, ah_audit@{dbLink} ah");
+            sql.AppendLine($"  select a.*");
+            sql.AppendLine($"    from (");
+            sql.AppendLine($"      select a.*, row_number() over(order by {sortColumnParameter} {sortOrder}) row_number");
+            sql.AppendLine($"        from ( ");
+            sql.AppendLine($"          select ah.audid, ah.transtype, ah.transdate, ah.userid ahuserid,  ");
+            sql.AppendLine($"                 case  ");
+            sql.AppendLine($"                   when ah.userid is not null then ( ");
+            sql.AppendLine($"                     select max(u.loginid)  ");
+            sql.AppendLine($"                       from ( ");
+            sql.AppendLine($"                            select userid, loginid from bs__ems_user  ");
+            sql.AppendLine($"                             union all ");
+            sql.AppendLine($"                            select userid, loginid from ah_user@{dbLink} ");
+            sql.AppendLine($"                          ) u where u.userid = ah.userid)  ");
+            sql.AppendLine($"                   else null  ");
+            sql.AppendLine($"                 end ahloginid, ah.roleid ahroleid,  ");
+            sql.AppendLine($"                 case  ");
+            sql.AppendLine($"                   when ah.roleid is not null then ( ");
+            sql.AppendLine($"                     select max(r.rolename)  ");
+            sql.AppendLine($"                       from ( ");
+            sql.AppendLine($"                            select roleid, rolename from bs__ems_role  ");
+            sql.AppendLine($"                             union all  ");
+            sql.AppendLine($"                            select roleid, rolename from ah_role@{dbLink} ");
+            sql.AppendLine($"                          ) r where r.roleid = ah.roleid)  ");
+            sql.AppendLine($"                   else null  ");
+            sql.AppendLine($"                 end ahrolename, ah.companyid ahcompanyid,  ");
+            sql.AppendLine($"                 case  ");
+            sql.AppendLine($"                   when ah.companyid is not null then ( ");
+            sql.AppendLine($"                     select max(c.companyname)  ");
+            sql.AppendLine($"                       from ( ");
+            sql.AppendLine($"                            select companyid, companyname from bs__ems_company ");
+            sql.AppendLine($"                             union all ");
+            sql.AppendLine($"                            select companyid, companyname from ah_company@{dbLink} ");
+            sql.AppendLine($"                          ) c where c.companyid = ah.companyid)  ");
+            sql.AppendLine($"                   else null  ");
+            sql.AppendLine($"                 end ahcompanyname, ");
+            sql.AppendLine($"                 {cols}");
+            sql.AppendLine($"            from {auditParam.TableName}@{dbLink} a, ah_audit@{dbLink} ah");
             if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
             {
                 auditParam.JoinInfoList.ForEach(join =>
                 {
-                    sql.AppendLine($"      , ( ");
+                    sql.AppendLine($"             , (");
                     if (string.IsNullOrEmpty(join.AuditTableName))
                     {
-                        sql.AppendLine($"          select distinct {join.DefaultSelect} ");
-                        sql.AppendLine($"            from {join.TableName} ");
+                        sql.AppendLine($"                select distinct {join.DefaultSelect} ");
+                        sql.AppendLine($"                  from {join.TableName} ");
                     }
                     else
                     {
-                        sql.AppendLine($"          select distinct {join.DefaultSelect} ");
-                        sql.AppendLine($"            from ( ");
-                        sql.AppendLine($"                    select {join.DefaultSelect} from {join.TableName} ");
-                        sql.AppendLine($"                     union all ");
-                        sql.AppendLine($"                    select {join.DefaultSelect} from {join.AuditTableName}@{dbLink} ");
-                        sql.AppendLine($"               ) ");
-                        sql.AppendLine($"         ) {join.Alias} ");
+                        sql.AppendLine($"                select distinct {join.DefaultSelect} ");
+                        sql.AppendLine($"                  from ( ");
+                        sql.AppendLine($"                          select {join.DefaultSelect} from {join.TableName} ");
+                        sql.AppendLine($"                           union all ");
+                        sql.AppendLine($"                          select {join.DefaultSelect} from {join.AuditTableName}@{dbLink} ");
+                        sql.AppendLine($"                     ) ");
+                        sql.AppendLine($"               ) {join.Alias} ");
 
                     }
                 });
             }
-            sql.AppendLine($"     where a.audid = ah.audid ");
+            sql.AppendLine($"           where a.audid = ah.audid ");
             if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
             {
                 auditParam.JoinInfoList.ForEach(join =>
                 {
-                    sql.AppendLine($"       and {string.Join(" and ", join.Join)} ");
+                    sql.AppendLine($"             and {string.Join(" and ", join.Join)} ");
                 });
 
-            }
-
-
-            //filter
-            if (auditParam.Filters != null && auditParam.Filters.Any())
-            {
-                sql.AppendLine(BuildFilters(auditParam.Filters, dataTypes));
             }
 
             if (auditParam.IsCompnayfilter)
             {
-                sql.AppendLine("       and a.companyId = :companyId");
+                sql.AppendLine("             and a.companyId = :companyId");
             }
-
 
             var from = pageSize * (page - 1);
             var to = from + pageSize;
 
-            sql.AppendLine($" ) b where b.rn between {from + 1} and {to} order by b.rn");
+            sql.AppendLine($"           ) a");
+            //filter
+            if (auditParam.Filters != null && auditParam.Filters.Any())
+            {
+                sql.Append(BuildFilters(auditParam.Filters, dataTypes));
+            }
+            sql.AppendLine($"       ) a");
+            sql.AppendLine($"   where a.row_number between {from + 1} and {to}");
+            sql.AppendLine($"    order by a.row_number");
 
             var p1 = new OracleParameter("companyId", companyId);
             var p = new object[] {p1};
@@ -697,92 +584,6 @@ namespace EM.Entities.Repositories
             return result.ToString();
         }
 
-        private string BuildFilters(bool includeUserInfo, Dictionary<string, List<string>> filters, Dictionary<string, string> dataTypes)
-        {
-            var result = new StringBuilder();
-            if(includeUserInfo) result.Append(" where a.audid = ah.audid");
-            foreach (var filter in filters)
-            {
-                if (filter.Value != null && filter.Value.Any())
-                {
-                    result.Append(result.Length == 0 ? string.Empty : " and ");
-                    if (filter.Value.Count == 1)
-                    {
-                        result.Append(new[] {"ahuserid", "ahcompanyid", "ahroleid"}.Contains(filter.Key)
-                            ? " ah."
-                            : " a.");
-
-                        if (filter.Key.Equals("companyId"))
-                        {
-                            result.Append($"{filter.Key} = :comapanyId");
-                        }
-                        else
-                        {
-                            switch (dataTypes[filter.Key].ToLower())
-                            {
-                                case "varchar":
-                                case "string":
-                                case "char":
-                                case "varchar2":
-                                case "nvarchar":
-                                case "nvarchar2":
-                                case "clob":
-                                case "raw":
-                                    result.Append($"{filter.Key} = '{filter.Value[0]}'");
-                                    break;
-                                case "date":
-                                    result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy')");
-                                    break;
-                                case "datetime":
-                                    result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy hh:mi:ss am/pm')");
-                                    break;
-                                default:
-                                    result.Append($"{filter.Key} = {filter.Value[0]}");
-                                    break;
-
-                            }
-                        }
-                    }
-                    else
-                    {
-                        result.Append(new[] { "ahuserid", "ahcompanyid", "ahroleid" }.Contains(filter.Key)
-                            ? " ah."
-                            : " a.");
-                        result.Append($"{filter.Key} in(");
-                        filter.Value.ForEach(a =>
-                        {
-                            switch (dataTypes[filter.Key].ToLower())
-                            {
-                                case "varchar":
-                                case "string":
-                                case "char":
-                                case "varchar2":
-                                case "nvarchar":
-                                case "nvarchar2":
-                                case "clob":
-                                case "raw":
-                                    result.Append($"'{a}',");
-                                    break;
-                                case "date":
-                                    result.Append($"to_date('{a}', 'dd/mm/yyyy'),");
-                                    break;
-                                case "datetime":
-                                    result.Append($"to_date('{a}', 'dd/mm/yyyy hh:mi:ss am/pm'),");
-                                    break;
-                                default:
-                                    result.Append($"{a},");
-                                    break;
-
-                            }
-                        });
-                        result = result.Replace(",", ") ", result.Length - 1, 1);
-                    }
-                }
-            }
-
-            return result.ToString();
-        }
-
         private string BuildFilters(Dictionary<string, List<string>> filters, Dictionary<string, string> dataTypes)
         {
             var result = new StringBuilder();
@@ -790,12 +591,9 @@ namespace EM.Entities.Repositories
             {
                 if (filter.Value != null && filter.Value.Any())
                 {
-                    result.Append("       and");
+                    result.Append(result.Length == 0 ? "       where a." : "         and a.");
                     if (filter.Value.Count == 1)
                     {
-                        result.Append(new[] {"ahuserid", "ahloginid", "ahcompanyid", "ahcompanyname", "ahroleid", "ahroleid"}.Contains(filter.Key)
-                            ? " ah."
-                            : " a.");
                         switch (dataTypes[filter.Key].ToLower())
                         {
                             case "varchar":
@@ -806,7 +604,7 @@ namespace EM.Entities.Repositories
                             case "nvarchar2":
                             case "clob":
                             case "raw":
-                                result.Append($"{filter.Key} = '{filter.Value[0]}'");
+                                result.Append($"{filter.Key} like '%{filter.Value[0]}%'");
                                 break;
                             case "date":
                                 result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy')");
@@ -819,12 +617,11 @@ namespace EM.Entities.Repositories
                                 break;
 
                         }
+
+                        result.AppendLine();
                     }
                     else
                     {
-                        result.Append(new[] {"ahuserid", "ahloginid", "ahcompanyid", "ahcompanyname", "ahroleid", "ahroleid"}.Contains(filter.Key)
-                            ? " ah."
-                            : " a.");
                         result.Append($"{filter.Key} in(");
                         filter.Value.ForEach(a =>
                         {
@@ -853,11 +650,13 @@ namespace EM.Entities.Repositories
                             }
                         });
                         result = result.Replace(",", ") ", result.Length - 1, 1);
+                        result.AppendLine();
                     }
                 }
             }
 
             return result.ToString();
         }
+
     }
 }
