@@ -30,7 +30,6 @@ namespace EM.Entities.Repositories
         }
 
         #region Business Service layer
-        private const int systemCancelUserId = -121;
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IFIXService fixService;
 
@@ -41,7 +40,8 @@ namespace EM.Entities.Repositories
             if (order == null)
             {
                 Log.Error($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} compid {companyId} not found.");
-                return CancelOrderResult.CreateErrorResult(systemCancelUserId, OrderMessageProvider.OrderNotFound);
+                return CancelOrderResult.CreateErrorResult(
+                    OrderServiceConstProvider.SystemCancelUserId, OrderServiceConstProvider.OrderNotFound);
             }
 
             // check if order can be cancelled if triggered by the participant
@@ -49,29 +49,31 @@ namespace EM.Entities.Repositories
             {
                 DateTime exchangeNextOpenDate = GetNextExchangeOpenDateTime(StockExchange.NYSE);
                 string cancellationValidationMessage = CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
-                if (string.IsNullOrEmpty(cancellationValidationMessage))
+                if (!string.IsNullOrEmpty(cancellationValidationMessage))
                 {
                     Log.Error($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} reason: {cancellationValidationMessage}.");
-                    return CancelOrderResult.CreateErrorResult(systemCancelUserId, OrderMessageProvider.OrderCannotBeCanceled);
+                    return CancelOrderResult.CreateErrorResult(
+                        OrderServiceConstProvider.SystemCancelUserId, OrderServiceConstProvider.OrderCannotBeCanceled);
                 }
             }
 
             // Cancel both ems order and fix order together
             order.CANCELLATIONREASON = reason;
             order.LASTMODDATETIME = DateTime.Now;
-            order.LASTMODUSERID = systemCancelUserId;
+            order.LASTMODUSERID = OrderServiceConstProvider.SystemCancelUserId;
             order.STATUS = OrderStatus.Cancelled;
             if (order.FIXORDER == null)
             {
-                return CancelOrderResult.CreateSuccessResult(systemCancelUserId);
+                UpdateOrderFromModel(order);
+                return CancelOrderResult.CreateSuccessResult(OrderServiceConstProvider.SystemCancelUserId);
             }
 
-            //FIX messages are not sent if...
-            //   Canceled reason is the order has expired
-            //   AND "STOPFIXEXPIRELIMITCANCELORDMSG" is 'Y' (default in 'N')
             var brokerSetup = GetBrokerSetupForOrders(
                 order.BROKERID.GetValueOrDefault(),
                 order.COMPANYID);
+            //FIX messages are not sent if...
+            //   Canceled reason is the order has expired
+            //   AND "STOPFIXEXPIRELIMITCANCELORDMSG" is 'Y' (default in 'N')
             var suppressFixMessage = brokerSetup.SupressFixMessage &&
                 reason == ExerciseCancellationReason.OrderExpired;
             var cancelFixResult = CancelFixOrder(order.FIXORDER, suppressFixMessage);
@@ -99,7 +101,7 @@ namespace EM.Entities.Repositories
             Order order = GetOrderByIdForEquityHolder(orderId, companyId, equityHolderId);
             if (order == null)
             {
-                return ChangeLimitOrderResult.CreateErrorResult(OrderMessageProvider.OrderNotFound, null, null);
+                return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.OrderNotFound, null, null);
             }
 
             // check if order limit price can be updated
@@ -134,35 +136,35 @@ namespace EM.Entities.Repositories
         {
             if (order == null)
             {
-                return OrderMessageProvider.OrderNotFound;
+                return OrderServiceConstProvider.OrderNotFound;
             }
 
             if (role != RoleEnum.Employee && role != RoleEnum.Broker_CSR)
             {
-                return OrderMessageProvider.InvalidRole;
+                return OrderServiceConstProvider.InvalidRole;
             }
 
             // Per Thierry/StockCross - if the Communication has been sent, but no responose (R Status) do not allow cancellations)
             if (order.FIXORDER?.STATUS == FixOrderStatus.Submitted)
             {
-                return OrderMessageProvider.NoFixResponse;
+                return OrderServiceConstProvider.NoFixResponse;
             }
 
             if (order.STATUS != OrderStatus.PartialFill && order.STATUS != OrderStatus.Pending)
             {
-                return OrderMessageProvider.OrderStatusNotCancellable;
+                return OrderServiceConstProvider.OrderStatusNotCancellable;
             }
 
             if (exchangeNextOpenDate > order.ORDEREXPIRATIONDATE)
             {
-                return OrderMessageProvider.OrderExpired;
+                return OrderServiceConstProvider.OrderExpired;
             }
 
             if (order.ACTION != OrderActionType.GoodTillCancelled &&
                 order.ACTION != OrderActionType.Market &&
                 order.ACTION != OrderActionType.DayLimit)
             {
-                return OrderMessageProvider.InvalidOrderType;
+                return OrderServiceConstProvider.InvalidOrderType;
             }
 
             return null;
@@ -202,7 +204,8 @@ namespace EM.Entities.Repositories
 
             if (!successful)
             {
-                return CancelOrderResult.CreateErrorResult(systemCancelUserId, messages.ToArray());
+                return CancelOrderResult.CreateErrorResult(
+                    OrderServiceConstProvider.SystemCancelUserId, messages.ToArray());
             }
 
             decimal? fixOrderId = null;
@@ -216,7 +219,7 @@ namespace EM.Entities.Repositories
                     COMPANYID = existingFixOrder.COMPANYID,
                     FIXMESSAGETYPE = FixMessageType.OrderCancel,
                     LASTMODDATETIME = DateTime.Now,
-                    LASTMODUSERID = systemCancelUserId,
+                    LASTMODUSERID = OrderServiceConstProvider.SystemCancelUserId,
                     ORDERID = existingFixOrder.ORDERID,
                     ORIGINALFIXORDERID = existingFixOrder.FIXORDERID,
                     PARTIALFILLEDQUANTITY = 0,
@@ -264,7 +267,8 @@ namespace EM.Entities.Repositories
                 existingFixOrder.BROKERSTATUS = "CANCELLED";
                 existingFixOrder.STATUSMESSAGE = "Cancelled";
             }
-            return CancelOrderResult.CreateSuccessResult(systemCancelUserId, fixOrderId);
+            return CancelOrderResult.CreateSuccessResult(
+                OrderServiceConstProvider.SystemCancelUserId, fixOrderId);
         }
         #endregion
 
@@ -331,9 +335,9 @@ namespace EM.Entities.Repositories
                 FIXMESSAGETYPE = transactionEnumTranslator.TranslateFixMessageType(entity.FIXMESSAGETYPE),
                 LASTMODDATETIME = entity.LASTMODDATETIME,
                 LASTMODUSERID = entity.LASTMODUSERID,
-                ORIGINALFIXORDERID = entity.FIXORDERID,
-                PARTIALFILLEDQUANTITY = 0,
-                PARTIALFILLFIRSTFIXORDERID = entity.FIXORDERID,
+                ORIGINALFIXORDERID = entity.ORIGINALFIXORDERID,
+                PARTIALFILLEDQUANTITY = entity.PARTIALFILLEDQUANTITY,
+                PARTIALFILLFIRSTFIXORDERID = entity.PARTIALFILLFIRSTFIXORDERID,
                 PRICE = entity.PRICE,
                 SESSIONID = entity.SESSIONID,
                 SHAREQUANTITY = entity.SHAREQUANTITY,
@@ -383,11 +387,11 @@ namespace EM.Entities.Repositories
                 COMPANYID = model.COMPANYID,
                 FIXMESSAGETYPE = transactionEnumTranslator.TranslateFixMessageType(model.FIXMESSAGETYPE),
                 LASTMODDATETIME = model.LASTMODDATETIME,
-                LASTMODUSERID = systemCancelUserId,
+                LASTMODUSERID = model.LASTMODUSERID,
                 ORDERID = model.ORDERID,
-                ORIGINALFIXORDERID = model.FIXORDERID,
-                PARTIALFILLEDQUANTITY = 0,
-                PARTIALFILLFIRSTFIXORDERID = model.FIXORDERID,
+                ORIGINALFIXORDERID = model.ORIGINALFIXORDERID,
+                PARTIALFILLEDQUANTITY = model.PARTIALFILLEDQUANTITY,
+                PARTIALFILLFIRSTFIXORDERID = model.PARTIALFILLFIRSTFIXORDERID,
                 PRICE = model.PRICE,
                 SESSIONID = model.SESSIONID,
                 SHAREQUANTITY = model.SHAREQUANTITY,
@@ -422,7 +426,7 @@ namespace EM.Entities.Repositories
                 SIDE = transactionEnumTranslator.TranslateFixSide(model.SIDE),
                 STATUS = transactionEnumTranslator.TranslateFixOrderStatus(model.STATUS),
                 TICKERSYMBOL = model.TICKERSYMBOL,
-                TIMESTAMP = DateTime.Now,
+                TIMESTAMP = model.TIMESTAMP,
                 TRANSACTIONDATETIME = model.TRANSACTIONDATETIME,
                 TRANSACTIONID = model.TRANSACTIONID,
                 TRANSACTIONTYPEID = model.TRANSACTIONTYPEID

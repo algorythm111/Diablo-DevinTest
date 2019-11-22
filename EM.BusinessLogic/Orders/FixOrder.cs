@@ -32,7 +32,7 @@ namespace EM.BusinessLogic.Orders
         public string ACCOUNTNUMBER { get; set; }
         public string BROKERNAME { get; set; }
         public decimal? COMPANYID { get; set; }
-        public decimal? LASTMODUSERID { get; set; }
+        public decimal LASTMODUSERID { get; set; }
         public string BROKERSTATUS { get; set; }
         public string STATUSMESSAGE { get; set; }
     }

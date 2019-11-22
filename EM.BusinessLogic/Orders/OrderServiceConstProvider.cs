@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Orders
 {
-    public static class OrderMessageProvider
+    public static class OrderServiceConstProvider
     {
         // error codes
         public const string OrderNotFound = "OrderNotFound";
@@ -20,5 +20,8 @@ namespace EM.BusinessLogic.Orders
         public const string OrderExpired = "OrderExpired";
         public const string InvalidOrderType = "InvalidOrderType";
         public const string FIXOrderNotFound = "FIXOrderNotFound";
+
+        // "magic" values
+        public const int SystemCancelUserId = -121;
     }
 }
