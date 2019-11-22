@@ -77,7 +77,7 @@
         <div class="row">
             <div class="card-body">
                 <div class="col-sm-6 align-center">
-                    <button ng-click="ctrl.service.nextStep()" type="button" class="btn btn-primary btn-block btn-big">
+                    <button ng-disabled="!ctrl.service.nodeSelected" ng-click="ctrl.service.nextStep()" type="button" class="btn btn-primary btn-block btn-big">
                             VIEW RECORDS
                     </button>
                 </div>

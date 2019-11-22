@@ -40,7 +40,7 @@
         };
 
         vm.dataPager = function(pageSize, pageNum, asOfDate, filters, sort) { 
-            if (!filters) {
+            if (!filters && !vm.filters) {
                 filters = vm.filters;
             }
             var promise = vm.service.loadAuditRecords(pageSize, pageNum, filters, sort);
@@ -58,7 +58,7 @@
 
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
                 if (keyVal[0] && keyVal[1]) {
-                    if(keyVal[0] === "TRANSDATE") {
+                    if (keyVal[0] === "transdate") {
                         vm.filters[keyVal[0]] = keyVal[1];
                     } else {
                         vm.filters[keyVal[0]] = [keyVal[1]];

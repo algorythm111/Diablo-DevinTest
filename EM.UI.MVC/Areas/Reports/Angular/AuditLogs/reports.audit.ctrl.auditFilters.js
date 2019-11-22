@@ -17,11 +17,43 @@
 
         vm.updateTreeType = function () {
             vm.service.isInitialized = false;
-            vm.treePlugin.setData(vm.service.treeSelected).initialize();
-            vm.treePlugin.getZoomListener().scaleTo(vm.treePlugin.getSvg(), 1.20);
+            vm.service.treePlugin.setData(vm.service.treeSelected).initialize();
+            vm.service.treePlugin.getZoomListener().scaleTo(vm.service.treePlugin.getSvg(), 1.20);
             vm.expandNodes();
             vm.service.nodeSelected = null;
             vm.service.isInitialized = true;
+        }
+
+        vm.expandNodes = function () {
+            vm.service.tableTypes = [];
+
+            // Expand out the tree stucture
+            vm.service.treePlugin.getNodes().forEach(function(node) {
+                vm.service.treePlugin.expand(node);
+                vm.service.tableTypes[node.data.name] = node.data.table ;
+                vm.service.tableSelected = vm.service.tableTypes[node.data.name];
+            });
+            vm.service.treePlugin.update(vm.service.treePlugin.getRoot());
+
+            // Find and select node if one has already been choosen
+            if (vm.service.nodeSelected) {
+                var nodeMatchingText = vm.service.treePlugin.getNodes().find(function (node) {
+                    return node.data.name == vm.service.nodeSelected.nodeDataItem.data.name;
+                });
+
+                if (nodeMatchingText) {
+                    vm.service.treePlugin.focusToNode(nodeMatchingText);
+                }
+            }
+
+            // Reset filter values if new node is seleted 
+            Object.entries(vm.service.filterValues).forEach(function(keyVal) {
+                if (keyVal[0] && keyVal[1]) {
+                    if (!['transdate', 'loginid', 'firstName', 'lastName'].includes(keyVal[0])) {
+                        vm.service.filterValues[keyVal[0]] = null;
+                    } 
+                } 
+            });
         }
 
         vm.buildFilters = function () {
@@ -38,97 +70,87 @@
             }
         }
 
+        vm.buildTree = function () {
+             // Node tree is set up 
+            vm.service.treePlugin = new d3.mitchTree.boxedTree()
+            .setIsFlatData(true)
+            .setData(vm.service.treeSelected)
+            .setAllowFocus(false)
+            .setAllowZoom(false)
+            .setAllowPan(true)
+            .setAllowNodeCentering(true)
+            .setElement(document.getElementById("audit-Container"))
+            .setIdAccessor(function (data) {
+                return data.nodeId;
+            })
+            .setParentIdAccessor(function (data) {
+                return data.parentId;
+            })
+            .setBodyDisplayTextAccessor(function (data) {
+                return data.name;
+            })
+            .setMinScale(0)
+            .on("nodeClick", function (event) {
+                this.removeSelection(this.getRoot());
+                event.nodeDataItem.selected = true;
+                this.centerNode(event.nodeDataItem);
+                this.update();
+                if (event.nodeDataItem.data.id === vm.oldVal) {
+                    $("#audit-Container").find('.node.selected').off("dblclick")
+                        .on("dblclick", function () {
+                            vm.service.nextStep(event);
+                        });
+                } else {
+                    vm.oldVal = event.nodeDataItem.data.id;
+                }
+                vm.service.nodeSelected = event;
+                vm.buildFilters();
+                if(event.type === 'collapse') {
+                    event.continue = false;
+                }
+            })
+            .initialize();
+            
+            // Set tree scale 
+            vm.service.treePlugin.getZoomListener().scaleTo(vm.service.treePlugin.getSvg(), 1.20);
+            vm.expandNodes();
+            vm.buildFilters();
+            vm.service.isInitialized = true;
+        }
+
         vm.init = function () {
             // Load audit types promise
-            vm.service.loadAuditTypes().then(function (results) {
-                results.data.forEach(function(item, iIndex) {
-                    var sortedNodes = item.nodeList.sort(function (a, b) {
-                        return a.nodeId - b.nodeId;
-                    });
-
-                    vm.service.treeTypes[item.type.typeName] = []; 
-                    sortedNodes.forEach(function(node, nIndex) {
-                        vm.service.treeTypes[item.type.typeName].push(
-                        {
-                            id: nIndex,
-                            name: node.name,
-                            nodeId: node.nodeId,
-                            table: node.tableName,
-                            parentId: node.parentNodeId,
-                            keys: node.filters.split(',')
+            if(vm.service.nodeSelected === null) {
+                vm.service.loadAuditTypes().then(function (results) {
+                    results.data.forEach(function(item, iIndex) {
+                        var sortedNodes = item.nodeList.sort(function (a, b) {
+                            return a.nodeId - b.nodeId;
                         });
-                    });
-                    if (iIndex === 0) {
-                        vm.service.treeSelected = vm.service.treeTypes[item.type.typeName];
-                    }
-                });
 
-                // Node tree is set up 
-                vm.treePlugin = new d3.mitchTree.boxedTree()
-                .setIsFlatData(true)
-                .setData(vm.service.treeSelected)
-                .setAllowFocus(false)
-                .setAllowZoom(false)
-                .setAllowPan(true)
-                .setAllowNodeCentering(true)
-                .setElement(document.getElementById("audit-Container"))
-                .setIdAccessor(function (data) {
-                    return data.nodeId;
-                })
-                .setParentIdAccessor(function (data) {
-                    return data.parentId;
-                })
-                .setBodyDisplayTextAccessor(function (data) {
-                    return data.name;
-                })
-                .setMinScale(0)
-                .on("nodeClick", function (event) {
-                    this.removeSelection(this.getRoot());
-                    event.nodeDataItem.selected = true;
-                    this.centerNode(event.nodeDataItem);
-                    this.update();
-                    if (event.nodeDataItem.data.id === vm.oldVal) {
-                        $("#audit-Container").find('.node.selected').off("dblclick")
-                            .on("dblclick", function () {
-                                vm.service.nextStep(event);
+                        vm.service.treeTypes[item.type.typeName] = []; 
+                        sortedNodes.forEach(function(node, nIndex) {
+                            vm.service.treeTypes[item.type.typeName].push(
+                            {
+                                id: nIndex,
+                                name: node.name,
+                                nodeId: node.nodeId,
+                                table: node.tableName,
+                                parentId: node.parentNodeId,
+                                keys: node.filters.split(',')
                             });
-                    } else {
-                        vm.oldVal = event.nodeDataItem.data.id;
-                    }
-                    vm.service.nodeSelected = event;
-                    vm.buildFilters();
-                    if(event.type === 'collapse') {
-                        event.continue = false;
-                    }
-                })
-                .initialize();
-                
-                // Set tree scale 
-                vm.treePlugin.getZoomListener().scaleTo(vm.treePlugin.getSvg(), 1.20);
-            
-                 // Expand out the tree stucture
-                vm.treePlugin.getNodes().forEach(function(node) {
-                    vm.treePlugin.expand(node);
-                    vm.service.tableTypes[node.data.name] = node.data.table ;
-                    vm.service.tableSelected = vm.service.tableTypes[node.data.name];
-                });
-                vm.treePlugin.update(vm.treePlugin.getRoot());
+                        });
 
-                if (vm.service.nodeSelected) {
-                    var nodeMatchingText = vm.treePlugin.getNodes().find(function (node) {
-                        return node.data.name == vm.service.nodeSelected.nodeDataItem.data.name;
+                        if (iIndex === 0) {
+                            vm.service.treeSelected = vm.service.treeTypes[item.type.typeName];
+                        }
                     });
-
-                    if (nodeMatchingText) {
-                        vm.treePlugin.focusToNode(nodeMatchingText);
-                    }
-                }
-
-                vm.buildFilters();
-            }).catch(function(err) {}
-            ).finally(function(){
-                vm.service.isInitialized = true;
-            });
+                    vm.buildTree();
+                }).catch(function(err) {}
+                ).finally(function(){
+                });
+            } else {
+                vm.buildTree();
+            }
         }
         vm.init();
     }

@@ -7,6 +7,7 @@
         var vm = this;
         vm.gateway = auditGatewaySvc;
         vm.isInitialized = false;
+        vm.treePlugin = null;
         vm.nodeSelected = null;
         vm.typeSelected = null;
         vm.treeSelected = null;
