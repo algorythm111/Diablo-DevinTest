@@ -39,7 +39,7 @@ namespace EM.Entities.Repositories
             Order order = GetOrderByIdForEquityHolder(orderId, companyId, equityHolderId);
             if (order == null)
             {
-                Log.Error($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} compid {companyId} not found.");
+                Log.Warn($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} compid {companyId} not found.");
                 return CancelOrderResult.CreateErrorResult(
                     OrderServiceConstProvider.SystemCancelUserId, OrderServiceConstProvider.OrderNotFound);
             }
@@ -51,7 +51,7 @@ namespace EM.Entities.Repositories
                 string cancellationValidationMessage = CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
                 if (!string.IsNullOrEmpty(cancellationValidationMessage))
                 {
-                    Log.Error($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} reason: {cancellationValidationMessage}.");
+                    Log.Warn($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} reason: {cancellationValidationMessage}.");
                     return CancelOrderResult.CreateErrorResult(
                         OrderServiceConstProvider.SystemCancelUserId, OrderServiceConstProvider.OrderCannotBeCanceled);
                 }

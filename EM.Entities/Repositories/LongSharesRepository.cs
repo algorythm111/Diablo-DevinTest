@@ -8,6 +8,7 @@ using EM.BusinessLogic.FIXServiceReference;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Orders;
@@ -52,12 +53,16 @@ namespace EM.Entities.Repositories
         private readonly FeatureCodeEnumTranslator _featureCodeEnumTranslator;
         private readonly TransactionEnumTranslator _transactionEnumTranslator;
         private readonly IOrderRepository _orderRepository;
+        private readonly ILongSharesLotUpdateManagerFactory _lsLotUpdateFactory;
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
         public const string LOT_SALE_INVALID_DTO_ERR = "LotSaleInvalidDtoError";
         public const string LOT_SALE_SHARES_BALANCE_ERR = "LotSaleSharesBalanceError";
         public const string LOT_SALE_INVALID_FIX_REQUEST = "LotSaleInvalidFixRequest";
         public const string LOT_SALE_FIX_ERROR = "LotSaleFixError";
+        public const string LS_FEATURE_DISABLED = "LSFeatureDisabled";
+        public const string LOT_SALE_NOT_FOUND = "LSSaleNotFound";
+        public const string LOT_SALE_CANNOT_CANCEL = "LSSaleCannotBeCancelled";
 
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
@@ -66,7 +71,7 @@ namespace EM.Entities.Repositories
             IXignite xignite, IFIXService fixService, AwardEnumTranslator awardEnumTranslator,
             ExerciseEnumTranslator exerciseEnumTranslator, FeatureCodeEnumTranslator featureCodeEnumTranslator,
             TaxEnumTranslator taxEnumTranslator, TransactionEnumTranslator transactionEnumTranslator,
-            IOrderRepository orderRepository) : base(databaseContext)
+            IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -81,6 +86,7 @@ namespace EM.Entities.Repositories
             _featureCodeEnumTranslator = featureCodeEnumTranslator;
             _transactionEnumTranslator = transactionEnumTranslator;
             _orderRepository = orderRepository;
+            _lsLotUpdateFactory = lsUpdFac;
         }
 
         /// <summary>
@@ -799,6 +805,7 @@ namespace EM.Entities.Repositories
             {
                 if (!this.LongSharesFeatureEnabledForParticipant(companyId))
                 {
+                    Log.Warn($"{nameof(GetLongSharesForEquityHolder)} LS feature disabled for eqid {equityHolderId}");
                     return new List<LongSharesLot>();
                 }
                 List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, DefaultParticipantLotStatusFilter);
@@ -817,6 +824,7 @@ namespace EM.Entities.Repositories
             {
                 if (!this.LongSharesFeatureEnabledForParticipant(companyId))
                 {
+                    Log.Warn($"{nameof(GetLongSharesDetailForEquityHolder)} LS feature disabled for eqid {equityHolderId}");
                     return null;
                 }
                 LongSharesLotDetail longShareDetail = GetLotDetailsRaw(companyId, roleId, equityHolderId, lotId,
@@ -857,6 +865,7 @@ namespace EM.Entities.Repositories
             {
                 if (!this.LongSharesFeatureEnabledForParticipant(companyId))
                 {
+                    Log.Warn($"{nameof(GetLotTransactions)} LS feature disabled for eqid {equityHolderId}");
                     return Enumerable.Empty<LotTransactionDetails>();
                 }
 
@@ -1036,7 +1045,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var lotUpdateManager = new LotUpdateManager();
+                var lotUpdateManager = _lsLotUpdateFactory.CreateLotUpdateManager();
 
                 GenerateLotsFromFilledOptionExerciseOrders();
                 ProcessFinishedLotSaleOrders(lotUpdateManager);
@@ -1054,7 +1063,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var lotUpdateManager = new LotUpdateManager();
+                var lotUpdateManager = _lsLotUpdateFactory.CreateLotUpdateManager();
 
                 SplitPartiallyFilledLotSaleOrders(lotUpdateManager);
                 CancelExpiredLotSaleOrders(lotUpdateManager);
@@ -1204,6 +1213,56 @@ namespace EM.Entities.Repositories
             };
             saleResult.CreatedIds.AddRange(sales.Select(sl => sl.TRANSACTIONID.ToInt()));
             return saleResult;
+        }
+
+        public ISaveResult CancelLongShareSaleOrder(
+            decimal orderId, decimal equityHolderId, decimal companyId, RoleEnum role)
+        {
+            // check for feature flag?
+            if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(CancelLongShareSaleOrder)} LS feature disabled for eqid {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LS_FEATURE_DISABLED);
+                return errorResult;
+            }
+
+            LotSaleInfo lsSaleInfo = GetLotSaleInfo(orderId);
+
+            // validate lot sale transaction is in the cancellable state
+            string cancellableTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
+            bool isValidLSSaleOrder = lsSaleInfo?.SaleRecords != null &&
+                lsSaleInfo.SaleRecords.All(t =>
+                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
+                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId);
+
+            if (!isValidLSSaleOrder)
+            {
+                Log.Warn($"LS Sale transaction order {orderId} not found for {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LOT_SALE_NOT_FOUND);
+                return errorResult;
+            }
+
+            if (lsSaleInfo.SaleRecords.All(t => t.STATUS != cancellableTrxStatus))
+            {
+                Log.Warn($"LS Sale transaction order {orderId} not in a cancellable state");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LOT_SALE_CANNOT_CANCEL);
+                return errorResult;
+            }
+
+            // cancel the order and handle partials
+            var lotsToUpd = CancelLotSaleOrder(lsSaleInfo, role, ExerciseCancellationReason.UserCancelledOrder);
+            var lotUpdateManager = _lsLotUpdateFactory.CreateLotUpdateManager();
+            foreach (var lot in lotsToUpd)
+            {
+                lotUpdateManager.Add(lot.CompanyId, lot.LotId);
+            }
+            lotUpdateManager.EnqueueUpdates();
+
+            // return success result
+            return new SaveResult();
         }
 
         public string ExportAllLongShares(int companyId, int roleId)
@@ -1767,7 +1826,7 @@ namespace EM.Entities.Repositories
             SendSharesDepositRequests(partnerApiClient, companyId, depositRequests);
         }
 
-        private bool LongSharesFeatureEnabledForParticipant(int companyId)
+        public virtual bool LongSharesFeatureEnabledForParticipant(decimal companyId)
         {
             bool enabled = context.EMS_COMPANY_EXTENDED
                 .AsNoTracking()
@@ -2800,6 +2859,7 @@ namespace EM.Entities.Repositories
 
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
+                Log.Warn($"{nameof(GetLotSaleReviewData)} LS feature disabled for eqid {equityHolderId}");
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
 
@@ -3168,7 +3228,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        private void ProcessFinishedLotSaleOrders(LotUpdateManager lotUpdateManager)
+        private void ProcessFinishedLotSaleOrders(ILongSharesLotUpdateManager lotUpdateManager)
         {
             var orderStatus = new[] {
                 _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Busted, useOracleCode: true),
@@ -3239,7 +3299,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        private void SplitPartiallyFilledLotSaleOrders(LotUpdateManager lotUpdateManager)
+        private void SplitPartiallyFilledLotSaleOrders(ILongSharesLotUpdateManager lotUpdateManager)
         {
             var orderStatus = new[] {
                 _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.PartialFill, useOracleCode: true),
@@ -3284,7 +3344,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        private void CancelExpiredLotSaleOrders(LotUpdateManager lotUpdateManager)
+        private void CancelExpiredLotSaleOrders(ILongSharesLotUpdateManager lotUpdateManager)
         {
             var midnightTonight = DateTime.Today.AddDays(1);
             var orderActions = new[] {
@@ -3341,7 +3401,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        private List<CompanyLotToUpdate> CancelLotSaleOrder(
+        public virtual List<CompanyLotToUpdate> CancelLotSaleOrder(
             LotSaleInfo lotSaleInfo, RoleEnum role, ExerciseCancellationReason reason)
         {
             if (lotSaleInfo == null)
@@ -3353,13 +3413,13 @@ namespace EM.Entities.Repositories
             var transactionStatus = LSTransactionStatus.Cancelled;
 
             // call order repo
-            CancelOrderResult cancelFixResult = _orderRepository.CancelOrder(
+            CancelOrderResult cancelOrderResult = _orderRepository.CancelOrder(
                 lotSaleInfo.Order.ORDERID,
                 lotSaleInfo.Order.COMPANYID,
                 lotSaleInfo.Order.EQUITYHOLDERID,
                 role, reason);
 
-            if (cancelFixResult.FixOrderId.HasValue && reason != ExerciseCancellationReason.OrderExpired)
+            if (cancelOrderResult.FixOrderId.HasValue && reason != ExerciseCancellationReason.OrderExpired)
             {
                 transactionStatus = LSTransactionStatus.CancelPending;
                 cancelCreateContext = CancelCreateContext.CancelPending;
@@ -3383,7 +3443,7 @@ namespace EM.Entities.Repositories
                         transactionStatusPending.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)))
                     {
                         sale.LASTMODDATETIME = DateTime.Now;
-                        sale.LASTMODUSERID = cancelFixResult.ActingUserId;
+                        sale.LASTMODUSERID = cancelOrderResult.ActingUserId;
                         sale.STATUS = saleStatus;
                     }
                 }
@@ -3392,7 +3452,7 @@ namespace EM.Entities.Repositories
                     foreach (var sale in lotSaleInfo.SaleRecords.Where(x => transactionStatusPending.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)))
                     {
                         sale.LASTMODDATETIME = DateTime.Now;
-                        sale.LASTMODUSERID = cancelFixResult.ActingUserId;
+                        sale.LASTMODUSERID = cancelOrderResult.ActingUserId;
                         sale.STATUS = saleStatus;
                     }
                 }
@@ -3464,7 +3524,7 @@ namespace EM.Entities.Repositories
             return companyLotsToUpdate;
         }
 
-        private LotSaleInfo GetLotSaleInfo(decimal orderId)
+        public virtual LotSaleInfo GetLotSaleInfo(decimal orderId)
         {
             var saleInfo = new LotSaleInfo();
             var saleType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale).ToUpper();
@@ -3654,7 +3714,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        private class CompanyLotToUpdate
+        public class CompanyLotToUpdate
         {
             public decimal CompanyId { get; set; }
             public decimal LotId { get; set; }
@@ -3705,7 +3765,7 @@ namespace EM.Entities.Repositories
             public decimal? AdvisorId { get; set; }
         }
 
-        private class LotSaleInfo
+        public class LotSaleInfo
         {
             public EMS_ORDER Order { get; set; }
             public List<EMS_LONG_SHARES_TRANSACTION> SaleRecords { get; set; }
@@ -3718,50 +3778,6 @@ namespace EM.Entities.Repositories
             None,
             Cancel,
             CancelPending
-        }
-
-        private class LotUpdateManager
-        {
-            private Dictionary<decimal, List<decimal>> CompanyLots { get; set; }
-
-            public LotUpdateManager()
-            {
-                CompanyLots = new Dictionary<decimal, List<decimal>>();
-            }
-
-            public void Add(decimal companyId, decimal lotId)
-            {
-                if (companyId <= 0)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(companyId), "Argument must be greater than zero.");
-                }
-                if (lotId <= 0)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(lotId), "Argument must be greater than zero.");
-                }
-                List<decimal> lots;
-                if (CompanyLots.ContainsKey(companyId))
-                {
-                    lots = CompanyLots[companyId];
-                }
-                else
-                {
-                    lots = new List<decimal>();
-                    CompanyLots.Add(companyId, lots);
-                }
-                if (!lots.Contains(lotId))
-                {
-                    lots.Add(lotId);
-                }
-            }
-
-            public void EnqueueUpdates()
-            {
-                foreach (var keyValue in CompanyLots)
-                {
-                    BackgroundJob.Enqueue<ILongSharesRepository>(r => r.UpdateLots(keyValue.Key, keyValue.Value));
-                }
-            }
         }
     }
 }

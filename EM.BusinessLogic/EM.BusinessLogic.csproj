@@ -502,6 +502,8 @@
     <Compile Include="Interfaces\Results\ISavePerformanceEventsProcessingResult.cs" />
     <Compile Include="Interfaces\Results\ISaveUserAccountResult.cs" />
     <Compile Include="Interfaces\Results\ISaveVolatilityRateResult.cs" />
+    <Compile Include="Interfaces\Services\ILongSharesLotUpdateManager.cs" />
+    <Compile Include="Interfaces\Services\ILongSharesLotUpdateManagerFactory.cs" />
     <Compile Include="Interfaces\Services\ISeedCapitalCalculatorService.cs" />
     <Compile Include="Interfaces\Validation\IDividendValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IESPPValidationRepository.cs" />

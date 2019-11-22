@@ -144,5 +144,23 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(hasCashBalance);
         }
 
+        /// <summary>
+        /// Cancel long share sale order
+        /// </summary>
+        /// <param name="orderId">EMS ORDER ID associated with the long share sale transaction</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpPost]
+        [Route("cancellongsharesaleorder/{orderId}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CancelLongShareSaleOrder(int orderId)
+        {
+            int equityHolderId = SessionVars.ProxyEquityHolderID;
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
+
+            var result = _longSharesRepository.CancelLongShareSaleOrder(orderId, equityHolderId, companyId, role);
+            return Request.CreateResponse(result);
+        }
     }
 }
