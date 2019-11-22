@@ -212,7 +212,8 @@ namespace EM.Entities.Repositories
             var entities = context.EMS_BROKERS.AsExpandable().Where(predicate).Select(b => new Broker()
             {
                 Id = (int) b.BROKERID,
-                CorporateBrokerageId = (int)(b.CORPORATEBROKERAGEID ?? 0)
+                CorporateBrokerageId = (int)(b.CORPORATEBROKERAGEID ?? 0),
+                CorporateOrBranchFlag = b.CORPORATEORBRANCHFLAG
             });
             return entities.ToList();
         }

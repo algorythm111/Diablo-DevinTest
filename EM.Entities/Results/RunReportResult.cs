@@ -355,7 +355,7 @@ namespace EM.Entities.Results
                     allSelected = filter.ReportFilterItems.First().Value.ToString().ToLower().Contains("all");
 
                 if (!skipSupport && !allSelected && filter.FilterType != FilterType.Checkbox) ReportSupport.UpdateWithFilter(filter.FilterCode, isMultiSelect);
-                
+
                 if (!skipSupport && filter.FilterType == FilterType.Checkbox && filter.ReportFilterItems[0].Value == "True")
                 {
                     ReportSupport.UpdateWithFilter(filter.FilterCode, isMultiSelect);

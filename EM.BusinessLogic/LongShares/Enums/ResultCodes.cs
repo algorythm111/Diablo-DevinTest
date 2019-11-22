@@ -6,6 +6,7 @@ namespace EM.BusinessLogic.LongShares.Enums
     {
         SUCCESSFUL = 200,
         BAD_REQUEST = 400,
+        FORBIDDEN = 403,
         INTERNAL_SERVER_ERROR = 500
     }
 }

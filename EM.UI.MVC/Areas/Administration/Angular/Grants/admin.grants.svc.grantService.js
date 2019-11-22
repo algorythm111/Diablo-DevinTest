@@ -565,7 +565,6 @@
             vm.grant.cancelledShares = 0;
             vm.grant.deferCertificateUntilPurchase = false;
             vm.grant.dividendEquivalentType = '';
-            //vm.grant.companyId = x; // do we need this?
             vm.grant.employeeAwardAccountingMethod = "Fixed";
             vm.grant.equityHolder = {};
             vm.grant.exerciseRequiresApproval = false;

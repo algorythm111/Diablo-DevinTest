@@ -75,8 +75,8 @@ namespace EM.Tests.DataGeneration
             company.ParticipantPortalConfiguration.OtherSettings.EnablePublicCompanyExerciseWizard = true;
             company.ParticipantPortalConfiguration.OtherSettings.EnableExerciseVisibility = true;
             company.ParticipantPortalConfiguration.OtherSettings.PaymentInstructionsForEmployeeExercise = "payment in blood required.";
-            company.ParticipantPortalConfiguration.OtherSettings.ShowFMVPortfolioInDetailsSummary = true;
             company.ParticipantPortalConfiguration.OtherSettings.ShowRSTaxElectionWizard = true;
+            company.ParticipantPortalConfiguration.OtherSettings.SignatureAgreementTextForPrivateCompany = "";
             company.ParticipantPortalConfiguration.PortfolioColumnsSettings = new PortfolioColumnsSettings();            
             company.ParticipantPortalConfiguration.StatementsSettings = new StatementsSettings();
             company.ParticipantPortalConfiguration.StatementsSettings.ShowCustomDatesForStatements = true;

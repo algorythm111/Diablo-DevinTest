@@ -621,6 +621,11 @@
 
         vm.ExportAllLongShares = function () {
             return transactionsGatewaySvc.ExportAllLongShares(vm.responseAsByteArray);
-        }
+        };
+
+        vm.createlot = function (equityHolderId, sourceId, sourceEvent) {
+            var createLotPromise = vm.transactionsGateway.createLot(equityHolderId, sourceId, sourceEvent);
+            return createLotPromise;
+        };
     }
 })();

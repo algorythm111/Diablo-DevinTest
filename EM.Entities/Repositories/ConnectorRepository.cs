@@ -1,6 +1,8 @@
 ﻿using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.ESPP.Enums;
+using EM.BusinessLogic.ESPPProvider;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes.Enums;
@@ -17,12 +19,10 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Data;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
-using EM.BusinessLogic.ESPP.Enums;
-using System.Globalization;
-using EM.BusinessLogic.ESPPProvider;
 
 namespace EM.Entities.Repositories
 {
@@ -63,7 +63,7 @@ namespace EM.Entities.Repositories
                 (from r in context.EMS_CONNECTOR_RELATIONSHIPS
                  select new ConnectorRelationship
                  {
-                     Id = (int) r.CONNECTORRELATIONSHIPID,
+                     Id = (int)r.CONNECTORRELATIONSHIPID,
                      Code = r.CONNECTORRELATIONSHIPCODE,
                      Description = r.DESCRIPTION
                  }).ToList();
@@ -285,7 +285,7 @@ namespace EM.Entities.Repositories
             var profile = new ConnectorCompanyProfile
             {
                 ConnectorType = connectorType,
-                ConnectorInterfaceType = (ConnectorInterfaceType) Enum.Parse(typeof (ConnectorInterfaceType), entity.CONNECTORINTERFACETYPECODE),
+                ConnectorInterfaceType = (ConnectorInterfaceType)Enum.Parse(typeof(ConnectorInterfaceType), entity.CONNECTORINTERFACETYPECODE),
                 ConnectorCompanyId = entity.ConnectorCompanyId.ToInt(),
                 ConnectorCompanyName = entity.ConnectorCompanyName
             };
@@ -925,7 +925,7 @@ namespace EM.Entities.Repositories
 
         private static string GetHash(string filename)
         {
-            var sha  =  new SHA256Managed();
+            var sha = new SHA256Managed();
             var fileBytes = File.ReadAllBytes(filename);
             var hash = sha.ComputeHash(fileBytes);
             return hash.ToString();
@@ -1252,17 +1252,18 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                if(filterConfiguration.StartDateTime == null)
+                if (filterConfiguration.StartDateTime == null)
                 {
                     result.AddError("Error updating file filters. Missing start date & time.");
                     return result;
                 }
 
-                DateTime startDateTime = DateTime.ParseExact(filterConfiguration.StartDateTime, "MMM dd yyyy HH:mm", CultureInfo.InvariantCulture); 
+                DateTime startDateTime = DateTime.ParseExact(filterConfiguration.StartDateTime, "MMM dd yyyy HH:mm", CultureInfo.InvariantCulture);
                 DateTime? newLookBackBaseline = null;
                 var fileName = filterConfiguration.FileName;
 
-                if (filterConfiguration.LookBackDateTime != null) {
+                if (filterConfiguration.LookBackDateTime != null)
+                {
                     newLookBackBaseline = DateTime.ParseExact(filterConfiguration.LookBackDateTime, "MMM dd yyyy HH:mm", CultureInfo.InvariantCulture);
                 }
 
@@ -1304,7 +1305,8 @@ namespace EM.Entities.Repositories
                             if (!string.IsNullOrEmpty(connector.ExportScheduleStart) && !string.IsNullOrEmpty(connector.ExportScheduleEnd))
                             {
                                 updateSchedule.ENDDATETIME = startDateTime.Date + DateTime.ParseExact(connector.ExportScheduleEnd, "M/d/yyyy h:mm:ss tt", CultureInfo.InvariantCulture).TimeOfDay;
-                            }else
+                            }
+                            else
                             {
                                 var exportSchedule = GetBrokerExportSchedule(connector.ConnectorId);
                                 if (exportSchedule != null)
@@ -1343,10 +1345,11 @@ namespace EM.Entities.Repositories
                     {
                         // Add broker level export window if no company level exists 
                         var exportSchedule = GetBrokerExportSchedule(connector.ConnectorId);
-                        if(exportSchedule != null)
+                        if (exportSchedule != null)
                         {
                             newSchedule.ENDDATETIME = startDateTime.Date + exportSchedule.ENDDATETIME?.TimeOfDay;
-                        } else
+                        }
+                        else
                         {
                             result.AddError("Error creating file filter. There is no export schedule configured for the connector nor the connector company.");
                             return result;
@@ -1705,8 +1708,7 @@ namespace EM.Entities.Repositories
             else if (filterConfiguration.ScheduleType == "Monthly" || filterConfiguration.ScheduleType == "Quarterly")
             {
                 updateSchedule.SCHEDULECODE = "Monthly";
-                int day;
-                if (int.TryParse(filterConfiguration.ScheduleDay, out day))
+                if (int.TryParse(filterConfiguration.ScheduleDay, out int day))
                 {
                     updateSchedule.SCHEDULESUBCODE = "Day";
                     updateSchedule.REPEATVALUECODE = filterConfiguration.ScheduleType == "Quarterly"
@@ -1720,6 +1722,31 @@ namespace EM.Entities.Repositories
                     updateSchedule.REPEATVALUECODE = filterConfiguration.ScheduleType == "Quarterly"
                         ? codes[1] + ",3"
                         : codes[1];
+                }
+            }
+            else if (filterConfiguration.ScheduleType == "Semimonthly")
+            {
+                updateSchedule.SCHEDULECODE = "Semimonthly";
+                // Ensure ScheduleSubCode and REpeatValueCode are clear
+                updateSchedule.SCHEDULESUBCODE = string.Empty;
+                updateSchedule.REPEATVALUECODE = string.Empty;
+                // Semimonthly takes multiple schedule codes and repeat values. Iterate through them and concatenate.
+                string[] values = filterConfiguration.ScheduleDay.Split(';');
+                foreach (string value in values)
+                {
+                    if (int.TryParse(value, out int day))
+                    {
+                        // User selected a day of month
+                        updateSchedule.SCHEDULESUBCODE += string.IsNullOrEmpty(updateSchedule.SCHEDULESUBCODE) ? "Day" : ",Day";
+                        updateSchedule.REPEATVALUECODE += string.IsNullOrEmpty(updateSchedule.REPEATVALUECODE) ? day.ToString() : $",{day}";
+                    }
+                    else
+                    {
+                        // User selected a dynamic value (eg: first monday)
+                        string[] codes = value.Split('|');
+                        updateSchedule.SCHEDULESUBCODE += string.IsNullOrEmpty(updateSchedule.SCHEDULESUBCODE) ? codes[0] : $",{codes[0]}";
+                        updateSchedule.REPEATVALUECODE += string.IsNullOrEmpty(updateSchedule.REPEATVALUECODE) ? codes[1] : $",{codes[1]}";
+                    }
                 }
             }
             else if (filterConfiguration.ScheduleType == "Prior to Purchase Date")
@@ -1738,7 +1765,7 @@ namespace EM.Entities.Repositories
 
         private bool ImportFileCopy(string source, string destination, string file)
         {
-            var domain = context.EMS_APP_DEPLOYMENTS.Where(x=>x.KEYNAME == "SECUREFTPDOMAIN").Select(x=>x.KEYVALUE).FirstOrDefault() ?? "";
+            var domain = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME == "SECUREFTPDOMAIN").Select(x => x.KEYVALUE).FirstOrDefault() ?? "";
             var user = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME == "SECUREFTPUSER").Select(x => x.KEYVALUE).FirstOrDefault() ?? "";
             var pass = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME == "SECUREFTPPASSWORD").Select(x => x.KEYVALUE).FirstOrDefault() ?? "";
 
@@ -2006,19 +2033,19 @@ namespace EM.Entities.Repositories
             }
             return errList;
         }
-        
+
         public string GetConnectorCompanies(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
         {
-            var entities = 
+            var entities =
                 (from c in context.BS__EMS_COMPANIES
-                    join nc in context.EMS_CONNECTOR_COMPANY on c.COMPANYID equals nc.COMPANYID
-                    join n in context.EMS_CONNECTORS on nc.CONNECTORID equals n.CONNECTORID
-                 where n.CONNECTORTYPEID == (Int32) connectorType && n.CONNECTORINTERFACETYPEID == (Int32) connectorInterfaceType
+                 join nc in context.EMS_CONNECTOR_COMPANY on c.COMPANYID equals nc.COMPANYID
+                 join n in context.EMS_CONNECTORS on nc.CONNECTORID equals n.CONNECTORID
+                 where n.CONNECTORTYPEID == (Int32)connectorType && n.CONNECTORINTERFACETYPEID == (Int32)connectorInterfaceType
                  select new
-                     {
-                         c.COMPANYID,
-                         c.COMPANYNAME
-                     })
+                 {
+                     c.COMPANYID,
+                     c.COMPANYNAME
+                 })
                 .OrderBy(x => x.COMPANYNAME)
                 .ToList();
 
@@ -2032,17 +2059,17 @@ namespace EM.Entities.Repositories
             companyId = companyId ?? 0;
             fromDate = fromDate ?? DateTime.Now.Date;
             toDate = toDate ?? DateTime.Now.AddDays(1).Date;
-            
+
             var entities =
                 (from
                      tq in context.EMS_TRANSFER_QUEUE
-                     join ncf in context.EMS_CONNECTOR_COMPANY_FILES on tq.CONNECTORCOMPANYFILEID equals ncf.CONNECTORCOMPANYFILEID
-                     join nf in context.EMS_CONNECTOR_FILES on ncf.CONNECTORFILEID equals nf.CONNECTORFILEID
-                     join nft in context.EMS_CONNECTOR_FILE_TYPES on nf.CONNECTORFILETYPEID equals nft.CONNECTORFILETYPEID
-                     join n in context.EMS_CONNECTORS on nft.CONNECTORID equals n.CONNECTORID
-                     join c1 in context.BS__EMS_COMPANIES on ncf.COMPANYID equals c1.COMPANYID
-                     join c2 in context.BS__EMS_COMPANIES on n.COMPANYID equals c2.COMPANYID
-                     join tqs in context.EMS_TRANSFER_QUEUE_STATE on tq.QUEUESTATEID equals tqs.QUEUESTATEID
+                 join ncf in context.EMS_CONNECTOR_COMPANY_FILES on tq.CONNECTORCOMPANYFILEID equals ncf.CONNECTORCOMPANYFILEID
+                 join nf in context.EMS_CONNECTOR_FILES on ncf.CONNECTORFILEID equals nf.CONNECTORFILEID
+                 join nft in context.EMS_CONNECTOR_FILE_TYPES on nf.CONNECTORFILETYPEID equals nft.CONNECTORFILETYPEID
+                 join n in context.EMS_CONNECTORS on nft.CONNECTORID equals n.CONNECTORID
+                 join c1 in context.BS__EMS_COMPANIES on ncf.COMPANYID equals c1.COMPANYID
+                 join c2 in context.BS__EMS_COMPANIES on n.COMPANYID equals c2.COMPANYID
+                 join tqs in context.EMS_TRANSFER_QUEUE_STATE on tq.QUEUESTATEID equals tqs.QUEUESTATEID
                  where
                      (ncf.COMPANYID == companyId || companyId == 0) &&
                      n.CONNECTORTYPEID == (int)connectorType && n.CONNECTORINTERFACETYPEID == (int)connectorInterfaceType &&
@@ -2115,23 +2142,23 @@ namespace EM.Entities.Repositories
             fileId = fileId ?? 0;
             fromDate = fromDate ?? DateTime.Now.Date;
             toDate = toDate ?? DateTime.Now.AddDays(1).Date;
-            
+
             var entities =
                 (from
                      tq in context.EMS_TRANSFER_QUEUE
-                     join evl in context.EMS_TRANSFER_EVENT_LOGS on tq.TRANSFERQUEUEID equals evl.TRANSFERQUEUEID
-                     join et in context.EMS_EVENT_TYPES on evl.EVENTTYPEID equals et.EVENTTYPEID
-                     join es in context.EMS_EVENT_STATUS on evl.EVENTSTATUSID equals es.EVENTSTATUSID
-                     join ncf in context.EMS_CONNECTOR_COMPANY_FILES on tq.CONNECTORCOMPANYFILEID equals ncf.CONNECTORCOMPANYFILEID
-                     join nf in context.EMS_CONNECTOR_FILES on ncf.CONNECTORFILEID equals nf.CONNECTORFILEID
-                     join nft in context.EMS_CONNECTOR_FILE_TYPES on nf.CONNECTORFILETYPEID equals nft.CONNECTORFILETYPEID
-                     join n in context.EMS_CONNECTORS on nft.CONNECTORID equals n.CONNECTORID
-                     join c1 in context.BS__EMS_COMPANIES on ncf.COMPANYID equals c1.COMPANYID
-                     join c2 in context.BS__EMS_COMPANIES on n.COMPANYID equals c2.COMPANYID
-                 where 
+                 join evl in context.EMS_TRANSFER_EVENT_LOGS on tq.TRANSFERQUEUEID equals evl.TRANSFERQUEUEID
+                 join et in context.EMS_EVENT_TYPES on evl.EVENTTYPEID equals et.EVENTTYPEID
+                 join es in context.EMS_EVENT_STATUS on evl.EVENTSTATUSID equals es.EVENTSTATUSID
+                 join ncf in context.EMS_CONNECTOR_COMPANY_FILES on tq.CONNECTORCOMPANYFILEID equals ncf.CONNECTORCOMPANYFILEID
+                 join nf in context.EMS_CONNECTOR_FILES on ncf.CONNECTORFILEID equals nf.CONNECTORFILEID
+                 join nft in context.EMS_CONNECTOR_FILE_TYPES on nf.CONNECTORFILETYPEID equals nft.CONNECTORFILETYPEID
+                 join n in context.EMS_CONNECTORS on nft.CONNECTORID equals n.CONNECTORID
+                 join c1 in context.BS__EMS_COMPANIES on ncf.COMPANYID equals c1.COMPANYID
+                 join c2 in context.BS__EMS_COMPANIES on n.COMPANYID equals c2.COMPANYID
+                 where
                      (ncf.COMPANYID == companyId || companyId == 0) &&
                      (ncf.CONNECTORCOMPANYFILEID == fileId || fileId == 0) &&
-                     n.CONNECTORTYPEID == (int) connectorType && n.CONNECTORINTERFACETYPEID == (int) connectorInterfaceType &&
+                     n.CONNECTORTYPEID == (int)connectorType && n.CONNECTORINTERFACETYPEID == (int)connectorInterfaceType &&
                      evl.TIMESTAMP >= fromDate && evl.TIMESTAMP <= toDate
                  orderby c1.COMPANYNAME, nf.NAME, evl.TRANSFEREVENTLOGID
                  select new

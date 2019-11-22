@@ -62,7 +62,7 @@
 
         me.updateCompany = function (company) {
             if (me.security != undefined)
-                company.participantPortalConfiguration.otherSettings.marketPriceSecurityId = me.security.id;
+                company.participantPortalConfiguration.participantPortalSettings.marketPriceSecurityId = me.security.id;
             var updatePromise = me.companyGatewaySvc.updateCompany(company);
             return updatePromise;
         }
@@ -93,7 +93,7 @@
                 }
                 me.company.participantPortalConfiguration.dashboardSettings.activityStartDate = new Date(me.company.participantPortalConfiguration.dashboardSettings.activityStartDate);
                 me.company.participantPortalConfiguration.tabsSettings.transactionsStartDate = new Date(me.company.participantPortalConfiguration.tabsSettings.transactionsStartDate);
-                me.security.id = me.company.participantPortalConfiguration.otherSettings.marketPriceSecurityId;
+                me.security.id = me.company.participantPortalConfiguration.participantPortalSettings.marketPriceSecurityId;
 
                 if (me.company.participantPortalConfiguration.companyLogo !== '') {
                     me.company.participantPortalConfiguration.companyLogoName = me.companyId + ".png";

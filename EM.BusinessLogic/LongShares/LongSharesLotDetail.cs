@@ -34,12 +34,14 @@ namespace EM.BusinessLogic.LongShares
         public int? grantId { get; set; }
         public int? awardId { get; set; }
         public int? exerciseId { get; set; }
+        public decimal? brokerId { get; set; }
+        public decimal? equityHolderId { get; set; }
+        public IEnumerable<LotTransaction> transactions;
 
         #region Calculated Shares
         public decimal sharesSoldOrTransfered { get; set; }
         public decimal availableshares { get; set; }
-        public decimal? brokerId { get; set; }
-        public decimal? equityHolderId { get; set; }
+        public decimal sharesPending { get; set; }
         #endregion
     }
 }

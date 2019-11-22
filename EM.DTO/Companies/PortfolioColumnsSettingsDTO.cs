@@ -19,6 +19,8 @@
         public bool SOUnvestedValue { get; set; }
         public bool SOExercisableValue { get; set; }
         public bool SOExercisePending { get; set; }
+        public bool SONetShares { get; set; }
+        public bool SOGrantExpiration { get; set; }
 
         //Restricted Awards Columns
         public bool RAGrantNumber { get; set; }
@@ -36,6 +38,7 @@
         public bool RAUnvestedValue { get; set; }
         public bool RAReleasable { get; set; }
         public bool RADeferredVested { get; set; }
+        public bool RANetShares { get; set; }
 
         //Performance Awards Columns
         public bool PAGrantNumber { get; set; }
@@ -53,6 +56,7 @@
         public bool PAUnvestedValue { get; set; }
         public bool PAReleasable { get; set; }
         public bool PADeferredVested { get; set; }
+        public bool PANetShares { get; set; }
 
         //Convertible Debt Columns
         public bool CDId { get; set; }
@@ -91,5 +95,29 @@
         public bool POExcercised { get; set; }
         public bool POExcercisable { get; set; }
         public bool POGrantPrice { get; set; }
+        public bool PONetShares { get; set; }
+
+        //Cash Dividends Columns
+        public bool DIDivId { get; set; }
+        public bool DITransactionId { get; set; }
+        public bool DISequenceNumber { get; set; }
+        public bool DIRecordDate { get; set; }
+        public bool DIPaymentDate { get; set; }
+        public bool DISecurityAwardType { get; set; }
+        public bool DICashPerShareUnit { get; set; }
+        public bool DISharesUnitsHeld { get; set; }
+        public bool DICashValue { get; set; }
+        public bool DITotal { get; set; }
+
+        //Holdings
+        public bool HDAcquiredDate { get; set; }
+        public bool HDSource { get; set; }
+        public bool HDCostBasis { get; set; }
+        public bool HDQuantity { get; set; }
+        public bool HDTransferred { get; set; }
+        public bool HDPendingSale { get; set; }
+        public bool HDAvailable { get; set; }
+        public bool HDEstimatedGain { get; set; }
+        public bool HDEstimatedProceed { get; set; }
     }
 }

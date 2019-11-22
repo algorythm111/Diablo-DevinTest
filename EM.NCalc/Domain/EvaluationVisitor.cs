@@ -517,7 +517,10 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = "IFERROR(FIND(\"" + GetNativeExcelFormula(function.Expressions[0]) + "\"," + GetNativeExcelFormula(function.Expressions[1]) + "," + GetNativeExcelFormula(function.Expressions[2]) + " ),0)";
+                        if (function.Expressions.Length == 3)
+                            ExcelNativeFormulaResult = "IFERROR(FIND(" + GetNativeExcelFormula(function.Expressions[0]) + "," + GetNativeExcelFormula(function.Expressions[1]) + "," + GetNativeExcelFormula(function.Expressions[2]) + " ),0)";
+                        else
+                            ExcelNativeFormulaResult = "IFERROR(FIND(" + GetNativeExcelFormula(function.Expressions[0]) + "," + GetNativeExcelFormula(function.Expressions[1]) + " ),0)";
                     }
                     else
                     {
@@ -1509,6 +1512,33 @@ namespace EM.NCalc.Domain
                 case "ISNULL":
 
                     CheckCase("ISNULL", function.Identifier.Name);
+
+                    if (function.Expressions.Length < 1)
+                        throw new ArgumentException("ISNULL() takes at least 1 arguments");
+
+                    if (SkipActualEvaluation)
+                    {
+                        ExcelNativeFormulaResult = "ISBLANK(" + GetNativeExcelFormula(function.Expressions[0]) + ")";
+                    }
+                    else
+                    {
+                        object objVal = Evaluate(function.Expressions[0]);
+
+                        if (objVal == null)
+                            Result = true;
+                        else if (objVal != null && string.IsNullOrEmpty(objVal.ToString()))
+                            Result = true;
+                        else
+                            Result = false;
+                    }
+                    break;
+
+                #endregion
+
+                #region ISBLANK
+                case "ISBLANK":
+
+                    CheckCase("ISBLANK", function.Identifier.Name);
 
                     if (function.Expressions.Length < 1)
                         throw new ArgumentException("ISNULL() takes at least 1 arguments");

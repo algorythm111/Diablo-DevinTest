@@ -8,7 +8,7 @@ namespace EM.DTO.LongShares
         public string TickerSymbol { get; set; }
         public int NumberOfShares { get; set; }
         public decimal CostBasis { get; set; }
-        public int LotId { get; set; }
+        public int? LotId { get; set; }
         public string UpdateType { get; set; }
         public DateTime TransactionDateTime { get; set; }
     }

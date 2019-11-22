@@ -9,7 +9,7 @@ namespace EM.DTO.Companies
         public bool ShowLongShares { get; set; }
         public bool ShowWarrants { get; set; }
         public bool ShowReviewEstimatedTaxes { get; set; }
-
-
+        public bool ShowFMVPortfolioInDetailsSummary { get; set; }
+        public bool ShowTerminationDetailsOnGrantDetailsView { get; set; }
     }
 }

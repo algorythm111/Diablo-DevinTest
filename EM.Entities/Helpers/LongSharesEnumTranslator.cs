@@ -41,13 +41,34 @@ namespace EM.Entities.Helpers
             {
                 case LotEventType.CoverSent: return "CoverSent";
                 case LotEventType.Deposit: return "Deposit";
-                case LotEventType.LSSale: return "LSSale";
                 case LotEventType.RSSale: return "RSSale";
-                case LotEventType.TransferIntoPartnerAccount: return "TransferIntoPartnerAccount";
-                case LotEventType.TransferOutOfPartnerAccount: return "TransferOutOfPartnerAccount";
                 case LotEventType.UpdateLot: return "UpdateLot";
                 default:
                     throw new ArgumentException("Unsupported value for " + code);
+            }
+        }
+
+        public string TranslateLSTransactionType(LSTransactionType code)
+        {
+            switch (code)
+            {
+                case LSTransactionType.Sale: return "Sale";
+                case LSTransactionType.TransferIntoPartnerAccount: return "TransferIntoPartnerAccount";
+                case LSTransactionType.TransferOutOfPartnerAccount: return "TransferOutOfPartnerAccount";
+                default:
+                    throw new ArgumentException($"Unsupported value for {code}");
+            }
+        }
+
+        public LSTransactionType TranslateLSTransactionType(string code)
+        {
+            switch (code.Trim().ToUpper())
+            {
+                case "SALE": return LSTransactionType.Sale;
+                case "TRANSFERINTOPARTNERACCOUNT": return LSTransactionType.TransferIntoPartnerAccount;
+                case "TRANSFEROUTOFPARTNERACCOUNT": return LSTransactionType.TransferOutOfPartnerAccount;
+                default:
+                    throw new ArgumentException($"Cannot translate {code} to LSTransactionType");
             }
         }
 
@@ -57,10 +78,7 @@ namespace EM.Entities.Helpers
             {
                 case "COVERSENT": return LotEventType.CoverSent;
                 case "DEPOSIT": return LotEventType.Deposit;
-                case "LSSALE": return LotEventType.LSSale;
                 case "RSSALE": return LotEventType.RSSale;
-                case "TRANSFERINTOPARTNERACCOUNT": return LotEventType.TransferIntoPartnerAccount;
-                case "TRANSFEROUTOFPARTNERACCOUNT": return LotEventType.TransferOutOfPartnerAccount;
                 case "UPDATELOT": return LotEventType.UpdateLot;
                 default:
                      throw new ArgumentException("Cannot translate " + code + " to a LotEventType enum");
@@ -131,36 +149,31 @@ namespace EM.Entities.Helpers
             }
         }
 
-        public string TranslateSaleStatus(SaleStatus code)
+        public string TranslateLSTransactionStatus(LSTransactionStatus code)
         {
-            switch (code)
+            var type = typeof(LSTransactionStatus);
+            if (Enum.IsDefined(type, code))
             {
-                case SaleStatus.Cancelled: return "Cancelled";
-                case SaleStatus.Complete: return "Complete";
-                case SaleStatus.Created: return "Created";
-                case SaleStatus.Filled: return "Filled";
-                case SaleStatus.Pending: return "Pending";
-                case SaleStatus.PartialFilled: return "PartialFilled";
-                case SaleStatus.Sold: return "Sold";
-                default:
-                    throw new ArgumentException("Unsupported value for " + code);
+                return Enum.GetName(type, code);
             }
+            throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
         }
 
-        public SaleStatus TranslateSaleStatus(string code)
+        public LSTransactionStatus TranslateLSTransactionStatus(string code)
         {
-            switch (code.Trim().ToUpper())
+            var type = typeof(LSTransactionStatus);
+            if (!string.IsNullOrWhiteSpace(code))
             {
-                case "CANCELLED": return SaleStatus.Cancelled;
-                case "COMPLETE": return SaleStatus.Complete;
-                case "CREATED": return SaleStatus.Created;
-                case "FILLED": return SaleStatus.Filled;
-                case "PENDING": return SaleStatus.Pending;
-                case "PARTIALFILLED": return SaleStatus.PartialFilled;
-                case "SOLD": return SaleStatus.Sold;
-                default:
-                     throw new ArgumentException("Cannot translate " + code + " to a SaleStatus enum");
+                code = code.Trim();
+                foreach (LSTransactionStatus defined in Enum.GetValues(type))
+                {
+                    if (Enum.GetName(type, defined).Equals(code, StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        return defined;
+                    }
+                }
             }
+            throw new ArgumentException($"Unable to translate \"{code ?? "null"}\" to a {type.FullName} enumeration");
         }
 
         public string TranslateTaxSource(string code)

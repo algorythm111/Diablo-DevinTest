@@ -103,6 +103,10 @@ namespace EM.Entities.Exercises
 
         public decimal? ORDERID { get; set; }
 
+        public decimal PARTIALFILLEDQUANTITY { get; set; }
+
+        public decimal? PARTIALFILLFIRSTFIXORDERID { get; set; }
+
         public virtual EMS_EXERCISE_ORDER_CANC_REASON EMS_EXERCISE_ORDER_CANC_REASON { get; set; }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

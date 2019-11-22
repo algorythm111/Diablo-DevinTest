@@ -1,11 +1,10 @@
-﻿(function() {
+﻿(function () {
     'use strict';
     angular.module("admin.status").controller("newEsppExportFilterController", ctrl);
 
 
     ctrl.$inject = ["$scope", "statusGateway", "$uibModalInstance", "$q", "$location", "uiAlertsService", "$window", "$state", "$stateParams", "modalAlertService", "filterConfig", "modalPageName", "defaultConfiguration"];
     function ctrl($scope, statusGateway, $uibModalInstance, $q, $location, uiAlertsService, $window, $state, $stateParams, modalAlertService, filterConfig, modalPageName, defaultConfiguration) {
-    
         modalAlertService.clearAlerts();
 
         var vm = this;
@@ -17,7 +16,6 @@
         vm.modalPageName = modalPageName;
         vm.exportFileStartRange = null;
         vm.exportFileEndRange = null;
-        vm.dayLabel = 'DAY';
 
         vm.save = function () {
             modalAlertService.clearAlerts();
@@ -53,11 +51,16 @@
                 return;
             }
 
+            if (!vm.filterConfig.scheduleType.validateDateSelection(vm.filterConfig)) {
+                modalAlertService.addNewAlert({ type: "danger", message: "The date selection is invalid for the selected schedule." });
+                return;
+            }
+
             var saveItem = vm.translateFilterConfigForSave(vm.filterConfig);
             $uibModalInstance.close(saveItem);
         };
 
-        vm.cancel = function() {
+        vm.cancel = function () {
             $uibModalInstance.dismiss();
         }
 
@@ -114,6 +117,22 @@
             });
             saveItem.filter = translatedFilter;
 
+            // Order matters here as the object vm is the same as
+            // saveItem and setting saveItem.scheduleType before this
+            // if block loses data about scheduleType properties.
+            if (vm.filterConfig.scheduleType.dayLabel2 === null) {
+                if (vm.filterConfig.scheduleDay === undefined || vm.filterConfig.scheduleDay === null) {
+                    saveItem.scheduleDay = null;
+                }
+                else {
+                    saveItem.scheduleDay = vm.filterConfig.scheduleDay.id;
+                }
+            }
+            else {
+                saveItem.scheduleDay = vm.filterConfig.scheduleDay.id + ';' + vm.filterConfig.scheduleDay2.id;
+            }
+            saveItem.scheduleType = vm.filterConfig.scheduleType.id;
+
             return saveItem;
         };
 
@@ -141,10 +160,6 @@
             vm.filtersChecked = vm.filterConfig.filter.slice();
         }
 
-        vm.onScheduleTypeChange = function () {
-            vm.lists.scheduleDayList = vm.buildScheduleDayList(vm.filterConfig.scheduleType);
-        }
-
         // only TXT is avail for Type I && S, Type II has both TXT & CSV formats avail
         vm.onFilterTypeChange = function () {
             //if (vm.filterConfig.type === "I" || vm.filterConfig.type === "S") {
@@ -159,45 +174,6 @@
                     { id: "CSV", label: "CSV" }
                 ];
             }
-        }
-
-        // builds the correct list to show for the Day based on Schedule type selected
-        vm.buildScheduleDayList = function (scheduleType) {
-            var dayList = [];
-            vm.dayLabel = '';
-
-            if (scheduleType && (scheduleType === "Weekly" || scheduleType === "Bi-weekly")) {
-                vm.dayLabel = 'DAY';
-                dayList = [
-                    { id: "Sunday", label: "Sunday" },
-                    { id: "Monday", label: "Monday" },
-                    { id: "Tuesday", label: "Tuesday" },
-                    { id: "Wednesday", label: "Wednesday" },
-                    { id: "Thursday", label: "Thursday" },
-                    { id: "Friday", label: "Friday" },
-                    { id: "Saturday", label: "Saturday" }
-                ];
-            } else if (scheduleType && ("Monthly" === scheduleType || "Quarterly" === scheduleType)) {
-                vm.dayLabel = 'DAY';
-                dayList.push({ id: 'First|weekday', label: 'First Weekday' });
-                dayList.push({ id: 'Last|day', label: 'Last Day' });
-                dayList.push({ id: 'Last|weekday', label: 'Last Weekday' });
-                for (var i = 1; i < 32; i++) {
-                    dayList.push({ id: i.toString(), label: i });
-                }
-            } else if (scheduleType && "Daily" === scheduleType) {
-                vm.dayLabel = 'DAYS';
-                dayList = [
-                    { id: "Every day", label: "Everyday" },
-                    { id: "Weekdays", label: "Weekdays" }
-                ];
-            } else if (scheduleType && "Prior to Purchase Date" === scheduleType) {
-                vm.dayLabel = 'BUSINESS DAYS';
-                for (var i = 1; i < 21; i++) {
-                    dayList.push({ id: i.toString(), label: i });
-                }
-            }
-            return dayList;
         }
 
         // define the ids in the DDLs
@@ -222,17 +198,175 @@
             { id: "CSV", label: "CSV" }
         ];
 
-        vm.lists.scheduleTypeList = [
-            { id: "Daily", label: "Daily" },
-            { id: "Weekly", label: "Weekly" },
-            { id: "Bi-weekly", label: "Bi-weekly" },
-            { id: "Monthly", label: "Monthly" },
-            { id: "Quarterly", label: "Quarterly" },
-            { id: "Enrollment Window Close", label: "Enrollment Window Close" },
-            { id: "Prior to Purchase Date", label: "Prior to Purchase Date" },
-        ];
+        vm.noValidate = function (obj) { return true; };
 
-        vm.lists.scheduleDayList = [];
+        vm.getScheduleTypeList_Daily = function () {
+            return {
+                id: "Daily",
+                label: "Daily",
+                dayLabel1: "DAYS",
+                dayLabel2: null,
+                valueRequired: true,
+                values: [
+                    { id: "Every day", label: "Everyday" },
+                    { id: "Weekdays", label: "Weekdays" }
+                ],
+                validateDateSelection: vm.noValidate
+            };
+        };
+
+        vm.getScheduleTypeList_Weekly = function () {
+            return {
+                id: "Weekly",
+                label: "Weekly",
+                dayLabel1: "DAY",
+                dayLabel2: null,
+                valueRequired: true,
+                values: [
+                    { id: "Sunday", label: "Sunday" },
+                    { id: "Monday", label: "Monday" },
+                    { id: "Tuesday", label: "Tuesday" },
+                    { id: "Wednesday", label: "Wednesday" },
+                    { id: "Thursday", label: "Thursday" },
+                    { id: "Friday", label: "Friday" },
+                    { id: "Saturday", label: "Saturday" }
+                ],
+                validateDateSelection: vm.noValidate
+            };
+        };
+
+        vm.getScheduleTypeList_BiWeekly = function () {
+            return {
+                id: "Bi-weekly",
+                label: "Bi-weekly",
+                dayLabel1: "DAY",
+                dayLabel2: null,
+                valueRequired: true,
+                values: [
+                    { id: "Sunday", label: "Sunday" },
+                    { id: "Monday", label: "Monday" },
+                    { id: "Tuesday", label: "Tuesday" },
+                    { id: "Wednesday", label: "Wednesday" },
+                    { id: "Thursday", label: "Thursday" },
+                    { id: "Friday", label: "Friday" },
+                    { id: "Saturday", label: "Saturday" }
+                ],
+                validateDateSelection: vm.noValidate
+            };
+        };
+
+        vm.getScheduleTypeList_BiMonthly = function () {
+            var dayList = {
+                id: "Semimonthly",
+                label: "Bi-Monthly",
+                dayLabel1: "Day 1",
+                dayLabel2: "Day 2",
+                valueRequired: true,
+                values: [
+                    { id: "First|weekday", label: "First Weekday" },
+                    { id: "Last|weekday", label: "Last Weekday" },
+                    { id: "First|day", label: "First Day" },
+                    { id: "Last|day", label: "Last Day" }
+                ],
+                validateDateSelection: function (filterConfig) {
+                    return filterConfig.scheduleDay.id !== filterConfig.scheduleDay2.id;
+                }
+            };
+
+            for (var i = 1; i < 32; i++) {
+                dayList.values.push({ id: i.toString(), label: i });
+            }
+
+            return dayList;
+        };
+
+        vm.getScheduleTypeList_Monthly = function () {
+            var dayList = {
+                id: "Monthly",
+                label: "Monthly",
+                dayLabel1: "DAY",
+                dayLabel2: null,
+                valueRequired: true,
+                values: [
+                    { id: 'First|weekday', label: 'First Weekday' },
+                    { id: 'Last|day', label: 'Last Day' },
+                    { id: 'Last|weekday', label: 'Last Weekday' }
+                ],
+                validateDateSelection: vm.noValidate
+            };
+
+            for (var i = 1; i < 32; i++) {
+                dayList.values.push({ id: i.toString(), label: i });
+            }
+
+            return dayList;
+        };
+
+        vm.getScheduleTypeList_Quartlery = function () {
+            var dayList = {
+                id: "Quarterly",
+                label: "Quarterly",
+                dayLabel1: "DAY",
+                dayLabel2: null,
+                valueRequired: false,
+                values: [
+                    { id: 'First|weekday', label: 'First Weekday' },
+                    { id: 'Last|day', label: 'Last Day' },
+                    { id: 'Last|weekday', label: 'Last Weekday' }
+                ],
+                validateDateSelection: vm.noValidate
+            };
+
+            for (var i = 1; i < 32; i++) {
+                dayList.values.push({ id: i.toString(), label: i });
+            }
+
+            return dayList;
+        };
+
+        vm.getScheduleTypeList_EnrollmentWindowClose = function () {
+            return {
+                id: "Enrollment Window Close",
+                label: "Enrollment Window Close",
+                dayLabel1: null,
+                dayLabel2: null,
+                valueRequired: false,
+                values: null,
+                validateDateSelection: vm.noValidate
+            };
+        };
+
+        vm.getScheduleTypeList_PriorToPurchaseDate = function () {
+            var dayList = {
+                id: "Prior to Purchase Date",
+                label: "Prior to Purchase Date",
+                dayLabel1: "BUSINESS DAYS",
+                dayLabel2: null,
+                valueRequired: true,
+                values: [],
+                validateDateSelection: vm.noValidate
+            };
+
+            for (var i = 1; i < 21; i++) {
+                dayList.values.push({ id: i.toString(), label: i });
+            }
+
+            return dayList;
+        };
+
+        // Set scheduleTypeList property
+        vm.lists.scheduleTypeList = function () {
+            var schedules = [];
+            schedules.push(vm.getScheduleTypeList_Daily());
+            schedules.push(vm.getScheduleTypeList_Weekly());
+            schedules.push(vm.getScheduleTypeList_BiWeekly());
+            schedules.push(vm.getScheduleTypeList_BiMonthly());
+            schedules.push(vm.getScheduleTypeList_Monthly());
+            schedules.push(vm.getScheduleTypeList_Quartlery());
+            schedules.push(vm.getScheduleTypeList_EnrollmentWindowClose());
+            schedules.push(vm.getScheduleTypeList_PriorToPurchaseDate());
+            return schedules;
+        }();
 
         vm.lists.holidayProcessingList = [
             { id: "P", label: "Deliver on Previous Business Day" },
@@ -259,7 +393,7 @@
             if (filterConfig && filterConfig.lookBackDateTime) {
                 filterConfig.lookBackDate = new Date(filterConfig.lookBackDateTime);
                 filterConfig.lookBackTime = new Date(filterConfig.lookBackDateTime);
-            } 
+            }
 
             if (defaultConfiguration) {
                 vm.exportFileStartRange = defaultConfiguration.fileStartRange;
@@ -270,7 +404,7 @@
                     }
                 }
 
-            } 
+            }
 
             filterConfig.siteID = siteConvert;
             filterConfig.headerFooter = (filterConfig.headerFooter == "Y") ? true : false;
@@ -285,10 +419,32 @@
             }
             filterConfig.filter = filterConvert;
 
+            // Map schedule type to data model
+            if (filterConfig.scheduleType !== undefined && filterConfig.scheduleType) {
+                filterConfig.scheduleType = vm.lists.scheduleTypeList
+                    .filter(function (l) { return l.id === filterConfig.scheduleType; })[0];
+            }
+
+            // Set values from values array, if any are defined
+            if (filterConfig.scheduleType !== undefined && filterConfig.scheduleType.values) {
+                var values = filterConfig.scheduleDay.split(';');
+
+                // Set first day
+                filterConfig.scheduleDay = filterConfig.scheduleType
+                    .values
+                    .filter(function (v) { return v.id === values[0]; })[0];
+
+                // Set second day if defined
+                if (values[1] !== undefined && values[1]) {
+                    filterConfig.scheduleDay2 = filterConfig.scheduleType
+                        .values
+                        .filter(function (v) { return v.id === values[1]; })[0];
+                }
+            }
+
             return filterConfig;
         }(filterConfig, defaultConfiguration);
 
-        vm.onScheduleTypeChange();
         vm.onFilterTypeChange();
     }
 })();
