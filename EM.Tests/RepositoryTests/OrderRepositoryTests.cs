@@ -13,6 +13,7 @@ using EM.Entities.Exercises;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Orders;
+using EM.Entities.Helpers;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -26,7 +27,7 @@ namespace EM.Tests.RepositoryTests
             decimal tickSize = 0.05m;
             string tickSizeErr = "TickSizeError";
             decimal companyBrokerId = 1;
-            var brokerSetup = new EMS_COMPANY_BROKER()
+            var entity = new EMS_COMPANY_BROKER()
             {
                 COMPANYBROKERID = companyBrokerId,
                 GTCLIMITORDERSUPPORTEDFLAG = "Y",
@@ -48,10 +49,10 @@ namespace EM.Tests.RepositoryTests
             };
 
             // act
-            var uut = Substitute.For<OrderRepository>(null, null, null);
+            var uut = new OrderRepository(
+                null, null, new TransactionEnumTranslator(), new ExerciseEnumTranslator());
             // substitute db access
-            uut.GetCompanyBroker(default, default).ReturnsForAnyArgs(brokerSetup);
-            var result = uut.GetBrokerSetupForOrders(1, 1);
+            var result = uut.MapCompanyBrokerModel(entity);
 
             // assert
             Assert.NotNull(result);
@@ -68,37 +69,21 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        public void CancelFixOrder_InvalidFIXOrder()
-        {
-            // arrange
-            FixOrderDto fixOrder = new FixOrderDto();
-            bool suppressFixMessage = false;
-
-            // act
-            var uut = Substitute.ForPartsOf<OrderRepository>(null, null, new Entities.Helpers.TransactionEnumTranslator());
-            var result = uut.CancelFixOrder(fixOrder, -121m, suppressFixMessage);
-
-            // assert
-            Assert.False(result.Success);
-            Assert.NotEmpty(result.Errors);
-        }
-
-        [Fact]
         public void GetBrokerSetupForOrdersWithoutLimitOrderChange()
         {
             // arrange
             decimal companyBrokerId = 1;
-            var brokerSetup = new EMS_COMPANY_BROKER()
+            var entity = new EMS_COMPANY_BROKER()
             {
                 COMPANYBROKERID = companyBrokerId,
                 EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD = null
             };
 
             // act
-            var uut = Substitute.For<OrderRepository>(null, null, null);
+            var uut = new OrderRepository(
+                null, null, new TransactionEnumTranslator(), new ExerciseEnumTranslator());
             // substitute db access
-            uut.GetCompanyBroker(default, default).ReturnsForAnyArgs(brokerSetup);
-            var result = uut.GetBrokerSetupForOrders(1, 1);
+            var result = uut.MapCompanyBrokerModel(entity);
 
             // assert
             Assert.NotNull(result);
@@ -110,13 +95,13 @@ namespace EM.Tests.RepositoryTests
         public void GetInvalidBrokerSetupForOrders()
         {
             // arrange
-            EMS_COMPANY_BROKER brokerSetup = null;
+            EMS_COMPANY_BROKER entity = null;
 
             // act
-            var uut = Substitute.For<OrderRepository>(null, null, null);
+            var uut = new OrderRepository(
+                null, null, new TransactionEnumTranslator(), new ExerciseEnumTranslator());
             // substitute db access
-            uut.GetCompanyBroker(default, default).ReturnsForAnyArgs(brokerSetup);
-            var result = uut.GetBrokerSetupForOrders(1, 1);
+            var result = uut.MapCompanyBrokerModel(entity);
 
             // assert
             Assert.Null(result);
@@ -139,20 +124,20 @@ namespace EM.Tests.RepositoryTests
         {
             // arrange
             var enumTrans = new Entities.Helpers.TransactionEnumTranslator();
-            EMS_ORDER order = new EMS_ORDER()
+            var order = new Order()
             {
-                STATUS = enumTrans.TranslateOrderStatus(orderStatus, useOracleCode: true),
-                EMS_FIX_ORDER = new EMS_FIX_ORDER()
+                STATUS = orderStatus,
+                FIXORDER = new FixOrder()
                 {
-                    STATUS = "I"
+                    STATUS = FixOrderStatus.Pending
                 },
-                ACTION = enumTrans.TranslateOrderActionType(orderActionType, useOracleCode: true),
+                ACTION = orderActionType,
                 ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
             };
             DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
 
             // act
-            var uut = new OrderRepository(null, null, enumTrans);
+            var uut = new OrderRepository(null, null, enumTrans, null);
             string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
 
             // assert
@@ -163,12 +148,12 @@ namespace EM.Tests.RepositoryTests
         public void CheckIfOrderCanBeCancelled_OrderNotFound()
         {
             // arrange
-            EMS_ORDER order = null;
+            Order order = null;
             DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
             RoleEnum role = RoleEnum.Employee;
 
             // act
-            var uut = new OrderRepository(null, null, new Entities.Helpers.TransactionEnumTranslator());
+            var uut = new OrderRepository(null, null, new TransactionEnumTranslator(), null);
             string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
 
             // assert
@@ -180,21 +165,21 @@ namespace EM.Tests.RepositoryTests
         {
             // arrange
             var enumTrans = new Entities.Helpers.TransactionEnumTranslator();
-            EMS_ORDER order = new EMS_ORDER()
+            var order = new Order()
             {
-                STATUS = enumTrans.TranslateOrderStatus(OrderStatus.PartialFill, useOracleCode: true),
-                EMS_FIX_ORDER = new EMS_FIX_ORDER()
+                STATUS = OrderStatus.PartialFill,
+                FIXORDER = new FixOrder()
                 {
-                    STATUS = "I"
+                    STATUS = FixOrderStatus.Pending
                 },
-                ACTION = enumTrans.TranslateOrderActionType(OrderActionType.GoodTillCancelled, useOracleCode: true),
+                ACTION = OrderActionType.GoodTillCancelled,
                 ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
             };
             DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
             RoleEnum role = RoleEnum.Stock_Option_Admin;
 
             // act
-            var uut = new OrderRepository(null, null, new Entities.Helpers.TransactionEnumTranslator());
+            var uut = new OrderRepository(null, null, new TransactionEnumTranslator(), null);
             string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
 
             // assert
@@ -205,11 +190,11 @@ namespace EM.Tests.RepositoryTests
         public void CheckIfOrderCanBeCancelled_NoFixResponse()
         {
             // arrange
-            EMS_ORDER order = new EMS_ORDER()
+            var order = new Order()
             {
-                EMS_FIX_ORDER = new EMS_FIX_ORDER()
+                FIXORDER = new FixOrder()
                 {
-                    STATUS = "S"
+                    STATUS = FixOrderStatus.Submitted
                 },
                 ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
             };
@@ -217,7 +202,7 @@ namespace EM.Tests.RepositoryTests
             RoleEnum role = RoleEnum.Employee;
 
             // act
-            var uut = new OrderRepository(null, null, new Entities.Helpers.TransactionEnumTranslator());
+            var uut = new OrderRepository(null, null, new TransactionEnumTranslator(), null);
             string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
 
             // assert
@@ -229,12 +214,12 @@ namespace EM.Tests.RepositoryTests
         {
             // arrange
             var enumTrans = new Entities.Helpers.TransactionEnumTranslator();
-            EMS_ORDER order = new EMS_ORDER()
+            var order = new Order()
             {
-                STATUS = enumTrans.TranslateOrderStatus(OrderStatus.Filled, useOracleCode: true),
-                EMS_FIX_ORDER = new EMS_FIX_ORDER()
+                STATUS = OrderStatus.Filled,
+                FIXORDER = new FixOrder()
                 {
-                    STATUS = "I"
+                    STATUS = FixOrderStatus.Complete
                 },
                 ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
             };
@@ -242,7 +227,7 @@ namespace EM.Tests.RepositoryTests
             RoleEnum role = RoleEnum.Employee;
 
             // act
-            var uut = new OrderRepository(null, null, enumTrans);
+            var uut = new OrderRepository(null, null, enumTrans, null);
             string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
 
             // assert
@@ -253,13 +238,13 @@ namespace EM.Tests.RepositoryTests
         public void CheckIfOrderCanBeCancelled_OrderExpired()
         {
             // arrange
-            var enumTrans = new Entities.Helpers.TransactionEnumTranslator();
-            EMS_ORDER order = new EMS_ORDER()
+            var enumTrans = new TransactionEnumTranslator();
+            var order = new Order()
             {
-                STATUS = enumTrans.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true),
-                EMS_FIX_ORDER = new EMS_FIX_ORDER()
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
                 {
-                    STATUS = "I"
+                    STATUS = FixOrderStatus.Pending
                 },
                 ORDEREXPIRATIONDATE = DateTime.Now.AddDays(-10)
 
@@ -268,37 +253,56 @@ namespace EM.Tests.RepositoryTests
             RoleEnum role = RoleEnum.Employee;
 
             // act
-            var uut = new OrderRepository(null, null, enumTrans);
+            var uut = new OrderRepository(null, null, enumTrans, null);
             string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
 
             // assert
             Assert.Equal(OrderMessageProvider.OrderExpired, result);
         }
 
-        [Fact]
-        public void CheckIfOrderCanBeCancelled_InvalidOrderType()
+        [Theory]
+        [InlineData(OrderActionType.None)]
+        [InlineData(OrderActionType.NonMarketSale)]
+        public void CheckIfOrderCanBeCancelled_InvalidOrderType(OrderActionType actionType)
         {
             // arrange
-            var enumTrans = new Entities.Helpers.TransactionEnumTranslator();
-            EMS_ORDER order = new EMS_ORDER()
+            var enumTrans = new TransactionEnumTranslator();
+            var order = new Order()
             {
-                STATUS = enumTrans.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true),
-                EMS_FIX_ORDER = new EMS_FIX_ORDER()
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
                 {
-                    STATUS = "I"
+                    STATUS = FixOrderStatus.Pending
                 },
-                ACTION = "",
+                ACTION = actionType,
                 ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
             };
             DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
             RoleEnum role = RoleEnum.Employee;
 
             // act
-            var uut = new OrderRepository(null, null, enumTrans);
+            var uut = new OrderRepository(null, null, enumTrans, null);
             string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
 
             // assert
             Assert.Equal(OrderMessageProvider.InvalidOrderType, result);
+        }
+
+        [Fact]
+        public void CancelFixOrder_InvalidFIXOrder()
+        {
+            // arrange
+            var fixOrder = new FixOrder();
+            bool suppressFixMessage = false;
+
+            // act
+            var uut = Substitute.ForPartsOf<OrderRepository>(
+                null, null, new TransactionEnumTranslator(), new ExerciseEnumTranslator());
+            var result = uut.CancelFixOrder(fixOrder, suppressFixMessage);
+
+            // assert
+            Assert.False(result.Success);
+            Assert.NotEmpty(result.Errors);
         }
     }
 }

@@ -583,11 +583,14 @@
     <Compile Include="Notifications\RenderedEmail.cs" />
     <Compile Include="Notifications\TypeCodeData\Onboarding.cs" />
     <Compile Include="Notifications\Validation\NotificationTokenValidator.cs" />
-    <Compile Include="Orders\BrokerOrderSetup.cs" />
+    <Compile Include="Orders\CompanyBroker.cs" />
     <Compile Include="Orders\CancelOrderResult.cs" />
     <Compile Include="Orders\ChangeLimitOrderResult.cs" />
     <Compile Include="Orders\Enums\LimitOrderChangeType.cs" />
     <Compile Include="Orders\Enums\StockExchange.cs" />
+    <Compile Include="Orders\FixOrder.cs" />
+    <Compile Include="Orders\FixOrderLog.cs" />
+    <Compile Include="Orders\Order.cs" />
     <Compile Include="Orders\OrderMessageProvider.cs" />
     <Compile Include="PartnerIntegration\Partner.cs" />
     <Compile Include="PerformanceMonitor\BdbiDailyDetail.cs" />

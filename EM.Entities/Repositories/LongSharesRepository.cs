@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
+using EM.BusinessLogic.Orders;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.LongShares;
@@ -3325,7 +3326,8 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    var lotsToUpd = CancelLotSaleOrder(GetLotSaleInfo(orderId), -121, ExerciseCancellationReason.OrderExpired);
+                    var lotsToUpd = CancelLotSaleOrder(
+                        GetLotSaleInfo(orderId), RoleEnum.System_Administrator, ExerciseCancellationReason.OrderExpired);
                     foreach (var lot in lotsToUpd)
                     {
                         lotUpdateManager.Add(lot.CompanyId, lot.LotId);
@@ -3339,7 +3341,8 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        private List<CompanyLotToUpdate> CancelLotSaleOrder(LotSaleInfo lotSaleInfo, decimal userId, ExerciseCancellationReason reason)
+        private List<CompanyLotToUpdate> CancelLotSaleOrder(
+            LotSaleInfo lotSaleInfo, RoleEnum role, ExerciseCancellationReason reason)
         {
             if (lotSaleInfo == null)
             {
@@ -3349,39 +3352,17 @@ namespace EM.Entities.Repositories
             var cancelCreateContext = CancelCreateContext.Cancel;
             var transactionStatus = LSTransactionStatus.Cancelled;
 
-            lotSaleInfo.Order.CANCELLATIONREASONID = _exerciseEnumTranslator.TranslateExerciseCancellationReason(reason);
-            lotSaleInfo.Order.LASTMODDATETIME = DateTime.Now;
-            lotSaleInfo.Order.LASTMODUSERID = userId;
-            lotSaleInfo.Order.STATUS = _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Cancelled, useOracleCode: true);
+            // call order repo
+            CancelOrderResult cancelFixResult = _orderRepository.CancelOrder(
+                lotSaleInfo.Order.ORDERID,
+                lotSaleInfo.Order.COMPANYID,
+                lotSaleInfo.Order.EQUITYHOLDERID,
+                role, reason);
 
-            if (lotSaleInfo.Order.EMS_FIX_ORDER != null)
+            if (cancelFixResult.FixOrderId.HasValue && reason != ExerciseCancellationReason.OrderExpired)
             {
-                //FIX messages are not sent if...
-                //   Canceled reason is the order has expired
-                //   AND "STOPFIXEXPIRELIMITCANCELORDMSG" is 'Y' (default in 'N')
-                var brokerSetup = _orderRepository.GetBrokerSetupForOrders(
-                    lotSaleInfo.Order.BROKERID.GetValueOrDefault(),
-                    lotSaleInfo.Order.COMPANYID);
-                var suppressFixMessage = reason == ExerciseCancellationReason.OrderExpired && brokerSetup.SupressFixMessage;
-                var dto = lotSaleInfo.Order.EMS_FIX_ORDER.MapToDto();
-                var cancelFixResult = _orderRepository.CancelFixOrder(dto, userId, suppressFixMessage);
-
-                if (cancelFixResult.Success)
-                {
-                    if (cancelFixResult.FixOrderId.HasValue && reason != ExerciseCancellationReason.OrderExpired)
-                    {
-                        //Pending cancels only occur if a fix message was sent AND the cancel reason is NOT expired
-                        lotSaleInfo.Order.STATUS = _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.PendingCancellation, useOracleCode: true);
-                        transactionStatus = LSTransactionStatus.CancelPending;
-                        cancelCreateContext = CancelCreateContext.CancelPending;
-                    }
-                }
-                else
-                {
-                    lotSaleInfo.Order.CANCELLATIONREASONID = _exerciseEnumTranslator.TranslateExerciseCancellationReason(ExerciseCancellationReason.SystemError);
-                    lotSaleInfo.Order.STATUS = _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.ErroredOut, useOracleCode: true);
-                    lotSaleInfo.Order.STATUSMESSAGE = string.Join(", ", cancelFixResult.Errors.ToArray());
-                }
+                transactionStatus = LSTransactionStatus.CancelPending;
+                cancelCreateContext = CancelCreateContext.CancelPending;
             }
 
             List<CompanyLotToUpdate> companyLotsToUpd = null;
@@ -3402,7 +3383,7 @@ namespace EM.Entities.Repositories
                         transactionStatusPending.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)))
                     {
                         sale.LASTMODDATETIME = DateTime.Now;
-                        sale.LASTMODUSERID = userId;
+                        sale.LASTMODUSERID = cancelFixResult.ActingUserId;
                         sale.STATUS = saleStatus;
                     }
                 }
@@ -3411,7 +3392,7 @@ namespace EM.Entities.Repositories
                     foreach (var sale in lotSaleInfo.SaleRecords.Where(x => transactionStatusPending.Equals(x.STATUS, StringComparison.InvariantCultureIgnoreCase)))
                     {
                         sale.LASTMODDATETIME = DateTime.Now;
-                        sale.LASTMODUSERID = userId;
+                        sale.LASTMODUSERID = cancelFixResult.ActingUserId;
                         sale.STATUS = saleStatus;
                     }
                 }
