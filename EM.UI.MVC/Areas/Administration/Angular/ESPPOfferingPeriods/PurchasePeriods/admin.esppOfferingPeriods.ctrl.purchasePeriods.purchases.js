@@ -79,8 +79,8 @@
             if (vm.purchasesWithActiveLot.indexOf(id) >= 0) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert({
-                    type: 'danger',
-                    message: 'Some purchase has associated long shares lots.  The lots must first be deleted to complete this action.'
+                    type: 'warning',
+                    message: 'Some purchase is assoicated with pending or active long shares lots.  The lots must be deleted first to complete this action.'
                 });
                 return true;
             } else {
@@ -336,7 +336,12 @@
             });
         }
         function deleteEntirePurchase() {
-            $confirm({ text: "Are you sure you want to delete the entire purchase?\n\n Warning: Contributions entered after this purchase will be removed " },
+            var confirmMessage = "Are you sure you want to delete the entire purchase?\n\n Warning: Contributions entered after this purchase will be removed";
+            if (vm.isLongSharesEnabled()) {
+                confirmMessage = "Are you sure you want to delete the entire purchase?\n\n Warning: Contributions entered, and long shares lots created after this purchase will be removed";
+            }
+
+            $confirm({ text: confirmMessage },
                 { size: "sm" })
                 .then(function () {
                     uiAlertsService.clearAlerts();
@@ -443,7 +448,12 @@
         }
 
         function deleteSelected() {
-            $confirm({ text: "Are you sure you want to delete the selected purchase(s)?\n\nWarning: Contributions entered after this purchase will be removed " },
+            var confirmMessage = "Are you sure you want to delete the selected purchase(s) ?\n\nWarning: Contributions entered after this purchase will be removed ";
+            if (vm.isLongSharesEnabled()) {
+                confirmMessage = "Are you sure you want to delete the selected purchase?\n\n Warning: Contributions entered, and long shares lots created after this purchase will be removed";
+            }
+
+            $confirm({ text: confirmMessage },
              { size: "sm" })
              .then(function () {
                  uiAlertsService.clearAlerts();
