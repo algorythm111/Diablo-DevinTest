@@ -778,29 +778,40 @@ namespace EM.Entities.Repositories
 
         public List<LongShareOrder> GetLongShareOrders(int companyId, int equityHolderId)
         {
-            var query = context.EMS_LONG_SHARES_LOTS.AsNoTracking()
-                .Where(l => l.COMPANYID == companyId && l.EQUITYHOLDERID == equityHolderId)
-                .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION.Where(t => t.ORDERID.HasValue))
-                .Include(t => t.EMS_ORDER);
+            try {
+                if (!LongSharesFeatureEnabledForParticipant(companyId)) {
+                    return Enumerable.Empty<LongShareOrder>().ToList();
+                }
 
-            var orders = query.ToList()
-                .Select(t => new LongShareOrder
-                             {
-                                 LotId = t.LOTID.ToInt(),
-                                 OrderDate = t.EMS_ORDER.ORDERSUBMISSIONDATE ?? t.EMS_ORDER.CREATEDATETIME,
-                                 OrderId = t.ORDERID.ToInt(),
-                                 OrderStatus = _transactionEnumTranslator.TranslateOrderStatus(t.EMS_ORDER.STATUS, true),
-                                 OrderType = _transactionEnumTranslator.TranslateOrderActionType(t.EMS_ORDER.ACTION, true),
-                                 RequestedShares = t.EMS_ORDER.REQUESTEDSHAREQUANTITY.ToInt(),
-                                 SaleDate = t.FULFILLDATETIME,
-                                 SalePrice = t.SALEPRICE ?? 0m,
-                                 SharesFilled = t.EMS_ORDER.FILLEDQUANTITY.ToInt(),
-                                 TransactionId = t.TRANSACTIONID.ToInt(),
-                                 TransactionStatus = _lsEnumTranslator.TranslateLSTransactionStatus(t.STATUS)
-                             })
-                .ToList();
+                var query = context.EMS_LONG_SHARES_LOTS.AsNoTracking()
+                    .Where(l => l.COMPANYID == companyId && l.EQUITYHOLDERID == equityHolderId)
+                    .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION.Where(t => t.ORDERID.HasValue))
+                    .Include(t => t.EMS_ORDER);
 
-            return orders;
+                var orders = query.ToList()
+                    .Select(t => new LongShareOrder
+                                 {
+                                     LotId = t.LOTID.ToInt(),
+                                     OrderDate = t.EMS_ORDER.ORDERSUBMISSIONDATE ?? t.EMS_ORDER.CREATEDATETIME,
+                                     OrderId = t.ORDERID.ToInt(),
+                                     OrderStatus = _transactionEnumTranslator.TranslateOrderStatus(t.EMS_ORDER.STATUS, true),
+                                     OrderType = _transactionEnumTranslator.TranslateOrderActionType(t.EMS_ORDER.ACTION, true),
+                                     RequestedShares = t.EMS_ORDER.REQUESTEDSHAREQUANTITY.ToInt(),
+                                     SaleDate = t.FULFILLDATETIME,
+                                     SalePrice = t.SALEPRICE ?? 0m,
+                                     SharesFilled = t.EMS_ORDER.FILLEDQUANTITY.ToInt(),
+                                     TransactionId = t.TRANSACTIONID.ToInt(),
+                                     TransactionStatus = _lsEnumTranslator.TranslateLSTransactionStatus(t.STATUS)
+                                 })
+                    .ToList();
+
+                return orders;
+            } catch(Exception exception) {
+                Log.Error($"Unable to get long shares orders list for company ID '{companyId}' " +
+                          $"and equity holder ID '{equityHolderId}'", exception);
+            }
+
+            return Enumerable.Empty<LongShareOrder>().ToList();
         }
 
         public List<LongSharesLot> GetLongShares(int companyId, int roleId)
