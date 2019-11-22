@@ -41,7 +41,7 @@
         };
 
         vm.dataPager = function(pageSize, pageNum, asOfDate, filters, sort) { 
-            if (!filters && !vm.filters) {
+            if (!filters) {
                 filters = vm.filters;
             }
             var promise = vm.service.loadAuditRecords(pageSize, pageNum, filters, sort);
@@ -58,7 +58,7 @@
             }
 
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
-                if (keyVal[0] && keyVal[1] && vm.service.nodeSelected.nodeDataItem.data.keys.includes(keyVal[0])) {
+                if (keyVal[0] && keyVal[1] && (vm.service.nodeSelected.nodeDataItem.data.keys.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0]))) {
                     if (keyVal[0] === "transdate") {
                         vm.filters[keyVal[0]] = keyVal[1];
                     } else {
@@ -86,7 +86,7 @@
                 vm.service.isInitialized = true;
             }); 
         };
-        
+
         if(!vm.service.nodeSelected) {
             $state.go('Filters');
         } else {
