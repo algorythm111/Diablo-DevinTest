@@ -198,14 +198,17 @@ namespace EM.Entities.Repositories
 
                     var optionsLotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
 
+                    var transferIntoPartnerAccountSource = _lsEnumTranslator.TranslateLotSource(LotSource.TransferIntoPartnerAccount);
+
                     IQueryable<EMS_LONG_SHARES_LOT> activeLotsForParticipant = context.EMS_LONG_SHARES_LOTS
                                                                            .Include(l => l.EMS_LONG_SHARES_TRANSACTION)
                                                                            .Where(l => l.EQUITYHOLDERID == equityHolderId
                                                                            && l.STATUS == activeLotStatus)
-                                                                           .OrderByDescending(l => l.LOTDATE)
+                                                                           .OrderBy(l => l.LOTDATE)
                                                                            .ThenByDescending(l => l.ACQUISITIONSOURCE == esppLotSource)
                                                                            .ThenByDescending(l => l.ACQUISITIONSOURCE == rsLotSource)
-                                                                           .ThenByDescending(l => l.ACQUISITIONSOURCE == optionsLotSource);
+                                                                           .ThenByDescending(l => l.ACQUISITIONSOURCE == optionsLotSource)
+                                                                           .ThenByDescending(l => l.ACQUISITIONSOURCE == transferIntoPartnerAccountSource);
 
 
                     List<LotTransaction> activeLotTrx = new List<LotTransaction>();
