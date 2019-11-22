@@ -591,7 +591,7 @@ namespace EM.Entities.Repositories
             {
                 if (filter.Value != null && filter.Value.Any())
                 {
-                    result.Append(result.Length == 0 ? "       where a." : "         and a.");
+                    result.Append(result.Length == 0 ? "       where " : "         and ");
                     if (filter.Value.Count == 1)
                     {
                         switch (dataTypes[filter.Key].ToLower())
@@ -604,7 +604,7 @@ namespace EM.Entities.Repositories
                             case "nvarchar2":
                             case "clob":
                             case "raw":
-                                result.Append($"{filter.Key} like '%{filter.Value[0]}%'");
+                                result.Append($"lower({filter.Key}) like lower('%{filter.Value[0]}%')");
                                 break;
                             case "date":
                                 result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy')");
