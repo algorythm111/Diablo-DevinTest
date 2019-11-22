@@ -308,7 +308,7 @@ namespace EM.Tests.RepositoryTests
         [Theory]
         [InlineData(RoleEnum.Employee)]
         [InlineData(RoleEnum.Broker_CSR)]
-        public void CancelOrder_UserCancelledOrderReason(RoleEnum role)
+        public void CancelOrder_UserCancelledOrder(RoleEnum role)
         {
             // arrange
             decimal fixOrderId = -888;
@@ -366,7 +366,7 @@ namespace EM.Tests.RepositoryTests
         [Theory]
         [InlineData(RoleEnum.Employee)]
         [InlineData(RoleEnum.Broker_CSR)]
-        public void CancelOrder_UserCancelledOrderReasonNoFix(RoleEnum role)
+        public void CancelOrder_NoFixUserCancelledOrder(RoleEnum role)
         {
             // arrange
             decimal orderId = 1;
@@ -414,12 +414,127 @@ namespace EM.Tests.RepositoryTests
                     string.IsNullOrEmpty(o.STATUSMESSAGE) &&
                     o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
                 ));
+            uut.Received().CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+        }
+
+        [Fact]
+        public void CancelOrder_InternalJobOrderExpired()
+        {
+            // arrange
+            decimal orderId = 1;
+            decimal companyId = 2;
+            decimal eqId = 3;
+            RoleEnum role = RoleEnum.System_Administrator;
+            ExerciseCancellationReason reason = ExerciseCancellationReason.OrderExpired;
+            var order = new Order()
+            {
+                ORDERID = orderId,
+                COMPANYID = companyId,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending,
+                    ORDERID = orderId
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "ticksizeerror",
+                UserDollarForMaxAmount = true
+            };
+            CancelOrderResult fixCancelResult = CancelOrderResult.CreateSuccessResult(
+                OrderServiceConstProvider.SystemCancelUserId, 0);
+
+            // act
+            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, string.Empty, fixCancelResult);
+            var result = uut.CancelOrder(orderId, companyId, eqId, role, reason);
+
+            // assert
+            Assert.True(result.Success);
+            Assert.NotNull(result.FixOrderId);
+            Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
+            uut.Received()
+                .UpdateOrderFromModel(Arg.Is<Order>(o =>
+                    o.CANCELLATIONREASON == reason &&
+                    o.STATUS == OrderStatus.Cancelled &&
+                    string.IsNullOrEmpty(o.STATUSMESSAGE) &&
+                    o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
+                ));
+            uut.DidNotReceive().CheckIfOrderCanBeCancelled(default, default, default);
+        }
+
+        [Fact]
+        public void CancelOrder_InternalJobOtherReason()
+        {
+            // arrange
+            decimal orderId = 1;
+            decimal companyId = 2;
+            decimal eqId = 3;
+            RoleEnum role = RoleEnum.System_Administrator;
+            ExerciseCancellationReason reason = ExerciseCancellationReason.AdvisorCancelledOrder;
+            var order = new Order()
+            {
+                ORDERID = orderId,
+                COMPANYID = companyId,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending,
+                    ORDERID = orderId
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "ticksizeerror",
+                UserDollarForMaxAmount = true
+            };
+            CancelOrderResult fixCancelResult = CancelOrderResult.CreateSuccessResult(
+                OrderServiceConstProvider.SystemCancelUserId, 0);
+
+            // act
+            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, string.Empty, fixCancelResult);
+            var result = uut.CancelOrder(orderId, companyId, eqId, role, reason);
+
+            // assert
+            Assert.True(result.Success);
+            Assert.NotNull(result.FixOrderId);
+            Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
+            uut.Received()
+                .UpdateOrderFromModel(Arg.Is<Order>(o =>
+                    o.CANCELLATIONREASON == reason &&
+                    o.STATUS == OrderStatus.PendingCancellation &&
+                    string.IsNullOrEmpty(o.STATUSMESSAGE) &&
+                    o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
+                ));
+            uut.DidNotReceive().CheckIfOrderCanBeCancelled(Arg.Any<Order>(), Arg.Any<DateTime>(), Arg.Any<RoleEnum>());
         }
 
         [Theory]
         [InlineData(RoleEnum.Employee)]
         [InlineData(RoleEnum.Broker_CSR)]
-        public void CancelOrder_UserCancelledOrderFixError(RoleEnum role)
+        public void CancelOrder_FixErrorUserCancelledOrder(RoleEnum role)
         {
             // arrange
             decimal orderId = 1;
@@ -464,7 +579,8 @@ namespace EM.Tests.RepositoryTests
             // assert
             Assert.False(result.Success);
             Assert.Null(result.FixOrderId);
-            Assert.Collection(result.Errors, (err) => Assert.Equal(fixCancelError, err));
+            Assert.Collection(result.Errors,
+                (err) => Assert.Equal(fixCancelError, err));
             Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
             uut.Received()
                 .UpdateOrderFromModel(Arg.Is<Order>(o =>
@@ -473,6 +589,79 @@ namespace EM.Tests.RepositoryTests
                     o.STATUSMESSAGE == fixCancelError &&
                     o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
                 ));
+            uut.Received().CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+        }
+
+        [Fact]
+        public void CancelOrder_NoOrder()
+        {
+            // arrange
+            Order order = null;
+
+            // act
+            var uut = GetMockedOrderRepository(order, DateTime.Now, null, string.Empty, null);
+            var result = uut.CancelOrder(-1, -1, -1, RoleEnum.AAA, ExerciseCancellationReason.BlackoutPeriod);
+
+            // assert
+            Assert.False(result.Success);
+            Assert.Null(result.FixOrderId);
+            Assert.Collection(result.Errors,
+                (err) => Assert.Equal(OrderServiceConstProvider.OrderNotFound, err));
+            uut.DidNotReceive().UpdateOrderFromModel(default);
+        }
+
+        [Fact]
+        public void CancelOrder_InvalidRoleUserCancelledOrder()
+        {
+            // arrange
+            decimal orderId = 1;
+            decimal companyId = 2;
+            decimal eqId = 3;
+            string fixCancelError = "invalid role";
+            RoleEnum role = RoleEnum.System_Administrator;
+            ExerciseCancellationReason reason = ExerciseCancellationReason.UserCancelledOrder;
+            var order = new Order()
+            {
+                ORDERID = orderId,
+                COMPANYID = companyId,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending,
+                    ORDERID = orderId
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "ticksizeerror",
+                UserDollarForMaxAmount = true
+            };
+            CancelOrderResult fixCancelResult = CancelOrderResult.CreateErrorResult(
+                OrderServiceConstProvider.SystemCancelUserId, fixCancelError);
+
+            // act
+            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, string.Empty, fixCancelResult);
+            var result = uut.CancelOrder(orderId, companyId, eqId, role, reason);
+
+            // assert
+            Assert.False(result.Success);
+            Assert.Null(result.FixOrderId);
+            Assert.Collection(result.Errors,
+                (err) => Assert.Equal(fixCancelError, err));
+            Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
+            uut.DidNotReceive().UpdateOrderFromModel(default);
+            uut.Received().CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
         }
 
         private static OrderRepository GetMockedOrderRepository(
@@ -487,7 +676,7 @@ namespace EM.Tests.RepositoryTests
             uut.GetOrderByIdForEquityHolder(default, default, default)
                 .ReturnsForAnyArgs(order);
             uut.GetNextExchangeOpenDateTime(default).ReturnsForAnyArgs(exchangeNextOpenDate);
-            uut.GetCompanyBroker(default, default).ReturnsForAnyArgs(brokerSetup);
+            uut.GetBrokerSetupForOrders(default, default).ReturnsForAnyArgs(brokerSetup);
             uut.CheckIfOrderCanBeCancelled(default, default, default).ReturnsForAnyArgs(cannotCancelReason);
             uut.CancelFixOrder(default, default).ReturnsForAnyArgs(fixCancelResult);
             uut.WhenForAnyArgs(x => x.UpdateOrderFromModel(default)).DoNotCallBase();

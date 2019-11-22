@@ -114,11 +114,6 @@ namespace EM.Entities.Repositories
 
             return ChangeLimitOrderResult.CreateSuccessResult();
         }
-
-        public CompanyBroker GetBrokerSetupForOrders(decimal companyId, decimal brokerId)
-        {
-            return GetCompanyBroker(companyId, brokerId);
-        }
         #endregion
 
         #region Internal implementation of business methods
@@ -453,7 +448,7 @@ namespace EM.Entities.Repositories
             orderEntity.STATUSMESSAGE = order.STATUSMESSAGE;
         }
 
-        public virtual CompanyBroker GetCompanyBroker(decimal companyId, decimal brokerId)
+        public virtual CompanyBroker GetBrokerSetupForOrders(decimal companyId, decimal brokerId)
         {
             EMS_COMPANY_BROKER companyBroker =  dbContext.EMS_COMPANY_BROKERS.AsNoTracking()
                 .Include(cb => cb.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD)
