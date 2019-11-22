@@ -266,7 +266,7 @@
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/customjqx.js?822"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.grouping.js?822"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/moment.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bluebird/3.3.4/bluebird.min.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/gateway.js?822"></script>
 
     <script type="text/javascript">
         function linkReport(reportCodeLinked, value, valueId, rowIndex) {
@@ -573,6 +573,7 @@
             vm.deleteComputedColumnUrl;
             vm.isChangeForSaving;
             vm.isChangeReportUserCode;
+            vm.gw;
 
             //construct this
             vm.hashinputvar;
@@ -628,106 +629,72 @@
                     customInteractiveReport.reportCode = vm.reportUserCode;
                     customInteractiveReport.reportTitle = vm.reportTitle;
                 }
-
-                var promise = new Promise(function (resolve, reject) {
-                    var request = new XMLHttpRequest();
-                    request.open('PUT', vm.saveInteractiveUrl);
-                    request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
-                    request.setRequestHeader("Authorization", "Bearer " + vm.token);
-                    /// xhr here
-                    request.onload = function () {
-                        resolve(request.response);
-                    };
-                    request.onerror = function () {
-                        reject(request.response);
-                    };
-                    request.send(JSON.stringify(customInteractiveReport));
-                });
-                promise.then(
-                    function (data) {
-                        vm.clearAlerts();
-                        alert.type = "success";
-                        alert.message = "Custom report saved successfully";
-                        vm.addAlert(alert);
-                        document.getElementById('btnSaveAs').style.display = 'initial';
-                        if (vm.isChangeForSaving) {
-                            CustomJQX.getCustomSaveStateObj().reportHeader.title.text = $("#title")[0].textContent;//title
-                            CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = $("#reportCode")[0].textContent;//reportCode
-                            vm.isChangeForSaving = false;
-                        }
-                        if (createNew) {
-                            vm.isChangeReportUserCode = true;
-                        }
-                    })
-                    .catch(
-                        function (error) {
-                            vm.clearAlerts();
-                            alert.type = "danger";
-                            alert.message = "There was an error in saving the custom report.  Please try saving again";
-                            vm.addAlert(alert);
-                        });
+                function success() 
+                { 
+                    vm.clearAlerts();
+                    alert.type = "success";
+                    alert.message = "Custom report saved successfully";
+                    vm.addAlert(alert);
+                    $('#btnSaveAs').show();
+                    if (vm.isChangeForSaving) {
+                        CustomJQX.getCustomSaveStateObj().reportHeader.title.text = $("#title")[0].textContent;//title
+                        CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = $("#reportCode")[0].textContent;//reportCode
+                        vm.isChangeForSaving = false;
+                    }
+                    if (createNew) {
+                        vm.isChangeReportUserCode = true;
+                    }                       
+                }
+                function error() 
+                { 
+                    vm.clearAlerts();
+                    alert.type = "danger";
+                    alert.message = "There was an error in saving the custom report.  Please try saving again";
+                    vm.addAlert(alert);
+                }
+                vm.gw.CreateResource(vm.saveInteractiveUrl, vm.token);
+                vm.gw.Update(customInteractiveReport, success, error);
             }
 
             function generateComputedColumn(defination, ctrls) {
 
                 vm.computedColumnCtrls = ctrls;
                 defination.ReportCode = vm.reportCode;
-                var promise = new Promise(function (resolve, reject) {
-                    var request = new XMLHttpRequest();
-                    request.open('POST', vm.computedColumnUrl);
-                    request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
-                    request.setRequestHeader("Authorization", "Bearer " + vm.token);
-                    request.onload = function () {
-                        resolve(request.response);
-                    };
-                    request.onerror = function () {
-                        reject(request.response);
-                    };
-                    request.send(JSON.stringify(defination));
-                });
-                promise.then(
-                    function (data) {
-                        var newCols = JSON.parse(data);
-                        if (newCols != null && newCols.Successful == true) {
-                            CustomJQX.updateDataSource(newCols, vm.computedColumnCtrls);
-                            vm.clearAlerts();
-                        }
-                        else {
-                            CustomJQX.updateDataSource('failed', vm.computedColumnCtrls);
-                            vm.clearAlerts();
-                            alert.type = "danger";
-                            alert.message = newCols.Errors[0];
-                            vm.addAlert(alert);
-                        }
-                    })
-                    .catch(
-                        function (error) {
-                            vm.clearAlerts();
-                            alert.type = "danger";
-                            alert.message = error;
-                            vm.addAlert(alert);
-                        });
+
+                function success(data) 
+                { 
+                    var newCols = JSON.parse(data);
+                    if (newCols != null && newCols.Successful == true) {
+                        CustomJQX.updateDataSource(newCols, vm.computedColumnCtrls);
+                        vm.clearAlerts();
+                    }
+                    else {
+                        CustomJQX.updateDataSource('failed', vm.computedColumnCtrls);
+                        vm.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = newCols.Errors[0];
+                        vm.addAlert(alert);
+                    }               
+                }
+                function error(error) 
+                { 
+                    vm.clearAlerts();
+                    alert.type = "danger";
+                    alert.message = error;
+                    vm.addAlert(alert);
+                }
+
+                vm.gw.CreateResource(vm.computedColumnUrl, vm.token);
+                vm.gw.Set(defination, success, error);
             }
 
             function validateexpression(defination) {
 
                 defination.ReportCode = vm.reportCode;
-                var promise = new Promise(function (resolve, reject) {
-                    var request = new XMLHttpRequest();
-                    request.open('POST', vm.formulaValidationUlr);
-                    request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
-                    request.setRequestHeader("Authorization", "Bearer " + vm.token);
-                    request.onload = function () {
-                        resolve(request.response);
-                    };
-                    request.onerror = function () {
-                        reject(request.response);
-                    };
-                    request.send(JSON.stringify(defination));
-                });
-                promise.then(
-                    function (data) {
-                        $('.modalbox').hide();
+
+                function success(data) 
+                { 
+                     $('.modalbox').hide();
                         // CustomJQX.showhideLoader();
                         if (data.toLowerCase().indexOf('true') > -1) {
 
@@ -747,89 +714,65 @@
                             // setTimeout(function () {
                             //vm.clearAlerts();
                             //}, 5000);
-                        }
-                    })
-                    .catch(
-                        function (error) {
-                            $('.modalbox').hide();
-                            //  CustomJQX.showhideLoader();
-                            vm.clearAlerts();
-                            alert.type = "danger";
-                            alert.message = error;
-                            vm.addAlert(alert);
-                        });
+                        }               
+                }
+                function error(error) 
+                { 
+                    $('.modalbox').hide();
+                    //  CustomJQX.showhideLoader();
+                    vm.clearAlerts();
+                    alert.type = "danger";
+                    alert.message = error;
+                    vm.addAlert(alert);
+                }
+
+                vm.gw.CreateResource(vm.formulaValidationUlr, vm.token);
+                vm.gw.Set(defination, success, error);
             }
 
             function deleteComputedColumn(ctrl, defination) {
 
                 var sendbackctrl = ctrl;
                 defination.ReportCode = vm.reportCode;
-                var promise = new Promise(function (resolve, reject) {
-                    var request = new XMLHttpRequest();
-                    request.open('POST', vm.deleteComputedColumnUrl);
-                    request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
-                    request.setRequestHeader("Authorization", "Bearer " + vm.token);
-                    request.onload = function () {
-                        resolve(request.response);
-                    };
-                    request.onerror = function () {
-                        reject(request.response);
-                    };
-                    request.send(JSON.stringify(defination));
 
-                });
-                promise.then(
-                    function (data) {
-                        var retStatus = JSON.parse(data);
-                        CustomJQX.callDeleteAction(sendbackctrl, retStatus, true);
-                    })
-                    .catch(
-                        function (error) {
-                            CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
-                            vm.clearAlerts();
-                            alert.type = "danger";
-                            alert.message = error;
-                            vm.addAlert(alert);
-                        });
+                function success(data) 
+                { 
+                    var retStatus = JSON.parse(data);
+                    CustomJQX.callDeleteAction(sendbackctrl, retStatus, true);  
+                }
+                function error(error) 
+                { 
+                    CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
+                    vm.clearAlerts();
+                    alert.type = "danger";
+                    alert.message = error;
+                    vm.addAlert(alert);
+                }
+
+                vm.gw.CreateResource(vm.deleteComputedColumnUrl, vm.token);
+                vm.gw.Set(defination, success, error);
             }
 
             function keepAlive() {
                 var currTime = new Date();
                 if (getNextUpdateTime() <= currTime) {
-                    var promise = new Promise(function (resolve, reject) {
 
-                        var request = new XMLHttpRequest();
-                        request.open('GET', vm.keepAliveUrl);
-                        request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
-                        request.setRequestHeader("Authorization", "Bearer " + vm.token);
+                    function success(data) 
+                    { 
+                        vm.lastTimeUpdate = currTime;
+                        console.log("Session time is updated");
+                    }
+                    function error(error) 
+                    { 
+                        vm.clearAlerts();
+                        vm.isKeepAlive = false;
+                        alert.type = "danger";
+                        alert.message = "Session timeout";
+                        vm.addAlert(alert);
+                    }
 
-                        request.onload = function () {
-                            if (request.status === 204) {
-                                vm.lastTimeUpdate = currTime;
-                                resolve(request.response);
-                            }
-                            else {
-                                reject(request.response);
-
-                            }
-                        };
-                        request.onerror = function () {
-                            reject(request.response);//"Request failed"
-                        };
-                        request.send();
-                    });
-                    promise.then(
-                        function () {
-                            console.log("Session time is updated");
-                        })
-                        .catch(
-                            function () {
-                                vm.clearAlerts();
-                                vm.isKeepAlive = false;
-                                alert.type = "danger";
-                                alert.message = "Session timeout";
-                                vm.addAlert(alert);
-                            });
+                    vm.gw.CreateResource(vm.keepAliveUrl, vm.token);
+                    vm.gw.Get("", success, error);                    
                 }
 
             }
@@ -840,45 +783,27 @@
 
                 if (isDeleted) {
                     //me.reportService.deleteReport(me.reportCode)
-                    var promise = new Promise(function (resolve, reject) {
+                    function success(data) 
+                    { 
+                        vm.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = "Report Deleted.  Close After 5 Seconds";
+                        vm.addAlert(alert);
+                        window.opener.location.href = location.protocol + "//" + location.host + "/EM/Reports/Index";
+                        setTimeout(function () {
+                            window.close();
+                        }, 5000);
+                    }
+                    function error(error) 
+                    { 
+                        vm.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = "Report no deleted";
+                        vm.addAlert(alert);
+                    }
 
-                        var request = new XMLHttpRequest();
-                        request.open('GET', vm.deleteReportUrl + vm.reportCode);
-                        request.setRequestHeader("Content-type", "application/json;charset=UTF-8");
-                        request.setRequestHeader("Authorization", "Bearer " + vm.token);
-
-                        request.onload = function () {
-                            if (request.status === 200) {
-                                resolve(request.response);
-                            }
-                            else {
-                                reject(request.response);
-
-                            }
-                        };
-                        request.onerror = function () {
-                            reject(request.response);
-                        };
-                        request.send();
-                    });
-                    promise.then(
-                        function () {
-                            vm.clearAlerts();
-                            alert.type = "danger";
-                            alert.message = "Report Deleted.  Close After 5 Seconds";
-                            vm.addAlert(alert);
-                            window.opener.location.href = location.protocol + "//" + location.host + "/EM/Reports/Index";
-                            setTimeout(function () {
-                                window.close();
-                            }, 5000);
-                        })
-                        .catch(
-                            function () {
-                                vm.clearAlerts();
-                                alert.type = "danger";
-                                alert.message = "Report no deleted";
-                                vm.addAlert(alert);
-                            });
+                    vm.gw.CreateResource(vm.deleteReportUrl + vm.reportCode, vm.token);
+                    vm.gw.Get("", success, error);   
                 }
             };
 
@@ -935,6 +860,7 @@
                         vm.interactiveDataId = inObj.InteractiveJSONdataId;
                         vm.isChangeForSaving = false;
                         vm.isChangeReportUserCode = false;
+                        vm.gw = gateway();
                         // computed
                         vm.hashinputvar = vm.companyId + vm.userId + vm.reportTitle + '\'' + String(Math.random());
                         vm.hashnumber = Math.abs(hashvalue(vm.hashinputvar)) + Math.round(Math.random() * 1000);

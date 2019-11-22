@@ -9053,7 +9053,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 } else {
                     edVal = commonFunctions.numberWithCommas(edVal);
                 }
-                if (Math.sign(value) < 0 && newObj.fd_drpNegative === 'withoutSign') {
+                if ((value ? value < 0 ? -1 : 1 : 0) < 0 && newObj.fd_drpNegative === 'withoutSign') {
                     edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
                 }
                 if (newObj.fd_drpSymbolPosition === 'before') {
@@ -9163,7 +9163,7 @@ var subModuleJ = (function (jqxGrid, window) {
             } else {
                 edVal = commonFunctions.numberWithCommas(edVal);
             }
-            if (Math.sign(value) < 0 && newObj.fd_drpNegative === 'withoutSign') {
+            if ((value ? value < 0 ? -1 : 1 : 0) < 0 && newObj.fd_drpNegative === 'withoutSign') {
                 edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
             }
 
@@ -9199,7 +9199,7 @@ var subModuleJ = (function (jqxGrid, window) {
             } else {
                 edVal = commonFunctions.numberWithCommas(edVal);
             }
-            if (Math.sign(value) < 0 && newObj.fd_drpNegative === 'withoutSign') {
+            if ((value ? value < 0 ? -1 : 1 : 0) < 0 && newObj.fd_drpNegative === 'withoutSign') {
                 edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
             }
             return customCellRenderer(edVal, columnproperties);
@@ -9233,7 +9233,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 edVal = commonFunctions.numberWithCommas(edVal);
             }
 
-            if (Math.sign(value) < 0 && newObj.fd_drpNegative === 'withoutSign') {
+            if ((value ? value < 0 ? -1 : 1 : 0) < 0 && newObj.fd_drpNegative === 'withoutSign') {
                 edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
             }
 
@@ -10855,7 +10855,7 @@ var subModuleJ = (function (jqxGrid, window) {
             } else {
                 edVal = commonFunctions.numberWithOutCommas(edVal);
             }
-            if (Math.sign(value) < 0 && newObj.fd_drpNegative === 'withoutSign') {
+            if ((value ? value < 0 ? -1 : 1 : 0) < 0 && newObj.fd_drpNegative === 'withoutSign') {
                 edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
             }
 
@@ -10888,7 +10888,7 @@ var subModuleJ = (function (jqxGrid, window) {
             } else {
                 edVal = commonFunctions.numberWithOutCommas(edVal);
             }
-            if (Math.sign(value) < 0 && newObj.fd_drpNegative === 'withoutSign') {
+            if ((value ? value < 0 ? -1 : 1 : 0) < 0 && newObj.fd_drpNegative === 'withoutSign') {
                 edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
             }
             return edVal;
@@ -10917,7 +10917,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 edVal = commonFunctions.numberWithOutCommas(edVal);
             }
 
-            if (Math.sign(value) < 0 && newObj.fd_drpNegative === 'withoutSign') {
+            if ((value ? value < 0 ? -1 : 1 : 0) < 0 && newObj.fd_drpNegative === 'withoutSign') {
                 edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
             }
 
@@ -11037,7 +11037,7 @@ var subModuleJ = (function (jqxGrid, window) {
             } else {
                 edVal = commonFunctions.numberWithOutCommas(edVal);
             }
-            if (Math.sign(value) < 0 && newObj.fd_drpNegative === 'withoutSign') {
+            if ((value ? value < 0 ? -1 : 1 : 0) < 0 && newObj.fd_drpNegative === 'withoutSign') {
                 edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
             }
             if (newObj.fd_drpSymbolPosition === 'before') {
