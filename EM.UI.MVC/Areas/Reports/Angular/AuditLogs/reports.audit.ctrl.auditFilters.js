@@ -25,31 +25,21 @@
         }
 
         vm.expandNodes = function () {
-            vm.service.tableTypes = [];
-
             // Expand out the tree stucture
             vm.service.treePlugin.getNodes().forEach(function(node) {
                 vm.service.treePlugin.expand(node);
-                vm.service.tableTypes[node.data.name] = node.data.table ;
-                vm.service.tableSelected = vm.service.tableTypes[node.data.name];
+                if (vm.service.nodeSelected && node.data.name == vm.service.nodeSelected.nodeDataItem.data.name) {
+                    node.selected = true;
+                }
             });
             vm.service.treePlugin.update(vm.service.treePlugin.getRoot());
+        }
 
-            // Find and select node if one has already been choosen
-            if (vm.service.nodeSelected) {
-                var nodeMatchingText = vm.service.treePlugin.getNodes().find(function (node) {
-                    return node.data.name == vm.service.nodeSelected.nodeDataItem.data.name;
-                });
-
-                if (nodeMatchingText) {
-                    vm.service.treePlugin.focusToNode(nodeMatchingText);
-                }
-            }
-
+        vm.clearFilters = function () {
             // Reset filter values if new node is seleted 
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
                 if (keyVal[0] && keyVal[1]) {
-                    if (!['transdate', 'loginid', 'firstName', 'lastName'].includes(keyVal[0])) {
+                    if (!['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0])) {
                         vm.service.filterValues[keyVal[0]] = null;
                     } 
                 } 
@@ -110,7 +100,6 @@
                 }
             })
             .initialize();
-            
             // Set tree scale 
             vm.service.treePlugin.getZoomListener().scaleTo(vm.service.treePlugin.getSvg(), 1.20);
             vm.expandNodes();
@@ -136,7 +125,7 @@
                                 nodeId: node.nodeId,
                                 table: node.tableName,
                                 parentId: node.parentNodeId,
-                                keys: node.filters.split(',')
+                                keys: node.filters.replace(/\s+/g, '').split(',')
                             });
                         });
 

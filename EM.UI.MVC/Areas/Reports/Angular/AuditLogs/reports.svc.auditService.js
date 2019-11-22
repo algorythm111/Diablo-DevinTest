@@ -11,9 +11,7 @@
         vm.nodeSelected = null;
         vm.typeSelected = null;
         vm.treeSelected = null;
-        vm.tableSelected = null;
         vm.treeTypes = {};
-        vm.tableTypes = {};
         vm.filterTypes = {};
         vm.filterValues = {};
 
