@@ -55,7 +55,7 @@
                 availableCols: [],
                 columnDefs: [],
                 selectedCols: []
-            }
+            };
 
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
                 if (keyVal[0] && keyVal[1] && (vm.service.nodeSelected.nodeDataItem.data.keys.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0]))) {
@@ -80,7 +80,7 @@
                             width: "*"
                         }
                     );
-               });
+                });
             }).catch(function(err){}
             ).finally(function(){
                 vm.service.isInitialized = true;
