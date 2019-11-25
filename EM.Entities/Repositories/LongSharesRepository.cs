@@ -1267,6 +1267,11 @@ namespace EM.Entities.Repositories
             return new SaveResult();
         }
 
+        public ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, int equityHolderId, int companyId, RoleEnum role)
+        {
+            throw new NotImplementedException();
+        }
+
         public string ExportAllLongShares(int companyId, int roleId)
         {
             var lotDtos = GetLongShares(companyId, roleId);

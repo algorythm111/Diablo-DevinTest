@@ -36,5 +36,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool HasCashBalance(int companyId, int equityHolderId, int exerciseId);
         ISaveResult CancelLongShareSaleOrder(
             decimal orderId, decimal equityHolderId, decimal companyId, RoleEnum role);
+        ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, int equityHolderId, int companyId, RoleEnum role);
     }
 }

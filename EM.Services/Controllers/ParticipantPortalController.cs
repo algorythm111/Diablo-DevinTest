@@ -162,5 +162,23 @@ namespace EM.Services.Controllers
             var result = _longSharesRepository.CancelLongShareSaleOrder(orderId, equityHolderId, companyId, role);
             return Request.CreateResponse(result);
         }
+
+        /// <summary>
+        /// Update long share sale order
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("updatelongsharesaleorder")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateLongSharesOrder(UpdateLongSharesOrderDto dto)
+        {
+            int equityHolderId = SessionVars.ProxyEquityHolderID;
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
+
+            ISaveResult result = _longSharesRepository.UpdateLongSharesOrder(dto, equityHolderId, companyId, role);
+            return Request.CreateResponse(result);
+        }
     }
 }
