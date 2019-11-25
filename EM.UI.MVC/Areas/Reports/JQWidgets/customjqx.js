@@ -12462,7 +12462,13 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         //  var _ccustomState = getCustomSaveStateObj();
         _UIControls.genCompanyName.text(data.Report.CompanyName);
         // _ccustomState.reportHeader.companyName.text = data.Report.CompanyName;
-        _UIControls.genReportTitle.text(data.Report.Title);
+        if (data.Report.InteractiveData !== null) {
+            _UIControls.genReportTitle.text(JSON.parse(data.Report.InteractiveData).reportHeader.title.text);
+        }
+        else {
+            _UIControls.genReportTitle.text(data.Report.Title);
+        }
+        
         //  _ccustomState.reportHeader.title.text = data.Report.Title;
         _UIControls.genDateRange.text('Report Date Range: ' + data.Report.ReportFromDate + '-' + data.Report.ReportToDate);
         // _ccustomState.reportHeader.dateRange.text = data.Report.ReportFromDate + '-' + data.Report.ReportToDate;

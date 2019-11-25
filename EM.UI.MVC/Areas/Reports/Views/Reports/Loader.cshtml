@@ -613,7 +613,7 @@
                         document.getElementById("reportUserCode").value = vm.reportUserCode;
                     }
                     CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = "Report Nbr: " + vm.reportUserCode;
-                    CustomJQX.getCustomSaveStateObj().reportHeader.title.text = vm.reportTitle;
+                    //CustomJQX.getCustomSaveStateObj().reportHeader.title.text = vm.reportTitle;
                     vm.isChangeForSaving = true;
                 }
                 var customInteractiveReport = {
@@ -637,7 +637,7 @@
                     vm.addAlert(alert);
                     $('#btnSaveAs').show();
                     if (vm.isChangeForSaving) {
-                        CustomJQX.getCustomSaveStateObj().reportHeader.title.text = $("#title")[0].textContent;//title
+                        //CustomJQX.getCustomSaveStateObj().reportHeader.title.text = $("#title")[0].textContent;//title
                         CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = $("#reportCode")[0].textContent;//reportCode
                         vm.isChangeForSaving = false;
                     }
