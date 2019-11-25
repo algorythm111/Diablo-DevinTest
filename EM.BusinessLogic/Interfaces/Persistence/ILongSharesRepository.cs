@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Awards;
@@ -32,5 +31,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string ExportAllLongShares(int companyId, int roleId);
         CoverResponse GetCoverResponse(int userId, string depositIds);
         bool HasCashBalance(int companyId, int equityHolderId, int exerciseId);
+        List<LongShareOrder> GetLongShareOrders(int companyId, int equityHolderId);
+        bool HasActiveLots(int companyId, int equityholderId, int sourceId);
     }
 }
