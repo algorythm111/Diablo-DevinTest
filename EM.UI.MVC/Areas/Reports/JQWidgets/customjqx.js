@@ -8907,6 +8907,9 @@ var subModuleJ = (function (jqxGrid, window) {
             onGrpHeaderCount = 0;
             onGrpFooterCount = 0;
         });
+        if (retobj.onGrpHeaderMax > retobj.onGrpFooterMax)
+            retobj.onGrpFooterMax = retobj.onGrpHeaderMax;
+        retobj.onGrpHeaderMax = 0; // For footer agg total only
         return retobj
     }
     var _setClassAggr = function (col, aggr_index, onGrpHeaderFlag) {
@@ -8929,14 +8932,17 @@ var subModuleJ = (function (jqxGrid, window) {
                     retClass = 'foot';
                 }
                 else if (!aggArr[aggArrIndex].aggregateBy[aggr_index].onGrpFooterPos && onGrpHeaderFlag) {
-                    retClass = 'head';
+                    //retClass = 'head'; ///Changed for footer agg total only
+                    retClass = 'foot';
                 }
                 else {
-                    retClass = 'none';
+                    //retClass = 'none'; ///Changed for footer agg total only
+                    retClass = 'foot';
                 }
             }
             else {
-                retClass = 'none';
+                //retClass = 'none'; ///Changed for footer agg total only
+                retClass = 'foot';
             }
             return retClass;
 
@@ -9785,7 +9791,7 @@ var subModuleJ = (function (jqxGrid, window) {
         //        straghtml += '<div class="ag_borderclass" style="padding:10px 5px;"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Function:</label></div><div style="float:left;" id="jqxagfunctiondropdown' + id + '"></div><div style="float:left;width:100px;padding-left:10px;"><label class="lbl_controls">Sort Direction:</label></div><div class="drp-sort" style="float:left;" id="jqxagsortdropdown' + id + '"></div><div id="divweightedavg' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Column:</label></div><div style="float:left;" id="jqxagwavgdropdown' + id + '"></div></div><div id="divquartile' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;">Select Quartile:</div><div style="float:left;" id="jqxagquartiledropdown' + id + '"></div></div></div></div>';
         straghtml += '<div class="ag_borderclass" style="padding:10px 5px;"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Function:</label></div><div style="float:left;" id="jqxagfunctiondropdown' + id + '"></div><div id="divweightedavg' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Weight:</label></div><div style="float:left;" id="jqxagwavgdropdown' + id + '"></div></div><div id="divquartile' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;">Select Quartile:</div><div style="float:left;" id="jqxagquartiledropdown' + id + '"></div></div></div></div>';
         //straghtml += '<div class="cdf_height ag_borderclass" style="height: 100px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div><div><div id="jqxagtableheader' + id + '" style="float:left">header</div><div id="jqxagtablefooter' + id + '">footer</div></div></div>';
-        straghtml += '<div class="cdf_height ag_borderclass" style="height: 100px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div><div id="jqxagtableheader' + id + '" style="float:left">header</div><div id="jqxagtablefooter' + id + '" >footer</div></div>';
+        straghtml += '<div class="cdf_height ag_borderclass" style="height: 75px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div><div id="jqxagtableheader' + id + '" style="float:left; display:none">header</div><div style="display:none" id="jqxagtablefooter' + id + '" >footer</div></div>';
         straghtml += '<div><div id="jqxagchkgroup' + id + '"  style="float:left">group level</div><div id="jqxaggroupdropdown' + id + '" style="float:left; display:none"></div><div style="float:left"><div id="jqxaggroupheader' + id + '" style="float:left; display:none">header</div><div style="display:none" id="jqxaggroupfooter' + id + '" >footer</div></div></div></div></div>';
         straghtml += '<div class="cdf_height ag_borderclass" id="divagsum' + id + '" style="margin-top:10px;padding:5px 5px;" ><div class="cdf_floatleft" style="padding-left:5px;" id="divagtotalsum' + id + '"></div><div class="cdf_floatleft" id="divagtotalsumvalue' + id + '"></div>';
         straghtml += '<div style="float:right; width:60%"><div style="float:left;padding-top:6px;margin-left: 40px;" class="lbl_controls"> Enter Label:</div><div style="float:left; padding-left:5px;"> <input class="label_txt" id="jqxaginputlabel' + id + '"/></div><div style="margin-top:10px"><a style="margin-left:5px;" href="javascript:void(0);" id="hrefagformat' + id + '">Format</a></div></div></div>';
@@ -10133,7 +10139,8 @@ var subModuleJ = (function (jqxGrid, window) {
                     if (obj.aggregateBy[i].onTblFooterPos) {
                         aggrposition = 'foot';
                     } else {
-                        aggrposition = 'head';
+                       // aggrposition = 'head'; /// For footer agg total only
+                        aggrposition = 'foot';
                     }
                 }
                 else {
@@ -10250,32 +10257,32 @@ var subModuleJ = (function (jqxGrid, window) {
     }
 
     var setTableHeaderAggr = function () {
-        var headlen = $('#statusrowgrid').find('.head').length;
-        if (headlen > 0) {
-            headlen = 0;
-            $('#statusrowgrid').find('.head').toArray().forEach(function (element) {
-                if (element.parentNode.style.display != 'none') {
-                    headlen++;
-                }
-            });
-        }
+        //var headlen = $('#statusrowgrid').find('.head').length;
+        //if (headlen > 0) {
+        //    headlen = 0;
+        //    $('#statusrowgrid').find('.head').toArray().forEach(function (element) {
+        //        if (element.parentNode.style.display != 'none') {
+        //            headlen++;
+        //        }
+        //    });
+        //}
 
         var currPage = $('#grid').jqxGrid('dataview').pagenum + 1;
         var lastPage = Math.ceil($('#grid').jqxGrid('dataview').totalrecords / $('#grid').jqxGrid('pagesize'));
 
-        if (headlen > 0) {
-            $('#grid').jqxGrid({ 'showstatusbartop': true });
-            $('.jqx-grid-statusbar-top').remove();
-            var wd = $('.jqx-grid-statusbar').width();
-            var tHTML = $("<div class='jqx-grid-statusbar-top' style='width:" + wd + "px; height:70px; overflow:hidden; display:block'></div>");
-            var inHTML = $("<div style='position:relative; width:" + wd + "px; height:100%;'></div>");
-            var tcontent = $('#statusrowgrid').html();
-            tHTML.append(inHTML.append(tcontent));
-            $(tHTML).prependTo('.jqx-grid-content');
-        } else {
-            $('#grid').jqxGrid({ 'showstatusbartop': false });
-            $('.jqx-grid-statusbar-top').remove();
-        }
+        //if (headlen > 0) {
+        //    $('#grid').jqxGrid({ 'showstatusbartop': true });
+        //    $('.jqx-grid-statusbar-top').remove();
+        //    var wd = $('.jqx-grid-statusbar').width();
+        //    var tHTML = $("<div class='jqx-grid-statusbar-top' style='width:" + wd + "px; height:70px; overflow:hidden; display:block'></div>");
+        //    var inHTML = $("<div style='position:relative; width:" + wd + "px; height:100%;'></div>");
+        //    var tcontent = $('#statusrowgrid').html();
+        //    tHTML.append(inHTML.append(tcontent));
+        //    $(tHTML).prependTo('.jqx-grid-content');
+        //} else {
+        $('#grid').jqxGrid({ 'showstatusbartop': false });
+        $('.jqx-grid-statusbar-top').remove();
+        //}
         var footlen = $('#statusrowgrid').find('.foot').length;
 
         if (footlen > 0 && currPage == lastPage) {
