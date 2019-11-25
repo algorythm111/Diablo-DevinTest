@@ -414,11 +414,11 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        public LookupOptions GetLookupOptions(int companyId)
+        public LookupOptions GetLookupOptions(int companyId, int userId, int roleId)
         {
             var futures = new
             {
-                Categories = GetCategories(),
+                Categories = GetCategories(companyId, userId, roleId),
                 Countries = GetCountries(companyId),
                 CountryCurrenyCountries = GetCountryCurrencyCountries(companyId),
                 LookupState = GetStates(companyId),
@@ -990,8 +990,27 @@ namespace EM.Entities.Repositories
 
         }
 
-        private QueryFutureEnumerable<BS__LOOKUP_CATEGORY> GetCategories()
+        private QueryFutureEnumerable<BS__LOOKUP_CATEGORY> GetCategories(int companyId, int userId, int roleId)
         {
+            //Check if user has permissions to SOA role
+            var userHasSOA = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId && x.COMPANYID == companyId && x.ROLEID == (int)RoleEnum.Stock_Option_Admin).FirstOrDefault();
+
+            //Check if current role is ESPP the company has SOA role.
+
+            if (roleId == (int)RoleEnum.ESPP_Plan_Admin)
+            {
+                //if user doesn't have SOA role,  do not show the following look up categories.                                                       
+                //AwardLabel, GrantPackageCode, ExercisePackageCode, CertificateLocation
+                if (userHasSOA == null)
+                {
+                    var esppLookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y"
+                                                   && (a.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel && a.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode
+                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
+                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
+
+                    return esppLookup.Future();
+                }
+            }
             var categories = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y");
             return categories.Future();
         }
