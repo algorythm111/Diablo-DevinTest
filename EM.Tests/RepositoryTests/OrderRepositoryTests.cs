@@ -593,10 +593,8 @@ namespace EM.Tests.RepositoryTests
             var result = uut.CancelOrder(orderId, companyId, eqId, role, reason);
 
             // assert
-            Assert.False(result.Success);
+            Assert.True(result.Success);
             Assert.Null(result.FixOrderId);
-            Assert.Collection(result.Errors,
-                (err) => Assert.Equal(fixCancelError, err));
             Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
             uut.Received()
                 .UpdateOrderFromModel(Arg.Is<Order>(o =>
@@ -669,14 +667,14 @@ namespace EM.Tests.RepositoryTests
                 OrderServiceConstProvider.SystemCancelUserId, fixCancelError);
 
             // act
-            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, string.Empty, fixCancelResult);
+            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, fixCancelError, fixCancelResult);
             var result = uut.CancelOrder(orderId, companyId, eqId, role, reason);
 
             // assert
             Assert.False(result.Success);
             Assert.Null(result.FixOrderId);
             Assert.Collection(result.Errors,
-                (err) => Assert.Equal(fixCancelError, err));
+                (err) => Assert.False(string.IsNullOrEmpty(err)));
             Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
             uut.DidNotReceive().UpdateOrderFromModel(default);
             uut.Received().CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
@@ -698,6 +696,7 @@ namespace EM.Tests.RepositoryTests
             uut.CheckIfOrderCanBeCancelled(default, default, default).ReturnsForAnyArgs(cannotCancelReason);
             uut.CancelFixOrder(default, default).ReturnsForAnyArgs(fixCancelResult);
             uut.WhenForAnyArgs(x => x.UpdateOrderFromModel(default)).DoNotCallBase();
+            uut.WhenForAnyArgs(x => x.UpdateFixOrderFromModel(default)).DoNotCallBase();
             return uut;
         }
     }

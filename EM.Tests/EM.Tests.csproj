@@ -427,7 +427,8 @@
     <Compile Include="MappingTests\ESPPNotificationMapperTests.cs" />
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
-    <Compile Include="RepositoryTests\LongSharesRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\LongSharesRepositoryIntegrationTests.cs" />
+    <Compile Include="RepositoryTests\LongSharesRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\OrderRepositoryTests.cs" />
     <Compile Include="RepositoryTests\PartnerItegrationRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FeatureRepositoryTests.cs" />

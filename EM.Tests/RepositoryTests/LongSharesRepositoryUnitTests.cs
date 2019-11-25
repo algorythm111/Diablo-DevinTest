@@ -2,16 +2,18 @@
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
+using EM.Entities;
 using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using NSubstitute;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
 {
-    public class LongSharesRepositoryTests
+    public class LongSharesRepositoryUnitTests
     {
         [Theory]
         [Trait("Category", "Unit Test")]
@@ -291,6 +293,13 @@ namespace EM.Tests.RepositoryTests
             lotUpdMgrSub.Received(companyLotToUpdate.Count).Add(Arg.Any<decimal>(), Arg.Any<decimal>());
         }
 
+        [Fact(Skip = "TODO placeholder")]
+        [Trait("Category", "Unit Test")]
+        public void GetLotSaleInfo()
+        {
+            throw new NotImplementedException();
+        }
+
         public LongSharesRepository CreateLongSharesRepoMock(
             IOrderRepository orderRepository = null,
             ILongSharesLotUpdateManagerFactory lsUpdFac = null)
@@ -312,8 +321,9 @@ namespace EM.Tests.RepositoryTests
              * IOrderRepository orderRepository
              * ILongSharesLotUpdateManagerFactory lsUpdFac
              */
+            var dbCtx = Substitute.For<IOracleContext>();
             var uut = Substitute.For<LongSharesRepository>(
-                null, null, null, null, null, new LongSharesEnumTranslator(),
+                dbCtx, null, null, null, null, new LongSharesEnumTranslator(),
                 null, null, null, null, null, null, null, orderRepository, lsUpdFac);
             return uut;
         }

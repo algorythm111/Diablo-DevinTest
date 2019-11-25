@@ -69,12 +69,12 @@ namespace EM.Entities.Repositories
             }
 
             var brokerSetup = GetBrokerSetupForOrders(
-                order.BROKERID.GetValueOrDefault(),
-                order.COMPANYID);
+                order.COMPANYID,
+                order.BROKERID.GetValueOrDefault());
             //FIX messages are not sent if...
             //   Canceled reason is the order has expired
             //   AND "STOPFIXEXPIRELIMITCANCELORDMSG" is 'Y' (default in 'N')
-            var suppressFixMessage = brokerSetup.SupressFixMessage &&
+            var suppressFixMessage = (brokerSetup?.SupressFixMessage ?? false) &&
                 reason == ExerciseCancellationReason.OrderExpired;
             var cancelFixResult = CancelFixOrder(order.FIXORDER, suppressFixMessage);
             if (cancelFixResult.Success)
@@ -93,7 +93,8 @@ namespace EM.Entities.Repositories
             }
             UpdateOrderFromModel(order);
 
-            return cancelFixResult;
+            return CancelOrderResult.CreateSuccessResult(
+                cancelFixResult.ActingUserId, cancelFixResult.FixOrderId);
         }
 
         public ChangeLimitOrderResult ChangeLimitOrder(decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, decimal newLimitPrice)
@@ -261,6 +262,7 @@ namespace EM.Entities.Repositories
                 existingFixOrder.STATUS = FixOrderStatus.Complete;
                 existingFixOrder.BROKERSTATUS = "CANCELLED";
                 existingFixOrder.STATUSMESSAGE = "Cancelled";
+                UpdateFixOrderFromModel(existingFixOrder);
             }
             return CancelOrderResult.CreateSuccessResult(
                 OrderServiceConstProvider.SystemCancelUserId, fixOrderId);
@@ -429,23 +431,49 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        public virtual void UpdateOrderFromModel(Order order)
+        public virtual void UpdateOrderFromModel(Order model)
         {
-            EMS_ORDER orderEntity = dbContext.EMS_ORDERS
-                .First(o => o.ORDERID == order.ORDERID);
+            EMS_ORDER entity = dbContext.EMS_ORDERS
+                .Find(model.ORDERID);
 
-            orderEntity.ACTION = transactionEnumTranslator.TranslateOrderActionType(order.ACTION, true);
-            orderEntity.BROKERID = order.BROKERID;
-            orderEntity.CANCELLATIONREASONID = order.CANCELLATIONREASON.HasValue ?
+            entity.ACTION = transactionEnumTranslator.TranslateOrderActionType(model.ACTION, true);
+            entity.BROKERID = model.BROKERID;
+            entity.CANCELLATIONREASONID = model.CANCELLATIONREASON.HasValue ?
                 exerciseEnumTranslator.TranslateExerciseCancellationReason(
-                    order.CANCELLATIONREASON.GetValueOrDefault()) :
+                    model.CANCELLATIONREASON.GetValueOrDefault()) :
                 (decimal?)null;
-            orderEntity.COMPANYID = order.COMPANYID;
-            orderEntity.LASTMODDATETIME = order.LASTMODDATETIME;
-            orderEntity.LASTMODUSERID = order.LASTMODUSERID;
-            orderEntity.ORDEREXPIRATIONDATE = order.ORDEREXPIRATIONDATE;
-            orderEntity.STATUS = transactionEnumTranslator.TranslateOrderStatus(order.STATUS, true);
-            orderEntity.STATUSMESSAGE = order.STATUSMESSAGE;
+            entity.COMPANYID = model.COMPANYID;
+            entity.LASTMODDATETIME = model.LASTMODDATETIME;
+            entity.LASTMODUSERID = model.LASTMODUSERID;
+            entity.ORDEREXPIRATIONDATE = model.ORDEREXPIRATIONDATE;
+            entity.STATUS = transactionEnumTranslator.TranslateOrderStatus(model.STATUS, true);
+            entity.STATUSMESSAGE = model.STATUSMESSAGE;
+        }
+
+        public virtual void UpdateFixOrderFromModel(FixOrder model)
+        {
+            EMS_FIX_ORDER entity = dbContext.EMS_FIX_ORDERS
+                .Find(model.FIXORDERID);
+
+            entity.ACCOUNTNUMBER = model.ACCOUNTNUMBER;
+            entity.BROKERID = model.BROKERID;
+            entity.BROKERNAME = model.BROKERNAME;
+            entity.COMPANYID = model.COMPANYID;
+            entity.FIXMESSAGETYPE = transactionEnumTranslator.TranslateFixMessageType(model.FIXMESSAGETYPE);
+            entity.LASTMODDATETIME = model.LASTMODDATETIME;
+            entity.LASTMODUSERID = model.LASTMODUSERID;
+            entity.ORIGINALFIXORDERID = model.ORIGINALFIXORDERID;
+            entity.PARTIALFILLEDQUANTITY = model.PARTIALFILLEDQUANTITY;
+            entity.PARTIALFILLFIRSTFIXORDERID = model.PARTIALFILLFIRSTFIXORDERID;
+            entity.PRICE = model.PRICE;
+            entity.SESSIONID = model.SESSIONID;
+            entity.SHAREQUANTITY = model.SHAREQUANTITY;
+            entity.SIDE = transactionEnumTranslator.TranslateFixSide(model.SIDE);
+            entity.STATUS = transactionEnumTranslator.TranslateFixOrderStatus(model.STATUS);
+            entity.TICKERSYMBOL = model.TICKERSYMBOL;
+            entity.TRANSACTIONDATETIME = model.TRANSACTIONDATETIME;
+            entity.TRANSACTIONID = model.TRANSACTIONID;
+            entity.TRANSACTIONTYPEID = model.TRANSACTIONTYPEID;
         }
 
         public virtual CompanyBroker GetBrokerSetupForOrders(decimal companyId, decimal brokerId)

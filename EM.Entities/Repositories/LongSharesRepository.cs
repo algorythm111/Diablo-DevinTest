@@ -1254,6 +1254,8 @@ namespace EM.Entities.Repositories
 
             // cancel the order and handle partials
             var lotsToUpd = CancelLotSaleOrder(lsSaleInfo, role, ExerciseCancellationReason.UserCancelledOrder);
+            context.SaveChanges();
+
             var lotUpdateManager = _lsLotUpdateFactory.CreateLotUpdateManager();
             foreach (var lot in lotsToUpd)
             {
@@ -3419,13 +3421,18 @@ namespace EM.Entities.Repositories
                 lotSaleInfo.Order.EQUITYHOLDERID,
                 role, reason);
 
+            if (!cancelOrderResult.Success)
+            {
+                return new List<CompanyLotToUpdate>();
+            }
+
             if (cancelOrderResult.FixOrderId.HasValue && reason != ExerciseCancellationReason.OrderExpired)
             {
                 transactionStatus = LSTransactionStatus.CancelPending;
                 cancelCreateContext = CancelCreateContext.CancelPending;
             }
 
-            List<CompanyLotToUpdate> companyLotsToUpd = null;
+            List<CompanyLotToUpdate> companyLotsToUpd = new List<CompanyLotToUpdate>();
             if (lotSaleInfo.UnreconciledShares > 0)
             {
                 companyLotsToUpd = DivvyFilledShares(lotSaleInfo, cancelCreateContext);
