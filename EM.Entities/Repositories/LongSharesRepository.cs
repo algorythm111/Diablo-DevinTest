@@ -1343,6 +1343,30 @@ namespace EM.Entities.Repositories
 
             return hasCashBalance;
         }
+
+        public bool HasActiveLots(int companyId, int equityholderId, int sourceId)
+        {
+            int lotCount = 0;
+            try
+            {
+                IEnumerable<LotStatus> statusFilter = new[] { LotStatus.Queued, LotStatus.Pending, LotStatus.Active };
+                var statusValues = (statusFilter ?? Enumerable.Empty<LotStatus>())
+                    .Distinct()
+                    .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
+                    .ToList();
+
+                lotCount = context.EMS_LONG_SHARES_LOTS
+                    .Count(l => l.COMPANYID == companyId
+                             && l.EQUITYHOLDERID == equityholderId
+                             && (l.EMPLOYEETRANSACTIONID == sourceId || l.EXERCISEID == sourceId || l.RSTAXABLEEVENTID == sourceId)
+                             && statusValues.Contains(l.STATUS.ToUpper()));
+            }
+            catch (Exception exception)
+            {
+                Log.Error("An error occurred attempting to check if there are active lots associated to the sourceId", exception);
+            }
+            return (lotCount > 0) ? true : false;
+        }
         #endregion
 
         #region Public non-interface methods
