@@ -503,6 +503,10 @@ div[id="reports.audit"] .static-second-row div:first-of-type {
     height: 600px;
 }
 
+.audit-compare {
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
 #auditColumnChooser {
     .list-group.bounded-height {
         max-height: calc(100vh - 330px);
