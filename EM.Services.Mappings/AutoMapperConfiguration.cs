@@ -909,6 +909,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToLotTransactionsPptDto());
                 config.AddProfile(new ToCoverDataDTOProfile());
                 config.AddProfile(new ToCoverResponseDTOProfile());
+                config.AddProfile(new ToLongShareOrderDto());
 
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());

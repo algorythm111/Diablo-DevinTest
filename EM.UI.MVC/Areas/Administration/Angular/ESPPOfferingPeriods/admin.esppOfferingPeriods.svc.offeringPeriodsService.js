@@ -541,5 +541,9 @@
             return options;
         }
 
+        me.hasActiveLots = function (equityHolderId, sourceId) {
+            var hasActiveLotsPromise = me.gateway.hasActiveLots(equityHolderId, sourceId);
+            return hasActiveLotsPromise;
+        };
     }
 })();

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Awards;
@@ -37,5 +36,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult CancelLongShareSaleOrder(
             decimal orderId, decimal equityHolderId, decimal companyId, RoleEnum role);
         ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, int equityHolderId, int companyId, RoleEnum role);
+        List<LongShareOrder> GetLongShareOrders(int companyId, int equityHolderId);
+        bool HasActiveLots(int companyId, int equityholderId, int sourceId);
     }
 }

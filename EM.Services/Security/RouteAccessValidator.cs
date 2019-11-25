@@ -47,7 +47,7 @@ namespace EM.Services.Security
 
                 // security level 1 is READ-ONLY
                 // which means, no access, unless it's a get request or we're specifying that access should be given to a specific verb
-                if (securityLevel == 1 && request.Method != HttpMethod.Get && !skipReadOnlyCheck) return false;
+                if (securityLevel == 1 && request.Method != HttpMethod.Get && !skipReadOnlyCheck && incomingRoute != "/API/REPORTS/INTERACTIVE") return false;
 
                 if (roleSecurity.CanHttpGet && request.Method == HttpMethod.Get) result = true;
                 if (roleSecurity.CanHttpPost && request.Method == HttpMethod.Post) result = true;

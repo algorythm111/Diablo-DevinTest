@@ -334,13 +334,23 @@ namespace EM.Entities.Repositories
             return mappedEntities;
         }
 
-        public EquityHolder FindByEquityholderCode(int companyId, string equityholderCode)
+        public EquityHolder FindByEquityholderCode(int companyId, string equityholderCode, bool caseInsensitive = false)
         {
-            var entity =
-                context.EMS_EQUITYHOLDERS.Where(
-                    x => x.EQUITYHOLDERCODE == equityholderCode && x.COMPANYID == companyId).FirstOrDefault();
+            EMS_EQUITYHOLDER entity;
+            if (string.IsNullOrWhiteSpace(equityholderCode) || !caseInsensitive)
+            {
+                entity = context.EMS_EQUITYHOLDERS.Where(x => x.EQUITYHOLDERCODE == equityholderCode && x.COMPANYID == companyId).FirstOrDefault();
+            }
+            else
+            {
+                entity = context.EMS_EQUITYHOLDERS.Where(x =>
+                    x.EQUITYHOLDERCODE != null &&
+                    x.EQUITYHOLDERCODE.ToUpper() == equityholderCode.ToUpper() &&
+                    x.COMPANYID == companyId)
+                    .FirstOrDefault();
+            }
 
-                var eqh = new EquityHolder();
+            var eqh = new EquityHolder();
             if (entity == null)
             {
                 return eqh;

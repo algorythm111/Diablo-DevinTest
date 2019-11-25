@@ -3551,7 +3551,7 @@ namespace EM.Entities.Repositories
             result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
 
-            result.BuildReportResultWithFilterGraph(filterGraph, companyId);
+            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters);
 
             // create batch report ln 1148 ems_reports_launch_page
             var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];
@@ -3579,6 +3579,8 @@ namespace EM.Entities.Repositories
                 result.Errors = saveBatchReportResult.Errors;
                 return result;
             }
+
+            SaveFilterStringForReportHeader(sessionId, result.Report.ReportCode, result.SelectedParameters);
 
             // create batch
 
@@ -4016,6 +4018,7 @@ namespace EM.Entities.Repositories
 
             #endregion
 
+            SaveFilterStringForReportHeader(sessionId, result.Report.ReportCode, result.SelectedParameters);
 
             #region LoadColumnInformation
 
@@ -4041,7 +4044,8 @@ namespace EM.Entities.Repositories
                             ShowOnReport = x.SHOWONREPORT == "Y",
                             SortOrder = x.SORTORDER ?? "0",
                             SqlColumnName = x.SQLCOLUMNNAME,
-                            SubTotalFlag = x.SUBTOTALFLAG
+                            SubTotalFlag = x.SUBTOTALFLAG,
+                            UseFractionalSharePrecision = x.USEFRACTIONALSHAREPRECISION
                         }).OrderBy(x => x.ColumnOrder).ToList();
 
             //var namesString = result.ColumnInformation.Select(s => new { s.ColumnAlignmentCode, s.ColumnHeading }).ToList();
@@ -4383,6 +4387,8 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
+            SaveFilterStringForReportHeader(sessionId, result.Report.ReportCode, result.SelectedParameters);
+            
             // create batch
 
             var batchEntry = new BatchReportEntry(result.Report);
@@ -4565,6 +4571,7 @@ namespace EM.Entities.Repositories
                     if (reader.HasRows)
                     {
                         ds = SafeLoad(reader, result);
+                        UseFractionalSharesPrecision(companyId, result);
                     }
                     var reportId = result.Report.GUID.ToString();
                     var errors = context.EMS_REPORT_ERROR_LOGS.Where(x => x.REPORTID == reportId).ToList();
@@ -5806,7 +5813,12 @@ namespace EM.Entities.Repositories
                     var value = reader[col.ColumnName] == DBNull.Value ? "" : reader[col.ColumnName].ToString();
                     try
                     {
-                        var valueChanged = repeatingValuesColumn != null && !Equals(prevRow[col.ColumnName], reader[col.ColumnName].ToString());
+                        var valueChanged = (repeatingValuesColumn != null
+                                                 && repeatingValuesColumn.ContainsKey(col.ColumnName)
+                                                 && repeatingValuesColumn[col.ColumnName]
+                                                 && !Equals(prevRow[col.ColumnName], reader[col.ColumnName].ToString()))
+                                            || (repeatingValuesColumn != null
+                                                 && !repeatingValuesColumn.ContainsKey(col.ColumnName));
 
                         // Accumulators
                         if (subTotalColumns.Contains(col.ColumnName) && (valueChanged || keyChanged || isNewControlBreak))

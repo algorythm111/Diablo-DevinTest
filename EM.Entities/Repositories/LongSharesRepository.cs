@@ -209,14 +209,17 @@ namespace EM.Entities.Repositories
 
                     var optionsLotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
 
+                    var transferIntoPartnerAccountSource = _lsEnumTranslator.TranslateLotSource(LotSource.TransferIntoPartnerAccount);
+
                     IQueryable<EMS_LONG_SHARES_LOT> activeLotsForParticipant = context.EMS_LONG_SHARES_LOTS
                                                                            .Include(l => l.EMS_LONG_SHARES_TRANSACTION)
                                                                            .Where(l => l.EQUITYHOLDERID == equityHolderId
                                                                            && l.STATUS == activeLotStatus)
-                                                                           .OrderByDescending(l => l.LOTDATE)
+                                                                           .OrderBy(l => l.LOTDATE)
                                                                            .ThenByDescending(l => l.ACQUISITIONSOURCE == esppLotSource)
                                                                            .ThenByDescending(l => l.ACQUISITIONSOURCE == rsLotSource)
-                                                                           .ThenByDescending(l => l.ACQUISITIONSOURCE == optionsLotSource);
+                                                                           .ThenByDescending(l => l.ACQUISITIONSOURCE == optionsLotSource)
+                                                                           .ThenByDescending(l => l.ACQUISITIONSOURCE == transferIntoPartnerAccountSource);
 
 
                     List<LotTransaction> activeLotTrx = new List<LotTransaction>();
@@ -785,6 +788,44 @@ namespace EM.Entities.Repositories
             {
                 Log.Error("Hangfire: Unable to Process Queued Lot Transactions", ex);
             }
+        }
+
+        public List<LongShareOrder> GetLongShareOrders(int companyId, int equityHolderId)
+        {
+            try {
+                if (!LongSharesFeatureEnabledForParticipant(companyId)) {
+                    return Enumerable.Empty<LongShareOrder>().ToList();
+                }
+
+                var query = context.EMS_LONG_SHARES_LOTS.AsNoTracking()
+                    .Where(l => l.COMPANYID == companyId && l.EQUITYHOLDERID == equityHolderId)
+                    .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION.Where(t => t.ORDERID.HasValue))
+                    .Include(t => t.EMS_ORDER);
+
+                var orders = query.ToList()
+                    .Select(t => new LongShareOrder
+                                 {
+                                     LotId = t.LOTID.ToInt(),
+                                     OrderDate = t.EMS_ORDER.ORDERSUBMISSIONDATE ?? t.EMS_ORDER.CREATEDATETIME,
+                                     OrderId = t.ORDERID.ToInt(),
+                                     OrderStatus = _transactionEnumTranslator.TranslateOrderStatus(t.EMS_ORDER.STATUS, true),
+                                     OrderType = _transactionEnumTranslator.TranslateOrderActionType(t.EMS_ORDER.ACTION, true),
+                                     RequestedShares = t.EMS_ORDER.REQUESTEDSHAREQUANTITY.ToInt(),
+                                     SaleDate = t.FULFILLDATETIME,
+                                     SalePrice = t.SALEPRICE ?? 0m,
+                                     SharesFilled = t.EMS_ORDER.FILLEDQUANTITY.ToInt(),
+                                     TransactionId = t.TRANSACTIONID.ToInt(),
+                                     TransactionStatus = _lsEnumTranslator.TranslateLSTransactionStatus(t.STATUS)
+                                 })
+                    .ToList();
+
+                return orders;
+            } catch(Exception exception) {
+                Log.Error($"Unable to get long shares orders list for company ID '{companyId}' " +
+                          $"and equity holder ID '{equityHolderId}'", exception);
+            }
+
+            return Enumerable.Empty<LongShareOrder>().ToList();
         }
 
         public List<LongSharesLot> GetLongShares(int companyId, int roleId)
@@ -1372,6 +1413,30 @@ namespace EM.Entities.Repositories
             }
 
             return hasCashBalance;
+        }
+
+        public bool HasActiveLots(int companyId, int equityholderId, int sourceId)
+        {
+            int lotCount = 0;
+            try
+            {
+                IEnumerable<LotStatus> statusFilter = new[] { LotStatus.Queued, LotStatus.Pending, LotStatus.Active };
+                var statusValues = (statusFilter ?? Enumerable.Empty<LotStatus>())
+                    .Distinct()
+                    .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
+                    .ToList();
+
+                lotCount = context.EMS_LONG_SHARES_LOTS
+                    .Count(l => l.COMPANYID == companyId
+                             && l.EQUITYHOLDERID == equityholderId
+                             && (l.EMPLOYEETRANSACTIONID == sourceId || l.EXERCISEID == sourceId || l.RSTAXABLEEVENTID == sourceId)
+                             && statusValues.Contains(l.STATUS.ToUpper()));
+            }
+            catch (Exception exception)
+            {
+                Log.Error("An error occurred attempting to check if there are active lots associated to the sourceId", exception);
+            }
+            return (lotCount > 0) ? true : false;
         }
         #endregion
 
