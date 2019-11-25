@@ -493,6 +493,12 @@ body {
 }
 
 // audit history
+div[id="reports.audit"] .static-second-row div:first-of-type {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
 .audit-container {
     height: 600px;
 }
