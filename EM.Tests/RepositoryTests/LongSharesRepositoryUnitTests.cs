@@ -278,7 +278,7 @@ namespace EM.Tests.RepositoryTests
             var lotUpdMgrFacSub = Substitute.For<ILongSharesLotUpdateManagerFactory>();
             lotUpdMgrFacSub.CreateLotUpdateManager().ReturnsForAnyArgs(lotUpdMgrSub);
             var uut = CreateLongSharesRepoMock(orderRepository: orderRepoSub, lsUpdFac: lotUpdMgrFacSub);
-            uut.LongSharesFeatureEnabledForParticipant(default).ReturnsForAnyArgs(true);
+            uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
             uut.GetLotSaleInfo(orderId).Returns(lotSaleInfo);
             uut.CancelLotSaleOrder(
                 lotSaleInfo, role, BusinessLogic.Transactions.Enums.ExerciseCancellationReason.UserCancelledOrder)
