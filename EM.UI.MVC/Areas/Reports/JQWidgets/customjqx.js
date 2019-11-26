@@ -4949,7 +4949,7 @@ var subModuleG = (function (jqxGrid, window) {
                     avgCompareColumn: "",
                     func: "sum",
                     label: "",
-                    onGrp: true,
+                    onGrp: false,
                     onGrpFooterPos: true,
                     onTbl: true,
                     onTblFooterPos: true,
@@ -8936,13 +8936,11 @@ var subModuleJ = (function (jqxGrid, window) {
                     retClass = 'foot';
                 }
                 else {
-                    //retClass = 'none'; ///Changed for footer agg total only
-                    retClass = 'foot';
+                    retClass = 'none';
                 }
             }
             else {
-                //retClass = 'none'; ///Changed for footer agg total only
-                retClass = 'foot';
+                retClass = 'none'; 
             }
             return retClass;
 
@@ -9792,7 +9790,7 @@ var subModuleJ = (function (jqxGrid, window) {
         straghtml += '<div class="ag_borderclass" style="padding:10px 5px;"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Function:</label></div><div style="float:left;" id="jqxagfunctiondropdown' + id + '"></div><div id="divweightedavg' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;"><label class="lbl_controls">Select Weight:</label></div><div style="float:left;" id="jqxagwavgdropdown' + id + '"></div></div><div id="divquartile' + id + '" style="padding-top:5px; clear:both; display:none"><div class="cdf_floatleft" style="width:120px;">Select Quartile:</div><div style="float:left;" id="jqxagquartiledropdown' + id + '"></div></div></div></div>';
         //straghtml += '<div class="cdf_height ag_borderclass" style="height: 100px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div><div><div id="jqxagtableheader' + id + '" style="float:left">header</div><div id="jqxagtablefooter' + id + '">footer</div></div></div>';
         straghtml += '<div class="cdf_height ag_borderclass" style="height: 75px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div><div id="jqxagtableheader' + id + '" style="float:left; display:none">header</div><div style="display:none" id="jqxagtablefooter' + id + '" >footer</div></div>';
-        straghtml += '<div><div id="jqxagchkgroup' + id + '"  style="float:left">group level</div><div id="jqxaggroupdropdown' + id + '" style="float:left; display:none"></div><div style="float:left"><div id="jqxaggroupheader' + id + '" style="float:left; display:none">header</div><div style="display:none" id="jqxaggroupfooter' + id + '" >footer</div></div></div></div></div>';
+        straghtml += '<div><div id="jqxagchkgroup' + id + '"  style="float:left">group level</div><div id="jqxaggroupdropdown' + id + '" style="float:left; display:none"></div><div id="jqxaggroupheader' + id + '" style="float:left; display:none">header</div><div style="display:none" id="jqxaggroupfooter' + id + '" >footer</div></div></div></div>';
         straghtml += '<div class="cdf_height ag_borderclass" id="divagsum' + id + '" style="margin-top:10px;padding:5px 5px;" ><div class="cdf_floatleft" style="padding-left:5px;" id="divagtotalsum' + id + '"></div><div class="cdf_floatleft" id="divagtotalsumvalue' + id + '"></div>';
         straghtml += '<div style="float:right; width:60%"><div style="float:left;padding-top:6px;margin-left: 40px;" class="lbl_controls"> Enter Label:</div><div style="float:left; padding-left:5px;"> <input class="label_txt" id="jqxaginputlabel' + id + '"/></div><div style="margin-top:10px"><a style="margin-left:5px;" href="javascript:void(0);" id="hrefagformat' + id + '">Format</a></div></div></div>';
         straghtml += '</div></div>';
@@ -9823,6 +9821,7 @@ var subModuleJ = (function (jqxGrid, window) {
         //    $('#jqxagtablefooter' + id).jqxRadioButton({ groupName: "table" + id, width: 70, height: 25, checked: true });
         // create jqxCheckBox.
         $('#jqxagchkgroup' + id).jqxCheckBox({ checked: false, width: 120, height: 25 });
+
         $('#jqxaggroupdropdown' + id).jqxDropDownList({
             selectedIndex: 0, source: _agsortdirection, displayMember: "Title", valueMember: "Id", height: 32, width: 98
             //selectedIndex: 0, source: _aggrouplevel, displayMember: "Title", valueMember: "Id", height: 32, width: 98
@@ -10175,7 +10174,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 i++;
             });
             if (renderstring.indexOf('data-func="sum"') == -1) {
-                renderstring = '<div class="emptydiv"></div>' + renderstring;
+                renderstring = renderstring + '<div class="emptydiv"></div>';
             }
             return renderstring;
         });
