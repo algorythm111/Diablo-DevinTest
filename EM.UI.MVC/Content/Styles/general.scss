@@ -493,10 +493,16 @@ body {
 }
 
 // audit history
-div[id="reports.audit"] .static-second-row div:first-of-type {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+div[id="reports.audit"] {
+    .static-second-row div:first-of-type {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .static-header-view-container {
+        margin-top: 110px;
+    }
 }
 
 .audit-container {
@@ -505,6 +511,14 @@ div[id="reports.audit"] .static-second-row div:first-of-type {
 
 .audit-compare {
     background-color: rgba(0, 0, 0, 0.2);
+}
+
+.audit-filter-tag {
+    margin: 0 5px 10px 0;
+
+    .fa {
+        margin-left: 15px;
+    }
 }
 
 #auditColumnChooser {

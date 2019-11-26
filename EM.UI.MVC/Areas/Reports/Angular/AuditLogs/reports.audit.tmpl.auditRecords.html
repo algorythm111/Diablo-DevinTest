@@ -18,6 +18,11 @@
         </div>
     </div>
 </div>-->
+
+<button ng-repeat="(key, value) in ctrl.service.filterValues" type="button" class="btn btn-default audit-filter-tag" ng-click="ctrl.service.previousStep()">
+    {{key | uppercase}}: {{value}} <i class="fa fa-times"></i>
+</button>
+
 <div class="tabbedList">
     <list-page name="Audit Records for {{ctrl.service.nodeSelected.nodeDataItem.data.table}}"
                dataPager="ctrl.dataPager"
