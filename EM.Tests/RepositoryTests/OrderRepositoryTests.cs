@@ -14,6 +14,7 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Orders;
 using EM.Entities.Helpers;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -685,13 +686,76 @@ namespace EM.Tests.RepositoryTests
         public void ChangeLimitOrder()
         {
             // arrange
+            decimal orderId = 1;
+            decimal companyId = 2;
+            decimal eqHolderId = 3;
+            decimal originalLimitPrice = 5;
+            decimal newLimitPrice = 10;
+            string suid = "suid";
+            string host = "host";
+            RoleEnum role = RoleEnum.Employee;
+            var order = new Order()
+            {
+                ORDERID = orderId,
+                COMPANYID = companyId,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending,
+                    FIXORDERID = 999,
+                    ORDERID = orderId,
+                    BROKERID = 10,
+                    ACCOUNTNUMBER = "account number",
+                    TICKERSYMBOL = "ticker symbol",
+                    SHAREQUANTITY = 20
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10),
+                REQUESTEDLIMITPRICE = originalLimitPrice
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "tick size error",
+                UserDollarForMaxAmount = true,
+                DaysUntilOrderExpire = 1,
+                MonthsUntilOrderExpire = 2,
+            };
+
+            // mocks
+            var fixSvc = Substitute.For<IFIXService>();
+            fixSvc.CancelReplaceOrder(default, default, default, default, default, default, default, default, default)
+                .ReturnsForAnyArgs(((int)order.FIXORDER.FIXORDERID, (string)null));
+            var uut = GetMockedOrderRepository(order, DateTime.Now, brokerSetup, null, null, fixSvc);
+            uut.CheckIfLimitPriceCanBeChanged(order, brokerSetup, exchangeNextOpenDate, role).Returns((string)null);
+            uut.GetLimitPriceValidation(order, brokerSetup, newLimitPrice).Returns((string)null);
+            uut.When(x => x.UpdateOrderFromModel(order)).DoNotCallBase();
 
             // act
-            var uut = GetMockedOrderRepository(null, DateTime.Now, null, null, null);
-            var result = uut.ChangeLimitOrder(null, null, 1, 1, 1, RoleEnum.Employee, 100);
+            var result = uut.ChangeLimitOrder(host, suid, orderId, companyId, eqHolderId, role, newLimitPrice);
 
             // assert
             Assert.True(result.Success);
+            fixSvc.Received().CancelReplaceOrder(
+                Arg.Is(host),
+                Arg.Is(suid),
+                Arg.Is(order.FIXORDER.FIXORDERID),
+                Arg.Is(order.FIXORDER.BROKERID.GetValueOrDefault()),
+                Arg.Is(order.FIXORDER.ACCOUNTNUMBER),
+                Arg.Is(order.FIXORDER.TICKERSYMBOL),
+                Arg.Is(order.FIXORDER.SHAREQUANTITY),
+                Arg.Is(newLimitPrice),
+                Arg.Any<DateTime>());
+            uut.Received().UpdateOrderFromModel(
+                Arg.Is<Order>(x => x.REQUESTEDLIMITPRICE == newLimitPrice));
         }
 
         private static OrderRepository GetMockedOrderRepository(
@@ -699,9 +763,10 @@ namespace EM.Tests.RepositoryTests
             DateTime exchangeNextOpenDate,
             CompanyBroker brokerSetup,
             string cannotCancelReason,
-            CancelOrderResult fixCancelResult)
+            CancelOrderResult fixCancelResult,
+            IFIXService fixService = null)
         {
-            var uut = Substitute.For<OrderRepository>(null, null, null, null);
+            var uut = Substitute.For<OrderRepository>(null, fixService, null, null);
             // mocks
             uut.GetOrderByIdForEquityHolder(default, default, default)
                 .ReturnsForAnyArgs(order);
