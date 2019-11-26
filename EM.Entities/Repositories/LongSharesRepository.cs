@@ -27,6 +27,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Diagnostics;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
@@ -789,26 +790,33 @@ namespace EM.Entities.Repositories
                 var query = context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                     .Where(l => l.COMPANYID == companyId && l.EQUITYHOLDERID == equityHolderId)
                     .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION.Where(t => t.ORDERID.HasValue))
-                    .Include(t => t.EMS_ORDER);
+                    .Include(t => t.EMS_ORDER)
+                    .GroupBy(t => t.EMS_ORDER.ORDERID);
 
-                var orders = query.ToList()
-                    .Select(t => new LongShareOrder
-                                 {
-                                     LotId = t.LOTID.ToInt(),
-                                     OrderDate = t.EMS_ORDER.ORDERSUBMISSIONDATE ?? t.EMS_ORDER.CREATEDATETIME,
-                                     OrderId = t.ORDERID.ToInt(),
-                                     OrderStatus = _transactionEnumTranslator.TranslateOrderStatus(t.EMS_ORDER.STATUS, true),
-                                     OrderType = _transactionEnumTranslator.TranslateOrderActionType(t.EMS_ORDER.ACTION, true),
-                                     RequestedShares = t.EMS_ORDER.REQUESTEDSHAREQUANTITY.ToInt(),
-                                     SaleDate = t.FULFILLDATETIME,
-                                     SalePrice = t.SALEPRICE ?? 0m,
-                                     SharesFilled = t.EMS_ORDER.FILLEDQUANTITY.ToInt(),
-                                     TransactionId = t.TRANSACTIONID.ToInt(),
-                                     TransactionStatus = _lsEnumTranslator.TranslateLSTransactionStatus(t.STATUS)
-                                 })
+                return query.ToDictionary(g => g.Key, g => g.ToList())
+                    .Select(kvp => new LongShareOrder
+                                   {
+                                       LotIds = kvp.Value.Select(t => t.LOTID.ToInt()),
+                                       OrderDate = kvp.Value.Max(t => t.EMS_ORDER.ORDERSUBMISSIONDATE ?? t.EMS_ORDER.CREATEDATETIME),
+                                       OrderExpirationDate = kvp.Value.Select(t => t.EMS_ORDER.ORDEREXPIRATIONDATE).First(),
+                                       OrderId = kvp.Key.ToInt(),
+                                       OrderStatus = _transactionEnumTranslator.TranslateOrderStatus(kvp.Value
+                                           .Select(t => t.EMS_ORDER.STATUS).First(), true),
+                                       OrderType = _transactionEnumTranslator.TranslateOrderActionType(kvp.Value
+                                           .Select(t => t.EMS_ORDER.ACTION).First(), true),
+                                       RequestedShares = kvp.Value.Select(t => t.EMS_ORDER.REQUESTEDSHAREQUANTITY.ToInt()).First(),
+                                       SaleDate = kvp.Value.Any(t => t.FULFILLDATETIME.HasValue)
+                                           ? kvp.Value.Where(t => t.FULFILLDATETIME.HasValue)
+                                               .Select(t => t.FULFILLDATETIME)
+                                               .First()
+                                           : null,
+                                       SalePrice = kvp.Value.Where(t => t.EMS_ORDER.FILLEDPRICE.HasValue)
+                                           .Select(t => t.EMS_ORDER.FILLEDPRICE.Value)
+                                           .FirstOrDefault(),
+                                       SharesFilled = kvp.Value.Select(t => t.EMS_ORDER.FILLEDQUANTITY.ToInt()).First(),
+                                       TransactionIds = kvp.Value.Select(t => t.TRANSACTIONID.ToInt())
+                                   })
                     .ToList();
-
-                return orders;
             } catch(Exception exception) {
                 Log.Error($"Unable to get long shares orders list for company ID '{companyId}' " +
                           $"and equity holder ID '{equityHolderId}'", exception);
