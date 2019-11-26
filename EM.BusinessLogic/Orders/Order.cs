@@ -22,5 +22,6 @@ namespace EM.BusinessLogic.Orders
         public string STATUSMESSAGE { get; set; }
         public OrderActionType ACTION { get; set; }
         public DateTime ORDEREXPIRATIONDATE { get; set; }
+        public decimal? REQUESTEDLIMITPRICE { get; set; }
     }
 }

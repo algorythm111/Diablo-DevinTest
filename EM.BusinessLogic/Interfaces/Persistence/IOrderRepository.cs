@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         // Business service
         CancelOrderResult CancelOrder(
             decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, ExerciseCancellationReason reason);
-        ChangeLimitOrderResult ChangeLimitOrder(decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, decimal newLimitPrice);
+        ChangeLimitOrderResult ChangeLimitOrder(string webserviceHost, string SUID, decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, decimal newLimitPrice);
         // string[] GetOrderRequestValidations - validate against broker setup. may be used during ls sale
 
         // Data access service

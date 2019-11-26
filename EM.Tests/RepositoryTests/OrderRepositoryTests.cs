@@ -680,6 +680,20 @@ namespace EM.Tests.RepositoryTests
             uut.Received().CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
         }
 
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void ChangeLimitOrder()
+        {
+            // arrange
+
+            // act
+            var uut = GetMockedOrderRepository(null, DateTime.Now, null, null, null);
+            var result = uut.ChangeLimitOrder(null, null, 1, 1, 1, RoleEnum.Employee, 100);
+
+            // assert
+            Assert.True(result.Success);
+        }
+
         private static OrderRepository GetMockedOrderRepository(
             Order order,
             DateTime exchangeNextOpenDate,

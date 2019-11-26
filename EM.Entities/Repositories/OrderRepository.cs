@@ -97,21 +97,59 @@ namespace EM.Entities.Repositories
                 cancelFixResult.ActingUserId, cancelFixResult.FixOrderId);
         }
 
-        public ChangeLimitOrderResult ChangeLimitOrder(decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, decimal newLimitPrice)
+        public ChangeLimitOrderResult ChangeLimitOrder(
+            string webserviceHost, string SUID, decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, decimal newLimitPrice)
         {
             Order order = GetOrderByIdForEquityHolder(orderId, companyId, equityHolderId);
             if (order == null)
             {
-                return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.OrderNotFound, null, null);
+                Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} compid {companyId} not found.");
+                return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.OrderNotFound);
             }
 
             // check if order limit price can be updated
+            var brokerSetup = GetBrokerSetupForOrders(
+                order.COMPANYID,
+                order.BROKERID.GetValueOrDefault());
+            DateTime exchangeNextOpenDate = GetNextExchangeOpenDateTime(StockExchange.NYSE);
+            string limitChangeValidationError = CheckIfLimitPriceCanBeChanged(order, brokerSetup, exchangeNextOpenDate, role);
+            if (!string.IsNullOrEmpty(limitChangeValidationError))
+            {
+                Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {limitChangeValidationError}.");
+                return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.LimitPriceChangeNotAllowed);
+            }
 
-            // validate limit price increment
+            // validate limit price
+            string newLimitPriceValidationError = GetLimitPriceValidation(order, brokerSetup, newLimitPrice);
+            if (!string.IsNullOrEmpty(newLimitPriceValidationError))
+            {
+                Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {newLimitPriceValidationError}.");
+                return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.InvalidNewLimitPriceRequested);
+            }
 
-            // try to change limit price on the order
+            // try to change limit price on the fix order
+            DateTime limitOrderExpirationDate = DateTime.Now
+                .AddMonths(brokerSetup.MonthsUntilOrderExpire)
+                .AddDays(brokerSetup.DaysUntilOrderExpire);
+            (int fixOrderId, string fixError) = fixService.CancelReplaceOrder(
+                webserviceHost,
+                SUID,
+                order.FIXORDER.FIXORDERID,
+                order.FIXORDER.BROKERID.GetValueOrDefault(),
+                order.FIXORDER.ACCOUNTNUMBER,
+                order.FIXORDER.TICKERSYMBOL,
+                order.FIXORDER.SHAREQUANTITY,
+                newLimitPrice,
+                limitOrderExpirationDate);
+            if (!string.IsNullOrEmpty(fixError))
+            {
+                Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} encountered FIX error: {fixError}.");
+                return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.LimitPriceChangeFixError);
+            }
 
-            // update order state
+            // update order state if fix was successful
+            order.REQUESTEDLIMITPRICE = newLimitPrice;
+            UpdateOrderFromModel(order);
 
             return ChangeLimitOrderResult.CreateSuccessResult();
         }
@@ -140,7 +178,7 @@ namespace EM.Entities.Repositories
                 return OrderServiceConstProvider.InvalidRole;
             }
 
-            // Per Thierry/StockCross - if the Communication has been sent, but no responose (R Status) do not allow cancellations)
+            // Per Thierry/StockCross - if the Communication has been sent, but no responose (R Status) do not allow cancellations
             if (order.FIXORDER?.STATUS == FixOrderStatus.Submitted)
             {
                 return OrderServiceConstProvider.NoFixResponse;
@@ -149,6 +187,75 @@ namespace EM.Entities.Repositories
             if (order.STATUS != OrderStatus.PartialFill && order.STATUS != OrderStatus.Pending)
             {
                 return OrderServiceConstProvider.OrderStatusNotCancellable;
+            }
+
+            if (exchangeNextOpenDate > order.ORDEREXPIRATIONDATE)
+            {
+                return OrderServiceConstProvider.OrderExpired;
+            }
+
+            if (order.ACTION != OrderActionType.GoodTillCancelled &&
+                order.ACTION != OrderActionType.Market &&
+                order.ACTION != OrderActionType.DayLimit)
+            {
+                return OrderServiceConstProvider.InvalidOrderType;
+            }
+
+            return null;
+        }
+
+        public virtual string GetLimitPriceValidation(Order order, CompanyBroker brokerSetup, decimal newLimitPrice)
+        {
+            if (newLimitPrice <= 0 || newLimitPrice == order.REQUESTEDLIMITPRICE)
+            {
+                return OrderServiceConstProvider.InvalidNewLimitPriceRequested;
+            }
+
+            if (brokerSetup?.TickSizeEnabled ?? false)
+            {
+                return null;
+            }
+
+            if (brokerSetup.TickSize > 0 && newLimitPrice % brokerSetup.TickSize.GetValueOrDefault() > 0)
+            {
+                return OrderServiceConstProvider.NewLimitPriceTickSizeError;
+            }
+
+            return null;
+        }
+
+        public virtual string CheckIfLimitPriceCanBeChanged(Order order, CompanyBroker brokerSetup, DateTime exchangeNextOpenDate, RoleEnum role)
+        {
+            if (order == null)
+            {
+                return OrderServiceConstProvider.OrderNotFound;
+            }
+
+            if (role != RoleEnum.Employee && role != RoleEnum.Broker_CSR)
+            {
+                return OrderServiceConstProvider.InvalidRole;
+            }
+
+            if (order.FIXORDER == null)
+            {
+                return OrderServiceConstProvider.FIXOrderNotFound;
+            }
+
+            var brokerSetupAllowsLimitChange = brokerSetup?.CanChangeLimitOrder ?? false;
+            if (!brokerSetupAllowsLimitChange)
+            {
+                return OrderServiceConstProvider.LimitPriceChangeNotAllowed;
+            }
+
+            // Per Thierry/StockCross - if the Communication has been sent, but no responose (R Status) do not allow limit changes
+            if (order.FIXORDER?.STATUS == FixOrderStatus.Submitted)
+            {
+                return OrderServiceConstProvider.NoFixResponse;
+            }
+
+            if (order.STATUS != OrderStatus.PartialFill && order.STATUS != OrderStatus.Pending)
+            {
+                return OrderServiceConstProvider.OrderStatusLimitPriceChangeNotAllowed;
             }
 
             if (exchangeNextOpenDate > order.ORDEREXPIRATIONDATE)
@@ -313,6 +420,7 @@ namespace EM.Entities.Repositories
                 ORDEREXPIRATIONDATE = entity.ORDEREXPIRATIONDATE,
                 STATUS = transactionEnumTranslator.TranslateOrderStatus(entity.STATUS, true),
                 STATUSMESSAGE = entity.STATUSMESSAGE,
+                REQUESTEDLIMITPRICE = entity.REQUESTEDLIMITPRICE
             };
         }
 
@@ -366,7 +474,9 @@ namespace EM.Entities.Repositories
                 MaxTransactionAmount = entity.MAXVALUEFIXTRANSACTION,
                 TickSize = entity.MINPRICEINCREMENT,
                 TickSizeError = entity.MINPRICEINCREMENTERRORMSG,
-                CanChangeLimitOrder = canChangeLimitOrder
+                CanChangeLimitOrder = canChangeLimitOrder,
+                MonthsUntilOrderExpire = entity.GTCMONTHSUNTILEXPIRE.ToInt(),
+                DaysUntilOrderExpire = entity.GTCDAYSUNTILEXPIRE.ToInt()
             };
         }
         #endregion
@@ -448,6 +558,7 @@ namespace EM.Entities.Repositories
             entity.ORDEREXPIRATIONDATE = model.ORDEREXPIRATIONDATE;
             entity.STATUS = transactionEnumTranslator.TranslateOrderStatus(model.STATUS, true);
             entity.STATUSMESSAGE = model.STATUSMESSAGE;
+            entity.REQUESTEDLIMITPRICE = model.REQUESTEDLIMITPRICE;
         }
 
         public virtual void UpdateFixOrderFromModel(FixOrder model)
