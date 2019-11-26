@@ -128,7 +128,7 @@ namespace EM.Tests.RepositoryTests
         public void CheckIfOrderCanBeCancelled(OrderActionType orderActionType, OrderStatus orderStatus, RoleEnum role)
         {
             // arrange
-            var enumTrans = new Entities.Helpers.TransactionEnumTranslator();
+            var enumTrans = new TransactionEnumTranslator();
             var order = new Order()
             {
                 STATUS = orderStatus,
@@ -171,7 +171,6 @@ namespace EM.Tests.RepositoryTests
         public void CheckIfOrderCanBeCancelled_InvalidRole()
         {
             // arrange
-            var enumTrans = new Entities.Helpers.TransactionEnumTranslator();
             var order = new Order()
             {
                 STATUS = OrderStatus.PartialFill,
@@ -222,7 +221,7 @@ namespace EM.Tests.RepositoryTests
         public void CheckIfOrderCanBeCancelled_OrderStatusNotCancellable()
         {
             // arrange
-            var enumTrans = new Entities.Helpers.TransactionEnumTranslator();
+            var enumTrans = new TransactionEnumTranslator();
             var order = new Order()
             {
                 STATUS = OrderStatus.Filled,
@@ -428,7 +427,7 @@ namespace EM.Tests.RepositoryTests
                     string.IsNullOrEmpty(o.STATUSMESSAGE) &&
                     o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
                 ));
-            uut.Received().CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+            uut.Received().CheckIfOrderCanBeCancelled(Arg.Is(order), Arg.Is(exchangeNextOpenDate), Arg.Is(role));
         }
 
         [Fact]
@@ -486,7 +485,7 @@ namespace EM.Tests.RepositoryTests
                     string.IsNullOrEmpty(o.STATUSMESSAGE) &&
                     o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
                 ));
-            uut.DidNotReceive().CheckIfOrderCanBeCancelled(default, default, default);
+            uut.DidNotReceive().CheckIfOrderCanBeCancelled(Arg.Any<Order>(), Arg.Any<DateTime>(), Arg.Any<RoleEnum>());
         }
 
         [Fact]
@@ -604,7 +603,7 @@ namespace EM.Tests.RepositoryTests
                     o.STATUSMESSAGE == fixCancelError &&
                     o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
                 ));
-            uut.Received().CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+            uut.Received().CheckIfOrderCanBeCancelled(Arg.Is(order), Arg.Is(exchangeNextOpenDate), Arg.Is(role));
         }
 
         [Fact]
@@ -623,7 +622,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Null(result.FixOrderId);
             Assert.Collection(result.Errors,
                 (err) => Assert.Equal(OrderServiceConstProvider.OrderNotFound, err));
-            uut.DidNotReceive().UpdateOrderFromModel(default);
+            uut.DidNotReceive().UpdateOrderFromModel(Arg.Any<Order>());
         }
 
         [Fact]
@@ -677,8 +676,8 @@ namespace EM.Tests.RepositoryTests
             Assert.Collection(result.Errors,
                 (err) => Assert.False(string.IsNullOrEmpty(err)));
             Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
-            uut.DidNotReceive().UpdateOrderFromModel(default);
-            uut.Received().CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+            uut.DidNotReceive().UpdateOrderFromModel(Arg.Any<Order>());
+            uut.Received().CheckIfOrderCanBeCancelled(Arg.Is(order), Arg.Is(exchangeNextOpenDate), Arg.Is(role));
         }
 
         [Fact]
