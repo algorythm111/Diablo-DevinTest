@@ -453,6 +453,7 @@
     <Compile Include="Interfaces\IFIXService.cs" />
     <Compile Include="Interfaces\ISendgrid.cs" />
     <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IOrderRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISeedCapitalPaymentsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesRepository.cs" />
@@ -502,6 +503,8 @@
     <Compile Include="Interfaces\Results\ISavePerformanceEventsProcessingResult.cs" />
     <Compile Include="Interfaces\Results\ISaveUserAccountResult.cs" />
     <Compile Include="Interfaces\Results\ISaveVolatilityRateResult.cs" />
+    <Compile Include="Interfaces\Services\ILongSharesLotUpdateManager.cs" />
+    <Compile Include="Interfaces\Services\ILongSharesLotUpdateManagerFactory.cs" />
     <Compile Include="Interfaces\Services\ISeedCapitalCalculatorService.cs" />
     <Compile Include="Interfaces\Validation\IDividendValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IESPPValidationRepository.cs" />
@@ -515,7 +518,6 @@
     <Compile Include="LongShares\AccountSecurity.cs" />
     <Compile Include="LongShares\BalanceAndPositions.cs" />
     <Compile Include="LongShares\BrokerFeeTier.cs" />
-    <Compile Include="LongShares\CancelFixResult.cs" />
     <Compile Include="LongShares\CoverData.cs" />
     <Compile Include="LongShares\CoverResponse.cs" />
     <Compile Include="LongShares\DepositConfResult.cs" />
@@ -586,6 +588,15 @@
     <Compile Include="Notifications\RenderedEmail.cs" />
     <Compile Include="Notifications\TypeCodeData\Onboarding.cs" />
     <Compile Include="Notifications\Validation\NotificationTokenValidator.cs" />
+    <Compile Include="Orders\CompanyBroker.cs" />
+    <Compile Include="Orders\CancelOrderResult.cs" />
+    <Compile Include="Orders\ChangeLimitOrderResult.cs" />
+    <Compile Include="Orders\Enums\LimitOrderChangeType.cs" />
+    <Compile Include="Orders\Enums\StockExchange.cs" />
+    <Compile Include="Orders\FixOrder.cs" />
+    <Compile Include="Orders\FixOrderLog.cs" />
+    <Compile Include="Orders\Order.cs" />
+    <Compile Include="Orders\OrderServiceConstProvider.cs" />
     <Compile Include="PartnerIntegration\Partner.cs" />
     <Compile Include="PerformanceMonitor\BdbiDailyDetail.cs" />
     <Compile Include="PerformanceMonitor\BdbiCacheLoads.cs" />
@@ -1360,6 +1371,7 @@
   <ItemGroup>
     <WCFMetadataStorage Include="Service References\FIXServiceReference\" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
