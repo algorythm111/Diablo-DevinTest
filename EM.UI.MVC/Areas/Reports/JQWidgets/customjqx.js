@@ -9600,7 +9600,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 if (columnType === 'date') {
                     value = subModuleG.getFormattedDate(value)
                 }
-                if (preValue === value && row !== 0 && row !== -1) {
+                if (preValue === value && row !== -1) {
                     subModuleG.objfontcellclass = {};
                     subModuleG.objfontcellclass["datafield"] = col;
                     subModuleG.objfontcellclass["title"] = col;
@@ -9615,6 +9615,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
 
                 } else {
+
                     preValue = value;
                     subModuleG.objfontcellclass = {};
                     subModuleG.objfontcellclass["datafield"] = col;
