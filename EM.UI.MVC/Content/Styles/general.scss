@@ -558,6 +558,21 @@ div[id="reports.audit"] {
             background-color: #eeeeee;
         }
     }
+
+    list-page .ui-grid-header-row-container .col-sm-9.pull-left {
+        padding: 0;
+
+        h1 {
+            display: none;
+        }
+    }
+
+    #auditPrefilters {
+        position: absolute;
+        top: 47px;
+        left: 425px;
+        z-index: 1;
+    }
 }
 
 .audit-container {

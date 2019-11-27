@@ -1,6 +1,6 @@
 ﻿<div class="col-sm-3">
     <div class="card">
-        <div class="card-heading">
+        <div class="card-body">
             <div class="row">
                 <div class="col-sm-12 ">
                     <div class="form form-group">
@@ -12,9 +12,7 @@
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="card-body">
-            <div class="row row-spacer">
+            <div class="row">
                 <div class="col-sm-6">
                     <div class="form form-group">
                         <label class="control-label" for="startDate">START DATE</label>
@@ -30,41 +28,67 @@
                     </div>
                 </div>
             </div>
+            <div class="row row-spacer"></div>
 
-            <div class="row">
-                <div class="col-sm-6">
-                    <label class="control-label">LOGINID</label>
-                    <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['ahloginid']" id="loginid"/>
-                    </div>
-                </div>
-            </div>
+            <label class="control-label">FILTER FOR RECORDS MODIFIED BY USER</label>
+            <div class="card">
+                <div class="card-body">
+                    
 
-            <div class="row">
-                <div class="col-md-6">
-                    <label class="control-label">FIRST NAME</label>
-                    <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['firstname']" id="firstName"/>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <label class="control-label">LAST NAME</label>
-                    <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['lastname']" id="lastName"/>
-                    </div>
-                </div>
-            </div>
-
-            <div ng-repeat="filter in ctrl.filters track by $index">
-                <div class="row">
-                    <div class="col-md-6" ng-repeat="key in filter.keys">
-                        <label class="control-label">{{key | uppercase}}</label>
-                        <div class="form form-group">
-                            <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[key]" id="{{filter.name}}-{{key}}"/>
+                    <div class="row">
+                        <div class="col-sm-5">
+                            <label class="control-label">LOGINID</label>
+                            <div class="form form-group">
+                                <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['ahloginid']" id="loginid" />
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <h1 style="margin-top: 60px;">-OR-</h1>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="">
+                                <label class="control-label">FIRST NAME</label>
+                                <div class="form form-group">
+                                    <input id="firstName" type="text" class="form-control input-sm"  
+                                           ng-model="ctrl.service.filterValues['firstname']" />
+                                </div>
+                            </div>
+                            <div class="">
+                                <label class="control-label">LAST NAME</label>
+                                <div class="form form-group">
+                                    <input id="lastName" type="text" class="form-control input-sm" 
+                                           ng-model="ctrl.service.filterValues['lastname']" />
+                                </div>
+                            </div>
                         </div>
                     </div>
+
+                    
                 </div>
             </div>
+            <div class="row row-spacer"></div>
+            <div class="row row-spacer"></div>
+
+            <label class="control-label">FILTER FOR SPECIFIC ATTRIBUTES</label>
+            <div class="card">
+                <div class="card-body">
+
+                    <div ng-repeat="filter in ctrl.filters track by $index">
+                        <div class="row">
+                            <div class="col-md-6" ng-repeat="key in filter.keys">
+                                <label class="control-label">{{key | uppercase}}</label>
+                                <div class="form form-group">
+                                    <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[key]" id="{{filter.name}}-{{key}}" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
 
             <div class="row">
                 <div class="col-sm-6 col-sm-offset-3 align-center">
@@ -73,10 +97,10 @@
                     </button>
                 </div>
                 <!--<div class="col-sm-6 align-center">
-                    <button ng-click="ctrl.clearFilters()" type="button" class="btn btn-default">
-                        CLEAR FILTERS
-                    </button>
-                </div>-->
+            <button ng-click="ctrl.clearFilters()" type="button" class="btn btn-default">
+                CLEAR FILTERS
+            </button>
+        </div>-->
             </div>
         </div>
     </div>

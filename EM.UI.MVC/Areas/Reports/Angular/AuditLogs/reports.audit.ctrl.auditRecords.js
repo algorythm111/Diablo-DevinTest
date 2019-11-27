@@ -7,9 +7,23 @@
     function dirFn(auditSvc, $scope, $uibModal, $state, $location, $sessionStorage, uiAlertsService) {
         var vm = this;
         vm.service = auditSvc;
-        vm.columnDefs = [];
+        vm.columnDefs = [
+            { field: "_", displayName: "", visible: true, minWidth: 150 },
+            { field: "_", displayName: "", visible: true, minWidth: 150 },
+            { field: "_", displayName: "", visible: true, minWidth: 150 },
+            { field: "_", displayName: "", visible: true, minWidth: 150 },
+            { field: "_", displayName: "", visible: true, minWidth: 150 },
+            { field: "_", displayName: "", visible: true, minWidth: 150 },
+            { field: "_", displayName: "", visible: true, minWidth: 150 },
+            { field: "_", displayName: "", visible: true, minWidth: 150 },
+            { field: "_", displayName: "", visible: true, minWidth: 150 },
+            { field: "_", displayName: "", visible: true, minWidth: 150 },
+            { field: "_", displayName: "", visible: true, minWidth: 150 },
+            { field: "_", displayName: "", visible: true, minWidth: 150 }];
         vm.filters = {};
         $scope.selectedRows = { rows: [] };
+        vm.tabs = [];
+        vm.activeTab = null;
 
 
         //vm.updateSelectedTable = function () {
@@ -60,7 +74,7 @@
                 }
             });
         };
-
+        
         vm.dataPager = function(pageSize, pageNum, asOfDate, filters, sort) { 
             if (!filters) {
                 filters = vm.filters;
@@ -79,6 +93,8 @@
                 selectedCols: []
             };
 
+            
+
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
                 if (keyVal[0] && keyVal[1] && (vm.service.nodeSelected.nodeDataItem.data.keys.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0]))) {
                     if (keyVal[0] === "transdate") {
@@ -90,6 +106,7 @@
             });
 
             vm.service.loadColumnDef().then(function (results) {
+                vm.columnDefs.length = 0;
                 results.data.forEach(function (item, index) {
                     vm.columnDefs.push(
                         { 
@@ -106,7 +123,10 @@
             }).catch(function(err){}
             ).finally(function(){
                 vm.service.isInitialized = true;
-            }); 
+            });
+
+            vm.tabs = vm.service.loadTabCounts();
+            vm.activeTab = vm.tabs[0].nodeId;
         };
 
         vm.detailsCompare = function() {
@@ -126,10 +146,15 @@
             }
         ];
 
+        vm.changeTab = function (table) {
+            vm.activeTab = table;
+        };
+
         if(!vm.service.nodeSelected) {
             $state.go('Filters');
         } else {
             vm.init();
         }
+        
     }
 })();
