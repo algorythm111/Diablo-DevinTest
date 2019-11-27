@@ -52,15 +52,8 @@
             return vm.gateway.getAuditTypes();
         };
 
-        vm.loadTabCounts = function() {
-            var tabCounts = [
-                { nodeId: 1, name:"Participants", tableName:"ah_equityholder", count: 18 },
-                { nodeId: 2, name: "Restricted Grants", tableName: "ah_rs_award", count: 368 },
-                { nodeId: 3, name: "Vesting Schedules", tableName: "ah_bs_vesting_schedule", count: 198 },
-                { nodeId: 7, name: "Vest Sched Segment", tableName: "ah_bs_vesting_sched_seg", count: 87 }
-            ];
-
-            return tabCounts;
+        vm.loadTabCounts = function(filters) {
+            return vm.gateway.getTabCounts(vm.nodeSelected.nodeDataItem.data.nodeId, filters);
         };
 
 

@@ -24,7 +24,7 @@
         $scope.selectedRows = { rows: [] };
         vm.tabs = [];
         vm.activeTab = null;
-
+        vm.service.isInitalized = false;
 
         //vm.updateSelectedTable = function () {
         //    $state.reload();
@@ -93,8 +93,6 @@
                 selectedCols: []
             };
 
-            
-
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
                 if (keyVal[0] && keyVal[1] && (vm.service.nodeSelected.nodeDataItem.data.keys.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0]))) {
                     if (keyVal[0] === "transdate") {
@@ -121,12 +119,16 @@
                     );
                 });
             }).catch(function(err){}
-            ).finally(function(){
-                vm.service.isInitialized = true;
-            });
+            );
 
-            vm.tabs = vm.service.loadTabCounts();
-            vm.activeTab = vm.tabs[0].nodeId;
+            vm.service.loadTabCounts(vm.filters).then(function (results) {
+                vm.tabs = results.data;
+                vm.activeTab = vm.tabs[0].nodeId;
+            }).catch(function (err) {
+
+            }).finally(function () {
+                vm.service.isInitalized = true;
+            });
         };
 
         vm.detailsCompare = function() {
@@ -155,6 +157,5 @@
         } else {
             vm.init();
         }
-        
     }
 })();
