@@ -16,6 +16,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.FIXServiceReference;
 using EM.Utilities.Extensions;
 using EM.DTO.Orders;
+using EM.BusinessLogic.LongShares;
 
 namespace EM.Entities.Repositories
 {
@@ -254,6 +255,39 @@ namespace EM.Entities.Repositories
             newOrder.FIXORDERID = fixOrderId;
 
             return (newOrder.ORDERID, Enumerable.Empty<string>());
+        }
+
+        public bool SetActionsOnLsSaleOrders(List<LongShareOrder> lsOrders, CompanyBroker brokerSettings, RoleEnum role, decimal companyId, decimal brokerId)
+        {
+            if (lsOrders == null || !lsOrders.Any())
+            {
+                return false;
+            }
+            var exchangeNextOpenDateTime = GetNextExchangeOpenDateTime(StockExchange.NYSE);
+            foreach (var lsOrder in lsOrders)
+            {
+                FixOrder fixOrder = null;
+                if (!string.IsNullOrEmpty(lsOrder.FixOrderStatus))
+                {
+                    var fixStatus = transactionEnumTranslator.TranslateFixOrderStatus(lsOrder.FixOrderStatus);
+                    fixOrder = new FixOrder()
+                    {
+                        STATUS = fixStatus
+                    };
+                }
+                var order = new Order()
+                {
+                    FIXORDER = fixOrder,
+                    STATUS = lsOrder.OrderStatus,
+                    ACTION = lsOrder.OrderType,
+                    ORDEREXPIRATIONDATE = lsOrder.OrderExpirationDate.GetValueOrDefault()
+                };
+
+                lsOrder.CanCancelOrder = string.IsNullOrEmpty(CheckIfOrderCanBeCancelled(order, exchangeNextOpenDateTime, role));
+                lsOrder.CanChangeLimitPrice = string.IsNullOrEmpty(CheckIfLimitPriceCanBeChanged(order, brokerSettings, exchangeNextOpenDateTime, role));
+            }
+
+            return true;
         }
         #endregion
 

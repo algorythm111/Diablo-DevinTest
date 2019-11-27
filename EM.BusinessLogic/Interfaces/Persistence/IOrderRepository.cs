@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.Orders;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Orders;
@@ -41,5 +42,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         // Data access service
         CompanyBroker GetBrokerSetupForOrders(decimal companyId, decimal brokerId);
+        bool SetActionsOnLsSaleOrders(List<LongShareOrder> lsOrders, CompanyBroker brokerSettings, RoleEnum role, decimal companyId, decimal brokerId);
     }
 }

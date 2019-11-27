@@ -4,7 +4,6 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.FIXServiceReference;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -788,11 +787,14 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public List<LongShareOrder> GetLongShareOrders(int companyId, int equityHolderId)
+        public IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role)
         {
-            try {
-                if (!LongSharesFeatureEnabledForParticipant(companyId)) {
-                    return Enumerable.Empty<LongShareOrder>().ToList();
+            try
+            {
+                if (!LongSharesFeatureEnabledForParticipant(companyId))
+                {
+                    Log.Warn($"{nameof(GetLongShareOrdersAndBrokerSettings)} LS feature disabled for eqid {equityHolderId}");
+                    return new GetLongShareOrderResult();
                 }
 
                 var query = context.EMS_LONG_SHARES_LOTS.AsNoTracking()
@@ -801,32 +803,60 @@ namespace EM.Entities.Repositories
                     .Include(t => t.EMS_ORDER)
                     .GroupBy(t => t.EMS_ORDER.ORDERID);
 
-                return query.ToDictionary(g => g.Key, g => g.ToList())
-                    .Select(kvp => new LongShareOrder
-                                   {
-                                       LotIds = kvp.Value.Select(t => t.LOTID.ToInt()),
-                                       OrderDate = kvp.Value.Max(t => t.EMS_ORDER.ORDERSUBMISSIONDATE ?? t.EMS_ORDER.CREATEDATETIME),
-                                       OrderExpirationDate = kvp.Value.Select(t => t.EMS_ORDER.ORDEREXPIRATIONDATE).First(),
-                                       OrderId = kvp.Key.ToInt(),
-                                       OrderStatus = _transactionEnumTranslator.TranslateOrderStatus(kvp.Value
-                                           .Select(t => t.EMS_ORDER.STATUS).First(), true),
-                                       OrderType = _transactionEnumTranslator.TranslateOrderActionType(kvp.Value
-                                           .Select(t => t.EMS_ORDER.ACTION).First(), true),
-                                       RequestedShares = kvp.Value.Select(t => t.EMS_ORDER.REQUESTEDSHAREQUANTITY.ToInt()).First(),
-                                       SaleDate = kvp.Value.Select(t => t.FULFILLDATETIME).FirstOrDefault(dt => dt.HasValue),
-                                       SalePrice = kvp.Value.Where(t => t.EMS_ORDER.FILLEDPRICE.HasValue)
-                                           .Select(t => t.EMS_ORDER.FILLEDPRICE.Value)
-                                           .FirstOrDefault(),
-                                       SharesFilled = kvp.Value.Select(t => t.EMS_ORDER.FILLEDQUANTITY.ToInt()).First(),
-                                       TransactionIds = kvp.Value.Select(t => t.TRANSACTIONID.ToInt())
-                                   })
+                List<LongShareOrder> longShareOrders = query
+                    .ToDictionary(g => g.Key, g => g.ToList())
+                    .Select(kvp =>
+                        new LongShareOrder
+                        {
+                            OrderId = kvp.Key.ToInt(),
+                            LotIds = kvp.Value
+                                .Select(t => t.LOTID.ToInt()),
+                            OrderDate = kvp.Value
+                                .Max(t => t.EMS_ORDER.ORDERSUBMISSIONDATE ?? t.EMS_ORDER.CREATEDATETIME),
+                            OrderExpirationDate = kvp.Value
+                                .Select(t => t.EMS_ORDER.ORDEREXPIRATIONDATE)
+                                .First(),
+                            OrderStatus = _transactionEnumTranslator.TranslateOrderStatus(kvp.Value
+                                .Select(t => t.EMS_ORDER.STATUS).First(), true),
+                            OrderType = _transactionEnumTranslator.TranslateOrderActionType(kvp.Value
+                                .Select(t => t.EMS_ORDER.ACTION).First(), true),
+                            RequestedShares = kvp.Value
+                                .Select(t => t.EMS_ORDER.REQUESTEDSHAREQUANTITY.ToInt())
+                                .First(),
+                            SaleDate = kvp.Value
+                                .Select(t => t.FULFILLDATETIME)
+                                .FirstOrDefault(dt => dt.HasValue),
+                            SalePrice = kvp.Value
+                                .Where(t => t.EMS_ORDER.FILLEDPRICE.HasValue)
+                                .Select(t => t.EMS_ORDER.FILLEDPRICE.Value)
+                                .FirstOrDefault(),
+                            SharesFilled = kvp.Value
+                                .Select(t => t.EMS_ORDER.FILLEDQUANTITY.ToInt())
+                                .First(),
+                            TransactionIds = kvp.Value
+                                .Select(t => t.TRANSACTIONID.ToInt()),
+                            FixOrderStatus = kvp.Value
+                                .Select(t => t.EMS_ORDER?.EMS_FIX_ORDER?.STATUS)
+                                .FirstOrDefault()
+                        })
                     .ToList();
-            } catch(Exception exception) {
+
+                var brokerId = GetBrokerId(companyId);
+                CompanyBroker brokerSettings = _orderRepository.GetBrokerSetupForOrders(companyId, brokerId);
+                _orderRepository.SetActionsOnLsSaleOrders(longShareOrders, brokerSettings, role, companyId, brokerId);
+                return new GetLongShareOrderResult()
+                {
+                    BrokerOrderSettings = brokerSettings,
+                    LongShareOrders = longShareOrders
+                };
+            }
+            catch(Exception exception)
+            {
                 Log.Error($"Unable to get long shares orders list for company ID '{companyId}' " +
                           $"and equity holder ID '{equityHolderId}'", exception);
             }
 
-            return Enumerable.Empty<LongShareOrder>().ToList();
+            return new GetLongShareOrderResult();
         }
 
         public List<LongSharesLot> GetLongShares(int companyId, int roleId)

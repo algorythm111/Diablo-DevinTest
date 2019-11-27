@@ -494,6 +494,7 @@
     <Compile Include="Interfaces\Persistence\ISeedCapitalTransactionRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISessionInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IUserManagementRepository.cs" />
+    <Compile Include="Interfaces\Results\IGetLongShareOrderResult.cs" />
     <Compile Include="Interfaces\Results\ILotSaleReviewResult.cs" />
     <Compile Include="Interfaces\Results\ILotSaleSubmittedResult.cs" />
     <Compile Include="Interfaces\Results\ISaveAwardsProcessingResult.cs" />

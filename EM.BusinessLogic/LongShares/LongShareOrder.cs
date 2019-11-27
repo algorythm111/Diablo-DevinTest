@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using EM.BusinessLogic.Orders;
 using EM.BusinessLogic.Transactions.Enums;
 
 namespace EM.BusinessLogic.LongShares
@@ -17,6 +18,10 @@ namespace EM.BusinessLogic.LongShares
         public decimal          SalePrice           { get; set; }
         public int              SharesFilled        { get; set; }
         public IEnumerable<int> TransactionIds      { get; set; }
+        public string           FixOrderStatus      { get; set; }
+        public bool             CanChangeLimitPrice { get; set; }
+        public bool             CanCancelOrder      { get; set; }
+
 
         public int SharesRemainingToBeFilled
         {

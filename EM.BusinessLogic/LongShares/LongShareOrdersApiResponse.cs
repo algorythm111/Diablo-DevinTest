@@ -6,5 +6,6 @@ namespace EM.BusinessLogic.LongShares
     public class LongShareOrdersApiResponse
     {
         public IEnumerable<LongShareOrderDto> Orders { get; set; }
+        public LongSharesOrderSettingsDto OrderSettings { get; set; }
     }
 }
