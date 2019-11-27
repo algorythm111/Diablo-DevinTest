@@ -284,7 +284,7 @@ License: https://jqwidgets.com/license/
                                     } else {
                                         value = subModuleJ.setFormattedAggrData('ctrls', col, value, 'number');
                                     }
-                                    item.label = '<span class ="aggLabel" >' + value + ' Group Total</span>';
+                                    item.labelAgg = { text: '<span class ="aggLabel" >' + value + ' Group Total</span>' };
                                 }
 
                             }
