@@ -18,6 +18,8 @@ namespace EM.BusinessLogic.Orders
         public const string OrderExpired = "OrderExpired";
         public const string InvalidOrderType = "InvalidOrderType";
         public const string FIXOrderNotFound = "FIXOrderNotFound";
+        public const string InvalidFixRequest = "InvalidFixRequest";
+        public const string FixError = "FixError";
 
         public const string OrderStatusNotCancellable = "OrderStatusNotCancellable";
         public const string LimitPriceChangeNotAllowed = "LimitPriceChangeNotAllowed";

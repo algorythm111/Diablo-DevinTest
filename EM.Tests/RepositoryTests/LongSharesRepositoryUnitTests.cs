@@ -382,7 +382,6 @@ namespace EM.Tests.RepositoryTests
              * ITransactionRepository transactionRepository,
              * LongSharesEnumTranslator longSharesEnumTranslator,
              * IXignite xignite,
-             * IFIXService fixService,
              * AwardEnumTranslator awardEnumTranslator,
              * ExerciseEnumTranslator exerciseEnumTranslator,
              * FeatureCodeEnumTranslator featureCodeEnumTranslator,
@@ -393,7 +392,7 @@ namespace EM.Tests.RepositoryTests
              */
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, null, null, null, null, new LongSharesEnumTranslator(),
-                null, null, null, null, null, null, null, orderRepository, lsUpdFac);
+                null, null, null, null, null, null, orderRepository, lsUpdFac);
             return uut;
         }
     }
