@@ -192,5 +192,41 @@ namespace EM.Tests.RepositoryTests
 
         }
 
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetOpenTabCountTestAwards007()
+        {
+            var data = AuditTableRepository.GetOpenTabCount(2, 153752);
+            Assert.NotNull(data);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetOpenTabCountGrantsTest008()
+        {
+            var data = AuditTableRepository.GetOpenTabCount(8, 153752);
+            Assert.NotNull(data);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetOpenTabCountAllTest009()
+        {
+            var data = AuditTableRepository.GetOpenTabCount(1, 153752);
+            Assert.NotNull(data);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetOpenTabCountTestWithFilters010()
+        {
+
+            var filters = new Dictionary<string, List<string>>();
+            filters.Add("ahloginid", new List<string> {"tl"});
+            
+            var data = AuditTableRepository.GetOpenTabCount(2, 153752, filters);
+            Assert.NotNull(data);
+        }
+
     }
 }

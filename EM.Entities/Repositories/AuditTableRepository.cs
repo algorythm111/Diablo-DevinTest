@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Dynamic;
 using System.Linq;
@@ -219,6 +220,57 @@ namespace EM.Entities.Repositories
 
             var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p).FirstOrDefault();
             return data == null ? 0 : (int)data.COUNT;
+        }
+
+        public List<AuditTabCount> GetOpenTabCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            var nodeInfo = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(a => a.NODEID == nodeId);
+            if (nodeInfo == null) return new List<AuditTabCount>();
+
+            var sql = new StringBuilder();
+
+            sql.AppendLine($"  with cte(nodeid, parentnodeid, name, tablename, typeid, rank) as (");
+            sql.AppendLine($"       select n.nodeid, n.parentnodeid, n.name, n.tablename, n.typeid, 1 rank");
+            sql.AppendLine($"         from ah_audit_type_node n");
+            sql.AppendLine($"        where nodeid = :nodeId and typeid = :typeId");
+            sql.AppendLine($"        union all");
+            sql.AppendLine($"       select n.nodeid, n.parentnodeid, n.name, n.tablename, n.typeid, t.rank + 1 rank");
+            sql.AppendLine($"         from cte t, ah_audit_type_node n");
+            sql.AppendLine($"        where t.nodeid = n.parentnodeid");
+            sql.AppendLine($"        and t.typeid = n.typeid");
+            sql.AppendLine($"     )");
+            sql.AppendLine($"select t.nodeid, t.parentnodeid, t.name, t.tablename, t.typeid, t.rank");
+            sql.AppendLine($"  from cte t");
+            sql.AppendLine($" order by t.nodeid, t.rank");
+
+
+            var p1 = new OracleParameter("nodeId", nodeId);
+            var p2 = new OracleParameter("typeId", nodeInfo.TYPEID);
+            var p = new object[] { p1, p2 };
+
+            var data = context.Database.DynamicSqlQuery(sql.ToString(), p).ToList();
+
+            if (filters != null)
+            {
+                var requiredFilters = new List<string> {"ahloginid", "transdate"};
+                filters.Keys.ToList().ForEach(a =>
+                {
+                    if(!requiredFilters.Contains(a))
+                    {
+                        filters.Remove(a);
+                    }
+                });
+            }
+
+            
+
+            var nodes = data.Select(a => new AuditTabCount
+            {
+                NodeId = Convert.ToInt16(a.NODEID),
+                Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters)
+            }).ToList();
+
+            return nodes;
         }
 
         #endregion audit tables

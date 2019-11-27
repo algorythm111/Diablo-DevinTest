@@ -238,7 +238,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error($"Error retrieving data for audit table for Node Id- {nodeId}", ex);
+                Log.Error($"Error retrieving data for audit table - Node Id- {nodeId}, company - {SessionVars.CompanyID}, filters -{filters}, sort - {sort}", ex);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving data for audit table");
             }
         }
@@ -262,6 +262,32 @@ namespace EM.Services.Controllers
             {
                 Log.Error($"Error retrieving audit types.", ex);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieving audit types");
+            }
+        }
+
+        /// <summary>
+        /// Returns list of audit section
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("tabcount")]
+        [ResponseType(typeof(List<AuditTabCountDTO>))]
+        public HttpResponseMessage GetAuditOpenTabCount(int nodeId, [FromUri]string filters = "")
+        {
+            try
+            {
+
+                var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                          new Dictionary<string, List<string>>();
+
+                var bo = _auditTableRepository.GetOpenTabCount(nodeId, SessionVars.CompanyID, deserializedFilters);
+                var dto = Mapper.Map<List<AuditTabCountDTO>>(bo);
+                return Request.CreateResponseMessage(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error retrieving data for open tab count - nodeid - {nodeId} & filter - {filters}.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieving data for open tab count.");
             }
         }
     }

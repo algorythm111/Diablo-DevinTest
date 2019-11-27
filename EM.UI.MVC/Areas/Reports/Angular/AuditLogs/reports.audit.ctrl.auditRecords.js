@@ -55,7 +55,7 @@
                 availableCols: [],
                 columnDefs: [],
                 selectedCols: []
-            }
+            };
 
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
                 if (keyVal[0] && keyVal[1] && (vm.service.nodeSelected.nodeDataItem.data.keys.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0]))) {
@@ -68,20 +68,37 @@
             });
 
             vm.service.loadColumnDef().then(function (results) {
-                results.data.forEach(function (item, index) {
-                    vm.columnDefs.push(
-                        { 
-                            field: item.columN_NAME.toLowerCase(), 
+                results.data.forEach(function (item) {
+                    var column;
+                    if (item.columN_NAME.toLowerCase() === 'transdate') {
+                        column = {
+                            field: item.columN_NAME.toLowerCase(),
+                            displayName: item.columN_NAME,
+                            visible: true,
+                            enableCellEdit: false,
+                            enableColumnMenu: false,
+                            cellFilter: "date: MM/dd/yyyy",
+                            type: "date",
+                            cellClass: 'grid-align-center',
+                            headerCellClass: 'grid-align-center',
+                            filterCellFiltered: true,
+                            minWidth: 150,
+                            width: "*"
+                        };
+                    } else {
+                        column = {
+                            field: item.columN_NAME.toLowerCase(),
                             displayName: item.columN_NAME,
                             visible: true,
                             enableCellEdit: false,
                             enableColumnMenu: false,
                             minWidth: 150,
                             width: "*"
-                        }
-                    );
+                        };
+                    }
+                    vm.columnDefs.push(column);
                });
-            }).catch(function(err){}
+            }).catch(function(){}
             ).finally(function(){
                 vm.service.isInitialized = true;
             }); 
