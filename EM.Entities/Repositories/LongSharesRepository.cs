@@ -804,11 +804,7 @@ namespace EM.Entities.Repositories
                                        OrderType = _transactionEnumTranslator.TranslateOrderActionType(kvp.Value
                                            .Select(t => t.EMS_ORDER.ACTION).First(), true),
                                        RequestedShares = kvp.Value.Select(t => t.EMS_ORDER.REQUESTEDSHAREQUANTITY.ToInt()).First(),
-                                       SaleDate = kvp.Value.Any(t => t.FULFILLDATETIME.HasValue)
-                                           ? kvp.Value.Where(t => t.FULFILLDATETIME.HasValue)
-                                               .Select(t => t.FULFILLDATETIME)
-                                               .First()
-                                           : null,
+                                       SaleDate = kvp.Value.Select(t => t.FULFILLDATETIME).FirstOrDefault(dt => dt.HasValue),
                                        SalePrice = kvp.Value.Where(t => t.EMS_ORDER.FILLEDPRICE.HasValue)
                                            .Select(t => t.EMS_ORDER.FILLEDPRICE.Value)
                                            .FirstOrDefault(),
