@@ -264,5 +264,29 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieving audit types");
             }
         }
+
+        /// <summary>
+        /// Returns the current record for a given table
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("current")]
+        [ResponseType(typeof(MetaData<List<dynamic>>))]
+        public HttpResponseMessage GetCurrentRecord(int nodeId, [FromUri]string filters = "")
+        {
+            try
+            {
+                var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, string>>(filters) ??
+                                          new Dictionary<string, string>();
+                var currentRecord = _auditTableRepository.GetCurrentRecord(nodeId, deserializedFilters);
+                var count = 1;
+                return Request.CreateResponseMessage(new List<dynamic>(currentRecord), count);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error gettign current table record for audit history.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error getting audit types");
+            }
+        }
     }
 }

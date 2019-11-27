@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Dynamic;
 using System.Linq;
@@ -519,6 +520,41 @@ namespace EM.Entities.Repositories
             return auditType;
         }
 
+        public dynamic GetCurrentRecord(int nodeId, Dictionary<string, string> filters)
+        {
+            var entity = context.AH_AUDIT_JOIN_INFO.FirstOrDefault(x => x.NODEID == nodeId);
+            var tableName = "";
+            if (entity != null)
+            {
+                tableName = entity.TABLENAME;
+            }
+            else
+            {
+                return string.Empty;
+            }
+
+            var sql = new StringBuilder($"select * from {tableName}");
+
+            if (filters != null && filters.Any())
+            {
+                sql.Append(" where ");
+                var result = new StringBuilder();
+                foreach (var filter in filters)
+                {
+                    if (filter.Value != null && filter.Value.Any())
+                    {
+                        sql.Append(result.Length == 0
+                            ? $" {filter.Key} = {filter.Value[0]}"
+                            : $" and {filter.Key} = {filter.Value[0]}");
+                    }
+                }
+                sql.Append(result.ToString());
+            }
+
+            var record = context.Database.SqlQuery<int>(sql.ToString()).FirstOrDefault();
+            return record;
+        }
+
         private List<AuditSection> QueryAuditTypes(int? auditTypeId = null)
         {
             var predicate = PredicateBuilder.True<AH_AUDIT_TYPE>();
@@ -538,7 +574,8 @@ namespace EM.Entities.Repositories
                     NodeId = node.NODEID,
                     ParentNodeId = node.PARENTNODEID,
                     TableName = node.TABLENAME,
-                    TypeId = node.TYPEID
+                    TypeId = node.TYPEID,
+                    Keys = node.KEYS
                 }));
                 sectionList.Add(new AuditSection
                 {

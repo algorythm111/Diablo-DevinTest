@@ -19,7 +19,7 @@
                 </div>
             </div>
             <div ng-repeat="column in ctrl.columns track by $index">
-                <div class="row" ng-class="{'audit-compare': (ctrl.record[0][column] !== ctrl.current[column]) || (ctrl.record[1][column] !== ctrl.current[column]) || (ctrl.record[0][column] !== ctrl.record[1][column])}">
+                <div class="row" ng-class="{'audit-compare': (ctrl.record[0][column] != ctrl.current[column]) || (ctrl.record[1][column] != ctrl.current[column]) || (ctrl.record[0][column] != ctrl.record[1][column])}">
                     <div class="col-md-4">
                         <label class="form-label">{{column}}:</label>
                         <div class="form form-group">
@@ -51,7 +51,7 @@
                 </div>
             </div>
             <div ng-repeat="column in ctrl.columns track by $index">
-                <div class="row" ng-class="{'audit-compare': ctrl.record[column] !== ctrl.current[column]}"> 
+                <div class="row" ng-class="{'audit-compare': ctrl.record[column] != ctrl.current[column]}"> 
                     <div class="col-md-6">
                         <label class="form-label">{{column}}:</label>
                         <div class="form form-group">

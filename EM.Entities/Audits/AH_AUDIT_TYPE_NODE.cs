@@ -18,6 +18,7 @@ namespace EM.Entities.Audits
         public string NAME { get; set; }
         public string TABLENAME { get; set; }
         public string FILTERS { get; set; }
+        public string KEYS { get; set; }
         [StringLength(1)]
         public string ISCOMPANYFILTER { get; set; }
         public virtual ICollection<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO_LIST { get; set; }

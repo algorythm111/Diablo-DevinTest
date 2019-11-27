@@ -9,5 +9,6 @@ namespace EM.DTO.Audits
         public string Name { get; set; }
         public string TableName { get; set; }
         public string Filters { get; set; }
+        public string Keys { get; set; }
     }
 }

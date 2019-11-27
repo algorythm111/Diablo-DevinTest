@@ -36,5 +36,9 @@
         vm.loadAuditTypes = function () {
             return vm.gateway.getAuditTypes();
         };
+
+        vm.loadCurrentRecord = function (filters) {
+            return vm.gateway.getCurrentRecord(vm.nodeSelected.nodeDataItem.data.nodeId, filters);
+        }
     }
 })();

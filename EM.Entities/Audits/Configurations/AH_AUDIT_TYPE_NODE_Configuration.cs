@@ -27,6 +27,9 @@ namespace EM.Entities.Audits.Configurations
             Property(e => e.ISCOMPANYFILTER)
                 .IsUnicode(false);
 
+            Property(e => e.KEYS)
+                .IsUnicode(false);
+
             HasMany(e => e.AH_AUDIT_JOIN_INFO_LIST)
                 .WithRequired(e => e.AH_AUDIT_TYPE_NODE)
                 .WillCascadeOnDelete();

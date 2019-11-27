@@ -20,13 +20,20 @@
             uiAlertsService.clearAlerts();
             var columns = [];
             var entityKeys = rowEntity;
+            var keys = vm.service.nodeSelected.nodeDataItem.data.keys;
 
             if (isCompare) {
                 entityKeys = rowEntity[0];
-            }
+                keys.forEach(function (item){
+                    if (rowEntity[0][item] !== rowEntity[1][item]) {
+                        uiAlertsService.addNew("validation", null, "Comparison only is allowed for related rectords. Primary keys don't match.");
+                        return;
+                    }
+                });
+            } 
 
             Object.keys(entityKeys).forEach(function (val) {
-                if (!['$$hashKey'].includes(val)) {
+                if (!['$$hashKey', 'roW_NUMBER'].includes(val)) {
                     columns.push(val);
                 }
             });
@@ -46,6 +53,9 @@
                     },
                     isCompare: function () {
                         return isCompare;
+                    },
+                    keys: function () {
+                        return keys;
                     }
                 }
             });
