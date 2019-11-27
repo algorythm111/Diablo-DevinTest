@@ -8936,7 +8936,7 @@ var subModuleJ = (function (jqxGrid, window) {
                     retClass = 'foot';
                 }
                 else {
-                    retClass = 'none';
+                    retClass = 'foot';
                 }
             }
             else {

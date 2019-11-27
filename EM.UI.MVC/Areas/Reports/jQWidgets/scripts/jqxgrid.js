@@ -9311,7 +9311,7 @@ License: https://jqwidgets.com/license/
             }
 
             if (value == null) value = "";
-            if (rendercolumn == 0 && row.bounddata.label) value = row.bounddata.label;
+            if (rendercolumn == 0 && row.bounddata.labelAgg && row.bounddata.labelAgg.text) value = row.bounddata.labelAgg.text;
             return value;
         },
 
