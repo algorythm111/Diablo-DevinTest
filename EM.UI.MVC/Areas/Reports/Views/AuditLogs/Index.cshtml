@@ -22,26 +22,21 @@
             </div>
 
             <div class="row static-second-row">
-                <div class="col-sm-8">
-                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                <div class="col-sm-12">
+                    <ul class="nav nav-tabs nav-tabs-title float-left" role="tablist">
                         <li role="presentation">
-                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Filters') ? 'tab-title-active': ''">1. SET FILTERS</a>
+                            <a id="filters" role="tab" ng-class="headerCtrl.service.currentState.includes('Filters') ? 'tab-title-active': ''" ng-click="headerCtrl.service.previousStep()">1. SET FILTERS</a>
                         </li>
                         <li role="presentation">
-                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Records') ? 'tab-title-active': ''">2. VIEW RECORDS</a>
+                            <a id="records" role="tab" ng-class="headerCtrl.service.currentState.includes('Records') ? 'tab-title-active': ''">2. VIEW RECORDS</a>
                         </li>
                     </ul>
-                </div>
-                <div class="col-sm-4 text-right" ng-cloak>
-                    <div class="form form-group">
-                        <button type="button"
-                                class="btn btn-primary btn-big"
-                                ng-disabled="headerCtrl.service.currentState.includes('Filters')"
-                                ng-click="headerCtrl.service.previousStep()">
-                            CHANGE FILTERS
-                        </button>
-                    </div>
-
+                    <button type="button"
+                            class="btn btn-default ng-cloak"
+                            ng-disabled="headerCtrl.service.currentState.includes('Filters')"
+                            ng-click="headerCtrl.service.previousStep()">
+                        CHANGE FILTERS
+                    </button>
                 </div>
             </div>
 

@@ -5,13 +5,64 @@
 
 <!-- body -->
 <div class="modal-body" >
-    <div class="row">
-        <div class="col-sm-12">
+    <div class="col-sm-12">
+        <div ng-if="ctrl.isCompare">
+            <div class="row">
+                <div class="card-heading col-md-4">
+                    {{ctrl.record[0]['transdate']}}:
+                </div>
+                <div class="card-heading col-md-4">
+                    {{ctrl.record[1]['transdate']}}:
+                </div>
+                <div class="card-heading col-md-4">
+                    CURRENT:
+                </div>
+            </div>
             <div ng-repeat="column in ctrl.columns track by $index">
-                <div class="col-md-4">
-                    <label class="form-label">{{column}}:</label>
-                    <div class="form form-group">
-                        <input class="form-control input-sm" readonly type="text" id="{{column}}" ng-value="ctrl.record[column]"/>
+                <div class="row" ng-class="{'audit-compare': (ctrl.record[0][column] !== ctrl.current[column]) || (ctrl.record[1][column] !== ctrl.current[column]) || (ctrl.record[0][column] !== ctrl.record[1][column])}">
+                    <div class="col-md-4">
+                        <label class="form-label">{{column}}:</label>
+                        <div class="form form-group">
+                            <input class="form-control input-sm input-warning" readonly type="text" id="{{column}}-1" ng-value="ctrl.record[0][column]"/>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">{{column}}:</label>
+                        <div class="form form-group">
+                            <input class="form-control input-sm" readonly type="text" id="{{column}}-2" ng-value="ctrl.record[1][column]"/>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">{{column}}:</label>
+                        <div class="form form-group">
+                            <input class="form-control input-sm" readonly type="text" id="{{column}}-3" ng-value="ctrl.current[column]"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div ng-if="!ctrl.isCompare">
+            <div class="row">
+                <div class="card-heading col-md-6">
+                    {{ctrl.record['transdate']}}:
+                </div>
+                <div class="card-heading col-md-6">
+                    CURRENT:
+                </div>
+            </div>
+            <div ng-repeat="column in ctrl.columns track by $index">
+                <div class="row" ng-class="{'audit-compare': ctrl.record[column] !== ctrl.current[column]}"> 
+                    <div class="col-md-6">
+                        <label class="form-label">{{column}}:</label>
+                        <div class="form form-group">
+                            <input class="form-control input-sm" readonly type="text" id="{{column}}-1" ng-value="ctrl.record[column]"/>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">{{column}}:</label>
+                        <div class="form form-group">
+                            <input class="form-control input-sm" readonly type="text" id="{{column}}-2" ng-value="ctrl.current[column]"/>
+                        </div>
                     </div>
                 </div>
             </div>

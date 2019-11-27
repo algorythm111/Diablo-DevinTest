@@ -3,11 +3,10 @@
 
     angular.module('reports.audit').controller('auditRecordsController', dirFn);
 
-    dirFn.$inject = ["auditSvc", "$scope", "$uibModal", "$state", "$location", "$sessionStorage"];
-    function dirFn(auditSvc, $scope, $uibModal, $state, $location, $sessionStorage) {
+    dirFn.$inject = ["auditSvc", "$scope", "$uibModal", "$state", "$location", "$sessionStorage", "uiAlertsService"];
+    function dirFn(auditSvc, $scope, $uibModal, $state, $location, $sessionStorage, uiAlertsService) {
         var vm = this;
         vm.service = auditSvc;
-        vm.actionList = [];
         vm.columnDefs = [];
         vm.filters = {};
         $scope.selectedRows = { rows: [] };
@@ -17,11 +16,20 @@
         //    $state.reload();
         //}
         
-        vm.documentDetail = function (rowEntity) {
-            /*var columns = [];
-            Object.keys(rowEntity).forEach(function (val) {
-                 columns.push(val);
-            });*/
+        vm.documentDetail = function (rowEntity, isCompare) {
+            uiAlertsService.clearAlerts();
+            var columns = [];
+            var entityKeys = rowEntity;
+
+            if (isCompare) {
+                entityKeys = rowEntity[0];
+            }
+
+            Object.keys(entityKeys).forEach(function (val) {
+                if (!['$$hashKey'].includes(val)) {
+                    columns.push(val);
+                }
+            });
 
             $uibModal.open({
                 templateUrl: "/em/Areas/Reports/Angular/AuditLogs/reports.audit.modal.auditRecordDetails.html",
@@ -30,11 +38,14 @@
                 keyboard: false,
                 size: 'medium',
                 resolve: {
-                    record: function () {
+                    records: function () {
                         return rowEntity;
                     },
                     columns: function () {
-                        return Object.keys(rowEntity);
+                        return columns;
+                    },
+                    isCompare: function () {
+                        return isCompare;
                     }
                 }
             });
@@ -49,6 +60,7 @@
         };
 
         vm.init = function() {
+            uiAlertsService.clearAlerts();
             // Remove cached data
             var storagePrefix = "ui-grid-" + $location.absUrl();
             $sessionStorage[storagePrefix] = {
@@ -68,10 +80,10 @@
             });
 
             vm.service.loadColumnDef().then(function (results) {
-                results.data.forEach(function (item) {
+                results.data.forEach(function (item, index) {
                     vm.columnDefs.push(
-                        {
-                            field: item.columN_NAME.toLowerCase(),
+                        { 
+                            field: item.columN_NAME.toLowerCase(), 
                             displayName: item.columN_NAME,
                             visible: true,
                             enableCellEdit: false,
@@ -80,12 +92,29 @@
                             width: "*"
                         }
                     );
-               });
-            }).catch(function(){}
+                });
+            }).catch(function(err){}
             ).finally(function(){
                 vm.service.isInitialized = true;
             }); 
         };
+
+        vm.detailsCompare = function() {
+            if ($scope.selectedRows.rows.length !== 2) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNew("validation", null, "Must select at least one (maximum of two) records for comparison.");
+                return;
+            }
+            vm.documentDetail($scope.selectedRows.rows, true);
+        };
+
+        vm.actionList = [
+            {
+                displayName: 'Compare',
+                action: vm.detailsCompare,
+                safeForReadOnly: true
+            }
+        ];
 
         if(!vm.service.nodeSelected) {
             $state.go('Filters');

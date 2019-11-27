@@ -1,8 +1,8 @@
 ﻿<div class="col-sm-3">
-    <div class="card card-default">
-        <div class="row">
-            <div class="card-body">
-                <div class="col-sm-8">
+    <div class="card">
+        <div class="card-heading">
+            <div class="row">
+                <div class="col-sm-12 ">
                     <div class="form form-group">
                         <label class="control-label" for="treeType">AUDIT AREA</label>
                         <select name="treeType" id="treeType" class="input-sm form-control"
@@ -13,90 +13,84 @@
                 </div>
             </div>
         </div>
-
-        <div class="row">
-            <div class="card-body">
-                <div class="col-md-6">
+        <div class="card-body">
+            <div class="row row-spacer">
+                <div class="col-sm-6">
                     <div class="form form-group">
                         <label class="control-label" for="startDate">START DATE</label>
                         <date-picker-input input-id="startDate" input-name="startDate"
-                            date-model="ctrl.service.filterValues['transdate'][0]"></date-picker-input>
+                                           date-model="ctrl.service.filterValues['transdate'][0]"></date-picker-input>
                     </div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-sm-6">
                     <div class="form form-group">
                         <label class="control-label" for="startDate">END DATE</label>
                         <date-picker-input input-id="endDate" input-name="endDate"
-                            date-model="ctrl.service.filterValues['transdate'][1]"></date-picker-input>
+                                           date-model="ctrl.service.filterValues['transdate'][1]"></date-picker-input>
                     </div>
                 </div>
             </div>
-        </div>   
 
-        <div class="row">
-            <div class="card-body">
-                <div class="col-md-5">
-                    <label class="form-label">LOGINID</label>
+            <div class="row">
+                <div class="col-sm-6">
+                    <label class="control-label">LOGINID</label>
                     <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['ahloginid']" id="loginid" />
+                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['ahloginid']" id="loginid"/>
                     </div>
                 </div>
             </div>
-        </div>  
 
-        <div class="row">
-            <div class="card-body">
+            <div class="row">
                 <div class="col-md-6">
-                    <label class="form-label">FIRST NAME</label>
+                    <label class="control-label">FIRST NAME</label>
                     <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['firstname']" id="firstName" />
+                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['firstname']" id="firstName"/>
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">LAST NAME</label>
+                    <label class="control-label">LAST NAME</label>
                     <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['lastname']" id="lastName" />
+                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['lastname']" id="lastName"/>
                     </div>
                 </div>
             </div>
-        </div>  
 
-        <div class="card-body">
             <div ng-repeat="filter in ctrl.filters track by $index">
                 <div class="row">
-                <div class="col-md-6" ng-repeat="key in filter.keys">
-                    <label class="form-label">{{key | uppercase}}</label>
-                    <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[key]" id="{{filter.name}}-{{key}}" />
+                    <div class="col-md-6" ng-repeat="key in filter.keys">
+                        <label class="control-label">{{key | uppercase}}</label>
+                        <div class="form form-group">
+                            <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[key]" id="{{filter.name}}-{{key}}"/>
+                        </div>
                     </div>
                 </div>
-                </div> 
             </div>
-        </div>
 
-        <div class="row">
-            <div class="card-body">
-                <div class="col-sm-6 align-center">
+            <div class="row">
+                <div class="col-sm-6 col-sm-offset-3 align-center">
                     <button ng-disabled="!ctrl.service.nodeSelected" ng-click="ctrl.service.nextStep()" type="button" class="btn btn-primary btn-block btn-big">
-                            VIEW RECORDS
+                        VIEW RECORDS
                     </button>
                 </div>
-                <div class="col-sm-6 align-center">
-                    <button ng-click="ctrl.clearFilters()" type="button" class="btn btn-secondary btn-block btn-big">
-                            CLEAR FILTERS
+                <!--<div class="col-sm-6 align-center">
+                    <button ng-click="ctrl.clearFilters()" type="button" class="btn btn-default">
+                        CLEAR FILTERS
                     </button>
-                </div>
+                </div>-->
             </div>
         </div>
     </div>
 </div>
 
 <div class="col-sm-9">
-    <div class="card card-default">
+    <div class="card">
         <div class="row">
             <div class="col-sm-12">
-                <div class="card-heading no-border no-border">
-                    Use the tree below to select a specific table to audit. If no table is selected, all tables with applical data will appear in the records.
+                <div class="card-heading no-border">
+                    <label class="control-label">
+                        Select a table to audit. All tables (downstream) that contain applicable data will also appear in the records.
+                    </label>
+                    
                 </div>
             </div>
         </div>

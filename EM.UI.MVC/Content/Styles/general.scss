@@ -493,8 +493,87 @@ body {
 }
 
 // audit history
+div[id="reports.audit"] {
+    .static-second-row div:first-of-type {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .static-header-view-container {
+        margin-top: 110px;
+    }
+
+    .nav-tabs > li {
+        a:hover {
+            cursor: pointer;
+        }
+
+        a.tab-title-active:hover {
+            cursor: default;
+            background-color: unset;
+            border-right: 1px solid transparent;
+            border-top: 1px solid transparent;
+            border-left: 1px solid transparent;
+        }
+
+        a#records:hover {
+            cursor: default;
+            background-color: unset;
+            border: 1px solid transparent;
+        }
+    }
+
+    .title-bar {
+        border-left: 1px solid #cccccc;
+        border-right: 1px solid #cccccc;
+    }
+
+    #auditRecordTabs {
+        &.nav-tabs > li a {
+            background-color: #eeeeee;
+            border: 1px solid #cccccc;
+            color: #455A64;
+
+            &:hover {
+                background-color: #b0bec5 !important;
+                color: #ffffff;
+            }
+
+            &.active:hover {
+                background-color: #ffffff !important;
+                color: #455A64;
+                cursor: default;
+            }
+
+            &.active {
+                border-bottom-color: #ffffff;
+                background-color: #ffffff;
+            }
+        }
+
+
+        &.nav > li > a:hover, &.nav > li > a:focus {
+            text-decoration: none;
+            background-color: #eeeeee;
+        }
+    }
+}
+
 .audit-container {
     height: 600px;
+}
+
+.audit-compare {
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+.audit-filter-tag {
+    margin: 0 5px 10px 0;
+
+    .fa {
+        margin-left: 15px;
+    }
 }
 
 #auditColumnChooser {
@@ -535,9 +614,8 @@ body {
             cursor: pointer !important;
         }
 
-        &.collapsed .body-group {
+        .body-group {
             .body-box {
-                fill: rgba($certent-primary, .2) !important;
                 cursor: pointer !important;
 
                 &:hover {
@@ -548,18 +626,9 @@ body {
 
         &.selected .body-group {
             .body-box {
-                fill: $certent-primary !important;
+                fill: rgba($certent-primary, .5) !important;
                 cursor: pointer !important;
-
-                &:hover {
-                    fill: rgba($certent-primary, 1) !important;
-                }
-            }
-
-            text {
-                font-weight: bold !important;
-                fill: #ffffff !important;
-            }
+            }            
         }
     }
 }
