@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Interfaces
             FixTransactionType transactionType,
             string transactionID);
 
-        (int fixOrderId, string errorMessage) CancelReplaceOrder(
+        (int fixOrderId, string errorMessage, FIXEngineReturnCode returnCode) CancelReplaceOrder(
             string webserviceHost,
             string SUID,
             decimal originalFixOrderId,

@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Enums;
+using EM.DTO.LongShares;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,6 +21,28 @@ namespace EM.Tests.RepositoryTests
             RoleEnum role = RoleEnum.Employee;
 
             var result = LongSharesRepository.CancelLongShareSaleOrder(orderId, equityHolderId, companyId, role);
+
+            Assert.True(result.Successful);
+        }
+
+        [Fact(Skip = "Dev Test")]
+        [Trait("Category", "Dev Test")]
+        public void ChangeLimitOrderLiveDbDevTest()
+        {
+            decimal orderId = 1072458;
+            decimal equityHolderId = 4176061;
+            decimal companyId = 108791;
+            decimal newLimitPrice = 15;
+            RoleEnum role = RoleEnum.Employee;
+            string host = "http://localhost";
+            string suid = "4EA7135A38373F4C94AE29AD46199758";
+            var dto = new UpdateLongSharesOrderDto()
+            {
+                NewLimitPrice = newLimitPrice,
+                OrderId = orderId
+            };
+
+            var result = LongSharesRepository.UpdateLongSharesOrder(dto, equityHolderId, companyId, role, host, suid);
 
             Assert.True(result.Successful);
         }

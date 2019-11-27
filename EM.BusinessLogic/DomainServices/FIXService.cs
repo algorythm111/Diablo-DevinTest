@@ -69,7 +69,7 @@ namespace EM.BusinessLogic.DomainServices
             return (fixOrderId, errorMessage);
         }
 
-        public (int fixOrderId, string errorMessage) CancelReplaceOrder(
+        public (int fixOrderId, string errorMessage, FIXEngineReturnCode returnCode) CancelReplaceOrder(
             string webserviceHost,
             string SUID,
             decimal originalFixOrderId,
@@ -82,6 +82,7 @@ namespace EM.BusinessLogic.DomainServices
         {
             int fixOrderId = -1;
             string errorMessage = string.Empty;
+            FIXEngineReturnCode returnCode = FIXEngineReturnCode.None;
             try
             {
                 using (var orderClient = CreateFixOrderSoapClient(webserviceHost))
@@ -98,14 +99,13 @@ namespace EM.BusinessLogic.DomainServices
                         ref fixOrderId,
                         ref errorMessage);
 
-                    FIXEngineReturnCode returnCode = (FIXEngineReturnCode)changeLimitPriceResult;
+                    returnCode = (FIXEngineReturnCode)changeLimitPriceResult;
 
                     if (fixOrderId < 1 ||
                         (returnCode != FIXEngineReturnCode.Success &&
                         returnCode != FIXEngineReturnCode.ExchangeClosedOrderQueued))
                     {
                         fixOrderId = -1;
-                        errorMessage = returnCode.ToString();
                     }
                 }
             }
@@ -114,7 +114,7 @@ namespace EM.BusinessLogic.DomainServices
                 Log.Error("Failed to submit FIX order", ex);
                 errorMessage = ex.Message;
             }
-            return (fixOrderId, errorMessage);
+            return (fixOrderId, errorMessage, returnCode);
         }
 
         private OrdersSoapClient CreateFixOrderSoapClient(string host)

@@ -1309,7 +1309,7 @@ namespace EM.Entities.Repositories
             return new SaveResult();
         }
 
-        public ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, int equityHolderId, int companyId, RoleEnum role, string webserviceHost, string suid)
+        public ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, decimal equityHolderId, decimal companyId, RoleEnum role, string webserviceHost, string suid)
         {
             if (dto == null)
             {
@@ -3225,7 +3225,7 @@ namespace EM.Entities.Repositories
                 fixOrder,
                 fixTime,
                 FixTransactionType.X,       // ONLY E, R and X are allowed in the db!
-                string.Empty);
+                "0");
 
             if (!string.IsNullOrEmpty(errorMessage) || fixOrderId < 1)
             {

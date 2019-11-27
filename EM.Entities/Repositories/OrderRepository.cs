@@ -131,7 +131,7 @@ namespace EM.Entities.Repositories
             DateTime limitOrderExpirationDate = DateTime.Now
                 .AddMonths(brokerSetup.MonthsUntilOrderExpire)
                 .AddDays(brokerSetup.DaysUntilOrderExpire);
-            (int fixOrderId, string fixError) = fixService.CancelReplaceOrder(
+            (int fixOrderId, string fixError, FIXEngineReturnCode returnCode) = fixService.CancelReplaceOrder(
                 webserviceHost,
                 SUID,
                 order.FIXORDER.FIXORDERID,
@@ -144,7 +144,10 @@ namespace EM.Entities.Repositories
             if (!string.IsNullOrEmpty(fixError))
             {
                 Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} encountered FIX error: {fixError}.");
-                return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.LimitPriceChangeFixError);
+                var errRes = ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.LimitPriceChangeFixError);
+                errRes.FixErrorMessage = fixError;
+                errRes.FixErrorCode = returnCode.ToString();
+                return errRes;
             }
 
             // update order state if fix was successful

@@ -732,7 +732,7 @@ namespace EM.Tests.RepositoryTests
             // mocks
             var fixSvc = Substitute.For<IFIXService>();
             fixSvc.CancelReplaceOrder(default, default, default, default, default, default, default, default, default)
-                .ReturnsForAnyArgs(((int)order.FIXORDER.FIXORDERID, (string)null));
+                .ReturnsForAnyArgs(((int)order.FIXORDER.FIXORDERID, (string)null, FIXEngineReturnCode.Success));
             var uut = GetMockedOrderRepository(order, DateTime.Now, brokerSetup, null, null, fixSvc);
             uut.CheckIfLimitPriceCanBeChanged(order, brokerSetup, exchangeNextOpenDate, role).Returns((string)null);
             uut.GetLimitPriceValidation(order, brokerSetup, newLimitPrice).Returns((string)null);
