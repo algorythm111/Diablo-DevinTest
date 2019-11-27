@@ -10,15 +10,13 @@
         vm.columns = columns;
         vm.isCompare = isCompare;
         vm.filters = [];
-        vm.current = {
-            transtype: 'U'
-        };
+        vm.current = {};
 
         keys.forEach(function (key) {
             if (isCompare) {
-                vm.filters.push({ key: records[0][key] });
+                vm.filters.push({ [key]: records[0][key] });
             } else {
-                vm.filters.push({ key: records[key] });
+                vm.filters.push({ [key]: records[key] });
             }
         });
 

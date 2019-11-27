@@ -305,8 +305,7 @@ namespace EM.Services.Controllers
                 var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, string>>(filters) ??
                                           new Dictionary<string, string>();
                 var currentRecord = _auditTableRepository.GetCurrentRecord(nodeId, deserializedFilters);
-                var count = 1;
-                return Request.CreateResponseMessage(new List<dynamic>(currentRecord), count);
+                return Request.CreateResponseMessage(currentRecord, currentRecord.Count);
             }
             catch (Exception ex)
             {

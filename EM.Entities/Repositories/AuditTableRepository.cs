@@ -267,7 +267,9 @@ namespace EM.Entities.Repositories
             var nodes = data.Select(a => new AuditTabCount
             {
                 NodeId = Convert.ToInt16(a.NODEID),
-                Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters)
+                Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters),
+                Name = a.NAME,
+                TableName = a.TABLENAME
             }).ToList();
 
             return nodes;
@@ -571,9 +573,9 @@ namespace EM.Entities.Repositories
             return auditType;
         }
 
-        public dynamic GetCurrentRecord(int nodeId, Dictionary<string, string> filters)
+        public List<dynamic> GetCurrentRecord(int nodeId, Dictionary<string, string> filters)
         {
-            var entity = context.AH_AUDIT_JOIN_INFO.FirstOrDefault(x => x.NODEID == nodeId);
+            var entity = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(x => x.NODEID == nodeId);
             var tableName = "";
             if (entity != null)
             {
@@ -581,10 +583,14 @@ namespace EM.Entities.Repositories
             }
             else
             {
-                return string.Empty;
+                return new List<dynamic>();
             }
 
-            var sql = new StringBuilder($"select * from {tableName}");
+            var sql = new StringBuilder($"select TBLPARENT from AH_OBJECT_SOURCE where TBLHIST = upper('{tableName}')");
+
+            tableName = context.Database.SqlQuery<string>(sql.ToString()).FirstOrDefault();
+
+            sql = new StringBuilder($"select * from {tableName}");
 
             if (filters != null && filters.Any())
             {
@@ -595,14 +601,14 @@ namespace EM.Entities.Repositories
                     if (filter.Value != null && filter.Value.Any())
                     {
                         sql.Append(result.Length == 0
-                            ? $" {filter.Key} = {filter.Value[0]}"
-                            : $" and {filter.Key} = {filter.Value[0]}");
+                            ? $" {filter.Key} = {filter.Value}"
+                            : $" and {filter.Key} = {filter.Value}");
                     }
                 }
                 sql.Append(result.ToString());
             }
 
-            var record = context.Database.SqlQuery<int>(sql.ToString()).FirstOrDefault();
+            var record = context.Database.DynamicSqlQuery(sql.ToString()).ToList();
             return record;
         }
 
