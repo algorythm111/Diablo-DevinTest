@@ -757,19 +757,143 @@ namespace EM.Tests.RepositoryTests
                 Arg.Is<Order>(x => x.REQUESTEDLIMITPRICE == newLimitPrice));
         }
 
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        // positive
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.Employee, false, true, true)]
+        [InlineData(OrderStatus.PartialFill, FixOrderStatus.Pending, RoleEnum.Employee, false, true, true)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.Broker_CSR, false, true, true)]
+        [InlineData(OrderStatus.PartialFill, FixOrderStatus.Pending, RoleEnum.Broker_CSR, false, true, true)]
+        // negative
+        [InlineData(OrderStatus.Filled, FixOrderStatus.Pending, RoleEnum.Employee, false, true, false)]
+        [InlineData(OrderStatus.Pending, null, RoleEnum.Employee, false, true, false)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Submitted, RoleEnum.Employee, false, true, false)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.AAA, false, true, false)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.Employee, true, true, false)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.Employee, false, false, false)]
+        public void CheckIfLimitPriceCanBeChanged(
+            OrderStatus orderStatus, FixOrderStatus? fixOrderStatus, RoleEnum role, bool expired, bool canChangeLimitPrice, bool expected)
+        {
+            // arrange
+            var fixOrder = fixOrderStatus.HasValue ?
+                new FixOrder()
+                {
+                    STATUS = fixOrderStatus.GetValueOrDefault(),
+                    FIXORDERID = 999,
+                    ORDERID = 3,
+                    BROKERID = 10,
+                    ACCOUNTNUMBER = "account number",
+                    TICKERSYMBOL = "ticker symbol",
+                    SHAREQUANTITY = 20
+                } : null;
+            var orderExpiration = expired ?
+                DateTime.Now.AddDays(-1000) :
+                DateTime.Now.AddDays(1000);
+            var order = new Order()
+            {
+                ORDERID = 1,
+                COMPANYID = 2,
+                STATUS = orderStatus,
+                FIXORDER = fixOrder,
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = orderExpiration,
+                REQUESTEDLIMITPRICE = 10
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = canChangeLimitPrice,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "tick size error",
+                UserDollarForMaxAmount = true,
+                DaysUntilOrderExpire = 1,
+                MonthsUntilOrderExpire = 2,
+            };
+
+            // act
+            var uut = new OrderRepository(null, null, null, null);
+            var result = uut.CheckIfLimitPriceCanBeChanged(order, brokerSetup, exchangeNextOpenDate, role);
+
+            // assert
+            Assert.Equal(expected, string.IsNullOrEmpty(result));
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        // positive
+        [InlineData(10, 11.05, false, 0, true)]
+        [InlineData(10, 11.05, true, 0.05, true)]
+        // negative
+        [InlineData(10, 0, true, 0.05, false)]
+        [InlineData(10, 10, true, 0.05, false)]
+        [InlineData(10, 11.05, true, 0.03, false)]
+        public void ValidateLimitPrice(
+            decimal oldLimitPrice, decimal newLimitPrice, bool tickSizeEnabled, decimal tickSize, bool expected)
+        {
+            // arrange
+            var order = new Order()
+            {
+                ORDERID = 1,
+                COMPANYID = 2,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending,
+                    FIXORDERID = 999,
+                    ORDERID = 1,
+                    BROKERID = 10,
+                    ACCOUNTNUMBER = "account number",
+                    TICKERSYMBOL = "ticker symbol",
+                    SHAREQUANTITY = 20
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10),
+                REQUESTEDLIMITPRICE = oldLimitPrice
+            };
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                TickSizeEnabled = tickSizeEnabled,
+                TickSize = tickSize,
+
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSizeError = "tick size error",
+                UserDollarForMaxAmount = true,
+                DaysUntilOrderExpire = 1,
+                MonthsUntilOrderExpire = 2,
+            };
+
+            // act
+            var uut = new OrderRepository(null, null, null, null);
+            var result = uut.GetLimitPriceValidation(order, brokerSetup, newLimitPrice);
+
+            // assert
+            Assert.Equal(expected, string.IsNullOrEmpty(result));
+        }
+
         private static OrderRepository GetMockedOrderRepository(
-            Order order,
-            DateTime exchangeNextOpenDate,
-            CompanyBroker brokerSetup,
-            string cannotCancelReason,
-            CancelOrderResult fixCancelResult,
+            Order order = null,
+            DateTime? exchangeNextOpenDate = null,
+            CompanyBroker brokerSetup = null,
+            string cannotCancelReason = null,
+            CancelOrderResult fixCancelResult = null,
             IFIXService fixService = null)
         {
             var uut = Substitute.For<OrderRepository>(null, fixService, null, null);
             // mocks
             uut.GetOrderByIdForEquityHolder(default, default, default)
                 .ReturnsForAnyArgs(order);
-            uut.GetNextExchangeOpenDateTime(default).ReturnsForAnyArgs(exchangeNextOpenDate);
+            uut.GetNextExchangeOpenDateTime(default).ReturnsForAnyArgs(exchangeNextOpenDate.GetValueOrDefault());
             uut.GetBrokerSetupForOrders(default, default).ReturnsForAnyArgs(brokerSetup);
             uut.CheckIfOrderCanBeCancelled(default, default, default).ReturnsForAnyArgs(cannotCancelReason);
             uut.CancelFixOrder(default, default).ReturnsForAnyArgs(fixCancelResult);

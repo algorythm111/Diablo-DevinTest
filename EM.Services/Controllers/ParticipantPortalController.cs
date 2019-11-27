@@ -175,8 +175,10 @@ namespace EM.Services.Controllers
             int equityHolderId = SessionVars.ProxyEquityHolderID;
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
+            var host = Request.GetOwinContext().Request.Uri.GetLeftPart(UriPartial.Authority);
+            var suid = SessionVars.SUID;
 
-            ISaveResult result = _longSharesRepository.UpdateLongSharesOrder(dto, equityHolderId, companyId, role);
+            ISaveResult result = _longSharesRepository.UpdateLongSharesOrder(dto, equityHolderId, companyId, role, host, suid);
             return Request.CreateResponse(result);
         }
 

@@ -23,7 +23,6 @@ using EM.Entities.LongShares;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using Hangfire;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -63,6 +62,8 @@ namespace EM.Entities.Repositories
         public const string LS_FEATURE_DISABLED = "LSFeatureDisabled";
         public const string LOT_SALE_NOT_FOUND = "LSSaleNotFound";
         public const string LOT_SALE_CANNOT_CANCEL = "LSSaleCannotBeCancelled";
+        public const string LOT_SALE_CANNOT_UPDATE = "LSSaleOrderCannotBeUpdated";
+        public const string LOT_SALE_ORDER_UPDATE_INVALID_REQUEST = "LSSaleOrderUpdateInvalidRequest";
 
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
@@ -1259,7 +1260,7 @@ namespace EM.Entities.Repositories
         public ISaveResult CancelLongShareSaleOrder(
             decimal orderId, decimal equityHolderId, decimal companyId, RoleEnum role)
         {
-            // check for feature flag?
+            // check for feature flag
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
                 Log.Warn($"{nameof(CancelLongShareSaleOrder)} LS feature disabled for eqid {equityHolderId}");
@@ -1270,8 +1271,8 @@ namespace EM.Entities.Repositories
 
             LotSaleInfo lsSaleInfo = GetLotSaleInfo(orderId);
 
-            // validate lot sale transaction is in the cancellable state
-            string cancellableTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
+            // validate lot sale transaction is in the updateable state
+            string updateableTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
             bool isValidLSSaleOrder = lsSaleInfo?.SaleRecords != null &&
                 lsSaleInfo.SaleRecords.All(t =>
                     t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
@@ -1285,7 +1286,7 @@ namespace EM.Entities.Repositories
                 return errorResult;
             }
 
-            if (lsSaleInfo.SaleRecords.All(t => t.STATUS != cancellableTrxStatus))
+            if (lsSaleInfo.SaleRecords.All(t => t.STATUS != updateableTrxStatus))
             {
                 Log.Warn($"LS Sale transaction order {orderId} not in a cancellable state");
                 var errorResult = new SaveResult();
@@ -1308,9 +1309,63 @@ namespace EM.Entities.Repositories
             return new SaveResult();
         }
 
-        public ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, int equityHolderId, int companyId, RoleEnum role)
+        public ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, int equityHolderId, int companyId, RoleEnum role, string webserviceHost, string suid)
         {
-            throw new NotImplementedException();
+            if (dto == null)
+            {
+                Log.Warn($"{nameof(UpdateLongSharesOrder)} invalid requiest for eqid {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LOT_SALE_ORDER_UPDATE_INVALID_REQUEST);
+                return errorResult;
+            }
+
+            // check for feature flag
+            if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(UpdateLongSharesOrder)} LS feature disabled for eqid {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LS_FEATURE_DISABLED);
+                return errorResult;
+            }
+
+            LotSaleInfo lsSaleInfo = GetLotSaleInfo(dto.OrderId);
+
+            // validate lot sale transaction is in the updateable state
+            string updateableTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
+            bool isValidLSSaleOrder = lsSaleInfo?.SaleRecords != null &&
+                lsSaleInfo.SaleRecords.All(t =>
+                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
+                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId);
+
+            if (!isValidLSSaleOrder)
+            {
+                Log.Warn($"LS Sale transaction order {dto.OrderId} not found for {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LOT_SALE_NOT_FOUND);
+                return errorResult;
+            }
+
+            if (lsSaleInfo.SaleRecords.All(t => t.STATUS != updateableTrxStatus))
+            {
+                Log.Warn($"LS Sale transaction order {dto.OrderId} not in a updateable state");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LOT_SALE_CANNOT_UPDATE);
+                return errorResult;
+            }
+
+            var changeResult = _orderRepository.ChangeLimitOrder(
+                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice);
+            if (!changeResult.Success)
+            {
+                var errMsg = $"Validation: {changeResult.ValidationError}, Fix code: {changeResult.FixErrorCode}, Fix error: {changeResult.FixErrorMessage}";
+                Log.Warn($"LS Sale transaction order {dto.OrderId} failed to update limit. {errMsg}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(errMsg);
+                return errorResult;
+            }
+            context.SaveChanges();
+
+            return new SaveResult();
         }
 
         public string ExportAllLongShares(int companyId, int roleId)

@@ -211,12 +211,10 @@ namespace EM.Entities.Repositories
                 return OrderServiceConstProvider.InvalidNewLimitPriceRequested;
             }
 
-            if (brokerSetup?.TickSizeEnabled ?? false)
-            {
-                return null;
-            }
-
-            if (brokerSetup.TickSize > 0 && newLimitPrice % brokerSetup.TickSize.GetValueOrDefault() > 0)
+            bool checkForPriceIncrement = brokerSetup?.TickSizeEnabled ?? false;
+            if (checkForPriceIncrement && 
+                brokerSetup.TickSize > 0 &&
+                newLimitPrice % brokerSetup.TickSize.GetValueOrDefault() > 0)
             {
                 return OrderServiceConstProvider.NewLimitPriceTickSizeError;
             }
