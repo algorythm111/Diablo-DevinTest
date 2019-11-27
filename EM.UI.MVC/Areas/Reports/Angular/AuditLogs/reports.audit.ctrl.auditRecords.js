@@ -109,14 +109,14 @@
             }); 
         };
 
-        vm.detailsCompare = function () {
+        vm.detailsCompare = function() {
             if ($scope.selectedRows.rows.length !== 2) {
                 uiAlertsService.clearAlerts();
-                uiAlertsService.addNew("validation", null, "Max/Min two records must be selected for compare operation.");
+                uiAlertsService.addNew("validation", null, "Must select at least one (maximum of two) records for comparison.");
                 return;
             }
             vm.documentDetail($scope.selectedRows.rows, true);
-        }
+        };
 
         vm.actionList = [
             {
@@ -124,7 +124,7 @@
                 action: vm.detailsCompare,
                 safeForReadOnly: true
             }
-        ]
+        ];
 
         if(!vm.service.nodeSelected) {
             $state.go('Filters');

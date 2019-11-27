@@ -923,6 +923,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToAuditSectionDTOProfile());
                 config.AddProfile(new ToAuditTypeDTOProfile());
                 config.AddProfile(new ToAuditNodeDTOProfile());
+                config.AddProfile(new ToAuditTabCountDTOProfile());
 
                 //Partner Integrations
                 config.AddProfile(new ToPartnerDTOProfile());

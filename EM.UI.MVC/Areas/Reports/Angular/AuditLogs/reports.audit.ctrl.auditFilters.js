@@ -19,20 +19,41 @@
             vm.service.isInitialized = false;
             vm.service.treePlugin.setData(vm.service.treeSelected).initialize();
             vm.service.treePlugin.getZoomListener().scaleTo(vm.service.treePlugin.getSvg(), 1.20);
-            vm.expandNodes();
             vm.service.nodeSelected = null;
+            vm.expandNodes();
             vm.service.isInitialized = true;
         };
 
         vm.expandNodes = function() {
+            var selectRootEvent = null;
+
             // Expand out the tree structure
             vm.service.treePlugin.getNodes().forEach(function (node) {
                 vm.service.treePlugin.expand(node);
+                
+                // if there was no node already selected, select the root by default
                 if (vm.service.nodeSelected && node.data.name === vm.service.nodeSelected.nodeDataItem.data.name) {
                     node.selected = true;
+                } else if (!vm.service.nodeSelected && node.data.id === 0){
+                    selectRootEvent = {
+                        type: 'collapse',
+                        doNotCenter: true,
+                        continue: false,
+                        nodeDataItem: node,
+                        nodeDataItemIndex: 0,
+                        nodeDataItems: vm.service.treePlugin.getNodes(),
+                        preventDefault: function preventDefault() {
+                            event.continue = false;
+                        }
+                    };
                 } 
             });
+
             vm.service.treePlugin.update(vm.service.treePlugin.getRoot());
+
+            if (selectRootEvent) {
+                vm.service.treePlugin.emit('nodeClick', selectRootEvent);
+            }
         };
 
         vm.clearFilters = function() {
@@ -80,25 +101,27 @@
                     return data.name;
                 })
                 .setMinScale(0)
-                .on("nodeClick", function(event) {
-                        this.removeSelection(this.getRoot());
-                        event.nodeDataItem.selected = true;
+                .on("nodeClick", function (event) {
+                    this.removeSelection(this.getRoot());
+                    event.nodeDataItem.selected = true;
+                    if (!event.doNotCenter) {
                         this.centerNode(event.nodeDataItem);
-                        this.update();
-                        if (event.nodeDataItem.data.id === vm.oldVal) {
-                            $("#audit-Container").find('.node.selected').off("dblclick")
-                                .on("dblclick", function() {
-                                        vm.service.nextStep(event);
-                                    });
-                        } else {
-                            vm.oldVal = event.nodeDataItem.data.id;
-                        }
-                        vm.service.nodeSelected = event;
-                        vm.buildFilters();
-                        if (event.type === 'collapse') {
-                            event.continue = false;
-                        }
-                    })
+                    }
+                    this.update();
+                    if (event.nodeDataItem.data.id === vm.oldVal) {
+                        $("#audit-Container").find('.node.selected').off("dblclick")
+                            .on("dblclick", function() {
+                                    vm.service.nextStep(event);
+                                });
+                    } else {
+                        vm.oldVal = event.nodeDataItem.data.id;
+                    }
+                    vm.service.nodeSelected = event;
+                    vm.buildFilters();
+                    if (event.type === 'collapse') {
+                        event.continue = false;
+                    }
+                })
                 .initialize();
             // Set tree scale 
             vm.service.treePlugin.getZoomListener().scaleTo(vm.service.treePlugin.getSvg(), 1.20);

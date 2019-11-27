@@ -25,10 +25,10 @@
                 <div class="col-sm-12">
                     <ul class="nav nav-tabs nav-tabs-title float-left" role="tablist">
                         <li role="presentation">
-                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Filters') ? 'tab-title-active': ''">1. SET FILTERS</a>
+                            <a id="filters" role="tab" ng-class="headerCtrl.service.currentState.includes('Filters') ? 'tab-title-active': ''" ng-click="headerCtrl.service.previousStep()">1. SET FILTERS</a>
                         </li>
                         <li role="presentation">
-                            <a role="tab" ng-class="headerCtrl.service.currentState.includes('Records') ? 'tab-title-active': ''">2. VIEW RECORDS</a>
+                            <a id="records" role="tab" ng-class="headerCtrl.service.currentState.includes('Records') ? 'tab-title-active': ''">2. VIEW RECORDS</a>
                         </li>
                     </ul>
                     <button type="button"

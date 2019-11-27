@@ -18,4 +18,10 @@ namespace EM.DTO.Audits
         public string DefaultSelect { get; set; }
         public string Join { get; set; }
     }
+
+    public class AuditTabCountDTO
+    {
+        public int NodeId { get; set; }
+        public int Count { get; set; }
+    }
 }

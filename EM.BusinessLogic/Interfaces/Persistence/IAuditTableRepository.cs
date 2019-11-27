@@ -15,6 +15,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         
         int GetDeveloperOperationsAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null);
         int GetAuditTableRecordsCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null);
+        List<AuditTabCount> GetOpenTabCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null);
 
         dynamic GetDeveloperOperationsAuditTableDetail(int auditId);
 

@@ -17,12 +17,27 @@
 
         vm.nextStep = function() {
             uiAlertsService.clearAlerts();
+            vm.removeBlankFilters();
             $state.go("Records");
         };
 
         vm.previousStep = function() {
             uiAlertsService.clearAlerts();
             $state.go("Filters");
+        };
+
+        vm.hasFilterValues = function () {
+            return Object.keys(vm.filterValues).length > 0;
+        };
+
+        vm.removeBlankFilters = function() {
+            var tempFilterValues = {};
+            angular.forEach(vm.filterValues, function (value, key) {
+                if (value) {
+                    tempFilterValues[key] = value;
+                }
+            });
+            vm.filterValues = tempFilterValues;
         };
 
         vm.loadColumnDef = function () {

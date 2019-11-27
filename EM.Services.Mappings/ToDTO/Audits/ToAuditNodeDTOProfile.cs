@@ -17,4 +17,18 @@ namespace EM.Services.Mappings.ToDTO.Audits
             Mapper.CreateMap<AuditNode, AuditNodeDTO>();
         }
     }
+
+    /// <summary>
+    /// AuditTabCount to AuditTabCountTO
+    /// </summary>
+    public class ToAuditTabCountDTOProfile : Profile
+    {
+        /// <summary>
+        /// Automapper configuration
+        /// </summary>
+        protected override void Configure()
+        {
+            Mapper.CreateMap<AuditTabCount, AuditTabCountDTO>();
+        }
+    }
 }

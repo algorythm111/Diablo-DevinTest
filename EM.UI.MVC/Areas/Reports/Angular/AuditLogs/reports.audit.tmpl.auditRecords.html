@@ -18,8 +18,41 @@
         </div>
     </div>
 </div>-->
+
+
+<!-- filters-->
+<button ng-repeat="(key, value) in ctrl.service.filterValues" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.service.previousStep()">
+    {{key | uppercase}}: {{value}} <i class="fa fa-times"></i>
+</button>
+
+<button ng-if="!ctrl.service.hasFilterValues()" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.service.previousStep()">
+    NO FILTERS <i class="fa fa-times"></i>
+</button>
+
+<!-- tabs for each audit table that has data -->
+<ul id="auditRecordTabs" class="nav nav-tabs">
+    <li class="nav-item">
+        <a class="nav-link active" href="#">{{ctrl.service.nodeSelected.nodeDataItem.data.table | uppercase}}</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link">AH_SOME_OTHER_TABLE</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link">AH_LOREM_IPSUM</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link">AH_DOLOR_SIGNET</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link">AH_LOREM_IPSUM</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link">AH_DOLOR_SIGNET</a>
+    </li>
+</ul>
+
 <div class="tabbedList">
-    <list-page name="Audit Records for {{ctrl.service.nodeSelected.nodeDataItem.data.table}}"
+    <list-page name="Audit Records for {{ctrl.service.nodeSelected.nodeDataItem.data.table | uppercase}}"
                dataPager="ctrl.dataPager"
                actionlist="ctrl.actionList"
                columndefs="ctrl.columnDefs"

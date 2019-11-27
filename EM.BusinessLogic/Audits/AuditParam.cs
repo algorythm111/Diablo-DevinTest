@@ -20,4 +20,10 @@ namespace EM.BusinessLogic.Audits
         public string Join { get; set; }
     }
 
+    public class AuditTabCount
+    {
+        public int NodeId { get; set; }
+        public int Count { get; set; }
+    }
+
 }
