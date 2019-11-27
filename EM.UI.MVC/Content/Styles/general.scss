@@ -533,7 +533,9 @@ div[id="reports.audit"] {
         &.nav-tabs > li a {
             background-color: #eeeeee;
             border: 1px solid #cccccc;
-            color: #455A64;
+            color: $certent-text-light;
+            font-size: .8em;
+            font-weight: bold;
 
             &:hover {
                 background-color: #b0bec5 !important;
@@ -542,7 +544,7 @@ div[id="reports.audit"] {
 
             &.active:hover {
                 background-color: #ffffff !important;
-                color: #455A64;
+                color: $certent-contrast;
                 cursor: default;
             }
 
@@ -575,13 +577,40 @@ div[id="reports.audit"] {
     }
 }
 
+#auditCompareModal {
+    h1 {
+        font-weight: bold;
+        margin-bottom: 30px;
+    }
+
+    .form-control[disabled], .form-control[readonly], fieldset[disabled] .form-control {
+        background-color: #ffffff;
+    }
+
+
+    .audit-compare {
+        .form-control[disabled], .form-control[readonly], fieldset[disabled] .form-control {
+            background-color: rgba($certent-primary, .15);
+        }
+
+        .control-label {
+            color: $certent-primary;
+        }
+
+        h3 {
+            color: $certent-primary;
+            margin-top: 25px;
+        }
+    }
+}
+
 .audit-container {
     height: 600px;
 }
 
-.audit-compare {
-    background-color: rgba(0, 0, 0, 0.2);
-}
+
+
+
 
 .audit-filter-tag {
     margin: 0 5px 10px 0;

@@ -270,7 +270,7 @@ namespace EM.Entities.Repositories
                 Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters),
                 Name = a.NAME,
                 TableName = a.TABLENAME
-            }).ToList();
+            }).Where(a => a.Count > 0).ToList();
 
             return nodes;
         }

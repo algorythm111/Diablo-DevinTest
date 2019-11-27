@@ -35,44 +35,48 @@
             var columns = [];
             var entityKeys = rowEntity;
             var keys = vm.service.nodeSelected.nodeDataItem.data.keys;
+            var canCompare = true;
 
             if (isCompare) {
                 entityKeys = rowEntity[0];
                 keys.forEach(function (item){
                     if (rowEntity[0][item] !== rowEntity[1][item]) {
-                        uiAlertsService.addNew("validation", null, "Comparison only is allowed for related rectords. Primary keys don't match.");
+                        uiAlertsService.addNew("validation", null, "Selected records are not related.  Comparison is only allowed for records with common ancestry.");
+                        canCompare = false;
                         return;
                     }
                 });
             } 
 
-            Object.keys(entityKeys).forEach(function (val) {
-                if (!['$$hashKey', 'roW_NUMBER'].includes(val)) {
-                    columns.push(val);
-                }
-            });
-
-            $uibModal.open({
-                templateUrl: "/em/Areas/Reports/Angular/AuditLogs/reports.audit.modal.auditRecordDetails.html",
-                controller: "auditRecordDetailsController",
-                controllerAs: "ctrl",
-                keyboard: false,
-                size: 'medium',
-                resolve: {
-                    records: function () {
-                        return rowEntity;
-                    },
-                    columns: function () {
-                        return columns;
-                    },
-                    isCompare: function () {
-                        return isCompare;
-                    },
-                    keys: function () {
-                        return keys;
+            if (canCompare) {
+                Object.keys(entityKeys).forEach(function (val) {
+                    if (!['$$hashKey', 'roW_NUMBER'].includes(val)) {
+                        columns.push(val);
                     }
-                }
-            });
+                });
+
+                $uibModal.open({
+                    templateUrl: "/em/Areas/Reports/Angular/AuditLogs/reports.audit.modal.auditRecordDetails.html",
+                    controller: "auditRecordDetailsController",
+                    controllerAs: "ctrl",
+                    keyboard: false,
+                    size: 'medium',
+                    resolve: {
+                        records: function () {
+                            return rowEntity;
+                        },
+                        columns: function () {
+                            return columns;
+                        },
+                        isCompare: function () {
+                            return isCompare;
+                        },
+                        keys: function () {
+                            return keys;
+                        }
+                    }
+                });
+            }
         };
         
         vm.dataPager = function(pageSize, pageNum, asOfDate, filters, sort) { 
