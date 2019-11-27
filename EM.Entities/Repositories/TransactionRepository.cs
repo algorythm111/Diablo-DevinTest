@@ -113,6 +113,7 @@ namespace EM.Entities.Repositories
                 transaction.SequenceNumber = entity.SequenceNumber;
                 transaction.ClientSequenceNumber = entity.ClientSequenceNumber;
                 transaction.EquityHolder = entity.EquityHolder;
+                transaction.EquityHolder.Id = entity.EquityHolder.EquityHolderId.ToInt();
                 transaction.GrantNumber = entity.GrantNumber;
                 transaction.GrantDate = entity.GrantDate;
                 transaction.SharesGranted = entity.SharesGranted;
@@ -170,6 +171,7 @@ namespace EM.Entities.Repositories
                         ClientSequenceNumber = null,
                         EquityHolder = new EquityHolder
                         {
+                            EquityHolderId = x.EMS_RS_AWARD.EQUITYHOLDERID.Value,
                             EquityHolderCode = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
                             FirstName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.FIRSTNAME),
                             MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
@@ -210,6 +212,7 @@ namespace EM.Entities.Repositories
                         ClientSequenceNumber = x.CLIENTSEQUENCENO,
                         EquityHolder = new EquityHolder
                         {
+                            EquityHolderId = x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID.Value,
                             EquityHolderCode = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
                             FirstName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID).Max(y => y.FIRSTNAME),
                             MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
@@ -3791,7 +3794,7 @@ namespace EM.Entities.Repositories
                                    EquityHolder = new EquityHolder()
                                    {
                                         EquityHolderCode = entity.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                                        EquityHolderId = entity.EMS_EQUITYHOLDER.EQUITYHOLDERID.ToInt(),
+                                        EquityHolderId = entity.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                                         FirstName = entity.EMS_EQUITYHOLDER.FIRSTNAME,
                                         LastName = entity.EMS_EQUITYHOLDER.LASTNAME,
                                         MiddleName = entity.EMS_EQUITYHOLDER.MIDDLENAME,
