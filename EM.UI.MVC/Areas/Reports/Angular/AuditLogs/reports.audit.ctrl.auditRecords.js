@@ -69,24 +69,8 @@
 
             vm.service.loadColumnDef().then(function (results) {
                 results.data.forEach(function (item) {
-                    var column;
-                    if (item.columN_NAME.toLowerCase() === 'transdate') {
-                        column = {
-                            field: item.columN_NAME.toLowerCase(),
-                            displayName: item.columN_NAME,
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            cellFilter: "date: MM/dd/yyyy",
-                            type: "date",
-                            cellClass: 'grid-align-center',
-                            headerCellClass: 'grid-align-center',
-                            filterCellFiltered: true,
-                            minWidth: 150,
-                            width: "*"
-                        };
-                    } else {
-                        column = {
+                    vm.columnDefs.push(
+                        {
                             field: item.columN_NAME.toLowerCase(),
                             displayName: item.columN_NAME,
                             visible: true,
@@ -94,9 +78,8 @@
                             enableColumnMenu: false,
                             minWidth: 150,
                             width: "*"
-                        };
-                    }
-                    vm.columnDefs.push(column);
+                        }
+                    );
                });
             }).catch(function(){}
             ).finally(function(){
