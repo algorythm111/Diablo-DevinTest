@@ -23,19 +23,24 @@
         vm.filters = {};
         $scope.selectedRows = { rows: [] };
         vm.tabs = [];
-        vm.activeTab = null;
-        vm.service.isInitalized = false;
+        vm.service.isInitialized = false;
 
-        //vm.updateSelectedTable = function () {
-        //    $state.reload();
-        //}
+        vm.reloadList = function () {
+            $state.reload();
+        }
         
         vm.documentDetail = function (rowEntity, isCompare) {
             uiAlertsService.clearAlerts();
             var columns = [];
             var entityKeys = rowEntity;
-            var keys = vm.service.nodeSelected.nodeDataItem.data.keys;
-            var canCompare = true;
+            var keys = [];
+            var canCompare = true; 
+
+            vm.service.treePlugin.getNodes().forEach(function (node) {
+                if (node.data.nodeId === vm.service.activeTab) {
+                    keys = node.data.keys;
+                }
+            });
 
             if (isCompare) {
                 entityKeys = rowEntity[0];
@@ -83,31 +88,12 @@
             if (!filters) {
                 filters = vm.filters;
             }
-            var promise = vm.service.loadAuditRecords(pageSize, pageNum, filters, sort);
+            var promise = vm.service.loadAuditRecords(vm.service.activeTab, pageSize, pageNum, filters, sort);
             return promise;
         };
 
-        vm.init = function() {
-            uiAlertsService.clearAlerts();
-            // Remove cached data
-            var storagePrefix = "ui-grid-" + $location.absUrl();
-            $sessionStorage[storagePrefix] = {
-                availableCols: [],
-                columnDefs: [],
-                selectedCols: []
-            };
-
-            Object.entries(vm.service.filterValues).forEach(function(keyVal) {
-                if (keyVal[0] && keyVal[1] && (vm.service.nodeSelected.nodeDataItem.data.keys.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0]))) {
-                    if (keyVal[0] === "transdate") {
-                        vm.filters[keyVal[0]] = keyVal[1];
-                    } else {
-                        vm.filters[keyVal[0]] = [keyVal[1]];
-                    }
-                } 
-            });
-
-            vm.service.loadColumnDef().then(function (results) {
+        vm.columnDef = function (tableName) {
+            vm.service.loadColumnDef(tableName).then(function (results) {
                 vm.columnDefs.length = 0;
                 results.data.forEach(function (item, index) {
                     vm.columnDefs.push(
@@ -122,16 +108,46 @@
                         }
                     );
                 });
-            }).catch(function(err){}
-            );
+            }).catch(function(err){
+                vm.service.isInitialized = true;
+            });
+        };
 
-            vm.service.loadTabCounts(vm.filters).then(function (results) {
+        vm.removeCachedColumns = function () {
+            var storagePrefix = "ui-grid-" + $location.absUrl();
+            $sessionStorage[storagePrefix] = {
+                availableCols: [],
+                columnDefs: [],
+                selectedCols: []
+            };
+        }
+
+        vm.init = function() {
+            uiAlertsService.clearAlerts();
+            vm.removeCachedColumns();
+
+            Object.entries(vm.service.filterValues).forEach(function(keyVal) {
+                if (keyVal[0] && keyVal[1] && (vm.service.nodeSelected.nodeDataItem.data.keys.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0]))) {
+                    if (keyVal[0] === "transdate") {
+                        vm.filters[keyVal[0]] = keyVal[1];
+                    } else {
+                        vm.filters[keyVal[0]] = [keyVal[1]];
+                    }
+                } 
+            });
+
+            vm.service.loadTabCounts(vm.service.nodeSelected.nodeDataItem.data.nodeId, vm.filters).then(function (results) {
                 vm.tabs = results.data;
-                vm.activeTab = vm.tabs[0].nodeId;
+                var currName = "";
+                vm.tabs.forEach(function (item) {
+                    if (item.nodeId == vm.service.activeTab) {
+                        currName = item.tableName;
+                    }
+                });
+                vm.columnDef(currName);
+                vm.service.isInitialized = true;
             }).catch(function (err) {
 
-            }).finally(function () {
-                vm.service.isInitalized = true;
             });
         };
 
@@ -152,8 +168,9 @@
             }
         ];
 
-        vm.changeTab = function (table) {
-            vm.activeTab = table;
+        vm.changeTab = function (tab) {
+            vm.service.activeTab = tab.nodeId;
+            vm.reloadList();
         };
 
         if(!vm.service.nodeSelected) {

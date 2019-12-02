@@ -600,9 +600,17 @@ namespace EM.Entities.Repositories
                 {
                     if (filter.Value != null && filter.Value.Any())
                     {
-                        sql.Append(result.Length == 0
-                            ? $" {filter.Key} = {filter.Value}"
-                            : $" and {filter.Key} = {filter.Value}");
+                        if (filter.Key.ToUpper().Contains("DATE")) {
+                            result.Append(result.Length == 0
+                                ? $" {filter.Key} = to_date('{filter.Value}', 'mm/dd/yyyy')"
+                                : $" and {filter.Key} = to_date('{filter.Value}', 'mm/dd/yyyy')");
+                        }
+                        else
+                        {
+                            result.Append(result.Length == 0
+                                ? $" {filter.Key} = {filter.Value}"
+                                : $" and {filter.Key} = {filter.Value}");
+                        }
                     }
                 }
                 sql.Append(result.ToString());

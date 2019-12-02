@@ -11,6 +11,7 @@
         vm.nodeSelected = null;
         vm.typeSelected = null;
         vm.treeSelected = null;
+        vm.activeTab = null;
         vm.treeTypes = {};
         vm.filterTypes = {};
         vm.filterValues = {};
@@ -18,6 +19,7 @@
         vm.nextStep = function() {
             uiAlertsService.clearAlerts();
             vm.removeBlankFilters();
+            vm.activeTab = vm.nodeSelected.nodeDataItem.data.nodeId;
             $state.go("Records");
         };
 
@@ -40,25 +42,25 @@
             vm.filterValues = tempFilterValues;
         };
 
-        vm.loadColumnDef = function () {
-            return vm.gateway.getColumnDefinitions(vm.tableSelected);
+        vm.loadColumnDef = function (tableName) {
+            return vm.gateway.getColumnDefinitions(tableName);
         };
 
-        vm.loadAuditRecords = function (pageSize, pageNum, filters, sort) {
-            return vm.gateway.getAuditRecords(pageSize, pageNum, vm.nodeSelected.nodeDataItem.data.nodeId, JSON.stringify(filters), sort);
+        vm.loadAuditRecords = function (nodeId, pageSize, pageNum, filters, sort) {
+            return vm.gateway.getAuditRecords(pageSize, pageNum, nodeId, JSON.stringify(filters), sort);
         };
 
         vm.loadAuditTypes = function () {
             return vm.gateway.getAuditTypes();
         };
 
-        vm.loadTabCounts = function(filters) {
-            return vm.gateway.getTabCounts(vm.nodeSelected.nodeDataItem.data.nodeId, filters);
+        vm.loadTabCounts = function(nodeId, filters) {
+            return vm.gateway.getTabCounts(nodeId, filters);
         };
 
 
-        vm.loadCurrentRecord = function (filters) {
-            return vm.gateway.getCurrentRecord(vm.nodeSelected.nodeDataItem.data.nodeId, filters);
+        vm.loadCurrentRecord = function (nodeId, filters) {
+            return vm.gateway.getCurrentRecord(nodeId, filters);
         }
     }
 })();

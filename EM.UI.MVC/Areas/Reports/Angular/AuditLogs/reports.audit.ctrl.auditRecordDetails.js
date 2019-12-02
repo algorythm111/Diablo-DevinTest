@@ -9,23 +9,30 @@
         vm.record = records;
         vm.columns = columns;
         vm.isCompare = isCompare;
-        vm.filters = [];
+        vm.filters = {};
         vm.current = {};
+        vm.modalInitialized = false;
+        vm.deletedRecordMsg = "";
 
         keys.forEach(function (key) {
             if (isCompare) {
-                vm.filters.push({ [key]: records[0][key] });
+                vm.filters[key] = records[0][key];
             } else {
-                vm.filters.push({ [key]: records[key] });
+                vm.filters[key] = records[key];
             }
         });
 
-        vm.service.loadCurrentRecord(vm.filters).then(function (result) {
+        vm.service.loadCurrentRecord(vm.service.activeTab, vm.filters).then(function (result) {
             if (result.data) {
                 vm.current = result.data[0];
+                if (!vm.current) {
+                    vm.deletedRecordMsg = " (RECORD DELETED)"
+                }
             }
         }).catch(function (err) {
 
+        }).finally(function () {
+            vm.modalInitialized = true;
         });
 
         vm.cancel = function () {

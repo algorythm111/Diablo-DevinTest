@@ -31,8 +31,8 @@
 <ul id="auditRecordTabs" class="nav nav-tabs">
     <li ng-repeat="tab in ctrl.tabs" >
         <a id="tab-{{tab.nodeId}}" data-table="{{tab.tableName}}"
-           ng-click="ctrl.changeTab(tab.nodeId)"
-           ng-class="{'active': ctrl.activeTab === tab.nodeId}">{{tab.name | uppercase}} ({{tab.count}})</a>
+           ng-click="ctrl.changeTab(tab)"
+           ng-class="{'active': ctrl.service.activeTab === tab.nodeId}">{{tab.name | uppercase}} ({{tab.count}})</a>
     </li>
 </ul>
 
