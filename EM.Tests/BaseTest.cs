@@ -12,6 +12,8 @@ using System;
 using System.Configuration;
 using EM.Services.Providers;
 using EM.Entities.Helpers;
+using EM.BusinessLogic.Interfaces.Services;
+using EM.Entities.Repositories.Infrastructure;
 
 namespace EM.Tests
 {
@@ -195,6 +197,8 @@ namespace EM.Tests
             container.Register<TaxEnumTranslator, TaxEnumTranslator>(Lifestyle.Scoped);
             container.Register<TransactionEnumTranslator, TransactionEnumTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
+            container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
+            container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));

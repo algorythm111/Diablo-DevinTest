@@ -249,7 +249,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(LookupOptionsDTO))]
         public HttpResponseMessage GetLookupOptions()
         {
-            var options = _lookupRepository.GetLookupOptions(SessionVars.CompanyID);
+            var options = _lookupRepository.GetLookupOptions(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
             var dto = Mapper.Map<LookupOptionsDTO>(options);
             var response = Request.CreateResponse(dto);
             return response;

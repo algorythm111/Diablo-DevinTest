@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Awards;
 using EM.DTO.LongShares;
+using EM.BusinessLogic.Enums;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -28,9 +28,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult CreateLot(int companyId, int equityHolderId, int sourceId, string sourceEvent);
         ILotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto lotSalesRequest, int companyId, int equityHolderId);
         ISaveResult DeleteLot(int companyId, int lotId);
-        ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto lotSalesRequest, string suid, int companyId, int equityHolderId, int userId, string webserviceHost);
+        ILotSaleSubmittedResult SubmitLotSale(
+            LotSaleRequestDto lotSalesRequest, string suid, int companyId, int equityHolderId, int userId, string webserviceHost);
         string ExportAllLongShares(int companyId, int roleId);
         CoverResponse GetCoverResponse(int userId, string depositIds);
         bool HasCashBalance(int companyId, int equityHolderId, int exerciseId);
+        ISaveResult CancelLongShareSaleOrder(
+            decimal orderId, decimal equityHolderId, decimal companyId, RoleEnum role);
+        ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, int equityHolderId, int companyId, RoleEnum role);
+        List<LongShareOrder> GetLongShareOrders(int companyId, int equityHolderId);
+        bool HasActiveLots(int companyId, int equityholderId, int sourceId);
     }
 }

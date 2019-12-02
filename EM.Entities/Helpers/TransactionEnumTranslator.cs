@@ -370,15 +370,27 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
         }
 
+
+        /// <summary>
+        /// Convert from FIX engine 1-based Side decimal value
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
         public FixSide TranslateFixSide(decimal value)
         {
-            if (Enum.IsDefined(typeof(FixSide), value - 1))
+            var sourceEnumValue = (FixSide)(value - 1);
+            if (Enum.IsDefined(typeof(FixSide), sourceEnumValue))
             {
-                return (FixSide)value;
+                return sourceEnumValue;
             }
             throw new ArgumentException($"Unable to translate \"{value}\" to a {nameof(FixSide)} enumeration");
         }
 
+        /// <summary>
+        /// Convert to FIX engine 1-based Side decimal value
+        /// </summary>
+        /// <param name="code"></param>
+        /// <returns></returns>
         public decimal TranslateFixSide(FixSide code)
         {
             var type = typeof(FixSide);

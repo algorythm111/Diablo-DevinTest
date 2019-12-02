@@ -379,6 +379,20 @@
                         .getMarketPrice(vm.exercise.exerciseDate, vm.grant.planId, vm.grant.awardType, priceType);
                     marketPricePromise.then(function(result) {
                         vm.exercise.fmvForExerciseDate = result.value;
+                        if (["CSAR", "SSAR", "ISO", "NQSO", "PNQ"].indexOf(vm.grant.awardType) > -1 && vm.exercise.fmvForExerciseDate === 0) {
+                            if (vm.exercise.exerciseStatus === 'modeled') {
+	                            var lastKnownMarketPrice = vm.transactionSvc
+		                            .getMarketPrice(vm.exercise.exerciseDate,
+			                            vm.grant.planId,
+			                            vm.grant.awardType,
+			                            "LASTKNOWNGOOD");
+	                            lastKnownMarketPrice.then(function(result) {
+		                            vm.exercise.fmvForExerciseDate = result.value;
+	                            });
+                            } else {
+	                            vm.exercise.fmvForExerciseDate = 0;
+                            }
+                        }
                     });
                     marketPricePromise.finally(function() {
                         vm.loadingFmvForExerciseDate = false;
@@ -388,11 +402,7 @@
         }
         vm.getPriceType = function() {
             if (["CSAR", "SSAR"].indexOf(vm.grant.awardType) > -1) {
-                if (vm.exercise.exerciseStatus === "modeled") {
-                    return "SAR";
-                } else {
-                    return "LASTKNOWNGOOD";
-                }
+                return "SAR";
             } else {
                 if (["ISO", "NQSO", "PNQ"].indexOf(vm.grant.awardType) > -1) {
                     return "OTAXCOMP";

@@ -16,6 +16,9 @@
         vm.dataPager = getDataPager();
         vm.spinner = { active: false };
         vm.selectedRows = [];
+        vm.allPurchaseData = [];
+        vm.purchasesWithActiveLot = [];
+
         vm.downloadFileSvc = downloadFileSvc;
         vm.listpageSvc = listpageSvc;
 
@@ -58,6 +61,59 @@
                 $localStorage.userProfileLocal.enableLongShares;
         };
 
+        vm.dataTransformer = function (data) {
+            data.forEach(function (item) {
+                if (item.approved === "Yes") {
+                    var hasActiveLotsPromise = vm.offeringPeriodsSvc.hasActiveLots(item.equityholderId, item.id);
+                    hasActiveLotsPromise.then(function (result) {
+                        if (result.value === true) {
+                            vm.purchasesWithActiveLot.push(item.id);
+                        } 
+                    });
+                }
+            });
+            return data;
+        };
+
+        vm.hasActiveLots = function (id) {
+            if (vm.purchasesWithActiveLot.indexOf(id) >= 0) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert({
+                    type: 'warning',
+                    message: 'Some purchase is assoicated with pending or active long shares lots.  The lots must be deleted first to complete this action.'
+                });
+                return true;
+            } else {
+                return false;
+            }
+        };
+
+        vm.beforeDeleteSelected = function () {
+            var proceed = true;
+            for (var item of vm.selectedRows) {
+                if (item.approved === "Yes" && vm.hasActiveLots(item.id) === true) {
+                    proceed = false;
+                    break;
+                } 
+            }
+            if (proceed) {
+                deleteSelected();
+            }
+        };
+
+        vm.beforeDeleteEntirePurchase = function () {
+            var proceed = true;
+            for (var item of vm.allPurchaseData) {
+                if (item.approved === "Yes" && vm.hasActiveLots(item.id) === true) {
+                    proceed = false;
+                    break;
+                }
+            }
+            if (proceed) {
+                deleteEntirePurchase();
+            }
+        };
+
         vm.preApprovePurchase = function () {
             if (vm.isLongSharesEnabled()) {
                 $confirm({ text: "Share lots will be created.  Lots must be pushed to broker for allocation to participants’ accounts." },
@@ -69,8 +125,12 @@
                 approvePurchase(null);
             }
         };
-        vm.preApproveSelectedPurchase =function() {
-            $confirm({ text: "Do you want to approve selected purchase(s)?" },  { size: "sm" })
+        vm.preApproveSelectedPurchase = function () {
+            var confirmMessage = "Do you want to approve selected purchase(s)?";
+            if (vm.isLongSharesEnabled()) {
+                confirmMessage = "Share lots will be created.  Lots must be pushed to broker for allocation to participants’ accounts.  Do you want to approve selected purchase(s)?";
+            }
+            $confirm({ text: confirmMessage },  { size: "sm" })
                 .then(function () {
                     uiAlertsService.clearAlerts();
                     vm.spinner.active = true;
@@ -102,12 +162,12 @@
             },
             {
                 displayName: "DELETE SELECTED",
-                action: deleteSelected,
+                action: vm.beforeDeleteSelected,
                 safeForReadOnly: false
             },
             {
                 displayName: "DELETE ENTIRE PURCHASE",
-                action: deleteEntirePurchase,
+                action: vm.beforeDeleteEntirePurchase,
                 safeForReadOnly: false,
                 disabled: true
             }, 
@@ -213,6 +273,7 @@
                     //}
                     dataList = result.data;
                     dataresult = result;
+                    vm.allPurchaseData = dataList;
 
                     var containsApprovedpurchase = 0;
                     dataList.forEach(function (item) {
@@ -275,7 +336,12 @@
             });
         }
         function deleteEntirePurchase() {
-            $confirm({ text: "Are you sure you want to delete the entire purchase?\n\n Warning: Contributions entered after this purchase will be removed " },
+            var confirmMessage = "Are you sure you want to delete the entire purchase?\n\n Warning: Contributions entered after this purchase will be removed";
+            if (vm.isLongSharesEnabled()) {
+                confirmMessage = "Are you sure you want to delete the entire purchase?\n\n Warning: Contributions entered, and long shares lots created after this purchase will be removed";
+            }
+
+            $confirm({ text: confirmMessage },
                 { size: "sm" })
                 .then(function () {
                     uiAlertsService.clearAlerts();
@@ -382,7 +448,12 @@
         }
 
         function deleteSelected() {
-            $confirm({ text: "Are you sure you want to delete the selected purchase(s)?\n\nWarning: Contributions entered after this purchase will be removed " },
+            var confirmMessage = "Are you sure you want to delete the selected purchase(s) ?\n\nWarning: Contributions entered after this purchase will be removed ";
+            if (vm.isLongSharesEnabled()) {
+                confirmMessage = "Are you sure you want to delete the selected purchase?\n\n Warning: Contributions entered, and long shares lots created after this purchase will be removed";
+            }
+
+            $confirm({ text: confirmMessage },
              { size: "sm" })
              .then(function () {
                  uiAlertsService.clearAlerts();
@@ -391,11 +462,11 @@
                  var alert = {
                      type: 'info',
                      message: 'Deleting ' + vm.selectedRows.length + ' purchase(s)...'
-                 }
+                 };
                  var alert2 = {
                      type: 'danger',
                      message: ''
-                 }
+                 };
                  uiAlertsService.addNewAlert(alert);
                  var promises = [];
                  var selectedDeletedRows = 0;
