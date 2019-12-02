@@ -9,6 +9,6 @@ namespace EM.DTO.LongShares
     public class UpdateLongSharesOrderDto
     {
         public decimal OrderId { get; set; }
-        public decimal? NewLimitPrice { get; set; }
+        public decimal NewLimitPrice { get; set; }
     }
 }

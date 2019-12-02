@@ -22,5 +22,19 @@ namespace EM.BusinessLogic.Orders
         public string STATUSMESSAGE { get; set; }
         public OrderActionType ACTION { get; set; }
         public DateTime ORDEREXPIRATIONDATE { get; set; }
+        public decimal? REQUESTEDLIMITPRICE { get; set; }
+
+        public decimal ORDSEQUENCENO { get; set; }
+        public decimal ORDERTYPEID { get; set; }
+        public OrderTransactionTypeCode TRANSACTIONTYPECODE { get; set; }
+        public bool CANCELREJECTED { get; set; }
+        public string ACCOUNTNUMBER { get; set; }
+        public decimal? ADVISORID { get; set; }
+        public DateTime CREATEDATETIME { get; set; }
+        public decimal EQUITYHOLDERID { get; set; }
+        public decimal REQUESTEDSHAREQUANTITY { get; set; }
+        public decimal SECURITYID { get; set; }
+        public string TICKERSYMBOL { get; set; }
+        public decimal? FIXORDERID { get; set; }
     }
 }

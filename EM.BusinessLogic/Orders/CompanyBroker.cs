@@ -12,6 +12,8 @@
         public decimal CompanyBrokerId { get; set; }
         public bool CanChangeLimitOrder { get; set; }
         public bool SupressFixMessage { get; set; }
+        public int MonthsUntilOrderExpire { get; set; }
+        public int DaysUntilOrderExpire { get; set; }
 
         public CompanyBroker()
         { }

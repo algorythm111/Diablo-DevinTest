@@ -175,8 +175,10 @@ namespace EM.Services.Controllers
             int equityHolderId = SessionVars.ProxyEquityHolderID;
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
+            var host = Request.GetOwinContext().Request.Uri.GetLeftPart(UriPartial.Authority);
+            var suid = SessionVars.SUID;
 
-            ISaveResult result = _longSharesRepository.UpdateLongSharesOrder(dto, equityHolderId, companyId, role);
+            ISaveResult result = _longSharesRepository.UpdateLongSharesOrder(dto, equityHolderId, companyId, role, host, suid);
             return Request.CreateResponse(result);
         }
 
@@ -193,9 +195,11 @@ namespace EM.Services.Controllers
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
             var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
-            var orders = _longSharesRepository.GetLongShareOrders(companyId, equityHolderId);
-            var dtos = Mapper.Map<List<LongShareOrderDto>>(orders);
-            return Ok(new LongShareOrdersApiResponse { Orders = dtos });
+            var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
+            var result = _longSharesRepository.GetLongShareOrdersAndBrokerSettings(companyId, equityHolderId, role);
+            var orderDtos = Mapper.Map<List<LongShareOrderDto>>(result.LongShareOrders);
+            var orderSettingsDto = Mapper.Map<LongSharesOrderSettingsDto>(result.BrokerOrderSettings);
+            return Ok(new LongShareOrdersApiResponse { Orders = orderDtos, OrderSettings = orderSettingsDto });
         }
     }
 }
