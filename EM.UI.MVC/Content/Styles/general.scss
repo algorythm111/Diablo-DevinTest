@@ -584,19 +584,30 @@ div[id="reports.audit"] {
     }
 }
 
-#auditCompareModal {
+.audit-compare-modal {
     h1 {
         font-weight: bold;
-        margin-bottom: 30px;
+        margin-top: 25px;
     }
 
-    .form-control[disabled], .form-control[readonly], fieldset[disabled] .form-control {
+    .form-control[readonly], fieldset[disabled] .form-control {
         background-color: #ffffff;
     }
 
+    .form-control[disabled] {
+        background-color: #eeeeee;
+    }
+
+    .compare-header {
+        margin-top: 20px;
+    }
+
+    &.modal-body {
+        height: 75vh;
+    }
 
     .audit-compare {
-        .form-control[disabled], .form-control[readonly], fieldset[disabled] .form-control {
+        .form-control[readonly], fieldset[disabled] .form-control {
             background-color: rgba($certent-primary, .15);
         }
 

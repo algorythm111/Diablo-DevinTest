@@ -12,7 +12,7 @@
         vm.filters = {};
         vm.current = {};
         vm.modalInitialized = false;
-        vm.deletedRecordMsg = "";
+        vm.currentRecordDeleted = false;
 
         keys.forEach(function (key) {
             if (isCompare) {
@@ -26,7 +26,7 @@
             if (result.data) {
                 vm.current = result.data[0];
                 if (!vm.current) {
-                    vm.deletedRecordMsg = " (RECORD DELETED)"
+                    vm.currentRecordDeleted = true;
                 }
             }
         }).catch(function (err) {
@@ -35,9 +35,9 @@
             vm.modalInitialized = true;
         });
 
-        vm.cancel = function () {
+        vm.cancel = function() {
             $uibModalInstance.dismiss();
-        }
+        };
     }
 
 })();

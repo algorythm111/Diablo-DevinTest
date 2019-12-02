@@ -76,11 +76,12 @@
                 while (queue.length !== 0) {
                     var node = queue.shift();
 
-                    node.data.filters.forEach(function (filter) {
-                        if(!vm.filters.includes(filter) && (vm.isSupport || (!vm.isSupport && !filter.toUpperCase().includes("ID")))) {
+                    node.data.filters.forEach(function(filter) {
+                        if (!vm.filters.includes(filter) &&
+                            (vm.isSupport || (!vm.isSupport && !filter.toUpperCase().includes("ID")))) {
                             vm.filters.push(filter);
-                        } 
-                    })
+                        }
+                    });
 
                     if (node.children) {
                         node.children.forEach(function (child) {
@@ -92,6 +93,15 @@
                     $scope.$apply();
                 }
             }
+        };
+
+        vm.clearNameFilters = function() {
+            delete vm.service.filterValues['firstname'];
+            delete vm.service.filterValues['lastname'];
+        };
+
+        vm.clearLoginFilter = function () {
+            delete vm.service.filterValues['ahloginid'];
         };
 
         vm.buildTree = function() {

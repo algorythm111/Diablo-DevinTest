@@ -28,18 +28,26 @@
                     </div>
                 </div>
             </div>
+            <div class="row">
+                <div class="col-sm-6 col-sm-offset-3 align-center">
+                    <button ng-disabled="!ctrl.service.nodeSelected" ng-click="ctrl.service.nextStep()" type="button" class="btn btn-primary btn-block btn-big">
+                        VIEW RECORDS
+                    </button>
+                </div>
+            </div>
+            <div class="row row-spacer"></div>
             <div class="row row-spacer"></div>
 
-            <label class="control-label">FILTER FOR RECORDS MODIFIED BY USER</label>
+            <label class="control-label">FILTER FOR RECORDS MODIFIED BY SPECIFIC USER</label>
             <div class="card">
                 <div class="card-body">
-                    
+
 
                     <div class="row">
                         <div class="col-sm-5">
-                            <label class="control-label">LOGINID</label>
+                            <label class="control-label" style="margin-top: 35px;">LOGINID</label>
                             <div class="form form-group">
-                                <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['ahloginid']" id="loginid" />
+                                <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues['ahloginid']" id="loginid" ng-change="ctrl.clearNameFilters()" />
                             </div>
                         </div>
                         <div class="col-sm-2">
@@ -49,27 +57,27 @@
                             <div class="">
                                 <label class="control-label">FIRST NAME</label>
                                 <div class="form form-group">
-                                    <input id="firstName" type="text" class="form-control input-sm"  
-                                           ng-model="ctrl.service.filterValues['firstname']" />
+                                    <input id="firstName" type="text" class="form-control input-sm"
+                                           ng-model="ctrl.service.filterValues['firstname']" ng-change="ctrl.clearLoginFilter()" />
                                 </div>
                             </div>
                             <div class="">
                                 <label class="control-label">LAST NAME</label>
                                 <div class="form form-group">
-                                    <input id="lastName" type="text" class="form-control input-sm" 
-                                           ng-model="ctrl.service.filterValues['lastname']" />
+                                    <input id="lastName" type="text" class="form-control input-sm"
+                                           ng-model="ctrl.service.filterValues['lastname']" ng-change="ctrl.clearLoginFilter()" />
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    
+
                 </div>
             </div>
             <div class="row row-spacer"></div>
             <div class="row row-spacer"></div>
 
-            <label class="control-label">FILTER FOR SPECIFIC ATTRIBUTES</label>
+            <label class="control-label">FILTER FOR ATTRIBUTES</label>
             <div class="card">
                 <div class="card-body">
                     <div class="row">
@@ -81,23 +89,15 @@
                         </div>
                     </div>
                 </div>
-
             </div>
-
-
-
             <div class="row">
                 <div class="col-sm-6 col-sm-offset-3 align-center">
                     <button ng-disabled="!ctrl.service.nodeSelected" ng-click="ctrl.service.nextStep()" type="button" class="btn btn-primary btn-block btn-big">
                         VIEW RECORDS
                     </button>
                 </div>
-                <!--<div class="col-sm-6 align-center">
-            <button ng-click="ctrl.clearFilters()" type="button" class="btn btn-default">
-                CLEAR FILTERS
-            </button>
-        </div>-->
             </div>
+
         </div>
     </div>
 </div>

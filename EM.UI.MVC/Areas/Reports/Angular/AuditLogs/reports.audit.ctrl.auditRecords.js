@@ -65,7 +65,7 @@
                     controller: "auditRecordDetailsController",
                     controllerAs: "ctrl",
                     keyboard: false,
-                    size: 'medium',
+                    size: 'lg',
                     resolve: {
                         records: function () {
                             return rowEntity;
