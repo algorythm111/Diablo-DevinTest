@@ -235,7 +235,7 @@
             {
                 field: "reportOrigin",
                 displayName: "TYPE",
-                visible: true,
+                visible: false,
                 minWidth: 100,
                 filter: { type: "select" },
                 cellTemplate:
