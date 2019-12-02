@@ -487,9 +487,15 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 // Changes for library bootstrap-sass/_grid.scss
-
 body {
     -ms-overflow-style: scrollbar;
+}
+
+.ui-grid-row:hover > [ui-grid-row] > .ui-grid-cell:hover .ui-grid-cell,
+.ui-grid-row:nth-child(odd):hover .ui-grid-cell,
+.ui-grid-row:nth-child(even):hover .ui-grid-cell,
+.ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
+    background-color: rgba($certent-primary, .15);
 }
 
 // audit history
@@ -571,9 +577,10 @@ div[id="reports.audit"] {
 
     #auditPrefilters {
         position: absolute;
-        top: 47px;
-        left: 425px;
+        top: 43px;
+        left: 408px;
         z-index: 1;
+        max-width: calc(100vw - 600px);
     }
 }
 
@@ -608,15 +615,11 @@ div[id="reports.audit"] {
     height: 600px;
 }
 
-
-
-
-
 .audit-filter-tag {
-    margin: 0 5px 10px 0;
-
+    margin: 0 5px 5px 0;
+    
     .fa {
-        margin-left: 15px;
+        margin-left: 10px;
     }
 }
 

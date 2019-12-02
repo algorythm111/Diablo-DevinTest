@@ -58,9 +58,8 @@
             return vm.gateway.getTabCounts(nodeId, filters);
         };
 
-
-        vm.loadCurrentRecord = function (nodeId, filters) {
+        vm.loadCurrentRecord = function(nodeId, filters) {
             return vm.gateway.getCurrentRecord(nodeId, filters);
-        }
+        };
     }
 })();

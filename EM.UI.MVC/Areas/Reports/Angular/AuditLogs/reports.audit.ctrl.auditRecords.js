@@ -25,9 +25,9 @@
         vm.tabs = [];
         vm.service.isInitialized = false;
 
-        vm.reloadList = function () {
+        vm.reloadList = function() {
             $state.reload();
-        }
+        };
         
         vm.documentDetail = function (rowEntity, isCompare) {
             uiAlertsService.clearAlerts();
@@ -113,14 +113,14 @@
             });
         };
 
-        vm.removeCachedColumns = function () {
+        vm.removeCachedColumns = function() {
             var storagePrefix = "ui-grid-" + $location.absUrl();
             $sessionStorage[storagePrefix] = {
                 availableCols: [],
                 columnDefs: [],
                 selectedCols: []
             };
-        }
+        };
 
         vm.init = function() {
             uiAlertsService.clearAlerts();
@@ -155,7 +155,7 @@
                 vm.tabs = results.data;
                 var currName = "";
                 vm.tabs.forEach(function (item) {
-                    if (item.nodeId == vm.service.activeTab) {
+                    if (item.nodeId === vm.service.activeTab) {
                         currName = item.tableName;
                     }
                 });
@@ -173,6 +173,18 @@
                 return;
             }
             vm.documentDetail($scope.selectedRows.rows, true);
+        };
+
+        vm.deleteFilter = function (key, isTransDate) {
+            if (isTransDate) {
+                delete vm.service.filterValues.transdate[key];
+                if (!vm.service.filterValues.transdate[0] && !vm.service.filterValues.transdate[1]) {
+                    delete vm.service.filterValues.transdate;
+                }
+            } else {
+                delete vm.service.filterValues[key];
+            }
+            vm.reloadList();
         };
 
         vm.actionList = [
