@@ -21,10 +21,15 @@
 
 
 <!-- filters-->
-<div id="auditPrefilters">
-    <button ng-repeat="(key, value) in ctrl.service.filterValues" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.service.previousStep()">
-        {{key | uppercase}}: {{value}} <i class="fa fa-times"></i>
-    </button>
+<div id="auditPrefilters" ng-if="ctrl.service.isInitialized">
+    <span ng-repeat="(key, value) in ctrl.service.filterValues track by $index">
+        <button ng-if="key !== 'transdate'" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(key, false)">
+            {{key | uppercase}}: '{{value}}' <i class="fa fa-times"></i>
+        </button>
+        <button ng-if="key === 'transdate'" ng-repeat="(k, v) in value track by $index" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(k, true)">
+            {{k === '0' ? 'START DATE' : 'END DATE'}}: {{v | date : 'MM/dd/yyyy'}} <i class="fa fa-times"></i>
+        </button>
+    </span>
 </div>
 
 <!-- tabs for each audit table that has data -->
