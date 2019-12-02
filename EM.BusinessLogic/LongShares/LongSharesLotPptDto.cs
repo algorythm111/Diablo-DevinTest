@@ -24,5 +24,6 @@ namespace EM.BusinessLogic.LongShares
         public decimal estimatedGain { get; set; }
         public decimal estimatedProceeds { get; set; }
         public decimal sharesPending { get; set; }
+        public DateTime? disqualifyingDispositionBeforeDate { get; set; }
     }
 }

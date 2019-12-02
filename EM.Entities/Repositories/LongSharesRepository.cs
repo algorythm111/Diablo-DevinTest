@@ -890,6 +890,61 @@ namespace EM.Entities.Repositories
             }
             return new List<LongSharesLot>();
         }
+
+        public IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleId, int equityHolderId)
+        {
+            try
+            {
+                if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+                {
+                    Log.Warn($"{nameof(GetLongSharesForSale)} LS feature disabled for eqid {equityHolderId}");
+                    return new GetLongSharesForSaleResult();
+                }
+
+                var activeStatus = LotStatus.Active;
+                var pendingStatus = LotStatus.Pending;
+                var activeStatusStr = _lsEnumTranslator.TranslateLotStatus(activeStatus);
+                var pendingStatusStr = _lsEnumTranslator.TranslateLotStatus(pendingStatus);
+                var statusFilter = new[] { activeStatus, pendingStatus };
+                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, statusFilter);
+                RecalculateAvailableShares(lots);
+                lots = lots
+                    .Where(lot =>
+                    {
+                        if (lot.status == pendingStatusStr)
+                        {
+                            return true;
+                        }
+                        else if (lot.status == activeStatusStr)
+                        {
+                            return lot.availableshares > 0 || lot.sharesPending > 0;
+                        }
+                        return false;
+                    })
+                    .ToList();
+
+                var brokerId = GetBrokerId(companyId);
+                CompanyBroker orderSettings = _orderRepository.GetBrokerSetupForOrders(companyId, brokerId);
+
+                string ticker = GetTickerSymbol(companyId);
+                double marketPrice = GetCurrentMarketPrice(ticker);
+
+                return new GetLongSharesForSaleResult()
+                {
+                    CompanyTicker = ticker,
+                    CurrentMarketPrice = marketPrice,
+                    LongShares = lots,
+                    OrderSettings = orderSettings
+                };
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to get long shares list for sale.", ex);
+            }
+            return new GetLongSharesForSaleResult();
+        }
+
+
         public LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId)
         {
             try

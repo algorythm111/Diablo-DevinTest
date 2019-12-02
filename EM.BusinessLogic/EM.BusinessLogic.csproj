@@ -495,6 +495,7 @@
     <Compile Include="Interfaces\Persistence\ISessionInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IUserManagementRepository.cs" />
     <Compile Include="Interfaces\Results\IGetLongShareOrderResult.cs" />
+    <Compile Include="Interfaces\Results\IGetLongSharesForSaleResult.cs" />
     <Compile Include="Interfaces\Results\ILotSaleReviewResult.cs" />
     <Compile Include="Interfaces\Results\ILotSaleSubmittedResult.cs" />
     <Compile Include="Interfaces\Results\ISaveAwardsProcessingResult.cs" />
@@ -536,6 +537,7 @@
     <Compile Include="LongShares\LongShareOrder.cs" />
     <Compile Include="LongShares\LongShareOrdersApiResponse.cs" />
     <Compile Include="LongShares\LongSharesDetailPptDto.cs" />
+    <Compile Include="LongShares\LongSharesForSalePptResponse.cs" />
     <Compile Include="LongShares\LongSharesSaleLot.cs" />
     <Compile Include="LongShares\LongSharesLotPptDto.cs" />
     <Compile Include="LongShares\LongSharesPptResponse.cs" />
