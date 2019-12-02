@@ -1,0 +1,702 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Xunit;
+using EM.Entities.Repositories;
+using NSubstitute;
+using EM.BusinessLogic.Orders;
+using EM.Entities.Brokers;
+using EM.BusinessLogic.Orders.Enums;
+using EM.Entities.Exercises;
+using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Transactions.Enums;
+using EM.DTO.Orders;
+using EM.Entities.Helpers;
+
+namespace EM.Tests.RepositoryTests
+{
+    public class OrderRepositoryTests
+    {
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetValidBrokerSetupForOrders()
+        {
+            // arrange
+            decimal maxFixValue = 100000;
+            decimal tickSize = 0.05m;
+            string tickSizeErr = "TickSizeError";
+            decimal companyBrokerId = 1;
+            var entity = new EMS_COMPANY_BROKER()
+            {
+                COMPANYBROKERID = companyBrokerId,
+                GTCLIMITORDERSUPPORTEDFLAG = "Y",
+                DAYLIMITORDERSUPPORTEDFLAG = "Y",
+                SUPPORTMINPRICEINCREMENTFLAG = "Y",
+                SHAREORDOLLARAMOUNTCODE = "D",
+                STOPFIXEXPIRELIMITCANCELORDMSG = "Y",
+                MAXVALUEFIXTRANSACTION = maxFixValue,
+                MINPRICEINCREMENT = tickSize,
+                MINPRICEINCREMENTERRORMSG = tickSizeErr,
+                EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD = new List<EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD>
+                {
+                    new EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD
+                    {
+                        LIMITORDERCHANGETYPEID = (int)LimitOrderChangeType.LimitOrderPriceChange,
+                        COMPANYBROKERID = companyBrokerId
+                    }
+                }
+            };
+
+            // act
+            var uut = new OrderRepository(
+                null, null, new TransactionEnumTranslator(), new ExerciseEnumTranslator());
+            // substitute db access
+            var result = uut.MapCompanyBrokerModel(entity);
+
+            // assert
+            Assert.NotNull(result);
+            Assert.True(result.GtcOrderEnabled);
+            Assert.True(result.LimitOrderEnabled);
+            Assert.True(result.TickSizeEnabled);
+            Assert.True(result.UserDollarForMaxAmount);
+            Assert.True(result.CanChangeLimitOrder);
+            Assert.True(result.SupressFixMessage);
+            Assert.Equal(maxFixValue, result.MaxTransactionAmount);
+            Assert.Equal(tickSize, result.TickSize);
+            Assert.Equal(tickSizeErr, result.TickSizeError);
+            Assert.Equal(companyBrokerId, result.CompanyBrokerId);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetBrokerSetupForOrdersWithoutLimitOrderChange()
+        {
+            // arrange
+            decimal companyBrokerId = 1;
+            var entity = new EMS_COMPANY_BROKER()
+            {
+                COMPANYBROKERID = companyBrokerId,
+                EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD = null
+            };
+
+            // act
+            var uut = new OrderRepository(
+                null, null, new TransactionEnumTranslator(), new ExerciseEnumTranslator());
+            // substitute db access
+            var result = uut.MapCompanyBrokerModel(entity);
+
+            // assert
+            Assert.NotNull(result);
+            Assert.False(result.CanChangeLimitOrder);
+            Assert.Equal(companyBrokerId, result.CompanyBrokerId);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetInvalidBrokerSetupForOrders()
+        {
+            // arrange
+            EMS_COMPANY_BROKER entity = null;
+
+            // act
+            var uut = new OrderRepository(
+                null, null, new TransactionEnumTranslator(), new ExerciseEnumTranslator());
+            // substitute db access
+            var result = uut.MapCompanyBrokerModel(entity);
+
+            // assert
+            Assert.Null(result);
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(OrderActionType.Market, OrderStatus.Pending, RoleEnum.Employee)]
+        [InlineData(OrderActionType.DayLimit, OrderStatus.Pending, RoleEnum.Employee)]
+        [InlineData(OrderActionType.GoodTillCancelled, OrderStatus.Pending, RoleEnum.Employee)]
+        [InlineData(OrderActionType.Market, OrderStatus.PartialFill, RoleEnum.Employee)]
+        [InlineData(OrderActionType.DayLimit, OrderStatus.PartialFill, RoleEnum.Employee)]
+        [InlineData(OrderActionType.GoodTillCancelled, OrderStatus.PartialFill, RoleEnum.Employee)]
+        [InlineData(OrderActionType.Market, OrderStatus.Pending, RoleEnum.Broker_CSR)]
+        [InlineData(OrderActionType.DayLimit, OrderStatus.Pending, RoleEnum.Broker_CSR)]
+        [InlineData(OrderActionType.GoodTillCancelled, OrderStatus.Pending, RoleEnum.Broker_CSR)]
+        [InlineData(OrderActionType.Market, OrderStatus.PartialFill, RoleEnum.Broker_CSR)]
+        [InlineData(OrderActionType.DayLimit, OrderStatus.PartialFill, RoleEnum.Broker_CSR)]
+        [InlineData(OrderActionType.GoodTillCancelled, OrderStatus.PartialFill, RoleEnum.Broker_CSR)]
+        public void CheckIfOrderCanBeCancelled(OrderActionType orderActionType, OrderStatus orderStatus, RoleEnum role)
+        {
+            // arrange
+            var enumTrans = new TransactionEnumTranslator();
+            var order = new Order()
+            {
+                STATUS = orderStatus,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending
+                },
+                ACTION = orderActionType,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+
+            // act
+            var uut = new OrderRepository(null, null, enumTrans, null);
+            string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+
+            // assert
+            Assert.Null(result);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void CheckIfOrderCanBeCancelled_OrderNotFound()
+        {
+            // arrange
+            Order order = null;
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            RoleEnum role = RoleEnum.Employee;
+
+            // act
+            var uut = new OrderRepository(null, null, new TransactionEnumTranslator(), null);
+            string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+
+            // assert
+            Assert.Equal(OrderServiceConstProvider.OrderNotFound, result);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void CheckIfOrderCanBeCancelled_InvalidRole()
+        {
+            // arrange
+            var order = new Order()
+            {
+                STATUS = OrderStatus.PartialFill,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            RoleEnum role = RoleEnum.Stock_Option_Admin;
+
+            // act
+            var uut = new OrderRepository(null, null, new TransactionEnumTranslator(), null);
+            string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+
+            // assert
+            Assert.Equal(OrderServiceConstProvider.InvalidRole, result);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void CheckIfOrderCanBeCancelled_NoFixResponse()
+        {
+            // arrange
+            var order = new Order()
+            {
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Submitted
+                },
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            RoleEnum role = RoleEnum.Employee;
+
+            // act
+            var uut = new OrderRepository(null, null, new TransactionEnumTranslator(), null);
+            string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+
+            // assert
+            Assert.Equal(OrderServiceConstProvider.NoFixResponse, result);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void CheckIfOrderCanBeCancelled_OrderStatusNotCancellable()
+        {
+            // arrange
+            var enumTrans = new TransactionEnumTranslator();
+            var order = new Order()
+            {
+                STATUS = OrderStatus.Filled,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Complete
+                },
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            RoleEnum role = RoleEnum.Employee;
+
+            // act
+            var uut = new OrderRepository(null, null, enumTrans, null);
+            string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+
+            // assert
+            Assert.Equal(OrderServiceConstProvider.OrderStatusNotCancellable, result);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void CheckIfOrderCanBeCancelled_OrderExpired()
+        {
+            // arrange
+            var enumTrans = new TransactionEnumTranslator();
+            var order = new Order()
+            {
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending
+                },
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(-10)
+
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            RoleEnum role = RoleEnum.Employee;
+
+            // act
+            var uut = new OrderRepository(null, null, enumTrans, null);
+            string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+
+            // assert
+            Assert.Equal(OrderServiceConstProvider.OrderExpired, result);
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(OrderActionType.None)]
+        [InlineData(OrderActionType.NonMarketSale)]
+        public void CheckIfOrderCanBeCancelled_InvalidOrderType(OrderActionType actionType)
+        {
+            // arrange
+            var enumTrans = new TransactionEnumTranslator();
+            var order = new Order()
+            {
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending
+                },
+                ACTION = actionType,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            RoleEnum role = RoleEnum.Employee;
+
+            // act
+            var uut = new OrderRepository(null, null, enumTrans, null);
+            string result = uut.CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
+
+            // assert
+            Assert.Equal(OrderServiceConstProvider.InvalidOrderType, result);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void CancelFixOrder_InvalidFIXOrder()
+        {
+            // arrange
+            var fixOrder = new FixOrder();
+            bool suppressFixMessage = false;
+
+            // act
+            var uut = Substitute.ForPartsOf<OrderRepository>(
+                null, null, new TransactionEnumTranslator(), new ExerciseEnumTranslator());
+            var result = uut.CancelFixOrder(fixOrder, suppressFixMessage);
+
+            // assert
+            Assert.False(result.Success);
+            Assert.NotEmpty(result.Errors);
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(RoleEnum.Employee)]
+        [InlineData(RoleEnum.Broker_CSR)]
+        public void CancelOrder_UserCancelledOrder(RoleEnum role)
+        {
+            // arrange
+            decimal fixOrderId = -888;
+            decimal orderId = 1;
+            decimal companyId = 2;
+            decimal eqId = 3;
+            ExerciseCancellationReason reason = ExerciseCancellationReason.UserCancelledOrder;
+            var order = new Order()
+            {
+                ORDERID = orderId,
+                COMPANYID = companyId,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending,
+                    ORDERID = orderId
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "ticksizeerror",
+                UserDollarForMaxAmount = true
+            };
+            CancelOrderResult fixCancelResult = CancelOrderResult.CreateSuccessResult(
+                OrderServiceConstProvider.SystemCancelUserId, fixOrderId);
+
+            // act
+            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, string.Empty, fixCancelResult);
+            var result = uut.CancelOrder(orderId, companyId, eqId, role, reason);
+
+            // assert
+            Assert.True(result.Success);
+            Assert.Equal(fixOrderId, result.FixOrderId);
+            Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
+            uut.Received()
+                .UpdateOrderFromModel(Arg.Is<Order>(o =>
+                    o.CANCELLATIONREASON == reason &&
+                    o.STATUS == OrderStatus.PendingCancellation &&
+                    string.IsNullOrEmpty(o.STATUSMESSAGE) &&
+                    o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
+                ));
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(RoleEnum.Employee)]
+        [InlineData(RoleEnum.Broker_CSR)]
+        public void CancelOrder_NoFixUserCancelledOrder(RoleEnum role)
+        {
+            // arrange
+            decimal orderId = 1;
+            decimal companyId = 2;
+            decimal eqId = 3;
+            ExerciseCancellationReason reason = ExerciseCancellationReason.UserCancelledOrder;
+            var order = new Order()
+            {
+                ORDERID = orderId,
+                COMPANYID = companyId,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = null,
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "ticksizeerror",
+                UserDollarForMaxAmount = true
+            };
+            CancelOrderResult fixCancelResult = CancelOrderResult.CreateSuccessResult(
+                OrderServiceConstProvider.SystemCancelUserId, 0);
+
+            // act
+            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, string.Empty, fixCancelResult);
+            var result = uut.CancelOrder(orderId, companyId, eqId, role, reason);
+
+            // assert
+            Assert.True(result.Success);
+            Assert.Null(result.FixOrderId);
+            Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
+            uut.Received()
+                .UpdateOrderFromModel(Arg.Is<Order>(o =>
+                    o.CANCELLATIONREASON == reason &&
+                    o.STATUS == OrderStatus.Cancelled &&
+                    string.IsNullOrEmpty(o.STATUSMESSAGE) &&
+                    o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
+                ));
+            uut.Received().CheckIfOrderCanBeCancelled(Arg.Is(order), Arg.Is(exchangeNextOpenDate), Arg.Is(role));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void CancelOrder_InternalJobOrderExpired()
+        {
+            // arrange
+            decimal orderId = 1;
+            decimal companyId = 2;
+            decimal eqId = 3;
+            RoleEnum role = RoleEnum.System_Administrator;
+            ExerciseCancellationReason reason = ExerciseCancellationReason.OrderExpired;
+            var order = new Order()
+            {
+                ORDERID = orderId,
+                COMPANYID = companyId,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending,
+                    ORDERID = orderId
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "ticksizeerror",
+                UserDollarForMaxAmount = true
+            };
+            CancelOrderResult fixCancelResult = CancelOrderResult.CreateSuccessResult(
+                OrderServiceConstProvider.SystemCancelUserId, 0);
+
+            // act
+            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, string.Empty, fixCancelResult);
+            var result = uut.CancelOrder(orderId, companyId, eqId, role, reason);
+
+            // assert
+            Assert.True(result.Success);
+            Assert.NotNull(result.FixOrderId);
+            Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
+            uut.Received()
+                .UpdateOrderFromModel(Arg.Is<Order>(o =>
+                    o.CANCELLATIONREASON == reason &&
+                    o.STATUS == OrderStatus.Cancelled &&
+                    string.IsNullOrEmpty(o.STATUSMESSAGE) &&
+                    o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
+                ));
+            uut.DidNotReceive().CheckIfOrderCanBeCancelled(Arg.Any<Order>(), Arg.Any<DateTime>(), Arg.Any<RoleEnum>());
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void CancelOrder_InternalJobOtherReason()
+        {
+            // arrange
+            decimal orderId = 1;
+            decimal companyId = 2;
+            decimal eqId = 3;
+            RoleEnum role = RoleEnum.System_Administrator;
+            ExerciseCancellationReason reason = ExerciseCancellationReason.AdvisorCancelledOrder;
+            var order = new Order()
+            {
+                ORDERID = orderId,
+                COMPANYID = companyId,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending,
+                    ORDERID = orderId
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "ticksizeerror",
+                UserDollarForMaxAmount = true
+            };
+            CancelOrderResult fixCancelResult = CancelOrderResult.CreateSuccessResult(
+                OrderServiceConstProvider.SystemCancelUserId, 0);
+
+            // act
+            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, string.Empty, fixCancelResult);
+            var result = uut.CancelOrder(orderId, companyId, eqId, role, reason);
+
+            // assert
+            Assert.True(result.Success);
+            Assert.NotNull(result.FixOrderId);
+            Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
+            uut.Received()
+                .UpdateOrderFromModel(Arg.Is<Order>(o =>
+                    o.CANCELLATIONREASON == reason &&
+                    o.STATUS == OrderStatus.PendingCancellation &&
+                    string.IsNullOrEmpty(o.STATUSMESSAGE) &&
+                    o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
+                ));
+            uut.DidNotReceive().CheckIfOrderCanBeCancelled(Arg.Any<Order>(), Arg.Any<DateTime>(), Arg.Any<RoleEnum>());
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(RoleEnum.Employee)]
+        [InlineData(RoleEnum.Broker_CSR)]
+        public void CancelOrder_FixErrorUserCancelledOrder(RoleEnum role)
+        {
+            // arrange
+            decimal orderId = 1;
+            decimal companyId = 2;
+            decimal eqId = 3;
+            string fixCancelError = "test_error";
+            ExerciseCancellationReason reason = ExerciseCancellationReason.UserCancelledOrder;
+            var order = new Order()
+            {
+                ORDERID = orderId,
+                COMPANYID = companyId,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending,
+                    ORDERID = orderId
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "ticksizeerror",
+                UserDollarForMaxAmount = true
+            };
+            CancelOrderResult fixCancelResult = CancelOrderResult.CreateErrorResult(
+                OrderServiceConstProvider.SystemCancelUserId, fixCancelError);
+
+            // act
+            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, string.Empty, fixCancelResult);
+            var result = uut.CancelOrder(orderId, companyId, eqId, role, reason);
+
+            // assert
+            Assert.True(result.Success);
+            Assert.Null(result.FixOrderId);
+            Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
+            uut.Received()
+                .UpdateOrderFromModel(Arg.Is<Order>(o =>
+                    o.CANCELLATIONREASON == ExerciseCancellationReason.SystemError &&
+                    o.STATUS == OrderStatus.ErroredOut &&
+                    o.STATUSMESSAGE == fixCancelError &&
+                    o.LASTMODUSERID == OrderServiceConstProvider.SystemCancelUserId
+                ));
+            uut.Received().CheckIfOrderCanBeCancelled(Arg.Is(order), Arg.Is(exchangeNextOpenDate), Arg.Is(role));
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void CancelOrder_NoOrder()
+        {
+            // arrange
+            Order order = null;
+
+            // act
+            var uut = GetMockedOrderRepository(order, DateTime.Now, null, string.Empty, null);
+            var result = uut.CancelOrder(-1, -1, -1, RoleEnum.AAA, ExerciseCancellationReason.BlackoutPeriod);
+
+            // assert
+            Assert.False(result.Success);
+            Assert.Null(result.FixOrderId);
+            Assert.Collection(result.Errors,
+                (err) => Assert.Equal(OrderServiceConstProvider.OrderNotFound, err));
+            uut.DidNotReceive().UpdateOrderFromModel(Arg.Any<Order>());
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void CancelOrder_InvalidRoleUserCancelledOrder()
+        {
+            // arrange
+            decimal orderId = 1;
+            decimal companyId = 2;
+            decimal eqId = 3;
+            string fixCancelError = "invalid role";
+            RoleEnum role = RoleEnum.System_Administrator;
+            ExerciseCancellationReason reason = ExerciseCancellationReason.UserCancelledOrder;
+            var order = new Order()
+            {
+                ORDERID = orderId,
+                COMPANYID = companyId,
+                STATUS = OrderStatus.Pending,
+                FIXORDER = new FixOrder()
+                {
+                    STATUS = FixOrderStatus.Pending,
+                    ORDERID = orderId
+                },
+                ACTION = OrderActionType.GoodTillCancelled,
+                ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10)
+            };
+            DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
+            CompanyBroker brokerSetup = new CompanyBroker()
+            {
+                CanChangeLimitOrder = true,
+                CompanyBrokerId = 1,
+                GtcOrderEnabled = true,
+                LimitOrderEnabled = true,
+                MaxTransactionAmount = 100000m,
+                SupressFixMessage = true,
+                TickSize = 0.05m,
+                TickSizeEnabled = true,
+                TickSizeError = "ticksizeerror",
+                UserDollarForMaxAmount = true
+            };
+            CancelOrderResult fixCancelResult = CancelOrderResult.CreateErrorResult(
+                OrderServiceConstProvider.SystemCancelUserId, fixCancelError);
+
+            // act
+            var uut = GetMockedOrderRepository(order, exchangeNextOpenDate, brokerSetup, fixCancelError, fixCancelResult);
+            var result = uut.CancelOrder(orderId, companyId, eqId, role, reason);
+
+            // assert
+            Assert.False(result.Success);
+            Assert.Null(result.FixOrderId);
+            Assert.Collection(result.Errors,
+                (err) => Assert.False(string.IsNullOrEmpty(err)));
+            Assert.Equal(OrderServiceConstProvider.SystemCancelUserId, result.ActingUserId);
+            uut.DidNotReceive().UpdateOrderFromModel(Arg.Any<Order>());
+            uut.Received().CheckIfOrderCanBeCancelled(Arg.Is(order), Arg.Is(exchangeNextOpenDate), Arg.Is(role));
+        }
+
+        private static OrderRepository GetMockedOrderRepository(
+            Order order,
+            DateTime exchangeNextOpenDate,
+            CompanyBroker brokerSetup,
+            string cannotCancelReason,
+            CancelOrderResult fixCancelResult)
+        {
+            var uut = Substitute.For<OrderRepository>(null, null, null, null);
+            // mocks
+            uut.GetOrderByIdForEquityHolder(default, default, default)
+                .ReturnsForAnyArgs(order);
+            uut.GetNextExchangeOpenDateTime(default).ReturnsForAnyArgs(exchangeNextOpenDate);
+            uut.GetBrokerSetupForOrders(default, default).ReturnsForAnyArgs(brokerSetup);
+            uut.CheckIfOrderCanBeCancelled(default, default, default).ReturnsForAnyArgs(cannotCancelReason);
+            uut.CancelFixOrder(default, default).ReturnsForAnyArgs(fixCancelResult);
+            uut.WhenForAnyArgs(x => x.UpdateOrderFromModel(default)).DoNotCallBase();
+            uut.WhenForAnyArgs(x => x.UpdateFixOrderFromModel(default)).DoNotCallBase();
+            return uut;
+        }
+    }
+}

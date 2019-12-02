@@ -25,6 +25,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -456,6 +457,7 @@
     <Compile Include="Interfaces\IFIXService.cs" />
     <Compile Include="Interfaces\ISendgrid.cs" />
     <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IOrderRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISeedCapitalPaymentsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesRepository.cs" />
@@ -505,6 +507,8 @@
     <Compile Include="Interfaces\Results\ISavePerformanceEventsProcessingResult.cs" />
     <Compile Include="Interfaces\Results\ISaveUserAccountResult.cs" />
     <Compile Include="Interfaces\Results\ISaveVolatilityRateResult.cs" />
+    <Compile Include="Interfaces\Services\ILongSharesLotUpdateManager.cs" />
+    <Compile Include="Interfaces\Services\ILongSharesLotUpdateManagerFactory.cs" />
     <Compile Include="Interfaces\Services\ISeedCapitalCalculatorService.cs" />
     <Compile Include="Interfaces\Validation\IDividendValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IESPPValidationRepository.cs" />
@@ -518,7 +522,6 @@
     <Compile Include="LongShares\AccountSecurity.cs" />
     <Compile Include="LongShares\BalanceAndPositions.cs" />
     <Compile Include="LongShares\BrokerFeeTier.cs" />
-    <Compile Include="LongShares\CancelFixResult.cs" />
     <Compile Include="LongShares\CoverData.cs" />
     <Compile Include="LongShares\CoverResponse.cs" />
     <Compile Include="LongShares\DepositConfResult.cs" />
@@ -534,6 +537,8 @@
     <Compile Include="LongShares\Enums\LotEventStatus.cs" />
     <Compile Include="LongShares\Enums\LotEventType.cs" />
     <Compile Include="LongShares\Holding.cs" />
+    <Compile Include="LongShares\LongShareOrder.cs" />
+    <Compile Include="LongShares\LongShareOrdersApiResponse.cs" />
     <Compile Include="LongShares\LongSharesDetailPptDto.cs" />
     <Compile Include="LongShares\LongSharesSaleLot.cs" />
     <Compile Include="LongShares\LongSharesLotPptDto.cs" />
@@ -587,6 +592,15 @@
     <Compile Include="Notifications\RenderedEmail.cs" />
     <Compile Include="Notifications\TypeCodeData\Onboarding.cs" />
     <Compile Include="Notifications\Validation\NotificationTokenValidator.cs" />
+    <Compile Include="Orders\CompanyBroker.cs" />
+    <Compile Include="Orders\CancelOrderResult.cs" />
+    <Compile Include="Orders\ChangeLimitOrderResult.cs" />
+    <Compile Include="Orders\Enums\LimitOrderChangeType.cs" />
+    <Compile Include="Orders\Enums\StockExchange.cs" />
+    <Compile Include="Orders\FixOrder.cs" />
+    <Compile Include="Orders\FixOrderLog.cs" />
+    <Compile Include="Orders\Order.cs" />
+    <Compile Include="Orders\OrderServiceConstProvider.cs" />
     <Compile Include="PartnerIntegration\Partner.cs" />
     <Compile Include="PerformanceMonitor\BdbiDailyDetail.cs" />
     <Compile Include="PerformanceMonitor\BdbiCacheLoads.cs" />
