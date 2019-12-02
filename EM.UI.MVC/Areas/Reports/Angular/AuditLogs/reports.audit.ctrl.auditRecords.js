@@ -125,18 +125,33 @@
         vm.init = function() {
             uiAlertsService.clearAlerts();
             vm.removeCachedColumns();
+            var currentFilters = [];
+            var allFilters = {};
+
+            vm.service.treeSelected.forEach(function (node) {
+                if (node.nodeId === vm.service.activeTab) {
+                    currentFilters = node.filters;
+                }
+            });
 
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
-                if (keyVal[0] && keyVal[1] && (vm.service.nodeSelected.nodeDataItem.data.keys.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0]))) {
-                    if (keyVal[0] === "transdate") {
-                        vm.filters[keyVal[0]] = keyVal[1];
+                if (keyVal[0] && keyVal[1]) {
+                    if (currentFilters.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0])) {
+                        if (keyVal[0] === "transdate") {
+                            vm.filters[keyVal[0]] = keyVal[1];
+                            allFilters[keyVal[0]] = keyVal[1];
+                        } else {
+                            vm.filters[keyVal[0]] = [keyVal[1]];
+                            allFilters[keyVal[0]] = [keyVal[1]];
+                        }
                     } else {
-                        vm.filters[keyVal[0]] = [keyVal[1]];
+                        allFilters[keyVal[0]] = [keyVal[1]];
                     }
+                    
                 } 
             });
 
-            vm.service.loadTabCounts(vm.service.nodeSelected.nodeDataItem.data.nodeId, vm.filters).then(function (results) {
+            vm.service.loadTabCounts(vm.service.nodeSelected.nodeDataItem.data.nodeId, allFilters).then(function (results) {
                 vm.tabs = results.data;
                 var currName = "";
                 vm.tabs.forEach(function (item) {

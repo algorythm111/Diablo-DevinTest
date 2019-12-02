@@ -69,12 +69,25 @@
 
         vm.buildFilters = function() {
             vm.filters = [];
-            if (vm.service.nodeSelected !== null) {
-                vm.service.tableTypes = [];
-                var current = vm.service.nodeSelected.nodeDataItem.data;
-                vm.filters.push(current);
-                vm.service.tableTypes[current.name] = current.table;
-                vm.service.tableSelected = vm.service.tableTypes[current.name];
+            if (vm.service.nodeSelected !== null) {                
+                var current = vm.service.nodeSelected.nodeDataItem;
+                var queue = [];
+                queue.push(current);
+                while (queue.length !== 0) {
+                    var node = queue.shift();
+
+                    node.data.filters.forEach(function (filter) {
+                        if(!vm.filters.includes(filter) && (vm.isSupport || (!vm.isSupport && !filter.toUpperCase().includes("ID")))) {
+                            vm.filters.push(filter);
+                        } 
+                    })
+
+                    if (node.children) {
+                        node.children.forEach(function (child) {
+                            queue.push(child);
+                        });
+                    }
+                }
                 if (!$scope.$$phase) {
                     $scope.$apply();
                 }
@@ -148,7 +161,8 @@
                                     nodeId: node.nodeId,
                                     table: node.tableName,
                                     parentId: node.parentNodeId,
-                                    keys: node.filters.replace(/\s+/g, '').split(',')
+                                    keys: node.keys.replace(/\s+/g, '').split(','),
+                                    filters: node.filters.replace(/\s+/g, '').split(','),
                                 });
                         });
 

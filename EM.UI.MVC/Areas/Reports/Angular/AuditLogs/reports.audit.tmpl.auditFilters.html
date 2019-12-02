@@ -72,18 +72,14 @@
             <label class="control-label">FILTER FOR SPECIFIC ATTRIBUTES</label>
             <div class="card">
                 <div class="card-body">
-
-                    <div ng-repeat="filter in ctrl.filters track by $index">
-                        <div class="row">
-                            <div class="col-md-6" ng-repeat="key in filter.keys">
-                                <label class="control-label">{{key | uppercase}}</label>
-                                <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[key]" id="{{filter.name}}-{{key}}" />
-                                </div>
+                    <div class="row">
+                        <div class="col-md-6" ng-repeat="filter in ctrl.filters track by $index">
+                            <label class="control-label">{{filter | uppercase}}</label>
+                            <div class="form form-group">
+                                <input class="form-control input-sm" type="text" ng-model="ctrl.service.filterValues[filter]" id="{{filter}}" />
                             </div>
                         </div>
                     </div>
-
                 </div>
 
             </div>
