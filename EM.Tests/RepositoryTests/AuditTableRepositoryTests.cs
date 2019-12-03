@@ -8,18 +8,21 @@ namespace EM.Tests.RepositoryTests
     public class AuditTableRepositoryTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableLookups001Test()
         {
             var a = AuditTableRepository.GetDeveloperOperationsAuditTableLookups(5, 1);
             Assert.NotNull(a);
         }
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableLookups002Test()
         {
             var a = AuditTableRepository.GetDeveloperOperationsAuditTableLookups(5, 2);
             Assert.NotNull(a);
         }
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableLookupsCountTest()
         {
             var a = AuditTableRepository.GetDeveloperOperationsAuditTableLookupsCount();
@@ -27,6 +30,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableRecords001Test()
         {
             var a = AuditTableRepository.GetDeveloperOperationsAuditTableRecords("AH_RS_AWARD_CANCELLATION", 5, 1);
@@ -34,6 +38,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableRecords002Test()
         {
             var a = AuditTableRepository.GetDeveloperOperationsAuditTableRecords("AH_RS_AWARD_CANCELLATION", 5, 2);
@@ -42,6 +47,7 @@ namespace EM.Tests.RepositoryTests
 
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetDeveloperOptionsAuditTableRecordsCountTest()
         {
             var a = AuditTableRepository.GetDeveloperOperationsAuditTableRecordsCount("AH_RS_AWARD_CANCELLATION");
@@ -49,6 +55,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableDetailTest()
         {
             var a = AuditTableRepository.GetDeveloperOperationsAuditTableRecords("AH_RS_AWARD_CANCELLATION", 1, 1).FirstOrDefault();
@@ -60,6 +67,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetWebsiteLogRecords001Test()
         {
             var a = AuditTableRepository.GetDeveloperOperationsWebsiteLogRecords(152504, 5, 1);
@@ -67,6 +75,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetWebsiteLogRecords002Test()
         {
             var a = AuditTableRepository.GetDeveloperOperationsWebsiteLogRecords(152504, 5, 2);
@@ -74,6 +83,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetWebsiteLogRecordsCountTest()
         {
             var a = AuditTableRepository.GetDeveloperOperationsWebsiteLogRecordsCount(152504);
@@ -81,6 +91,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetCompaniesTest()
         {
             var c = AuditTableRepository.GetCompanies();
