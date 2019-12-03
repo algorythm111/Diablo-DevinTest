@@ -46,6 +46,7 @@
                 entityKeys = rowEntity[0];
                 keys.forEach(function (item){
                     if (rowEntity[0][item] !== rowEntity[1][item]) {
+                        uiAlertsService.clearAlerts();
                         uiAlertsService.addNew("validation", null, "Selected records are not related.  Comparison is only allowed for records with common ancestry.");
                         canCompare = false;
                         return;
@@ -173,12 +174,18 @@
         };
 
         vm.detailsCompare = function() {
-            if ($scope.selectedRows.rows.length !== 2) {
+            if ($scope.selectedRows.rows.length === 0) {
                 uiAlertsService.clearAlerts();
-                uiAlertsService.addNew("validation", null, "Must select at least one (maximum of two) records for comparison.");
+                uiAlertsService.addNew("validation", null, "Must select at least one record for comparison.");
                 return;
             }
-            vm.documentDetail($scope.selectedRows.rows, true);
+
+            if ($scope.selectedRows.rows.length > 2) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNew("validation", null, "Maximum of two records can be selected for comparison.");
+                return;
+            }
+            vm.documentDetail($scope.selectedRows.rows.length > 1 ? $scope.selectedRows.rows : $scope.selectedRows.rows[0], $scope.selectedRows.rows.length === 2);
         };
 
         vm.deleteFilter = function (key, isTransDate) {
