@@ -6878,7 +6878,7 @@ var subModuleJ = (function (jqxGrid, window) {
                             "class": "columnbox"
                         }
                     ],
-                    formula: "cc_m_add_drpColumn1 + cc_m_add_drpColumn2"
+                    formula: "[cc_m_add_drpColumn1] + [cc_m_add_drpColumn2]"
                 },
                 {
                     funcName: 'ABS',
@@ -6941,7 +6941,7 @@ var subModuleJ = (function (jqxGrid, window) {
                             "class": "columnbox"
                         }
                     ],
-                    formula: "cc_m_diff_drpColumn1 - cc_m_diff_drpColumn2"
+                    formula: "[cc_m_diff_drpColumn1] - [cc_m_diff_drpColumn2]"
                 },
                 {
                     funcName: 'MOD',
@@ -10648,7 +10648,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
         WeightedAvg: function (currVal, w, column, ctrls, all_values, recordArr) {
             var sumCol1xCol2 = 0;
-            var sumCol2 = 0
+            var sumCol2 = 0;
             recordArr.forEach(function (v, index) {
                 if (v !== null && v !== '') {
                     sumCol1xCol2 = sumCol1xCol2 + (v[w.avgCompareColumn] * v[column]);
@@ -10657,7 +10657,7 @@ var subModuleJ = (function (jqxGrid, window) {
             });
 
             var weightedAverage = sumCol1xCol2 / sumCol2;
-            return weightedAverage
+            return weightedAverage;
         },
 
         Quartile: function (data, q) {
