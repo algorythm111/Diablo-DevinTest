@@ -80,7 +80,7 @@
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert({
                     type: 'warning',
-                    message: 'Some purchase is assoicated with pending or active long shares lots.  The lots must be deleted first to complete this action.'
+                    message: 'Some purchase(s) is assoicated with queued, pending or active long shares lots.  The lots must be deleted first to complete this action.'
                 });
                 return true;
             } else {
