@@ -4,7 +4,6 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.FIXServiceReference;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -23,7 +22,6 @@ using EM.Entities.LongShares;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using Hangfire;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -48,7 +46,6 @@ namespace EM.Entities.Repositories
         private readonly ITransactionRepository _transactionRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly IXignite _xignite;
-        private readonly IFIXService _fixService;
         private readonly ExerciseEnumTranslator _exerciseEnumTranslator;
         private readonly FeatureCodeEnumTranslator _featureCodeEnumTranslator;
         private readonly TransactionEnumTranslator _transactionEnumTranslator;
@@ -58,17 +55,18 @@ namespace EM.Entities.Repositories
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
         public const string LOT_SALE_INVALID_DTO_ERR = "LotSaleInvalidDtoError";
         public const string LOT_SALE_SHARES_BALANCE_ERR = "LotSaleSharesBalanceError";
-        public const string LOT_SALE_INVALID_FIX_REQUEST = "LotSaleInvalidFixRequest";
         public const string LOT_SALE_FIX_ERROR = "LotSaleFixError";
         public const string LS_FEATURE_DISABLED = "LSFeatureDisabled";
         public const string LOT_SALE_NOT_FOUND = "LSSaleNotFound";
         public const string LOT_SALE_CANNOT_CANCEL = "LSSaleCannotBeCancelled";
+        public const string LOT_SALE_CANNOT_UPDATE = "LSSaleOrderCannotBeUpdated";
+        public const string LOT_SALE_ORDER_UPDATE_INVALID_REQUEST = "LSSaleOrderUpdateInvalidRequest";
 
 
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
             ITransactionRepository transactionRepository, LongSharesEnumTranslator longSharesEnumTranslator,
-            IXignite xignite, IFIXService fixService, AwardEnumTranslator awardEnumTranslator,
+            IXignite xignite, AwardEnumTranslator awardEnumTranslator,
             ExerciseEnumTranslator exerciseEnumTranslator, FeatureCodeEnumTranslator featureCodeEnumTranslator,
             TaxEnumTranslator taxEnumTranslator, TransactionEnumTranslator transactionEnumTranslator,
             IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac) : base(databaseContext)
@@ -81,7 +79,6 @@ namespace EM.Entities.Repositories
             _transactionRepository = transactionRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
             _xignite = xignite;
-            _fixService = fixService;
             _exerciseEnumTranslator = exerciseEnumTranslator;
             _featureCodeEnumTranslator = featureCodeEnumTranslator;
             _transactionEnumTranslator = transactionEnumTranslator;
@@ -790,42 +787,76 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public List<LongShareOrder> GetLongShareOrders(int companyId, int equityHolderId)
+        public IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role)
         {
-            try {
-                if (!LongSharesFeatureEnabledForParticipant(companyId)) {
-                    return Enumerable.Empty<LongShareOrder>().ToList();
+            try
+            {
+                if (!LongSharesFeatureEnabledForParticipant(companyId))
+                {
+                    Log.Warn($"{nameof(GetLongShareOrdersAndBrokerSettings)} LS feature disabled for eqid {equityHolderId}");
+                    return new GetLongShareOrderResult();
                 }
 
                 var query = context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                     .Where(l => l.COMPANYID == companyId && l.EQUITYHOLDERID == equityHolderId)
                     .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION.Where(t => t.ORDERID.HasValue))
-                    .Include(t => t.EMS_ORDER);
+                    .Include(t => t.EMS_ORDER)
+                    .GroupBy(t => t.EMS_ORDER.ORDERID);
 
-                var orders = query.ToList()
-                    .Select(t => new LongShareOrder
-                                 {
-                                     LotId = t.LOTID.ToInt(),
-                                     OrderDate = t.EMS_ORDER.ORDERSUBMISSIONDATE ?? t.EMS_ORDER.CREATEDATETIME,
-                                     OrderId = t.ORDERID.ToInt(),
-                                     OrderStatus = _transactionEnumTranslator.TranslateOrderStatus(t.EMS_ORDER.STATUS, true),
-                                     OrderType = _transactionEnumTranslator.TranslateOrderActionType(t.EMS_ORDER.ACTION, true),
-                                     RequestedShares = t.EMS_ORDER.REQUESTEDSHAREQUANTITY.ToInt(),
-                                     SaleDate = t.FULFILLDATETIME,
-                                     SalePrice = t.SALEPRICE ?? 0m,
-                                     SharesFilled = t.EMS_ORDER.FILLEDQUANTITY.ToInt(),
-                                     TransactionId = t.TRANSACTIONID.ToInt(),
-                                     TransactionStatus = _lsEnumTranslator.TranslateLSTransactionStatus(t.STATUS)
-                                 })
+                List<LongShareOrder> longShareOrders = query
+                    .ToDictionary(g => g.Key, g => g.ToList())
+                    .Select(kvp =>
+                        new LongShareOrder
+                        {
+                            OrderId = kvp.Key.ToInt(),
+                            LotIds = kvp.Value
+                                .Select(t => t.LOTID.ToInt()),
+                            OrderDate = kvp.Value
+                                .Max(t => t.EMS_ORDER.ORDERSUBMISSIONDATE ?? t.EMS_ORDER.CREATEDATETIME),
+                            OrderExpirationDate = kvp.Value
+                                .Select(t => t.EMS_ORDER.ORDEREXPIRATIONDATE)
+                                .First(),
+                            OrderStatus = _transactionEnumTranslator.TranslateOrderStatus(kvp.Value
+                                .Select(t => t.EMS_ORDER.STATUS).First(), true),
+                            OrderType = _transactionEnumTranslator.TranslateOrderActionType(kvp.Value
+                                .Select(t => t.EMS_ORDER.ACTION).First(), true),
+                            RequestedShares = kvp.Value
+                                .Select(t => t.EMS_ORDER.REQUESTEDSHAREQUANTITY.ToInt())
+                                .First(),
+                            SaleDate = kvp.Value
+                                .Select(t => t.FULFILLDATETIME)
+                                .FirstOrDefault(dt => dt.HasValue),
+                            SalePrice = kvp.Value
+                                .Where(t => t.EMS_ORDER.FILLEDPRICE.HasValue)
+                                .Select(t => t.EMS_ORDER.FILLEDPRICE.Value)
+                                .FirstOrDefault(),
+                            SharesFilled = kvp.Value
+                                .Select(t => t.EMS_ORDER.FILLEDQUANTITY.ToInt())
+                                .First(),
+                            TransactionIds = kvp.Value
+                                .Select(t => t.TRANSACTIONID.ToInt()),
+                            FixOrderStatus = kvp.Value
+                                .Select(t => t.EMS_ORDER?.EMS_FIX_ORDER?.STATUS)
+                                .FirstOrDefault()
+                        })
                     .ToList();
 
-                return orders;
-            } catch(Exception exception) {
+                var brokerId = GetBrokerId(companyId);
+                CompanyBroker brokerSettings = _orderRepository.GetBrokerSetupForOrders(companyId, brokerId);
+                _orderRepository.SetActionsOnLsSaleOrders(longShareOrders, brokerSettings, role, companyId, brokerId);
+                return new GetLongShareOrderResult()
+                {
+                    BrokerOrderSettings = brokerSettings,
+                    LongShareOrders = longShareOrders
+                };
+            }
+            catch(Exception exception)
+            {
                 Log.Error($"Unable to get long shares orders list for company ID '{companyId}' " +
                           $"and equity holder ID '{equityHolderId}'", exception);
             }
 
-            return Enumerable.Empty<LongShareOrder>().ToList();
+            return new GetLongShareOrderResult();
         }
 
         public List<LongSharesLot> GetLongShares(int companyId, int roleId)
@@ -1209,12 +1240,30 @@ namespace EM.Entities.Repositories
             decimal securityId = review.LotsToReview.Select(ls => ls.securityid.GetValueOrDefault()).FirstOrDefault();
             int fixBrokerId = GetFixBrokerId(brokerId);
             decimal totalSharesToSell = review.LotsToReview.Sum(ls => ls.sharesToSell);
-            (decimal? orderId, IEnumerable<string> errors) = CreateFixOrderForLotSale(
+
+            OrderActionType orderType = OrderActionType.None;
+            switch (dto.orderType)
+            {
+                case SaleOrderType.DAY:
+                    orderType = OrderActionType.DayLimit;
+                    break;
+                case SaleOrderType.GTC:
+                    orderType = OrderActionType.GoodTillCancelled;
+                    break;
+                case SaleOrderType.MKT:
+                    orderType = OrderActionType.Market;
+                    break;
+                default:
+                    orderType = OrderActionType.None;
+                    break;
+            }
+
+            (decimal? orderId, IEnumerable<string> errors) = _orderRepository.CreateOrder(
                 webserviceHost,
                 securityId,
                 totalSharesToSell,
                 dto.limitPrice,
-                dto.orderType,
+                orderType,
                 saleDate,
                 suid,
                 brokerId,
@@ -1225,6 +1274,7 @@ namespace EM.Entities.Repositories
                 companyId,
                 equityHolderId,
                 userId);
+            context.SaveChanges();
 
             string saleStatus = errors.Any() ?
                 _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Cancelled) :
@@ -1259,7 +1309,7 @@ namespace EM.Entities.Repositories
         public ISaveResult CancelLongShareSaleOrder(
             decimal orderId, decimal equityHolderId, decimal companyId, RoleEnum role)
         {
-            // check for feature flag?
+            // check for feature flag
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
             {
                 Log.Warn($"{nameof(CancelLongShareSaleOrder)} LS feature disabled for eqid {equityHolderId}");
@@ -1270,8 +1320,8 @@ namespace EM.Entities.Repositories
 
             LotSaleInfo lsSaleInfo = GetLotSaleInfo(orderId);
 
-            // validate lot sale transaction is in the cancellable state
-            string cancellableTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
+            // validate lot sale transaction is in the updateable state
+            string updateableTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
             bool isValidLSSaleOrder = lsSaleInfo?.SaleRecords != null &&
                 lsSaleInfo.SaleRecords.All(t =>
                     t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
@@ -1285,7 +1335,7 @@ namespace EM.Entities.Repositories
                 return errorResult;
             }
 
-            if (lsSaleInfo.SaleRecords.All(t => t.STATUS != cancellableTrxStatus))
+            if (lsSaleInfo.SaleRecords.All(t => t.STATUS != updateableTrxStatus))
             {
                 Log.Warn($"LS Sale transaction order {orderId} not in a cancellable state");
                 var errorResult = new SaveResult();
@@ -1308,9 +1358,63 @@ namespace EM.Entities.Repositories
             return new SaveResult();
         }
 
-        public ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, int equityHolderId, int companyId, RoleEnum role)
+        public ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, decimal equityHolderId, decimal companyId, RoleEnum role, string webserviceHost, string suid)
         {
-            throw new NotImplementedException();
+            if (dto == null)
+            {
+                Log.Warn($"{nameof(UpdateLongSharesOrder)} invalid requiest for eqid {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LOT_SALE_ORDER_UPDATE_INVALID_REQUEST);
+                return errorResult;
+            }
+
+            // check for feature flag
+            if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+            {
+                Log.Warn($"{nameof(UpdateLongSharesOrder)} LS feature disabled for eqid {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LS_FEATURE_DISABLED);
+                return errorResult;
+            }
+
+            LotSaleInfo lsSaleInfo = GetLotSaleInfo(dto.OrderId);
+
+            // validate lot sale transaction is in the updateable state
+            string updateableTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Pending);
+            bool isValidLSSaleOrder = lsSaleInfo?.SaleRecords != null &&
+                lsSaleInfo.SaleRecords.All(t =>
+                    t.EMS_LONG_SHARES_LOT.EQUITYHOLDERID == equityHolderId &&
+                    t.EMS_LONG_SHARES_LOT.COMPANYID == companyId);
+
+            if (!isValidLSSaleOrder)
+            {
+                Log.Warn($"LS Sale transaction order {dto.OrderId} not found for {equityHolderId}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LOT_SALE_NOT_FOUND);
+                return errorResult;
+            }
+
+            if (lsSaleInfo.SaleRecords.All(t => t.STATUS != updateableTrxStatus))
+            {
+                Log.Warn($"LS Sale transaction order {dto.OrderId} not in a updateable state");
+                var errorResult = new SaveResult();
+                errorResult.AddError(LOT_SALE_CANNOT_UPDATE);
+                return errorResult;
+            }
+
+            var changeResult = _orderRepository.ChangeLimitOrder(
+                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice);
+            if (!changeResult.Success)
+            {
+                var errMsg = $"Validation: {changeResult.ValidationError}, Fix code: {changeResult.FixErrorCode}, Fix error: {changeResult.FixErrorMessage}";
+                Log.Warn($"LS Sale transaction order {dto.OrderId} failed to update limit. {errMsg}");
+                var errorResult = new SaveResult();
+                errorResult.AddError(errMsg);
+                return errorResult;
+            }
+            context.SaveChanges();
+
+            return new SaveResult();
         }
 
         public string ExportAllLongShares(int companyId, int roleId)
@@ -3015,179 +3119,6 @@ namespace EM.Entities.Repositories
                     }).ToList()
             };
         }
-
-        private (decimal? orderId, IEnumerable<string> errors) CreateFixOrderForLotSale(
-            string webserviceHost,
-            decimal securityId,
-            decimal numberOfShares,
-            decimal? limitPrice,
-            SaleOrderType orderType,
-            DateTime orderDate,
-            string suid,
-            decimal brokerId,
-            decimal fixBrokerId,
-            decimal? advisorId,
-            string ticker,
-            string accountNumber,
-            decimal companyId,
-            decimal equityHolderId,
-            decimal userId)
-        {
-            // validate order
-            bool hasError = false;
-            if (string.IsNullOrEmpty(webserviceHost))
-            {
-                hasError = true;
-                Log.Error("Failed to submit FIX order. Invalid webserviceHost");
-            }
-            if (string.IsNullOrEmpty(suid))
-            {
-                hasError = true;
-                Log.Error("Failed to submit FIX order. Invalid SUID");
-            }
-            if (string.IsNullOrEmpty(ticker))
-            {
-                hasError = true;
-                Log.Error("Failed to submit FIX order. Invalid ticker");
-            }
-            if (string.IsNullOrEmpty(accountNumber))
-            {
-                hasError = true;
-                Log.Error("Failed to submit FIX order. Invalid accountNumber");
-            }
-            if (numberOfShares < 1)
-            {
-                hasError = true;
-                Log.Error("Failed to submit FIX order. Invalid numberOfShares");
-            }
-            if (brokerId < 1)
-            {
-                hasError = true;
-                Log.Error("Failed to submit FIX order. Invalid brokerId");
-            }
-            if (advisorId.GetValueOrDefault() < 1)
-            {
-                hasError = true;
-                Log.Error("Failed to submit FIX order. Invalid advisorId");
-            }
-            if (limitPrice.GetValueOrDefault() < 0)
-            {
-                hasError = true;
-                Log.Error("Failed to submit FIX order. Invalid limitPrice");
-            }
-            if (hasError)
-            {
-                return (null, new List<string> { LOT_SALE_INVALID_FIX_REQUEST });
-            }
-
-            // get order id
-            var orderId = context.Database.SqlQuery<decimal>("select seq_ems_order.nextval from dual")
-                .FirstOrDefault();
-
-            // get order sequence number
-            var companyIdParam = new OracleParameter(
-                ":companyId", OracleDbType.Int32, ParameterDirection.Input);
-            companyIdParam.Value = companyId;
-            var userIdParam = new OracleParameter(
-                ":userId", OracleDbType.Int32, ParameterDirection.Input);
-            userIdParam.Value = userId;
-            var outNextOrderSeqNoParam = new OracleParameter(
-                ":outmessage", OracleDbType.Int32, ParameterDirection.Output);
-            context.Database.ExecuteSqlCommand(
-                @"BEGIN pkg_ems_order.sp_get_next_sequenceno(
-                    InCompanyID => :companyId,
-                    InUserID => :userId,
-                    OutNextOrderSequenceNumber => :outmessage);
-                END;",
-                companyIdParam, userIdParam, outNextOrderSeqNoParam);
-            int orderSeqNo = outNextOrderSeqNoParam.Value.ToInt();
-
-            string orderStatus = orderType == SaleOrderType.NA ? 
-                _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Filled, useOracleCode: true) :
-                _transactionEnumTranslator.TranslateOrderStatus(OrderStatus.Pending, useOracleCode: true);
-
-            FixOrderType fixOrder = orderType == SaleOrderType.MKT ?
-                FixOrderType.Market : FixOrderType.Limit;
-
-            DateTime orderExpirationDate = orderDate;
-            FixTimeInForce fixTime = FixTimeInForce.Day;
-            if (orderType == SaleOrderType.GTC)
-            {
-                fixTime = FixTimeInForce.GoodTillCancel;
-                var gtcExpSrc = context.EMS_COMPANY_BROKERS.AsNoTracking()
-                    .Where(cb => cb.COMPANYID == companyId && cb.BROKERID == brokerId)
-                    .Select(cb => new { cb.GTCMONTHSUNTILEXPIRE, cb.GTCDAYSUNTILEXPIRE })
-                    .FirstOrDefault();
-
-                if (gtcExpSrc != null)
-                {
-                    orderExpirationDate = orderExpirationDate
-                        .AddMonths((int)gtcExpSrc.GTCMONTHSUNTILEXPIRE)
-                        .AddDays((int)gtcExpSrc.GTCDAYSUNTILEXPIRE);
-                }
-            }
-
-            var lsTransactionTypeCode = _transactionEnumTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
-
-            var newOrder = new EMS_ORDER
-            {
-                // pre-req
-                ORDERID = orderId,
-                ORDEREXPIRATIONDATE = orderExpirationDate,
-                ORDSEQUENCENO = orderSeqNo,
-                // Hardcoded Values
-                ORDERTYPEID = 1,        // FIX
-                TRANSACTIONTYPECODE = lsTransactionTypeCode,
-                CANCELREJECTED = "N",
-                // order metadata
-                ACCOUNTNUMBER = accountNumber,
-                ACTION = orderType.ToString(),
-                ADVISORID = advisorId,
-                BROKERID = brokerId,
-                COMPANYID = companyId,
-                CREATEDATETIME = DateTime.Now,
-                EQUITYHOLDERID = equityHolderId,
-                LASTMODDATETIME = DateTime.Now,
-                LASTMODUSERID = userId,
-                REQUESTEDLIMITPRICE = limitPrice,
-                REQUESTEDSHAREQUANTITY = numberOfShares,
-                SECURITYID = securityId,
-                STATUS = orderStatus,
-                TICKERSYMBOL = ticker,
-            };
-            context.EMS_ORDERS.Add(newOrder);
-            context.SaveChanges();
-
-            (int fixOrderId, string errorMessage) = _fixService.CreateFIXOrder(
-                webserviceHost,
-                suid,
-                fixBrokerId,
-                accountNumber,
-                ticker,
-                numberOfShares,
-                limitPrice.GetValueOrDefault(),
-                orderExpirationDate,
-                fixOrder,
-                fixTime,
-                FixTransactionType.X,       // ONLY E, R and X are allowed in the db!
-                string.Empty);
-
-            if (!string.IsNullOrEmpty(errorMessage) || fixOrderId < 1)
-            {
-                // cancel the order
-                newOrder.STATUS = "X";
-                newOrder.CANCELLATIONREASONID = (int)OrderCancelReasonCode.SystemError;
-                newOrder.STATUSMESSAGE = "System Error";
-                context.SaveChanges();
-
-                return (null, new[] { errorMessage ?? LOT_SALE_SERVER_ERR });
-            }
-            newOrder.FIXORDERID = fixOrderId;
-            context.SaveChanges();
-
-            return (newOrder.ORDERID, Enumerable.Empty<string>());
-        }
-
 
         private void GenerateLotsFromFilledOptionExerciseOrders(DateTime? starting = null, DateTime? ending = null)
         {

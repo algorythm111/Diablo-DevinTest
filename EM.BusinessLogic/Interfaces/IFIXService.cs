@@ -23,5 +23,16 @@ namespace EM.BusinessLogic.Interfaces
             FixTimeInForce timeInForce,
             FixTransactionType transactionType,
             string transactionID);
+
+        (int fixOrderId, string errorMessage, FIXEngineReturnCode returnCode) CancelReplaceOrder(
+            string webserviceHost,
+            string SUID,
+            decimal originalFixOrderId,
+            decimal fixBrokerID,
+            string accountNumber,
+            string tickerSymbol,
+            decimal shareQuantity,
+            decimal limitPrice,
+            DateTime expirationDate);
     }
 }

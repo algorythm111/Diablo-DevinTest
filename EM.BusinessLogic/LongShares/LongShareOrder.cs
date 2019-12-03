@@ -1,21 +1,36 @@
 ﻿using System;
-using EM.BusinessLogic.LongShares.Enums;
+using System.Collections.Generic;
+using EM.BusinessLogic.Orders;
 using EM.BusinessLogic.Transactions.Enums;
 
 namespace EM.BusinessLogic.LongShares
 {
     public class LongShareOrder
     {
-        public int                 LotId             { get; set; }
-        public DateTime            OrderDate         { get; set; }
-        public int                 OrderId           { get; set; }
-        public OrderStatus         OrderStatus       { get; set; }
-        public OrderActionType     OrderType         { get; set; }
-        public int                 RequestedShares   { get; set; }
-        public DateTime?           SaleDate          { get; set; }
-        public decimal             SalePrice         { get; set; }
-        public int                 SharesFilled      { get; set; }
-        public int                 TransactionId     { get; set; }
-        public LSTransactionStatus TransactionStatus { get; set; }
+        public IEnumerable<int> LotIds              { get; set; }
+        public DateTime         OrderDate           { get; set; }
+        public DateTime?        OrderExpirationDate { get; set; }
+        public int              OrderId             { get; set; }
+        public OrderStatus      OrderStatus         { get; set; }
+        public OrderActionType  OrderType           { get; set; }
+        public int              RequestedShares     { get; set; }
+        public DateTime?        SaleDate            { get; set; }
+        public decimal          SalePrice           { get; set; }
+        public int              SharesFilled        { get; set; }
+        public IEnumerable<int> TransactionIds      { get; set; }
+        public string           FixOrderStatus      { get; set; }
+        public bool             CanChangeLimitPrice { get; set; }
+        public bool             CanCancelOrder      { get; set; }
+
+
+        public int SharesRemainingToBeFilled
+        {
+            get => OrderStatus == OrderStatus.Cancelled ? 0 : RequestedShares - SharesFilled;
+        }
+
+        public override string ToString()
+        {
+            return OrderId.ToString();
+        }
     }
 }

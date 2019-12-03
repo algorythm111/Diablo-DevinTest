@@ -2,6 +2,8 @@
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
+using EM.BusinessLogic.Orders;
+using EM.DTO.LongShares;
 using EM.Entities;
 using EM.Entities.Helpers;
 using EM.Entities.Repositories;
@@ -277,7 +279,8 @@ namespace EM.Tests.RepositoryTests
             var lotUpdMgrSub = Substitute.For<ILongSharesLotUpdateManager>();
             var lotUpdMgrFacSub = Substitute.For<ILongSharesLotUpdateManagerFactory>();
             lotUpdMgrFacSub.CreateLotUpdateManager().ReturnsForAnyArgs(lotUpdMgrSub);
-            var uut = CreateLongSharesRepoMock(orderRepository: orderRepoSub, lsUpdFac: lotUpdMgrFacSub);
+            var dbCtx = Substitute.For<IOracleContext>();
+            var uut = CreateLongSharesRepoMock(dbCtx, orderRepoSub, lotUpdMgrFacSub);
             uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
             uut.GetLotSaleInfo(orderId).Returns(lotSaleInfo);
             uut.CancelLotSaleOrder(
@@ -290,7 +293,73 @@ namespace EM.Tests.RepositoryTests
             // assert
             Assert.NotNull(result);
             Assert.True(result.Successful);
+            dbCtx.Received().SaveChanges();
             lotUpdMgrSub.Received(companyLotToUpdate.Count).Add(Arg.Any<decimal>(), Arg.Any<decimal>());
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void UpdateLongSharesOrder()
+        {
+            // arrange
+            decimal orderId = 123;
+            decimal companyId = 2;
+            decimal equityHolderId = 1;
+            var host = "host";
+            var suid = "suid";
+            var updateDto = new UpdateLongSharesOrderDto
+            {
+                NewLimitPrice = 20,
+                OrderId = orderId
+            };
+            string pendingSale = new LongSharesEnumTranslator().TranslateLSTransactionStatus(LSTransactionStatus.Pending);
+            BusinessLogic.Enums.RoleEnum role = BusinessLogic.Enums.RoleEnum.Employee;
+            var lotSaleInfo = new LongSharesRepository.LotSaleInfo
+            {
+                SaleRecords = new List<Entities.LongShares.EMS_LONG_SHARES_TRANSACTION>()
+                {
+                    new Entities.LongShares.EMS_LONG_SHARES_TRANSACTION()
+                    {
+                        LOTID = 1,
+                        EMS_LONG_SHARES_LOT = new Entities.LongShares.EMS_LONG_SHARES_LOT()
+                        {
+                            LOTID = 1,
+                            COMPANYID = companyId,
+                            EQUITYHOLDERID = equityHolderId,
+                        },
+                        STATUS = pendingSale
+                    },
+                    new Entities.LongShares.EMS_LONG_SHARES_TRANSACTION()
+                    {
+                        LOTID = 2,
+                        EMS_LONG_SHARES_LOT = new Entities.LongShares.EMS_LONG_SHARES_LOT()
+                        {
+                            LOTID = 2,
+                            COMPANYID = companyId,
+                            EQUITYHOLDERID = equityHolderId,
+                        },
+                        STATUS = pendingSale
+                    }
+                }
+            };
+            var changeLimitResult = ChangeLimitOrderResult.CreateSuccessResult();
+
+            // mocks
+            var orderRepoSub = Substitute.For<IOrderRepository>();
+            orderRepoSub.ChangeLimitOrder(host, suid, updateDto.OrderId, companyId, equityHolderId, role, updateDto.NewLimitPrice)
+                .Returns(changeLimitResult);
+            var dbCtx = Substitute.For<IOracleContext>();
+            var uut = CreateLongSharesRepoMock(dbCtx: dbCtx, orderRepository: orderRepoSub);
+            uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
+            uut.GetLotSaleInfo(orderId).Returns(lotSaleInfo);
+
+            // act
+            var result = uut.UpdateLongSharesOrder(updateDto, equityHolderId, companyId, role, host, suid);
+
+            // assert
+            Assert.NotNull(result);
+            Assert.True(result.Successful);
+            dbCtx.Received().SaveChanges();
         }
 
         [Fact(Skip = "TODO placeholder")]
@@ -301,6 +370,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         public LongSharesRepository CreateLongSharesRepoMock(
+            IOracleContext dbCtx = null,
             IOrderRepository orderRepository = null,
             ILongSharesLotUpdateManagerFactory lsUpdFac = null)
         {
@@ -312,7 +382,6 @@ namespace EM.Tests.RepositoryTests
              * ITransactionRepository transactionRepository,
              * LongSharesEnumTranslator longSharesEnumTranslator,
              * IXignite xignite,
-             * IFIXService fixService,
              * AwardEnumTranslator awardEnumTranslator,
              * ExerciseEnumTranslator exerciseEnumTranslator,
              * FeatureCodeEnumTranslator featureCodeEnumTranslator,
@@ -321,10 +390,9 @@ namespace EM.Tests.RepositoryTests
              * IOrderRepository orderRepository
              * ILongSharesLotUpdateManagerFactory lsUpdFac
              */
-            var dbCtx = Substitute.For<IOracleContext>();
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, null, null, null, null, new LongSharesEnumTranslator(),
-                null, null, null, null, null, null, null, orderRepository, lsUpdFac);
+                null, null, null, null, null, null, orderRepository, lsUpdFac);
             return uut;
         }
     }

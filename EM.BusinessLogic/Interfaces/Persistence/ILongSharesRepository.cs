@@ -35,8 +35,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool HasCashBalance(int companyId, int equityHolderId, int exerciseId);
         ISaveResult CancelLongShareSaleOrder(
             decimal orderId, decimal equityHolderId, decimal companyId, RoleEnum role);
-        ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, int equityHolderId, int companyId, RoleEnum role);
-        List<LongShareOrder> GetLongShareOrders(int companyId, int equityHolderId);
+        ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, decimal equityHolderId, decimal companyId, RoleEnum role, string webserviceHost, string suid);
+        IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role);
         bool HasActiveLots(int companyId, int equityholderId, int sourceId);
     }
 }

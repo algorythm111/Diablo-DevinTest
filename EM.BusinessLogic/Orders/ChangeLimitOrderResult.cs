@@ -31,5 +31,14 @@ namespace EM.BusinessLogic.Orders
                 Success = true
             };
         }
+
+        public static ChangeLimitOrderResult CreateErrorResult(string error)
+        {
+            return new ChangeLimitOrderResult
+            {
+                Success = false,
+                ValidationError = error
+            };
+        }
     }
 }

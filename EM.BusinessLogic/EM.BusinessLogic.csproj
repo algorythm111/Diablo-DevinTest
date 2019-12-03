@@ -266,7 +266,6 @@
     <Compile Include="DomainServices\SendgridSandbox.cs" />
     <Compile Include="Enums\FIXEngineReturnCode.cs" />
     <Compile Include="Enums\FixTransactionType.cs" />
-    <Compile Include="Enums\OrderCancelReasonCode.cs" />
     <Compile Include="Companies\Enums\RoundingTreatment.cs" />
     <Compile Include="Equityholders\EquityHolderAccount.cs" />
     <Compile Include="Equityholders\ParticipantAdvisor.cs" />
@@ -495,6 +494,7 @@
     <Compile Include="Interfaces\Persistence\ISeedCapitalTransactionRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISessionInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IUserManagementRepository.cs" />
+    <Compile Include="Interfaces\Results\IGetLongShareOrderResult.cs" />
     <Compile Include="Interfaces\Results\ILotSaleReviewResult.cs" />
     <Compile Include="Interfaces\Results\ILotSaleSubmittedResult.cs" />
     <Compile Include="Interfaces\Results\ISaveAwardsProcessingResult.cs" />
