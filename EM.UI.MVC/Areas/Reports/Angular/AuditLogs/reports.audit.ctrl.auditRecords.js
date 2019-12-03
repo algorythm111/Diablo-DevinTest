@@ -159,7 +159,13 @@
                         currName = item.tableName;
                     }
                 });
-                vm.columnDef(currName);
+                if (!currName && vm.tabs && vm.tabs.length > 0) {
+                    vm.service.activeTab = vm.tabs[0].nodeId;
+                    currName = vm.tabs[0].tableName;
+                }
+                if (currName) {
+                    vm.columnDef(currName);
+                }
                 vm.service.isInitialized = true;
             }).catch(function (err) {
 

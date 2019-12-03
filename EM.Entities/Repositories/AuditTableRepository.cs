@@ -209,7 +209,7 @@ namespace EM.Entities.Repositories
 
             sql.AppendLine($"           ) a");
             //filter
-            if (auditParam.Filters != null && auditParam.Filters.Any())
+            if (auditParam.Filters != null && auditParam.Filters.Any() && dataTypes != null)
             {
                 sql.Append(BuildFilters(auditParam.Filters, dataTypes));
             }
@@ -255,14 +255,12 @@ namespace EM.Entities.Repositories
                 var requiredFilters = new List<string> {"ahloginid", "transdate"};
                 filters.Keys.ToList().ForEach(a =>
                 {
-                    if(!requiredFilters.Contains(a))
+                    if(requiredFilters.Contains(a))
                     {
                         filters.Remove(a);
                     }
                 });
             }
-
-            
 
             var nodes = data.Select(a => new AuditTabCount
             {
