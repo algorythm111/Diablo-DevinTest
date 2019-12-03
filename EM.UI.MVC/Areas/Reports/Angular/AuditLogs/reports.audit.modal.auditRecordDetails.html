@@ -13,7 +13,7 @@
                     <h1><i class="fa fa-clock-o"></i> {{ctrl.record[1]['transdate']}}</h1>
                 </div>
                 <div class="col-sm-4">
-                    <h1>CURRENT RECORD <span ng-if="ctrl.currentRecordDeleted"> (deleted)</span></h1>
+                    <h1>CURRENT RECORD <span ng-if="ctrl.currentRecordDeleted"> (not found)</span></h1>
                 </div>
             </div>
         
@@ -30,7 +30,7 @@
 
     <!-- body -->
     <div class="audit-compare-modal modal-body">
-        <div class="col-sm-12">
+        <div class="col-sm-12" ng-if='ctrl.modalInitialized'>
             <div ng-if="ctrl.isCompare">
                 <div ng-repeat="column in ctrl.columns track by $index">
                     <div ng-if="$index > 8" class="row">
