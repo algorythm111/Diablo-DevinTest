@@ -223,8 +223,12 @@
                         case "NEW SECURITY ISSUANCE":
                             break;
                         case "REPURCHASE SELECTED SHARES":
-                            item.disabled = vm.selectedTransactions.length === 0 || vm.selectedTransactions.length > 1 ||
-                                ["Cancelled", "Repurchased"].indexOf(vm.selectedTransactions[0].issueStatus) >= 0;
+	                        var repurchased =
+		                        _.filter(vm.selectedTransactions, function (item) { return item.certificateNumber === 'Treasury' && item.issueType === 'Purchase'; });
+	                        item.disabled = vm.selectedTransactions.length === 0 ||
+		                        vm.selectedTransactions.length > 1 ||
+                                ["Cancelled", "Repurchased"].indexOf(vm.selectedTransactions[0].issueStatus) >= 0
+								|| repurchased.length > 0;
                             break;
                         case "TRANSFER SELECTED SHARES":
                             item.disabled = vm.selectedTransactions.length === 0 || vm.selectedTransactions.length > 1 || vm.selectedTransactions[0].certificateNumber === "Treasury" ||

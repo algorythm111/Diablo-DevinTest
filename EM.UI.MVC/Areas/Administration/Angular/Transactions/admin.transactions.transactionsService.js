@@ -627,5 +627,11 @@
             var createLotPromise = vm.transactionsGateway.createLot(equityHolderId, sourceId, sourceEvent);
             return createLotPromise;
         };
+
+        vm.hasActiveLots = function (equityHolderId, sourceId) {
+            var hasActiveLotsPromise = vm.transactionsGateway.hasActiveLots(equityHolderId, sourceId);
+            return hasActiveLotsPromise;
+        };
+
     }
 })();

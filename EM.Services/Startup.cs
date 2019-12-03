@@ -31,6 +31,7 @@ using Snork.FluentNHibernateTools;
 using log4net.Core;
 using Hangfire.Storage;
 using System.Linq;
+using EM.Entities.Repositories.Infrastructure;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -264,6 +265,8 @@ namespace EM.Services
             container.Register<TaxEnumTranslator>(Lifestyle.Scoped);
             container.Register<TransactionEnumTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
+            container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
+            container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
