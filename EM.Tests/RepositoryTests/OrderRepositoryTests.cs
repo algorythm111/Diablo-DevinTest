@@ -882,6 +882,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
+        [Trait("Category", "Unit Test")]
         [InlineData(null, OrderActionType.Market, false, false)]
         [InlineData(10, OrderActionType.GoodTillCancelled, false, true)]
         [InlineData(10, OrderActionType.DayLimit, true, false)]
@@ -903,6 +904,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
+        [Trait("Category", "Unit Test")]
         [InlineData(null, OrderActionType.DayLimit, true, true)]
         [InlineData(10, OrderActionType.Market, false, false)]
         [InlineData(10, OrderActionType.DayLimit, false, false)]
