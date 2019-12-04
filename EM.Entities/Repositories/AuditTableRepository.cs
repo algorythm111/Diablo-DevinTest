@@ -252,7 +252,7 @@ namespace EM.Entities.Repositories
 
             if (filters != null)
             {
-                var requiredFilters = new List<string> {"ahloginid", "transdate"};
+                var requiredFilters = new List<string> {"transdate"};
                 filters.Keys.ToList().ForEach(a =>
                 {
                     if(requiredFilters.Contains(a))
