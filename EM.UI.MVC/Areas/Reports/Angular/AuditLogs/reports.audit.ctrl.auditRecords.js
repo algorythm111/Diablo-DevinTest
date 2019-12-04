@@ -137,19 +137,47 @@
 
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
                 if (keyVal[0] && keyVal[1]) {
+                    var temp;
                     if (currentFilters.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0])) {
                         if (keyVal[0] === "transdate") {
-                            vm.filters[keyVal[0]] = keyVal[1];
-                            allFilters[keyVal[0]] = keyVal[1];
+                            var tempArr = [];
+                            if (keyVal[1].hasOwnProperty("0") &&
+                                keyVal[1].hasOwnProperty("1") &&
+                                keyVal[1][0] &&
+                                keyVal[1][1]) {
+
+                                if (keyVal[1].hasOwnProperty("0")) {
+                                    tempArr.push(keyVal[1][0].toLocaleString());
+                                } else {
+                                    tempArr.push(null);
+                                }
+                                if (keyVal[1].hasOwnProperty("1")) {
+                                    tempArr.push(keyVal[1][1].toLocaleString());
+                                } else {
+                                    tempArr.push(null);
+                                }
+                                vm.filters[keyVal[0]] = tempArr;
+                                allFilters[keyVal[0]] = tempArr;
+                            }
                         } else {
-                            vm.filters[keyVal[0]] = [keyVal[1]];
-                            allFilters[keyVal[0]] = [keyVal[1]];
+                            if (keyVal[0].indexOf('date') >= 0) {
+                                temp = keyVal[1].toLocaleDateString();
+                            } else {
+                                temp = keyVal[1];
+                            }
+                            vm.filters[keyVal[0]] = [temp];
+                            allFilters[keyVal[0]] = [temp];
                         }
                     } else {
-                        allFilters[keyVal[0]] = [keyVal[1]];
+                        if (keyVal[0].indexOf('date') >= 0 && keyVal[1]) {
+                            temp = keyVal[1].toLocaleDateString();
+                        } else {
+                            temp = keyVal[1];
+                        }
+                        allFilters[keyVal[0]] = [temp];
                     }
-                    
-                } 
+
+                }
             });
 
             vm.service.loadTabCounts(vm.service.nodeSelected.nodeDataItem.data.nodeId, allFilters).then(function (results) {

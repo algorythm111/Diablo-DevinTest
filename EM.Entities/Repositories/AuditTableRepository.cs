@@ -216,7 +216,7 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"       ) a");
 
             var p1 = new OracleParameter("companyId", companyId);
-            var p = new object[] {p1};
+            var p = new object[] { p1 };
 
             var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p).FirstOrDefault();
             return data == null ? 0 : (int)data.COUNT;
@@ -229,17 +229,17 @@ namespace EM.Entities.Repositories
 
             var sql = new StringBuilder();
 
-            sql.AppendLine($"  with cte(nodeid, parentnodeid, name, tablename, typeid, rank) as (");
-            sql.AppendLine($"       select n.nodeid, n.parentnodeid, n.name, n.tablename, n.typeid, 1 rank");
+            sql.AppendLine($"  with cte(nodeid, parentnodeid, name, tablename, filters, typeid, rank) as (");
+            sql.AppendLine($"       select n.nodeid, n.parentnodeid, n.name, n.tablename, n.filters, n.typeid, 1 rank");
             sql.AppendLine($"         from ah_audit_type_node n");
             sql.AppendLine($"        where nodeid = :nodeId and typeid = :typeId");
             sql.AppendLine($"        union all");
-            sql.AppendLine($"       select n.nodeid, n.parentnodeid, n.name, n.tablename, n.typeid, t.rank + 1 rank");
+            sql.AppendLine($"       select n.nodeid, n.parentnodeid, n.name, n.tablename, n.filters, n.typeid, t.rank + 1 rank");
             sql.AppendLine($"         from cte t, ah_audit_type_node n");
             sql.AppendLine($"        where t.nodeid = n.parentnodeid");
             sql.AppendLine($"        and t.typeid = n.typeid");
             sql.AppendLine($"     )");
-            sql.AppendLine($"select t.nodeid, t.parentnodeid, t.name, t.tablename, t.typeid, t.rank");
+            sql.AppendLine($"select t.nodeid, t.parentnodeid, t.name, t.tablename, t.filters, t.typeid, t.rank");
             sql.AppendLine($"  from cte t");
             sql.AppendLine($" order by t.nodeid, t.rank");
 
@@ -250,22 +250,22 @@ namespace EM.Entities.Repositories
 
             var data = context.Database.DynamicSqlQuery(sql.ToString(), p).ToList();
 
-            if (filters != null)
-            {
-                var requiredFilters = new List<string> {"ahloginid", "transdate"};
-                filters.Keys.ToList().ForEach(a =>
-                {
-                    if(requiredFilters.Contains(a))
-                    {
-                        filters.Remove(a);
-                    }
-                });
-            }
+            //if (filters != null)
+            //{
+            //    var requiredFilters = new List<string> { "ahloginid", "transdate" };
+            //    filters.Keys.ToList().ForEach(a =>
+            //    {
+            //        if (requiredFilters.Contains(a))
+            //        {
+            //            filters.Remove(a);
+            //        }
+            //    });
+            //}
 
             var nodes = data.Select(a => new AuditTabCount
             {
                 NodeId = Convert.ToInt16(a.NODEID),
-                Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters),
+                Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters?.Where(b=>a.FILTERS.Contains(b.Key)).ToDictionary(pair => pair.Key, pair => pair.Value)),
                 Name = a.NAME,
                 TableName = a.TABLENAME
             }).Where(a => a.Count > 0).ToList();
@@ -278,7 +278,7 @@ namespace EM.Entities.Repositories
         #region audit table detail
         public dynamic GetDeveloperOperationsAuditTableDetail(int auditId)
         {
-            var customfilter = new Dictionary<string, List<string>> {{"AUDID", new List<string> {auditId.ToString()}}};
+            var customfilter = new Dictionary<string, List<string>> { { "AUDID", new List<string> { auditId.ToString() } } };
             var detail = GetDeveloperOptionsData("AH_AUDIT@ah1prod.dblink", 1, 1, customfilter, "audid").FirstOrDefault();
             return detail;
         }
@@ -318,7 +318,7 @@ namespace EM.Entities.Repositories
         public IDictionary<int, string> GetCompanies()
         {
             var result = context.BS__EMS_COMPANIES.Where(a => a.COMPANYID > 0 && (a.COMPANYTYPEID == 1 || a.COMPANYTYPEID == 2))
-                .Select(a => new {Id = (int) a.COMPANYID, Value = a.COMPANYNAME}).OrderBy(a => a.Value)
+                .Select(a => new { Id = (int)a.COMPANYID, Value = a.COMPANYNAME }).OrderBy(a => a.Value)
                 .ToDictionary(a => a.Id, a => a.Value);
             return result;
         }
@@ -352,7 +352,7 @@ namespace EM.Entities.Repositories
             sql.AppendLine(" order by column_id");
 
             var p1 = new OracleParameter("tableName", tableName.ToUpper());
-            var p = new object[] {p1};
+            var p = new object[] { p1 };
 
             var columns = context.Database.DynamicAuditSqlQuery(sql.ToString(), p).ToList();
 
@@ -425,7 +425,7 @@ namespace EM.Entities.Repositories
 
             if (nodeInfo.AH_AUDIT_JOIN_INFO_LIST.Any())
             {
-                auditParam.JoinInfoList = new List<AuditJoinInfo>(); 
+                auditParam.JoinInfoList = new List<AuditJoinInfo>();
                 nodeInfo.AH_AUDIT_JOIN_INFO_LIST.ToList().ForEach(join =>
                 {
                     auditParam.JoinInfoList.Add(new AuditJoinInfo
@@ -553,7 +553,7 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"    order by a.row_number");
 
             var p1 = new OracleParameter("companyId", companyId);
-            var p = new object[] {p1};
+            var p = new object[] { p1 };
 
             var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p);
             return data;
@@ -598,7 +598,8 @@ namespace EM.Entities.Repositories
                 {
                     if (filter.Value != null && filter.Value.Any())
                     {
-                        if (filter.Key.ToUpper().Contains("DATE")) {
+                        if (filter.Key.ToUpper().Contains("DATE"))
+                        {
                             result.Append(result.Length == 0
                                 ? $" {filter.Key} = to_date('{filter.Value}', 'mm/dd/yyyy')"
                                 : $" and {filter.Key} = to_date('{filter.Value}', 'mm/dd/yyyy')");
@@ -707,10 +708,10 @@ namespace EM.Entities.Repositories
                                 result.Append($"lower({filter.Key}) like lower('%{filter.Value[0]}%')");
                                 break;
                             case "date":
-                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy')");
+                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'MM/dd/yyyy')");
                                 break;
                             case "datetime":
-                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'dd/mm/yyyy hh:mi:ss am/pm')");
+                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'MM/dd/yyyy, hh:mi:ss pm')");
                                 break;
                             default:
                                 result.Append($"{filter.Key} = {filter.Value[0]}");
@@ -722,34 +723,51 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        result.Append($"{filter.Key} in(");
-                        filter.Value.ForEach(a =>
-                        {
-                            switch (dataTypes[filter.Key].ToLower())
-                            {
-                                case "varchar":
-                                case "string":
-                                case "char":
-                                case "varchar2":
-                                case "nvarchar":
-                                case "nvarchar2":
-                                case "clob":
-                                case "raw":
-                                    result.Append($"'{a}',");
-                                    break;
-                                case "date":
-                                    result.Append($"to_date('{a}', 'dd/mm/yyyy'),");
-                                    break;
-                                case "datetime":
-                                    result.Append($"to_date('{a}', 'dd/mm/yyyy hh:mi:ss am/pm'),");
-                                    break;
-                                default:
-                                    result.Append($"{a},");
-                                    break;
 
+                        if (new[] { "date", "datetime" }.Contains(dataTypes[filter.Key].ToLower()))
+                        {
+                            if(string.IsNullOrEmpty(filter.Value[0]) && !string.IsNullOrEmpty(filter.Value[1]))
+                            {
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} <= to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} <= to_date('{filter.Value[1]}', 'MM/dd/yyyy, hh:mi:ss pm')");
+                            } else if(!string.IsNullOrEmpty(filter.Value[0]) && string.IsNullOrEmpty(filter.Value[1]))
+                            {
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} >= to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} >= to_date('{filter.Value[1]}', 'MM/dd/yyyy, hh:mi:ss pm')");
+                            } else
+                            {
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} between to_date('{filter.Value[0]}', 'MM/dd/yyyy') and to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} between to_date('{filter.Value[0]}', 'MM/dd/yyyy, hh:mi:ss pm') and to_date('{filter.Value[1]}', 'MM/dd/yyyy hh:mi:ss pm')");
                             }
-                        });
-                        result = result.Replace(",", ") ", result.Length - 1, 1);
+                        }
+                        else
+                        {
+                            result.Append($"{filter.Key} in(");
+                            filter.Value.ForEach(a =>
+                            {
+                                switch (dataTypes[filter.Key].ToLower())
+                                {
+                                    case "varchar":
+                                    case "string":
+                                    case "char":
+                                    case "varchar2":
+                                    case "nvarchar":
+                                    case "nvarchar2":
+                                    case "clob":
+                                    case "raw":
+                                        result.Append($"'{a}',");
+                                        break;
+                                    case "date":
+                                        result.Append($"to_date('{a}', 'MM/dd/yyyy'),");
+                                        break;
+                                    case "datetime":
+                                        result.Append($"to_date('{a}', 'MM/dd/yyyy, hh:mi:ss pm'),");
+                                        break;
+                                    default:
+                                        result.Append($"{a},");
+                                        break;
+
+                                }
+                            });
+                            result = result.Replace(",", ") ", result.Length - 1, 1);
+                        }
                         result.AppendLine();
                     }
                 }

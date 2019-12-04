@@ -47,7 +47,7 @@
         };
 
         vm.loadAuditRecords = function (nodeId, pageSize, pageNum, filters, sort) {
-            return vm.gateway.getAuditRecords(pageSize, pageNum, nodeId, JSON.stringify(filters), sort);
+            return vm.gateway.getAuditRecords(pageSize, pageNum, nodeId, filters, sort);
         };
 
         vm.loadAuditTypes = function () {
