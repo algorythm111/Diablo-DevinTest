@@ -233,6 +233,7 @@ namespace EM.Services.Controllers
 
                 var auditTables = _auditTableRepository.GetAuditTableRecords(pageSize, page, nodeId, SessionVars.CompanyID, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
                 var totalRecords = _auditTableRepository.GetAuditTableRecordsCount(nodeId, SessionVars.CompanyID, deserializedFilters);
+
                 var response = Request.CreateResponseMessage(auditTables, totalRecords);
                 return response;
             }
