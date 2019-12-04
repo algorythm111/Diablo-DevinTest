@@ -140,25 +140,21 @@
                     var temp;
                     if (currentFilters.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0])) {
                         if (keyVal[0] === "transdate") {
+
                             var tempArr = [];
-                            if (keyVal[1].hasOwnProperty("0") &&
-                                keyVal[1].hasOwnProperty("1") &&
-                                keyVal[1][0] &&
-                                keyVal[1][1]) {
 
                                 if (keyVal[1].hasOwnProperty("0")) {
-                                    tempArr.push(keyVal[1][0].toLocaleString());
+                                    tempArr.push(keyVal[1][0] && keyVal[1][0].toLocaleString());
                                 } else {
                                     tempArr.push(null);
                                 }
                                 if (keyVal[1].hasOwnProperty("1")) {
-                                    tempArr.push(keyVal[1][1].toLocaleString());
+                                    tempArr.push(keyVal[1][1] && keyVal[1][1].toLocaleString());
                                 } else {
                                     tempArr.push(null);
                                 }
                                 vm.filters[keyVal[0]] = tempArr;
                                 allFilters[keyVal[0]] = tempArr;
-                            }
                         } else {
                             if (keyVal[0].indexOf('date') >= 0) {
                                 temp = keyVal[1].toLocaleDateString();

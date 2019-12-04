@@ -250,18 +250,6 @@ namespace EM.Entities.Repositories
 
             var data = context.Database.DynamicSqlQuery(sql.ToString(), p).ToList();
 
-            //if (filters != null)
-            //{
-            //    var requiredFilters = new List<string> { "ahloginid", "transdate" };
-            //    filters.Keys.ToList().ForEach(a =>
-            //    {
-            //        if (requiredFilters.Contains(a))
-            //        {
-            //            filters.Remove(a);
-            //        }
-            //    });
-            //}
-
             var nodes = data.Select(a => new AuditTabCount
             {
                 NodeId = Convert.ToInt16(a.NODEID),
@@ -601,8 +589,8 @@ namespace EM.Entities.Repositories
                         if (filter.Key.ToUpper().Contains("DATE"))
                         {
                             result.Append(result.Length == 0
-                                ? $" {filter.Key} = to_date('{filter.Value}', 'mm/dd/yyyy')"
-                                : $" and {filter.Key} = to_date('{filter.Value}', 'mm/dd/yyyy')");
+                                ? $" {filter.Key} = to_date('{filter.Value}', 'MM/dd/yyyy')"
+                                : $" and {filter.Key} = to_date('{filter.Value}', 'MM/dd/yyyy')");
                         }
                         else
                         {
@@ -612,7 +600,7 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-                sql.Append(result.ToString());
+                sql.Append(result);
             }
 
             var record = context.Database.DynamicSqlQuery(sql.ToString()).ToList();
@@ -711,7 +699,8 @@ namespace EM.Entities.Repositories
                                 result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'MM/dd/yyyy')");
                                 break;
                             case "datetime":
-                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'MM/dd/yyyy, hh:mi:ss pm')");
+                                var format = new[] {"am", "pm"}.Any(a=>filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', '{format}')");
                                 break;
                             default:
                                 result.Append($"{filter.Key} = {filter.Value[0]}");
@@ -726,15 +715,20 @@ namespace EM.Entities.Repositories
 
                         if (new[] { "date", "datetime" }.Contains(dataTypes[filter.Key].ToLower()))
                         {
+                            var arr = new[] {"am", "pm"};
                             if(string.IsNullOrEmpty(filter.Value[0]) && !string.IsNullOrEmpty(filter.Value[1]))
                             {
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} <= to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} <= to_date('{filter.Value[1]}', 'MM/dd/yyyy, hh:mi:ss pm')");
+                                var format = arr.Any(a=>filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} <= to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} <= to_date('{filter.Value[1]}', '{format}')");
                             } else if(!string.IsNullOrEmpty(filter.Value[0]) && string.IsNullOrEmpty(filter.Value[1]))
                             {
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} >= to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} >= to_date('{filter.Value[1]}', 'MM/dd/yyyy, hh:mi:ss pm')");
+                                var format = arr.Any(a=>filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} >= to_date('{filter.Value[0]}', 'MM/dd/yyyy')" : $"{filter.Key} >= to_date('{filter.Value[0]}', '{format}')");
                             } else
                             {
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} between to_date('{filter.Value[0]}', 'MM/dd/yyyy') and to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} between to_date('{filter.Value[0]}', 'MM/dd/yyyy, hh:mi:ss pm') and to_date('{filter.Value[1]}', 'MM/dd/yyyy hh:mi:ss pm')");
+                                var format0 = arr.Any(a=>filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                var format1= arr.Any(a=>filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} between to_date('{filter.Value[0]}', 'MM/dd/yyyy') and to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} between to_date('{filter.Value[0]}', '{format0}') and to_date('{filter.Value[1]}', '{format1}')");
                             }
                         }
                         else
@@ -758,7 +752,8 @@ namespace EM.Entities.Repositories
                                         result.Append($"to_date('{a}', 'MM/dd/yyyy'),");
                                         break;
                                     case "datetime":
-                                        result.Append($"to_date('{a}', 'MM/dd/yyyy, hh:mi:ss pm'),");
+                                        var format = new[] {"am", "pm"}.Any(b=>filter.Value[1].ToLower().IndexOf(b, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                        result.Append($"to_date('{a}', '{format}'),");
                                         break;
                                     default:
                                         result.Append($"{a},");
