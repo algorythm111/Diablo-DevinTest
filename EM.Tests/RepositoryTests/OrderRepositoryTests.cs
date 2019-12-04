@@ -881,6 +881,51 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(expected, string.IsNullOrEmpty(result));
         }
 
+        [Theory]
+        [InlineData(null, OrderActionType.Market, false, false)]
+        [InlineData(10, OrderActionType.GoodTillCancelled, false, true)]
+        [InlineData(10, OrderActionType.DayLimit, true, false)]
+        public void ValidateNewOrderRequest(int? limitPrice, OrderActionType orderActionType, bool dayEnabled, bool gtcEnabled)
+        {
+            // arrange
+            var brokerSetup = new CompanyBroker
+            {
+                GtcOrderEnabled = gtcEnabled,
+                LimitOrderEnabled = dayEnabled
+            };
+
+            // act
+            var uut = new OrderRepository(null, null, null, null);
+            var result = uut.ValidateNewOrderRequest(limitPrice, orderActionType, brokerSetup);
+
+            // assert
+            Assert.Null(result);
+        }
+
+        [Theory]
+        [InlineData(null, OrderActionType.DayLimit, true, true)]
+        [InlineData(10, OrderActionType.Market, false, false)]
+        [InlineData(10, OrderActionType.DayLimit, false, false)]
+        [InlineData(10, OrderActionType.GoodTillCancelled, false, false)]
+        [InlineData(10, OrderActionType.None, false, false)]
+        [InlineData(10, OrderActionType.NonMarketSale, false, false)]
+        public void ValidateNewOrderRequest_Invalid(int? limitPrice, OrderActionType orderActionType, bool dayEnabled, bool gtcEnabled)
+        {
+            // arrange
+            var brokerSetup = new CompanyBroker
+            {
+                GtcOrderEnabled = gtcEnabled,
+                LimitOrderEnabled = dayEnabled
+            };
+
+            // act
+            var uut = new OrderRepository(null, null, null, null);
+            var result = uut.ValidateNewOrderRequest(limitPrice, orderActionType, brokerSetup);
+
+            // assert
+            Assert.NotNull(result);
+        }
+
         private static OrderRepository GetMockedOrderRepository(
             Order order = null,
             DateTime? exchangeNextOpenDate = null,

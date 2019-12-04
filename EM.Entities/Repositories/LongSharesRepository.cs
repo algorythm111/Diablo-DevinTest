@@ -1247,7 +1247,7 @@ namespace EM.Entities.Repositories
             string ticker = GetTickerSymbol(companyId);
             int brokerId = GetBrokerId(companyId);
             string accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
-            return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountNumber);
+            return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountNumber, brokerId);
         }
 
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId, int userId, string webserviceHost)
@@ -1256,7 +1256,7 @@ namespace EM.Entities.Repositories
             int brokerId = GetBrokerId(companyId);
             EquityHolderAccountAndAdvisorId accountAndAdvisor = GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
 
-            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountAndAdvisor.AccountNumber);
+            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountAndAdvisor.AccountNumber, brokerId);
             if (review == null)
             {
                 return new LotSaleSubmittedResult();
@@ -1296,23 +1296,7 @@ namespace EM.Entities.Repositories
             int fixBrokerId = GetFixBrokerId(brokerId);
             decimal totalSharesToSell = review.LotsToReview.Sum(ls => ls.sharesToSell);
 
-            OrderActionType orderType = OrderActionType.None;
-            switch (dto.orderType)
-            {
-                case SaleOrderType.DAY:
-                    orderType = OrderActionType.DayLimit;
-                    break;
-                case SaleOrderType.GTC:
-                    orderType = OrderActionType.GoodTillCancelled;
-                    break;
-                case SaleOrderType.MKT:
-                    orderType = OrderActionType.Market;
-                    break;
-                default:
-                    orderType = OrderActionType.None;
-                    break;
-            }
-
+            OrderActionType orderType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
             (decimal? orderId, IEnumerable<string> errors) = _orderRepository.CreateOrder(
                 webserviceHost,
                 securityId,
@@ -3080,7 +3064,8 @@ namespace EM.Entities.Repositories
             int companyId,
             int equityHolderId,
             string ticker,
-            string accountNumber)
+            string accountNumber,
+            int brokerId)
         {
             // validate request dto
             if (dto == null || dto.lotShareSales == null || !dto.lotShareSales.Any())
@@ -3121,6 +3106,13 @@ namespace EM.Entities.Repositories
             if (lotSales.GroupBy(l => l.Lot.securityid).Count() > 1)
             {
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
+            }
+
+            OrderActionType orderActionType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
+            string orderRequestValidation = _orderRepository.ValidateNewOrderRequest(dto.limitPrice, orderActionType, companyId, brokerId);
+            if (!string.IsNullOrEmpty(orderRequestValidation))
+            {
+                return new LotSaleReviewResult(orderRequestValidation);
             }
 
             decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);

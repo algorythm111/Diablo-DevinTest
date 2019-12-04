@@ -43,5 +43,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         // Data access service
         CompanyBroker GetBrokerSetupForOrders(decimal companyId, decimal brokerId);
         bool SetActionsOnLsSaleOrders(List<LongShareOrder> lsOrders, CompanyBroker brokerSettings, RoleEnum role, decimal companyId, decimal brokerId);
+        string ValidateNewOrderRequest(decimal? limitPrice, OrderActionType orderActionType, decimal companyId, decimal brokerId);
     }
 }
