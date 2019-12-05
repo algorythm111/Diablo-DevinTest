@@ -1717,7 +1717,7 @@ namespace EM.Entities.Repositories
                    response.Securities.Sum(s => s.Quantity) >= totalRequestedShares;
         }
 
-        private double GetCurrentMarketPrice(string tickerSymbol)
+        public virtual double GetCurrentMarketPrice(string tickerSymbol)
         {
             var creds = this.context.Database
                 .SqlQuery<XIgnieCredentials>("SELECT USERNAME, PASSWORD FROM EMS_PRICE_FEED_CONFIG")
@@ -1925,7 +1925,7 @@ namespace EM.Entities.Repositories
             CreateLongSharesEventLog(lot, lsEventLog);
         }
 
-        private string GetTickerSymbol(int companyId)
+        public virtual string GetTickerSymbol(int companyId)
         {
             var company = context.BS__EMS_COMPANIES
                                      .Where(c => c.COMPANYID == companyId)
@@ -2072,7 +2072,7 @@ namespace EM.Entities.Repositories
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
-        private List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
+        public virtual List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
         {
             var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)

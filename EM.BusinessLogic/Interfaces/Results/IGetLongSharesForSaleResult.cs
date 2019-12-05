@@ -6,9 +6,9 @@ namespace EM.BusinessLogic.Interfaces.Results
 {
     public interface IGetLongSharesForSaleResult
     {
-        public IEnumerable<LongSharesLot> LongShares { get; set; }
-        public string CompanyTicker { get; set; }
-        public double? CurrentMarketPrice { get; set; }
-        public CompanyBroker OrderSettings { get; set; }
+        IEnumerable<LongSharesLot> LongShares { get; set; }
+        string CompanyTicker { get; set; }
+        double? CurrentMarketPrice { get; set; }
+        CompanyBroker OrderSettings { get; set; }
     }
 }
