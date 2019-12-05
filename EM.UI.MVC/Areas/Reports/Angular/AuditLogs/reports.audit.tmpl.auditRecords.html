@@ -25,7 +25,7 @@
     </li>
 </ul>
  
-<div class="tabbedList">
+<div class="tabbedList" ng-class="{'doubleTabbedList': ctrl.tabs.length > 7 && ctrl.windowWidth < 1280}">
     <list-page dataPager="ctrl.dataPager"
                actionlist="ctrl.actionList"
                columndefs="ctrl.columnDefs"

@@ -11,6 +11,7 @@
         vm.columnDefs = [];
         vm.filters = {};
         vm.lastDataLoadTotalResults = 0;
+        vm.windowWidth = $(window).width();
         $scope.selectedRows = { rows: [] };
         vm.gridSpinnerStatus = { active: false };
 
@@ -233,7 +234,6 @@
                         }
                         allFilters[keyVal[0]] = [temp];
                     }
-
                 }
             });
 
@@ -255,6 +255,7 @@
                         vm.service.isInitialized = true;
                     }
                 });
+
         };
 
         vm.detailsCompare = function() {
