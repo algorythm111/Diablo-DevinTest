@@ -82,6 +82,28 @@
             return promise;
         };
 
+        var formatColumnDef = function (dataType) {
+            switch (dataType.toLowerCase()) {
+                case "varchar":
+                case "string":
+                case "varchar2":
+                case "nvarchar":
+                case "nvarchar2":
+                case "clob":
+                case "raw":
+                    return 'text';
+                case "date":
+                case "datetime":
+                    return 'date';
+                case "int":
+                case "integer":
+                case "number":
+                    return 'number';
+                default:
+                    return 'text';
+            }
+        };
+
         //builds out the column definitions
         vm.buildColumns = function (tableName, isTabChange) {
             vm.columnDefs.length = 0;
@@ -98,7 +120,7 @@
                                 enableColumnMenu: false,
                                 minWidth: 150,
                                 width: "*",
-                                type: item.columN_NAME.toLowerCase().indexOf("date") !== -1 ? "date" : "text"
+                                type: formatColumnDef(item.datA_TYPE)
                             }
                         );
                         if (isTabChange) {
@@ -152,7 +174,7 @@
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
                 if (keyVal[0] && keyVal[1]) {
                     var temp;
-                    if (currentFilters.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0])) {
+                    if (currentFilters.includes(keyVal[0]) || ['transdate', 'ahloginid', 'ahfirstname', 'ahlastname'].includes(keyVal[0])) {
                         if (keyVal[0] === "transdate") {
 
                             var tempArr = [];
