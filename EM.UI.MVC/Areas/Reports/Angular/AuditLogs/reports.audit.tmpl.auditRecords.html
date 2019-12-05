@@ -1,5 +1,4 @@
-﻿
-<!-- filters -->
+﻿<!-- filters -->
 <div id="auditPrefilters" ng-if="ctrl.service.isInitialized" >
     <span ng-repeat="(key, value) in ctrl.service.filterValues track by $index">
         <button ng-if="key !== 'transdate' && key.indexOf('date') === -1" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(key, false)">
@@ -21,9 +20,12 @@
            ng-click="ctrl.changeTab(tab)"
            ng-class="{'active': ctrl.service.activeTab.nodeId === tab.nodeId}">{{tab.name | uppercase}} ({{tab.count}})</a>
     </li>
+    <li ng-if="ctrl.service.isInitialized && ctrl.tabs.length === 0">
+        <a id="tab-0" data-table="none" class="active">No Audit Data Found (0)</a>
+    </li>
 </ul>
  
-<div class="tabbedList" ng-class="{'doubleTabbedList': ctrl.tabs.length > 10}" ng-cloak>
+<div class="tabbedList">
     <list-page dataPager="ctrl.dataPager"
                actionlist="ctrl.actionList"
                columndefs="ctrl.columnDefs"

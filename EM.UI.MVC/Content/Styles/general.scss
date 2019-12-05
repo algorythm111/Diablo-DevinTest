@@ -546,6 +546,7 @@ div[id="reports.audit"] {
             color: $certent-text-light;
             font-size: .8em;
             font-weight: bold;
+            padding: 10px;
 
             &:hover {
                 background-color: #b0bec5 !important;
@@ -564,7 +565,6 @@ div[id="reports.audit"] {
             }
         }
 
-
         &.nav > li > a:hover, &.nav > li > a:focus {
             text-decoration: none;
             background-color: #eeeeee;
@@ -578,17 +578,17 @@ div[id="reports.audit"] {
             display: none;
         }
 
-        .form-control.input-sm.filter-picker {
-            width: 200px;
+        div.col-sm-3.pull-left {
+            width: 16.66667%;
         }
     }
 
     #auditPrefilters {
         position: absolute;
-        top: 43px;
-        left: 408px;
+        top: 44px;
+        left: 300px;
         z-index: 1;
-        max-width: calc(100vw - 600px);
+        max-width: calc(100vw - 500px);
     }
 }
 
