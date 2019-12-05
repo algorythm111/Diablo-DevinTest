@@ -10,6 +10,7 @@
         vm.tabs = [];
         vm.columnDefs = [];
         vm.filters = {};
+        vm.lastDataLoadTotalResults = 0;
         $scope.selectedRows = { rows: [] };
         vm.gridSpinnerStatus = { active: false };
 
@@ -73,12 +74,24 @@
             }
         };
 
-        // loads the data
+        // loads the data - only gets called once columndefs gets loaded (via html template)
         vm.dataPager = function(pageSize, pageNum, asOfDate, filters, sort) { 
             if (!filters) {
                 filters = vm.filters;
             }
             var promise = vm.service.loadAuditRecords(vm.service.activeTab.nodeId, pageSize, pageNum, filters, sort);
+
+            promise.then(function(results) {
+                vm.lastDataLoadTotalResults = results.totalResults;
+            }).catch(function (err) {
+                vm.service.isInitialized = true;
+                vm.gridSpinnerStatus.active = false;
+
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNew("validation", null, "An error occurred while processing your request. (" + err.data + ")");
+
+                console.error(err.status + " Error. " + err.data);
+            });
             return promise;
         };
 
@@ -126,10 +139,16 @@
                         if (isTabChange) {
                             vm.service.isInitialized = true;
                         }
+                    });
+                }).catch(function (err) {
+                    vm.service.isInitialized = true;
+                    vm.gridSpinnerStatus.active = false;
+
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNew("validation", null, "An error occurred while processing your request. (" + err.data + ")");
+
+                    console.error(err.status + " Error. " + err.data);
                 });
-            }).catch(function(err){
-                
-            });
 
             return promise;
         };
@@ -145,11 +164,17 @@
 
         // builds the tabs
         vm.loadTabs = function (allFilters) {
-            var promise = vm.service.loadTabCounts(vm.service.nodeSelected.nodeDataItem.data.nodeId, allFilters).then(
-                function(results) {
+            var promise = vm.service.loadTabCounts(vm.service.nodeSelected.nodeDataItem.data.nodeId, allFilters)
+                .then(function (results) {
                     vm.tabs = results.data;
                 }).catch(function(err) {
+                    vm.service.isInitialized = true;
+                    vm.gridSpinnerStatus.active = false;
 
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNew("validation", null, "An error occurred while processing your request. (" + err.data + ")");
+
+                    console.error(err.status + " Error. " + err.data);
                 });
 
             return promise;
@@ -223,7 +248,12 @@
 
             $q.all(promises)
                 .then(function() {
-                    vm.service.isInitialized = true;
+                    // check if we have data on the default node - if not, change tab to first tab in the list that WAS returned now that we have it
+                    if (!vm.lastDataLoadTotalResults > 0 && vm.tabs.length > 0) {
+                        vm.changeTab(vm.tabs[0]);
+                    } else {
+                        vm.service.isInitialized = true;
+                    }
                 });
         };
 
