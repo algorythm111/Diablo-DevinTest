@@ -4136,9 +4136,9 @@ namespace EM.Entities.Repositories
                 order.OrderStatus = transactionTranslator.TranslateOrderStatus(entity.STATUS ?? "", true);
                 order.LastOrderStatusUpdate = entity.STATUSLASTUPDATED;
                 order.OrderCancellationRejected = entity.CANCELREJECTED == "Y";
-                order.AwardPaymentMethod = awardTranslator.TranslateAwardPaymentMethod(entity.GRANTPRICEPAYMENTMETHOD);
+                order.AwardPaymentMethod = awardTranslator.TranslateAwardPaymentMethod(entity.GRANTPRICEPAYMENTMETHOD ?? "");
                 order.TaxPaymentMethod = taxTranslator.TranslateTaxPaymentMethod(entity.TAXPAYMENTMETHOD);
-                order.ShareElectionMethod = awardTranslator.TranslateShareElectionMethod(entity.SHAREELECTION);
+                order.ShareElectionMethod = awardTranslator.TranslateShareElectionMethod(entity.SHAREELECTION ?? "");
                 order.DestinationAccountNumber = entity.ACCOUNTNUMBER;
                 order.OrderComments = entity.ORDERCOMMENTS;
                 order.SystemEntryDate = entity.CREATEDATETIME;
