@@ -113,7 +113,7 @@ namespace EM.Entities.Repositories
             var colsWithAlias = columns
                 .Where(a => !new[]
                 {
-                    "AUDID", "TRANSTYPE", "TRANSDATE", "AHUSERID", "AHLOGINID", "AHROLEID", "AHROLENAME", "AHCOMPANYID",
+                    "AUDID", "TRANSTYPE", "TRANSDATE", "AHUSERID", "AHLOGINID", "AHFIRSTNAME", "AHLASTNAME", "AHROLEID", "AHROLENAME", "AHCOMPANYID",
                     "AHCOMPANYNAME"
                 }.ToList().Contains(a.COLUMN_NAME.ToString())).Select(a => $"a.{a.COLUMN_NAME.ToLower()}").ToList();
 
@@ -146,7 +146,36 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"                            select userid, loginid from ah_user@{dbLink} ");
             sql.AppendLine($"                          ) u where u.userid = ah.userid)  ");
             sql.AppendLine($"                   else null  ");
-            sql.AppendLine($"                 end ahloginid, ah.roleid ahroleid,  ");
+            sql.AppendLine($"                 end ahloginid,");
+            sql.AppendLine($"                 case");
+            sql.AppendLine($"                   when ah.userid is not null then (");
+            sql.AppendLine($"                     select max(ci.firstname)");
+            sql.AppendLine($"                       from (");
+            sql.AppendLine($"                             select contactinfoid, firstname from bs__ems_contact_info");
+            sql.AppendLine($"                              union all");
+            sql.AppendLine($"                             select contactinfoid, firstname from ah_contact_info@ah1.dblink ");
+            sql.AppendLine($"                            ) ci, (");
+            sql.AppendLine($"                             select userid, contactinfoid from bs__ems_user  ");
+            sql.AppendLine($"                              union all ");
+            sql.AppendLine($"                             select userid, contactinfoid from ah_user@ah1.dblink ");
+            sql.AppendLine($"                            ) u where ci.contactinfoid = u.contactinfoid and u.userid = ah.userid)");
+            sql.AppendLine($"                   else null");
+            sql.AppendLine($"                 end ahfirstname,");
+            sql.AppendLine($"                 case");
+            sql.AppendLine($"                   when ah.userid is not null then (");
+            sql.AppendLine($"                     select max(ci.lastname)");
+            sql.AppendLine($"                       from (");
+            sql.AppendLine($"                             select contactinfoid, lastname from bs__ems_contact_info");
+            sql.AppendLine($"                              union all");
+            sql.AppendLine($"                             select contactinfoid, lastname from ah_contact_info@ah1.dblink ");
+            sql.AppendLine($"                            ) ci, (");
+            sql.AppendLine($"                             select userid, contactinfoid from bs__ems_user  ");
+            sql.AppendLine($"                              union all ");
+            sql.AppendLine($"                             select userid, contactinfoid from ah_user@ah1.dblink ");
+            sql.AppendLine($"                            ) u where ci.contactinfoid = u.contactinfoid and u.userid = ah.userid)");
+            sql.AppendLine($"                   else null");
+            sql.AppendLine($"                 end ahlastname,");
+            sql.AppendLine($"                 ah.roleid ahroleid,  ");
             sql.AppendLine($"                 case  ");
             sql.AppendLine($"                   when ah.roleid is not null then ( ");
             sql.AppendLine($"                     select max(r.rolename)  ");
@@ -253,7 +282,7 @@ namespace EM.Entities.Repositories
             var nodes = data.Select(a => new AuditTabCount
             {
                 NodeId = Convert.ToInt16(a.NODEID),
-                Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters?.Where(b=>a.FILTERS.Contains(b.Key)).ToDictionary(pair => pair.Key, pair => pair.Value)),
+                Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters?.Where(b => a.FILTERS.Contains(b.Key)).ToDictionary(pair => pair.Key, pair => pair.Value)),
                 Name = a.NAME,
                 TableName = a.TABLENAME
             }).Where(a => a.Count > 0).ToList();
@@ -327,13 +356,17 @@ namespace EM.Entities.Repositories
             sql.AppendLine("     union all");
             sql.AppendLine("    select 'AHLOGINID' column_name, 'VARCHAR' data_type, -995 column_id from dual");
             sql.AppendLine("     union all");
-            sql.AppendLine("    select 'AHROLEID' column_name, 'NUMBER' data_type, -994 column_id from dual");
+            sql.AppendLine("    select 'AHFIRSTNAME' column_name, 'VARCHAR' data_type, -994 column_id from dual");
             sql.AppendLine("     union all");
-            sql.AppendLine("    select 'AHROLENAME' column_name, 'VARCHAR' data_type, -993 column_id from dual");
+            sql.AppendLine("    select 'AHLASTNAME' column_name, 'VARCHAR' data_type, -993 column_id from dual");
             sql.AppendLine("     union all");
-            sql.AppendLine("    select 'AHCOMPANYID' column_name, 'NUMBER' data_type, -992 column_id from dual");
+            sql.AppendLine("    select 'AHROLEID' column_name, 'NUMBER' data_type, -992 column_id from dual");
             sql.AppendLine("     union all");
-            sql.AppendLine("    select 'AHCOMPANYNAME' column_name, 'VARCHAR' data_type, -991 column_id from dual");
+            sql.AppendLine("    select 'AHROLENAME' column_name, 'VARCHAR' data_type, -991 column_id from dual");
+            sql.AppendLine("     union all");
+            sql.AppendLine("    select 'AHCOMPANYID' column_name, 'NUMBER' data_type, -990 column_id from dual");
+            sql.AppendLine("     union all");
+            sql.AppendLine("    select 'AHCOMPANYNAME' column_name, 'VARCHAR' data_type, -989 column_id from dual");
             sql.AppendLine("     union all");
             sql.AppendLine("    select column_name, data_type, column_id from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = :tableName and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE')");
             sql.AppendLine("     )  ");
@@ -431,7 +464,7 @@ namespace EM.Entities.Repositories
             var colsWithAlias = columns
                 .Where(a => !new[]
                 {
-                    "AUDID", "TRANSTYPE", "TRANSDATE", "AHUSERID", "AHLOGINID", "AHROLEID", "AHROLENAME", "AHCOMPANYID",
+                    "AUDID", "TRANSTYPE", "TRANSDATE", "AHUSERID", "AHLOGINID", "AHFIRSTNAME", "AHLASTNAME", "AHROLEID", "AHROLENAME", "AHCOMPANYID",
                     "AHCOMPANYNAME"
                 }.ToList().Contains(a.COLUMN_NAME.ToString())).Select(a => $"a.{a.COLUMN_NAME.ToLower()}").ToList();
 
@@ -466,7 +499,36 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"                            select userid, loginid from ah_user@{dbLink} ");
             sql.AppendLine($"                          ) u where u.userid = ah.userid)  ");
             sql.AppendLine($"                   else null  ");
-            sql.AppendLine($"                 end ahloginid, ah.roleid ahroleid,  ");
+            sql.AppendLine($"                 end ahloginid,");
+            sql.AppendLine($"                 case");
+            sql.AppendLine($"                   when ah.userid is not null then (");
+            sql.AppendLine($"                     select max(ci.firstname)");
+            sql.AppendLine($"                       from (");
+            sql.AppendLine($"                             select contactinfoid, firstname from bs__ems_contact_info");
+            sql.AppendLine($"                              union all");
+            sql.AppendLine($"                             select contactinfoid, firstname from ah_contact_info@ah1.dblink ");
+            sql.AppendLine($"                            ) ci, (");
+            sql.AppendLine($"                             select userid, contactinfoid from bs__ems_user  ");
+            sql.AppendLine($"                              union all ");
+            sql.AppendLine($"                             select userid, contactinfoid from ah_user@ah1.dblink ");
+            sql.AppendLine($"                            ) u where ci.contactinfoid = u.contactinfoid and u.userid = ah.userid)");
+            sql.AppendLine($"                   else null");
+            sql.AppendLine($"                 end ahfirstname,");
+            sql.AppendLine($"                 case");
+            sql.AppendLine($"                   when ah.userid is not null then (");
+            sql.AppendLine($"                     select max(ci.lastname)");
+            sql.AppendLine($"                       from (");
+            sql.AppendLine($"                             select contactinfoid, lastname from bs__ems_contact_info");
+            sql.AppendLine($"                              union all");
+            sql.AppendLine($"                             select contactinfoid, lastname from ah_contact_info@ah1.dblink ");
+            sql.AppendLine($"                            ) ci, (");
+            sql.AppendLine($"                             select userid, contactinfoid from bs__ems_user  ");
+            sql.AppendLine($"                              union all ");
+            sql.AppendLine($"                             select userid, contactinfoid from ah_user@ah1.dblink ");
+            sql.AppendLine($"                            ) u where ci.contactinfoid = u.contactinfoid and u.userid = ah.userid)");
+            sql.AppendLine($"                   else null");
+            sql.AppendLine($"                 end ahlastname,");
+            sql.AppendLine($"                 ah.roleid ahroleid,  ");
             sql.AppendLine($"                 case  ");
             sql.AppendLine($"                   when ah.roleid is not null then ( ");
             sql.AppendLine($"                     select max(r.rolename)  ");
@@ -699,7 +761,7 @@ namespace EM.Entities.Repositories
                                 result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'MM/dd/yyyy')");
                                 break;
                             case "datetime":
-                                var format = new[] {"am", "pm"}.Any(a=>filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                var format = new[] { "am", "pm" }.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
                                 result.Append($"{filter.Key} = to_date('{filter.Value[0]}', '{format}')");
                                 break;
                             default:
@@ -715,19 +777,21 @@ namespace EM.Entities.Repositories
 
                         if (new[] { "date", "datetime" }.Contains(dataTypes[filter.Key].ToLower()))
                         {
-                            var arr = new[] {"am", "pm"};
-                            if(string.IsNullOrEmpty(filter.Value[0]) && !string.IsNullOrEmpty(filter.Value[1]))
+                            var arr = new[] { "am", "pm" };
+                            if (string.IsNullOrEmpty(filter.Value[0]) && !string.IsNullOrEmpty(filter.Value[1]))
                             {
-                                var format = arr.Any(a=>filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                var format = arr.Any(a => filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
                                 result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} <= to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} <= to_date('{filter.Value[1]}', '{format}')");
-                            } else if(!string.IsNullOrEmpty(filter.Value[0]) && string.IsNullOrEmpty(filter.Value[1]))
+                            }
+                            else if (!string.IsNullOrEmpty(filter.Value[0]) && string.IsNullOrEmpty(filter.Value[1]))
                             {
-                                var format = arr.Any(a=>filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                var format = arr.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
                                 result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} >= to_date('{filter.Value[0]}', 'MM/dd/yyyy')" : $"{filter.Key} >= to_date('{filter.Value[0]}', '{format}')");
-                            } else
+                            }
+                            else
                             {
-                                var format0 = arr.Any(a=>filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                var format1= arr.Any(a=>filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                var format0 = arr.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                var format1 = arr.Any(a => filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
                                 result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} between to_date('{filter.Value[0]}', 'MM/dd/yyyy') and to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} between to_date('{filter.Value[0]}', '{format0}') and to_date('{filter.Value[1]}', '{format1}')");
                             }
                         }
@@ -752,7 +816,7 @@ namespace EM.Entities.Repositories
                                         result.Append($"to_date('{a}', 'MM/dd/yyyy'),");
                                         break;
                                     case "datetime":
-                                        var format = new[] {"am", "pm"}.Any(b=>filter.Value[1].ToLower().IndexOf(b, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
+                                        var format = new[] { "am", "pm" }.Any(b => filter.Value[1].ToLower().IndexOf(b, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
                                         result.Append($"to_date('{a}', '{format}'),");
                                         break;
                                     default:

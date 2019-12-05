@@ -95,11 +95,11 @@
 
         vm.columnDef = function (tableName) {
             vm.service.loadColumnDef(tableName).then(function (results) {
-                vm.columnDefs.length = 0;
+                //vm.columnDefs.length = 0;
                 results.data.forEach(function (item, index) {
-                    vm.columnDefs.push(
-                        { 
-                            field: item.columN_NAME.toLowerCase(), 
+                    var column = ['DATE', 'DATETIME'].indexOf(item.datA_TYPE) < 0
+                        ? {
+                            field: item.columN_NAME.toLowerCase(),
                             displayName: item.columN_NAME,
                             visible: true,
                             enableCellEdit: false,
@@ -107,7 +107,19 @@
                             minWidth: 150,
                             width: "*"
                         }
-                    );
+                        : {
+                            field: item.columN_NAME.toLowerCase(),
+                            displayName: item.columN_NAME,
+                            visible: true,
+                            enableCellEdit: false,
+                            enableColumnMenu: false,
+                            cellFilter: "date:'MM/dd/yyyy'",
+                            filterCellFiltered: true,
+                            type: 'date',
+                            minWidth: 150,
+                            width: "*"
+                        };
+                    vm.columnDefs.push(column);
                 });
             }).catch(function(err){
                 vm.service.isInitialized = true;
@@ -138,7 +150,7 @@
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
                 if (keyVal[0] && keyVal[1]) {
                     var temp;
-                    if (currentFilters.includes(keyVal[0]) || ['transdate', 'ahloginid', 'firstname', 'lastname'].includes(keyVal[0])) {
+                    if (currentFilters.includes(keyVal[0]) || ['transdate', 'ahloginid', 'ahfirstname', 'ahlastname'].includes(keyVal[0])) {
                         if (keyVal[0] === "transdate") {
 
                             var tempArr = [];
