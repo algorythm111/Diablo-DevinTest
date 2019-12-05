@@ -195,7 +195,7 @@ namespace EM.Entities.Repositories
                 pd.AsOfDate = entity.asofdate;
                 pd.AnnualSalary = entity.annualsalary;
                 pd.PayPeriodFrequency = translator.TranslatePayPeriodFrequency(entity.payperiodfrequency);
-                pd.EquityHolder = new EquityHolder { FirstName = entity.firstname, LastName = entity.lastname, EquityHolderId = entity.equityholderid, OwnerName = entity.ownername };
+                pd.EquityHolder = new EquityHolder { FirstName = entity.firstname, LastName = entity.lastname, EquityHolderId = entity.equityholderid.ToInt(), OwnerName = entity.ownername };
                 pd.Department = entity.department;
                 pd.Name = entity.lastname + ", " + entity.firstname;
                 pd.EquityholderCode = entity.equityholdercode;
@@ -383,8 +383,8 @@ namespace EM.Entities.Repositories
             foreach (var entity in entities)
             {
                 var eqh = new EquityHolder();
-                eqh.EquityHolderId = entity.EQUITYHOLDERID;
-                eqh.Id = eqh.EquityHolderId.ToInt();
+                eqh.EquityHolderId = entity.EQUITYHOLDERID.ToInt();
+                eqh.Id = eqh.EquityHolderId;
                 eqh.EquityHolderCode = entity.EQUITYHOLDERCODE;
                 eqh.FirstName = entity.FIRSTNAME.ConvertNullOrEmptyTo("");
                 eqh.LastName = entity.LASTNAME.ConvertNullOrEmptyTo("");

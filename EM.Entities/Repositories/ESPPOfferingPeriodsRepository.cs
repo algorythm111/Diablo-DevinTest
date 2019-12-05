@@ -2831,7 +2831,7 @@ namespace EM.Entities.Repositories
                 {
                     foreach (var eqh in equityholders)
                     {
-                        InsertEsppXmlParams(eqh.EquityHolderId.ToInt());
+                        InsertEsppXmlParams(eqh.EquityHolderId);
                     }
                 }
                 context.Database.ExecuteSqlCommand(sql, parameters);
@@ -5655,8 +5655,8 @@ namespace EM.Entities.Repositories
             foreach (var entity in materialized)
             {
                 var eqh = new EquityHolder();
-                eqh.EquityHolderId = entity.EQUITYHOLDERID;
-                eqh.Id = eqh.EquityHolderId.ToInt();
+                eqh.EquityHolderId = entity.EQUITYHOLDERID.ToInt();
+                eqh.Id = eqh.EquityHolderId;
                 eqh.EquityHolderCode = entity.EQUITYHOLDERCODE;
                 eqh.FirstName = entity.FIRSTNAME.ConvertNullOrEmptyTo("");
                 eqh.LastName = entity.LASTNAME.ConvertNullOrEmptyTo("");
