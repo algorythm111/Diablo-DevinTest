@@ -12,7 +12,7 @@
         vm.service.isInitialized = false;
         vm.service.currentState = $state;
         vm.isSupport = $localStorage["userProfileLocal"].certentSupport;
-        vm.filters = []; 
+        vm.service.filters = []; 
         vm.oldVal = -1;
 
         vm.updateTreeType = function() {
@@ -68,7 +68,7 @@
         };
 
         vm.buildFilters = function() {
-            vm.filters = [];
+            vm.service.filters = [];
             if (vm.service.nodeSelected !== null) {                
                 var current = vm.service.nodeSelected.nodeDataItem;
                 var queue = [];
@@ -77,9 +77,9 @@
                     var node = queue.shift();
 
                     node.data.filters.forEach(function(filter) {
-                        if (!vm.filters.includes(filter) &&
+                        if (!vm.service.filters.includes(filter) &&
                             (vm.isSupport || (!vm.isSupport && !filter.toUpperCase().includes("ID")))) {
-                            vm.filters.push(filter);
+                            vm.service.filters.push(filter);
                         }
                     });
 

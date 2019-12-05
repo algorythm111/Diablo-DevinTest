@@ -35,7 +35,7 @@
                 keys.forEach(function (item){
                     if (rowEntity[0][item] !== rowEntity[1][item]) {
                         uiAlertsService.clearAlerts();
-                        uiAlertsService.addNew("validation", null, "Selected records are not related.  Comparison is only allowed for records with common ancestry.");
+                        uiAlertsService.addNew("validation", null, "Selected records can't be compared because they don't share common ancestry (Must match: " + keys.join(', ') + ")");
                         canCompare = false;
                         return;
                     }
@@ -267,7 +267,6 @@
                 safeForReadOnly: true
             }
         ];
-
         
         if(!vm.service.nodeSelected) {
             $state.go('Filters');

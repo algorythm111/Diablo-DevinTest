@@ -13,7 +13,7 @@
         vm.treeSelected = null;
         vm.activeTab = null;
         vm.treeTypes = {};
-        vm.filterTypes = {};
+        vm.filters = [];
         vm.filterValues = {};
         
         vm.nextStep = function() {
@@ -35,7 +35,7 @@
         vm.removeBlankFilters = function() {
             var tempFilterValues = {};
             angular.forEach(vm.filterValues, function (value, key) {
-                if (value) {
+                if (value && vm.filters.includes(key)) {
                     tempFilterValues[key] = value;
                 }
             });
