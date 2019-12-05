@@ -15,6 +15,7 @@
         vm.treeTypes = {};
         vm.filters = [];
         vm.filterValues = {};
+        vm.defaultFilters = ['transdate', 'ahloginid', 'ahfirstname', 'ahlastname'];
         
         vm.nextStep = function() {
             uiAlertsService.clearAlerts();
@@ -35,7 +36,7 @@
         vm.removeBlankFilters = function() {
             var tempFilterValues = {};
             angular.forEach(vm.filterValues, function (value, key) {
-                if (value && vm.filters.includes(key)) {
+                if (value && (vm.filters.includes(key) || vm.defaultFilters.includes(key))) {
                     tempFilterValues[key] = value;
                 }
             });

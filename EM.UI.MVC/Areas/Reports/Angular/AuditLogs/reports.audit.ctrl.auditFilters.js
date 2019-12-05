@@ -60,7 +60,7 @@
             // Reset filter values if new node is seleted 
             Object.entries(vm.service.filterValues).forEach(function(keyVal) {
                 if (keyVal[0] && keyVal[1]) {
-                    if (!['transdate', 'ahloginid', 'ahfirstname', 'ahlastname'].includes(keyVal[0])) {
+                    if (!vm.service.filterDefaults.includes(keyVal[0])) {
                         vm.service.filterValues[keyVal[0]] = null;
                     }
                 }
