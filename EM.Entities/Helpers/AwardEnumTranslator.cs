@@ -123,6 +123,7 @@ namespace EM.Entities.Helpers
         {
             if (code.ToUpper().Trim() == "E") return DividendEquivalentVestingMethod.EntireSchedule;
             if (code.ToUpper().Trim() == "R") return DividendEquivalentVestingMethod.RemainingSchedule;
+            if (code.ToUpper().Trim() == "U") return DividendEquivalentVestingMethod.UnvestedSchedule;
             throw new ArgumentException("Cannot translate " + code + " to a DividendEquivalentVestingMethod enum");
         }
 
@@ -130,6 +131,7 @@ namespace EM.Entities.Helpers
         {
             if (code == DividendEquivalentVestingMethod.EntireSchedule) return "E";
             if (code == DividendEquivalentVestingMethod.RemainingSchedule) return "R";
+            if (code == DividendEquivalentVestingMethod.UnvestedSchedule) return "U";
             throw new ArgumentException("Unsupported value for " + code);
         }
 

@@ -7,6 +7,8 @@ namespace EM.BusinessLogic.Awards.Enums
         [Description("Entire Schedule")]
         EntireSchedule,
         [Description("Remaining Schedule")]
-        RemainingSchedule
+        RemainingSchedule,
+        [Description("Unvested Schedule")]
+        UnvestedSchedule
     }
 }

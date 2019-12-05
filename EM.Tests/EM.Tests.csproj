@@ -498,6 +498,7 @@
     <Compile Include="RepositoryTests\NotificationRepositoryTests.cs" />
     <Compile Include="RepositoryTests\TokenStoreRepositoryTests.cs" />
     <Compile Include="RepositoryTests\TaxRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\TransactionEnumTransatorTests.cs" />
     <Compile Include="RepositoryTests\TransactionRepositoryTests.cs" />
     <Compile Include="RepositoryTests\UserRepositoryTests.cs" />
     <Compile Include="RepositoryTests\WorkflowRepositoryTests.cs" />
