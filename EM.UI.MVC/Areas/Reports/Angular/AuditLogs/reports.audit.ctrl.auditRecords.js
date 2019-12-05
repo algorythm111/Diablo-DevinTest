@@ -83,7 +83,7 @@
         };
 
         //builds out the column definitions
-        vm.buildColumns = function (tableName) {
+        vm.buildColumns = function (tableName, isTabChange) {
             vm.columnDefs.length = 0;
 
             var promise = vm.service.loadColumnDef(tableName)
@@ -101,6 +101,9 @@
                                 type: item.columN_NAME.toLowerCase().indexOf("date") !== -1 ? "date" : "text"
                             }
                         );
+                        if (isTabChange) {
+                            vm.service.isInitialized = true;
+                        }
                 });
             }).catch(function(err){
                 
@@ -193,7 +196,7 @@
             promises.push(buildTabsPromise);
 
             //load the columns
-            var buildColumnsPromise = vm.buildColumns(vm.service.activeTab.table);
+            var buildColumnsPromise = vm.buildColumns(vm.service.activeTab.tableName);
             promises.push(buildColumnsPromise);
 
             $q.all(promises)
@@ -230,8 +233,9 @@
         };
 
         vm.changeTab = function (tab) {
+            vm.service.isInitialized = false;
             vm.service.activeTab = tab;
-            vm.buildColumns(tab.tableName);
+            vm.buildColumns(tab.tableName, true);
         };
 
         vm.actionList = [

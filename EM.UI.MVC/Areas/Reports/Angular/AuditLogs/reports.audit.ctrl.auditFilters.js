@@ -169,7 +169,7 @@
                                     id: nIndex,
                                     name: node.name,
                                     nodeId: node.nodeId,
-                                    table: node.tableName,
+                                    tableName: node.tableName,
                                     parentId: node.parentNodeId,
                                     keys: node.keys.replace(/\s+/g, '').split(','),
                                     filters: node.filters.replace(/\s+/g, '').split(','),

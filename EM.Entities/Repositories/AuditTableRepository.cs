@@ -225,6 +225,7 @@ namespace EM.Entities.Repositories
         public List<AuditTabCount> GetOpenTabCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null)
         {
             var nodeInfo = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(a => a.NODEID == nodeId);
+            var defaultFilters = new string[] {"ahloginid", "firstname", "lastname", "transdate"};
             if (nodeInfo == null) return new List<AuditTabCount>();
 
             var sql = new StringBuilder();
@@ -249,11 +250,10 @@ namespace EM.Entities.Repositories
             var p = new object[] { p1, p2 };
 
             var data = context.Database.DynamicSqlQuery(sql.ToString(), p).ToList();
-
             var nodes = data.Select(a => new AuditTabCount
             {
                 NodeId = Convert.ToInt16(a.NODEID),
-                Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters?.Where(b=>a.FILTERS.Contains(b.Key)).ToDictionary(pair => pair.Key, pair => pair.Value)),
+                Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters?.Where(b => a.FILTERS.Contains(b.Key) || defaultFilters.Contains(b.Key)).ToDictionary(pair => pair.Key, pair => pair.Value)),
                 Name = a.NAME,
                 TableName = a.TABLENAME
             }).Where(a => a.Count > 0).ToList();
