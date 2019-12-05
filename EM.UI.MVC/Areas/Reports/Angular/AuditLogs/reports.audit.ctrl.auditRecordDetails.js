@@ -22,7 +22,7 @@
             }
         });
 
-        vm.service.loadCurrentRecord(vm.service.activeTab, vm.filters).then(function (result) {
+        vm.service.loadCurrentRecord(vm.service.activeTab.nodeId, vm.filters).then(function (result) {
             if (result.data) {
                 vm.current = result.data[0];
                 if (!vm.current) {

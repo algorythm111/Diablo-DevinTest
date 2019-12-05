@@ -1,23 +1,4 @@
-﻿<!--<div class="row title-bar">
-    <div class="col-sm-4 pull-left">
-        <h1>
-            <a style="color: gray">Audit Records</a>
-        </h1>
-    </div>
-</div>-->
-<!--<div class="row">
-    <div class="card-body">
-        <div class="col-sm-3">
-            <div class="form form-group">
-                <label class="control-label" for="tableSelect">Table Select</label>
-                <select name="tableSelect" id="tableSelect" class="input-sm form-control"
-                        ng-model="ctrl.service.tableSelected"
-                        ng-change="ctrl.updateSelectedTable()"
-                        ng-options="key for (key,value) in ctrl.service.tableTypes"></select>
-            </div>
-        </div>
-    </div>
-</div>-->
+﻿
 <!-- filters -->
 <div id="auditPrefilters" ng-if="ctrl.service.isInitialized" >
     <span ng-repeat="(key, value) in ctrl.service.filterValues track by $index">
@@ -38,16 +19,17 @@
     <li ng-repeat="tab in ctrl.tabs">
         <a id="tab-{{tab.nodeId}}" data-table="{{tab.tableName}}"
            ng-click="ctrl.changeTab(tab)"
-           ng-class="{'active': ctrl.service.activeTab === tab.nodeId}">{{tab.name | uppercase}} ({{tab.count}})</a>
+           ng-class="{'active': ctrl.service.activeTab.nodeId === tab.nodeId}">{{tab.name | uppercase}} ({{tab.count}})</a>
     </li>
 </ul>
-
-<div class="tabbedList">
+ 
+<div class="tabbedList" ng-class="{'doubleTabbedList': ctrl.tabs.length > 10}" ng-cloak>
     <list-page dataPager="ctrl.dataPager"
                actionlist="ctrl.actionList"
                columndefs="ctrl.columnDefs"
                selectedrows="selectedRows.rows"
                enableserverfiltering="'true'"
-               onclickfunc="ctrl.documentDetail">
+               onclickfunc="ctrl.documentDetail"
+               ng-if="ctrl.columnDefs.length > 0">
     </list-page>
 </div>

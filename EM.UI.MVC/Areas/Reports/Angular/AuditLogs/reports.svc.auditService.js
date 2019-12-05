@@ -19,7 +19,7 @@
         vm.nextStep = function() {
             uiAlertsService.clearAlerts();
             vm.removeBlankFilters();
-            vm.activeTab = vm.nodeSelected.nodeDataItem.data.nodeId;
+            vm.activeTab = vm.nodeSelected.nodeDataItem.data;
             $state.go("Records");
         };
 

@@ -3,27 +3,15 @@
 
     angular.module('reports.audit').controller('auditRecordsController', dirFn);
 
-    dirFn.$inject = ["auditSvc", "$scope", "$uibModal", "$state", "$location", "$sessionStorage", "uiAlertsService"];
-    function dirFn(auditSvc, $scope, $uibModal, $state, $location, $sessionStorage, uiAlertsService) {
+    dirFn.$inject = ["auditSvc", "$scope", "$uibModal", "$state", "$location", "$sessionStorage", "uiAlertsService", "$q"];
+    function dirFn(auditSvc, $scope, $uibModal, $state, $location, $sessionStorage, uiAlertsService, $q) {
         var vm = this;
         vm.service = auditSvc;
-        vm.columnDefs = [
-            { field: "_", displayName: "", visible: true, minWidth: 150 },
-            { field: "_", displayName: "", visible: true, minWidth: 150 },
-            { field: "_", displayName: "", visible: true, minWidth: 150 },
-            { field: "_", displayName: "", visible: true, minWidth: 150 },
-            { field: "_", displayName: "", visible: true, minWidth: 150 },
-            { field: "_", displayName: "", visible: true, minWidth: 150 },
-            { field: "_", displayName: "", visible: true, minWidth: 150 },
-            { field: "_", displayName: "", visible: true, minWidth: 150 },
-            { field: "_", displayName: "", visible: true, minWidth: 150 },
-            { field: "_", displayName: "", visible: true, minWidth: 150 },
-            { field: "_", displayName: "", visible: true, minWidth: 150 },
-            { field: "_", displayName: "", visible: true, minWidth: 150 }];
+        vm.tabs = [];
+        vm.columnDefs = [];
         vm.filters = {};
         $scope.selectedRows = { rows: [] };
-        vm.tabs = [];
-        vm.service.isInitialized = false;
+        vm.gridSpinnerStatus = { active: false };
 
         vm.reloadList = function() {
             $state.reload();
@@ -37,7 +25,7 @@
             var canCompare = true; 
 
             vm.service.treePlugin.getNodes().forEach(function (node) {
-                if (node.data.nodeId === vm.service.activeTab) {
+                if (node.data.nodeId === vm.service.activeTab.nodeId) {
                     keys = node.data.keys;
                 }
             });
@@ -84,46 +72,41 @@
                 });
             }
         };
-        
+
+        // loads the data
         vm.dataPager = function(pageSize, pageNum, asOfDate, filters, sort) { 
             if (!filters) {
                 filters = vm.filters;
             }
-            var promise = vm.service.loadAuditRecords(vm.service.activeTab, pageSize, pageNum, filters, sort);
+            var promise = vm.service.loadAuditRecords(vm.service.activeTab.nodeId, pageSize, pageNum, filters, sort);
             return promise;
         };
 
-        vm.columnDef = function (tableName) {
-            vm.service.loadColumnDef(tableName).then(function (results) {
-                //vm.columnDefs.length = 0;
-                results.data.forEach(function (item, index) {
-                    var column = ['DATE', 'DATETIME'].indexOf(item.datA_TYPE) < 0
-                        ? {
-                            field: item.columN_NAME.toLowerCase(),
-                            displayName: item.columN_NAME,
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            minWidth: 150,
-                            width: "*"
-                        }
-                        : {
-                            field: item.columN_NAME.toLowerCase(),
-                            displayName: item.columN_NAME,
-                            visible: true,
-                            enableCellEdit: false,
-                            enableColumnMenu: false,
-                            cellFilter: "date:'MM/dd/yyyy'",
-                            filterCellFiltered: true,
-                            type: 'date',
-                            minWidth: 150,
-                            width: "*"
-                        };
-                    vm.columnDefs.push(column);
+        //builds out the column definitions
+        vm.buildColumns = function (tableName) {
+            vm.columnDefs.length = 0;
+
+            var promise = vm.service.loadColumnDef(tableName)
+                .then(function (results) {
+                    results.data.forEach(function (item, index) {
+                        vm.columnDefs.push(
+                            { 
+                                field: item.columN_NAME.toLowerCase(), 
+                                displayName: item.columN_NAME,
+                                visible: item.columN_NAME.toLowerCase().startsWith("ah") && item.columN_NAME.toLowerCase() !== "ahloginid" ? false : true,
+                                enableCellEdit: false,
+                                enableColumnMenu: false,
+                                minWidth: 150,
+                                width: "*",
+                                type: item.columN_NAME.toLowerCase().indexOf("date") !== -1 ? "date" : "text"
+                            }
+                        );
                 });
             }).catch(function(err){
-                vm.service.isInitialized = true;
+                
             });
+
+            return promise;
         };
 
         vm.removeCachedColumns = function() {
@@ -135,14 +118,30 @@
             };
         };
 
+        // builds the tabs
+        vm.loadTabs = function (allFilters) {
+            var promise = vm.service.loadTabCounts(vm.service.nodeSelected.nodeDataItem.data.nodeId, allFilters).then(
+                function(results) {
+                    vm.tabs = results.data;
+                }).catch(function(err) {
+
+                });
+
+            return promise;
+        };
+
         vm.init = function() {
+            vm.service.isInitialized = false;
             uiAlertsService.clearAlerts();
             vm.removeCachedColumns();
+
+            //get the filters which will impact the tabs (counts)
             var currentFilters = [];
             var allFilters = {};
+            var promises = [];
 
             vm.service.treeSelected.forEach(function (node) {
-                if (node.nodeId === vm.service.activeTab) {
+                if (node.nodeId === vm.service.activeTab.nodeId) {
                     currentFilters = node.filters;
                 }
             });
@@ -188,25 +187,19 @@
                 }
             });
 
-            vm.service.loadTabCounts(vm.service.nodeSelected.nodeDataItem.data.nodeId, allFilters).then(function (results) {
-                vm.tabs = results.data;
-                var currName = "";
-                vm.tabs.forEach(function (item) {
-                    if (item.nodeId === vm.service.activeTab) {
-                        currName = item.tableName;
-                    }
-                });
-                if (!currName && vm.tabs && vm.tabs.length > 0) {
-                    vm.service.activeTab = vm.tabs[0].nodeId;
-                    currName = vm.tabs[0].tableName;
-                }
-                if (currName) {
-                    vm.columnDef(currName);
-                }
-                vm.service.isInitialized = true;
-            }).catch(function (err) {
+            
+            //load the tabs
+            var buildTabsPromise = vm.loadTabs(allFilters);
+            promises.push(buildTabsPromise);
 
-            });
+            //load the columns
+            var buildColumnsPromise = vm.buildColumns(vm.service.activeTab.table);
+            promises.push(buildColumnsPromise);
+
+            $q.all(promises)
+                .then(function() {
+                    vm.service.isInitialized = true;
+                });
         };
 
         vm.detailsCompare = function() {
@@ -236,6 +229,11 @@
             vm.reloadList();
         };
 
+        vm.changeTab = function (tab) {
+            vm.service.activeTab = tab;
+            vm.buildColumns(tab.tableName);
+        };
+
         vm.actionList = [
             {
                 displayName: 'Compare',
@@ -244,11 +242,7 @@
             }
         ];
 
-        vm.changeTab = function (tab) {
-            vm.service.activeTab = tab.nodeId;
-            vm.reloadList();
-        };
-
+        
         if(!vm.service.nodeSelected) {
             $state.go('Filters');
         } else {

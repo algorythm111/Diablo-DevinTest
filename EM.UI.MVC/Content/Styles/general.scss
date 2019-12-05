@@ -495,7 +495,11 @@ body {
 .ui-grid-row:nth-child(odd):hover .ui-grid-cell,
 .ui-grid-row:nth-child(even):hover .ui-grid-cell,
 .ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
-    background-color: rgba($certent-primary, .15);
+    background-color: rgba($certent-contrast, .05);
+}
+
+.ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
+    background-color: rgba($certent-contrast, .2);
 }
 
 // audit history
@@ -573,6 +577,10 @@ div[id="reports.audit"] {
         h1 {
             display: none;
         }
+
+        .form-control.input-sm.filter-picker {
+            width: 200px;
+        }
     }
 
     #auditPrefilters {
@@ -623,7 +631,8 @@ div[id="reports.audit"] {
 }
 
 .audit-container {
-    height: 600px;
+    height: calc(100vh - 300px);
+    min-height: 400px;
 }
 
 .audit-filter-tag {
