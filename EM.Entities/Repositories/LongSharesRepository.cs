@@ -2308,7 +2308,7 @@ namespace EM.Entities.Repositories
                         GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
                         AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
                         AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null,
-                        ShareElectionMethod = x.exercise.SHAREELECTION ?? r.SHAREELECTION ?? null,
+                        ShareElectionMethod = x.exercise.SHAREELECTION ?? null,
                         Transactions = x.lot.EMS_LONG_SHARES_TRANSACTION
                             .Select(t => transactionProjector.Invoke(t))
                     }
