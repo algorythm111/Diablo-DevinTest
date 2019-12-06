@@ -50,8 +50,9 @@ namespace EM.Tests.RepositoryTests
         public void GetLookupOptionsTest()
         {
             var companyId = 153774;
-
-            var options = LookupRepository.GetLookupOptions(companyId);
+            var userid = 4740843;
+            var roleid = 22;
+            var options = LookupRepository.GetLookupOptions(companyId, userid, roleid);
             Assert.NotNull(options);
             Assert.NotNull(options.Categories);
             Assert.True(options.Categories.Any());

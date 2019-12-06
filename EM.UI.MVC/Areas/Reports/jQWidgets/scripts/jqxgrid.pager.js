@@ -645,6 +645,8 @@ License: https://jqwidgets.com/license/
                     }
                 }
             }
+
+            subModuleJ.setTableHeaderAggr();
         },
 
         // goes to a previous page.
