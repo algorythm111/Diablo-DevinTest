@@ -17,5 +17,7 @@ namespace EM.DTO.LongShares
         public int              SharesFilled              { get; set; }
         public int              SharesRemainingToBeFilled { get; set; }
         public IEnumerable<int> TransactionIds            { get; set; }
+        public bool             CanChangeLimitPrice       { get; set; }
+        public bool             CanCancelOrder            { get; set; }
     }
 }

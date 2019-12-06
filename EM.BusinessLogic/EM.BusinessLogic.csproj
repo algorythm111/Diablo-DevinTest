@@ -270,7 +270,6 @@
     <Compile Include="DomainServices\SendgridSandbox.cs" />
     <Compile Include="Enums\FIXEngineReturnCode.cs" />
     <Compile Include="Enums\FixTransactionType.cs" />
-    <Compile Include="Enums\OrderCancelReasonCode.cs" />
     <Compile Include="Companies\Enums\RoundingTreatment.cs" />
     <Compile Include="Equityholders\EquityHolderAccount.cs" />
     <Compile Include="Equityholders\ParticipantAdvisor.cs" />
@@ -499,6 +498,7 @@
     <Compile Include="Interfaces\Persistence\ISeedCapitalTransactionRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISessionInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IUserManagementRepository.cs" />
+    <Compile Include="Interfaces\Results\IGetLongShareOrderResult.cs" />
     <Compile Include="Interfaces\Results\ILotSaleReviewResult.cs" />
     <Compile Include="Interfaces\Results\ILotSaleSubmittedResult.cs" />
     <Compile Include="Interfaces\Results\ISaveAwardsProcessingResult.cs" />
@@ -536,6 +536,7 @@
     <Compile Include="LongShares\Enums\ResultCodes.cs" />
     <Compile Include="LongShares\Enums\LotEventStatus.cs" />
     <Compile Include="LongShares\Enums\LotEventType.cs" />
+    <Compile Include="LongShares\Enums\SaleAmountUnits.cs" />
     <Compile Include="LongShares\Holding.cs" />
     <Compile Include="LongShares\LongShareOrder.cs" />
     <Compile Include="LongShares\LongShareOrdersApiResponse.cs" />
@@ -553,6 +554,7 @@
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
     <Compile Include="LongShares\RSSaleRequests.cs" />
     <Compile Include="LongShares\RSReleaseRequest.cs" />
+    <Compile Include="LongShares\RSSaleResponse.cs" />
     <Compile Include="LongShares\RSSalesConfirmationRequests.cs" />
     <Compile Include="LongShares\RSSalesConfirmation.cs" />
     <Compile Include="LongShares\RSSalesConfirmationResponse.cs" />

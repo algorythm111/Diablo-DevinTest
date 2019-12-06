@@ -180,7 +180,7 @@ namespace EM.NCalc.Domain
 
                     if (SkipActualEvaluation)
                     {
-                        ExcelNativeFormulaResult = expression.LeftExpression + "/" + expression.RightExpression;
+                        ExcelNativeFormulaResult = "(" + expression.LeftExpression + ")/(" + expression.RightExpression + ")";
                     }
                     else
                     {
