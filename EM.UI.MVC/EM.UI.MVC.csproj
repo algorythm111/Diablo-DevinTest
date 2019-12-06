@@ -2727,6 +2727,7 @@
     <Content Include="Content\Styles\tda.scss" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.js" />
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
+    <Content Include="Areas\Reports\Views\Shared\_AuditHistoryLayout.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />

@@ -77,7 +77,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/underscore/underscore-min.js")
                 .Include("~/Content/node_modules/checklist-model/checklist-model.js")
                 .Include("~/Scripts/d3-mitch-tree.min.js")
-                );
+            );
 
             bundles.Add(new ScriptBundle("~/bundles/app")
                 .Include("~/Scripts/Angular/modules/userprofile/userprofile.module.js")
@@ -105,6 +105,11 @@ namespace EM.UI.MVC
 
             bundles.Add(new ScriptBundle("~/bundles/js/contivio")
                 .Include("~/Scripts/contivio.js")
+            );
+
+            // Polyfill for IE to allow AH tree view 
+            bundles.Add(new ScriptBundle("~/bundles/js/auditHistory")
+                .Include("~/Content/node_modules/@babel/polyfill/dist/polyfill.min.js")
             );
 
             bundles.Add(new ScriptBundle("~/bundles/js/pendo")
