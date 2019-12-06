@@ -418,7 +418,7 @@ namespace EM.Entities.Repositories
         {
             var futures = new
             {
-                Categories = GetCategories(companyId,userId, roleId),
+                Categories = GetCategories(companyId, userId, roleId),
                 Countries = GetCountries(companyId),
                 CountryCurrenyCountries = GetCountryCurrencyCountries(companyId),
                 LookupState = GetStates(companyId),
@@ -1007,7 +1007,7 @@ namespace EM.Entities.Repositories
                                                    && (a.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel && a.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode
                                                        && a.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
                                                        && a.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
-                    
+
                     return esppLookup.Future();
                 }
             }
