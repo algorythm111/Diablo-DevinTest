@@ -300,7 +300,7 @@
                     }
                     default:
                     {
-                        console.log("Session time is updated")
+                        console.log("Session time is updated");
                     }
                     }
                 });
@@ -380,7 +380,7 @@
                 displayName: "RUN STANDARD CLASSIC",
                 action: vm.runStandardV1,
                 disabled: true,
-                hide: !vm.hideInteractive || vm.hideVersion1
+                hide: true //!vm.hideInteractive || vm.hideVersion1
             },            
             {
                 displayName: "RUN INTERACTIVE",
