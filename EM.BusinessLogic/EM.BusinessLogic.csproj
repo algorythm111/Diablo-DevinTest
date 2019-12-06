@@ -142,6 +142,10 @@
     <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="Audits\AuditParam.cs" />
+    <Compile Include="Audits\AuditNode.cs" />
+    <Compile Include="Audits\AuditSection.cs" />
+    <Compile Include="Audits\AuditType.cs" />
     <Compile Include="Awards\AwardAndOption.cs" />
     <Compile Include="Awards\AwardOptionFactory.cs" />
     <Compile Include="Awards\AwardOptions.cs" />

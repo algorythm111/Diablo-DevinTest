@@ -92,7 +92,7 @@ namespace EM.Tests
         public ICapControlsRepository CapControlsRepository => _container.GetInstance<CapControlsRepository>();
         public ISeedCapitalRepository SeedCapitalRepository => _container.GetInstance<SeedCapitalRepository>();
         public ISessionProvider SessionProvider => _container.GetInstance<ISessionProvider>();
-
+        public IFIXService FIXService => _container.GetInstance<IFIXService>();
         public ILongSharesRepository LongSharesRepository => _container.GetInstance<ILongSharesRepository>();
         public AwardEnumTranslator AwardEnumTranslator => _container.GetInstance<AwardEnumTranslator>();
         public ExerciseEnumTranslator ExerciseEnumTranslator => _container.GetInstance<ExerciseEnumTranslator>();

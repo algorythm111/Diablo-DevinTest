@@ -76,7 +76,8 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-treasure-overlay-spinner/src/treasure-overlay-spinner.js")
                 .Include("~/Content/node_modules/underscore/underscore-min.js")
                 .Include("~/Content/node_modules/checklist-model/checklist-model.js")
-                );
+                .Include("~/Scripts/d3-mitch-tree.min.js")
+            );
 
             bundles.Add(new ScriptBundle("~/bundles/app")
                 .Include("~/Scripts/Angular/modules/userprofile/userprofile.module.js")
@@ -104,6 +105,11 @@ namespace EM.UI.MVC
 
             bundles.Add(new ScriptBundle("~/bundles/js/contivio")
                 .Include("~/Scripts/contivio.js")
+            );
+
+            // Polyfill for IE to allow AH tree view 
+            bundles.Add(new ScriptBundle("~/bundles/js/auditHistory")
+                .Include("~/Content/node_modules/@babel/polyfill/dist/polyfill.min.js")
             );
 
             bundles.Add(new ScriptBundle("~/bundles/js/pendo")
@@ -142,6 +148,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/nvd3/build/nv.d3.min.css")
                 .Include("~/Content/node_modules/angular-datepicker/dist/angular-datepicker.min.css")
                 .Include("~/Content/bower_components/angular-material-time-picker/dist/md-time-picker.css")
+                .Include("~/Content/Styles/Areas/Reports/Audit/d3-mitch-tree-theme-default.min.css")
                 );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")

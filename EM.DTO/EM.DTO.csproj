@@ -59,7 +59,11 @@
     <Compile Include="Accounting\ValuationAssumptions\PeerGroupTickerPriceDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValuesDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetailsDTO.cs" />
-    <Compile Include="AuditTable\GenericResponse.cs" />
+    <Compile Include="Audits\AuditParamDTO.cs" />
+    <Compile Include="Audits\AuditNodeDTO.cs" />
+    <Compile Include="Audits\AuditSectionDTO.cs" />
+    <Compile Include="Audits\AuditTypeDTO.cs" />
+    <Compile Include="Audits\GenericResponse.cs" />
     <Compile Include="Awards\AwardFairValueOverrideDTO.cs" />
     <Compile Include="Awards\AwardOptionsDTO.cs" />
     <Compile Include="Awards\AwardProcessingDefaultDTO.cs" />
@@ -460,6 +464,7 @@
     </None>
     <None Include="packages.config" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
