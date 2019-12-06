@@ -583,6 +583,11 @@ div[id="reports.audit"] {
         }
     }
 
+    .tabbedList.doubleTabbedList .ui-grid, .tabbedList.doubleTabbedList .ui-grid-viewport {
+        height: calc(100vh - 450px) !important;
+        min-height: 300px !important;
+    }
+
     #auditPrefilters {
         position: absolute;
         top: 44px;

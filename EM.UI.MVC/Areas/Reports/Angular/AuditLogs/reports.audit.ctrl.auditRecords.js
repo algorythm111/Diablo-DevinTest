@@ -11,6 +11,7 @@
         vm.columnDefs = [];
         vm.filters = {};
         vm.lastDataLoadTotalResults = 0;
+        vm.windowWidth = $(window).width();
         $scope.selectedRows = { rows: [] };
         vm.gridSpinnerStatus = { active: false };
 
@@ -36,7 +37,13 @@
                 keys.forEach(function (item){
                     if (rowEntity[0][item] !== rowEntity[1][item]) {
                         uiAlertsService.clearAlerts();
-                        uiAlertsService.addNew("validation", null, "Selected records can't be compared because they don't share common ancestry (Must match: " + keys.join(', ') + ")");
+
+                        var toUpper = function (x) {
+                            return x.toUpperCase();
+                        };
+
+                        keys = keys.map(toUpper);
+                        uiAlertsService.addNew("validation", null, "Selected records cannot be compared (no common ancestry). The following fields must match: " + keys.join(', ') + ".");
                         canCompare = false;
                         return;
                     }
@@ -55,7 +62,7 @@
                     controller: "auditRecordDetailsController",
                     controllerAs: "ctrl",
                     keyboard: false,
-                    size: 'lg',
+                    size: 'auditHistoryCompare',
                     resolve: {
                         records: function () {
                             return rowEntity;
@@ -82,6 +89,7 @@
             var promise = vm.service.loadAuditRecords(vm.service.activeTab.nodeId, pageSize, pageNum, filters, sort);
 
             promise.then(function(results) {
+                uiAlertsService.clearAlerts();
                 vm.lastDataLoadTotalResults = results.totalResults;
             }).catch(function (err) {
                 vm.service.isInitialized = true;
@@ -233,7 +241,6 @@
                         }
                         allFilters[keyVal[0]] = [temp];
                     }
-
                 }
             });
 
@@ -255,6 +262,7 @@
                         vm.service.isInitialized = true;
                     }
                 });
+
         };
 
         vm.detailsCompare = function() {
