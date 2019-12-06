@@ -31,7 +31,7 @@ namespace EM.Entities.LongShares.Configurations
             Property(e => e.EXERCISEFUNDAMOUNT)
             .HasPrecision(38, 0);
 
-            Property(e => e.COVERAMOUNT)
+            Property(e => e.SALEAMOUNT)
             .HasPrecision(38, 0);
         }
     }

@@ -532,6 +532,7 @@
     <Compile Include="LongShares\Enums\ResultCodes.cs" />
     <Compile Include="LongShares\Enums\LotEventStatus.cs" />
     <Compile Include="LongShares\Enums\LotEventType.cs" />
+    <Compile Include="LongShares\Enums\SaleAmountUnits.cs" />
     <Compile Include="LongShares\Holding.cs" />
     <Compile Include="LongShares\LongShareOrder.cs" />
     <Compile Include="LongShares\LongShareOrdersApiResponse.cs" />
@@ -549,6 +550,7 @@
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
     <Compile Include="LongShares\RSSaleRequests.cs" />
     <Compile Include="LongShares\RSReleaseRequest.cs" />
+    <Compile Include="LongShares\RSSaleResponse.cs" />
     <Compile Include="LongShares\RSSalesConfirmationRequests.cs" />
     <Compile Include="LongShares\RSSalesConfirmation.cs" />
     <Compile Include="LongShares\RSSalesConfirmationResponse.cs" />
