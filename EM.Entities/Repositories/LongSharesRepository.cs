@@ -801,6 +801,7 @@ namespace EM.Entities.Repositories
                     .Where(l => l.COMPANYID == companyId && l.EQUITYHOLDERID == equityHolderId)
                     .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION.Where(t => t.ORDERID.HasValue))
                     .Include(t => t.EMS_ORDER)
+                    .Include(t => t.EMS_ORDER.EMS_FIX_ORDER)
                     .GroupBy(t => t.EMS_ORDER.ORDERID);
 
                 List<LongShareOrder> longShareOrders = query
@@ -837,6 +838,10 @@ namespace EM.Entities.Repositories
                                 .Select(t => t.TRANSACTIONID.ToInt()),
                             FixOrderStatus = kvp.Value
                                 .Select(t => t.EMS_ORDER?.EMS_FIX_ORDER?.STATUS)
+                                .FirstOrDefault(),
+                            LimitPrice = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.LIMITPRICE)
+                                .FirstOrDefault(),
+                            TickerSymbol = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.TICKERSYMBOL)
                                 .FirstOrDefault()
                         })
                     .ToList();
