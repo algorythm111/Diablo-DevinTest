@@ -912,6 +912,7 @@
     <Compile Include="Repositories\Validation\DividendValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ESPPValidationRepository.cs" />
     <Compile Include="Results\GetLongShareOrderResult.cs" />
+    <Compile Include="Results\GetLongSharesForSaleResult.cs" />
     <Compile Include="Results\LotSaleReviewResult.cs" />
     <Compile Include="Results\LotSaleSubmittedResult.cs" />
     <Compile Include="Results\SaveBankingResetResult.cs" />

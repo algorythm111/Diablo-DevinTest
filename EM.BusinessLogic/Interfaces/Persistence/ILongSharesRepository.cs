@@ -38,5 +38,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, decimal equityHolderId, decimal companyId, RoleEnum role, string webserviceHost, string suid);
         IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role);
         bool HasActiveLots(int companyId, int equityholderId, int sourceId);
+        IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleID, int proxyEquityHolderID);
     }
 }

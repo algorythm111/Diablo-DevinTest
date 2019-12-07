@@ -890,6 +890,61 @@ namespace EM.Entities.Repositories
             }
             return new List<LongSharesLot>();
         }
+
+        public IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleId, int equityHolderId)
+        {
+            try
+            {
+                if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+                {
+                    Log.Warn($"{nameof(GetLongSharesForSale)} LS feature disabled for eqid {equityHolderId}");
+                    return new GetLongSharesForSaleResult();
+                }
+
+                var activeStatus = LotStatus.Active;
+                var pendingStatus = LotStatus.Pending;
+                var activeStatusStr = _lsEnumTranslator.TranslateLotStatus(activeStatus);
+                var pendingStatusStr = _lsEnumTranslator.TranslateLotStatus(pendingStatus);
+                var statusFilter = new[] { activeStatus, pendingStatus };
+                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, statusFilter);
+                RecalculateAvailableShares(lots);
+                lots = lots
+                    .Where(lot =>
+                    {
+                        if (lot.status == pendingStatusStr)
+                        {
+                            return true;
+                        }
+                        else if (lot.status == activeStatusStr)
+                        {
+                            return lot.availableshares > 0 || lot.sharesPending > 0;
+                        }
+                        return false;
+                    })
+                    .ToList();
+
+                var brokerId = GetBrokerId(companyId);
+                CompanyBroker orderSettings = _orderRepository.GetBrokerSetupForOrders(companyId, brokerId);
+
+                string ticker = GetTickerSymbol(companyId);
+                double marketPrice = GetCurrentMarketPrice(ticker);
+
+                return new GetLongSharesForSaleResult()
+                {
+                    CompanyTicker = ticker,
+                    CurrentMarketPrice = marketPrice,
+                    LongShares = lots,
+                    OrderSettings = orderSettings
+                };
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to get long shares list for sale.", ex);
+            }
+            return new GetLongSharesForSaleResult();
+        }
+
+
         public LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId)
         {
             try
@@ -1195,7 +1250,7 @@ namespace EM.Entities.Repositories
             string ticker = GetTickerSymbol(companyId);
             int brokerId = GetBrokerId(companyId);
             string accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
-            return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountNumber);
+            return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountNumber, brokerId);
         }
 
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId, int userId, string webserviceHost)
@@ -1204,7 +1259,7 @@ namespace EM.Entities.Repositories
             int brokerId = GetBrokerId(companyId);
             EquityHolderAccountAndAdvisorId accountAndAdvisor = GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
 
-            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountAndAdvisor.AccountNumber);
+            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountAndAdvisor.AccountNumber, brokerId);
             if (review == null)
             {
                 return new LotSaleSubmittedResult();
@@ -1244,23 +1299,7 @@ namespace EM.Entities.Repositories
             int fixBrokerId = GetFixBrokerId(brokerId);
             decimal totalSharesToSell = review.LotsToReview.Sum(ls => ls.sharesToSell);
 
-            OrderActionType orderType = OrderActionType.None;
-            switch (dto.orderType)
-            {
-                case SaleOrderType.DAY:
-                    orderType = OrderActionType.DayLimit;
-                    break;
-                case SaleOrderType.GTC:
-                    orderType = OrderActionType.GoodTillCancelled;
-                    break;
-                case SaleOrderType.MKT:
-                    orderType = OrderActionType.Market;
-                    break;
-                default:
-                    orderType = OrderActionType.None;
-                    break;
-            }
-
+            OrderActionType orderType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
             (decimal? orderId, IEnumerable<string> errors) = _orderRepository.CreateOrder(
                 webserviceHost,
                 securityId,
@@ -1681,7 +1720,7 @@ namespace EM.Entities.Repositories
                    response.Securities.Sum(s => s.Quantity) >= totalRequestedShares;
         }
 
-        private double GetCurrentMarketPrice(string tickerSymbol)
+        public virtual double GetCurrentMarketPrice(string tickerSymbol)
         {
             var creds = this.context.Database
                 .SqlQuery<XIgnieCredentials>("SELECT USERNAME, PASSWORD FROM EMS_PRICE_FEED_CONFIG")
@@ -1900,7 +1939,7 @@ namespace EM.Entities.Repositories
             CreateLongSharesEventLog(lot, lsEventLog);
         }
 
-        private string GetTickerSymbol(int companyId)
+        public virtual string GetTickerSymbol(int companyId)
         {
             var company = context.BS__EMS_COMPANIES
                                      .Where(c => c.COMPANYID == companyId)
@@ -2047,7 +2086,7 @@ namespace EM.Entities.Repositories
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
-        private List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
+        public virtual List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
         {
             var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
@@ -3089,7 +3128,8 @@ namespace EM.Entities.Repositories
             int companyId,
             int equityHolderId,
             string ticker,
-            string accountNumber)
+            string accountNumber,
+            int brokerId)
         {
             // validate request dto
             if (dto == null || dto.lotShareSales == null || !dto.lotShareSales.Any())
@@ -3130,6 +3170,13 @@ namespace EM.Entities.Repositories
             if (lotSales.GroupBy(l => l.Lot.securityid).Count() > 1)
             {
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
+            }
+
+            OrderActionType orderActionType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
+            string orderRequestValidation = _orderRepository.ValidateNewOrderRequest(dto.limitPrice, orderActionType, companyId, brokerId);
+            if (!string.IsNullOrEmpty(orderRequestValidation))
+            {
+                return new LotSaleReviewResult(orderRequestValidation);
             }
 
             decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);

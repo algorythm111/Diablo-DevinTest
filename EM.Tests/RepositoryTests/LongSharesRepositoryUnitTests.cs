@@ -369,10 +369,79 @@ namespace EM.Tests.RepositoryTests
             throw new NotImplementedException();
         }
 
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetLongSharesForSale()
+        {
+            // arrange
+            int companyId = 1;
+            int roleId = 2;
+            int equityHolderId = 3;
+            int brokerId = 4;
+            string tickerSymbol = "test";
+            double marketPrice = 123.45;
+            List<LongSharesLot> rawLots = new List<LongSharesLot>()
+            {
+                new LongSharesLot
+                {
+                    lotid = 1,
+                    status = "Pending",
+                    availableshares = 100,
+                    sharesPending = 0
+
+                },
+                new LongSharesLot
+                {
+                    lotid = 2,
+                    status = "Active",
+                    availableshares = 100,
+                    sharesPending = 0
+                },
+                new LongSharesLot
+                {
+                    lotid = 3,
+                    status = "Active",
+                    availableshares = 0,
+                    sharesPending = 100
+                },
+                new LongSharesLot
+                {
+                    lotid = 4,
+                    status = "Active",
+                    availableshares = 0,
+                    sharesPending = 0
+                }
+            };
+            CompanyBroker companyBroker = new CompanyBroker();
+
+            // sub
+            var orderRepoSub = Substitute.For<IOrderRepository>();
+            var brokerRepoSub = Substitute.For<IBrokerRepository>();
+            var uut = CreateLongSharesRepoMock(orderRepository: orderRepoSub, brokerRepository: brokerRepoSub);
+            uut.GetLongSharesRaw(companyId, roleId, equityHolderId, Arg.Any<LotStatus[]>()).Returns(rawLots);
+            uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
+            uut.GetTickerSymbol(companyId).Returns(tickerSymbol);
+            uut.GetCurrentMarketPrice(tickerSymbol).Returns(marketPrice);
+            orderRepoSub.GetBrokerSetupForOrders(companyId, brokerId).Returns(companyBroker);
+            brokerRepoSub.GetBrokerRelation(companyId).Returns(new BusinessLogic.Brokers.BrokerRelation() { DefaultBrokerId = brokerId });
+
+            // act
+            var result = uut.GetLongSharesForSale(companyId, roleId, equityHolderId);
+
+            // assert
+            Assert.NotNull(result);
+            Assert.NotNull(result.LongShares);
+            Assert.NotNull(result.OrderSettings);
+            Assert.Equal(3, result.LongShares.Count());
+            Assert.Equal(tickerSymbol, result.CompanyTicker);
+            Assert.Equal(marketPrice, result.CurrentMarketPrice);
+        }
+
         public LongSharesRepository CreateLongSharesRepoMock(
             IOracleContext dbCtx = null,
             IOrderRepository orderRepository = null,
-            ILongSharesLotUpdateManagerFactory lsUpdFac = null)
+            ILongSharesLotUpdateManagerFactory lsUpdFac = null,
+            IBrokerRepository brokerRepository = null)
         {
             /*
              * IOracleContext databaseContext,
@@ -391,7 +460,7 @@ namespace EM.Tests.RepositoryTests
              * ILongSharesLotUpdateManagerFactory lsUpdFac
              */
             var uut = Substitute.For<LongSharesRepository>(
-                dbCtx, null, null, null, null, new LongSharesEnumTranslator(),
+                dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
                 null, null, null, null, null, null, orderRepository, lsUpdFac);
             return uut;
         }
