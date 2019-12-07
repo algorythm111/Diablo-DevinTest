@@ -113,6 +113,7 @@ namespace EM.Entities.Repositories
                 transaction.SequenceNumber = entity.SequenceNumber;
                 transaction.ClientSequenceNumber = entity.ClientSequenceNumber;
                 transaction.EquityHolder = entity.EquityHolder;
+                transaction.EquityHolder.Id = entity.EquityHolder.EquityHolderId;
                 transaction.GrantNumber = entity.GrantNumber;
                 transaction.GrantDate = entity.GrantDate;
                 transaction.SharesGranted = entity.SharesGranted;
@@ -170,6 +171,7 @@ namespace EM.Entities.Repositories
                         ClientSequenceNumber = null,
                         EquityHolder = new EquityHolder
                         {
+                            EquityHolderId = (int)x.EMS_RS_AWARD.EQUITYHOLDERID.Value,
                             EquityHolderCode = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
                             FirstName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.FIRSTNAME),
                             MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
@@ -210,6 +212,7 @@ namespace EM.Entities.Repositories
                         ClientSequenceNumber = x.CLIENTSEQUENCENO,
                         EquityHolder = new EquityHolder
                         {
+                            EquityHolderId = (int)x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID.Value,
                             EquityHolderCode = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
                             FirstName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID).Max(y => y.FIRSTNAME),
                             MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
@@ -4133,9 +4136,9 @@ namespace EM.Entities.Repositories
                 order.OrderStatus = transactionTranslator.TranslateOrderStatus(entity.STATUS ?? "", true);
                 order.LastOrderStatusUpdate = entity.STATUSLASTUPDATED;
                 order.OrderCancellationRejected = entity.CANCELREJECTED == "Y";
-                order.AwardPaymentMethod = awardTranslator.TranslateAwardPaymentMethod(entity.GRANTPRICEPAYMENTMETHOD);
+                order.AwardPaymentMethod = awardTranslator.TranslateAwardPaymentMethod(entity.GRANTPRICEPAYMENTMETHOD ?? "");
                 order.TaxPaymentMethod = taxTranslator.TranslateTaxPaymentMethod(entity.TAXPAYMENTMETHOD);
-                order.ShareElectionMethod = awardTranslator.TranslateShareElectionMethod(entity.SHAREELECTION);
+                order.ShareElectionMethod = awardTranslator.TranslateShareElectionMethod(entity.SHAREELECTION ?? "");
                 order.DestinationAccountNumber = entity.ACCOUNTNUMBER;
                 order.OrderComments = entity.ORDERCOMMENTS;
                 order.SystemEntryDate = entity.CREATEDATETIME;

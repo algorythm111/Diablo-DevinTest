@@ -36,6 +36,7 @@
         me.companyCity = "";
         me.companyState = "";
         me.certentEmployee = false;
+        me.certentSupport = false;
         me.showChangePasswordLink = false;
         me.showChat = false;
         me.defaultSchema = "";
@@ -95,6 +96,7 @@
             me.enableSeedCapital = false;
             me.enableTotango = false;
             me.enablePGV = false;
+            me.certentSupport = false;
             me.sharePrecision = 0;
             me.brokerPartner = null;
         }
@@ -176,6 +178,7 @@
                     me.hideInteractiveV1 = result.company.hideInteractiveV1;
                     me.enableLongShares = result.company.enableLongShares;
                     me.brokerPartner = result.brokerPartner;
+                    me.certentSupport = result.certentSupport;
                     saveToCache();
                     me.initializing = false;
                     me.initialized = true;
@@ -236,6 +239,7 @@
             me.enablePGV = me.storage["enablePGV"];
             me.sharePrecision = me.storage["sharePrecision"];
             me.brokerPartner = me.storage["brokerPartner"];
+            me.certentSupport = me.storage["certentSupport"];
         }
 
         function saveToCache() {
@@ -288,6 +292,7 @@
             me.storage["enablePGV"] = me.enablePGV;
             me.storage["sharePrecision"] = me.sharePrecision;
             me.storage["brokerPartner"] = me.brokerPartner;
+            me.storage["certentSupport"] = me.certentSupport;
         }
 
     }

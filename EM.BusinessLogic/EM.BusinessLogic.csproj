@@ -142,6 +142,10 @@
     <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="Audits\AuditParam.cs" />
+    <Compile Include="Audits\AuditNode.cs" />
+    <Compile Include="Audits\AuditSection.cs" />
+    <Compile Include="Audits\AuditType.cs" />
     <Compile Include="Awards\AwardAndOption.cs" />
     <Compile Include="Awards\AwardOptionFactory.cs" />
     <Compile Include="Awards\AwardOptions.cs" />
@@ -533,6 +537,7 @@
     <Compile Include="LongShares\Enums\ResultCodes.cs" />
     <Compile Include="LongShares\Enums\LotEventStatus.cs" />
     <Compile Include="LongShares\Enums\LotEventType.cs" />
+    <Compile Include="LongShares\Enums\SaleAmountUnits.cs" />
     <Compile Include="LongShares\Holding.cs" />
     <Compile Include="LongShares\LongShareOrder.cs" />
     <Compile Include="LongShares\LongShareOrdersApiResponse.cs" />
@@ -551,6 +556,7 @@
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
     <Compile Include="LongShares\RSSaleRequests.cs" />
     <Compile Include="LongShares\RSReleaseRequest.cs" />
+    <Compile Include="LongShares\RSSaleResponse.cs" />
     <Compile Include="LongShares\RSSalesConfirmationRequests.cs" />
     <Compile Include="LongShares\RSSalesConfirmation.cs" />
     <Compile Include="LongShares\RSSalesConfirmationResponse.cs" />

@@ -654,9 +654,13 @@ namespace EM.Entities.Repositories
             {
                 deuVestingScheduleDetails.DEVestMethod = "Entire";
             }
-            else if(deuEntity.DEVESTINGMETHOD == "R")
+            else if (deuEntity.DEVESTINGMETHOD == "R")
             {
                 deuVestingScheduleDetails.DEVestMethod = "Remaining";
+            }
+            else if (deuEntity.DEVESTINGMETHOD == "U")
+            {
+                deuVestingScheduleDetails.DEVestMethod = "Unvested";
             }
 
             deuVestingScheduleDetails.DivEquivType = deuEntity.DIVEQUIV;

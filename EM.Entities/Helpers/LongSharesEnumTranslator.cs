@@ -215,5 +215,16 @@ namespace EM.Entities.Helpers
                     return OrderActionType.None;
             }
         }
+
+        public string TranslateSaleAmountUnits(SaleAmountUnits code)
+        {
+            switch (code)
+            {
+                case SaleAmountUnits.Dollars: return "Dollars";
+                case SaleAmountUnits.Shares: return "Shares";
+                default:
+                    throw new ArgumentException("Unsupported value for " + code);
+            }
+        }
     }
 }

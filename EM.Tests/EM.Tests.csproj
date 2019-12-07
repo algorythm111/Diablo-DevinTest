@@ -425,6 +425,7 @@
     <Compile Include="Helpers\TokenGenerator.cs" />
     <Compile Include="HelperTests\ReflectionHelperTests.cs" />
     <Compile Include="MappingTests\ESPPNotificationMapperTests.cs" />
+    <Compile Include="MappingTests\LookupMapperTests - Copy.cs" />
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
     <Compile Include="RepositoryTests\LongSharesRepositoryIntegrationTests.cs" />
@@ -439,7 +440,7 @@
     <Compile Include="MappingTests\APIAutomapperTests.cs" />
     <Compile Include="MappingTests\AwardMapperTests.cs" />
     <Compile Include="MappingTests\ExerciserMapperTests.cs" />
-    <Compile Include="MappingTests\LookupMapperTests.cs" />
+    <Compile Include="MappingTests\AuditLogMapperTests.cs" />
     <Compile Include="MappingTests\MVCAutomapperTests.cs" />
     <Compile Include="MappingTests\RoundingRuleMappingTests.cs" />
     <Compile Include="MappingTests\TransactionMapperTests.cs" />
@@ -498,6 +499,7 @@
     <Compile Include="RepositoryTests\NotificationRepositoryTests.cs" />
     <Compile Include="RepositoryTests\TokenStoreRepositoryTests.cs" />
     <Compile Include="RepositoryTests\TaxRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\TransactionEnumTransatorTests.cs" />
     <Compile Include="RepositoryTests\TransactionRepositoryTests.cs" />
     <Compile Include="RepositoryTests\UserRepositoryTests.cs" />
     <Compile Include="RepositoryTests\WorkflowRepositoryTests.cs" />

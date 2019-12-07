@@ -155,6 +155,12 @@
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Audits\AH_AUDIT_JOIN_INFO.cs" />
+    <Compile Include="Audits\AH_AUDIT_TYPE.cs" />
+    <Compile Include="Audits\AH_AUDIT_TYPE_NODE.cs" />
+    <Compile Include="Audits\Configurations\AH_AUDIT_JOIN_INFO_Configuration.cs" />
+    <Compile Include="Audits\Configurations\AH_AUDIT_TYPE_Configuration.cs" />
+    <Compile Include="Audits\Configurations\AH_AUDIT_TYPE_NODE_Configuration.cs" />
     <Compile Include="Awards\BS__EMS_NQSO_STATE_LIMITATIONS.cs" />
     <Compile Include="Awards\BS__EMS_OPTION_GRANT.cs" />
     <Compile Include="Awards\BS__EMS_OPTION_GRANT_NEXT_NUM.cs" />

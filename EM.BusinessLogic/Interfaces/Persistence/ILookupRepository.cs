@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult SaveLookups(int lookupId, int companyId, int userId);
         ISaveResult DeleteLookup(int lookupId, int companyId);
         ISaveResult DeleteAllLookup(int lookupId, int companyId);
-        LookupOptions GetLookupOptions(int companyId,int userId, int roleId);
+        LookupOptions GetLookupOptions(int companyId, int userId, int roleId);
         List<LookupExchangeRateDate> GetExchangeRates(int companyId);
         List<LookupExchangeRateDate> GetExchangeRateDetails(DateTime date, int companyId);
         ExchangeRateOptions GetExhcangeRateOptions(int companyId);
