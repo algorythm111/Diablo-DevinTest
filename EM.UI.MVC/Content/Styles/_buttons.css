@@ -1,6 +1,9 @@
 ﻿.btn {
   font-size: 12px; }
 
+.btn-big {
+  height: 35px; }
+
 .form-control[disabled].btn-primary {
   background-color: #FF7934; }
 
@@ -43,4 +46,3 @@
 
 .form-group .multiselect button.btn {
   margin-top: 0px; }
-

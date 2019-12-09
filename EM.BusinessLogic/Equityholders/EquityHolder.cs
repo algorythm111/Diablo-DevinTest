@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.Equityholders
                 return LastName + ", " + FirstName + " " + MiddleName;
             }
         }
-        public decimal EquityHolderId { get; set; }
+        public int EquityHolderId { get; set; }
         public string EquityHolderCode { get; set; }        
         public string OwnerName { get; set; }
         public string NickName { get; set; }

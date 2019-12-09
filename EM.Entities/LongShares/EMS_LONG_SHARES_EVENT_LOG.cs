@@ -22,8 +22,7 @@ namespace EM.Entities.LongShares
         public decimal NUMBEROFSHARES { get; set; }
         public DateTime? DATEACQUIRED { get; set; }
         public decimal TAXFUNDAMOUNT { get; set; }
-        public decimal EXERCISEFUNDAMOUNT { get; set; }
-        public decimal COVERAMOUNT { get; set; }
+        public decimal EXERCISEFUNDAMOUNT { get; set; }        
         public int UPDATETYPE { get; set; }
         public decimal? ORDERID { get; set; }
         public decimal SHARESSOLD { get; set; }
@@ -37,6 +36,8 @@ namespace EM.Entities.LongShares
         public DateTime LASTMODDATETIME { get; set; }
         public string TAXSOURCE { get; set; }
         public string PURCHASESOURCE { get; set; }
+        public string SALEAMOUNTUNITS { get; set; }
+        public decimal SALEAMOUNT { get; set; }
         public virtual EMS_LONG_SHARES_LOT EMS_LONG_SHARES_LOT { get; set; }
     }
 }

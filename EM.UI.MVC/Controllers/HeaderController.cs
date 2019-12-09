@@ -477,6 +477,16 @@ namespace EM.UI.MVC.Controllers
                 Controller = "Reports",
                 Action = "ReportsBuilder"
             };
+
+            var auditHistory = new NavigationLinkViewModel()
+            {
+                Caption = "AUDIT LOGS",
+                SortOrder = 4,
+                IsVisible = whiteList.Contains("REPORTS.AUDITLOGS"),
+                Area = "Reports",
+                Controller = "AuditLogs",
+                Action = "Index"
+            };
             //var batchReportConsole = new NavigationLinkViewModel()
             //{
             //    Caption = "BATCH REPORTING CONSOLE",
@@ -490,6 +500,7 @@ namespace EM.UI.MVC.Controllers
             reports.SubLinks.Add(batchReportList);
             //reports.SubLinks.Add(batchReportConsole);
             reports.SubLinks.Add(reportBuilder);
+            reports.SubLinks.Add(auditHistory);
 
             // Settings
             var settings = new NavigationLinkViewModel

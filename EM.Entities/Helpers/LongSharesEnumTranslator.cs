@@ -1,5 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.LongShares.Enums;
+using EM.BusinessLogic.Transactions.Enums;
+using EM.DTO.Orders;
 
 namespace EM.Entities.Helpers
 {
@@ -196,6 +198,32 @@ namespace EM.Entities.Helpers
                      return "Withhold";
                 default:
                      return "None";
+            }
+        }
+
+        public OrderActionType TranslateSaleOrderTypeToOrderAction(SaleOrderType orderType)
+        {
+            switch (orderType)
+            {
+                case SaleOrderType.DAY:
+                    return OrderActionType.DayLimit;
+                case SaleOrderType.GTC:
+                    return OrderActionType.GoodTillCancelled;
+                case SaleOrderType.MKT:
+                    return OrderActionType.Market;
+                default:
+                    return OrderActionType.None;
+            }
+        }
+
+        public string TranslateSaleAmountUnits(SaleAmountUnits code)
+        {
+            switch (code)
+            {
+                case SaleAmountUnits.Dollars: return "Dollars";
+                case SaleAmountUnits.Shares: return "Shares";
+                default:
+                    throw new ArgumentException("Unsupported value for " + code);
             }
         }
     }

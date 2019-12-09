@@ -67,6 +67,7 @@ using EM.Services.Mappings.FromDTO.Notifications;
 using EM.Services.Mappings.ToDTO.Notifications;
 using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO;
+using EM.Services.Mappings.ToDTO.Audits;
 
 namespace EM.Services.Mappings
 {
@@ -115,6 +116,10 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToExerciseMarketValueDTOProfile());
                 config.AddProfile(new ToCountryRuleDTOProfile());
                 config.AddProfile(new ToLegalEntityDTOProfile());
+
+                //audits
+                config.AddProfile(new FromAuditJoinInfoDTOProfile());
+                config.AddProfile(new FromAuditParamDTOProfile());
 
                 // brokers
                 config.AddProfile(new ToBrokerDTOProfile());
@@ -915,6 +920,12 @@ namespace EM.Services.Mappings
                 //Notifications
                 config.AddProfile(new FromNotificationTokenDTOProfile());
                 config.AddProfile(new ToNotificationTokenAttemptResultDTOProfile());
+
+                // Audits
+                config.AddProfile(new ToAuditSectionDTOProfile());
+                config.AddProfile(new ToAuditTypeDTOProfile());
+                config.AddProfile(new ToAuditNodeDTOProfile());
+                config.AddProfile(new ToAuditTabCountDTOProfile());
 
                 //Partner Integrations
                 config.AddProfile(new ToPartnerDTOProfile());

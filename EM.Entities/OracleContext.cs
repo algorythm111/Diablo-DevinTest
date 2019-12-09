@@ -66,6 +66,8 @@ using System.Configuration;
 using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
+using EM.Entities.Audits;
+using EM.Entities.Audits.Configurations;
 
 namespace EM.Entities
 {
@@ -672,6 +674,11 @@ namespace EM.Entities
         public DbSet<TOKEN_STORE> TOKEN_STORE { get; set; }
         public DbSet<TOKEN_VALIDITY> TOKEN_VALIDITY { get; set; }
 
+        //audit
+        public DbSet<AH_AUDIT_TYPE> AH_AUDIT_TYPE { get; set; }
+        public DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
+        public DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -1247,6 +1254,11 @@ namespace EM.Entities
             //token store
             modelBuilder.Configurations.Add(new TOKEN_STORE_Configuration());
             modelBuilder.Configurations.Add(new TOKEN_VALIDITY_Configuration());
+
+            //audit
+            modelBuilder.Configurations.Add(new AH_AUDIT_TYPE_Configuration());
+            modelBuilder.Configurations.Add(new AH_AUDIT_TYPE_NODE_Configuration());
+            modelBuilder.Configurations.Add(new AH_AUDIT_JOIN_INFO_Configuration());
         }
     }
 }
