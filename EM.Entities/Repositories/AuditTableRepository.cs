@@ -254,7 +254,7 @@ namespace EM.Entities.Repositories
         public List<AuditTabCount> GetOpenTabCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null)
         {
             var nodeInfo = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(a => a.NODEID == nodeId);
-            var defaultFilters = new string[] {"ahloginid", "firstname", "lastname", "transdate"};
+            var defaultFilters = new string[] {"ahloginid", "ahfirstname", "ahlastname", "transdate"};
             if (nodeInfo == null) return new List<AuditTabCount>();
 
             var sql = new StringBuilder();
