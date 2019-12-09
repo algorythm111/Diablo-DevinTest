@@ -10,6 +10,7 @@
         vm.tabs = [];
         vm.columnDefs = [];
         vm.filters = {};
+        vm.allFilters = {};
         vm.lastDataLoadTotalResults = 0;
         vm.windowWidth = $(window).width();
         $scope.selectedRows = { rows: [] };
@@ -187,16 +188,11 @@
 
             return promise;
         };
-
-        vm.init = function() {
-            vm.service.isInitialized = false;
-            uiAlertsService.clearAlerts();
-            vm.removeCachedColumns();
-
-            //get the filters which will impact the tabs (counts)
+        
+        vm.buildFilters = function () {
             var currentFilters = [];
-            var allFilters = {};
-            var promises = [];
+            vm.filters = {};
+            vm.allFilters = {};
 
             vm.service.treeSelected.forEach(function (node) {
                 if (node.nodeId === vm.service.activeTab.nodeId) {
@@ -223,7 +219,7 @@
                                     tempArr.push(null);
                                 }
                                 vm.filters[keyVal[0]] = tempArr;
-                                allFilters[keyVal[0]] = tempArr;
+                                vm.allFilters[keyVal[0]] = tempArr;
                         } else {
                             if (keyVal[0].indexOf('date') >= 0) {
                                 temp = keyVal[1].toLocaleDateString();
@@ -231,7 +227,7 @@
                                 temp = keyVal[1];
                             }
                             vm.filters[keyVal[0]] = [temp];
-                            allFilters[keyVal[0]] = [temp];
+                            vm.allFilters[keyVal[0]] = [temp];
                         }
                     } else {
                         if (keyVal[0].indexOf('date') >= 0 && keyVal[1]) {
@@ -239,14 +235,22 @@
                         } else {
                             temp = keyVal[1];
                         }
-                        allFilters[keyVal[0]] = [temp];
+                        vm.allFilters[keyVal[0]] = [temp];
                     }
                 }
             });
+        };
 
+        vm.init = function() {
+            vm.service.isInitialized = false;
+            uiAlertsService.clearAlerts();
+            vm.removeCachedColumns();
             
+            var promises = [];
+            vm.buildFilters();
+        
             //load the tabs
-            var buildTabsPromise = vm.loadTabs(allFilters);
+            var buildTabsPromise = vm.loadTabs(vm.allFilters);
             promises.push(buildTabsPromise);
 
             //load the columns
@@ -295,6 +299,7 @@
         vm.changeTab = function (tab) {
             vm.service.isInitialized = false;
             vm.service.activeTab = tab;
+            vm.buildFilters();
             vm.buildColumns(tab.tableName, true);
         };
 
