@@ -170,9 +170,10 @@
                                     name: node.name,
                                     nodeId: node.nodeId,
                                     tableName: node.tableName,
+                                    auditTableName: node.auditTableName,
                                     parentId: node.parentNodeId,
                                     keys: node.keys.replace(/\s+/g, '').split(','),
-                                    filters: node.filters.replace(/\s+/g, '').split(','),
+                                    filters: node.filters.replace(/\s+/g, '').split(',')
                                 });
                         });
 

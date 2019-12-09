@@ -88,6 +88,7 @@ namespace EM.Entities.Repositories
             var auditParam = new AuditParam
             {
                 TableName = nodeInfo.TABLENAME,
+                AuditTableName = nodeInfo.AUDITTABLENAME,
                 Filters = filters,
                 IsCompnayfilter = !string.IsNullOrEmpty(nodeInfo.ISCOMPANYFILTER) &&
                                   nodeInfo.ISCOMPANYFILTER.Equals("Y"),
@@ -109,7 +110,7 @@ namespace EM.Entities.Repositories
                 });
             }
 
-            var columns = GetColumns(auditParam.TableName);
+            var columns = GetColumns(auditParam.AuditTableName);
             var colsWithAlias = columns
                 .Where(a => !new[]
                 {
@@ -197,7 +198,7 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"                   else null  ");
             sql.AppendLine($"                 end ahcompanyname, ");
             sql.AppendLine($"                 {cols}");
-            sql.AppendLine($"            from {auditParam.TableName}@{dbLink} a, ah_audit@{dbLink} ah");
+            sql.AppendLine($"            from {auditParam.AuditTableName}@{dbLink} a, ah_audit@{dbLink} ah");
             if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
             {
                 auditParam.JoinInfoList.ForEach(join =>
@@ -259,17 +260,17 @@ namespace EM.Entities.Repositories
 
             var sql = new StringBuilder();
 
-            sql.AppendLine($"  with cte(nodeid, parentnodeid, name, tablename, filters, typeid, rank) as (");
-            sql.AppendLine($"       select n.nodeid, n.parentnodeid, n.name, n.tablename, n.filters, n.typeid, 1 rank");
+            sql.AppendLine($"  with cte(nodeid, parentnodeid, name, tablename, audittablename, filters, typeid, rank) as (");
+            sql.AppendLine($"       select n.nodeid, n.parentnodeid, n.name, n.tablename, n.audittablename, n.filters, n.typeid, 1 rank");
             sql.AppendLine($"         from ah_audit_type_node n");
             sql.AppendLine($"        where nodeid = :nodeId and typeid = :typeId");
             sql.AppendLine($"        union all");
-            sql.AppendLine($"       select n.nodeid, n.parentnodeid, n.name, n.tablename, n.filters, n.typeid, t.rank + 1 rank");
+            sql.AppendLine($"       select n.nodeid, n.parentnodeid, n.name, n.tablename, n.audittablename, n.filters, n.typeid, t.rank + 1 rank");
             sql.AppendLine($"         from cte t, ah_audit_type_node n");
             sql.AppendLine($"        where t.nodeid = n.parentnodeid");
             sql.AppendLine($"        and t.typeid = n.typeid");
             sql.AppendLine($"     )");
-            sql.AppendLine($"select t.nodeid, t.parentnodeid, t.name, t.tablename, t.filters, t.typeid, t.rank");
+            sql.AppendLine($"select t.nodeid, t.parentnodeid, t.name, t.tablename, t.audittablename, t.filters, t.typeid, t.rank");
             sql.AppendLine($"  from cte t");
             sql.AppendLine($" order by t.nodeid, t.rank");
 
@@ -284,7 +285,8 @@ namespace EM.Entities.Repositories
                 NodeId = Convert.ToInt16(a.NODEID),
                 Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters?.Where(b => a.FILTERS.Contains(b.Key) || defaultFilters.Contains(b.Key)).ToDictionary(pair => pair.Key, pair => pair.Value)),
                 Name = a.NAME,
-                TableName = a.TABLENAME
+                TableName = a.TABLENAME,
+                AuditTableName = a.AUDITTABLENAME
             }).Where(a => a.Count > 0).ToList();
 
             return nodes;
@@ -341,7 +343,7 @@ namespace EM.Entities.Repositories
         }
 
 
-        public List<dynamic> GetColumns(string tableName)
+        public List<dynamic> GetColumns(string auditTableName)
         {
             var sql = new StringBuilder();
             sql.AppendLine("select column_name, data_type");
@@ -368,11 +370,11 @@ namespace EM.Entities.Repositories
             sql.AppendLine("     union all");
             sql.AppendLine("    select 'AHCOMPANYNAME' column_name, 'VARCHAR' data_type, -989 column_id from dual");
             sql.AppendLine("     union all");
-            sql.AppendLine("    select column_name, data_type, column_id from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = :tableName and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE')");
+            sql.AppendLine("    select column_name, data_type, column_id from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = :auditTableName and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE')");
             sql.AppendLine("     )  ");
             sql.AppendLine(" order by column_id");
 
-            var p1 = new OracleParameter("tableName", tableName.ToUpper());
+            var p1 = new OracleParameter("auditTableName", auditTableName.ToUpper());
             var p = new object[] { p1 };
 
             var columns = context.Database.DynamicAuditSqlQuery(sql.ToString(), p).ToList();
@@ -439,6 +441,7 @@ namespace EM.Entities.Repositories
             var auditParam = new AuditParam
             {
                 TableName = nodeInfo.TABLENAME,
+                AuditTableName = nodeInfo.AUDITTABLENAME,
                 Filters = filters,
                 IsCompnayfilter = !string.IsNullOrEmpty(nodeInfo.ISCOMPANYFILTER) &&
                                   nodeInfo.ISCOMPANYFILTER.Equals("Y"),
@@ -460,7 +463,7 @@ namespace EM.Entities.Repositories
                 });
             }
 
-            var columns = GetColumns(auditParam.TableName);
+            var columns = GetColumns(auditParam.AuditTableName);
             var colsWithAlias = columns
                 .Where(a => !new[]
                 {
@@ -550,7 +553,7 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"                   else null  ");
             sql.AppendLine($"                 end ahcompanyname, ");
             sql.AppendLine($"                 {cols}");
-            sql.AppendLine($"            from {auditParam.TableName}@{dbLink} a, ah_audit@{dbLink} ah");
+            sql.AppendLine($"            from {auditParam.AuditTableName}@{dbLink} a, ah_audit@{dbLink} ah");
             if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
             {
                 auditParam.JoinInfoList.ForEach(join =>
@@ -634,11 +637,7 @@ namespace EM.Entities.Repositories
                 return new List<dynamic>();
             }
 
-            var sql = new StringBuilder($"select TBLPARENT from AH_OBJECT_SOURCE where TBLHIST = upper('{tableName}')");
-
-            tableName = context.Database.SqlQuery<string>(sql.ToString()).FirstOrDefault();
-
-            sql = new StringBuilder($"select * from {tableName}");
+            var sql = new StringBuilder($"select * from {tableName}");
 
             if (filters != null && filters.Any())
             {
@@ -688,6 +687,7 @@ namespace EM.Entities.Repositories
                     NodeId = node.NODEID,
                     ParentNodeId = node.PARENTNODEID,
                     TableName = node.TABLENAME,
+                    AuditTableName = node.AUDITTABLENAME,
                     TypeId = node.TYPEID,
                     Keys = node.KEYS
                 }));

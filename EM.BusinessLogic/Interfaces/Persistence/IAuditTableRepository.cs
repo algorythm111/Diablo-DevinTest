@@ -25,7 +25,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IDictionary<int, string> GetCompanies();
         List<AuditSection> GetAuditTypes();
         AuditSection GetAuditType(int? auditTypeId);
-        List<dynamic> GetColumns(string tableName);
+        List<dynamic> GetColumns(string auditTableName);
         List<dynamic> GetCurrentRecord(int nodeId, Dictionary<string, string> filters);
     }
 }

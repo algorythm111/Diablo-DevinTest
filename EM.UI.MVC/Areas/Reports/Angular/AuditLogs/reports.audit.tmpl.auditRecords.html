@@ -16,7 +16,7 @@
 <!-- tabs for each audit table that has data -->
 <ul id="auditRecordTabs" class="nav nav-tabs">
     <li ng-repeat="tab in ctrl.tabs">
-        <a id="tab-{{tab.nodeId}}" data-table="{{tab.tableName}}"
+        <a id="tab-{{tab.nodeId}}" data-table="{{tab.auditTableName}}"
            ng-click="ctrl.changeTab(tab)"
            ng-class="{'active': ctrl.service.activeTab.nodeId === tab.nodeId}">{{tab.name | uppercase}} ({{tab.count}})</a>
     </li>

@@ -192,18 +192,18 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("columns")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        public HttpResponseMessage GetColumns(string tableName)
+        public HttpResponseMessage GetColumns(string auditTableName)
         {
             try
             {
-                var columns = _auditTableRepository.GetColumns(tableName);
+                var columns = _auditTableRepository.GetColumns(auditTableName);
                 var response = Request.CreateResponseMessage(columns);
                 return response;
             }
             catch (Exception ex)
             {
-                Log.Error($"Error retrieving audit columns for the audit table - {tableName}", ex);
-                return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving audit columns for the audit table - {tableName}");
+                Log.Error($"Error retrieving audit columns for the audit table - {auditTableName}", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving audit columns for the audit table - {auditTableName}");
             }
         }
 
@@ -310,7 +310,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error gettign current table record for audit history.", ex);
+                Log.Error("Error getting current table record for audit history.", ex);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error getting audit types");
             }
         }

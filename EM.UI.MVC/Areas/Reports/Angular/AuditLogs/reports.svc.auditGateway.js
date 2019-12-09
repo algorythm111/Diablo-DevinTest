@@ -6,8 +6,8 @@
     function gwFn($resource, gatewaySvc, $q) {
         var me = this;
 
-        me.getColumnDefinitions = function (tableName) {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/audit/columns', { tableName: tableName });
+        me.getColumnDefinitions = function (auditTableName) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/audit/columns', { auditTableName: auditTableName });
             return resource.query().$promise;
         };
 
