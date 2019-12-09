@@ -9,7 +9,7 @@ License: https://jqwidgets.com/license/
 (function ($, subModuleJ) {
 
     $.jqx.dataview.grouping = function () {
-        this.loadgrouprecords = function (startvisibleindex, startindex, endindex, filter, currentPageIndex, updated, rows, rl, diff, aggrheadstatus) {
+        this.loadgrouprecords = function (startvisibleindex, startindex, endindex, filter, currentPageIndex, updated, rows, rl, diff, withTotalForLastGroupInPage) {
             var visualRows = startvisibleindex;
             var self = this;
             var groupHashCodes = new Array();
@@ -284,7 +284,7 @@ License: https://jqwidgets.com/license/
                                     } else {
                                         value = subModuleJ.setFormattedAggrData('ctrls', col, value, 'number');
                                     }
-                                    item.label = '<span class ="aggLabel" >' + value + ' Group Total</span>';
+                                    item.labelAgg = { text: '<span class ="aggLabel" >' + value + ' Group Total</span>' };
                                 }
 
                             }
@@ -324,6 +324,9 @@ License: https://jqwidgets.com/license/
                                             }
                                             subItems[subItems.length] = group.subItems[q];
                                         }
+                                        if (group.prevItems && group.prevItems[group.level]) {
+                                            subItems = subItems.concat(group.prevItems[group.level]);
+                                        }
                                     }
                                     getSubItems(group);
                                     addTotalValue(subItems, onGrpHeaderFlag);
@@ -350,6 +353,11 @@ License: https://jqwidgets.com/license/
                                         }
                                     }
                                     getSubItems(group);
+                                    if (group.prevItems)
+                                        for (var groupIndex in group.prevItems) {
+                                            if (group.prevItems[groupIndex])
+                                                subItems = subItems.concat(group.prevItems[groupIndex]);
+                                        }
                                     addTotalValue(subItems, onGrpHeaderFlag);
                                 }
 
@@ -376,6 +384,16 @@ License: https://jqwidgets.com/license/
                 for (subGroup in group.subGroups) {
                     var currentGroup = group.subGroups[subGroup];
                     if (currentGroup.subGroups) {
+                        if (group.subGroups[group.subGroups.length - 1] == currentGroup && group.isNotShowTotal) {
+                            currentGroup.isNotShowTotal = true;
+                        }
+                        if (group.prevItems) {
+                            currentGroup.prevItems = [];
+                            for (var i = currentGroup.level; i < group.prevItems.length; i++) {
+                                currentGroup.prevItems[i] = group.prevItems[i];
+                            }
+
+                        }
                         self.loadedgroups[self.loadedgroups.length] = currentGroup;
                         currentGroup.visibleindex = startvisibleindex + visualRows;
                         //console.log(currentGroup.visibleindex)                        
@@ -397,7 +415,8 @@ License: https://jqwidgets.com/license/
                                     }
                                 } else {
                                     visualRows = loopitems(self, currentGroup, visualRows);
-                                    totals(currentGroup, false);
+                                    if (!currentGroup.isNotShowTotal)
+                                        totals(currentGroup, false);
                                 }
 
                             }
@@ -409,7 +428,7 @@ License: https://jqwidgets.com/license/
                 }
 
                 visualRows = loopitems(self, group, visualRows);
-                if (status.onGrp && (status.onGrpFooterMax > 0)) {
+                if (status.onGrp && (status.onGrpFooterMax > 0) && !group.isNotShowTotal) {
                     visualRows = totals(group, false);
                 }
 
@@ -421,6 +440,69 @@ License: https://jqwidgets.com/license/
             this.rows = new Array();
             var visualRows = 0;
 
+
+            if (!withTotalForLastGroupInPage) {
+                grouprecords[grouprecords.length - 1].isNotShowTotal = true;
+
+                for (var i = 0; i < self.groups.length; i++) {
+                    if (data.length == endindex) {
+                        grouprecords[grouprecords.length - 1].isNotShowTotal = false;
+                        break;
+                    }
+                    if (data[endindex].value) {
+                        if (data[endindex].value[self.groups[i]] != data[endindex - 1].value[self.groups[i]]) {
+                            grouprecords[grouprecords.length - 1].isNotShowTotal = false;
+                            break;
+                        }
+                    }
+                    else {
+                        if (data[endindex][self.groups[i]] != data[endindex - 1][self.groups[i]]) {
+                            grouprecords[grouprecords.length - 1].isNotShowTotal = false;
+                            break;
+                        }
+                    }
+                }
+                if (startindex > 0) {
+                    grouprecords[0].prevItems = [];
+                    var flag;
+                    var currGroupsLength = self.groups.length;
+                    for (var i = startindex; i > 0; i--) {
+                        flag = -1;
+                        for (var groupIndex = 0; groupIndex < currGroupsLength; groupIndex++) {
+                            if (data[i].value) {
+                                if (data[i].value[self.groups[groupIndex]] != data[i - 1].value[self.groups[groupIndex]]) {
+                                    break;
+                                }
+                            }
+                            else {
+                                if (data[i][self.groups[groupIndex]] != data[i - 1][self.groups[groupIndex]]) {
+                                    break;
+                                }
+                            }
+                            flag++;
+                        }
+                        if (flag != -1) {
+                            if (data[i].value) {
+                                if (grouprecords[0].prevItems[flag])
+                                    grouprecords[0].prevItems[flag].push(data[i - 1].value);
+                                else
+                                    grouprecords[0].prevItems[flag] = [data[i - 1].value];
+                            }
+                            else {
+                                if (grouprecords[0].prevItems[flag])
+                                    grouprecords[0].prevItems[flag].push(data[i - 1]);
+                                else
+                                    grouprecords[0].prevItems[flag] = [data[i - 1]];
+                            }
+                            currGroupsLength = flag + 1;
+                        }
+                        else {
+                            break;
+                        }
+
+                    }
+                }
+            }
             for (var i = 0; i < grouprecordslength; i++) {
                 // console.log(grouprecords[i])
                 var group = grouprecords[i];
@@ -432,7 +514,6 @@ License: https://jqwidgets.com/license/
                 visualRows++;
                 visualRows = loopGroups(this, group, visualRows);
             }
-
             return visualRows;
         }
 
@@ -918,7 +999,7 @@ License: https://jqwidgets.com/license/
 
         // collapses a group.
         collapsegroup: function (index, grplevel) {
-         //   console.log(grplevel)
+            //   console.log(grplevel)
             if (index >= 0 && index.toString().indexOf(".") === -1) {
                 return this._setrootgroupstate(index, false, undefined, undefined, grplevel);
             }
@@ -1224,8 +1305,8 @@ License: https://jqwidgets.com/license/
             for (subGroup in group.subGroups) {
                 var currentGroup = group.subGroups[subGroup];
 
-                if (!hidden) { 
-                                     
+                if (!hidden) {
+
                     self._setrowvisibility(currentGroup.visibleindex, hidden, false);
                 }
 
@@ -1252,10 +1333,10 @@ License: https://jqwidgets.com/license/
                     }
                 }
 
-                if (hidden) {    
-                   if(!currentGroup.totalsrow){              
-                    self._setrowvisibility(currentGroup.visibleindex, hidden, false);  
-                    }   
+                if (hidden) {
+                    if (!currentGroup.totalsrow) {
+                        self._setrowvisibility(currentGroup.visibleindex, hidden, false);
+                    }
                 }
             }
             if (group.subItems && group.subItems.length > 0) {
@@ -1857,17 +1938,17 @@ License: https://jqwidgets.com/license/
             if (this.groupsrenderer != null) {
                 /////////////////By Intelliswift to set date format
                 var column = this._getcolumnbydatafield(this.groups[renderrow.level]);
-                if (column !== null){
-                if (column.cellsformat) {
-                    if ($.jqx.dataFormat) {
-                        if ($.jqx.dataFormat.isDate(renderrow.group)) {
-                            value = subModuleJ.setFormattedAggrData('ctrls', column.datafield, renderrow.group, 'date');
-                        }
-                        else {
-                            value = subModuleJ.setFormattedAggrData('ctrls', column.datafield, renderrow.group, 'number');
+                if (column !== null) {
+                    if (column.cellsformat) {
+                        if ($.jqx.dataFormat) {
+                            if ($.jqx.dataFormat.isDate(renderrow.group)) {
+                                value = subModuleJ.setFormattedAggrData('ctrls', column.datafield, renderrow.group, 'date');
+                            }
+                            else {
+                                value = subModuleJ.setFormattedAggrData('ctrls', column.datafield, renderrow.group, 'number');
+                            }
                         }
                     }
-                  }
                 }
                 var groupdata = { group: renderrow.group, level: renderrow.level, parent: renderrow.bounddata.parentItem, subGroups: renderrow.bounddata.subGroups, subItems: renderrow.bounddata.subItems, groupcolumn: this._getColumnText(this.groups[renderrow.level]).column };
                 var html = this.groupsrenderer(text + ': ' + value, value, expanded, groupdata);

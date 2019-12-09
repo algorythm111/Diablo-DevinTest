@@ -12,6 +12,5 @@ namespace EM.BusinessLogic.Interfaces.Results
     {
         List<LongShareOrder> LongShareOrders { get; set; }
         CompanyBroker BrokerOrderSettings { get; set; }
-        
     }
 }

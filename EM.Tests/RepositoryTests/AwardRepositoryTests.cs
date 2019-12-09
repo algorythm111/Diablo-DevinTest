@@ -61,8 +61,8 @@ namespace EM.Tests.RepositoryTests
         public void GetPerformanceRestrictedAwardsTest()
         {
             int companyId = 106371; // ABCC
-            int pageSize = 1000;
-            int pageNum = 1;
+            int pageSize = 5;
+            int pageNum = 2;
 
             var nonPerfAwardTypes = new[] { AwardType.RSA, AwardType.RSU, AwardType.RSP, AwardType.CRSU };
             var awards = AwardRepository.GetPerformanceRestrictedAwards(companyId, pageSize, pageNum);

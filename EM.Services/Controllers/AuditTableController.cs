@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Dynamic;
 using System.Net;
@@ -8,10 +9,12 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.Services.Helpers;
 using System.Net.Http;
-using EM.DTO.AuditTable;
+using AutoMapper;
+using EM.DTO.Audits;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
+using EM.BusinessLogic.Audits;
 
 namespace EM.Services.Controllers
 {
@@ -21,15 +24,16 @@ namespace EM.Services.Controllers
     [RoutePrefix("audit")]
     public class AuditTableController : BaseController
     {
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IAuditTableRepository _auditTableRepository;
 
         /// <summary>
         /// default constructor
         /// </summary>
-        /// <param name="auditTablerRepository"></param>
-        public AuditTableController(IAuditTableRepository auditTablerRepository)
+        /// <param name="auditTableRepository"></param>
+        public AuditTableController(IAuditTableRepository auditTableRepository)
         {
-            _auditTableRepository = auditTablerRepository;
+            _auditTableRepository = auditTableRepository;
         }
 
         /// <summary>
@@ -39,7 +43,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("audittablelookups")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        public HttpResponseMessage GetAuditTableLookups(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetDeveloperOperationsAuditTableLookups(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
         {
 
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -53,8 +57,8 @@ namespace EM.Services.Controllers
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
 
-            var auditTables = _auditTableRepository.GetAuditTableLookups(pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
-            var count = _auditTableRepository.GetAuditTableLookupsCount(deserializedFilters);
+            var auditTables = _auditTableRepository.GetDeveloperOperationsAuditTableLookups(pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var count = _auditTableRepository.GetDeveloperOperationsAuditTableLookupsCount(deserializedFilters);
 
 
             var response = Request.CreateResponseMessage(auditTables, count);
@@ -68,7 +72,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("audittablerecords")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        public HttpResponseMessage GetAuditTableRecords(string tableName, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetDeveloperOperationsAuditTableRecords(string tableName, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
         {
 
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -82,8 +86,8 @@ namespace EM.Services.Controllers
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
 
-            var auditTables = _auditTableRepository.GetAuditTableRecords(tableName, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
-            var count = _auditTableRepository.GetAuditTableRecordsCount(tableName, deserializedFilters);
+            var auditTables = _auditTableRepository.GetDeveloperOperationsAuditTableRecords(tableName, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var count = _auditTableRepository.GetDeveloperOperationsAuditTableRecordsCount(tableName, deserializedFilters);
 
             var response = Request.CreateResponseMessage(auditTables, count);
             return response;
@@ -99,9 +103,9 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("audittablerecords/{id}/detail")]
         [ResponseType(typeof(GenericResponse))]
-        public HttpResponseMessage GetTaxItemDetail(int id)
+        public HttpResponseMessage GetDeveloperOperationsAuditTableDetail(int id)
         {
-            var item = _auditTableRepository.GetAuditTableDetail(id);
+            var item = _auditTableRepository.GetDeveloperOperationsAuditTableDetail(id);
             var result = new GenericResponse();
 
             dynamic expando = new ExpandoObject();
@@ -131,7 +135,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("websitelogrecords")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        public HttpResponseMessage GetWebsiteLogRecords(int companyId, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetDeveloperOperationsWebsiteLogRecords(int companyId, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
         {
 
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -145,8 +149,8 @@ namespace EM.Services.Controllers
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
 
-            var auditTables = _auditTableRepository.GetWebsiteLogRecords(companyId, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
-            var count = _auditTableRepository.GetWebsiteLogRecordsCount(companyId, deserializedFilters);
+            var auditTables = _auditTableRepository.GetDeveloperOperationsWebsiteLogRecords(companyId, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var count = _auditTableRepository.GetDeveloperOperationsWebsiteLogRecordsCount(companyId, deserializedFilters);
 
             var response = Request.CreateResponseMessage(auditTables, count);
             return response;
@@ -164,6 +168,151 @@ namespace EM.Services.Controllers
             var companies = _auditTableRepository.GetCompanies();
             var response = Request.CreateResponseMessage(companies);
             return response;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("hierarchy")]
+        [ResponseType(typeof(Dictionary<int, string>))]
+        public HttpResponseMessage GetHierarchy()
+        {
+            //@todo Need to add function to get the audit hierarchy structure or just have hard coded json in ui
+            var response = Request.CreateResponseMessage("Test");
+            return response;
+        }
+
+
+        /// <summary>
+        /// this api will return the columns for table name passed to display in column chooser
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("columns")]
+        [ResponseType(typeof(MetaData<List<dynamic>>))]
+        public HttpResponseMessage GetColumns(string tableName)
+        {
+            try
+            {
+                var columns = _auditTableRepository.GetColumns(tableName);
+                var response = Request.CreateResponseMessage(columns);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error retrieving audit columns for the audit table - {tableName}", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving audit columns for the audit table - {tableName}");
+            }
+        }
+
+        /// <summary>
+        /// this function returns data for audit table. the columns should be specified.
+        /// filters and datattypes are optional, but if filter is specified, then the datatype should be specified
+        /// sort is option. if sort does not exists, it will sort on transaction date column
+        /// every select of the data from audit table will also include the data like who modified, their role and company
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("records")]
+        [ResponseType(typeof(MetaData<List<dynamic>>))]
+        public HttpResponseMessage GetAuditRecords(int pageSize, int page, int nodeId, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            try
+            {
+                var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+                // validate paging inputs
+                var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+                if (page < 1) page = 1;
+                if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+                var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                          new Dictionary<string, List<string>>();
+
+                var auditTables = _auditTableRepository.GetAuditTableRecords(pageSize, page, nodeId, SessionVars.CompanyID, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+                var totalRecords = _auditTableRepository.GetAuditTableRecordsCount(nodeId, SessionVars.CompanyID, deserializedFilters);
+
+                var response = Request.CreateResponseMessage(auditTables, totalRecords);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error retrieving data for audit table - Node Id- {nodeId}, company - {SessionVars.CompanyID}, filters -{filters}, sort - {sort}", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving data for audit table");
+            }
+        }
+
+        /// <summary>
+        /// Returns list of audit section
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("types")]
+        [ResponseType(typeof(MetaData<List<AuditSectionDTO>>))]
+        public HttpResponseMessage GetAuditSectionTypes()
+        {
+            try
+            {
+                var auditTypes = _auditTableRepository.GetAuditTypes();
+                var sectionsDTO = Mapper.Map<List<AuditSectionDTO>>(auditTypes);
+                return Request.CreateResponseMessage(sectionsDTO);
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error retrieving audit types.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieving audit types");
+            }
+        }
+
+        /// <summary>
+        /// Returns list of audit section
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("tabcount")]
+        [ResponseType(typeof(List<AuditTabCountDTO>))]
+        public HttpResponseMessage GetAuditOpenTabCount(int nodeId, [FromUri]string filters = "")
+        {
+            try
+            {
+
+                var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                          new Dictionary<string, List<string>>();
+
+                var bo = _auditTableRepository.GetOpenTabCount(nodeId, SessionVars.CompanyID, deserializedFilters);
+                var dto = Mapper.Map<List<AuditTabCountDTO>>(bo);
+                return Request.CreateResponseMessage(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error retrieving data for open tab count - nodeid - {nodeId} & filter - {filters}.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieving data for open tab count.");
+            }
+        }
+
+        /// <summary>
+        /// Returns the current record for a given table
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("current")]
+        [ResponseType(typeof(MetaData<List<dynamic>>))]
+        public HttpResponseMessage GetCurrentRecord(int nodeId, [FromUri]string filters = "")
+        {
+            try
+            {
+                var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, string>>(filters) ??
+                                          new Dictionary<string, string>();
+                var currentRecord = _auditTableRepository.GetCurrentRecord(nodeId, deserializedFilters);
+                return Request.CreateResponseMessage(currentRecord, currentRecord.Count);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error gettign current table record for audit history.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error getting audit types");
+            }
         }
     }
 }

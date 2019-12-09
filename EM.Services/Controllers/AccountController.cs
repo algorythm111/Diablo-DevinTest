@@ -897,6 +897,7 @@ namespace EM.Services.Controllers
             var role = _userRepo.GetRoleById(SessionVars.RoleID);
             dto.RoleName = role.Name;
             dto.BrokerPartner = Mapper.Map<BrokerPartnerDTO>(_companyRepo.GetBrokerPartnerByCompanyId(SessionVars.CompanyID));
+            dto.CertentSupport = _userRepo.IsUserSA(SessionVars.UserID);
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }
 

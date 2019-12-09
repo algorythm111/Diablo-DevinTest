@@ -425,6 +425,7 @@
     <Compile Include="Helpers\TokenGenerator.cs" />
     <Compile Include="HelperTests\ReflectionHelperTests.cs" />
     <Compile Include="MappingTests\ESPPNotificationMapperTests.cs" />
+    <Compile Include="MappingTests\LookupMapperTests - Copy.cs" />
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
     <Compile Include="RepositoryTests\LongSharesRepositoryIntegrationTests.cs" />
@@ -439,7 +440,7 @@
     <Compile Include="MappingTests\APIAutomapperTests.cs" />
     <Compile Include="MappingTests\AwardMapperTests.cs" />
     <Compile Include="MappingTests\ExerciserMapperTests.cs" />
-    <Compile Include="MappingTests\LookupMapperTests.cs" />
+    <Compile Include="MappingTests\AuditLogMapperTests.cs" />
     <Compile Include="MappingTests\MVCAutomapperTests.cs" />
     <Compile Include="MappingTests\RoundingRuleMappingTests.cs" />
     <Compile Include="MappingTests\TransactionMapperTests.cs" />

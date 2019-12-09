@@ -232,6 +232,15 @@
                     selectOptions: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }]
                 }
             },
+            {
+                field: "reportOrigin",
+                displayName: "TYPE",
+                visible: false,
+                minWidth: 100,
+                filter: { type: "select" },
+                cellTemplate:
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.reportOrigin}}</div>"
+            },
             { field: "displayFrequency", displayName: "FREQUENCY", visible: true, minWidth: 75, filter: { type: "select" } },
             { field: "displayAudience", displayName: "AUDIENCE", visible: true, minWidth: 75, filter: { type: "select" } },
             {

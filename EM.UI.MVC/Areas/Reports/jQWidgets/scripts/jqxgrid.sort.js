@@ -426,7 +426,12 @@ License: https://jqwidgets.com/license/
                     $(this.sortasc).hide();
                     $(this.sortdesc).hide();
                     if (columns.length > 0) {
-                        var getsortIndex = columns.findIndex(function (newobj) { return newobj.dataField === value.datafield; });
+                        var getsortIndex;
+                        if (/*@cc_on!@*/false || !!document.documentMode) {
+                            getsortIndex = columns.indexOf(columns.filter(function (newobj) { return newobj.dataField === value.datafield; })[0]);
+                        } else {
+                            getsortIndex = columns.findIndex(function (newobj) { return newobj.dataField === value.datafield; });
+                        }
                         if (getsortIndex !== -1) {
                             chkexistsfield = true;
                         }

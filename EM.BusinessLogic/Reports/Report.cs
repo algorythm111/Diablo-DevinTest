@@ -108,6 +108,7 @@ namespace EM.BusinessLogic.Reports
         public string InteractiveData { get; set; }
         public bool IsCustomizable { get; set; }
         public bool HasReportURL { get; set; }
+        public string ReportOrigin { get; set; }
 
         public Report()
         {
