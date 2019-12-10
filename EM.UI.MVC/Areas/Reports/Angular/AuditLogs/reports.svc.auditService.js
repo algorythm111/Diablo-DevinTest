@@ -8,6 +8,7 @@
         vm.gateway = auditGatewaySvc;
         vm.isInitialized = false;
         vm.treePlugin = null;
+        vm.rooteNodeId = null;
         vm.nodeSelected = null;
         vm.typeSelected = null;
         vm.treeSelected = null;
@@ -43,8 +44,8 @@
             vm.filterValues = tempFilterValues;
         };
 
-        vm.loadColumnDef = function (tableName) {
-            return vm.gateway.getColumnDefinitions(tableName);
+        vm.loadColumnDef = function (auditTableName) {
+            return vm.gateway.getColumnDefinitions(auditTableName);
         };
 
         vm.loadAuditRecords = function (nodeId, pageSize, pageNum, filters, sort) {

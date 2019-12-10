@@ -343,6 +343,7 @@
     <Compile Include="ToDTO\Accounting\ToVolatilityRateDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditNodeDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditSectionDTOProfile.cs" />
+    <Compile Include="ToDTO\Audits\ToAuditTabCountDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditTypeDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToAwardPaymentMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToAwardSuspensionTypeEnumDTOProfile.cs" />
