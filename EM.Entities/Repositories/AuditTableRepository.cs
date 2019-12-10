@@ -653,11 +653,17 @@ namespace EM.Entities.Repositories
                                 ? $" {filter.Key} = to_date('{filter.Value}', 'MM/dd/yyyy')"
                                 : $" and {filter.Key} = to_date('{filter.Value}', 'MM/dd/yyyy')");
                         }
-                        else
+                        else if (decimal.TryParse(filter.Value, out decimal decCheck) || int.TryParse(filter.Value, out int intCheck))
                         {
                             result.Append(result.Length == 0
                                 ? $" {filter.Key} = {filter.Value}"
                                 : $" and {filter.Key} = {filter.Value}");
+                        }
+                        else
+                        {
+                            result.Append(result.Length == 0
+                                ? $" lower({filter.Key}) = lower('{filter.Value}')"
+                                : $" and lower({filter.Key}) = lower('{filter.Value}')");
                         }
                     }
                 }
