@@ -370,7 +370,7 @@ namespace EM.Entities.Repositories
             sql.AppendLine("     union all");
             sql.AppendLine("    select 'AHCOMPANYNAME' column_name, 'VARCHAR' data_type, -989 column_id from dual");
             sql.AppendLine("     union all");
-            sql.AppendLine("    select column_name, data_type, column_id from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = :auditTableName and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE')");
+            sql.AppendLine("    select column_name, data_type, column_id from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = :auditTableName and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE', 'PASSWORD')");
             sql.AppendLine("     )  ");
             sql.AppendLine(" order by column_id");
 
@@ -669,9 +669,22 @@ namespace EM.Entities.Repositories
                 }
                 sql.Append(result);
             }
+            
+            var records = context.Database.DynamicSqlQuery(sql.ToString()).ToList();
 
-            var record = context.Database.DynamicSqlQuery(sql.ToString()).ToList();
-            return record;
+            // Need to remove any passoword data
+            foreach (var record in records)
+            {
+                foreach (var keyVal in record)
+                {
+                    if (keyVal.Key.Equals("PASSWORD"))
+                    {
+                        ((IDictionary<String, Object>)record)[keyVal.Key] = "";
+                    }
+                }
+            }
+
+            return records;
         }
 
         private List<AuditSection> QueryAuditTypes(int? auditTypeId = null)
