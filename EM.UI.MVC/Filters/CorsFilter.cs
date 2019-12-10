@@ -22,12 +22,14 @@ namespace EM.UI.MVC.Filters
                 log.Debug($"[CorsFilter] Allowed Hosts from AppSettings: {allowedHostFromAppSettings ?? "NULL"}");
                 var allowedHosts = allowedHostFromAppSettings ?? GetAllowedHostsFromDb();
                 log.Debug($"[CorsFilter] Allowed Hosts: {allowedHosts}");
+                var corsAllowed = false;
                 if (!string.IsNullOrEmpty(allowedHosts))
                 {
-                    if (filterContext.HttpContext.Request.UrlReferrer != null)
+                    var url = filterContext.HttpContext.Request.UrlReferrer ?? filterContext.HttpContext.Request.Url;
+                    if (url != null)
                     {
-                        var referHost = filterContext.HttpContext.Request.UrlReferrer.Host;
-                        var referUri = filterContext.HttpContext.Request.UrlReferrer.AbsoluteUri.ToLower().TrimEnd('/');
+                        var referHost = url.Host;
+                        var referUri = url.AbsoluteUri.ToLower().TrimEnd('/');
                         var allowedHostsList = allowedHosts.Split(';');
                         if (allowedHostsList.Any(p => IsMatchHosts(referHost, p)))
                         {
@@ -35,8 +37,13 @@ namespace EM.UI.MVC.Filters
                             filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Headers", "*");
                             filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Method", "*");
                             filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Credentials", "true");
+                            corsAllowed = true;
                         }
                     }
+                }
+                if (!corsAllowed)
+                {
+                    filterContext.HttpContext.Response.Headers.Add("X-Frame-Options", "SAMEORIGIN");
                 }
             }
             catch(Exception e)
