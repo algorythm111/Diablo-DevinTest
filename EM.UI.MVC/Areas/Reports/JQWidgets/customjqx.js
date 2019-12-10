@@ -8230,8 +8230,8 @@ var subModuleJ = (function (jqxGrid, window) {
                 var endbsqracket = (tempVal.match(/]/g) || []).length;
                 var startbracket = (tempVal.match(/[(]/g) || []).length;
                 var endbracket = (tempVal.match(/[)]/g) || []).length;
-                var startbrcount = tempVal.match(/"[(].*?"/g) !== null ? tempVal.match(/"[(].*?"/g).length : 0
-                var endbrcount = tempVal.match(/"[)].*?"/g) !== null ? tempVal.match(/"[)].*?"/g).length : 0
+                var startbrcount = tempVal.match(/"[(]*?"/g) !== null ? tempVal.match(/"[(]*?"/g).length : 0
+                var endbrcount = tempVal.match(/"[)]*?"/g) !== null ? tempVal.match(/"[)]*?"/g).length : 0
                 if (startsqbracket != endbsqracket) { chkformula = false; }
                 if (startbracket - startbrcount != endbracket - endbrcount) { chkformula = false; }
                 if (chkformula == false) {
