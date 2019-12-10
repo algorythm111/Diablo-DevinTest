@@ -1,15 +1,17 @@
-﻿
+﻿using log4net;
+using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Configuration;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Web.Mvc;
-using log4net;
-using Oracle.ManagedDataAccess.Client;
 
 namespace EM.UI.MVC.Filters
 {
+
+    //TODO:OP:DL:Please, add a detailed comments in here, on why things done in this particular fashion.
+    // Example : this line - var allowedHosts = allowedHostFromAppSettings ?? GetAllowedHostsFromDb();
     public class CorsFilter: ActionFilterAttribute
     {
         private static string allowedHostsFromDb;
@@ -31,8 +33,10 @@ namespace EM.UI.MVC.Filters
                         var referHost = url.Host;
                         var referUri = url.AbsoluteUri.ToLower().TrimEnd('/');
                         var allowedHostsList = allowedHosts.Split(';');
+                        log.Debug($"[CorsFilter] referHost is : {referHost}");
                         if (allowedHostsList.Any(p => IsMatchHosts(referHost, p)))
                         {
+                            log.Debug("[CorsFilter] Host matched with one of the allowed hosts");
                             filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Origin", referUri);
                             filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Headers", "*");
                             filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Method", "*");
@@ -92,7 +96,11 @@ namespace EM.UI.MVC.Filters
         private static bool IsMatchHosts(string host, string pattern)
         {
             var regExp = new Regex(pattern, RegexOptions.IgnoreCase);
-            return regExp.IsMatch(host);
+            var result = regExp.IsMatch(host);
+
+            log.Debug($"[CorsFilter] Checking host {host} against pattern {pattern}. Result : {result}");
+
+            return result;
         }
     }
 }
