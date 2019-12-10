@@ -454,8 +454,6 @@ namespace EM.Entities
         public DbSet<EMS_DEU_CANCELLATION> EMS_DEU_CANCELLATIONS { get; set; }
         public DbSet<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGES { get; set; }
         public DbSet<EMS_EXPECTED_VEST_FACTOR> EMS_EXPECTED_VEST_FACTORS { get; set; }
-        public DbSet<EMS_VESTING_SCHEDULE> EMS_VESTING_SCHEDULES { get; set; }
-        public DbSet<EMS_VESTING_SCHEDULE_SEGMENT> EMS_VESTING_SCHEDULE_SEGMENTS { get; set; }
         public DbSet<EMS_OPTION_GRANT_BROKER_CODES> EMS_OPTION_GRANT_BROKER_CODES { get; set; }
         public DbSet<EMS_RS_AWARD_BROKER_CODES> EMS_RS_AWARD_BROKER_CODES { get; set; }
 
@@ -1042,8 +1040,6 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_DEU_CANCELLATION_Configuration());
             modelBuilder.Configurations.Add(new EMS_FORFEITURE_EXP_PERCENTAGE_Configuration());
             modelBuilder.Configurations.Add(new EMS_EXPECTED_VEST_FACTOR_Configuration());
-            modelBuilder.Configurations.Add(new EMS_VESTING_SCHEDULE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_VESTING_SCHEDULE_SEGMENT_Configuration());
 
 
             // equityholders
