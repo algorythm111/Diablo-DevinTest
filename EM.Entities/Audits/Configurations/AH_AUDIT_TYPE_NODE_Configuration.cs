@@ -21,6 +21,9 @@ namespace EM.Entities.Audits.Configurations
             Property(e => e.TABLENAME)
                 .IsUnicode(false);
 
+            Property(e => e.AUDITTABLENAME)
+                .IsUnicode(false);
+
             Property(e => e.FILTERS)
                 .IsUnicode(false);
             
