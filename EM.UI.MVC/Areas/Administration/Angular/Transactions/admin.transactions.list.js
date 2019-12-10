@@ -106,7 +106,8 @@
 
         vm.beforeDeleteSelected = function () {
             var proceed = true;
-            for (var transaction of vm.selectedTransactions) {
+            for (var i = 0; i < vm.selectedTransactions.length; i++) {
+                var transaction = vm.selectedTransactions[i];
                 if (vm.hasActiveLots(transaction.id) === true) {
                     proceed = false;
                     break;
