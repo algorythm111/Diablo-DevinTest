@@ -90,7 +90,8 @@
 
         vm.beforeDeleteSelected = function () {
             var proceed = true;
-            for (var item of vm.selectedRows) {
+            for (var i = 0; i < vm.selectedRows.length; i++) {
+                var item = vm.selectedRows[i];
                 if (item.approved === "Yes" && vm.hasActiveLots(item.id) === true) {
                     proceed = false;
                     break;
@@ -103,7 +104,8 @@
 
         vm.beforeDeleteEntirePurchase = function () {
             var proceed = true;
-            for (var item of vm.allPurchaseData) {
+            for (var i = 0; i < vm.allPurchaseData.length; i++) {
+                var item = vm.allPurchaseData[i];
                 if (item.approved === "Yes" && vm.hasActiveLots(item.id) === true) {
                     proceed = false;
                     break;
