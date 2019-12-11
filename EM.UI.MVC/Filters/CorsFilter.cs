@@ -16,6 +16,12 @@ namespace EM.UI.MVC.Filters
     {
         private static string allowedHostsFromDb;
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        /**
+         * This method adds CORS headers to response based on request host
+         * To have ability to turn off CORS support have to set to empty string CORS_ALLOWED_HOSTS setting in Web.config
+         * If in Web.config CORS_ALLOWED_HOSTS setting is not presented (value is null) method look into DB (EMS_SCHEMA_PROPERTY)
+         * If in web.config CORS_ALLOWED_HOSTS setting is not null allowed hosts takes from this settings (empty string will turn off CORS header for all requests)
+         */
         public override void OnActionExecuted(ActionExecutedContext filterContext)
         {
             try
@@ -27,22 +33,18 @@ namespace EM.UI.MVC.Filters
                 var corsAllowed = false;
                 if (!string.IsNullOrEmpty(allowedHosts))
                 {
-                    var url = filterContext.HttpContext.Request.UrlReferrer ?? filterContext.HttpContext.Request.Url;
-                    if (url != null)
+                    var requestHost = filterContext.HttpContext.Request.Headers.Get("Host");
+                    var requestOrigin = filterContext.HttpContext.Request.Headers.Get("Origin");
+                    var allowedHostsList = allowedHosts.Split(';');
+                    log.Debug($"[CorsFilter] requestHost is : {requestHost}");
+                    if (allowedHostsList.Any(p => IsMatchHosts(requestHost, p)))
                     {
-                        var referHost = url.Host;
-                        var referUri = url.AbsoluteUri.ToLower().TrimEnd('/');
-                        var allowedHostsList = allowedHosts.Split(';');
-                        log.Debug($"[CorsFilter] referHost is : {referHost}");
-                        if (allowedHostsList.Any(p => IsMatchHosts(referHost, p)))
-                        {
-                            log.Debug("[CorsFilter] Host matched with one of the allowed hosts");
-                            filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Origin", referUri);
-                            filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Headers", "*");
-                            filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Method", "*");
-                            filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Credentials", "true");
-                            corsAllowed = true;
-                        }
+                        log.Debug("[CorsFilter] Host matched with one of the allowed hosts");
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Origin", requestOrigin);
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Headers", "*");
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Method", "*");
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Credentials", "true");
+                        corsAllowed = true;
                     }
                 }
                 if (!corsAllowed)
