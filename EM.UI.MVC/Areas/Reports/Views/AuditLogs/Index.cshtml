@@ -5,15 +5,19 @@
 
 <div id="reports.audit">
     <div ng-controller="reportAuditHeaderController as headerCtrl">
-        <div class="container-fluid title-bar-container">
+        <div>
+            <h1> {{ headerCtrl.unauthorizedMessage }} </h1>
+        </div>
+        <div ng-if="headerCtrl.enableAuditUI">
+            <div class="container-fluid title-bar-container">
 
-            <div class="row title-bar static-first-row">
-                <div class="col-sm-4 pull-left">
-                    <h1>
-                        <span class="disabled-gray">AUDIT LOGS</span>
-                    </h1>
+                <div class="row title-bar static-first-row">
+                    <div class="col-sm-4 pull-left">
+                        <h1>
+                            <span class="disabled-gray">AUDIT LOGS</span>
+                        </h1>
+                    </div>
                 </div>
-            </div>
 
                 <div class="row static-third-row">
                     <div class="col-sm-6 col-sm-offset-3 top-buffer">
@@ -40,18 +44,19 @@
                     </div>
                 </div>
 
-        </div>
+            </div>
 
-        <div class="container-fluid container-fluid-padded static-header-view-container">
-            <treasure-overlay-spinner active="!headerCtrl.service.isInitialized">
-                <div class="row">
-                    <div class="col-sm-12">
+            <div class="container-fluid container-fluid-padded static-header-view-container">
+                <treasure-overlay-spinner active="!headerCtrl.service.isInitialized">
+                    <div class="row">
+                        <div class="col-sm-12">
 
-                        <div ui-view></div>
+                            <div ui-view></div>
 
+                        </div>
                     </div>
-                </div>
-            </treasure-overlay-spinner>
+                </treasure-overlay-spinner>
+            </div>
         </div>
     </div>
 </div>
