@@ -2,15 +2,14 @@
 (function() {
     angular.module('reports.audit').controller('reportAuditHeaderController', ctrlFn);
 
-    ctrlFn.$inject = ["$scope", "$state", "auditSvc", "$localStorage"];
-    function ctrlFn($scope, $state, auditSvc, $localStorage)   {
+    ctrlFn.$inject = ["$scope", "$state", "auditSvc", "$localStorage", "$window"];
+    function ctrlFn($scope, $state, auditSvc, $localStorage, $window)   {
         var vm = this;
         vm.service = auditSvc;
-        vm.unauthorizedMessage = "";
         vm.enableAuditUI = $localStorage.userProfileLocal.enableAuditUI;
 
         if(!vm.enableAuditUI) {
-            vm.unauthorizedMessage = "UNAUTHORIZED";
+            $window.location.href = '/EM/Error/Unauthorized';
         }
     }
 
