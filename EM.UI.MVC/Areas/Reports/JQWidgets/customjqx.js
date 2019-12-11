@@ -10992,6 +10992,7 @@ var subModuleJ = (function (jqxGrid, window) {
             var eValLen = parseInt(eVal.length - 1);
             var hashIndex = eVal.indexOf('#');
             var lastHashIndex = eVal.lastIndexOf('#');
+            var lastZeroIndex = eVal.lastIndexOf('0');
             var commaIndex = eVal.indexOf(',');
             if (hashIndex !== 0) {
                 var prependVal = eVal.split('#');
@@ -11001,8 +11002,10 @@ var subModuleJ = (function (jqxGrid, window) {
                 if (lastHashIndex !== eValLen) {
                     if (eVal.indexOf('.') == -1) {
                         var s = eVal.split('#');
-                        newObj.fd_drpSymbol = s[s.length - 1];
-                        newObj.fd_drpSymbolPosition = 'after';
+                        if (lastZeroIndex !== eValLen) {
+                            newObj.fd_drpSymbol = s[s.length - 1];
+                            newObj.fd_drpSymbolPosition = 'after';
+                        }
                     }
                 }
             }
@@ -11017,8 +11020,10 @@ var subModuleJ = (function (jqxGrid, window) {
                         newObj.fd_drpSymbol = symb;
                         newObj.fd_drpSymbolPosition = 'after';
                     }
-
                 }
+            }
+            if (lastZeroIndex == eValLen) {
+                newObj.ZeroLast = true;
             }
             if (commaIndex !== -1) {
                 newObj.fd_thousandsSeparator = 'thousands';
@@ -11034,27 +11039,30 @@ var subModuleJ = (function (jqxGrid, window) {
                     edVal = value ? parseFloat(value.replace(/[$,]/g, '')) : '';
                     edVal = $.jqx.dataFormat.formatnumber(edVal, 'd' + newObj.fd_drpDecimal);
                 }
+
+                if (newObj.fd_thousandsSeparator || newObj.fd_thousandsSeparator == "thousands") {
+                    edVal = commonFunctions.numberWithCommas(edVal);
+                } else {
+                    edVal = commonFunctions.numberWithOutCommas(edVal);
+                }
+                if ((value ? value < 0 ? -1 : 1 : 0) < 0 && newObj.fd_drpNegative === 'withoutSign') {
+                    edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
+                }
+                if (edVal == 0 && lastZeroIndex == -1) {
+                    edVal = '';
+                }
+
+                if (newObj.fd_drpSymbolPosition === 'before') {
+                    edVal = newObj.fd_drpSymbol + edVal;
+                    return edVal;
+                } else if (newObj.fd_drpSymbolPosition === 'after') {
+                    //edVal = edVal + newObj.fd_drpSymbol;
+                    return edVal;
+                } else {
+                    return edVal;
+                }
             } else {
                 return value;
-            }
-
-
-            if (newObj.fd_thousandsSeparator || newObj.fd_thousandsSeparator == "thousands") {
-                edVal = commonFunctions.numberWithCommas(edVal);
-            } else {
-                edVal = commonFunctions.numberWithOutCommas(edVal);
-            }
-            if ((value ? value < 0 ? -1 : 1 : 0) < 0 && newObj.fd_drpNegative === 'withoutSign') {
-                edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
-            }
-            if (newObj.fd_drpSymbolPosition === 'before') {
-                edVal = newObj.fd_drpSymbol + edVal;
-                return edVal;
-            } else if (newObj.fd_drpSymbolPosition === 'after') {
-                //edVal = edVal + newObj.fd_drpSymbol;
-                return edVal;
-            } else {
-                return edVal;
             }
 
         },
