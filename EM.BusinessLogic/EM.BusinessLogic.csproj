@@ -654,6 +654,7 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
     <Compile Include="Services\SeedCapitalCalculatorService.cs" />
+    <Compile Include="TokenStore\TokensSnapshot.cs" />
     <Compile Include="TokenStore\Token.cs" />
     <Compile Include="TokenStore\Enums\TokenValidity.cs" />
     <Compile Include="TokenStore\Validation\TokenValidator.cs" />
