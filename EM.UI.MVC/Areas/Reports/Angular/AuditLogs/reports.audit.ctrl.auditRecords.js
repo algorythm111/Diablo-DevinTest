@@ -44,7 +44,7 @@
                         };
 
                         keys = keys.map(toUpper);
-                        uiAlertsService.addNew("validation", null, "Selected records cannot be compared (no common ancestry). The following fields must match: " + keys.join(', ') + ".");
+                        uiAlertsService.addNew("validation", null, "Cannot compare records - the following fields must match: " + keys.join(', ') + ".");
                         canCompare = false;
                         return;
                     }
