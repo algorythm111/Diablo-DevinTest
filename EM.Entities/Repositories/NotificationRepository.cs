@@ -934,7 +934,7 @@ namespace EM.Entities.Repositories
                 if (result.TokenValid)
                 {
                     //Is still valid after incrementing
-                    result.TokenValid = tokensSnapshot.ValidTokenIds.Any();
+                    result.TokenValid = tokensSnapshot.MatchedValidTokenIds.Any();
                 }
                 result.TokenValidity = tokensSnapshot.TokenValidity;
             }
@@ -953,7 +953,7 @@ namespace EM.Entities.Repositories
                 }
                 if (!string.IsNullOrWhiteSpace(notificationToken.TokenValue))
                 {
-                    attemptedIds = attemptedIds.Union(tokensSnapshot.ActiveTokenIds.AsEnumerable());
+                    attemptedIds = attemptedIds.Union(tokensSnapshot.MatchedActiveTokenIds.AsEnumerable());
                 }
                 _tokenStore.IncrementTokenAttempts(attemptedIds);
             }
@@ -1013,7 +1013,8 @@ namespace EM.Entities.Repositories
             {
                 throw new ArgumentNullException(nameof(tokensSnapshot));
             }
-            return context.NOTIFICATION_TOKENS.Where(x => x.NOTIFICATION_QUEUE.EQUITYHOLDERID == equityHolderId)
+            return context.NOTIFICATION_TOKENS.Where(x => x.NOTIFICATION_QUEUE != null
+                    && x.NOTIFICATION_QUEUE.EQUITYHOLDERID == equityHolderId)
                 .Select(x => x.TOKENSTOREID).AsEnumerable().Intersect(tokensSnapshot.ActiveTokenIds.AsEnumerable());
         }
 
