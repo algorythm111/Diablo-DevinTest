@@ -5400,6 +5400,7 @@ namespace EM.Entities.Repositories
                     case "deploymentcontext":
                     case "userid":
                     case "roleid":
+                    case "headertext":
                         continue;
                     case "reportcode":
                         nameValues.Add("Report Name", result.Report.Name);
