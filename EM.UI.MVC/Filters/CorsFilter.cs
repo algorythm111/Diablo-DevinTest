@@ -1,19 +1,31 @@
-﻿
+﻿using log4net;
+using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Configuration;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Web.Mvc;
-using log4net;
-using Oracle.ManagedDataAccess.Client;
 
 namespace EM.UI.MVC.Filters
 {
+
+    //TODO:OP:DL:Please, fill up empty sections for comments.    
+    /// <summary>
+    /// 
+    /// </summary>
     public class CorsFilter: ActionFilterAttribute
     {
         private static string allowedHostsFromDb;
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
+        ///<summary>
+        /// This method adds CORS headers to response based on request host
+        /// To have ability to turn off CORS support have to set to empty string CORS_ALLOWED_HOSTS setting in Web.config
+        /// If in Web.config CORS_ALLOWED_HOSTS setting is not presented (value is null) method look into DB (EMS_SCHEMA_PROPERTY)
+        ///If in web.config CORS_ALLOWED_HOSTS setting is not null allowed hosts takes from this settings (empty string will turn off CORS header for all requests)
+        ///</summary>
+        ///<param name="filterContext"></param>
         public override void OnActionExecuted(ActionExecutedContext filterContext)
         {
             try
@@ -22,21 +34,26 @@ namespace EM.UI.MVC.Filters
                 log.Debug($"[CorsFilter] Allowed Hosts from AppSettings: {allowedHostFromAppSettings ?? "NULL"}");
                 var allowedHosts = allowedHostFromAppSettings ?? GetAllowedHostsFromDb();
                 log.Debug($"[CorsFilter] Allowed Hosts: {allowedHosts}");
+                var corsAllowed = false;
                 if (!string.IsNullOrEmpty(allowedHosts))
                 {
-                    if (filterContext.HttpContext.Request.UrlReferrer != null)
+                    var requestHost = filterContext.HttpContext.Request.Headers.Get("Host");
+                    var requestOrigin = filterContext.HttpContext.Request.Headers.Get("Origin");
+                    var allowedHostsList = allowedHosts.Split(';');
+                    log.Debug($"[CorsFilter] requestHost is : {requestHost}");
+                    if (allowedHostsList.Any(p => IsMatchHosts(requestHost, p)))
                     {
-                        var referHost = filterContext.HttpContext.Request.UrlReferrer.Host;
-                        var referUri = filterContext.HttpContext.Request.UrlReferrer.AbsoluteUri.ToLower().TrimEnd('/');
-                        var allowedHostsList = allowedHosts.Split(';');
-                        if (allowedHostsList.Any(p => IsMatchHosts(referHost, p)))
-                        {
-                            filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Origin", referUri);
-                            filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Headers", "*");
-                            filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Method", "*");
-                            filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Credentials", "true");
-                        }
+                        log.Debug("[CorsFilter] Host matched with one of the allowed hosts");
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Origin", requestOrigin);
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Headers", "*");
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Method", "*");
+                        filterContext.HttpContext.Response.Headers.Add("Access-Control-Allow-Credentials", "true");
+                        corsAllowed = true;
                     }
+                }
+                if (!corsAllowed)
+                {
+                    filterContext.HttpContext.Response.Headers.Add("X-Frame-Options", "SAMEORIGIN");
                 }
             }
             catch(Exception e)
@@ -47,6 +64,10 @@ namespace EM.UI.MVC.Filters
             base.OnActionExecuted(filterContext);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
         private static string GetAllowedHostsFromDb()
         {
             if (allowedHostsFromDb == null)
@@ -82,10 +103,20 @@ namespace EM.UI.MVC.Filters
             return allowedHostsFromDb;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="host"></param>
+        /// <param name="pattern"></param>
+        /// <returns></returns>
         private static bool IsMatchHosts(string host, string pattern)
         {
             var regExp = new Regex(pattern, RegexOptions.IgnoreCase);
-            return regExp.IsMatch(host);
+            var result = regExp.IsMatch(host);
+
+            log.Debug($"[CorsFilter] Checking host {host} against pattern {pattern}. Result : {result}");
+
+            return result;
         }
     }
 }
