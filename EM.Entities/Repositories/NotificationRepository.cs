@@ -7,6 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Notifications.TypeCodeData;
+using EM.BusinessLogic.TokenStore;
 using EM.BusinessLogic.TokenStore.Enums;
 using EM.Entities.Helpers;
 using EM.Entities.Notifications;
@@ -878,37 +879,41 @@ namespace EM.Entities.Repositories
             }
             var result = new NotificationTokenAttemptResult();
             var attemptedIds = Enumerable.Empty<decimal>();
-            var tokenIds = Enumerable.Empty<decimal>(); ;
+            var tokenIds = Enumerable.Empty<decimal>();
+
+            var tokensSnapshot = _tokenStore.GetTokensSnapshot(notificationToken.TokenValue);
+
             if (!string.IsNullOrWhiteSpace(notificationToken.TokenValue))
             {
-                attemptedIds = _tokenStore.GetActiveTokenIds(notificationToken.TokenValue);
-                if (attemptedIds.Count() > 0)
+                //attemptedIds = _tokenStore.GetActiveTokenIds(notificationToken.TokenValue);
+                if (tokensSnapshot.MatchedActiveTokenIds.Any())
                 {
-                    tokenIds = _tokenStore.GetValidTokenIds(notificationToken.TokenValue);
-                    if (tokenIds.Count() > 0)
+                    result.TokenExists = true;
+                    attemptedIds = tokensSnapshot.MatchedActiveTokenIds.AsEnumerable();
+                    //tokenIds = _tokenStore.GetValidTokenIds(notificationToken.TokenValue);
+                    if (tokensSnapshot.MatchedValidTokenIds.Any())
                     {
-                        result.TokenExists = true;
                         result.TokenValid = true;
+                        tokenIds = tokensSnapshot.MatchedValidTokenIds.AsEnumerable();
                     }
                 }
-                if (!result.TokenExists)
+                else
                 {
-                    result.TokenExists = _tokenStore.TokenExists(notificationToken.TokenValue);
+                    result.TokenExists = tokensSnapshot.MatchedInactiveTokenIds.Any();
                 }
             }
             if (notificationToken.EquityHolderId.HasValue && notificationToken.EquityHolderId.Value > 0)
             {
-                var equityHolderTokens = GetValidNotificationTokenIds(notificationToken.NotificationGroupCode);
-                if (equityHolderTokens.ContainsKey(notificationToken.EquityHolderId.Value))
+                var validEquityHolderTokens = GetValidEquityHolderNotificationTokenIds(notificationToken.EquityHolderId.Value, tokensSnapshot, notificationToken.NotificationGroupCode);
+                if (validEquityHolderTokens.Any())
                 {
                     result.EquityHolderHasValidTokens = true;
                     if (result.TokenValid)
                     {
-                        var matchedTokenIds = equityHolderTokens[notificationToken.EquityHolderId.Value].Intersect(tokenIds);
-                        var count = matchedTokenIds.Count();
-                        if (count > 0)
+                        var matchedTokenIds = validEquityHolderTokens.Intersect(tokenIds);
+                        if (matchedTokenIds.Any())
                         {
-                            if (count == 1)
+                            if (matchedTokenIds.Count() == 1)
                             {
                                 _tokenStore.UseToken(matchedTokenIds.First());
                                 result.Successful = true;
@@ -920,21 +925,18 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-                attemptedIds = attemptedIds.Union(GetAllEquityHolderNotificationTokenIds(notificationToken.EquityHolderId.Value));
+                attemptedIds = attemptedIds.Union(GetAllEquityHolderNotificationTokenIds(notificationToken.EquityHolderId.Value, tokensSnapshot));
             }
             _tokenStore.IncrementTokenAttempts(attemptedIds);
             if (result.TokenExists)
             {
+                tokensSnapshot = _tokenStore.GetTokensSnapshot(notificationToken.TokenValue);
                 if (result.TokenValid)
                 {
                     //Is still valid after incrementing
-                    result.TokenValid = _tokenStore.GetValidTokenIds(notificationToken.TokenValue).Any();
+                    result.TokenValid = tokensSnapshot.ValidTokenIds.Any();
                 }
-                TokenValidity validity;
-                if (_tokenStore.TryGetTokenValidity(notificationToken.TokenValue, out validity))
-                {
-                    result.TokenValidity = validity;
-                }
+                result.TokenValidity = tokensSnapshot.TokenValidity;
             }
             return result;
         }
@@ -943,14 +945,15 @@ namespace EM.Entities.Repositories
         {
             if (notificationToken != null)
             {
-                IEnumerable<decimal> attemptedIds = Enumerable.Empty<decimal>(); ;
+                IEnumerable<decimal> attemptedIds = Enumerable.Empty<decimal>();
+                var tokensSnapshot = _tokenStore.GetTokensSnapshot(notificationToken.TokenValue);
                 if (notificationToken.EquityHolderId.HasValue && notificationToken.EquityHolderId.Value > 0)
                 {
-                    attemptedIds = GetAllEquityHolderNotificationTokenIds(notificationToken.EquityHolderId.Value);
+                    attemptedIds = GetAllEquityHolderNotificationTokenIds(notificationToken.EquityHolderId.Value, tokensSnapshot);
                 }
                 if (!string.IsNullOrWhiteSpace(notificationToken.TokenValue))
                 {
-                    attemptedIds = attemptedIds.Union(_tokenStore.GetActiveTokenIds(notificationToken.TokenValue));
+                    attemptedIds = attemptedIds.Union(tokensSnapshot.ActiveTokenIds.AsEnumerable());
                 }
                 _tokenStore.IncrementTokenAttempts(attemptedIds);
             }
@@ -1004,34 +1007,31 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        private IEnumerable<decimal> GetAllEquityHolderNotificationTokenIds(int equityHolderId)
+        private IEnumerable<decimal> GetAllEquityHolderNotificationTokenIds(int equityHolderId, TokensSnapshot tokensSnapshot)
         {
+            if (tokensSnapshot == null)
+            {
+                throw new ArgumentNullException(nameof(tokensSnapshot));
+            }
             return context.NOTIFICATION_TOKENS.Where(x => x.NOTIFICATION_QUEUE.EQUITYHOLDERID == equityHolderId)
-                .Select(x => x.TOKENSTOREID).AsEnumerable().Intersect(_tokenStore.GetActiveTokenIds());
+                .Select(x => x.TOKENSTOREID).AsEnumerable().Intersect(tokensSnapshot.ActiveTokenIds.AsEnumerable());
         }
 
-        private Dictionary<int, IEnumerable<decimal>> GetValidNotificationTokenIds(NotificationGroupCode notificationGroupCode)
+        private IEnumerable<decimal> GetValidEquityHolderNotificationTokenIds(decimal equityHolderId, TokensSnapshot tokensSnapshot, NotificationGroupCode notificationGroupCode)
         {
             var equityHolderTokens = new Dictionary<int, IEnumerable<decimal>>();
             var notificationTranslator = new NotificationEnumTranslator();
             var code = notificationTranslator.TranslateNotificationGroupCode(notificationGroupCode).Trim();
-            var entities = context.NOTIFICATION_TOKENS.Where(x => x.NOTIFICATION_QUEUE != null && x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE != null
-                && x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE != null
-                && x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_GROUP != null
-                && x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_GROUP.NOTIFICATIONGROUPCODE != null
-                && x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_GROUP.NOTIFICATIONGROUPCODE.Trim()
-                    .Equals(code, StringComparison.InvariantCultureIgnoreCase));
-            var validTokenIds = entities.Select(x => x.TOKENSTOREID).AsEnumerable().Intersect(_tokenStore.GetValidTokenIds());
-            IEnumerable<decimal> validIds;
-            foreach (var equityHolderId in entities.Select(x => x.NOTIFICATION_QUEUE.EQUITYHOLDERID).Distinct())
-            {
-                validIds = entities.Where(x => x.NOTIFICATION_QUEUE.EQUITYHOLDERID == equityHolderId).Select(x => x.TOKENSTOREID).AsEnumerable().Intersect(validTokenIds);
-                if (validIds.Count() > 0)
-                {
-                    equityHolderTokens.Add(equityHolderId.ToInt(), validIds);
-                }
-            }
-            return equityHolderTokens;
+            return context.NOTIFICATION_TOKENS.Where(x => x.NOTIFICATION_QUEUE != null
+                    && x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE != null
+                    && x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE != null
+                    && x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_GROUP != null
+                    && x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_GROUP.NOTIFICATIONGROUPCODE != null
+                    && x.NOTIFICATION_QUEUE.EQUITYHOLDERID == equityHolderId
+                    && x.NOTIFICATION_QUEUE.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.NOTIFICATION_GROUP.NOTIFICATIONGROUPCODE.Trim()
+                        .Equals(code, StringComparison.InvariantCultureIgnoreCase)
+                ).Select(x => x.TOKENSTOREID).AsEnumerable().Intersect(tokensSnapshot.ValidTokenIds.AsEnumerable());
+
         }
 
         private void LogSandBoxEmail(string email, string RenderedEmailSubject, string RenderedEmailBody, string emailSenderFromAddress, string emailSenderBccAddress)
