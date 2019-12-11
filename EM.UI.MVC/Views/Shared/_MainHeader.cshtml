@@ -80,7 +80,7 @@
                                         }
                                         else
                                         {
-                                            <li>@Html.ActionLink(childItem.Caption, childItem.Action, childItem.Controller, new { Area = childItem.Area }, null)</li>
+                                            <li ng-show="ctrl.showChildItem('@childItem.Caption')">@Html.ActionLink(childItem.Caption, childItem.Action, childItem.Controller, new { Area = childItem.Area }, null)</li>
                                         }
                                     }
                                 }

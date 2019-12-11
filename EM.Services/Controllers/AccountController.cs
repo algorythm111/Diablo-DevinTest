@@ -893,6 +893,7 @@ namespace EM.Services.Controllers
             dto.EnableTotango = _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_TOTANGO", "OFF")
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            dto.EnableAuditUI = _companyRepo.IsAuditUIEnabled(SessionVars.CompanyID);
             dto.SharePrecision = _companyRepo.GetMaxPlanSharePrecision(SessionVars.CompanyID);
             var role = _userRepo.GetRoleById(SessionVars.RoleID);
             dto.RoleName = role.Name;

@@ -11,6 +11,7 @@
         vm.searchGatewaySvc = searchGatewaySvc;
         vm.profileState = profileState;
         vm.searchText = '';
+        vm.enableAuditUI = false;
         vm.toggleSearchBox = function () {
             vm.searchBoxVisible = !vm.searchBoxVisible;
         }
@@ -26,7 +27,8 @@
             vm.multiples.hasMultipleRoles = vm.profileState.roleCount > 1;
             vm.companyName = $localStorage.userProfileLocal.companyName;
             vm.showClassicExperienceSwitcher = $localStorage.userProfileLocal.showClassicExperienceSwitcher;
-            vm.showChangePasswordLink = $localStorage.userProfileLocal.showChangePasswordLink; 
+            vm.showChangePasswordLink = $localStorage.userProfileLocal.showChangePasswordLink;
+            vm.enableAuditUI = vm.profileState.enableAuditUI;
         });
 
         // template locator
@@ -43,6 +45,14 @@
                 controllerAs: 'ctrl'
             });
         }
+
+        vm.showChildItem = function(areaName) {
+            if (areaName === 'AUDIT LOGS') {
+                return vm.enableAuditUI;
+            } else {
+                return true;
+            }
+        };
 
         vm.showHelp = function (netSuiteUrl, colorScheme, isTdaBrokerPartner) {
             let isTdaBrokerPartnerBoolean = JSON.parse(isTdaBrokerPartner);
