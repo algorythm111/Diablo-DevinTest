@@ -10,18 +10,22 @@ using System.Web.Mvc;
 namespace EM.UI.MVC.Filters
 {
 
-    //TODO:OP:DL:Please, add a detailed comments in here, on why things done in this particular fashion.
-    // Example : this line - var allowedHosts = allowedHostFromAppSettings ?? GetAllowedHostsFromDb();
+    //TODO:OP:DL:Please, fill up empty sections for comments.    
+    /// <summary>
+    /// 
+    /// </summary>
     public class CorsFilter: ActionFilterAttribute
     {
         private static string allowedHostsFromDb;
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
         ///<summary>
         /// This method adds CORS headers to response based on request host
         /// To have ability to turn off CORS support have to set to empty string CORS_ALLOWED_HOSTS setting in Web.config
         /// If in Web.config CORS_ALLOWED_HOSTS setting is not presented (value is null) method look into DB (EMS_SCHEMA_PROPERTY)
         ///If in web.config CORS_ALLOWED_HOSTS setting is not null allowed hosts takes from this settings (empty string will turn off CORS header for all requests)
         ///</summary>
+        ///<param name="filterContext"></param>
         public override void OnActionExecuted(ActionExecutedContext filterContext)
         {
             try
@@ -60,6 +64,10 @@ namespace EM.UI.MVC.Filters
             base.OnActionExecuted(filterContext);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
         private static string GetAllowedHostsFromDb()
         {
             if (allowedHostsFromDb == null)
@@ -95,6 +103,12 @@ namespace EM.UI.MVC.Filters
             return allowedHostsFromDb;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="host"></param>
+        /// <param name="pattern"></param>
+        /// <returns></returns>
         private static bool IsMatchHosts(string host, string pattern)
         {
             var regExp = new Regex(pattern, RegexOptions.IgnoreCase);
