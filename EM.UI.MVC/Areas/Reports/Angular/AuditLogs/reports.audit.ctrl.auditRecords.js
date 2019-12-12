@@ -53,7 +53,7 @@
 
             if (canCompare) {
                 Object.keys(entityKeys).forEach(function (val) {
-                    if (!['$$hashKey', 'roW_NUMBER'].includes(val)) {
+                    if (!['$$hashKey', 'roW_NUMBER', '$$UIGRIDINDEX'].includes(val)) {
                         columns.push(val);
                     }
                 });
@@ -205,21 +205,19 @@
                     var temp;
                     if (currentFilters.includes(keyVal[0]) || ['transdate', 'ahloginid', 'ahfirstname', 'ahlastname'].includes(keyVal[0])) {
                         if (keyVal[0] === "transdate") {
-
                             var tempArr = [];
-
-                                if (keyVal[1].hasOwnProperty("0")) {
-                                    tempArr.push(keyVal[1][0] && keyVal[1][0].toLocaleString());
-                                } else {
-                                    tempArr.push(null);
-                                }
-                                if (keyVal[1].hasOwnProperty("1")) {
-                                    tempArr.push(keyVal[1][1] && keyVal[1][1].toLocaleString());
-                                } else {
-                                    tempArr.push(null);
-                                }
-                                vm.filters[keyVal[0]] = tempArr;
-                                vm.allFilters[keyVal[0]] = tempArr;
+                            if (keyVal[1].hasOwnProperty("0")) {
+                                tempArr.push(keyVal[1][0] && keyVal[1][0].toLocaleString());
+                            } else {
+                                tempArr.push(null);
+                            }
+                            if (keyVal[1].hasOwnProperty("1")) {
+                                tempArr.push(keyVal[1][1] && keyVal[1][1].toLocaleString());
+                            } else {
+                                tempArr.push(null);
+                            }
+                            vm.filters[keyVal[0]] = tempArr;
+                            vm.allFilters[keyVal[0]] = tempArr;
                         } else {
                             if (keyVal[0].indexOf('date') >= 0) {
                                 temp = keyVal[1].toLocaleDateString();
