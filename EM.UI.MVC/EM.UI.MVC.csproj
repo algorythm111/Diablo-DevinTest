@@ -923,6 +923,10 @@
     <Content Include="Content\assets\tda\icon-search-on.svg" />
     <Content Include="Content\assets\tda\logo-black.svg" />
     <Content Include="Content\assets\tda\logo.svg" />
+    <Content Include="Content\assets\tda\icon-alert-copy-white.svg" />
+    <Content Include="Content\assets\tda\icon-alert-hover.svg" />
+    <Content Include="Content\assets\tda\icon-help-on.svg" />
+    <Content Include="Content\assets\tda\icon-user-on.svg" />
     <Content Include="Content\assets\certent\help-call-us.png" />
     <Content Include="Content\assets\certent\help-chat.png" />
     <Content Include="Content\assets\certent\help-find-answer.png" />
