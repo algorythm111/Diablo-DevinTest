@@ -311,7 +311,7 @@ namespace EM.Services.Controllers
             catch (Exception ex)
             {
                 Log.Error("Error getting current table record for audit history.", ex);
-                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error getting audit types");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error getting current record for audit history");
             }
         }
     }
