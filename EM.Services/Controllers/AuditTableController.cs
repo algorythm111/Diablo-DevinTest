@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Dynamic;
-using System.Linq;
 using System.Net;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -15,7 +14,6 @@ using EM.DTO.Audits;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
-using EM.BusinessLogic.Audits;
 
 namespace EM.Services.Controllers
 {
