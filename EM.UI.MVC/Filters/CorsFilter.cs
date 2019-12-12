@@ -9,9 +9,9 @@ using System.Web.Mvc;
 
 namespace EM.UI.MVC.Filters
 {
-
-    //TODO:OP:DL:Please, add a detailed comments in here, on why things done in this particular fashion.
-    // Example : this line - var allowedHosts = allowedHostFromAppSettings ?? GetAllowedHostsFromDb();
+    /// <summary>
+    /// Class that uses for manage CORS headers in response for incoming requests
+    /// </summary>
     public class CorsFilter: ActionFilterAttribute
     {
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
@@ -23,7 +23,7 @@ namespace EM.UI.MVC.Filters
         ///</summary>
         public override void OnActionExecuted(ActionExecutedContext filterContext)
         {
-            var corsAllowed = Helpers.CorsHelper.GetIsCorsAllowed();
+            var corsAllowed = Helpers.CorsHelper.IsCorsAllowed();
             var ctx = filterContext.HttpContext;
             if (corsAllowed)
             {
