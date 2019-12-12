@@ -19,5 +19,7 @@ namespace EM.DTO.LongShares
         public IEnumerable<int> TransactionIds            { get; set; }
         public bool             CanChangeLimitPrice       { get; set; }
         public bool             CanCancelOrder            { get; set; }
+        public decimal?         LimitPrice                { get; set; }
+        public string           TickerSymbol              { get; set; }
     }
 }
