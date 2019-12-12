@@ -45,7 +45,7 @@ namespace EM.UI.MVC.Helpers
 
                     var allowedHostsList = allowedHosts.Split(';');
                     var host = requestReferer != null ? requestReferer.Host.ToString() : requestHost;
-                    var origin = requestReferer != null ? requestReferer.AbsolutePath.TrimEnd('/') : requestOrigin;
+                    var origin = requestReferer != null ? requestReferer.AbsoluteUri.TrimEnd('/') : requestOrigin;
 
                     log.Debug($"[CorsHelper] requestHost is : {host}");
                     if (allowedHostsList.Any(p => IsMatchHosts(host, p)))
