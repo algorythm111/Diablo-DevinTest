@@ -32,5 +32,7 @@ namespace EM.DTO.Users
         public bool EnableTotango { get; set; }
         public int SharePrecision { get; set; }
         public BrokerPartnerDTO BrokerPartner { get; set; }
+        public bool CertentSupport { get; set; }
+        public bool EnableAuditUI { get; set; }
     }
 }

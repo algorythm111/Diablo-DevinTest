@@ -155,6 +155,12 @@
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Audits\AH_AUDIT_JOIN_INFO.cs" />
+    <Compile Include="Audits\AH_AUDIT_TYPE.cs" />
+    <Compile Include="Audits\AH_AUDIT_TYPE_NODE.cs" />
+    <Compile Include="Audits\Configurations\AH_AUDIT_JOIN_INFO_Configuration.cs" />
+    <Compile Include="Audits\Configurations\AH_AUDIT_TYPE_Configuration.cs" />
+    <Compile Include="Audits\Configurations\AH_AUDIT_TYPE_NODE_Configuration.cs" />
     <Compile Include="Awards\BS__EMS_NQSO_STATE_LIMITATIONS.cs" />
     <Compile Include="Awards\BS__EMS_OPTION_GRANT.cs" />
     <Compile Include="Awards\BS__EMS_OPTION_GRANT_NEXT_NUM.cs" />
@@ -815,8 +821,6 @@
     <Compile Include="Plans\Configurations\EMS_ROUNDING_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_ROUNDING_PURPOSE_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_TRANCHE_ACCELERATION_Configuration.cs" />
-    <Compile Include="Plans\Configurations\EMS_VESTING_SCHEDULE_Configuration.cs" />
-    <Compile Include="Plans\Configurations\EMS_VESTING_SCHEDULE_SEGMENT_Configuration.cs" />
     <Compile Include="Plans\EMS_DEU_CANCELLATION.cs" />
     <Compile Include="Plans\EMS_DIV_EQUIVALENTS.cs" />
     <Compile Include="Plans\EMS_DIV_EQUIV_PAYMENT.cs" />
@@ -840,8 +844,6 @@
     <Compile Include="Plans\EMS_ROUNDING.cs" />
     <Compile Include="Plans\EMS_ROUNDING_PURPOSE.cs" />
     <Compile Include="Plans\EMS_TRANCHE_ACCELERATION.cs" />
-    <Compile Include="Plans\EMS_VESTING_SCHEDULE.cs" />
-    <Compile Include="Plans\EMS_VESTING_SCHEDULE_SEGMENT.cs" />
     <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_Configuration.cs" />
     <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_TO_ROLE_Configuration.cs" />
     <Compile Include="Reports\Configurations\EMS_EVENT_PERFORMANCE_MONITOR_Configuration.cs" />
@@ -906,6 +908,7 @@
     <Compile Include="Repositories\Validation\DividendValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ESPPValidationRepository.cs" />
     <Compile Include="Results\GetLongShareOrderResult.cs" />
+    <Compile Include="Results\GetLongSharesForSaleResult.cs" />
     <Compile Include="Results\LotSaleReviewResult.cs" />
     <Compile Include="Results\LotSaleSubmittedResult.cs" />
     <Compile Include="Results\SaveBankingResetResult.cs" />

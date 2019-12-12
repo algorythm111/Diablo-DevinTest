@@ -487,7 +487,221 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 // Changes for library bootstrap-sass/_grid.scss
-
 body {
     -ms-overflow-style: scrollbar;
 }
+
+.ui-grid-row:hover > [ui-grid-row] > .ui-grid-cell:hover .ui-grid-cell,
+.ui-grid-row:nth-child(odd):hover .ui-grid-cell,
+.ui-grid-row:nth-child(even):hover .ui-grid-cell,
+.ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
+    background-color: rgba($certent-contrast, .05);
+}
+
+.ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
+    background-color: rgba($certent-contrast, .2);
+}
+
+// audit history
+div[id="reports.audit"] {
+    .static-second-row div:first-of-type {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .static-header-view-container {
+        margin-top: 110px;
+    }
+
+    .nav-tabs > li {
+        a:hover {
+            cursor: pointer;
+        }
+
+        a.tab-title-active:hover {
+            cursor: default;
+            background-color: unset;
+            border-right: 1px solid transparent;
+            border-top: 1px solid transparent;
+            border-left: 1px solid transparent;
+        }
+
+        a#records:hover {
+            cursor: default;
+            background-color: unset;
+            border: 1px solid transparent;
+        }
+    }
+
+    .title-bar {
+        border-left: 1px solid #cccccc;
+        border-right: 1px solid #cccccc;
+    }
+
+    #auditRecordTabs {
+        &.nav-tabs > li a {
+            background-color: #eeeeee;
+            border: 1px solid #cccccc;
+            color: $certent-text-light;
+            font-size: .8em;
+            font-weight: bold;
+            padding: 10px;
+
+            &:hover {
+                background-color: #b0bec5 !important;
+                color: #ffffff;
+            }
+
+            &.active:hover {
+                background-color: #ffffff !important;
+                color: $certent-contrast;
+                cursor: default;
+            }
+
+            &.active {
+                border-bottom-color: #ffffff;
+                background-color: #ffffff;
+            }
+        }
+
+        &.nav > li > a:hover, &.nav > li > a:focus {
+            text-decoration: none;
+            background-color: #eeeeee;
+        }
+    }
+
+    list-page .ui-grid-header-row-container .col-sm-9.pull-left {
+        padding: 0;
+
+        h1 {
+            display: none;
+        }
+
+        div.col-sm-3.pull-left {
+            width: 16.66667%;
+        }
+    }
+
+    .tabbedList.doubleTabbedList .ui-grid, .tabbedList.doubleTabbedList .ui-grid-viewport {
+        height: calc(100vh - 450px) !important;
+        min-height: 300px !important;
+    }
+
+    #auditPrefilters {
+        position: absolute;
+        top: 44px;
+        left: 300px;
+        z-index: 1;
+        max-width: calc(100vw - 500px);
+    }
+}
+
+.audit-compare-modal {
+    h1 {
+        font-weight: bold;
+        margin-top: 25px;
+    }
+
+    .form-control[readonly], fieldset[disabled] .form-control {
+        background-color: #ffffff;
+    }
+
+    .form-control[disabled] {
+        background-color: #eeeeee;
+    }
+
+    .compare-header {
+        margin-top: 20px;
+    }
+
+    &.modal-body {
+        height: 75vh;
+    }
+
+    .audit-compare {
+        .form-control[readonly], fieldset[disabled] .form-control {
+            background-color: rgba($certent-primary, .15);
+        }
+
+        .control-label {
+            color: $certent-primary;
+        }
+
+        h3 {
+            color: $certent-primary;
+            margin-top: 25px;
+        }
+    }
+}
+
+.audit-container {
+    height: calc(100vh - 300px);
+    min-height: 400px;
+}
+
+.audit-filter-tag {
+    margin: 0 5px 5px 0;
+    
+    .fa {
+        margin-left: 10px;
+    }
+}
+
+#auditColumnChooser {
+    .list-group.bounded-height {
+        max-height: calc(100vh - 330px);
+        overflow-y: scroll;
+    }
+
+    .list-group-item {
+        margin-bottom: 0;
+        box-shadow: none;
+        border-bottom-width: 0;
+    }
+
+    .list-group-item:last-child {
+        border-bottom-width: 1px;
+    }
+}
+
+// audit history tree widget
+.mitch-d3-tree.boxed-tree.default {
+
+    .node {
+        .body-group .body-box {
+            stroke: $certent-primary !important;
+            stroke-width: 1px !important;
+            cursor: pointer !important;
+            fill: #ffffff !important;
+        }
+
+        .title-group {
+            display: none !important;
+        }
+
+        text {
+            text-transform: uppercase !important;
+            fill: $certent-contrast !important;
+            cursor: pointer !important;
+        }
+
+        .body-group {
+            .body-box {
+                cursor: pointer !important;
+
+                &:hover {
+                    fill: rgba($certent-primary, .5) !important;
+                }
+            }
+        }
+
+        &.selected .body-group {
+            .body-box {
+                fill: rgba($certent-primary, .5) !important;
+                cursor: pointer !important;
+            }            
+        }
+    }
+}
+    

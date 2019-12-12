@@ -9311,7 +9311,7 @@ License: https://jqwidgets.com/license/
             }
 
             if (value == null) value = "";
-            if (rendercolumn == 0 && row.bounddata.label) value = row.bounddata.label;
+            if (rendercolumn == 0 && row.bounddata.labelAgg && row.bounddata.labelAgg.text) value = row.bounddata.labelAgg.text;
             return value;
         },
 
@@ -15280,7 +15280,7 @@ License: https://jqwidgets.com/license/
                                 endindex = this.totalrecords;
                             }
                             var groupAggrHeadStatus = this.showgroupaggregatesheader; // added by intelliswift for group aggregate header
-                            this.loadgrouprecords(0, this.pagesize * this.pagenum, endindex, filter, currentPageIndex, updated, rows, rl, []);
+                            this.loadgrouprecords(0, this.pagesize * this.pagenum, endindex, filter, currentPageIndex, updated, rows, rl, [], false);
                             this._cachegrouppages[this.pagenum + '_' + this.pagesize] = this.rows;
                             this.totalrows = this.rows.length;
                             return;

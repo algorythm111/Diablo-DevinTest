@@ -2747,6 +2747,7 @@ namespace EM.Entities.Repositories
                 report.IsInteractive = entity.IsInteractive;
                 report.IsReportBatchable = isReportBatchable;
                 report.IsCustomizable = !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive) || entity.HasReportURL);
+                report.ReportOrigin = (entity.IsInteractive ? "Custom" : entity.IsCustomBirt == "Y" ? "Interactive" : (!isReportBatchable && entity.ReportCode.Contains("USER")) ? "Report Builder" : "Standard");
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
                     string[] awards = entity.AwardTypes.Split(',');
@@ -5399,6 +5400,7 @@ namespace EM.Entities.Repositories
                     case "deploymentcontext":
                     case "userid":
                     case "roleid":
+                    case "headertext":
                         continue;
                     case "reportcode":
                         nameValues.Add("Report Name", result.Report.Name);

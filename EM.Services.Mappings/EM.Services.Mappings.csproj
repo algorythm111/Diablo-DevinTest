@@ -71,6 +71,8 @@
     <Compile Include="FromDTO\Accounting\FromStatisticalVolatilityRateCalculationValuesDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromVolatilityRateDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\ReverseAccountingEnumMapping.cs" />
+    <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
+    <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardProcessingDefaultDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromBaseAwardDTOProfile.cs" />
@@ -339,6 +341,10 @@
     <Compile Include="ToDTO\Accounting\ToPerformanceFlagDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToStatisticalVolatilityRatePricingDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToVolatilityRateDTOProfile.cs" />
+    <Compile Include="ToDTO\Audits\ToAuditNodeDTOProfile.cs" />
+    <Compile Include="ToDTO\Audits\ToAuditSectionDTOProfile.cs" />
+    <Compile Include="ToDTO\Audits\ToAuditTabCountDTOProfile.cs" />
+    <Compile Include="ToDTO\Audits\ToAuditTypeDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToAwardPaymentMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToAwardSuspensionTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToAwardTypeEnumDTOProfile.cs" />

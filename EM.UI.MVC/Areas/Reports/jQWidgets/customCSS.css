@@ -581,7 +581,7 @@ body {
 }
 #statusrowgrid .jqx-grid-cell{
    display:flex;
-   flex-direction:column-reverse;
+   flex-direction:column;
 }
 .jqx-grid-cell span.lblaggr{
     font-size:9px;

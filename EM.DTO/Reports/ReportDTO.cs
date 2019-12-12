@@ -38,6 +38,7 @@ namespace EM.DTO.Reports
         public bool IsReportBatchable { get; set; }
         public bool IsCustomizable { get; set; }
         public bool HasReportURL { get; set; }
+        public string ReportOrigin { get; set; }
         public int UserId { get; set; }
         public int Role { get; set; }
 

@@ -66,6 +66,8 @@ using System.Configuration;
 using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
+using EM.Entities.Audits;
+using EM.Entities.Audits.Configurations;
 
 namespace EM.Entities
 {
@@ -452,8 +454,6 @@ namespace EM.Entities
         public DbSet<EMS_DEU_CANCELLATION> EMS_DEU_CANCELLATIONS { get; set; }
         public DbSet<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGES { get; set; }
         public DbSet<EMS_EXPECTED_VEST_FACTOR> EMS_EXPECTED_VEST_FACTORS { get; set; }
-        public DbSet<EMS_VESTING_SCHEDULE> EMS_VESTING_SCHEDULES { get; set; }
-        public DbSet<EMS_VESTING_SCHEDULE_SEGMENT> EMS_VESTING_SCHEDULE_SEGMENTS { get; set; }
         public DbSet<EMS_OPTION_GRANT_BROKER_CODES> EMS_OPTION_GRANT_BROKER_CODES { get; set; }
         public DbSet<EMS_RS_AWARD_BROKER_CODES> EMS_RS_AWARD_BROKER_CODES { get; set; }
 
@@ -673,6 +673,11 @@ namespace EM.Entities
         //token store
         public DbSet<TOKEN_STORE> TOKEN_STORE { get; set; }
         public DbSet<TOKEN_VALIDITY> TOKEN_VALIDITY { get; set; }
+
+        //audit
+        public DbSet<AH_AUDIT_TYPE> AH_AUDIT_TYPE { get; set; }
+        public DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
+        public DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -1035,8 +1040,6 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_DEU_CANCELLATION_Configuration());
             modelBuilder.Configurations.Add(new EMS_FORFEITURE_EXP_PERCENTAGE_Configuration());
             modelBuilder.Configurations.Add(new EMS_EXPECTED_VEST_FACTOR_Configuration());
-            modelBuilder.Configurations.Add(new EMS_VESTING_SCHEDULE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_VESTING_SCHEDULE_SEGMENT_Configuration());
 
 
             // equityholders
@@ -1251,6 +1254,11 @@ namespace EM.Entities
             //token store
             modelBuilder.Configurations.Add(new TOKEN_STORE_Configuration());
             modelBuilder.Configurations.Add(new TOKEN_VALIDITY_Configuration());
+
+            //audit
+            modelBuilder.Configurations.Add(new AH_AUDIT_TYPE_Configuration());
+            modelBuilder.Configurations.Add(new AH_AUDIT_TYPE_NODE_Configuration());
+            modelBuilder.Configurations.Add(new AH_AUDIT_JOIN_INFO_Configuration());
         }
     }
 }

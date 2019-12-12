@@ -54,7 +54,33 @@ namespace EM.Services.Controllers
             });
             return response;
         }
-        
+
+        /// <summary>
+        /// Get Long Shares for sale associated with an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("longsharesforsale")]
+        [ResponseType(typeof(LongSharesForSalePptResponse))]
+        public HttpResponseMessage GetLongSharesForSale()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            IGetLongSharesForSaleResult result = _longSharesRepository.GetLongSharesForSale(
+                companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
+
+            var longSharesDtos = Mapper.Map<List<LongSharesLotPptDto>>(result.LongShares);
+            var orderSettingsDto = Mapper.Map<LongSharesOrderSettingsDto>(result.OrderSettings);
+
+            HttpResponseMessage response = Request.CreateResponse(new LongSharesForSalePptResponse
+            {
+                LongShares = longSharesDtos,
+                OrderSettings = orderSettingsDto,
+                CompanyTicker = result.CompanyTicker,
+                CurrentMarketPrice = result.CurrentMarketPrice
+            });
+            return response;
+        }
+
         /// <summary>
         /// Returns the details of a Long Share given the Lot's Id
         /// </summary>

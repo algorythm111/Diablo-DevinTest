@@ -890,6 +890,61 @@ namespace EM.Entities.Repositories
             }
             return new List<LongSharesLot>();
         }
+
+        public IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleId, int equityHolderId)
+        {
+            try
+            {
+                if (!this.LongSharesFeatureEnabledForParticipant(companyId))
+                {
+                    Log.Warn($"{nameof(GetLongSharesForSale)} LS feature disabled for eqid {equityHolderId}");
+                    return new GetLongSharesForSaleResult();
+                }
+
+                var activeStatus = LotStatus.Active;
+                var pendingStatus = LotStatus.Pending;
+                var activeStatusStr = _lsEnumTranslator.TranslateLotStatus(activeStatus);
+                var pendingStatusStr = _lsEnumTranslator.TranslateLotStatus(pendingStatus);
+                var statusFilter = new[] { activeStatus, pendingStatus };
+                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, statusFilter);
+                RecalculateAvailableShares(lots);
+                lots = lots
+                    .Where(lot =>
+                    {
+                        if (lot.status == pendingStatusStr)
+                        {
+                            return true;
+                        }
+                        else if (lot.status == activeStatusStr)
+                        {
+                            return lot.availableshares > 0 || lot.sharesPending > 0;
+                        }
+                        return false;
+                    })
+                    .ToList();
+
+                var brokerId = GetBrokerId(companyId);
+                CompanyBroker orderSettings = _orderRepository.GetBrokerSetupForOrders(companyId, brokerId);
+
+                string ticker = GetTickerSymbol(companyId);
+                double marketPrice = GetCurrentMarketPrice(ticker);
+
+                return new GetLongSharesForSaleResult()
+                {
+                    CompanyTicker = ticker,
+                    CurrentMarketPrice = marketPrice,
+                    LongShares = lots,
+                    OrderSettings = orderSettings
+                };
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Unable to get long shares list for sale.", ex);
+            }
+            return new GetLongSharesForSaleResult();
+        }
+
+
         public LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId)
         {
             try
@@ -955,6 +1010,8 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
+            var fromSaleProceeds = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromSaleProceeds);
+            var sellAll = _awardEnumTranslator.TranslateShareElectionMethod(ShareElectionMethod.SellAll);
 
             foreach (int lotId in lotIds)
             {
@@ -967,10 +1024,11 @@ namespace EM.Entities.Repositories
                         QueueLongSharesLots(lot, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit));
                         lot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Queued);
 
-                        // If Acquisition source is RSRelease and Tax Payment Method = STC
+                        // If Acquisition source is RSRelease and Tax Payment Method = STC or ShareElection = 'SA' (SellAll)
                         // Queue long shares lot RSSale Transaction 
                         if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease)
-                        && lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == sellToCover)
+                        && ((lot.EMS_RS_TAXABLE_EVENT.SHAREELECTION != sellAll && lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == sellToCover) 
+                        ||  (lot.EMS_RS_TAXABLE_EVENT.SHAREELECTION == sellAll && lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == fromSaleProceeds)))
                         {
                             QueueLongSharesLots(lot, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale));
                         }
@@ -1192,7 +1250,7 @@ namespace EM.Entities.Repositories
             string ticker = GetTickerSymbol(companyId);
             int brokerId = GetBrokerId(companyId);
             string accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
-            return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountNumber);
+            return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountNumber, brokerId);
         }
 
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId, int userId, string webserviceHost)
@@ -1201,7 +1259,7 @@ namespace EM.Entities.Repositories
             int brokerId = GetBrokerId(companyId);
             EquityHolderAccountAndAdvisorId accountAndAdvisor = GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
 
-            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountAndAdvisor.AccountNumber);
+            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountAndAdvisor.AccountNumber, brokerId);
             if (review == null)
             {
                 return new LotSaleSubmittedResult();
@@ -1241,23 +1299,7 @@ namespace EM.Entities.Repositories
             int fixBrokerId = GetFixBrokerId(brokerId);
             decimal totalSharesToSell = review.LotsToReview.Sum(ls => ls.sharesToSell);
 
-            OrderActionType orderType = OrderActionType.None;
-            switch (dto.orderType)
-            {
-                case SaleOrderType.DAY:
-                    orderType = OrderActionType.DayLimit;
-                    break;
-                case SaleOrderType.GTC:
-                    orderType = OrderActionType.GoodTillCancelled;
-                    break;
-                case SaleOrderType.MKT:
-                    orderType = OrderActionType.Market;
-                    break;
-                default:
-                    orderType = OrderActionType.None;
-                    break;
-            }
-
+            OrderActionType orderType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
             (decimal? orderId, IEnumerable<string> errors) = _orderRepository.CreateOrder(
                 webserviceHost,
                 securityId,
@@ -1524,7 +1566,7 @@ namespace EM.Entities.Repositories
             int lotCount = 0;
             try
             {
-                IEnumerable<LotStatus> statusFilter = new[] { LotStatus.Queued, LotStatus.Pending, LotStatus.Active };
+                IEnumerable<LotStatus> statusFilter = new[] { LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive };
                 var statusValues = (statusFilter ?? Enumerable.Empty<LotStatus>())
                     .Distinct()
                     .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
@@ -1678,7 +1720,7 @@ namespace EM.Entities.Repositories
                    response.Securities.Sum(s => s.Quantity) >= totalRequestedShares;
         }
 
-        private double GetCurrentMarketPrice(string tickerSymbol)
+        public virtual double GetCurrentMarketPrice(string tickerSymbol)
         {
             var creds = this.context.Database
                 .SqlQuery<XIgnieCredentials>("SELECT USERNAME, PASSWORD FROM EMS_PRICE_FEED_CONFIG")
@@ -1800,7 +1842,18 @@ namespace EM.Entities.Repositories
                 }
                 else if (lsEventLog.EVENTTYPE == _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale))
                 {
-                    lsEventLog.COVERAMOUNT = GetTaxFundingAmount(lot, lsEventLog.EVENTTYPE);
+                    var shareElection = _awardEnumTranslator.TranslateShareElectionMethod(lot.EMS_RS_TAXABLE_EVENT.SHAREELECTION);
+                    var taxPaymentMethod = _taxEnumTranslator.TranslateTaxPaymentMethod(lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD);
+                    if (shareElection == ShareElectionMethod.SellAll && taxPaymentMethod == TaxPaymentMethod.FromSaleProceeds)
+                    {
+                        lsEventLog.SALEAMOUNT = lot.EMS_RS_TAXABLE_EVENT.SHARESTAXED.Value + lot.EMS_RS_TAXABLE_EVENT.DESHARESTAXED.Value;
+                        lsEventLog.SALEAMOUNTUNITS = _lsEnumTranslator.TranslateSaleAmountUnits(SaleAmountUnits.Shares);
+                    } 
+                    else if (shareElection != ShareElectionMethod.SellAll && taxPaymentMethod == TaxPaymentMethod.SellToCover)
+                    {
+                        lsEventLog.SALEAMOUNT = GetTaxFundingAmount(lot, lsEventLog.EVENTTYPE);
+                        lsEventLog.SALEAMOUNTUNITS = _lsEnumTranslator.TranslateSaleAmountUnits(SaleAmountUnits.Dollars);
+                    }
                 }
 
                 context.EMS_LONG_SHARES_EVENT_LOG.Add(lsEventLog);
@@ -1886,7 +1939,7 @@ namespace EM.Entities.Repositories
             CreateLongSharesEventLog(lot, lsEventLog);
         }
 
-        private string GetTickerSymbol(int companyId)
+        public virtual string GetTickerSymbol(int companyId)
         {
             var company = context.BS__EMS_COMPANIES
                                      .Where(c => c.COMPANYID == companyId)
@@ -2033,7 +2086,7 @@ namespace EM.Entities.Repositories
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
-        private List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
+        public virtual List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
         {
             var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
@@ -2294,7 +2347,7 @@ namespace EM.Entities.Repositories
                         GrantId = x.grant != null ? x.grant.GRANTID : (decimal?)null,
                         AwardNumber = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.AWARDNUMBER : "",
                         AwardId = r != null && r.EMS_RS_AWARD != null ? r.EMS_RS_AWARD.RSAWARDID : (decimal?)null,
-                        ShareElectionMethod = x.exercise.SHAREELECTION ?? r.SHAREELECTION ?? null,
+                        ShareElectionMethod = x.exercise.SHAREELECTION ?? null,
                         Transactions = x.lot.EMS_LONG_SHARES_TRANSACTION
                             .Select(t => transactionProjector.Invoke(t))
                     }
@@ -2351,7 +2404,8 @@ namespace EM.Entities.Repositories
                     {
                         var rsReleaseReq = new RSReleaseRequest();
                         rsReleaseReq.LotId = entity.LOTID.ToInt();
-                        rsReleaseReq.CoverAmount = entity.COVERAMOUNT;
+                        rsReleaseReq.SaleAmount = entity.SALEAMOUNT;
+                        rsReleaseReq.SaleAmountUnits = entity.SALEAMOUNTUNITS;
                         rsReleaseRequests.Add(rsReleaseReq);
                     }
 
@@ -2365,34 +2419,83 @@ namespace EM.Entities.Repositories
             }
 
             var rsSaleRequests = new RSSaleRequests();
+            rsSaleRequests.processReleases = true;
             rsSaleRequests.releases = rsReleaseRequests;
 
-            if (rsReleaseRequests.Count > 0)
-            {
-                // Send RS Sale Requests
-                var requestAccepted = SendRSSaleRequestAsync(partnerApiClient, rsSaleRequests).Result;
-
-                // Update the Deposit Request event status to 'Requested'
-                if (requestAccepted)
-                {
-                    rsReleaseRequests.ForEach(r =>
-                    {
-                        var entity = context.EMS_LONG_SHARES_EVENT_LOG
-                            .Where(t => t.LOTID == r.LotId
-                                     && t.EVENTSTATUS == lotEventStatus
-                                     && t.EVENTTYPE == lotEventType)
-                            .FirstOrDefault();
-                        entity.EVENTSTATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
-                        entity.LASTMODDATETIME = DateTime.Now;
-                    });
-                    context.SaveChanges();
-                }
-            }
+            // Send RS Sale Requests
+            SendRSSaleRequests(partnerApiClient, rsSaleRequests);
         }
 
-        private async Task<bool> SendRSSaleRequestAsync(PartnerAPIClient partnerApiClient, RSSaleRequests rsSaleRequests)
+        private void SendRSSaleRequests(PartnerAPIClient partnerApiClient, RSSaleRequests rsSaleRequests)
         {
-            return await partnerApiClient.SendRSSaleRequestAsync(rsSaleRequests);
+            if (rsSaleRequests == null || !rsSaleRequests.releases.Any())
+            {
+                Log.Warn("Unable to send RS Sale request. rsSaleRequests is null or empty");
+                return;
+            }
+
+            // Send RS Sale Requests
+            List<RSSaleResponse> rsSaleResponse = null;
+            try
+            {
+                var rsSaleResponseTask = partnerApiClient.SendRSSaleRequestAsync(rsSaleRequests);
+                rsSaleResponseTask.Wait();
+                rsSaleResponse = rsSaleResponseTask.Result;
+            }
+            catch (Exception exception)
+            {
+                Log.Error("An error occurred attempting to send RS Sale request", exception);
+            }
+
+            if (rsSaleResponse == null)
+            {
+                Log.Warn("Unable to send RS Sale request. Bad API response");
+                return;
+            }
+
+            // Update the RS Sale Request event status to 'Requested'
+            var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+            var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
+
+            foreach (RSSaleResponse r in rsSaleResponse)
+            {
+                var entity = context.EMS_LONG_SHARES_EVENT_LOG
+                    .Where(t =>
+                        t.LOTID == r.LotId &&
+                        t.EVENTSTATUS == lotEventStatus &&
+                        t.EVENTTYPE == lotEventType)
+                    .FirstOrDefault();
+
+                if (entity == null)
+                {
+                    continue;
+                }
+
+                var eventId = entity.EVENTID;
+
+                entity.EVENTSTATUS = (r.Result == (int)ResultCodes.SUCCESSFUL) ?
+                    _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested) :
+                    _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+                entity.LASTMODDATETIME = DateTime.Now;
+
+                bool hasErrorDetails = r.ResultDetail != null && r.ResultDetail.Any();
+                if (r.Result != (int)ResultCodes.SUCCESSFUL)
+                { 
+                    if (hasErrorDetails)
+                    {
+                        r.ResultDetail.ForEach(e =>
+                        {
+                            // Add the resultdetails into the ems_long_shares_event_error
+                            CreateLongSharesEventError(r.LotId, eventId.ToInt(), e);
+                        });
+                    }
+                    else
+                    {
+                        CreateLongSharesEventError(r.LotId, eventId.ToInt(), (int)ConfirmationError.UNKNOWN);
+                    }
+                }
+                context.SaveChanges();
+            }
         }
 
         private IEnumerable<LotTransactionDetails> GetLotTransactionDetailsRaw(int lotId, int equityHolderId)
@@ -3025,7 +3128,8 @@ namespace EM.Entities.Repositories
             int companyId,
             int equityHolderId,
             string ticker,
-            string accountNumber)
+            string accountNumber,
+            int brokerId)
         {
             // validate request dto
             if (dto == null || dto.lotShareSales == null || !dto.lotShareSales.Any())
@@ -3066,6 +3170,13 @@ namespace EM.Entities.Repositories
             if (lotSales.GroupBy(l => l.Lot.securityid).Count() > 1)
             {
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
+            }
+
+            OrderActionType orderActionType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
+            string orderRequestValidation = _orderRepository.ValidateNewOrderRequest(dto.limitPrice, orderActionType, companyId, brokerId);
+            if (!string.IsNullOrEmpty(orderRequestValidation))
+            {
+                return new LotSaleReviewResult(orderRequestValidation);
             }
 
             decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);

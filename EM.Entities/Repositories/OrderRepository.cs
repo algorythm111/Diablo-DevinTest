@@ -184,6 +184,13 @@ namespace EM.Entities.Repositories
                 return (null, new List<string> { OrderServiceConstProvider.InvalidFixRequest });
             }
 
+            var brokerSetup = GetBrokerSetupForOrders(companyId, brokerId);
+            var orderValidation = ValidateNewOrderRequest(limitPrice, orderType, brokerSetup);
+            if (!string.IsNullOrEmpty(orderValidation))
+            {
+                return (null, new List<string> { orderValidation });
+            }
+
             OrderStatus orderStatus = orderType == OrderActionType.None || orderType == OrderActionType.NonMarketSale ?
                 OrderStatus.Filled : OrderStatus.Pending;
 
@@ -195,7 +202,6 @@ namespace EM.Entities.Repositories
             if (orderType == OrderActionType.GoodTillCancelled)
             {
                 fixTime = FixTimeInForce.GoodTillCancel;
-                var brokerSetup = GetBrokerSetupForOrders(companyId, brokerId);
                 if (brokerSetup != null)
                 {
                     orderExpirationDate = orderExpirationDate
@@ -289,6 +295,12 @@ namespace EM.Entities.Repositories
 
             return true;
         }
+
+        public string ValidateNewOrderRequest(decimal? limitPrice, OrderActionType orderActionType, decimal companyId, decimal brokerId)
+        {
+            var brokerSetup = GetBrokerSetupForOrders(companyId, brokerId) ?? new CompanyBroker();
+            return ValidateNewOrderRequest(limitPrice, orderActionType, brokerSetup);
+        }
         #endregion
 
         #region Internal implementation of business methods
@@ -342,13 +354,22 @@ namespace EM.Entities.Repositories
 
         public virtual string GetLimitPriceValidation(Order order, CompanyBroker brokerSetup, decimal newLimitPrice)
         {
-            if (newLimitPrice <= 0 || newLimitPrice == order.REQUESTEDLIMITPRICE)
+            if (newLimitPrice == order.REQUESTEDLIMITPRICE)
+            {
+                return OrderServiceConstProvider.InvalidNewLimitPriceRequested;
+            }
+            return GetLimitPriceValidation(brokerSetup, newLimitPrice);
+        }
+
+        public string GetLimitPriceValidation(CompanyBroker brokerSetup, decimal newLimitPrice)
+        {
+            if (newLimitPrice <= 0)
             {
                 return OrderServiceConstProvider.InvalidNewLimitPriceRequested;
             }
 
             bool checkForPriceIncrement = brokerSetup?.TickSizeEnabled ?? false;
-            if (checkForPriceIncrement && 
+            if (checkForPriceIncrement &&
                 brokerSetup.TickSize > 0 &&
                 newLimitPrice % brokerSetup.TickSize.GetValueOrDefault() > 0)
             {
@@ -563,6 +584,36 @@ namespace EM.Entities.Repositories
             }
             return CancelOrderResult.CreateSuccessResult(
                 OrderServiceConstProvider.SystemCancelUserId, fixOrderId);
+        }
+
+        public string ValidateNewOrderRequest(decimal? limitPrice, OrderActionType orderActionType, CompanyBroker brokerSetup)
+        {
+            switch (orderActionType)
+            {
+                case OrderActionType.Market:
+                    if (limitPrice.HasValue)
+                    {
+                        return OrderServiceConstProvider.InvalidNewLimitPriceRequested;
+                    }
+                    return null;
+                    
+                case OrderActionType.DayLimit:
+                    if (!brokerSetup.LimitOrderEnabled)
+                    {
+                        return OrderServiceConstProvider.OrderTypeNotSupported;
+                    }
+                    return GetLimitPriceValidation(brokerSetup, limitPrice.GetValueOrDefault());
+
+                case OrderActionType.GoodTillCancelled:
+                    if (!brokerSetup.GtcOrderEnabled)
+                    {
+                        return OrderServiceConstProvider.OrderTypeNotSupported;
+                    }
+                    return GetLimitPriceValidation(brokerSetup, limitPrice.GetValueOrDefault());
+
+                default:
+                    return OrderServiceConstProvider.InvalidOrderType;
+            }
         }
         #endregion
 
