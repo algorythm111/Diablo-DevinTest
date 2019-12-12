@@ -778,6 +778,8 @@ namespace EM.Entities.Repositories
                     result.Append(result.Length == 0 ? "       where " : "         and ");
                     if (filter.Value.Count == 1)
                     {
+                        filter.Value[0] = TranslateFilterValue(filter);
+                        
                         switch (dataTypes[filter.Key].ToLower())
                         {
                             case "varchar":
@@ -868,5 +870,25 @@ namespace EM.Entities.Repositories
             return result.ToString();
         }
 
+        private string TranslateFilterValue(KeyValuePair<string, List<string>> filter)
+        {
+            if (string.Equals(filter.Key, "transtype", StringComparison.OrdinalIgnoreCase))
+            {
+                if ("DELETE".IndexOf(filter.Value[0], StringComparison.InvariantCultureIgnoreCase) != -1)
+                {
+                    filter.Value[0] = "D";
+                }
+                else if ("UPDATE".IndexOf(filter.Value[0], StringComparison.InvariantCultureIgnoreCase) != -1)
+                {
+                    filter.Value[0] = "U";
+                }
+                else if ("INSERT".IndexOf(filter.Value[0], StringComparison.InvariantCultureIgnoreCase) != -1)
+                {
+                    filter.Value[0] = "I";
+                }
+            }
+
+            return filter.Value[0];
+        }
     }
 }
