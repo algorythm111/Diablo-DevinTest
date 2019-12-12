@@ -44,7 +44,7 @@
                         };
 
                         keys = keys.map(toUpper);
-                        uiAlertsService.addNew("validation", null, "Cannot compare records - the following fields must match: " + keys.join(', ') + ".");
+                        uiAlertsService.addNew("validation", null, "Cannot compare records unless the following fields match: " + keys.join(', ') + ".");
                         canCompare = false;
                         return;
                     }
@@ -63,7 +63,7 @@
                     controller: "auditRecordDetailsController",
                     controllerAs: "ctrl",
                     keyboard: false,
-                    size: 'auditHistoryCompare',
+                    size: isCompare ? 'auditHistoryCompare' : 'lg',
                     resolve: {
                         records: function () {
                             return rowEntity;
@@ -91,6 +91,23 @@
 
             promise.then(function(results) {
                 uiAlertsService.clearAlerts();
+                results.data.forEach(function(row) {
+                    switch (row.transtype) {
+                        case "U":
+                            row.transtype = "UPDATE";
+                            break;
+                        case "D":
+                            row.transtype = "DELETE";
+                            break;
+                        case "I":
+                            row.transtype = "INSERT";
+                            break;
+                    }
+                    
+                    if (!row.ahloginid && row.ahuserid <= 0) {
+                        row.ahloginid = "SYSTEM PROCESS";
+                    } 
+                });
                 vm.lastDataLoadTotalResults = results.totalResults;
             }).catch(function (err) {
                 vm.service.isInitialized = true;
@@ -101,6 +118,7 @@
 
                 console.error(err.status + " Error. " + err.data);
             });
+
             return promise;
         };
 
