@@ -628,9 +628,12 @@ namespace EM.Entities.Repositories
         {
             var entity = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(x => x.NODEID == nodeId);
             var tableName = "";
+            string[] keys;
+
             if (entity != null)
             {
                 tableName = entity.TABLENAME;
+                keys = entity.KEYS.Replace(" ", "").ToLower().Split(',');
             }
             else
             {
@@ -638,6 +641,7 @@ namespace EM.Entities.Repositories
             }
 
             var sql = new StringBuilder($"select * from {tableName}");
+            var parameters = new List<OracleParameter>();
 
             if (filters != null && filters.Any())
             {
@@ -645,32 +649,42 @@ namespace EM.Entities.Repositories
                 var result = new StringBuilder();
                 foreach (var filter in filters)
                 {
-                    if (filter.Value != null && filter.Value.Any())
+                    if (filter.Value != null && filter.Value.Any() && keys.Contains(filter.Key.ToLower()))
                     {
+                        result.Append(result.Length == 0
+                            ? $" {filter.Key} = :{filter.Key}"
+                            : $" and {filter.Key} = :{filter.Key}");
+
                         if (filter.Key.ToUpper().Contains("DATE"))
                         {
-                            result.Append(result.Length == 0
-                                ? $" {filter.Key} = to_date('{filter.Value}', 'MM/dd/yyyy')"
-                                : $" and {filter.Key} = to_date('{filter.Value}', 'MM/dd/yyyy')");
+                            var parm = new OracleParameter(filter.Key, OracleDbType.Date);
+                            parm.Value = filter.Value.ToDateTime();
+                            parameters.Add(parm);
                         }
-                        else if (decimal.TryParse(filter.Value, out decimal decCheck) || int.TryParse(filter.Value, out int intCheck))
+                        else if (int.TryParse(filter.Value, out int intCheck))
                         {
-                            result.Append(result.Length == 0
-                                ? $" {filter.Key} = {filter.Value}"
-                                : $" and {filter.Key} = {filter.Value}");
+                            var parm = new OracleParameter(filter.Key, OracleDbType.Int32);
+                            parm.Value = filter.Value;
+                            parameters.Add(parm);
+                        }
+                        else if (decimal.TryParse(filter.Value, out decimal decCheck))
+                        {
+                            var parm = new OracleParameter(filter.Key, OracleDbType.Decimal);
+                            parm.Value = filter.Value;
+                            parameters.Add(parm);
                         }
                         else
                         {
-                            result.Append(result.Length == 0
-                                ? $" lower({filter.Key}) = lower('{filter.Value}')"
-                                : $" and lower({filter.Key}) = lower('{filter.Value}')");
+                            var parm = new OracleParameter(filter.Key, OracleDbType.Varchar2);
+                            parm.Value = filter.Value;
+                            parameters.Add(parm);
                         }
                     }
                 }
                 sql.Append(result);
             }
             
-            var records = context.Database.DynamicSqlQuery(sql.ToString()).ToList();
+            var records = context.Database.DynamicSqlQuery(sql.ToString(), parameters.ToArray()).ToList();
 
             // Need to remove any passoword data
             foreach (var record in records)
