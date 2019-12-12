@@ -10,17 +10,22 @@ using System.Web.Mvc;
 
 namespace EM.UI.MVC.Helpers
 {
+    /// <summary>
+    /// Helper class with method that can use to determain is CORS alloed or not
+    /// </summary>
     public static class CorsHelper
     {
         private static string allowedHostsFromDb;
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
         ///<summary>
         /// This method uses to get is CORS allowed based on request host
         /// To have ability to turn off CORS support have to set to empty string CORS_ALLOWED_HOSTS setting in Web.config
         /// If in Web.config CORS_ALLOWED_HOSTS setting is not presented (value is null) method look into DB (EMS_SCHEMA_PROPERTY)
-        ///If in web.config CORS_ALLOWED_HOSTS setting is not null allowed hosts takes from this settings (empty string will turn off CORS header for all requests)
+        /// If in web.config CORS_ALLOWED_HOSTS setting is not null allowed hosts takes from this settings (empty string will turn off CORS header for all requests)
         ///</summary>
-        public static bool GetIsCorsAllowed()
+        /// <returns>Flag is CORS allowed for regested host</returns>
+        public static bool IsCorsAllowed()
         {
             var corsAllowed = false;
             var ctx = HttpContext.Current;
@@ -102,7 +107,7 @@ namespace EM.UI.MVC.Helpers
         /// </summary>
         /// <param name="host">Request host</param>
         /// <param name="pattern">RegExp pattern</param>
-        /// <returns></returns>
+        /// <returns>Returns flag is host and host pattern is matched</returns>
         private static bool IsMatchHosts(string host, string pattern)
         {
             var regExp = new Regex(pattern, RegexOptions.IgnoreCase);

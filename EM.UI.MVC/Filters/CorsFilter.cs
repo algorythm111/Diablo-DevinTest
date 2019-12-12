@@ -8,11 +8,9 @@ using System.Text.RegularExpressions;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Filters
-{
-
-    //TODO:OP:DL:Please, fill up empty sections for comments.    
+{   
     /// <summary>
-    /// 
+    /// Class that uses for manage CORS headers in response for incoming requests
     /// </summary>
     public class CorsFilter: ActionFilterAttribute
     {
@@ -27,7 +25,7 @@ namespace EM.UI.MVC.Filters
         ///<param name="filterContext"></param>
         public override void OnActionExecuted(ActionExecutedContext filterContext)
         {
-            var corsAllowed = Helpers.CorsHelper.GetIsCorsAllowed();
+            var corsAllowed = Helpers.CorsHelper.IsCorsAllowed();
             var ctx = filterContext.HttpContext;
             if (corsAllowed)
             {
