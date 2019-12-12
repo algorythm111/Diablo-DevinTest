@@ -80,8 +80,8 @@
             <div class="row row-spacer"></div>
             <div class="row row-spacer"></div>
 
-            <label class="control-label">FILTER FOR ATTRIBUTES</label>
-            <div class="card">
+            <label class="control-label" ng-if="ctrl.service.filters.length > 0">FILTER FOR ATTRIBUTES</label>
+            <div class="card" ng-if="ctrl.service.filters.length > 0">
                 <div class="card-body">
                     <div class="row">
                         <div class="col-lg-6" ng-repeat="filter in ctrl.service.filters track by $index">
@@ -96,7 +96,7 @@
                     </div>
                 </div>
             </div>
-            <div class="row">
+            <div class="row" ng-if="ctrl.service.filters.length > 0">
                 <div class="col-lg-6 col-lg-offset-3 align-center">
                     <button ng-disabled="!ctrl.service.nodeSelected" ng-click="ctrl.service.nextStep()" type="button" class="btn btn-primary btn-block btn-big">
                         VIEW RECORDS
