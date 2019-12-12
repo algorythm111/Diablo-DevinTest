@@ -92,9 +92,11 @@ namespace EM.Entities.Helpers
             switch (code)
             {
                 case LotSource.ESPP: return "ESPP";
+                case LotSource.Dividend: return "Dividend";
                 case LotSource.OptionExercise: return "OptionExercise";
                 case LotSource.RSRelease: return "RSRelease";
                 case LotSource.TransferIntoPartnerAccount: return "TransferIntoPartnerAccount";
+                case LotSource.Unknown: return "Unknown";
                 default:
                      throw new ArgumentException("Unsupported value for " + code);
             }
@@ -105,9 +107,11 @@ namespace EM.Entities.Helpers
             switch (code.Trim().ToUpper())
             {
                 case "ESPP": return LotSource.ESPP;
+                case "DIVIDEND": return LotSource.Dividend;
                 case "OPTIONEXERCISE": return LotSource.OptionExercise;
                 case "RSRELEASE": return LotSource.RSRelease;
                 case "TRANSFERINTOPARTNERACCOUNT": return LotSource.TransferIntoPartnerAccount;
+                case "UNKNOWN": return LotSource.Unknown;
                 default:
                      throw new ArgumentException("Cannot translate " + code + " to a LotSource enum");
             }

@@ -378,6 +378,7 @@
     <Compile Include="Features\Enums\FeatureCode.cs" />
     <Compile Include="Features\Feature.cs" />
     <Compile Include="Features\IsFeatureEnabledResult.cs" />
+    <Compile Include="Helpers\CustomDateTimeConverterDateOnly.cs" />
     <Compile Include="Home\DashboardMessage.cs" />
     <Compile Include="Common\Enums\CommonDateType.cs" />
     <Compile Include="Home\Enums\WidgetEnum.cs" />
