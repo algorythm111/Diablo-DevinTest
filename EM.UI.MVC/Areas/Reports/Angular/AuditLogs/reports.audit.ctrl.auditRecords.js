@@ -44,7 +44,7 @@
                         };
 
                         keys = keys.map(toUpper);
-                        uiAlertsService.addNew("validation", null, "Cannot compare records - the following fields must match: " + keys.join(', ') + ".");
+                        uiAlertsService.addNew("validation", null, "Cannot compare records unless the following fields match: " + keys.join(', ') + ".");
                         canCompare = false;
                         return;
                     }
@@ -53,7 +53,7 @@
 
             if (canCompare) {
                 Object.keys(entityKeys).forEach(function (val) {
-                    if (!['$$hashKey', 'roW_NUMBER'].includes(val)) {
+                    if (!['$$hashKey', 'roW_NUMBER', '$$UIGRIDINDEX'].includes(val)) {
                         columns.push(val);
                     }
                 });
@@ -63,7 +63,7 @@
                     controller: "auditRecordDetailsController",
                     controllerAs: "ctrl",
                     keyboard: false,
-                    size: 'auditHistoryCompare',
+                    size: isCompare ? 'auditHistoryCompare' : 'lg',
                     resolve: {
                         records: function () {
                             return rowEntity;
@@ -91,6 +91,23 @@
 
             promise.then(function(results) {
                 uiAlertsService.clearAlerts();
+                results.data.forEach(function(row) {
+                    switch (row.transtype) {
+                        case "U":
+                            row.transtype = "UPDATE";
+                            break;
+                        case "D":
+                            row.transtype = "DELETE";
+                            break;
+                        case "I":
+                            row.transtype = "INSERT";
+                            break;
+                    }
+                    
+                    if (!row.ahloginid && row.ahuserid <= 0) {
+                        row.ahloginid = "SYSTEM PROCESS";
+                    } 
+                });
                 vm.lastDataLoadTotalResults = results.totalResults;
             }).catch(function (err) {
                 vm.service.isInitialized = true;
@@ -101,6 +118,7 @@
 
                 console.error(err.status + " Error. " + err.data);
             });
+
             return promise;
         };
 
@@ -205,21 +223,19 @@
                     var temp;
                     if (currentFilters.includes(keyVal[0]) || ['transdate', 'ahloginid', 'ahfirstname', 'ahlastname'].includes(keyVal[0])) {
                         if (keyVal[0] === "transdate") {
-
                             var tempArr = [];
-
-                                if (keyVal[1].hasOwnProperty("0")) {
-                                    tempArr.push(keyVal[1][0] && keyVal[1][0].toLocaleString());
-                                } else {
-                                    tempArr.push(null);
-                                }
-                                if (keyVal[1].hasOwnProperty("1")) {
-                                    tempArr.push(keyVal[1][1] && keyVal[1][1].toLocaleString());
-                                } else {
-                                    tempArr.push(null);
-                                }
-                                vm.filters[keyVal[0]] = tempArr;
-                                vm.allFilters[keyVal[0]] = tempArr;
+                            if (keyVal[1].hasOwnProperty("0")) {
+                                tempArr.push(keyVal[1][0] && keyVal[1][0].toLocaleString());
+                            } else {
+                                tempArr.push(null);
+                            }
+                            if (keyVal[1].hasOwnProperty("1")) {
+                                tempArr.push(keyVal[1][1] && keyVal[1][1].toLocaleString());
+                            } else {
+                                tempArr.push(null);
+                            }
+                            vm.filters[keyVal[0]] = tempArr;
+                            vm.allFilters[keyVal[0]] = tempArr;
                         } else {
                             if (keyVal[0].indexOf('date') >= 0) {
                                 temp = keyVal[1].toLocaleDateString();
