@@ -1315,7 +1315,8 @@ namespace EM.Entities.Repositories
                 accountAndAdvisor.AccountNumber,
                 companyId,
                 equityHolderId,
-                userId);
+                userId,
+                review.CurrentMarketPrice);
             context.SaveChanges();
 
             string saleStatus = errors.Any() ?
@@ -1444,8 +1445,11 @@ namespace EM.Entities.Repositories
                 return errorResult;
             }
 
+            string tickerSymbol = lsSaleInfo.SaleRecords.First().EMS_ORDER.EMS_FIX_ORDER.TICKERSYMBOL;
+            double? currentMarketPrice = GetCurrentMarketPrice(tickerSymbol);
+
             var changeResult = _orderRepository.ChangeLimitOrder(
-                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice);
+                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice, currentMarketPrice);
             if (!changeResult.Success)
             {
                 var errMsg = $"Validation: {changeResult.ValidationError}, Fix code: {changeResult.FixErrorCode}, Fix error: {changeResult.FixErrorMessage}";

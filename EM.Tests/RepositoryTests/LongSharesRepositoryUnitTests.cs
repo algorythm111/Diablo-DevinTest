@@ -312,8 +312,17 @@ namespace EM.Tests.RepositoryTests
                 NewLimitPrice = 20,
                 OrderId = orderId
             };
+            double fmv = 20;
             string pendingSale = new LongSharesEnumTranslator().TranslateLSTransactionStatus(LSTransactionStatus.Pending);
             BusinessLogic.Enums.RoleEnum role = BusinessLogic.Enums.RoleEnum.Employee;
+            string tickerSymbol = "test ticker";
+            var lotOrder = new Entities.Exercises.EMS_ORDER
+            {
+                EMS_FIX_ORDER = new Entities.Exercises.EMS_FIX_ORDER
+                {
+                    TICKERSYMBOL = tickerSymbol
+                }
+            };
             var lotSaleInfo = new LongSharesRepository.LotSaleInfo
             {
                 SaleRecords = new List<Entities.LongShares.EMS_LONG_SHARES_TRANSACTION>()
@@ -327,7 +336,8 @@ namespace EM.Tests.RepositoryTests
                             COMPANYID = companyId,
                             EQUITYHOLDERID = equityHolderId,
                         },
-                        STATUS = pendingSale
+                        STATUS = pendingSale,
+                        EMS_ORDER = lotOrder
                     },
                     new Entities.LongShares.EMS_LONG_SHARES_TRANSACTION()
                     {
@@ -338,7 +348,8 @@ namespace EM.Tests.RepositoryTests
                             COMPANYID = companyId,
                             EQUITYHOLDERID = equityHolderId,
                         },
-                        STATUS = pendingSale
+                        STATUS = pendingSale,
+                        EMS_ORDER = lotOrder
                     }
                 }
             };
@@ -346,12 +357,13 @@ namespace EM.Tests.RepositoryTests
 
             // mocks
             var orderRepoSub = Substitute.For<IOrderRepository>();
-            orderRepoSub.ChangeLimitOrder(host, suid, updateDto.OrderId, companyId, equityHolderId, role, updateDto.NewLimitPrice)
+            orderRepoSub.ChangeLimitOrder(host, suid, updateDto.OrderId, companyId, equityHolderId, role, updateDto.NewLimitPrice, fmv)
                 .Returns(changeLimitResult);
             var dbCtx = Substitute.For<IOracleContext>();
             var uut = CreateLongSharesRepoMock(dbCtx: dbCtx, orderRepository: orderRepoSub);
             uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
             uut.GetLotSaleInfo(orderId).Returns(lotSaleInfo);
+            uut.GetCurrentMarketPrice(tickerSymbol).Returns(fmv);
 
             // act
             var result = uut.UpdateLongSharesOrder(updateDto, equityHolderId, companyId, role, host, suid);
