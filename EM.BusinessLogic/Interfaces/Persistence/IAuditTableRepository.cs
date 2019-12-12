@@ -26,6 +26,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<AuditSection> GetAuditTypes();
         AuditSection GetAuditType(int? auditTypeId);
         List<dynamic> GetColumns(string auditTableName);
-        List<dynamic> GetCurrentRecord(int nodeId, Dictionary<string, string> filters);
+        List<dynamic> GetCurrentRecord(int nodeId, int companyId, Dictionary<string, string> filters);
     }
 }

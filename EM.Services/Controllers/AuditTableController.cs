@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Dynamic;
+using System.Linq;
 using System.Net;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -305,7 +306,7 @@ namespace EM.Services.Controllers
             {
                 var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, string>>(filters) ??
                                           new Dictionary<string, string>();
-                var currentRecord = _auditTableRepository.GetCurrentRecord(nodeId, deserializedFilters);
+                var currentRecord = _auditTableRepository.GetCurrentRecord(nodeId, SessionVars.CompanyID, deserializedFilters);
                 return Request.CreateResponseMessage(currentRecord, currentRecord.Count);
             }
             catch (Exception ex)

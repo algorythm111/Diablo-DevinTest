@@ -624,16 +624,19 @@ namespace EM.Entities.Repositories
             return auditType;
         }
 
-        public List<dynamic> GetCurrentRecord(int nodeId, Dictionary<string, string> filters)
+        public List<dynamic> GetCurrentRecord(int nodeId, int companyId, Dictionary<string, string> filters)
         {
             var entity = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(x => x.NODEID == nodeId);
             var tableName = "";
+            bool isCompanyFilter;
             string[] keys;
+            List<string> keysValidate = new List<string>();
 
             if (entity != null)
             {
                 tableName = entity.TABLENAME;
                 keys = entity.KEYS.Replace(" ", "").ToLower().Split(',');
+                isCompanyFilter = entity.ISCOMPANYFILTER.ToUpper() == "Y";
             }
             else
             {
@@ -645,46 +648,74 @@ namespace EM.Entities.Repositories
 
             if (filters != null && filters.Any())
             {
-                sql.Append(" where ");
+                OracleParameter parm;
                 var result = new StringBuilder();
+                sql.Append(" where ");
                 foreach (var filter in filters)
                 {
                     if (filter.Value != null && filter.Value.Any() && keys.Contains(filter.Key.ToLower()))
                     {
+                        var filterValue = filter.Value;
                         result.Append(result.Length == 0
                             ? $" {filter.Key} = :{filter.Key}"
                             : $" and {filter.Key} = :{filter.Key}");
+                        keysValidate.Add(filter.Key.ToLower());
 
                         if (filter.Key.ToUpper().Contains("DATE"))
                         {
-                            var parm = new OracleParameter(filter.Key, OracleDbType.Date);
-                            parm.Value = filter.Value.ToDateTime();
+                            parm = new OracleParameter(filter.Key, OracleDbType.Date);
+                            parm.Value = filterValue.ToDateTime();
                             parameters.Add(parm);
                         }
                         else if (int.TryParse(filter.Value, out int intCheck))
                         {
-                            var parm = new OracleParameter(filter.Key, OracleDbType.Int32);
-                            parm.Value = filter.Value;
+                            parm = new OracleParameter(filter.Key, OracleDbType.Int32);
+                            parm.Value = filterValue;
                             parameters.Add(parm);
                         }
                         else if (decimal.TryParse(filter.Value, out decimal decCheck))
                         {
-                            var parm = new OracleParameter(filter.Key, OracleDbType.Decimal);
-                            parm.Value = filter.Value;
+                            parm = new OracleParameter(filter.Key, OracleDbType.Decimal);
+                            parm.Value = filterValue;
                             parameters.Add(parm);
                         }
                         else
                         {
-                            var parm = new OracleParameter(filter.Key, OracleDbType.Varchar2);
-                            parm.Value = filter.Value;
+                            parm = new OracleParameter(filter.Key, OracleDbType.Varchar2);
+                            parm.Value = filterValue;
                             parameters.Add(parm);
                         }
                     }
                 }
+
+                if (isCompanyFilter)
+                {
+                    result.Append(result.Length == 0
+                        ? $" companyId = :companyId"
+                        : $" and companyId = :companyId");
+                    parm = new OracleParameter("companyId", OracleDbType.Int32);
+                    parm.Value = companyId;
+                    parameters.Add(parm);
+                }
+
                 sql.Append(result);
             }
-            
+
+            // Validates that all required keys are given 
+            foreach (var key in keys)
+            {
+                if (!keysValidate.Contains(key))
+                {
+                    return new List<dynamic>();
+                }
+            }
+
+            // Current record should only be one
             var records = context.Database.DynamicSqlQuery(sql.ToString(), parameters.ToArray()).ToList();
+            if (records.Count > 1)
+            {
+                records = records.GetRange(0, 1);
+            }
 
             // Need to remove any passoword data
             foreach (var record in records)
