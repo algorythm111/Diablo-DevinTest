@@ -44,7 +44,7 @@
                         };
 
                         keys = keys.map(toUpper);
-                        uiAlertsService.addNew("validation", null, "Selected records cannot be compared (no common ancestry). The following fields must match: " + keys.join(', ') + ".");
+                        uiAlertsService.addNew("validation", null, "Cannot compare records - the following fields must match: " + keys.join(', ') + ".");
                         canCompare = false;
                         return;
                     }
@@ -127,10 +127,10 @@
         };
 
         //builds out the column definitions
-        vm.buildColumns = function (tableName, isTabChange) {
+        vm.buildColumns = function (auditTableName, isTabChange) {
             vm.columnDefs.length = 0;
 
-            var promise = vm.service.loadColumnDef(tableName)
+            var promise = vm.service.loadColumnDef(auditTableName)
                 .then(function (results) {
                     results.data.forEach(function (item, index) {
                         vm.columnDefs.push(
@@ -183,7 +183,7 @@
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNew("validation", null, "An error occurred while processing your request. (" + err.data + ")");
 
-                    console.error(err.status + " Error. " + err.data);
+                    console.log(err.status + " Error. " + err.data);
                 });
 
             return promise;
@@ -254,7 +254,7 @@
             promises.push(buildTabsPromise);
 
             //load the columns
-            var buildColumnsPromise = vm.buildColumns(vm.service.activeTab.tableName);
+            var buildColumnsPromise = vm.buildColumns(vm.service.activeTab.auditTableName);
             promises.push(buildColumnsPromise);
 
             $q.all(promises)
@@ -300,7 +300,7 @@
             vm.service.isInitialized = false;
             vm.service.activeTab = tab;
             vm.buildFilters();
-            vm.buildColumns(tab.tableName, true);
+            vm.buildColumns(tab.auditTableName, true);
         };
 
         vm.actionList = [

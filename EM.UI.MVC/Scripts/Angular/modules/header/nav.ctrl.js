@@ -26,7 +26,7 @@
             vm.multiples.hasMultipleRoles = vm.profileState.roleCount > 1;
             vm.companyName = $localStorage.userProfileLocal.companyName;
             vm.showClassicExperienceSwitcher = $localStorage.userProfileLocal.showClassicExperienceSwitcher;
-            vm.showChangePasswordLink = $localStorage.userProfileLocal.showChangePasswordLink; 
+            vm.showChangePasswordLink = $localStorage.userProfileLocal.showChangePasswordLink;
         });
 
         // template locator
@@ -93,7 +93,7 @@
         }
 
         vm.search = function (text) {
-           return vm.searchSvc.search(text, vm.profileState.storage.roleId);
+            return vm.searchSvc.search(text, vm.profileState.storage.roleId);
         }
 
         //took a copy before removing unused parameters to make resharper compliant

@@ -106,7 +106,8 @@
 
         vm.beforeDeleteSelected = function () {
             var proceed = true;
-            for (var transaction of vm.selectedTransactions) {
+            for (var i = 0; i < vm.selectedTransactions.length; i++) {
+                var transaction = vm.selectedTransactions[i];
                 if (vm.hasActiveLots(transaction.id) === true) {
                     proceed = false;
                     break;
@@ -120,7 +121,7 @@
         vm.deleteSelected = function () {
             var confirmMessage = "Deleting the selected transaction(s) cannot be reversed. Continue?";
             if (vm.isLongSharesEnabled()) {
-                confirmMessage = "Deleting the selected transaction(s) cannot be reversed. Continue?\n\n Warning: Long shares lots created after this transaction will be removed";
+                confirmMessage = "Deleting the selected transaction(s) cannot be reversed. Long Share lots associated with this transaction will also be deleted.";
             }
 
             $confirm(

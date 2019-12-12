@@ -52,6 +52,7 @@
         me.enablePGV = false;
         me.sharePrecision = 0;
         me.brokerPartner = null;
+        me.enableAuditUI = false;
 
         me.clear = function() {
             me.userName = "";
@@ -99,6 +100,7 @@
             me.certentSupport = false;
             me.sharePrecision = 0;
             me.brokerPartner = null;
+            me.enableAuditUI = false;
         }
 
         me.reload = function (forceReload) {
@@ -179,6 +181,7 @@
                     me.enableLongShares = result.company.enableLongShares;
                     me.brokerPartner = result.brokerPartner;
                     me.certentSupport = result.certentSupport;
+                    me.enableAuditUI = result.enableAuditUI;
                     saveToCache();
                     me.initializing = false;
                     me.initialized = true;
@@ -240,6 +243,7 @@
             me.sharePrecision = me.storage["sharePrecision"];
             me.brokerPartner = me.storage["brokerPartner"];
             me.certentSupport = me.storage["certentSupport"];
+            me.enableAuditUI = me.storage["enableAuditUI"];
         }
 
         function saveToCache() {
@@ -293,6 +297,7 @@
             me.storage["sharePrecision"] = me.sharePrecision;
             me.storage["brokerPartner"] = me.brokerPartner;
             me.storage["certentSupport"] = me.certentSupport;
+            me.storage["enableAuditUI"] = me.enableAuditUI;
         }
 
     }

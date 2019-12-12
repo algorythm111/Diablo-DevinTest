@@ -1571,7 +1571,7 @@ namespace EM.Entities.Repositories
             int lotCount = 0;
             try
             {
-                IEnumerable<LotStatus> statusFilter = new[] { LotStatus.Queued, LotStatus.Pending, LotStatus.Active };
+                IEnumerable<LotStatus> statusFilter = new[] { LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive };
                 var statusValues = (statusFilter ?? Enumerable.Empty<LotStatus>())
                     .Distinct()
                     .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())

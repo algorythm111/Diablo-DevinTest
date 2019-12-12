@@ -17,6 +17,7 @@ namespace EM.Entities.Audits
         public decimal? PARENTNODEID { get; set; }
         public string NAME { get; set; }
         public string TABLENAME { get; set; }
+        public string AUDITTABLENAME { get; set; }
         public string FILTERS { get; set; }
         public string KEYS { get; set; }
         [StringLength(1)]

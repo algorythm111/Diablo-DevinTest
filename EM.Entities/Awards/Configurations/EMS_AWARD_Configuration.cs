@@ -38,11 +38,6 @@ namespace EM.Entities.Awards.Configurations
             HasMany(e => e.EMS_TRANSACTION)
             .WithOptional(e => e.EMS_AWARD)
             .WillCascadeOnDelete();
-
-
-            HasMany(e => e.EMS_VESTING_SCHEDULE)
-            .WithOptional(e => e.EMS_AWARD)
-            .WillCascadeOnDelete();
         }
     }
 }
