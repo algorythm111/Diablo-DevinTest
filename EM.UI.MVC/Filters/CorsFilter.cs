@@ -34,7 +34,7 @@ namespace EM.UI.MVC.Filters
                 var requestReferer = ctx.Request.UrlReferrer;
 
                 var host = requestReferer != null ? requestReferer.Host.ToString() : requestHost;
-                var origin = requestReferer != null ? requestReferer.AbsolutePath.TrimEnd('/') : requestOrigin;
+                var origin = requestReferer != null ? requestReferer.AbsoluteUri.TrimEnd('/') : requestOrigin;
 
                 log.Debug($"[CorsFilter] requestHost is : {host}");
 
