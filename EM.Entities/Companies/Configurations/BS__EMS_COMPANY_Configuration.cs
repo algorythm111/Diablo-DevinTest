@@ -525,11 +525,6 @@ namespace EM.Entities.Companies.Configurations
             .WillCascadeOnDelete();
 
 
-            HasMany(e => e.EMS_VESTING_SCHEDULE)
-            .WithOptional(e => e.BS__EMS_COMPANY)
-            .WillCascadeOnDelete();
-
-
             HasMany(e => e.BS__EMS_VESTING_TEMPLATE)
             .WithOptional(e => e.BS__EMS_COMPANY)
             .WillCascadeOnDelete();

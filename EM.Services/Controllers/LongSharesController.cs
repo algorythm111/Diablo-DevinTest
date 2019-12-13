@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.DTO;
+using EM.DTO.Common;
 using EM.DTO.Awards;
 using EM.DTO.LongShares;
 using EM.Entities.Results;
@@ -147,6 +148,23 @@ namespace EM.Services.Controllers
         {
             var result = _longSharesRepository.CreateLot(SessionVars.CompanyID, equityholderId, sourceId, sourceEvent);
             var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// check if equityholder has enough cash balance for the exercise
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
+        [Route("hasActiveLots")]
+        [ResponseType(typeof(bool))]
+        public HttpResponseMessage HasActiveLots(int equityholderId, int sourceId)
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            bool hasActiveLots = _longSharesRepository.HasActiveLots(companyId, equityholderId, sourceId);
+            var dto = new PrimitiveDTO() { Value = hasActiveLots };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
             return response;
         }
     }

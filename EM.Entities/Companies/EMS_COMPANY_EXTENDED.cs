@@ -739,6 +739,9 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_PCW_WARRANTS { get; set; }
 
+        [StringLength(1)]
+        public string ENABLEAUDITUI { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }

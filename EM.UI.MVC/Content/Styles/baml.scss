@@ -406,7 +406,6 @@ body.baml {
         background-color: $baml-1;
         border-color: $baml-1;
     }
-
     //***** dev environments ******
     .navbar-non-prod {
 
@@ -424,6 +423,48 @@ body.baml {
                 background-color: #ffffff !important;
                 border-color: #ffffff !important;
                 color: $baml-1 !important;
+            }
+        }
+    }
+    // audit history
+    .audit-compare-modal {
+        .audit-compare {
+            .form-control[readonly], fieldset[disabled] .form-control {
+                background-color: rgba($baml-2, .15);
+            }
+
+            .control-label {
+                color: $baml-2;
+            }
+
+            h3 {
+                color: $baml-2;
+            }
+        }
+    }
+    // audit history tree widget
+    .mitch-d3-tree.boxed-tree.default {
+        .node {
+            .body-group .body-box {
+                stroke: $baml-2 !important;
+            }
+
+            text {
+                fill: $baml-1 !important;
+            }
+
+            .body-group {
+                .body-box {
+                    &:hover {
+                        fill: rgba($baml-2, .5) !important;
+                    }
+                }
+            }
+
+            &.selected .body-group {
+                .body-box {
+                    fill: rgba($baml-2, .5) !important;
+                }
             }
         }
     }

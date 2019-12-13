@@ -27,6 +27,7 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "RSUREDate") return TransactionType.RSUREDate;
                 if (code.Trim() == "RSUREVestWRel") return TransactionType.RSUREVestWRel;
                 if (code.Trim() == "RSUREVestWDef") return TransactionType.RSUREVestWDef;
+                if (code.Trim() == "LongSharesSale") return TransactionType.LongSharesSale;
             }
             else
             {
@@ -47,6 +48,7 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "RSU/ DSU -  Retirement Eligibility Date") return TransactionType.RSUREDate;
                 if (code.Trim() == "RSU/ DSU - Vest w/Release after Retirement Eligibility Date") return TransactionType.RSUREVestWRel;
                 if (code.Trim() == "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date") return TransactionType.RSUREVestWDef;
+                if (code.Trim() == "Long Share Sales") return TransactionType.LongSharesSale;
             }
             
             throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");
@@ -77,6 +79,7 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREDate) return "RSUREDate";
                 if (code == TransactionType.RSUREVestWRel) return "RSUREVestWRel";
                 if (code == TransactionType.RSUREVestWDef) return "RSUREVestWDef";
+                if (code == TransactionType.LongSharesSale) return "LongSharesSale";
             }
             else
             {
@@ -97,6 +100,7 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREDate) return "RSU/ DSU -  Retirement Eligibility Date";
                 if (code == TransactionType.RSUREVestWRel) return "RSU/ DSU - Vest w/Release after Retirement Eligibility Date";
                 if (code == TransactionType.RSUREVestWDef) return "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date";
+                if (code == TransactionType.LongSharesSale) return "Long Share Sales";
             }
 
             throw new ArgumentException("Unsupported value for " + code);
@@ -370,15 +374,27 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
         }
 
+
+        /// <summary>
+        /// Convert from FIX engine 1-based Side decimal value
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
         public FixSide TranslateFixSide(decimal value)
         {
-            if (Enum.IsDefined(typeof(FixSide), value - 1))
+            var sourceEnumValue = (FixSide)(value - 1);
+            if (Enum.IsDefined(typeof(FixSide), sourceEnumValue))
             {
-                return (FixSide)value;
+                return sourceEnumValue;
             }
             throw new ArgumentException($"Unable to translate \"{value}\" to a {nameof(FixSide)} enumeration");
         }
 
+        /// <summary>
+        /// Convert to FIX engine 1-based Side decimal value
+        /// </summary>
+        /// <param name="code"></param>
+        /// <returns></returns>
         public decimal TranslateFixSide(FixSide code)
         {
             var type = typeof(FixSide);

@@ -1,0 +1,43 @@
+﻿<!-- filters -->
+<div id="auditPrefilters" ng-if="ctrl.service.isInitialized" >
+    <span ng-repeat="(key, value) in ctrl.service.filterValues track by $index">
+        <button ng-if="key !== 'transdate' && key.indexOf('date') === -1" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(key, false)">
+            {{key | uppercase}}: {{value}} <i class="fa fa-times"></i>
+        </button>
+        <button ng-if="key !== 'transdate' && key.indexOf('date') !== -1" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(key, false)">
+            {{key | uppercase}}: {{value | date: 'MM/dd/yyyy'}} <i class="fa fa-times"></i>
+        </button>
+        <span ng-if="key === 'transdate'" ng-repeat="(k, v) in value track by $index"> 
+            <button ng-if="k === '0' && v" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(k, true)">
+                START DATE: {{v | date: 'MM/dd/yyyy'}} <i class="fa fa-times"></i>
+            </button>
+            <button ng-if="k === '1' && v" type="button" class="btn btn-default audit-filter-tag ng-cloak" ng-click="ctrl.deleteFilter(k, true)">
+                END DATE: {{v | date: 'MM/dd/yyyy'}} <i class="fa fa-times"></i>
+            </button>
+        </span>
+   </span>
+</div>
+
+<!-- tabs for each audit table that has data -->
+<ul id="auditRecordTabs" class="nav nav-tabs">
+    <li ng-repeat="tab in ctrl.tabs">
+        <a id="tab-{{tab.nodeId}}" data-table="{{tab.auditTableName}}"
+           ng-click="ctrl.changeTab(tab)"
+           ng-class="{'active': ctrl.service.activeTab.nodeId === tab.nodeId}">{{tab.name | uppercase}} ({{tab.count}})</a>
+    </li>
+    <li ng-if="ctrl.service.isInitialized && ctrl.tabs.length === 0">
+        <a id="tab-0" data-table="none" class="active">No Audit Data Found (0)</a>
+    </li>
+</ul>
+ 
+<div class="tabbedList" ng-class="{'doubleTabbedList': ctrl.tabs.length > 7 && ctrl.windowWidth < 1280}">
+    <list-page dataPager="ctrl.dataPager"
+               actionlist="ctrl.actionList"
+               columndefs="ctrl.columnDefs"
+               selectedrows="selectedRows.rows"
+               enableserverfiltering="'true'"
+               onclickfunc="ctrl.documentDetail"
+               spinnerStatus="ctrl.gridSpinnerStatus"
+               ng-if="ctrl.columnDefs.length > 0">
+    </list-page>
+</div>

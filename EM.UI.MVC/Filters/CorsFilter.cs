@@ -8,19 +8,21 @@ using System.Text.RegularExpressions;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Filters
-{
+{   
     /// <summary>
     /// Class that uses for manage CORS headers in response for incoming requests
     /// </summary>
     public class CorsFilter: ActionFilterAttribute
     {
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+
         ///<summary>
         /// This method adds CORS headers to response based on request host
         /// To have ability to turn off CORS support have to set to empty string CORS_ALLOWED_HOSTS setting in Web.config
         /// If in Web.config CORS_ALLOWED_HOSTS setting is not presented (value is null) method look into DB (EMS_SCHEMA_PROPERTY)
-        ///If in web.config CORS_ALLOWED_HOSTS setting is not null allowed hosts takes from this settings (empty string will turn off CORS header for all requests)
+        /// If in web.config CORS_ALLOWED_HOSTS setting is not null allowed hosts takes from this settings (empty string will turn off CORS header for all requests)
         ///</summary>
+        ///<param name="filterContext"></param>
         public override void OnActionExecuted(ActionExecutedContext filterContext)
         {
             var corsAllowed = Helpers.CorsHelper.IsCorsAllowed();
