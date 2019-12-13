@@ -129,7 +129,7 @@ namespace EM.Entities.Repositories
                 return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.InvalidNewLimitPriceRequested);
             }
 
-            string maxTransactionValueValidationError = ValidateMaxTransactionLimit(brokerSetup, order.REQUESTEDSHAREQUANTITY, newLimitPrice, fmv);
+            string maxTransactionValueValidationError = ValidateMaxTransactionLimitForExistingOrders(brokerSetup, order.REQUESTEDSHAREQUANTITY, newLimitPrice, fmv);
             if (!string.IsNullOrEmpty(maxTransactionValueValidationError))
             {
                 Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {maxTransactionValueValidationError}.");
@@ -198,7 +198,7 @@ namespace EM.Entities.Repositories
             {
                 return (null, new List<string> { orderValidation });
             }
-            var maxTransactionValueValidation = ValidateMaxTransactionLimit(brokerSetup, numberOfShares, limitPrice, fmv);
+            var maxTransactionValueValidation = ValidateMaxTransactionLimitForNewOrders(brokerSetup, numberOfShares, limitPrice, fmv);
             if (!string.IsNullOrEmpty(maxTransactionValueValidation))
             {
                 return (null, new List<string> { maxTransactionValueValidation });
@@ -309,10 +309,16 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        public string ValidateNewOrderRequest(decimal? limitPrice, OrderActionType orderActionType, decimal companyId, decimal brokerId)
+        public string ValidateNewOrderRequest(
+            decimal? limitPrice, OrderActionType orderActionType, decimal companyId, decimal brokerId, decimal requestedShares, double? fmv)
         {
             var brokerSetup = GetBrokerSetupForOrders(companyId, brokerId) ?? new CompanyBroker();
-            return ValidateNewOrderRequest(limitPrice, orderActionType, brokerSetup);
+            string requestValidations = ValidateNewOrderRequest(limitPrice, orderActionType, brokerSetup);
+            if (!string.IsNullOrEmpty(requestValidations))
+            {
+                return requestValidations;
+            }
+            return ValidateMaxTransactionLimitForNewOrders(brokerSetup, requestedShares, limitPrice, fmv);
         }
         #endregion
 
@@ -629,7 +635,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public virtual string ValidateMaxTransactionLimit(CompanyBroker broker, decimal requestedShares, decimal? limitPrice, double? fmv)
+        public virtual string ValidateMaxTransactionLimitForNewOrders(CompanyBroker broker, decimal requestedShares, decimal? limitPrice, double? fmv)
         {
             decimal maxTrxAmount = broker?.MaxTransactionAmount ?? 0;
             if (maxTrxAmount < 1)
@@ -651,6 +657,22 @@ namespace EM.Entities.Repositories
                 {
                     return OrderServiceConstProvider.MaxShareAmountExceeded;
                 }
+            }
+
+            return null;
+        }
+
+        public virtual string ValidateMaxTransactionLimitForExistingOrders(CompanyBroker broker, decimal requestedShares, decimal? limitPrice, double? fmv)
+        {
+            decimal maxTrxAmount = broker?.MaxTransactionAmount ?? 0;
+            if (maxTrxAmount < 1 || !broker.UserDollarForMaxAmount)
+            {
+                return null;
+            }
+            
+            if (requestedShares > maxTrxAmount)
+            {
+                return OrderServiceConstProvider.MaxShareAmountExceeded;
             }
 
             return null;
