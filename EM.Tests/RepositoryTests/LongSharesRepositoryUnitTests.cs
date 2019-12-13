@@ -7,6 +7,7 @@ using EM.DTO.LongShares;
 using EM.Entities;
 using EM.Entities.Helpers;
 using EM.Entities.Repositories;
+using Newtonsoft.Json;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
@@ -475,6 +476,33 @@ namespace EM.Tests.RepositoryTests
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
                 null, null, null, null, null, null, orderRepository, lsUpdFac);
             return uut;
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void CustomDateTimeConverterDateOnlyTest()
+        {
+            string actual = null;
+            var expected = DateTime.Today.ToString("yyyy'-'MM'-'dd");
+            var depostRequest = new DepositRequest()
+            {
+                DateAcquired = DateTime.Now
+            };
+            var json = JsonConvert.SerializeObject(depostRequest);
+            if (!string.IsNullOrWhiteSpace(json))
+            {
+                var index = json.IndexOf("DateAcquired");
+                if (index >= 0)
+                {
+                    var split = json.Substring(index).Split(new char[] { '"', ':', ',' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (split != null && split.Count() > 0)
+                    {
+                        actual = split[1];
+                    }
+                }
+            }
+            Assert.NotNull(actual);
+            Assert.Equal(expected, actual);
         }
     }
 }

@@ -223,11 +223,16 @@ namespace EM.Entities.Repositories
                 });
             }
             sql.AppendLine($"           where a.audid = ah.audid ");
+            int countCompanyIds = 0;
             if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
             {
                 auditParam.JoinInfoList.ForEach(join =>
                 {
                     sql.AppendLine($"             and {string.Join(" and ", join.Join)} ");
+                    if (join.Join.IndexOf(":companyId") > 0)
+                    {
+                        countCompanyIds++;
+                    }
                 });
 
             }
@@ -235,20 +240,26 @@ namespace EM.Entities.Repositories
             if (auditParam.IsCompnayfilter)
             {
                 sql.AppendLine("             and a.companyId = :companyId");
+                countCompanyIds++;
             }
 
             sql.AppendLine($"           ) a");
-            //filter
+
+            // Filters
+            List<object> p = new List<object>();
+            for (int i = 0; i < countCompanyIds; i++)
+            {
+                p.Add(new OracleParameter("companyId", companyId));
+            }
+
             if (auditParam.Filters != null && auditParam.Filters.Any() && dataTypes != null)
             {
-                sql.Append(BuildFilters(auditParam.Filters, dataTypes));
+                sql.Append(BuildFilters(auditParam.Filters, dataTypes, out List<object> parms));
+                parms.ForEach(x => p.Add(x));
             }
             sql.AppendLine($"       ) a");
 
-            var p1 = new OracleParameter("companyId", companyId);
-            var p = new object[] { p1 };
-
-            var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p).FirstOrDefault();
+            var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p.ToArray()).FirstOrDefault();
             return data == null ? 0 : (int)data.COUNT;
         }
 
@@ -578,11 +589,16 @@ namespace EM.Entities.Repositories
                 });
             }
             sql.AppendLine($"           where a.audid = ah.audid ");
+            int countCompanyIds = 0;
             if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
             {
                 auditParam.JoinInfoList.ForEach(join =>
                 {
                     sql.AppendLine($"             and {string.Join(" and ", join.Join)} ");
+                    if (join.Join.IndexOf(":companyId") > 0)
+                    {
+                        countCompanyIds++;
+                    }
                 });
 
             }
@@ -590,25 +606,32 @@ namespace EM.Entities.Repositories
             if (auditParam.IsCompnayfilter)
             {
                 sql.AppendLine("             and a.companyId = :companyId");
+                countCompanyIds++;
             }
 
             var from = pageSize * (page - 1);
             var to = from + pageSize;
 
             sql.AppendLine($"           ) a");
-            //filter
+
+            // Filters
+            List<object> p = new List<object>();
+            for (int i = 0; i < countCompanyIds; i++)
+            {
+                p.Add(new OracleParameter("companyId", companyId));
+            }
+
             if (auditParam.Filters != null && auditParam.Filters.Any())
             {
-                sql.Append(BuildFilters(auditParam.Filters, dataTypes));
+                sql.Append(BuildFilters(auditParam.Filters, dataTypes, out List<object> parms));
+                parms.ForEach(x => p.Add(x));
             }
+
             sql.AppendLine($"       ) a");
             sql.AppendLine($"   where a.row_number between {from + 1} and {to}");
             sql.AppendLine($"    order by a.row_number");
 
-            var p1 = new OracleParameter("companyId", companyId);
-            var p = new object[] { p1 };
-
-            var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p);
+            var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p.ToArray());
             return data;
         }
 
@@ -624,16 +647,19 @@ namespace EM.Entities.Repositories
             return auditType;
         }
 
-        public List<dynamic> GetCurrentRecord(int nodeId, Dictionary<string, string> filters)
+        public List<dynamic> GetCurrentRecord(int nodeId, int companyId, Dictionary<string, string> filters)
         {
             var entity = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(x => x.NODEID == nodeId);
             var tableName = "";
+            bool isCompanyFilter;
             string[] keys;
+            List<string> keysValidate = new List<string>();
 
             if (entity != null)
             {
                 tableName = entity.TABLENAME;
                 keys = entity.KEYS.Replace(" ", "").ToLower().Split(',');
+                isCompanyFilter = entity.ISCOMPANYFILTER.ToUpper() == "Y";
             }
             else
             {
@@ -645,46 +671,74 @@ namespace EM.Entities.Repositories
 
             if (filters != null && filters.Any())
             {
-                sql.Append(" where ");
+                OracleParameter parm;
                 var result = new StringBuilder();
+                sql.Append(" where ");
                 foreach (var filter in filters)
                 {
                     if (filter.Value != null && filter.Value.Any() && keys.Contains(filter.Key.ToLower()))
                     {
+                        var filterValue = filter.Value;
                         result.Append(result.Length == 0
                             ? $" {filter.Key} = :{filter.Key}"
                             : $" and {filter.Key} = :{filter.Key}");
+                        keysValidate.Add(filter.Key.ToLower());
 
                         if (filter.Key.ToUpper().Contains("DATE"))
                         {
-                            var parm = new OracleParameter(filter.Key, OracleDbType.Date);
-                            parm.Value = filter.Value.ToDateTime();
+                            parm = new OracleParameter(filter.Key, OracleDbType.Date);
+                            parm.Value = filterValue.ToDateTime();
                             parameters.Add(parm);
                         }
                         else if (int.TryParse(filter.Value, out int intCheck))
                         {
-                            var parm = new OracleParameter(filter.Key, OracleDbType.Int32);
-                            parm.Value = filter.Value;
+                            parm = new OracleParameter(filter.Key, OracleDbType.Int32);
+                            parm.Value = intCheck;
                             parameters.Add(parm);
                         }
                         else if (decimal.TryParse(filter.Value, out decimal decCheck))
                         {
-                            var parm = new OracleParameter(filter.Key, OracleDbType.Decimal);
-                            parm.Value = filter.Value;
+                            parm = new OracleParameter(filter.Key, OracleDbType.Decimal);
+                            parm.Value = decCheck;
                             parameters.Add(parm);
                         }
                         else
                         {
-                            var parm = new OracleParameter(filter.Key, OracleDbType.Varchar2);
-                            parm.Value = filter.Value;
+                            parm = new OracleParameter(filter.Key, OracleDbType.Varchar2);
+                            parm.Value = filterValue;
                             parameters.Add(parm);
                         }
                     }
                 }
+
+                if (isCompanyFilter)
+                {
+                    result.Append(result.Length == 0
+                        ? $" companyId = :companyId"
+                        : $" and companyId = :companyId");
+                    parm = new OracleParameter("companyId", OracleDbType.Int32);
+                    parm.Value = companyId;
+                    parameters.Add(parm);
+                }
+
                 sql.Append(result);
             }
-            
+
+            // Validates that all required keys are given 
+            foreach (var key in keys)
+            {
+                if (!keysValidate.Contains(key))
+                {
+                    return new List<dynamic>();
+                }
+            }
+
+            // Current record should only be one
             var records = context.Database.DynamicSqlQuery(sql.ToString(), parameters.ToArray()).ToList();
+            if (records.Count > 1)
+            {
+                records = records.GetRange(0, 1);
+            }
 
             // Need to remove any passoword data
             foreach (var record in records)
@@ -768,9 +822,10 @@ namespace EM.Entities.Repositories
             return result.ToString();
         }
 
-        private string BuildFilters(Dictionary<string, List<string>> filters, Dictionary<string, string> dataTypes)
+        private string BuildFilters(Dictionary<string, List<string>> filters, Dictionary<string, string> dataTypes, out List<object> parms)
         {
             var result = new StringBuilder();
+            parms = new List<object>();
             foreach (var filter in filters)
             {
                 if (filter.Value != null && filter.Value.Any())
@@ -790,17 +845,42 @@ namespace EM.Entities.Repositories
                             case "nvarchar2":
                             case "clob":
                             case "raw":
-                                result.Append($"lower({filter.Key}) like lower('%{filter.Value[0]}%')");
+                                result.Append($"lower({filter.Key}) like lower('%' || :{filter.Key} || '%')");
+                                parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
                                 break;
                             case "date":
-                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', 'MM/dd/yyyy')");
+                                result.Append($"{filter.Key} = to_date(:{filter.Key}, 'MM/dd/yyyy')");
+                                parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
                                 break;
                             case "datetime":
                                 var format = new[] { "am", "pm" }.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append($"{filter.Key} = to_date('{filter.Value[0]}', '{format}')");
+                                result.Append($"{filter.Key} = to_date(:{filter.Key}, '{format}')");
+                                parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
+                                break;
+                            case "number":
+                                result.Append($"{filter.Key} = :{filter.Key}");
+                                if (int.TryParse(filter.Value[0], out int intCheck))
+                                {
+                                    parms.Add(new OracleParameter
+                                    {
+                                        ParameterName = filter.Key,
+                                        OracleDbType = OracleDbType.Int32,
+                                        Value = intCheck
+                                    });
+                                }
+                                else if (decimal.TryParse(filter.Value[0], out decimal decCheck))
+                                {
+                                    parms.Add(new OracleParameter
+                                    {
+                                        ParameterName = filter.Key,
+                                        OracleDbType = OracleDbType.Decimal,
+                                        Value = decCheck
+                                    });
+                                }
                                 break;
                             default:
-                                result.Append($"{filter.Key} = {filter.Value[0]}");
+                                result.Append($"{filter.Key} = :{filter.Key}");
+                                parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
                                 break;
 
                         }
@@ -816,22 +896,27 @@ namespace EM.Entities.Repositories
                             if (string.IsNullOrEmpty(filter.Value[0]) && !string.IsNullOrEmpty(filter.Value[1]))
                             {
                                 var format = arr.Any(a => filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} <= to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} <= to_date('{filter.Value[1]}', '{format}')");
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} <= to_date(:{filter.Key}, 'MM/dd/yyyy')" : $"{filter.Key} <= to_date(:{filter.Key}, '{format}')");
+                                parms.Add(new OracleParameter(filter.Key, filter.Value[1]));
                             }
                             else if (!string.IsNullOrEmpty(filter.Value[0]) && string.IsNullOrEmpty(filter.Value[1]))
                             {
                                 var format = arr.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} >= to_date('{filter.Value[0]}', 'MM/dd/yyyy')" : $"{filter.Key} >= to_date('{filter.Value[0]}', '{format}')");
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} >= to_date(:{filter.Key}, 'MM/dd/yyyy')" : $"{filter.Key} >= to_date({filter.Key}, '{format}')");
+                                parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
                             }
                             else
                             {
                                 var format0 = arr.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
                                 var format1 = arr.Any(a => filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} between to_date('{filter.Value[0]}', 'MM/dd/yyyy') and to_date('{filter.Value[1]}', 'MM/dd/yyyy')" : $"{filter.Key} between to_date('{filter.Value[0]}', '{format0}') and to_date('{filter.Value[1]}', '{format1}')");
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} between to_date(:{filter.Key + "0"}, 'MM/dd/yyyy') and to_date(:{filter.Key + "1"}, 'MM/dd/yyyy')" : $"{filter.Key} between to_date(:{filter.Key + "0"}, '{format0}') and to_date(:{filter.Key + "1"}, '{format1}')");
+                                parms.Add(new OracleParameter(filter.Key + "0", filter.Value[0]));
+                                parms.Add(new OracleParameter(filter.Key + "1", filter.Value[1]));
                             }
                         }
                         else
                         {
+                            /* CURRENTLY NOT SUPPORTED BY UI 
                             result.Append($"{filter.Key} in(");
                             filter.Value.ForEach(a =>
                             {
@@ -860,7 +945,7 @@ namespace EM.Entities.Repositories
 
                                 }
                             });
-                            result = result.Replace(",", ") ", result.Length - 1, 1);
+                            result = result.Replace(",", ") ", result.Length - 1, 1); */
                         }
                         result.AppendLine();
                     }

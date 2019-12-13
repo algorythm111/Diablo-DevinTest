@@ -378,6 +378,7 @@
     <Compile Include="Features\Enums\FeatureCode.cs" />
     <Compile Include="Features\Feature.cs" />
     <Compile Include="Features\IsFeatureEnabledResult.cs" />
+    <Compile Include="Helpers\CustomDateTimeConverterDateOnly.cs" />
     <Compile Include="Home\DashboardMessage.cs" />
     <Compile Include="Common\Enums\CommonDateType.cs" />
     <Compile Include="Home\Enums\WidgetEnum.cs" />
@@ -677,6 +678,7 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
     <Compile Include="Services\SeedCapitalCalculatorService.cs" />
+    <Compile Include="TokenStore\TokensSnapshot.cs" />
     <Compile Include="TokenStore\Token.cs" />
     <Compile Include="TokenStore\Enums\TokenValidity.cs" />
     <Compile Include="TokenStore\Validation\TokenValidator.cs" />

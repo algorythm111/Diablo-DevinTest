@@ -42,12 +42,15 @@ namespace EM.UI.MVC.Filters
                 ctx.Response.Headers.Add("Access-Control-Allow-Headers", "*");
                 ctx.Response.Headers.Add("Access-Control-Allow-Method", "*");
                 ctx.Response.Headers.Add("Access-Control-Allow-Credentials", "true");
-
+ 
             }
             if (!corsAllowed)
             {
                 ctx.Response.Headers.Add("X-Frame-Options", "SAMEORIGIN");
             }
+
+            base.OnActionExecuted(filterContext);
         }
+
     }
 }

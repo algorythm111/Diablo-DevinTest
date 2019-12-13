@@ -264,7 +264,7 @@ License: https://jqwidgets.com/license/
                                                     var styleFormatAggr = subModuleJ.setStyleFormatAggr('ctrls', column.datafield, j); // added by intelliswift for styling sub group aggregation
                                                     var classAggr = subModuleJ.setClassAggr(column.datafield, j, onGrpHeaderFlag);
 
-                                                    if (name !== '') {
+                                                    if (name !== '' && taggr !== '') {
                                                         item[column.datafield] = '<span class ="' + classAggr + '" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + name + ': ' + taggr + '</span>';
                                                     } else {
                                                         item[column.datafield] = '<span class ="' + classAggr + '" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + taggr + '</span>';
