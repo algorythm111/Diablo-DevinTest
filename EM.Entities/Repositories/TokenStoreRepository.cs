@@ -52,38 +52,96 @@ namespace EM.Entities.Repositories
             return CreateToken(GetHexValue, length, expiration, maxAttempts, notValidBefore);
         }
 
-        public IEnumerable<decimal> GetActiveTokenIds()
-        {
-            return ResolveActiveTokens().Select(x => x.TOKENSTOREID);
-        }
+        //public IEnumerable<decimal> GetActiveTokenIds()
+        //{
+        //    return ResolveActiveTokens().Select(x => x.TOKENSTOREID);
+        //}
 
-        public IEnumerable<decimal> GetActiveTokenIds(string tokenValue)
+        //public IEnumerable<decimal> GetActiveTokenIds(string tokenValue)
+        //{
+        //    if (string.IsNullOrWhiteSpace(tokenValue))
+        //    {
+        //        throw new ArgumentException("Argument is null or whitespace", nameof(tokenValue));
+        //    }
+        //    var trimmed = tokenValue.Trim();
+        //    return ResolveActiveTokens().Where(x => (x.TOKENVALUE != null)
+        //        && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase)).Select(x => x.TOKENSTOREID);
+        //}
+
+        public TokensSnapshot GetTokensSnapshot(string tokenValue)
         {
-            if (string.IsNullOrWhiteSpace(tokenValue))
+            var activeTokenIds = new List<decimal>();
+            var matchedActiveTokens = new List<decimal>();
+            var matchedInactiveTokens = new List<decimal>();
+            var matchedValidTokens = new List<decimal>();
+            var tokenValidity = TokenValidity.Undefined;
+            var tokenValidityIds = new List<decimal>();
+            var tokenValueIsNullOrWhiteSpace = string.IsNullOrWhiteSpace(tokenValue);
+            var trimmed = tokenValue?.Trim();
+            bool valid;
+            var validTokenIds = new List<decimal>();
+            foreach (var entity in ResolveActiveTokens())
             {
-                throw new ArgumentException("Argument is null or whitespace", nameof(tokenValue));
+                valid = false;
+                activeTokenIds.Add(entity.TOKENSTOREID);
+                if (entity.NOTVALIDBEFORE.CompareTo(DateTime.Now) <= 0)
+                {
+                    valid = true;
+                    validTokenIds.Add(entity.TOKENSTOREID);
+                }
+                if (!tokenValueIsNullOrWhiteSpace 
+                    && !string.IsNullOrWhiteSpace(entity.TOKENVALUE)
+                    && entity.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase))
+                {
+                    if (!tokenValidityIds.Contains(entity.TOKENVALIDITYID))
+                    {
+                        tokenValidityIds.Add(entity.TOKENVALIDITYID);
+                    }                    
+                    matchedActiveTokens.Add(entity.TOKENSTOREID);
+                    if (valid)
+                    {
+                        matchedValidTokens.Add(entity.TOKENSTOREID);
+                    }
+                }
             }
-            var trimmed = tokenValue.Trim();
-            return ResolveActiveTokens().Where(x => (x.TOKENVALUE != null)
-                && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase)).Select(x => x.TOKENSTOREID);
-        }
-
-        public IEnumerable<decimal> GetValidTokenIds()
-        {
-            return ResolveActiveTokens().Where(x => x.NOTVALIDBEFORE.CompareTo(DateTime.Now) <= 0).Select(x => x.TOKENSTOREID);
-        }
-
-        public IEnumerable<decimal> GetValidTokenIds(string tokenValue)
-        {
-            if (string.IsNullOrWhiteSpace(tokenValue))
+            if (!tokenValueIsNullOrWhiteSpace)
             {
-                throw new ArgumentException("Argument is null or whitespace", nameof(tokenValue));
+                foreach (var entity in context.TOKEN_STORE.Where(x => (x.TOKENVALUE != null)
+                     && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase)))
+                {
+                    if (!matchedActiveTokens.Contains(entity.TOKENSTOREID))
+                    {
+                        if (!tokenValidityIds.Contains(entity.TOKENVALIDITYID))
+                        {
+                            tokenValidityIds.Add(entity.TOKENVALIDITYID);
+                        }
+                        matchedInactiveTokens.Add(entity.TOKENSTOREID);
+                    }
+                }
             }
-            var trimmed = tokenValue.Trim();
-            return ResolveActiveTokens().Where(x => (x.TOKENVALUE != null)
-                && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase)
-                && x.NOTVALIDBEFORE.CompareTo(DateTime.Now) <= 0).Select(x => x.TOKENSTOREID);
+            if (tokenValidityIds.Count == 1)
+            {
+                tokenValidity = GetTokenValidityById(tokenValidityIds[0]);
+            }
+            return new TokensSnapshot(activeTokenIds, validTokenIds, matchedActiveTokens, matchedInactiveTokens, matchedValidTokens, tokenValidity);
         }
+
+        //public IEnumerable<decimal> GetValidTokenIds()
+        //{
+        //    return ResolveActiveTokens().Where(x => x.NOTVALIDBEFORE.CompareTo(DateTime.Now) <= 0).Select(x => x.TOKENSTOREID);
+        //}
+
+        //public IEnumerable<decimal> GetValidTokenIds(string tokenValue)
+        //{
+        //    if (string.IsNullOrWhiteSpace(tokenValue))
+        //    {
+        //        throw new ArgumentException("Argument is null or whitespace", nameof(tokenValue));
+        //    }
+        //    var trimmed = tokenValue.Trim();
+        //    return ResolveActiveTokens().Where(x => (x.TOKENVALUE != null)
+        //        && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase)
+        //        && x.NOTVALIDBEFORE.CompareTo(DateTime.Now) <= 0).Select(x => x.TOKENSTOREID);
+        //}
 
         public void IncrementTokenAttempts(IEnumerable<decimal> tokenIds)
         {
@@ -122,37 +180,37 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public bool TokenExists(string tokenValue)
-        {
-            if (!string.IsNullOrWhiteSpace(tokenValue))
-            {
-                var trimmed = tokenValue.Trim();
-                return context.TOKEN_STORE.Any(x => (x.TOKENVALUE != null)
-                    && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase));
-            }
-            return false;
-        }
+        //public bool TokenExists(string tokenValue)
+        //{
+        //    if (!string.IsNullOrWhiteSpace(tokenValue))
+        //    {
+        //        var trimmed = tokenValue.Trim();
+        //        return context.TOKEN_STORE.Any(x => (x.TOKENVALUE != null)
+        //            && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase));
+        //    }
+        //    return false;
+        //}
 
-        public bool TryGetTokenValidity(string tokenValue, out TokenValidity tokenValidity)
-        {
-            tokenValidity = TokenValidity.Undefined;
-            if (!string.IsNullOrWhiteSpace(tokenValue))
-            {
-                var trimmed = tokenValue.Trim();
-                var validityIds = ResolveActiveTokens().Where(x => (x.TOKENVALUE != null)
-                    && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase)).Select(x => x.TOKENVALIDITYID).Distinct().ToList();
-                if (validityIds.Count <= 0)
-                {
-                    validityIds = context.TOKEN_STORE.Where(x => (x.TOKENVALUE != null)
-                    && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase)).Select(x => x.TOKENVALIDITYID).Distinct().ToList();
-                }
-                if (validityIds.Count == 1)
-                {
-                    tokenValidity = GetTokenValidityById(validityIds[0]);
-                }
-            }
-            return tokenValidity != TokenValidity.Undefined;
-        }
+        //public bool TryGetTokenValidity(string tokenValue, out TokenValidity tokenValidity)
+        //{
+        //    tokenValidity = TokenValidity.Undefined;
+        //    if (!string.IsNullOrWhiteSpace(tokenValue))
+        //    {
+        //        var trimmed = tokenValue.Trim();
+        //        var validityIds = ResolveActiveTokens().Where(x => (x.TOKENVALUE != null)
+        //            && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase)).Select(x => x.TOKENVALIDITYID).Distinct().ToList();
+        //        if (validityIds.Count <= 0)
+        //        {
+        //            validityIds = context.TOKEN_STORE.Where(x => (x.TOKENVALUE != null)
+        //            && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase)).Select(x => x.TOKENVALIDITYID).Distinct().ToList();
+        //        }
+        //        if (validityIds.Count == 1)
+        //        {
+        //            tokenValidity = GetTokenValidityById(validityIds[0]);
+        //        }
+        //    }
+        //    return tokenValidity != TokenValidity.Undefined;
+        //}
 
         public void UseToken(decimal tokenId)
         {
@@ -329,7 +387,7 @@ namespace EM.Entities.Repositories
                 MaxAttempts = entity.MAXATTEMPTS.ToInt(),
                 NotValidBefore = entity.NOTVALIDBEFORE,
                 TokenValidity = translator.TranslateTokenValidity(entity.TOKEN_VALIDITY.TOKENVALIDITYCODE),
-                TokenValue = entity.TOKENVALUE
+                TokenValue = entity.TOKENVALUE?.Trim()
             };
             return token;
         }
