@@ -14,7 +14,6 @@ using EM.DTO.Audits;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
-using EM.BusinessLogic.Audits;
 
 namespace EM.Services.Controllers
 {
@@ -305,7 +304,7 @@ namespace EM.Services.Controllers
             {
                 var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, string>>(filters) ??
                                           new Dictionary<string, string>();
-                var currentRecord = _auditTableRepository.GetCurrentRecord(nodeId, deserializedFilters);
+                var currentRecord = _auditTableRepository.GetCurrentRecord(nodeId, SessionVars.CompanyID, deserializedFilters);
                 return Request.CreateResponseMessage(currentRecord, currentRecord.Count);
             }
             catch (Exception ex)
