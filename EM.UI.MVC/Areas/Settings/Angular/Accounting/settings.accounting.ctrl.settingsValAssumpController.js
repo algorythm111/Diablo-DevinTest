@@ -1,9 +1,10 @@
 ﻿(function () {
     angular.module('settings.accounting').controller('settingsValAssumpController', ctrlFn);
 
-    ctrlFn.$inject = ["accountingSvc", "$scope", "$timeout", "$localStorage", "roleEnum"];
-    function ctrlFn(accountingSvc, $scope, $timeout, $localStorage, roleEnum) {
+    ctrlFn.$inject = ["accountingSvc", "$scope", "$timeout", "$localStorage", "roleEnum", "uiAlertsService"];
+    function ctrlFn(accountingSvc, $scope, $timeout, $localStorage, roleEnum, uiAlertsService) {
         var vm = this;
+        uiAlertsService.clearAlerts();
 
         accountingSvc.isInitialized.initialized = true;
         vm.expectedTermSection = {};
