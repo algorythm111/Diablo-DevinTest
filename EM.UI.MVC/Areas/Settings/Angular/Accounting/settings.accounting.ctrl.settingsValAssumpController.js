@@ -4,7 +4,7 @@
     ctrlFn.$inject = ["accountingSvc", "$scope", "$timeout", "$localStorage", "roleEnum", "uiAlertsService"];
     function ctrlFn(accountingSvc, $scope, $timeout, $localStorage, roleEnum, uiAlertsService) {
         var vm = this;
-        uiAlertsService.alerts = [];
+        uiAlertsService.clearAlerts();
 
         accountingSvc.isInitialized.initialized = true;
         vm.expectedTermSection = {};

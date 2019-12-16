@@ -6,7 +6,7 @@
 
     function controllerFn(uiAlertsService, $q, $scope, validationService, deleteService, $localStorage, $location, $http, accountingSvc, reportPopupSvc) {
         var vm = this;
-        uiAlertsService.alerts = [];
+        uiAlertsService.clearAlerts();
 
 		vm.dateRanges = {
             M: 'Monthly',

@@ -7,7 +7,7 @@
 
     function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state, roleEnum) {
         var vm = this;
-        uiAlertsService.alerts = [];
+        uiAlertsService.clearAlerts();
 
         // if current role is ESPP, disable some fields in accounting setup page
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
