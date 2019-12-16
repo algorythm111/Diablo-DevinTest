@@ -692,6 +692,7 @@ namespace EM.Tests.RepositoryTests
             decimal newLimitPrice = 10;
             string suid = "suid";
             string host = "host";
+            double fmv = 10;
             RoleEnum role = RoleEnum.Employee;
             var order = new Order()
             {
@@ -710,7 +711,8 @@ namespace EM.Tests.RepositoryTests
                 },
                 ACTION = OrderActionType.GoodTillCancelled,
                 ORDEREXPIRATIONDATE = DateTime.Now.AddDays(10),
-                REQUESTEDLIMITPRICE = originalLimitPrice
+                REQUESTEDLIMITPRICE = originalLimitPrice,
+                REQUESTEDSHAREQUANTITY = 100
             };
             DateTime exchangeNextOpenDate = DateTime.Now.AddDays(1);
             CompanyBroker brokerSetup = new CompanyBroker()
@@ -736,10 +738,11 @@ namespace EM.Tests.RepositoryTests
             var uut = GetMockedOrderRepository(order, DateTime.Now, brokerSetup, null, null, fixSvc);
             uut.CheckIfLimitPriceCanBeChanged(order, brokerSetup, exchangeNextOpenDate, role).Returns((string)null);
             uut.GetLimitPriceValidation(order, brokerSetup, newLimitPrice).Returns((string)null);
+            uut.ValidateMaxTransactionLimitForExistingOrders(brokerSetup, order.REQUESTEDSHAREQUANTITY, newLimitPrice, fmv).Returns((string)null);
             uut.When(x => x.UpdateOrderFromModel(order)).DoNotCallBase();
 
             // act
-            var result = uut.ChangeLimitOrder(host, suid, orderId, companyId, eqHolderId, role, newLimitPrice);
+            var result = uut.ChangeLimitOrder(host, suid, orderId, companyId, eqHolderId, role, newLimitPrice, fmv);
 
             // assert
             Assert.True(result.Success);
@@ -926,6 +929,79 @@ namespace EM.Tests.RepositoryTests
 
             // assert
             Assert.NotNull(result);
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(true, 1000, 10, 0, 10)]
+        [InlineData(true, 1000, 10, 10, 0)]
+        [InlineData(true, 1000, 10, 10, 100)]
+        [InlineData(false, 1000, 1000, 0, 10)]
+        [InlineData(false, 1000, 1000, 10, 0)]
+        [InlineData(false, 1000, 1000, 10, 100)]
+        public void ValidateMaxTransactionLimitForNewOrders(bool useDollarForMaxAmount, decimal maxTransactionAmount, decimal requestedShares, decimal limitPrice, double fmv)
+        {
+            // arrange
+            var brokerSetup = new CompanyBroker
+            {
+                UserDollarForMaxAmount = useDollarForMaxAmount,
+                MaxTransactionAmount = maxTransactionAmount
+            };
+
+            // act
+            var uut = new OrderRepository(null, null, null, null);
+            var result = uut.ValidateMaxTransactionLimitForNewOrders(brokerSetup, requestedShares, limitPrice, fmv);
+
+            // assert
+            Assert.Null(result);
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(true, 1000, 10, 0, 1000)]
+        [InlineData(true, 1000, 10, 1000, 1000)]
+        [InlineData(true, 1000, 10, 1000, 0)]
+        [InlineData(false, 1000, 10000, 1000, 0)]
+        [InlineData(false, 1000, 10000, 0, 0)]
+        [InlineData(false, 1000, 10000, 0, 1000)]
+        public void ValidateMaxTransactionLimitForNewOrders_Invalid(bool useDollarForMaxAmount, decimal maxTransactionAmount, decimal requestedShares, decimal limitPrice, double fmv)
+        {
+            // arrange
+            var brokerSetup = new CompanyBroker
+            {
+                UserDollarForMaxAmount = useDollarForMaxAmount,
+                MaxTransactionAmount = maxTransactionAmount
+            };
+
+            // act
+            var uut = new OrderRepository(null, null, null, null);
+            var result = uut.ValidateMaxTransactionLimitForNewOrders(brokerSetup, requestedShares, limitPrice, fmv);
+
+            // assert
+            Assert.NotNull(result);
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(true, 1000, 1000, 1000, 1000)]
+        [InlineData(false, 1000, 1000, 0, 10)]
+        [InlineData(false, 1000, 1000, 10, 0)]
+        [InlineData(false, 1000, 1000, 10, 100)]
+        public void ValidateMaxTransactionLimitForExistingOrders(bool useDollarForMaxAmount, decimal maxTransactionAmount, decimal requestedShares, decimal limitPrice, double fmv)
+        {
+            // arrange
+            var brokerSetup = new CompanyBroker
+            {
+                UserDollarForMaxAmount = useDollarForMaxAmount,
+                MaxTransactionAmount = maxTransactionAmount
+            };
+
+            // act
+            var uut = new OrderRepository(null, null, null, null);
+            var result = uut.ValidateMaxTransactionLimitForExistingOrders(brokerSetup, requestedShares, limitPrice, fmv);
+
+            // assert
+            Assert.Null(result);
         }
 
         private static OrderRepository GetMockedOrderRepository(
