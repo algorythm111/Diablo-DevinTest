@@ -92,7 +92,6 @@ namespace EM.Entities.Companies
             EMS_TRANSACTION = new HashSet<EMS_TRANSACTION>();
             EMS_VENDOR_COMPANY = new HashSet<EMS_VENDOR_COMPANY>();
             BS__EMS_VESTING_SCHEDULE = new HashSet<BS__EMS_VESTING_SCHEDULE>();
-            EMS_VESTING_SCHEDULE = new HashSet<EMS_VESTING_SCHEDULE>();
             BS__EMS_VESTING_TEMPLATE = new HashSet<BS__EMS_VESTING_TEMPLATE>();
             EMS_WEB_SITE_TIMEOUT = new HashSet<EMS_WEB_SITE_TIMEOUT>();
             EMS_WORKFLOW_EMAIL = new HashSet<EMS_WORKFLOW_EMAIL>();
@@ -602,8 +601,6 @@ namespace EM.Entities.Companies
         public virtual ICollection<EMS_VENDOR_COMPANY> EMS_VENDOR_COMPANY { get; set; }
 
         public virtual ICollection<BS__EMS_VESTING_SCHEDULE> BS__EMS_VESTING_SCHEDULE { get; set; }
-
-        public virtual ICollection<EMS_VESTING_SCHEDULE> EMS_VESTING_SCHEDULE { get; set; }
 
         public virtual ICollection<BS__EMS_VESTING_TEMPLATE> BS__EMS_VESTING_TEMPLATE { get; set; }
 

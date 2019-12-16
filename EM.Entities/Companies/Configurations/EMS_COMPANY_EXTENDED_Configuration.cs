@@ -520,6 +520,10 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.ENABLEAUDITUI)
+                .IsFixedLength()
+                .IsUnicode(false);
+
         }
     }
 }

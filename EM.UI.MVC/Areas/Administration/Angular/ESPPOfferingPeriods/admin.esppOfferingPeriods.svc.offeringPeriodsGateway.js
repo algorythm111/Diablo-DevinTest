@@ -442,8 +442,13 @@
         me.getCanProceedWithPurchase = function (offeringPeriodId, purchasePeriodId) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/purchaseperiods/:purchasePeriodId/purchases/canproceedwithpurchase',
                 { offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId }, false);
-            return resource.query().$promise;;
+            return resource.query().$promise;
         };
 
+        me.hasActiveLots = function (equityHolderId, sourceId) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/longshares/hasActiveLots',
+                { equityholderId: equityHolderId, sourceId: sourceId });
+            return resource.query().$promise;
+        };
     }
 })();

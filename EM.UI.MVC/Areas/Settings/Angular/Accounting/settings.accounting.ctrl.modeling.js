@@ -5,7 +5,9 @@
     controllerFn.$inject = ["uiAlertsService", "$q", "$scope", "validationService", "deleteService", "$localStorage", "$location", "$http", "accountingSvc", "reportPopupSvc"];
 
     function controllerFn(uiAlertsService, $q, $scope, validationService, deleteService, $localStorage, $location, $http, accountingSvc, reportPopupSvc) {
-		var vm = this;
+        var vm = this;
+        uiAlertsService.clearAlerts();
+
 		vm.dateRanges = {
             M: 'Monthly',
             Q: 'Quarterly',

@@ -1,21 +1,31 @@
 ﻿using System.Collections.Generic;
+using EM.BusinessLogic.Audits;
+using EM.DTO.Audits;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IAuditTableRepository
     {
-        List<dynamic> GetAuditTableLookups(int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
-        int GetAuditTableLookupsCount(Dictionary<string, List<string>> filters = null);
+        List<dynamic> GetDeveloperOperationsAuditTableLookups(int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
+        int GetDeveloperOperationsAuditTableLookupsCount(Dictionary<string, List<string>> filters = null);
 
 
-        List<dynamic> GetAuditTableRecords(string tableName, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
-        int GetAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null);
+        List<dynamic> GetDeveloperOperationsAuditTableRecords(string tableName, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
+        List<dynamic> GetAuditTableRecords(int pageSize, int page, int nodeId, int companyId, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
+        
+        int GetDeveloperOperationsAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null);
+        int GetAuditTableRecordsCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null);
+        List<AuditTabCount> GetOpenTabCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null);
 
-        dynamic GetAuditTableDetail(int auditId);
+        dynamic GetDeveloperOperationsAuditTableDetail(int auditId);
 
-        List<dynamic> GetWebsiteLogRecords(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
-        int GetWebsiteLogRecordsCount(int companyId, Dictionary<string, List<string>> filters = null);
+        List<dynamic> GetDeveloperOperationsWebsiteLogRecords(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
+        int GetDeveloperOperationsWebsiteLogRecordsCount(int companyId, Dictionary<string, List<string>> filters = null);
 
         IDictionary<int, string> GetCompanies();
+        List<AuditSection> GetAuditTypes();
+        AuditSection GetAuditType(int? auditTypeId);
+        List<dynamic> GetColumns(string auditTableName);
+        List<dynamic> GetCurrentRecord(int nodeId, int companyId, Dictionary<string, string> filters);
     }
 }

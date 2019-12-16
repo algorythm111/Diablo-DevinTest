@@ -1,0 +1,59 @@
+﻿@{
+    ViewBag.Title = "Audit Logs";
+    Layout = "~/Areas/Reports/Views/Shared/_AuditHistoryLayout.cshtml";
+}
+
+<div id="reports.audit">
+    <div ng-controller="reportAuditHeaderController as headerCtrl">
+        <div ng-if="headerCtrl.enableAuditUI">
+            <div class="container-fluid title-bar-container">
+
+                <div class="row title-bar static-first-row">
+                    <div class="col-sm-4 pull-left">
+                        <h1>
+                            <span class="disabled-gray">AUDIT LOGS</span>
+                        </h1>
+                    </div>
+                </div>
+
+                <div class="row static-third-row">
+                    <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                        <form-alert class="borderless"></form-alert>
+                    </div>
+                </div>
+
+                <div class="row static-second-row">
+                    <div class="col-sm-12">
+                        <ul class="nav nav-tabs nav-tabs-title float-left" role="tablist">
+                            <li role="presentation">
+                                <a id="filters" role="tab" ng-class="headerCtrl.service.currentState.includes('Filters') ? 'tab-title-active': ''" ng-click="headerCtrl.service.previousStep()">1. SET FILTERS</a>
+                            </li>
+                            <li role="presentation">
+                                <a id="records" role="tab" ng-class="headerCtrl.service.currentState.includes('Records') ? 'tab-title-active': ''">2. VIEW RECORDS</a>
+                            </li>
+                        </ul>
+                        <button type="button"
+                                class="btn btn-default ng-cloak"
+                                ng-disabled="headerCtrl.service.currentState.includes('Filters')"
+                                ng-click="headerCtrl.service.previousStep()">
+                            CHANGE FILTERS
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="container-fluid container-fluid-padded static-header-view-container">
+                <treasure-overlay-spinner active="!headerCtrl.service.isInitialized">
+                    <div class="row">
+                        <div class="col-sm-12">
+
+                            <div ui-view></div>
+
+                        </div>
+                    </div>
+                </treasure-overlay-spinner>
+            </div>
+        </div>
+    </div>
+</div>

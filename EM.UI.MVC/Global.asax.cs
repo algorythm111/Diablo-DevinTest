@@ -35,6 +35,8 @@ namespace EM.UI.MVC
             // bootstrap data
             Bootstrapper.Initialize();
 
+            System.Web.Helpers.AntiForgeryConfig.SuppressXFrameOptionsHeader = true;
+
         }
 
         protected void Application_BeginRequest()

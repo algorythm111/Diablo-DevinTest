@@ -1,0 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.DTO.LongShares
+{
+    public class UpdateLongSharesOrderDto
+    {
+        public decimal OrderId { get; set; }
+        public decimal NewLimitPrice { get; set; }
+    }
+}

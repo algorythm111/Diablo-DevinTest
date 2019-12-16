@@ -1,4 +1,6 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
+using EM.BusinessLogic.Audits;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -6,82 +8,236 @@ namespace EM.Tests.RepositoryTests
     public class AuditTableRepositoryTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableLookups001Test()
         {
-            var a = AuditTableRepository.GetAuditTableLookups(5, 1);
+            var a = AuditTableRepository.GetDeveloperOperationsAuditTableLookups(5, 1);
             Assert.NotNull(a);
         }
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableLookups002Test()
         {
-            var a = AuditTableRepository.GetAuditTableLookups(5, 2);
+            var a = AuditTableRepository.GetDeveloperOperationsAuditTableLookups(5, 2);
             Assert.NotNull(a);
         }
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableLookupsCountTest()
         {
-            var a = AuditTableRepository.GetAuditTableLookupsCount();
+            var a = AuditTableRepository.GetDeveloperOperationsAuditTableLookupsCount();
             Assert.True(a > 0);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableRecords001Test()
         {
-            var a = AuditTableRepository.GetAuditTableRecords("AH_RS_AWARD_CANCELLATION", 5, 1);
+            var a = AuditTableRepository.GetDeveloperOperationsAuditTableRecords("AH_RS_AWARD_CANCELLATION", 5, 1);
             Assert.NotNull(a);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableRecords002Test()
         {
-            var a = AuditTableRepository.GetAuditTableRecords("AH_RS_AWARD_CANCELLATION", 5, 2);
+            var a = AuditTableRepository.GetDeveloperOperationsAuditTableRecords("AH_RS_AWARD_CANCELLATION", 5, 2);
             Assert.NotNull(a);
         }
 
+
         [Fact]
-        public void GetAuditTableRecordsCountTest()
+        [Trait("Category", "Unit Test")]
+        public void GetDeveloperOptionsAuditTableRecordsCountTest()
         {
-            var a = AuditTableRepository.GetAuditTableRecordsCount("AH_RS_AWARD_CANCELLATION");
+            var a = AuditTableRepository.GetDeveloperOperationsAuditTableRecordsCount("AH_RS_AWARD_CANCELLATION");
             Assert.True(a > 0);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetAuditTableDetailTest()
         {
-            var a = AuditTableRepository.GetAuditTableRecords("AH_RS_AWARD_CANCELLATION", 1, 1).FirstOrDefault();
+            var a = AuditTableRepository.GetDeveloperOperationsAuditTableRecords("AH_RS_AWARD_CANCELLATION", 1, 1).FirstOrDefault();
             if (a != null)
             {
-                var detail = AuditTableRepository.GetAuditTableDetail((int)a.AUDID);
+                var detail = AuditTableRepository.GetDeveloperOperationsAuditTableDetail((int)a.AUDID);
                 Assert.NotNull(detail);
             }
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetWebsiteLogRecords001Test()
         {
-            var a = AuditTableRepository.GetWebsiteLogRecords(152504, 5, 1);
+            var a = AuditTableRepository.GetDeveloperOperationsWebsiteLogRecords(152504, 5, 1);
             Assert.NotNull(a);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetWebsiteLogRecords002Test()
         {
-            var a = AuditTableRepository.GetWebsiteLogRecords(152504, 5, 2);
+            var a = AuditTableRepository.GetDeveloperOperationsWebsiteLogRecords(152504, 5, 2);
             Assert.NotNull(a);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetWebsiteLogRecordsCountTest()
         {
-            var a = AuditTableRepository.GetWebsiteLogRecordsCount(152504);
+            var a = AuditTableRepository.GetDeveloperOperationsWebsiteLogRecordsCount(152504);
             Assert.True(a > 0);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GetCompaniesTest()
         {
             var c = AuditTableRepository.GetCompanies();
             Assert.NotNull(c);
         }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetColumnsTest()
+        {
+            var rec = AuditTableRepository.GetColumns("ah_rs_award");
+            Assert.NotNull(rec);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetAuditTableRecordsCountTest001()
+        {
+            var rec = AuditTableRepository.GetAuditTableRecordsCount(2, 153752);
+            Assert.NotNull(rec);
+            Assert.True(rec > 0);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetAuditTableRecordsCountTest002()
+        {
+            var filters = new Dictionary<string, List<string>>();
+            filters.Add("ahloginid", new List<string> {"verylongloginidwhichcannotbefoundanywhereamirightandthisisanegativetest"});
+            filters.Add("ahcompanyname", new List<string> {"verylongcompanynamewhichcannotbefoundanywhereamirightandthisisanegativetest"});
+
+            var rec = AuditTableRepository.GetAuditTableRecordsCount(2, 153752, filters);
+            Assert.NotNull(rec);
+            Assert.True(rec == 0);
+        }
+
+
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetAuditTableRecordsTest001()
+        {
+
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 1, 153752);
+            Assert.NotNull(rec);
+            Assert.True(rec.Count == 5);
+
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetAuditTableRecordsFilterTest002()
+        {
+            var filters = new Dictionary<string, List<string>>();
+            filters.Add("equityholdercode", new List<string> {"IS4210"});
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 1, 153752, filters);
+            Assert.NotNull(rec);
+            Assert.True(rec.Count > 0);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetAuditTableRecordTest003()
+        {
+
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 2, 153752);
+            Assert.NotNull(rec);
+            Assert.True(rec.Count == 5);
+
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetAuditTableRecordsWithFilterTest004()
+        {
+
+            var filters = new Dictionary<string, List<string>>();
+            filters.Add("awardnumber", new List<string> {"IS4500"});
+            
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 2, 153752, filters);
+            Assert.NotNull(rec);
+            Assert.True(rec.Count > 0);
+
+        }
+
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetAuditTableRecordsJoinTest005()
+        {
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 7, 153752);
+            Assert.NotNull(rec);
+            Assert.True(rec.Count == 5);
+
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetAuditTableRecordsJoinTestFilter006()
+        {
+
+            var filters = new Dictionary<string, List<string>>();
+            filters.Add("vestingscheduleid", new List<string> {"13692403"});
+            filters.Add("segmentid", new List<string> {"1"});
+
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 7, 153752, filters);
+            Assert.NotNull(rec);
+            Assert.True(rec.Count > 0);
+
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetOpenTabCountTestAwards007()
+        {
+            var data = AuditTableRepository.GetOpenTabCount(2, 153752);
+            Assert.NotNull(data);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetOpenTabCountGrantsTest008()
+        {
+            var data = AuditTableRepository.GetOpenTabCount(8, 153752);
+            Assert.NotNull(data);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetOpenTabCountAllTest009()
+        {
+            var data = AuditTableRepository.GetOpenTabCount(1, 153752);
+            Assert.NotNull(data);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetOpenTabCountTestWithFilters010()
+        {
+
+            var filters = new Dictionary<string, List<string>>();
+            filters.Add("ahloginid", new List<string> {"tl"});
+            
+            var data = AuditTableRepository.GetOpenTabCount(2, 153752, filters);
+            Assert.NotNull(data);
+        }
+
     }
 }

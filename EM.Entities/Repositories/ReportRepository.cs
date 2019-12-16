@@ -2747,6 +2747,7 @@ namespace EM.Entities.Repositories
                 report.IsInteractive = entity.IsInteractive;
                 report.IsReportBatchable = isReportBatchable;
                 report.IsCustomizable = !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive) || entity.HasReportURL);
+                report.ReportOrigin = (entity.IsInteractive ? "Custom" : entity.IsCustomBirt == "Y" ? "Interactive" : (!isReportBatchable && entity.ReportCode.Contains("USER")) ? "Report Builder" : "Standard");
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
                     string[] awards = entity.AwardTypes.Split(',');
@@ -3551,7 +3552,7 @@ namespace EM.Entities.Repositories
             result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
 
-            result.BuildReportResultWithFilterGraph(filterGraph, companyId);
+            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters);
 
             // create batch report ln 1148 ems_reports_launch_page
             var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];
@@ -3579,6 +3580,8 @@ namespace EM.Entities.Repositories
                 result.Errors = saveBatchReportResult.Errors;
                 return result;
             }
+
+            SaveFilterStringForReportHeader(sessionId, result.Report.ReportCode, result.SelectedParameters);
 
             // create batch
 
@@ -4016,6 +4019,7 @@ namespace EM.Entities.Repositories
 
             #endregion
 
+            SaveFilterStringForReportHeader(sessionId, result.Report.ReportCode, result.SelectedParameters);
 
             #region LoadColumnInformation
 
@@ -4384,6 +4388,8 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
+            SaveFilterStringForReportHeader(sessionId, result.Report.ReportCode, result.SelectedParameters);
+            
             // create batch
 
             var batchEntry = new BatchReportEntry(result.Report);
@@ -5394,6 +5400,7 @@ namespace EM.Entities.Repositories
                     case "deploymentcontext":
                     case "userid":
                     case "roleid":
+                    case "headertext":
                         continue;
                     case "reportcode":
                         nameValues.Add("Report Name", result.Report.Name);

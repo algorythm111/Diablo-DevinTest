@@ -25,6 +25,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -141,6 +142,12 @@
     <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="Audits\AuditJoinInfo.cs" />
+    <Compile Include="Audits\AuditParam.cs" />
+    <Compile Include="Audits\AuditNode.cs" />
+    <Compile Include="Audits\AuditSection.cs" />
+    <Compile Include="Audits\AuditTabCount.cs" />
+    <Compile Include="Audits\AuditType.cs" />
     <Compile Include="Awards\AwardAndOption.cs" />
     <Compile Include="Awards\AwardOptionFactory.cs" />
     <Compile Include="Awards\AwardOptions.cs" />
@@ -265,7 +272,6 @@
     <Compile Include="DomainServices\SendgridSandbox.cs" />
     <Compile Include="Enums\FIXEngineReturnCode.cs" />
     <Compile Include="Enums\FixTransactionType.cs" />
-    <Compile Include="Enums\OrderCancelReasonCode.cs" />
     <Compile Include="Companies\Enums\RoundingTreatment.cs" />
     <Compile Include="Equityholders\EquityHolderAccount.cs" />
     <Compile Include="Equityholders\ParticipantAdvisor.cs" />
@@ -372,6 +378,7 @@
     <Compile Include="Features\Enums\FeatureCode.cs" />
     <Compile Include="Features\Feature.cs" />
     <Compile Include="Features\IsFeatureEnabledResult.cs" />
+    <Compile Include="Helpers\CustomDateTimeConverterDateOnly.cs" />
     <Compile Include="Home\DashboardMessage.cs" />
     <Compile Include="Common\Enums\CommonDateType.cs" />
     <Compile Include="Home\Enums\WidgetEnum.cs" />
@@ -452,6 +459,7 @@
     <Compile Include="Interfaces\IFIXService.cs" />
     <Compile Include="Interfaces\ISendgrid.cs" />
     <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IOrderRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISeedCapitalPaymentsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesRepository.cs" />
@@ -493,6 +501,8 @@
     <Compile Include="Interfaces\Persistence\ISeedCapitalTransactionRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISessionInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IUserManagementRepository.cs" />
+    <Compile Include="Interfaces\Results\IGetLongShareOrderResult.cs" />
+    <Compile Include="Interfaces\Results\IGetLongSharesForSaleResult.cs" />
     <Compile Include="Interfaces\Results\ILotSaleReviewResult.cs" />
     <Compile Include="Interfaces\Results\ILotSaleSubmittedResult.cs" />
     <Compile Include="Interfaces\Results\ISaveAwardsProcessingResult.cs" />
@@ -501,6 +511,8 @@
     <Compile Include="Interfaces\Results\ISavePerformanceEventsProcessingResult.cs" />
     <Compile Include="Interfaces\Results\ISaveUserAccountResult.cs" />
     <Compile Include="Interfaces\Results\ISaveVolatilityRateResult.cs" />
+    <Compile Include="Interfaces\Services\ILongSharesLotUpdateManager.cs" />
+    <Compile Include="Interfaces\Services\ILongSharesLotUpdateManagerFactory.cs" />
     <Compile Include="Interfaces\Services\ISeedCapitalCalculatorService.cs" />
     <Compile Include="Interfaces\Validation\IDividendValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IESPPValidationRepository.cs" />
@@ -514,7 +526,6 @@
     <Compile Include="LongShares\AccountSecurity.cs" />
     <Compile Include="LongShares\BalanceAndPositions.cs" />
     <Compile Include="LongShares\BrokerFeeTier.cs" />
-    <Compile Include="LongShares\CancelFixResult.cs" />
     <Compile Include="LongShares\CoverData.cs" />
     <Compile Include="LongShares\CoverResponse.cs" />
     <Compile Include="LongShares\DepositConfResult.cs" />
@@ -529,8 +540,12 @@
     <Compile Include="LongShares\Enums\ResultCodes.cs" />
     <Compile Include="LongShares\Enums\LotEventStatus.cs" />
     <Compile Include="LongShares\Enums\LotEventType.cs" />
+    <Compile Include="LongShares\Enums\SaleAmountUnits.cs" />
     <Compile Include="LongShares\Holding.cs" />
+    <Compile Include="LongShares\LongShareOrder.cs" />
+    <Compile Include="LongShares\LongShareOrdersApiResponse.cs" />
     <Compile Include="LongShares\LongSharesDetailPptDto.cs" />
+    <Compile Include="LongShares\LongSharesForSalePptResponse.cs" />
     <Compile Include="LongShares\LongSharesSaleLot.cs" />
     <Compile Include="LongShares\LongSharesLotPptDto.cs" />
     <Compile Include="LongShares\LongSharesPptResponse.cs" />
@@ -544,6 +559,7 @@
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
     <Compile Include="LongShares\RSSaleRequests.cs" />
     <Compile Include="LongShares\RSReleaseRequest.cs" />
+    <Compile Include="LongShares\RSSaleResponse.cs" />
     <Compile Include="LongShares\RSSalesConfirmationRequests.cs" />
     <Compile Include="LongShares\RSSalesConfirmation.cs" />
     <Compile Include="LongShares\RSSalesConfirmationResponse.cs" />
@@ -583,6 +599,15 @@
     <Compile Include="Notifications\RenderedEmail.cs" />
     <Compile Include="Notifications\TypeCodeData\Onboarding.cs" />
     <Compile Include="Notifications\Validation\NotificationTokenValidator.cs" />
+    <Compile Include="Orders\CompanyBroker.cs" />
+    <Compile Include="Orders\CancelOrderResult.cs" />
+    <Compile Include="Orders\ChangeLimitOrderResult.cs" />
+    <Compile Include="Orders\Enums\LimitOrderChangeType.cs" />
+    <Compile Include="Orders\Enums\StockExchange.cs" />
+    <Compile Include="Orders\FixOrder.cs" />
+    <Compile Include="Orders\FixOrderLog.cs" />
+    <Compile Include="Orders\Order.cs" />
+    <Compile Include="Orders\OrderServiceConstProvider.cs" />
     <Compile Include="PartnerIntegration\Partner.cs" />
     <Compile Include="PerformanceMonitor\BdbiDailyDetail.cs" />
     <Compile Include="PerformanceMonitor\BdbiCacheLoads.cs" />
@@ -653,6 +678,7 @@
       <DependentUpon>Reference.svcmap</DependentUpon>
     </Compile>
     <Compile Include="Services\SeedCapitalCalculatorService.cs" />
+    <Compile Include="TokenStore\TokensSnapshot.cs" />
     <Compile Include="TokenStore\Token.cs" />
     <Compile Include="TokenStore\Enums\TokenValidity.cs" />
     <Compile Include="TokenStore\Validation\TokenValidator.cs" />
@@ -1357,6 +1383,7 @@
   <ItemGroup>
     <WCFMetadataStorage Include="Service References\FIXServiceReference\" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

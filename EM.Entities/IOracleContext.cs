@@ -32,6 +32,7 @@ using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
+using EM.Entities.Audits;
 
 namespace EM.Entities
 {
@@ -211,8 +212,6 @@ namespace EM.Entities
         DbSet<EMS_DEU_CANCELLATION> EMS_DEU_CANCELLATIONS { get; set; }
         DbSet<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGES { get; set; }
         DbSet<EMS_EXPECTED_VEST_FACTOR> EMS_EXPECTED_VEST_FACTORS { get; set; }
-        DbSet<EMS_VESTING_SCHEDULE> EMS_VESTING_SCHEDULES { get; set; }
-        DbSet<EMS_VESTING_SCHEDULE_SEGMENT> EMS_VESTING_SCHEDULE_SEGMENTS { get; set; }
         DbSet<EMS_EQUITYHOLDER> EMS_EQUITYHOLDERS { get; set; }
         DbSet<EMS_EQUITYHOLDER_ADVISOR> EMS_EQUITYHOLDER_ADVISORS { get; set; }
         DbSet<EMS_EQUITYHOLDER_DATA> EMS_EQUITYHOLDER_DATA { get; set; }
@@ -459,6 +458,9 @@ namespace EM.Entities
         DbSet<EMS_SCHEMA_PROPERTY_MAST_VALUE> EMS_SCHEMA_PROPERTY_MAST_VALUE { get; set; }
         DbSet<TOKEN_STORE> TOKEN_STORE { get; set; }
         DbSet<TOKEN_VALIDITY> TOKEN_VALIDITY { get; set; }
+        DbSet<AH_AUDIT_TYPE> AH_AUDIT_TYPE { get; set; }
+        DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
+        DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
 
         // Seed Capital related DbSet properties
         DbSet<EmsSeedCapital>                 SeedCapital               { get; set; }

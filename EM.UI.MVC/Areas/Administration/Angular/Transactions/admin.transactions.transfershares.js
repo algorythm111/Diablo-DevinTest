@@ -18,6 +18,8 @@
         vm.selectedUsers = [];
         vm.isAddToListDisabled = false;
         vm.noMoreTransferAllowed = false;
+        vm.isTransferBeforeIssue = false;
+        vm.issueDate;
 
         vm.addSelectedUsersToReceiversList = function () {
             vm.selectedUsers.forEach(function (user) {
@@ -32,6 +34,19 @@
 
             var isAllSharesGreaterThan0 = isAllSharesGreaterThanZero(vm.shareReceivers);
             var alert;
+            if (vm.isTransferBeforeIssue) {
+	            uiAlertsService.clearAlerts();
+	            alert = {
+		            type: "danger",
+		            message: "The transfer date " +
+			            vm.transferDate.toLocaleDateString() +
+			            " cannot be before the issue date " +
+			            vm.issueDate.toLocaleDateString() +
+			            "."
+	            };
+                uiAlertsService.addNewAlert(alert);
+                return;
+            }
             if (vm.shareReceivers.length > 0 && vm.sharesRunningTotal <= vm.selectedTransaction.sharesIssued && isAllSharesGreaterThan0) {
                 vm.transactionSvc.isInitialized.initialized = false;
                 uiAlertsService.clearAlerts();
@@ -123,7 +138,21 @@
             filters["issueDate"] = [vm.transferDate];
             var transactionPromise = vm.transactionSvc.getFilteredSecurityTransaction(1, filters);
             transactionPromise.then(function(result) {
-                vm.selectedTransaction = result.data[0];
+	            vm.selectedTransaction = result.data[0];
+	            vm.issueDate = new Date(vm.selectedTransaction.issueDate);
+                vm.isTransferBeforeIssue = vm.transferDate < vm.issueDate;
+                if (vm.isTransferBeforeIssue) {
+	                uiAlertsService.clearAlerts();
+	                var alert = {
+		                type: "danger",
+		                message: "The transfer date " +
+			                vm.transferDate.toLocaleDateString() +
+			                " cannot be before the issue date " +
+                            vm.issueDate.toLocaleDateString() +
+			                "."
+	                };
+	                uiAlertsService.addNewAlert(alert);
+                }
             });
             transactionPromise.catch(function (response) {
                 uiAlertsService.clearAlerts();

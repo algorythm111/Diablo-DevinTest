@@ -202,7 +202,8 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Gets the equity holder ID from the equity holder code
         /// </summary>
-        /// <param name="equityholderCode">EquityholderID</param>
+        /// <param name="equityholderCode">Equity holder code</param>
+        /// <param name="caseInsensitive">Whether comparison of equity holder code should be case insensitive (default is false)</param>case Insensitive
         /// <returns>int</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
@@ -210,9 +211,9 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("byCode")]
         [ResponseType(typeof(int))]
-        public HttpResponseMessage GetEquityholder([FromUri] string equityholderCode)
+        public HttpResponseMessage GetEquityholder([FromUri] string equityholderCode, [FromUri] bool caseInsensitive = false)
         {
-            var equityholder = _equityHolderRepository.FindByEquityholderCode(SessionVars.CompanyID, equityholderCode);
+            var equityholder = _equityHolderRepository.FindByEquityholderCode(SessionVars.CompanyID, equityholderCode, caseInsensitive);
             if (equityholder.Id > 0)
             {
                 return Request.CreateResponse(HttpStatusCode.OK, equityholder.Id);

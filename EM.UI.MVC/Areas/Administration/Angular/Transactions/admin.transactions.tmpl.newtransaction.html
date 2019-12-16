@@ -282,17 +282,17 @@
                                 <div class="form-inline">
                                     <div class="radio radio-primary">
                                         <input type="radio" id="modeled" name="modeled" value="modeled" ng-model="ctrl.exercise.exerciseStatus" required="required"
-                                               element-modifier="inputValModifier" />
+                                               element-modifier="inputValModifier" ng-change="ctrl.getQuote()"/>
                                         <label for="modeled">Modeled</label>
                                     </div>
                                     <div class="radio radio-primary">
                                         <input type="radio" id="transacted" name="transacted" value="transacted" ng-model="ctrl.exercise.exerciseStatus" required="required"
-                                               element-modifier="inputValModifier" />
+                                               element-modifier="inputValModifier" ng-change="ctrl.getQuote()"/>
                                         <label for="transacted">Transacted</label>
                                     </div>
                                     <div class="radio radio-primary">
                                         <input type="radio" id="settled" name="settled" value="settled" ng-model="ctrl.exercise.exerciseStatus" required="required"
-                                               element-modifier="inputValModifier" />
+                                               element-modifier="inputValModifier" ng-change="ctrl.getQuote()"/>
                                         <label for="settled">Settled</label>
                                     </div>
                                 </div>
@@ -403,7 +403,7 @@
                     <div class="row">
                         <div class="col-sm-2">
                             <div class="form-group">
-                                <label for="fmvForExerciseDate" class="form-label">FMV FOR EXERCISE DATE</label>
+                                <label for="fmvForExerciseDate" class="form-label">FMV FOR EXERCISE</label>
                                 <input type="text" id="fmvForExerciseDate" name="fmvForExerciseDate" class="form-control input-sm" ng-model="ctrl.exercise.fmvForExerciseDate"
                                        format-numbers required="required" element-modifier="inputValModifier" ng-change="vm.getQuote" />
                                 <i class="fa fa-spin fa-refresh" aria-hidden="true" ng-show="ctrl.loadingFmvForExerciseDate"></i>

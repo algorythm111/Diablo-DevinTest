@@ -738,6 +738,12 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        public bool IsAuditUIEnabled(int companyId)
+        {
+            var enableAuditUI = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.ENABLEAUDITUI).FirstOrDefault();
+            return enableAuditUI?.ToUpper() == "Y";
+        }
+
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
         {
             return context.PARTINT_ISSUERS
