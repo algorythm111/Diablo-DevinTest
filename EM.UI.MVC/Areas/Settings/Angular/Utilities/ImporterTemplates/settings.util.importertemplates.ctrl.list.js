@@ -245,6 +245,12 @@
                 abstract:
                     "Used to upload grant package information and acceptance status for awards already in the system."
             },
+	        {
+                type: "Transaction",
+                templateName: "Grant User Codes",
+                fileName: "grantcodes.txt",
+                abstract: "Used to add custom grant codes to grants that will display in the download of certain accounting reports. Grant codes serve no active function in the system."
+	        },
             {
                 type: "Transaction",
                 templateName: "Award Labels",
