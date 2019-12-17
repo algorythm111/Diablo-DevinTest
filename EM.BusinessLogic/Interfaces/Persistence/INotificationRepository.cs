@@ -26,6 +26,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int? GetNotificationGroupFeatureId(NotificationGroupCode notificationGroupCode);
         int? GetTwoFactorTypeTemplateId(NotificationGroupCode notificationGroupCode, int companyId, int? partnerId);
         List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId);
-        bool IsParticipantOnboardingEligible(int equityHolderId, int companyId, int roleId);
+        bool IsParticipantOnboardingEligible(int companyId, int equityHolderId, int? brokerId, out string message);
     }
 }

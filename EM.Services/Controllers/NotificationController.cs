@@ -180,10 +180,10 @@ namespace EM.Services.Controllers
                 var status = HttpStatusCode.OK;
                 if (!_equityHolderRepository.Exists(equityHolderId, SessionVars.CompanyID))
                 {
-                    result.Errors.Add("Invalid equity holder ID");
-                    status = HttpStatusCode.BadRequest;
+                    result.Errors.Add("Equity holder not found");
+                    status = HttpStatusCode.NotFound;
                 }
-                var partnerId = _partnerIntegrationRepository.GetPartnerIdByUserId(SessionVars.UserID);
+                var partner = _partnerIntegrationRepository.GetPartnerByUserId(SessionVars.UserID);
                 var translator = new NotificationEnumTranslator();
                 var code = translator.TranslateNotificationGroupCode(notificationGroupCode);
                 var featureId = _notificationRepository.GetNotificationGroupFeatureId(code);
@@ -197,23 +197,29 @@ namespace EM.Services.Controllers
                     }
                     else if (isFeatureEnabledResult.IsPartnerFeature)
                     {
-                        if (!partnerId.HasValue)
+                        if (partner == null)
                         {
                             result.Errors.Add("Feature is a partner feature");
                             status = HttpStatusCode.Forbidden;
                         }
-                        else if (isFeatureEnabledResult.PartnerIds == null || !isFeatureEnabledResult.PartnerIds.Contains(partnerId.Value))
+                        else if (isFeatureEnabledResult.PartnerIds == null || !isFeatureEnabledResult.PartnerIds.Contains(partner.Id))
                         {
                             result.Errors.Add("Partner is not associated with the partner feature");
                             status = HttpStatusCode.Forbidden;
                         }
                     }
                 }
-                var typeTemplateId = _notificationRepository.GetTwoFactorTypeTemplateId(code, SessionVars.CompanyID, partnerId);
+                var typeTemplateId = _notificationRepository.GetTwoFactorTypeTemplateId(code, SessionVars.CompanyID, partner?.Id);
                 if (!typeTemplateId.HasValue)
                 {
                     result.Errors.Add("Notification type template ID not found");
                     status = HttpStatusCode.NotFound;
+                }
+                string message;
+                if (!_notificationRepository.IsParticipantOnboardingEligible(SessionVars.CompanyID, equityHolderId, partner?.CompanyId, out message))
+                {
+                    result.Errors.Add($"Equity holder is not on-boarding eligible: {message ?? "null"}");
+                    status = HttpStatusCode.Forbidden;
                 }
                 if (status != HttpStatusCode.OK)
                 {
@@ -229,20 +235,20 @@ namespace EM.Services.Controllers
             }
         }
 
-        /// <summary>
-        /// check if equityholder is eligible to receive onboarding notification -  used in partner integration solution
-        /// </summary>
-        /// <returns></returns>
-        /// <response code="200">OK</response>
-        /// <response code="400">Errors encountered.</response>
-        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpGet]
-        [Route("isOnboardingEligible")]
-        [ResponseType(typeof(bool))]
-        public HttpResponseMessage IsOnboardingEligible(string equityHolderId, string notificationGroupCode)
-        {
-            bool isOnboardingEligible = _notificationRepository.IsParticipantOnboardingEligible(Int32.Parse(equityHolderId), SessionVars.CompanyID, SessionVars.RoleID);
-            return Request.CreateResponse(isOnboardingEligible);
-        }
+        ///// <summary>
+        ///// check if equityholder is eligible to receive onboarding notification -  used in partner integration solution
+        ///// </summary>
+        ///// <returns></returns>
+        ///// <response code="200">OK</response>
+        ///// <response code="400">Errors encountered.</response>
+        ///// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        //[HttpGet]
+        //[Route("isOnboardingEligible")]
+        //[ResponseType(typeof(bool))]
+        //public HttpResponseMessage IsOnboardingEligible(string equityHolderId, string notificationGroupCode)
+        //{
+        //    bool isOnboardingEligible = _notificationRepository.IsParticipantOnboardingEligible(Int32.Parse(equityHolderId), SessionVars.CompanyID, SessionVars.RoleID);
+        //    return Request.CreateResponse(isOnboardingEligible);
+        //}
     }
 }
