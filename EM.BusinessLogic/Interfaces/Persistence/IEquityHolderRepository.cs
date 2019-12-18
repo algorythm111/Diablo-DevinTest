@@ -20,6 +20,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         EquityHolder FindById(int equityHolderID, int companyId, DateTime asOfDate);
         EquityHolder FindByUserId(int userId, int companyId, DateTime asOfDate);
         EquityHolder FindByEquityholderCode(int companyId, string equityholderCode, bool caseInsensitive = false);
+        int? FindIdByQualifier(int companyId, EquityHolderQualifier qualifier);
         ICollection<EquityHolder> FindByIds(ICollection<int> equityHolderIds, int companyId);
         List<EquityHolderDataShallow> GetEquityHolderData(int companyId, int equityHolderId);
         EquityHolderOptions GetEquityHolderOptions(int companyId);
