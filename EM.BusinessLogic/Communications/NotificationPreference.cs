@@ -9,7 +9,8 @@ namespace EM.BusinessLogic.Communications
 {
     public class NotificationPreference : BaseEntity
     {
-        public Preference ActivateCheckedOrSuspendUncheckedTheNotificationsYouHaveSelectedCheckedBelow { get; set; }
+        //public Preference ActivateCheckedOrSuspendUncheckedTheNotificationsYouHaveSelectedCheckedBelow { get; set; }
+        public bool NotificationsEnabled { get; set; }
 
         public Preference NotifyWhenAnOptionIsCreated { get; set; }
         public Preference NotifyWhenARestrictedStockIsCreated { get; set; }
@@ -48,6 +49,11 @@ namespace EM.BusinessLogic.Communications
         public Preference SendNotificationWhenHrpcFilesProcessSuccessfullyWithErrors { get; set; }
         public Preference SendNotificationWhenHrpcFilesAreReceivedAndProcessingFails { get; set; }
         public Preference SendNotificationWhenNewParticipantIsCreated { get; set; }
+
+        public string DefaultFromAddress { get; set; }
+        public bool EnableSendToParticipant { get; set; }
+        public bool EnableSendToRole { get; set; }
+        public bool EnableSendToEmail { get; set; }
 
         /// <summary>
         /// Save notification

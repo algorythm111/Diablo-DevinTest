@@ -559,7 +559,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(NotificationPreferenceDTO))]
         public HttpResponseMessage GetNotificationPreference()
         {
-            var preference = _communicationRepository.GetNotificationPreference(SessionVars.CompanyID);
+            var preference = _communicationRepository.GetNotificationPreference(SessionVars.CompanyID, SessionVars.UserID);
             var response = Request.CreateResponse(Mapper.Map<NotificationPreferenceDTO>(preference));
             return response;
         }
@@ -620,7 +620,148 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
         }
 
+        
+        ///// <summary>
+        ///// Saves the ESPP Notification Profile / Preferences
+        ///// </summary>
+        ///// <param name="id"></param>
+        ///// <param name="model"></param>
+        ///// <returns></returns>
+        ///// <response code="200">OK</response>
+        ///// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        //[HttpPut]
+        //[Route("notifications/profile/save/{id:int}")]
+        //[ResponseType(typeof(ISaveResult))]
+        //public HttpResponseMessage SaveEsppNotificationProfile(int id, ESPPNotificationPreferenceDTO model)
+        //{
+        //    ISaveResult result;
+        //    try
+        //    {
+        //        var esppNotifPref = Mapper.Map<ESPPNotificationPreference>(model);
+        //        esppNotifPref.NotificationPreferenceId = id;
+        //        result = esppNotifPref.Save(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, _validationRepo, _esppNotificationPreferenceRepository);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        log.Error("There was an unexpected error while saving the espp notification profile", ex);
+        //        var errResult = new SaveResult();
+        //        errResult.Errors.Add("There was an unexpected error while saving the profile.");
+        //        return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+        //    }
+        //    return CreateResponseFromResult(result);
+        //}
 
+        ///// <summary>
+        ///// Gets the list of ESPP Notofications
+        ///// </summary>
+        ///// <returns></returns>
+        ///// <response code="200">OK</response>
+        ///// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        //[HttpGet]
+        //[Route("notifications/administration/list")]
+        //[ResponseType(typeof(MetaData<List<NotificationDTO>>))]
+        //public HttpResponseMessage GetEsppNotifications()
+        //{
+        //    var messages = _communicationRepository.GetESPPNotifications(SessionVars.CompanyID);
+        //    var count = _communicationRepository.CountESPPNotifications(SessionVars.CompanyID);
+        //    var dtos = Mapper.Map<List<NotificationDTO>>(messages);
+
+        //    var response = Request.CreateResponseMessage(dtos, count);
+        //    return response;
+        //}
+
+        ///// <summary>
+        ///// Gets the ESPP Notofication Options
+        ///// </summary>
+        ///// <returns></returns>
+        ///// <response code="200">OK</response>
+        ///// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        //[HttpGet]
+        //[Route("notifications/administration/notification/options")]
+        //[ResponseType(typeof(NotificationCenterOptionDTO))]
+        //public HttpResponseMessage GetEsppNotificationOptions()
+        //{
+        //    var options = _communicationRepository.GetESPPNotificationCenterOptions(SessionVars.CompanyID);
+        //    var dto = Mapper.Map<NotificationCenterOptionDTO>(options);
+        //    var response = Request.CreateResponse(dto);
+        //    return response;
+        //}
+
+        ///// <summary>
+        ///// Create a notification
+        ///// </summary>
+        ///// <response code="200">OK</response>
+        ///// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        //[HttpPut]
+        //[Route("notifications/administration/notification/save/{id:int}")]
+        //[ResponseType(typeof(ISaveResult))]
+        //public HttpResponseMessage SaveEsppNotificationMessage(int id, NotificationDTO dto)
+        //{
+        //    Notification notification;
+
+        //    try
+        //    {
+        //        notification = Mapper.Map<Notification>(dto);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        log.Error("Error while mapping notification dto to domain", ex);
+        //        var errResult = new SaveResult();
+        //        errResult.Errors.Add("Error while mapping notification dto to domain.");
+        //        return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+        //    }
+
+        //    var result = notification.Save(_communicationRepository, SessionVars.CompanyID, SessionVars.UserID);
+        //    return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        //}
+
+
+        ///// <summary>
+        ///// Delete a notification
+        ///// </summary>
+        ///// <returns></returns>
+        //[HttpDelete]
+        //[Route("notifications/administration/notification/delete/{id:int}")]
+        //[ResponseType(typeof(ISaveResult))]
+        //public HttpResponseMessage DeleteEsppNotificationMessage(int id)
+        //{
+        //    var result = _communicationRepository.DeleteNotification(SessionVars.CompanyID, id);
+        //    return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        //}
+
+        ///// <summary>
+        ///// Gets the list of ESPP Notifications History
+        ///// </summary>
+        ///// <response code="200">OK</response>
+        ///// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        //[HttpGet]
+        //[Route("notifications/history/list")]
+        //[ResponseType(typeof(MetaData<List<NotificationDTO>>))]
+        //public HttpResponseMessage GetEsppWorkflowNotificationHistory(int page, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
+        //{
+        //    var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+        //                              new Dictionary<string, List<string>>();
+
+        //    var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ??
+        //                           new SortDTO { SortColumn = "LASTMODDATETIME", SortDescending = true };
+
+        //    // validate paging inputs
+        //    var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+        //    if (page < 1) page = 1;
+        //    if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+        //    var tuple = _workflowRepository.GetWorkflowEmailHistory(SessionVars.CompanyID, pageSize, page,
+        //        deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+
+        //    var count = tuple.Item1;
+        //    var workflowEmails = tuple.Item2;
+
+        //    var dtos = Mapper.Map<List<WorkflowEmailDTO>>(workflowEmails);
+
+        //    var response = Request.CreateResponseMessage(dtos, count);
+        //    return response;
+        //}
+        
         #endregion notification center
 
         #region activation notification

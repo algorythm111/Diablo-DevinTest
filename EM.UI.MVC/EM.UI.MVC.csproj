@@ -198,6 +198,8 @@
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.svc.notificationService.js" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.notificationMain.html" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.notificationStatus.html" />
+    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.profile.js" />
+    <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.tmpl.profile.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\admin.comms.ctrl.ogcMain.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\admin.comms.ctrl.ogcSendNotification.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\admin.comms.modal.ogcNew.html" />

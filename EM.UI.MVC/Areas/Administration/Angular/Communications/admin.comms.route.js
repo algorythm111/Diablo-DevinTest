@@ -61,6 +61,19 @@
             }
         });
 
+        $stateProvider.state("NotificationCenter.Profile", {
+            url: "/Profile",
+            views: {
+                "main@NotificationCenter": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.profile.html",
+                    controller: "notificationProfileController as ctrl"
+                }
+            },
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER');
+            }
+        });
+
         $stateProvider.state("NotificationCenter.CustomNotifications", {
             url: "/CustomNotifications",
             views: {

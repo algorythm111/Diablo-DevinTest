@@ -970,19 +970,15 @@ namespace EM.Entities.Repositories
         /// Get notification preference for a company
         /// </summary>
         /// <param name="companyId"></param>
+        /// <param name="userId"></param>
         /// <returns></returns>
-        public NotificationPreference GetNotificationPreference(int companyId)
+        public NotificationPreference GetNotificationPreference(int companyId, int userId)
         {
             var result = new NotificationPreference();
             var company = context.BS__EMS_COMPANIES.FirstOrDefault(a => a.COMPANYID == companyId);
             if (company != null)
             {
-                result.ActivateCheckedOrSuspendUncheckedTheNotificationsYouHaveSelectedCheckedBelow = new Preference
-                {
-                    Label = "Activate (checked) or Suspend (unchecked) the notifications you have selected (checked) below.",
-                    Value = company.EMAILACTIVE.Equals("Y"),
-                    Show = true
-                };
+                result.NotificationsEnabled = company.EMAILACTIVE.Equals("Y");
             }
 
             var preferences = context.EMS_COMPANY_NOTIFICATIONS.Where(a => a.COMPANYID == companyId);
@@ -1257,6 +1253,11 @@ namespace EM.Entities.Repositories
 
                     result.SendNotificationWhenNewParticipantIsCreated.Value = preference.PARTICIPANTSUCCESS.Equals("Y");
 
+                    result.DefaultFromAddress = preference.DEFAULTFROMADDRESS;
+                    result.EnableSendToParticipant = preference.ENABLESENDTOPARTICIPANT.Equals("Y");
+                    result.EnableSendToRole = preference.ENABLESENDTOROLE.Equals("Y");
+                    result.EnableSendToEmail = preference.ENABLESENDTOEMAIL.Equals("Y");
+
                 }
             }
 
@@ -1342,9 +1343,7 @@ namespace EM.Entities.Repositories
                 var company = context.BS__EMS_COMPANIES.FirstOrDefault(a => a.COMPANYID == companyId);
                 if (company != null)
                 {
-                    company.EMAILACTIVE =
-                        notificationPreference
-                            .ActivateCheckedOrSuspendUncheckedTheNotificationsYouHaveSelectedCheckedBelow.Result;
+                    company.EMAILACTIVE = notificationPreference.NotificationsEnabled ? "Y" : "N";
                 }
 
                 try
