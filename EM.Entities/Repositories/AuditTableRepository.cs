@@ -393,7 +393,7 @@ namespace EM.Entities.Repositories
             sql.AppendLine("     union all");
             sql.AppendLine("    select 'AHCOMPANYNAME' column_name, 'VARCHAR' data_type, -989 column_id from dual");
             sql.AppendLine("     union all");
-            sql.AppendLine("    select column_name, data_type, column_id from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = :auditTableName and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE', 'PASSWORD')");
+            sql.AppendLine("    select column_name, data_type, column_id from all_tab_cols@ah1.dblink where (owner = 'AH1PROD' OR owner = 'AH1') and table_name = :auditTableName and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE', 'PASSWORD')");
             sql.AppendLine("     )  ");
             sql.AppendLine(" order by column_id");
 
