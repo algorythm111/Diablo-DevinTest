@@ -442,7 +442,7 @@ namespace EM.Entities.Repositories
             return transferIntoOrOutOfLotResponse;
         }
 
-        private EMS_LONG_SHARES_TRANSACTION CreateTransactionObject(LSTransactionStatus transactionStatus, decimal? sharesFilled, decimal lotId, decimal? salePrice, DateTime dateTimeCreated, decimal? lastModUserId, DateTime? lastModDateTime)
+        public virtual EMS_LONG_SHARES_TRANSACTION CreateTransactionObject(LSTransactionStatus transactionStatus, decimal? sharesFilled, decimal lotId, decimal? salePrice, DateTime dateTimeCreated, decimal? lastModUserId, DateTime? lastModDateTime)
         {
             return new EMS_LONG_SHARES_TRANSACTION
             {
@@ -1812,7 +1812,7 @@ namespace EM.Entities.Repositories
             return lots;
         }
 
-        private int CreateLongSharesEventLog(EMS_LONG_SHARES_LOT lot, EMS_LONG_SHARES_EVENT_LOG lsEventLog)
+        public virtual int CreateLongSharesEventLog(EMS_LONG_SHARES_LOT lot, EMS_LONG_SHARES_EVENT_LOG lsEventLog)
         {
             int result = 0;
 
@@ -1907,7 +1907,7 @@ namespace EM.Entities.Repositories
             return totalShares;
         }
 
-        private bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus, int depositId = 0)
+        public virtual bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus, int depositId = 0)
         {
             int recordCount = 0;
 
