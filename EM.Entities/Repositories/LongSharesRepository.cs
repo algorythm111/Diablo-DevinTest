@@ -610,6 +610,14 @@ namespace EM.Entities.Repositories
                                 }
                                 else
                                 {
+                                    // Get total RS Sale already confirmed
+                                    decimal totalRSSaleConfirmed = GetTotalSharesConfirmed(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed));
+
+                                    // If the RemainingSharesToBeSold value is zero,
+                                    // Create a Lot Sale Transaction record for RS Sale
+                                    EMS_LONG_SHARES_TRANSACTION rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalRSSaleConfirmed + d.SharesSold, lsLot.LOTID, d.SalePrice, DateTime.Now, userId, DateTime.Now);
+                                    CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
+
                                     // If RSSale is complete, check if sharesdepositrequest is confirmed
                                     // before updating lot status to 'Active'.
                                     if (lsEventLog.EVENTSTATUS == _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)
