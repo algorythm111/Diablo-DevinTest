@@ -80,7 +80,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ImportFileTest()
         {
             var companyId = 101025; // Invacare Corporation
@@ -97,7 +97,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void UpdateBrokerConnectorProfileTest()
         {
             var companyId = 101025; // Invacare Corporation

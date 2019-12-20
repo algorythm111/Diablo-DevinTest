@@ -27,7 +27,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
             Assert.NotEmpty(items);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void FilterTestEquityHolderCode()
         {
             int companyId = 106371; // ABCC

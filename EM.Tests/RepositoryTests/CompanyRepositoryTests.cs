@@ -100,7 +100,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(0, companyId);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetCompanyOptions()
         {
             int companyId = 106371;
@@ -130,7 +130,7 @@ namespace EM.Tests.RepositoryTests
             result = CompanyRepository.Update(company, userId);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CreateCompany()
         {
             var userId = SessionScaffolder.GetUserId("ENGR");

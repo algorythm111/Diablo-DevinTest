@@ -155,7 +155,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("'Market Price At Award' must be greater than '0'.", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ValidationReserveSharesTest()
         {
             int equityHolderId = 2485865; // hank aaron

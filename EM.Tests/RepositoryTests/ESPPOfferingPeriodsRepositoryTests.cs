@@ -104,7 +104,7 @@ namespace EM.Tests.RepositoryTests
             Assert.True(enrollmentPeriods.Any(x => x.PurchasePeriodId == 40547));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CreateEnrollmentPeriodTest()
         {
             var generator = new ESPPGenerator(EsppOfferingPeriodsRepository);
@@ -169,7 +169,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void DeleteEnrollmentPeriodTest()
         {
 
@@ -192,7 +192,7 @@ namespace EM.Tests.RepositoryTests
                 _offeringPeriodId, enrollmentPeriod);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CreateEsppOfferingPeriodTest()
         {
             ISaveResult result = new SaveResult();
@@ -259,7 +259,7 @@ namespace EM.Tests.RepositoryTests
         }
 
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void DeleteOfferingPeriodTest()
         {
             var generator = new ESPPGenerator(EsppOfferingPeriodsRepository);
@@ -294,7 +294,7 @@ namespace EM.Tests.RepositoryTests
             //Assert.True(eligibilities.Any(x => x.EquityHolder.FirstName == "Epic"));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CreateEligibilityTest()
         {
             var generator = new ESPPGenerator(EsppOfferingPeriodsRepository);
@@ -345,7 +345,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void DeleteEligibilityTest()
         {
             var generator = new ESPPGenerator(EsppOfferingPeriodsRepository);
@@ -377,7 +377,7 @@ namespace EM.Tests.RepositoryTests
             Assert.True(contributions.Any(x => x.ContributionDate == new DateTime(2017, 11, 7)));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void AddNewPurchasePeriodContributions()
         {
             var purchasePeriodId = 40547;
@@ -407,7 +407,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void DeletePurchasePeriodContribution()
         {
             var purchasePeriodId = 40547;
@@ -432,7 +432,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetPurchasePeriodPurchasesTest()
         {
             var purchasePeriodId = 35905;

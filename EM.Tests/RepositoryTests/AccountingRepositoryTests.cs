@@ -27,7 +27,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(2, forfeiturePercentagesList.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetForfeiturePercentageTest()
         {
             var forfeitureExpId = 1214683;
@@ -62,7 +62,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(2, expectedLife.ExpectedLife);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetDividendRatesTest()
         {
             var securityId = 67759;
@@ -123,7 +123,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(2, EVFPerformanceFactorsList.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetEvfPerformanceFactorTest()
         {
             var companyId = 106371;
@@ -166,7 +166,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(924261, expectedPerFactor.GrantPackageCodeId);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetExpectedPerformanceFlagsListTest()
         {
             var companyId = 106371;
@@ -174,7 +174,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(1, performanceFlags.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetExpectedPerformanceFlagTest()
         {
             var translator = new AccountingEnumTranslator();
@@ -451,7 +451,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Null(deletedEntry);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetPeerGroupProfileTest()
         {
             var companyId = 153774;
@@ -459,7 +459,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(1, profile.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void AddProfileTickerTest()
         {
             
@@ -483,7 +483,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void RemoveTickerTest()
         {
             var companyId = 153774;
@@ -768,7 +768,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetPeerGroupTickerPricesTest()
         {
             var peerGroupVolCalcId = 51790; // calculation for unit test only company

@@ -11,7 +11,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class PSSMTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CreatePSSMTest()
         {
             var gen = new AwardDataGenerator();
@@ -56,6 +56,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void PSSMValidationTest()
         {
             var gen = new AwardDataGenerator();

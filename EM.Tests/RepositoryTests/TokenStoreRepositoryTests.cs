@@ -8,7 +8,7 @@ namespace EM.Tests.RepositoryTests
 {
     public class TokenStoreRepositoryTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CreateGUIDTokenTest()
         {
             for (int i = 0; i < 999999; i++)

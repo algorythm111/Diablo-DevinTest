@@ -12,6 +12,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
     public class CommonEnumTranslatorTests
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateVestFrequencyToEnumTest()
         {
             var translator = new CommonEnumTranslator();
@@ -34,6 +35,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateVestFrequencyFromEnumTest()
         {
             var translator = new CommonEnumTranslator();
