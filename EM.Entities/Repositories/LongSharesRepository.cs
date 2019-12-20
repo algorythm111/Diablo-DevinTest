@@ -610,13 +610,16 @@ namespace EM.Entities.Repositories
                                 }
                                 else
                                 {
-                                    // Get total RS Sale already confirmed
-                                    decimal totalRSSaleConfirmed = GetTotalSharesConfirmed(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed));
+                                    if (d.RemainingSharesToBeSold == 0)
+                                    {
+                                        // Get total RS Sale already confirmed
+                                        decimal totalRSSaleConfirmed = GetTotalSharesConfirmed(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed));
 
-                                    // If the RemainingSharesToBeSold value is zero,
-                                    // Create a Lot Sale Transaction record for RS Sale
-                                    var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalRSSaleConfirmed + d.SharesSold, lsLot.LOTID, d.SalePrice, DateTime.Now, userId, DateTime.Now);
-                                    CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
+                                        // If the RemainingSharesToBeSold value is zero,
+                                        // Create a Lot Sale Transaction record for RS Sale
+                                        var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalRSSaleConfirmed + d.SharesSold, lsLot.LOTID, d.SalePrice, DateTime.Now, userId, DateTime.Now);
+                                        CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
+                                    }
 
                                     // If RSSale is complete, check if sharesdepositrequest is confirmed
                                     // before updating lot status to 'Active'.
@@ -1894,14 +1897,20 @@ namespace EM.Entities.Repositories
         private decimal GetTotalSharesConfirmed(int lotid, string eventType, string eventStatus)
         {
             decimal totalShares = 0;
+            LotEventType enumEventType = _lsEnumTranslator.TranslateLotEventType(eventType);
 
             try
             {
-                totalShares = context.EMS_LONG_SHARES_EVENT_LOG
-                                     .Where(e => e.LOTID == lotid
-                                              && e.EVENTTYPE == eventType
-                                              && e.EVENTSTATUS == eventStatus)
-                                     .Sum(e => e.NUMBEROFSHARES);
+                var eventLogs = context.EMS_LONG_SHARES_EVENT_LOG
+                    .Where(e => e.LOTID == lotid
+                             && e.EVENTTYPE == eventType
+                             && e.EVENTSTATUS == eventStatus)
+                    .ToList();
+
+                totalShares = (enumEventType == LotEventType.Deposit)
+                    ? eventLogs.Sum(l => l.NUMBEROFSHARES)
+                    : eventLogs.Sum(l => l.SHARESSOLD);
+
             }
             catch (Exception ex)
             {
