@@ -442,7 +442,7 @@ namespace EM.Entities.Repositories
             return transferIntoOrOutOfLotResponse;
         }
 
-        public virtual EMS_LONG_SHARES_TRANSACTION CreateTransactionObject(LSTransactionStatus transactionStatus, decimal? sharesFilled, decimal lotId, decimal? salePrice, DateTime dateTimeCreated, decimal? lastModUserId, DateTime? lastModDateTime)
+        private EMS_LONG_SHARES_TRANSACTION CreateTransactionObject(LSTransactionStatus transactionStatus, decimal? sharesFilled, decimal lotId, decimal? salePrice, DateTime dateTimeCreated, decimal? lastModUserId, DateTime? lastModDateTime)
         {
             return new EMS_LONG_SHARES_TRANSACTION
             {
@@ -573,7 +573,7 @@ namespace EM.Entities.Repositories
                             resultDetails.Add((int)ConfirmationError.SALE_PRICE_VALUE_ERR_MSG);
                         }
 
-                        var lsLot = context.EMS_LONG_SHARES_LOTS.FirstOrDefault(a => a.LOTID == d.LotId);
+                        var lsLot = GetLot(d.LotId);
                         if (lsLot != null)
                         {
                             // Validate if RS Sale Request transaction exists
@@ -615,7 +615,7 @@ namespace EM.Entities.Repositories
 
                                     // If the RemainingSharesToBeSold value is zero,
                                     // Create a Lot Sale Transaction record for RS Sale
-                                    EMS_LONG_SHARES_TRANSACTION rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalRSSaleConfirmed + d.SharesSold, lsLot.LOTID, d.SalePrice, DateTime.Now, userId, DateTime.Now);
+                                    var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalRSSaleConfirmed + d.SharesSold, lsLot.LOTID, d.SalePrice, DateTime.Now, userId, DateTime.Now);
                                     CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
 
                                     // If RSSale is complete, check if sharesdepositrequest is confirmed
@@ -651,6 +651,11 @@ namespace EM.Entities.Repositories
                 context.SaveChanges();
             }
             return salesConfirmationResponse;
+        }
+
+        public virtual EMS_LONG_SHARES_LOT GetLot(decimal lotId)
+        {
+            return context.EMS_LONG_SHARES_LOTS.FirstOrDefault(a => a.LOTID == lotId);
         }
 
         public List<LongShare> GetEquityHolderLongshares(int equityHolderId)
@@ -1909,23 +1914,10 @@ namespace EM.Entities.Repositories
 
         public virtual bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus, int depositId = 0)
         {
-            int recordCount = 0;
-
-            try
-            {
-
-                recordCount = context.EMS_LONG_SHARES_EVENT_LOG.Count(y => y.LOTID == lotid
-                                                                        && y.EVENTTYPE == eventType
-                                                                        && y.EVENTSTATUS == eventStatus
-                                                                        && (depositId == 0 || y.DEPOSITID == depositId));
-            }
-            catch (Exception ex)
-            {
-                //catch and log exception
-                Log.Error("Failed to check if event is found - ", ex);
-            }
-
-            return (recordCount > 0) ? true : false;
+            return context.EMS_LONG_SHARES_EVENT_LOG.Any(y =>y.LOTID == lotid
+                && y.EVENTTYPE == eventType
+                && y.EVENTSTATUS == eventStatus
+                && (depositId == 0 || y.DEPOSITID == depositId));
         }
 
         private RSSalesConfirmationResult CreateRSSalesConfResultObject(int lotId, List<int> resultDetail)
@@ -3010,7 +3002,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private decimal CreateLongShareTransaction(EMS_LONG_SHARES_TRANSACTION trx, LSTransactionType trxType)
+        public virtual decimal CreateLongShareTransaction(EMS_LONG_SHARES_TRANSACTION trx, LSTransactionType trxType)
         {
             if (trx == null) { return 0; }
 

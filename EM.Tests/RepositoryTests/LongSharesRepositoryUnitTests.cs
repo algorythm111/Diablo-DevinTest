@@ -497,6 +497,19 @@ namespace EM.Tests.RepositoryTests
         [Trait("Category", "Unit Test")]
         public void RSSalesConfirmationTest()
         {
+            var expectedResult = new RSSalesConfirmationResponse()
+            {
+                confirmationResult = new List<RSSalesConfirmationResult>()
+                {
+                    new RSSalesConfirmationResult()
+                    {
+                        LotId = 1000063,
+                        Result = 200,
+                        ResultDetail = new List<int>()
+                    }
+                }
+            };
+
             var rsSaleConfRequest = new RSSalesConfirmationRequests();
             rsSaleConfRequest.confirmations = new List<RSSalesConfirmation>()
             {
@@ -547,17 +560,21 @@ namespace EM.Tests.RepositoryTests
             };
 
             var lotId = 1000063;
-            var eventType = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale);
-            var eventStatus = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Requested);
             var dbCtx = Substitute.For<IOracleContext>();
             var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
-            uut.IsLongSharesEventFound(lotId, eventType, eventStatus, 0).Returns(true);
+            uut.GetLot(lotId).Returns(lsLot);            
+            uut.IsLongSharesEventFound(default, default, default).ReturnsForAnyArgs(true, false);
             uut.CreateLongSharesEventLog(lsLot, lsEventLog).Returns(999);
-            uut.CreateTransactionObject(LSTransactionStatus.Completed, 222, lotId, 25, DateTime.Today, 5240484, DateTime.Today).Returns(rsSaleTrx);
-            var result = uut.RSSalesConfirmation(0, rsSaleConfRequest);
+            uut.CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale).Returns(888);
+            var actualResult = uut.RSSalesConfirmation(0, rsSaleConfRequest);
 
             // assert
-            Assert.NotNull(result);
+            Assert.NotNull(actualResult);
+            Assert.NotNull(actualResult.confirmationResult);
+            Assert.True(expectedResult.confirmationResult.Count == actualResult.confirmationResult.Count);
+            Assert.Equal(expectedResult.confirmationResult[0].LotId, actualResult.confirmationResult[0].LotId);
+            Assert.Equal(expectedResult.confirmationResult[0].Result, actualResult.confirmationResult[0].Result);
+            Assert.Equal(expectedResult.confirmationResult[0].ResultDetail.Count, actualResult.confirmationResult[0].ResultDetail.Count);
         }
 
     }
