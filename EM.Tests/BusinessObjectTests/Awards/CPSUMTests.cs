@@ -59,6 +59,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CPSUMValidationTest()
         {
             var gen = new AwardDataGenerator();

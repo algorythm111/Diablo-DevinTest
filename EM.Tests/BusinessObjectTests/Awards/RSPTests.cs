@@ -12,6 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class RSPTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateRSPTest()
         {
             var gen = new AwardDataGenerator();
@@ -55,6 +56,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void RSPValidationTest()
         {
             var gen = new AwardDataGenerator();

@@ -12,6 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class SSARTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateSSARTest()
         {
             var gen = new AwardDataGenerator();

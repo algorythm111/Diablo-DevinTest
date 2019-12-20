@@ -16,6 +16,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class BaseAwardTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationMissingGrantDateTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -52,6 +53,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationAccountingDateBadTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -89,6 +91,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationVestingDateMissingTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -158,6 +161,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationMissingPlanTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -194,6 +198,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationMissingVestingTemplateTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -230,6 +235,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationForExistingRecordTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -282,6 +288,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationHireDateTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -320,6 +327,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationTermDateTest()
         {
             int equityHolderId = 3450187; 

@@ -56,6 +56,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void PSSMValidationTest()
         {
             var gen = new AwardDataGenerator();

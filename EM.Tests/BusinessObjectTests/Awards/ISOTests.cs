@@ -16,6 +16,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class ISOTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateISOTest()
         {
             var gen = new AwardDataGenerator();
@@ -264,6 +265,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ISOValidationNonEmployeeTest()
         {
             var gen = new AwardDataGenerator();

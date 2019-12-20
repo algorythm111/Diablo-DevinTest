@@ -4,7 +4,7 @@ namespace EM.Tests.BusinessObjectTests.Company
 {
     public class CompanyValidationTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ValidatePlanPassTest()
         {
             // setup

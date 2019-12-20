@@ -89,6 +89,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ToMenuDTOMapTest()
         {
 
