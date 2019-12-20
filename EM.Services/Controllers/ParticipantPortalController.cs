@@ -3,7 +3,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
 using EM.DTO.LongShares;
-using EM.Entities.Results;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -55,7 +54,33 @@ namespace EM.Services.Controllers
             });
             return response;
         }
-        
+
+        /// <summary>
+        /// Get Long Shares for sale associated with an equity holder
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("longsharesforsale")]
+        [ResponseType(typeof(LongSharesForSalePptResponse))]
+        public HttpResponseMessage GetLongSharesForSale()
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            IGetLongSharesForSaleResult result = _longSharesRepository.GetLongSharesForSale(
+                companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
+
+            var longSharesDtos = Mapper.Map<List<LongSharesLotPptDto>>(result.LongShares);
+            var orderSettingsDto = Mapper.Map<LongSharesOrderSettingsDto>(result.OrderSettings);
+
+            HttpResponseMessage response = Request.CreateResponse(new LongSharesForSalePptResponse
+            {
+                LongShares = longSharesDtos,
+                OrderSettings = orderSettingsDto,
+                CompanyTicker = result.CompanyTicker,
+                CurrentMarketPrice = result.CurrentMarketPrice
+            });
+            return response;
+        }
+
         /// <summary>
         /// Returns the details of a Long Share given the Lot's Id
         /// </summary>
@@ -144,5 +169,63 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(hasCashBalance);
         }
 
+        /// <summary>
+        /// Cancel long share sale order
+        /// </summary>
+        /// <param name="orderId">EMS ORDER ID associated with the long share sale transaction</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpPost]
+        [Route("cancellongsharesaleorder/{orderId}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CancelLongShareSaleOrder(int orderId)
+        {
+            int equityHolderId = SessionVars.ProxyEquityHolderID;
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
+
+            var result = _longSharesRepository.CancelLongShareSaleOrder(orderId, equityHolderId, companyId, role);
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Update long share sale order
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("updatelongsharesaleorder")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateLongSharesOrder(UpdateLongSharesOrderDto dto)
+        {
+            int equityHolderId = SessionVars.ProxyEquityHolderID;
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
+            var host = Request.GetOwinContext().Request.Uri.GetLeftPart(UriPartial.Authority);
+            var suid = SessionVars.SUID;
+
+            ISaveResult result = _longSharesRepository.UpdateLongSharesOrder(dto, equityHolderId, companyId, role, host, suid);
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Gets a list of long share orders for the current user.
+        /// </summary>
+        /// <returns>An <see cref="IHttpActionResult"/> representing the response.</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("orders")]
+        [ResponseType(typeof(LongShareOrdersApiResponse))]
+        public IHttpActionResult GetOrders()
+        {
+            var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
+            var role = (BusinessLogic.Enums.RoleEnum)SessionVars.RoleID;
+            var result = _longSharesRepository.GetLongShareOrdersAndBrokerSettings(companyId, equityHolderId, role);
+            var orderDtos = Mapper.Map<List<LongShareOrderDto>>(result.LongShareOrders);
+            var orderSettingsDto = Mapper.Map<LongSharesOrderSettingsDto>(result.BrokerOrderSettings);
+            return Ok(new LongShareOrdersApiResponse { Orders = orderDtos, OrderSettings = orderSettingsDto });
+        }
     }
 }

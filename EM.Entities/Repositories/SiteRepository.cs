@@ -36,7 +36,14 @@ namespace EM.Entities.Repositories
         public List<string> GetAccessibleMenus(int roleId, int companyId)
         {
             var paths = context.EMS_VIEW_ROUTE_SECURITY.Where(x => x.ROLEID == roleId && x.VISIBLE != "N").Select(x => x.ROUTE).ToList();
-            
+            var enableAuditUI = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.ENABLEAUDITUI).FirstOrDefault();
+
+            if (enableAuditUI?.ToUpper() == "N")
+            {
+                var itemToRemove = paths.SingleOrDefault(p => p == "REPORTS.AUDITLOGS");
+                paths.Remove(itemToRemove);
+            }
+
             // this path is only for 'United Technologies Corporation' but we don't have a CompanyId field in the DB
             if (companyId != 113271)
             {

@@ -202,7 +202,8 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Gets the equity holder ID from the equity holder code
         /// </summary>
-        /// <param name="equityholderCode">EquityholderID</param>
+        /// <param name="equityholderCode">Equity holder code</param>
+        /// <param name="caseInsensitive">Whether comparison of equity holder code should be case insensitive (default is false)</param>case Insensitive
         /// <returns>int</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
@@ -210,12 +211,74 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("byCode")]
         [ResponseType(typeof(int))]
-        public HttpResponseMessage GetEquityholder([FromUri] string equityholderCode)
+        public HttpResponseMessage GetEquityholder([FromUri] string equityholderCode, [FromUri] bool caseInsensitive = false)
         {
-            var equityholder = _equityHolderRepository.FindByEquityholderCode(SessionVars.CompanyID, equityholderCode);
+            var equityholder = _equityHolderRepository.FindByEquityholderCode(SessionVars.CompanyID, equityholderCode, caseInsensitive);
             if (equityholder.Id > 0)
             {
                 return Request.CreateResponse(HttpStatusCode.OK, equityholder.Id);
+            }
+            return Request.CreateResponse(HttpStatusCode.NotFound);
+        }
+
+        /// <summary>
+        /// Gets full details regarding an equity holder (except for tax info) by equity holder code
+        /// </summary>
+        /// <param name="equityholderCode">Equity holder code</param>
+        /// <param name="asOfDate">AsOfDate</param>
+        /// <param name="caseInsensitive">Whether comparison of equity holder code should be case insensitive (default is false)</param>case Insensitive
+        /// <returns>equityholder</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="404">Key not found.</response>
+        [HttpGet]
+        [Route("byEquityHolderCode")]
+        [ResponseType(typeof(EquityHolderDTO))]
+        public HttpResponseMessage GetEquityholder([FromUri] string equityholderCode, DateTime asOfDate, bool caseInsensitive = false)
+        {
+            var equityholder = _equityHolderRepository.FindByEquityholderCode(SessionVars.CompanyID, equityholderCode, caseInsensitive);
+            if (equityholder != null && equityholder.Id > 0)
+            {
+                equityholder = _equityHolderRepository.FindById(equityholder.Id, SessionVars.CompanyID.ToInt(), asOfDate);
+                var dto = Mapper.Map<EquityHolderDTO>(equityholder);
+                var response = Request.CreateResponse(dto);
+                return response;
+            }
+            return Request.CreateResponse(HttpStatusCode.NotFound);
+        }
+
+        /// <summary>
+        /// Gets full details regarding an equity holder (except for tax info) by qualifying information
+        /// </summary>
+        /// <param name="taxIdLastFour">The last four characters of the equity holder's tax ID</param>
+        /// <param name="residentialPostalCodeFirstFive">The first five characters of the equity holder's residential postal code</param>
+        /// <param name="dateOfBirth">Equity holder's date of birth</param>
+        /// <param name="asOfDate">As of date</param>
+        /// <param name="caseInsensitive">Whether comparison of equity holder code should be case insensitive (default is false)</param>
+        /// <returns>equityholder</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="404">Key not found.</response>
+        [HttpGet]
+        [Route("byQualifiers")]
+        [ResponseType(typeof(EquityHolderDTO))]
+        public HttpResponseMessage GetEquityholder([FromUri] string taxIdLastFour, [FromUri] string residentialPostalCodeFirstFive, DateTime dateOfBirth, DateTime asOfDate, bool caseInsensitive = false)
+        {
+            var bo = new EquityHolderQualifier()
+            {
+                AsOfDate = asOfDate,
+                CaseInsensitive = caseInsensitive,
+                DateOfBirth = dateOfBirth,
+                ResidentialPostalCodeFirstFive = residentialPostalCodeFirstFive,
+                TaxIdLastFour = taxIdLastFour
+            };
+            var id = _equityHolderRepository.FindIdByQualifier(SessionVars.CompanyID, bo);
+            if (id.HasValue && id.Value > 0)
+            {
+                var equityholder = _equityHolderRepository.FindById(id.Value, SessionVars.CompanyID.ToInt(), bo.AsOfDate);
+                var dto = Mapper.Map<EquityHolderDTO>(equityholder);
+                var response = Request.CreateResponse(dto);
+                return response;
             }
             return Request.CreateResponse(HttpStatusCode.NotFound);
         }

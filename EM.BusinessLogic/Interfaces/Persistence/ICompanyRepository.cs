@@ -33,5 +33,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UploadLogo(int companyId, int userId, string fileName, byte[] imageAsByteArray);
         ISaveResult DeleteLogo(int companyID, int userID);
         bool IsSeedCapitalEnabled(int companyId, bool hasSeedCapitalSetup);
+        bool IsAuditUIEnabled(int companyId);
     }
 }

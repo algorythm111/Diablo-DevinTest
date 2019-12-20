@@ -59,7 +59,13 @@
     <Compile Include="Accounting\ValuationAssumptions\PeerGroupTickerPriceDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValuesDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetailsDTO.cs" />
-    <Compile Include="AuditTable\GenericResponse.cs" />
+    <Compile Include="Audits\AuditJoinInfoDTO.cs" />
+    <Compile Include="Audits\AuditParamDTO.cs" />
+    <Compile Include="Audits\AuditNodeDTO.cs" />
+    <Compile Include="Audits\AuditSectionDTO.cs" />
+    <Compile Include="Audits\AuditTabCountDTO.cs" />
+    <Compile Include="Audits\AuditTypeDTO.cs" />
+    <Compile Include="Audits\GenericResponse.cs" />
     <Compile Include="Awards\AwardFairValueOverrideDTO.cs" />
     <Compile Include="Awards\AwardOptionsDTO.cs" />
     <Compile Include="Awards\AwardProcessingDefaultDTO.cs" />
@@ -208,17 +214,19 @@
     <Compile Include="LongShares\DepositConfResultDTO.cs" />
     <Compile Include="LongShares\DepositDTO.cs" />
     <Compile Include="LongShares\HoldingDTO.cs" />
+    <Compile Include="LongShares\LongShareOrderDto.cs" />
+    <Compile Include="LongShares\LongSharesOrderSettingsDto.cs" />
     <Compile Include="LongShares\LotDetailsDTO.cs" />
     <Compile Include="LongShares\LotSaleRequest.cs" />
     <Compile Include="LongShares\RSSaleConfirmationResultDTO.cs" />
     <Compile Include="LongShares\RSSalesConfirmationDTO.cs" />
     <Compile Include="LongShares\RSSalesConfirmationRequestsDTO.cs" />
     <Compile Include="LongShares\RSSalesConfirmationResponseDTO.cs" />
-    <Compile Include="LongShares\SaleOrderType.cs" />
     <Compile Include="LongShares\SharesDepositConfirmedDTO.cs" />
     <Compile Include="LongShares\LotDTO.cs" />
     <Compile Include="LongShares\SharesDepositConfirmedResponseDTO.cs" />
     <Compile Include="LongShares\TransactionDTO.cs" />
+    <Compile Include="LongShares\UpdateLongSharesOrderDto.cs" />
     <Compile Include="Lookup\ExchangeRateOptionsDTO.cs" />
     <Compile Include="Lookup\LookupCategoryDTO.cs" />
     <Compile Include="Lookup\LookupCategoryValueDTO.cs" />
@@ -232,6 +240,7 @@
     <Compile Include="Lookup\LookupValueDTO.cs" />
     <Compile Include="Notifications\NotificationTokenAttemptResultDTO.cs" />
     <Compile Include="Notifications\NotificationTokenDTO.cs" />
+    <Compile Include="Orders\SaleOrderType.cs" />
     <Compile Include="PartnerIntegration\PartnerDTO.cs" />
     <Compile Include="Reports\BatchReportDTO.cs" />
     <Compile Include="Reports\BatchReportEntryDTO.cs" />
@@ -457,6 +466,7 @@
     </None>
     <None Include="packages.config" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

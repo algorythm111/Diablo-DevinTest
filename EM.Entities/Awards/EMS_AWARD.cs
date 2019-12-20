@@ -15,7 +15,6 @@ namespace EM.Entities.Awards
         public EMS_AWARD()
         {
             EMS_TRANSACTION = new HashSet<EMS_TRANSACTION>();
-            EMS_VESTING_SCHEDULE = new HashSet<EMS_VESTING_SCHEDULE>();
         }
 
         [Key]
@@ -46,7 +45,5 @@ namespace EM.Entities.Awards
         public virtual EMS_PLAN EMS_PLAN { get; set; }
 
         public virtual ICollection<EMS_TRANSACTION> EMS_TRANSACTION { get; set; }
-
-        public virtual ICollection<EMS_VESTING_SCHEDULE> EMS_VESTING_SCHEDULE { get; set; }
     }
 }

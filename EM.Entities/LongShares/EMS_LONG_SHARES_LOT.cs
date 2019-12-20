@@ -34,6 +34,7 @@ namespace EM.Entities.LongShares
         public string STATUS { get; set; }
         public decimal? LASTMODUSERID { get; set; }
         public DateTime? LASTMODDATETIME { get; set; }
+        public string RECORDINPUTSOURCE { get; set; }
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }

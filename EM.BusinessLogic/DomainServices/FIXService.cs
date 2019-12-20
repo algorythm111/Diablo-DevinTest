@@ -33,30 +33,32 @@ namespace EM.BusinessLogic.DomainServices
             string errorMessage = string.Empty;
             try
             {
-                var orderClient = CreateFixOrderSoapClient(webserviceHost);
-                var createOrderResult = orderClient.CreateOrder(SUID,
-                    orderType,
-                    FixSide.Sell,
-                    timeInForce,
-                    transactionType.ToString(),
-                    transactionID,
-                    (int)fixBrokerID,
-                    accountNumber,
-                    tickerSymbol,
-                    (int)shareQuantity,
-                    sharePrice,
-                    expirationDate,
-                    ref fixOrderId,
-                    ref errorMessage);
+                using (var orderClient = CreateFixOrderSoapClient(webserviceHost))
+                { 
+                    var createOrderResult = orderClient.CreateOrder(SUID,
+                        orderType,
+                        FixSide.Sell,
+                        timeInForce,
+                        transactionType.ToString(),
+                        transactionID,
+                        (int)fixBrokerID,
+                        accountNumber,
+                        tickerSymbol,
+                        (int)shareQuantity,
+                        sharePrice,
+                        expirationDate,
+                        ref fixOrderId,
+                        ref errorMessage);
 
-                FIXEngineReturnCode returnCode = (FIXEngineReturnCode)createOrderResult;
+                    FIXEngineReturnCode returnCode = (FIXEngineReturnCode)createOrderResult;
 
-                if (fixOrderId < 1 ||
-                    (returnCode != FIXEngineReturnCode.Success &&
-                    returnCode != FIXEngineReturnCode.ExchangeClosedOrderQueued))
-                {
-                    fixOrderId = -1;
-                    errorMessage = returnCode.ToString();
+                    if (fixOrderId < 1 ||
+                        (returnCode != FIXEngineReturnCode.Success &&
+                        returnCode != FIXEngineReturnCode.ExchangeClosedOrderQueued))
+                    {
+                        fixOrderId = -1;
+                        errorMessage = returnCode.ToString();
+                    }
                 }
             }
             catch (Exception ex)
@@ -65,6 +67,54 @@ namespace EM.BusinessLogic.DomainServices
                 errorMessage = ex.Message;
             }
             return (fixOrderId, errorMessage);
+        }
+
+        public (int fixOrderId, string errorMessage, FIXEngineReturnCode returnCode) CancelReplaceOrder(
+            string webserviceHost,
+            string SUID,
+            decimal originalFixOrderId,
+            decimal fixBrokerID,
+            string accountNumber,
+            string tickerSymbol,
+            decimal shareQuantity,
+            decimal limitPrice,
+            DateTime expirationDate)
+        {
+            int fixOrderId = -1;
+            string errorMessage = string.Empty;
+            FIXEngineReturnCode returnCode = FIXEngineReturnCode.None;
+            try
+            {
+                using (var orderClient = CreateFixOrderSoapClient(webserviceHost))
+                {
+                    var changeLimitPriceResult = orderClient.CancelReplaceOrder(SUID,
+                        originalFixOrderId.ToString(),
+                        FixSide.Sell,
+                        (int)fixBrokerID,
+                        accountNumber,
+                        tickerSymbol,
+                        (int)shareQuantity,
+                        limitPrice,
+                        expirationDate,
+                        ref fixOrderId,
+                        ref errorMessage);
+
+                    returnCode = (FIXEngineReturnCode)changeLimitPriceResult;
+
+                    if (fixOrderId < 1 ||
+                        (returnCode != FIXEngineReturnCode.Success &&
+                        returnCode != FIXEngineReturnCode.ExchangeClosedOrderQueued))
+                    {
+                        fixOrderId = -1;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Failed to submit FIX order", ex);
+                errorMessage = ex.Message;
+            }
+            return (fixOrderId, errorMessage, returnCode);
         }
 
         private OrdersSoapClient CreateFixOrderSoapClient(string host)

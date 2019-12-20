@@ -2,9 +2,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Exercises
 {
@@ -117,5 +114,4 @@ namespace EM.Entities.Exercises
 
         public virtual EMS_FIX_ORDER EMS_FIX_ORDER2 { get; set; }
     }
-
 }

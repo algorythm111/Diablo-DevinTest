@@ -1,8 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EM.BusinessLogic.Helpers;
+using Newtonsoft.Json;
+using System;
 
 namespace EM.BusinessLogic.LongShares
 {
@@ -14,6 +12,7 @@ namespace EM.BusinessLogic.LongShares
         public string TickerSymbol { get; set; }
         public decimal NumberOfShares { get; set; }
         public decimal CostBasis { get; set; }
+        [JsonConverter(typeof(CustomDateTimeConverterDateOnly))]
         public DateTime DateAcquired { get; set; }
         public string ShareSource { get; set; }
         public string TaxSource { get; set; }

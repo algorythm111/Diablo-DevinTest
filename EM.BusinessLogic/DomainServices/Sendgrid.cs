@@ -36,6 +36,9 @@ namespace EM.BusinessLogic.DomainServices
 
                 msg.AddCustomArgs(certentCustomArgsDictionary);
 
+               //TECHDEBT: Make sure this is controlled per environment and per partner
+                msg.AddHeader("X-GlobalRelay-MsgType", "TDA-CERTENT");
+
                 Response response = client.SendEmailAsync(msg).Result;
 
                 if (response.StatusCode == HttpStatusCode.Accepted)
