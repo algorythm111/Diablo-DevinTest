@@ -259,6 +259,12 @@ namespace EM.Entities.Repositories
             }
             sql.AppendLine($"       ) a");
 
+            Log.Info($"getauditrecordcount-start");
+            Log.Info(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));
+            var list = SplitIntoChunks(sql.ToString(), 3000);
+            list.ForEach(Log.Info);
+            Log.Info($"getauditrecordcount-end");
+
             var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p.ToArray()).FirstOrDefault();
             return data == null ? 0 : (int)data.COUNT;
         }
@@ -289,6 +295,12 @@ namespace EM.Entities.Repositories
             var p1 = new OracleParameter("nodeId", nodeId);
             var p2 = new OracleParameter("typeId", nodeInfo.TYPEID);
             var p = new object[] { p1, p2 };
+
+            Log.Info($"getnodeinfo-start");
+            Log.Info(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));
+            var list = SplitIntoChunks(sql.ToString(), 3000);
+            list.ForEach(Log.Info);
+            Log.Info($"getnodeinfo-end");
 
             var data = context.Database.DynamicSqlQuery(sql.ToString(), p).ToList();
             var nodes = data.Select(a => new AuditTabCount
@@ -381,7 +393,7 @@ namespace EM.Entities.Repositories
             sql.AppendLine("     union all");
             sql.AppendLine("    select 'AHCOMPANYNAME' column_name, 'VARCHAR' data_type, -989 column_id from dual");
             sql.AppendLine("     union all");
-            sql.AppendLine("    select column_name, data_type, column_id from all_tab_cols@ah1.dblink where owner = 'AH1PROD' and table_name = :auditTableName and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE', 'PASSWORD')");
+            sql.AppendLine("    select column_name, data_type, column_id from all_tab_cols@ah1.dblink where (owner = 'AH1PROD' OR owner = 'AH1') and table_name = :auditTableName and column_name not in ('AUDID', 'TRANSTYPE', 'TRANSDATE', 'PASSWORD')");
             sql.AppendLine("     )  ");
             sql.AppendLine(" order by column_id");
 
@@ -631,6 +643,12 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"   where a.row_number between {from + 1} and {to}");
             sql.AppendLine($"    order by a.row_number");
 
+            Log.Info($"getdata-start");
+            Log.Info(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));
+            var list = SplitIntoChunks(sql.ToString(), 3000);
+            list.ForEach(Log.Info);
+            Log.Info($"getdata-end");
+
             var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p.ToArray());
             return data;
         }
@@ -820,6 +838,19 @@ namespace EM.Entities.Repositories
             }
 
             return result.ToString();
+        }
+
+        private List<string> SplitIntoChunks(string text, int chunkSize)
+        {
+            List<string> chunks = new List<string>();
+            int offset = 0;
+            while (offset < text.Length)
+            {
+                int size = Math.Min(chunkSize, text.Length - offset);
+                chunks.Add(text.Substring(offset, size));
+                offset += size;
+            }
+            return chunks;
         }
 
         private string BuildFilters(Dictionary<string, List<string>> filters, Dictionary<string, string> dataTypes, out List<object> parms)

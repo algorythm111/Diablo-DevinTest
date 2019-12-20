@@ -1336,7 +1336,8 @@ namespace EM.Entities.Repositories
                 accountAndAdvisor.AccountNumber,
                 companyId,
                 equityHolderId,
-                userId);
+                userId,
+                review.CurrentMarketPrice);
             context.SaveChanges();
 
             string saleStatus = errors.Any() ?
@@ -1465,8 +1466,11 @@ namespace EM.Entities.Repositories
                 return errorResult;
             }
 
+            string tickerSymbol = lsSaleInfo.SaleRecords.First().EMS_ORDER.EMS_FIX_ORDER.TICKERSYMBOL;
+            double? currentMarketPrice = GetCurrentMarketPrice(tickerSymbol);
+
             var changeResult = _orderRepository.ChangeLimitOrder(
-                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice);
+                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice, currentMarketPrice);
             if (!changeResult.Success)
             {
                 var errMsg = $"Validation: {changeResult.ValidationError}, Fix code: {changeResult.FixErrorCode}, Fix error: {changeResult.FixErrorMessage}";
@@ -3187,13 +3191,16 @@ namespace EM.Entities.Repositories
             }
 
             OrderActionType orderActionType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
-            string orderRequestValidation = _orderRepository.ValidateNewOrderRequest(dto.limitPrice, orderActionType, companyId, brokerId);
+            decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);
+
+            double marketPrice = GetCurrentMarketPrice(ticker);
+            string orderRequestValidation = _orderRepository.ValidateNewOrderRequest(
+                dto.limitPrice, orderActionType, companyId, brokerId, totalSharesToSell, marketPrice);
             if (!string.IsNullOrEmpty(orderRequestValidation))
             {
                 return new LotSaleReviewResult(orderRequestValidation);
             }
 
-            decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);
             var hasBalance = CheckAccountSharesBalance(
                 companyId,
                 accountNumber,
@@ -3205,7 +3212,6 @@ namespace EM.Entities.Repositories
             }
 
             // get market price for a ticker
-            double marketPrice = GetCurrentMarketPrice(ticker);
             decimal? fees = this.GetLotSaleFees(totalSharesToSell, marketPrice, companyId);
 
             return new LotSaleReviewResult

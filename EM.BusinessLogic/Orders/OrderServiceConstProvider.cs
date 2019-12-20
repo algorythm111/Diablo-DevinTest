@@ -8,6 +8,9 @@ namespace EM.BusinessLogic.Orders
 {
     public static class OrderServiceConstProvider
     {
+        // "magic" values
+        public const int SystemCancelUserId = -121;
+
         // error codes
         public const string OrderNotFound = "OrderNotFound";
         public const string OrderCannotBeCanceled = "OrderCannotBeCanceled";
@@ -28,8 +31,7 @@ namespace EM.BusinessLogic.Orders
         public const string InvalidNewLimitPriceRequested = "InvalidNewLimitPriceRequested";
         public const string LimitPriceChangeFixError = "LimitPriceChangeFixError";
         public const string NewLimitPriceTickSizeError = "NewLimitPriceTickSizeError";
-
-        // "magic" values
-        public const int SystemCancelUserId = -121;
+        public const string MaxShareAmountExceeded = "MaxShareAmountExceeded";
+        public const string MaxDollarAmountExceeded = "MaxDollarAmountExceeded";
     }
 }
