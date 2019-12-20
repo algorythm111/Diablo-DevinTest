@@ -11,7 +11,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
     public class SecuritiesValidationTests : BaseTest
     {
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ValidateSecurityPassTest()
         {
             // setup
@@ -40,7 +40,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             Assert.Equal(0, validation.Errors.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ValidateSecurityFailTest()
         {
             // setup
@@ -78,7 +78,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             Assert.Equal(0, validation.Errors.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ValidateBlackoutPeriodFailTest()
         {
             var period = new BlackoutPeriod();

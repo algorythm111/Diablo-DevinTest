@@ -90,7 +90,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(0, roles.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetWebsiteSessionTimeoutTest()
         {
             var suid = DateTime.Now.ToString();
@@ -231,7 +231,7 @@ namespace EM.Tests.RepositoryTests
             
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetCompanyBySUIDTest()
         {
             var setup = SessionScaffolder;
@@ -456,7 +456,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(true,ids.Count > 2300); // this will break with prod data. need a test company!
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetAvailableProxyEquityHolderIdsByBrokerTest()
         {
             var setup = SessionScaffolder;
@@ -542,7 +542,7 @@ namespace EM.Tests.RepositoryTests
             Database.SaveChanges();
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetAvailableCompaniesTest()
         {
             var setup = SessionScaffolder;
@@ -792,7 +792,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(0, companyId);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void MapFederatedLoginIdTest()
         {
             string federatedUser = "DM6842";
@@ -1063,7 +1063,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetNetSuiteMappingTest()
         {
             int userId = 2386149; // APETTYJOHN
@@ -1536,7 +1536,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void isUserSA()
         {

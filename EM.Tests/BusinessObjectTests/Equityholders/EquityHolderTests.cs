@@ -48,7 +48,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void TerminateTest()
         {
             var gen = new EquityholderDataGenerator();
@@ -91,7 +91,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void UnterminateTest()
         {
             var gen = new EquityholderDataGenerator();
@@ -140,7 +140,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void TermUntermTermUntermTest()
         {
             var gen = new EquityholderDataGenerator();

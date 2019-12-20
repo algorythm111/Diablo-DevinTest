@@ -139,7 +139,7 @@ namespace EM.Tests.SecurityTests
             Assert.Equal(id, user.Id.ToInt());
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetUserPasswordHashTest()
         {
             var user = new EMUser();

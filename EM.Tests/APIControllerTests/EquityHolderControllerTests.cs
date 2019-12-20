@@ -23,7 +23,7 @@ namespace EM.Tests.APIControllerTests
         private int testCompany = 106371; // ABCC Sample Company
         private int testRole = 22; // SOA
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ListAllEquityHoldersTest()
         {
             var setup = SessionScaffolder;
@@ -111,7 +111,7 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetEquityHolderCrossCompanyFailureTest()
         {
             var setup = SessionScaffolder;

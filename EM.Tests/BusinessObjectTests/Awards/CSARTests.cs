@@ -50,7 +50,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CSARValidationTest()
         {
             var gen = new AwardDataGenerator();

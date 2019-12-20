@@ -29,7 +29,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetUploadLogsTest()
         {
             int roleId = 22;
@@ -49,7 +49,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetUploadErrorLogsTest()
         {
             int roleId = 22;
@@ -71,7 +71,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetUploadErrorTypesTest()
         {
             int roleId = 22;

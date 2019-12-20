@@ -241,7 +241,7 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ProcessAwardDTOMappingWithMarkepPriceMessageTrueAndPlanWithoutFmvRecordMessageFalseTest()
         {
             var award = new InterimAward
@@ -423,7 +423,7 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ProcessAwardDTOMappingWithMarkepPriceMessageFalseAndPlanWithoutFmvRecordMessageTrueTest()
         {
             var award = new InterimAward

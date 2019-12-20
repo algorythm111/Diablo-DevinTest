@@ -12,7 +12,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
 {
     public class ConnectorEnumTranslatorTests
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void TranslateTransferTypeToEnumTest()
         {
             var translator = new ConnectorEnumTranslator();

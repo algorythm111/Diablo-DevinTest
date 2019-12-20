@@ -12,7 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class PSUMTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CreatePSUMTest()
         {
             var gen = new AwardDataGenerator();

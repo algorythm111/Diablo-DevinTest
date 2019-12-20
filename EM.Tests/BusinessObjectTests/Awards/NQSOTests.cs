@@ -56,7 +56,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void NQSOValidationTest()
         {
             var gen = new AwardDataGenerator();

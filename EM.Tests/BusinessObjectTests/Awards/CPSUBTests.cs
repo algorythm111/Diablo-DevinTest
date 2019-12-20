@@ -11,7 +11,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class CPSUBTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CreateCPSUBTest()
         {
             var gen = new AwardDataGenerator();
