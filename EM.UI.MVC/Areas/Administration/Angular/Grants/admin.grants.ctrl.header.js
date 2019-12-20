@@ -289,7 +289,7 @@
             {
                 displayName: "New Option Exercise",
                 action: me.newOptionExercise,
-                disabled: me.grantService.grant.exercisableShares === 0,
+                disabled: ["ISO", "PNQ", "NQSO", "CSAR", "SSAR"].indexOf(me.grantType) === -1,
                 safeForReadOnly: false,
                 hide: me.readonlyMenu
             },
