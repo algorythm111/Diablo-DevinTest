@@ -5290,6 +5290,10 @@ var subModuleG = (function (jqxGrid, window) {
             $("#sgerrormsg").hide();
             _sgtempgrouping = [];
             _createElementsSorting(ctrls);
+
+            var customJqxState = CustomJQX.getCustomSaveStateObj().customJqxState;
+            customJqxState.sortedungroupped = customJqxState.sortinggrouping.filter(x => !x.isgroup).map(x => x.title);
+
             ctrls.sg_popup.jqxWindow('open');
         });
         ////////////Sorting and Grouping/////////////////////////////
@@ -5342,6 +5346,12 @@ var subModuleG = (function (jqxGrid, window) {
                 ctrls.grid.jqxGrid('showloadelement');
                 ctrls.sg_popup.jqxWindow('close');
                 chkcloseokpopup = false;
+
+                // set repeat values for sorted ungrouped columns
+                var customJqxState = CustomJQX.getCustomSaveStateObj().customJqxState;
+                var columns = customJqxState.sortinggrouping.filter(x => !x.isgroup && customJqxState.sortedungroupped.indexOf(x.title) === -1);
+                columns.forEach(x => subModuleJ.removeDNR(x.title, ctrls));
+
                 setTimeout(function () {
                     customDisplayEventSorting(ctrls);
                 }, 200);
@@ -12061,6 +12071,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             doNotRepeat: [],
             computedColumns: [],
             sortinggrouping: [],
+            sortedungroupped: [],
             conditionalformatting: [],
             filtercondition: [],
             headertext: [],
