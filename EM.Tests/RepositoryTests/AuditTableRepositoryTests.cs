@@ -110,7 +110,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("Category", "Unit Test")]
         public void GetAuditTableRecordsCountTest001()
         {
-            var rec = AuditTableRepository.GetAuditTableRecordsCount(2, 153752);
+            var rec = AuditTableRepository.GetAuditTableRecordsCount(2, 2, 153752);
             Assert.NotNull(rec);
             Assert.True(rec > 0);
         }
@@ -123,7 +123,7 @@ namespace EM.Tests.RepositoryTests
             filters.Add("ahloginid", new List<string> {"verylongloginidwhichcannotbefoundanywhereamirightandthisisanegativetest"});
             filters.Add("ahcompanyname", new List<string> {"verylongcompanynamewhichcannotbefoundanywhereamirightandthisisanegativetest"});
 
-            var rec = AuditTableRepository.GetAuditTableRecordsCount(2, 153752, filters);
+            var rec = AuditTableRepository.GetAuditTableRecordsCount(2, 2, 153752, filters);
             Assert.NotNull(rec);
             Assert.True(rec == 0);
         }
@@ -135,7 +135,7 @@ namespace EM.Tests.RepositoryTests
         public void GetAuditTableRecordsTest001()
         {
 
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 1, 153752);
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 1, 1,153752);
             Assert.NotNull(rec);
             Assert.True(rec.Count == 5);
 
@@ -147,7 +147,7 @@ namespace EM.Tests.RepositoryTests
         {
             var filters = new Dictionary<string, List<string>>();
             filters.Add("equityholdercode", new List<string> {"IS4210"});
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 1, 153752, filters);
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 1, 1,153752, filters);
             Assert.NotNull(rec);
             Assert.True(rec.Count > 0);
         }
@@ -157,7 +157,7 @@ namespace EM.Tests.RepositoryTests
         public void GetAuditTableRecordTest003()
         {
 
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 2, 153752);
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 2, 2, 153752);
             Assert.NotNull(rec);
             Assert.True(rec.Count == 5);
 
@@ -171,7 +171,7 @@ namespace EM.Tests.RepositoryTests
             var filters = new Dictionary<string, List<string>>();
             filters.Add("awardnumber", new List<string> {"IS4500"});
             
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 2, 153752, filters);
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 2, 2, 153752, filters);
             Assert.NotNull(rec);
             Assert.True(rec.Count > 0);
 
@@ -182,7 +182,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("Category", "Unit Test")]
         public void GetAuditTableRecordsJoinTest005()
         {
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 7, 153752);
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 7, 7, 153752);
             Assert.NotNull(rec);
             Assert.True(rec.Count == 5);
 
@@ -197,7 +197,7 @@ namespace EM.Tests.RepositoryTests
             filters.Add("vestingscheduleid", new List<string> {"13692403"});
             filters.Add("segmentid", new List<string> {"1"});
 
-            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 7, 153752, filters);
+            var rec = AuditTableRepository.GetAuditTableRecords(5, 1, 7, 7, 153752, filters);
             Assert.NotNull(rec);
             Assert.True(rec.Count > 0);
 
