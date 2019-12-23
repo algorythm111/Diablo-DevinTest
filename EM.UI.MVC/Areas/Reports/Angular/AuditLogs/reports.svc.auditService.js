@@ -38,11 +38,12 @@
             var tempFilterValues = {};
             angular.forEach(vm.filterValues, function (value, key) {
                 if (value && (vm.filters.includes(key) || vm.defaultFilters.includes(key))) {
-                    if (key.toLowerCase() !== 'transdate') {
-                        tempFilterValues[key] = value;
-                    } else if (value[0] || value[1]) {
-                        tempFilterValues[key] = value;
-                    }
+                    tempFilterValues[key] = value;
+                    //if (key.toLowerCase() !== 'transdate') {
+                    //    tempFilterValues[key] = value;
+                    //} else if (value[0] || value[1]) {
+                    //    tempFilterValues[key] = value;
+                    //}
                 }
             });
             vm.filterValues = tempFilterValues;
@@ -52,8 +53,8 @@
             return vm.gateway.getColumnDefinitions(auditTableName);
         };
 
-        vm.loadAuditRecords = function (nodeId, pageSize, pageNum, filters, sort) {
-            return vm.gateway.getAuditRecords(pageSize, pageNum, nodeId, filters, sort);
+        vm.loadAuditRecords = function (rootNodeId, nodeId, pageSize, pageNum, filters, sort) {
+            return vm.gateway.getAuditRecords(pageSize, pageNum, rootNodeId, nodeId, filters, sort);
         };
 
         vm.loadAuditTypes = function () {

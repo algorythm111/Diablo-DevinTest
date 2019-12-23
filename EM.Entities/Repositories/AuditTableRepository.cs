@@ -16,10 +16,9 @@ namespace EM.Entities.Repositories
     public class AuditTableRepository : SessionInfoRepository, IAuditTableRepository
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-        private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
-        public AuditTableRepository(IOracleContext databaseContext, ISchemaPropertiesRepository schemaPropertiesRepository) : base(databaseContext)
+
+        public AuditTableRepository(IOracleContext databaseContext) : base(databaseContext)
         {
-            _schemaPropertiesRepository = schemaPropertiesRepository;
         }
 
         #region audit table lookups
@@ -56,10 +55,10 @@ namespace EM.Entities.Repositories
         }
 
 
-        public List<dynamic> GetAuditTableRecords(int pageSize, int page, int nodeId, int companyId, Dictionary<string, List<string>> filters = null, string sortColumn = null,
+        public List<dynamic> GetAuditTableRecords(int pageSize, int page, int rootNodeId, int nodeId, int companyId, Dictionary<string, List<string>> filters = null, string sortColumn = null,
             bool sortDescending = false)
         {
-            var auditTableRecords = GetData(pageSize, page, nodeId, companyId, filters, sortColumn, sortDescending)?.ToList();
+            var auditTableRecords = GetData(pageSize, page, rootNodeId, nodeId, companyId, filters, sortColumn, sortDescending)?.ToList();
             return auditTableRecords;
         }
 
@@ -77,7 +76,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
-        public int GetAuditTableRecordsCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null)
+        public int GetAuditTableRecordsCount(int rootNodeId, int nodeId, int companyId, Dictionary<string, List<string>> filters = null)
         {
             //var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
             var dbLink = "ah1.dblink";
@@ -111,6 +110,15 @@ namespace EM.Entities.Repositories
             }
 
             var columns = GetColumns(auditParam.AuditTableName);
+
+            var buildFilters = filters == null
+                ? null
+                : columns.ToList().Where(a => filters.ContainsKey(a.COLUMN_NAME.ToLower()))
+                    .Select(a => new
+                    {
+                        Key = (string) a.COLUMN_NAME.ToLower(), Value = (List<string>) filters[a.COLUMN_NAME.ToLower()]
+                    }).ToDictionary(pair => pair.Key, pair => pair.Value);
+
             var colsWithAlias = columns
                 .Where(a => !new[]
                 {
@@ -124,13 +132,14 @@ namespace EM.Entities.Repositories
 
             columns.ForEach(col =>
             {
-                if (auditParam.Filters != null && auditParam.Filters.ContainsKey(col.COLUMN_NAME.ToLower()))
+                if (buildFilters != null && buildFilters.ContainsKey(col.COLUMN_NAME.ToLower()))
                 {
                     if (dataTypes == null) dataTypes = new Dictionary<string, string>();
                     if (!dataTypes.ContainsKey(col.COLUMN_NAME.ToLower())) dataTypes.Add(col.COLUMN_NAME.ToLower(), col.DATA_TYPE.ToLower());
                 }
             });
 
+            List<object> p = new List<object>();
             var sql = new StringBuilder();
 
             sql.AppendLine($"  select count(1) count");
@@ -199,7 +208,8 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"                 end ahcompanyname, ");
             sql.AppendLine($"                 {cols}");
             sql.AppendLine($"            from {auditParam.AuditTableName}@{dbLink} a, ah_audit@{dbLink} ah");
-            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
+            var sqlJoin = new StringBuilder();
+            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any() && (rootNodeId == nodeId || rootNodeId != nodeId && (filters == null  || filters.Count == 0)))
             {
                 auditParam.JoinInfoList.ForEach(join =>
                 {
@@ -222,40 +232,230 @@ namespace EM.Entities.Repositories
                     }
                 });
             }
+            else
+            {
+                if (filters != null && filters.Any())
+                {
+                    var parentNode = nodeInfo.PARENTNODE;
+                    var currentNode = nodeInfo;
+                    var defaultFilters = new[] {"ahloginid", "ahfirstname", "ahlastname", "transdate"};
+
+                    if (rootNodeId != nodeId && parentNode != null)
+                    {
+                        var firstPass = true;
+                        do
+                        {
+                            var sqlWhere = new StringBuilder();
+                            var sqlInlineColumns = new List<string>();
+                            //var sqlInlineColumns = new StringBuilder();
+                            var parentColumns = GetColumns(parentNode.AUDITTABLENAME);
+                            filters.Where(a=>!defaultFilters.Any(b=>a.Key.Equals(b))).ToList().ForEach(a =>
+                            {
+                                if (parentColumns.Any(b => b.COLUMN_NAME.ToLower().Equals(a.Key)))
+                                {
+                                    var parentColumn =
+                                        parentColumns.FirstOrDefault(b => b.COLUMN_NAME.ToLower().Equals(a.Key));
+                                    var filterDictionary = new Dictionary<string, List<string>>();
+                                    var dataTypeDictionary = new Dictionary<string, string>();
+                                    if (parentColumn != null)
+                                    {
+                                        filterDictionary.Add(a.Key, a.Value);
+                                        dataTypeDictionary.Add(a.Key, parentColumn.DATA_TYPE.ToLower());
+                                        var filterString = BuildFilters(filterDictionary, dataTypeDictionary,
+                                            out List<object> parms, false, parentNode.TABLENAME);
+                                        p.AddRange(parms);
+                                        if(!sqlInlineColumns.Contains(parentColumn.COLUMN_NAME.ToLower())) sqlInlineColumns.Add(parentColumn.COLUMN_NAME.ToLower());
+                                        sqlWhere.AppendLine($"    {filterString}");
+                                    }
+                                }
+                            });
+
+                            var foundJoinColumn = false;
+                            var arrJoin = currentNode.PARENTJOIN.Split(new[] { ",", ", " },
+                                StringSplitOptions.RemoveEmptyEntries);
+                            arrJoin.ToList().ForEach(col =>
+                            {
+                                var joinColumn = currentNode.TABLENAME.Equals("ems_transaction_tax_list")
+                                    ? "transactionid"
+                                    : col;
+
+                                if(!sqlInlineColumns.Contains(col.ToLower())) sqlInlineColumns.Add(col.ToLower());
+
+                                sqlJoin.AppendLine(firstPass
+                                    ? $"             and a.{joinColumn} = {parentNode.TABLENAME}.{col}"
+                                    : $"             and {currentNode.TABLENAME}.{joinColumn} = {parentNode.TABLENAME}.{col}");
+                                firstPass = false;
+
+                                if (!foundJoinColumn && parentNode.PARENTNODE != null &&
+                                    !string.IsNullOrEmpty(parentNode.PARENTNODE.KEYS) &&
+                                    parentNode.PARENTNODE.KEYS.IndexOf(col,
+                                        StringComparison.InvariantCultureIgnoreCase) >= 0)
+                                {
+                                    foundJoinColumn = true;
+                                }
+                            });
+
+                            if (!foundJoinColumn && parentNode.PARENTNODE != null && !string.IsNullOrEmpty(parentNode.PARENTNODE.KEYS))
+                            {
+                                var keys = parentNode.PARENTNODE.KEYS.Split(new[] { ",", ", " },
+                                    StringSplitOptions.RemoveEmptyEntries);
+
+                                foreach (var key in keys)
+                                {
+                                    if (parentColumns.Any(a => a.COLUMN_NAME.ToLower().Equals(key)) && !sqlInlineColumns.Contains(key))
+                                    {
+                                        sqlInlineColumns.Add(key);
+                                    }
+                                }
+                            }
+
+                            if (!sqlInlineColumns.Contains("companyid") && parentNode.ISCOMPANYFILTER.Equals("Y") &&
+                                parentNode.FILTERS.IndexOf("companyid", StringComparison.InvariantCultureIgnoreCase) < 0
+                            ) sqlInlineColumns.Add("companyid");
+
+                            var defaultSelect = string.Join(", ", sqlInlineColumns);
+
+                            sql.AppendLine($"             , (");
+                            sql.AppendLine($"                select distinct {defaultSelect} ");
+                            sql.AppendLine($"                  from ( ");
+                            sql.AppendLine($"                          select {defaultSelect} from {parentNode.TABLENAME} ");
+                            sql.AppendLine($"                           union all ");
+                            sql.AppendLine($"                          select {defaultSelect} from {parentNode.AUDITTABLENAME}@{dbLink} ");
+                            sql.AppendLine($"                     ) ");
+                            sql.AppendLine($"               ) {parentNode.TABLENAME} ");
+
+                            if (parentNode.ISCOMPANYFILTER.Equals("Y"))
+                            {
+                                sqlWhere.Append($"             and {parentNode.TABLENAME}.companyId = :companyId");
+                                p.Add(new OracleParameter("companyId", companyId));
+                            }
+
+                            sqlJoin.AppendLine(sqlWhere.ToString());
+
+                            if (parentNode.PARENTNODE != null && parentNode.NODEID == rootNodeId && parentNode.AH_AUDIT_JOIN_INFO_LIST != null && parentNode.AH_AUDIT_JOIN_INFO_LIST.Any())
+                            {
+                                sqlWhere = new StringBuilder();
+                                sqlInlineColumns = new List<string>();
+                                //var sqlInlineColumns = new StringBuilder();
+
+                                parentNode.AH_AUDIT_JOIN_INFO_LIST.ToList().ForEach(join =>
+                                {
+                                    var tmpArray = new List<object>();
+                                    parentColumns = GetColumns(join.AUDITTABLENAME);
+                                    filters.Where(a=>!defaultFilters.Any(b=>a.Key.Equals(b))).ToList().ForEach(a =>
+                                    {
+                                        if (parentColumns.Any(b => b.COLUMN_NAME.ToLower().Equals(a.Key)))
+                                        {
+                                            var parentColumn =
+                                                parentColumns.FirstOrDefault(b => b.COLUMN_NAME.ToLower().Equals(a.Key));
+                                            var filterDictionary = new Dictionary<string, List<string>>();
+                                            var dataTypeDictionary = new Dictionary<string, string>();
+                                            if (parentColumn != null)
+                                            {
+                                                filterDictionary.Add(a.Key, a.Value);
+                                                dataTypeDictionary.Add(a.Key, parentColumn.DATA_TYPE.ToLower());
+                                                var filterString = BuildFilters(filterDictionary, dataTypeDictionary,
+                                                    out List<object> parms, false, join.TABLENAME);
+                                                tmpArray.AddRange(parms);
+                                                if(!sqlInlineColumns.Contains(parentColumn.COLUMN_NAME.ToLower())) sqlInlineColumns.Add(parentColumn.COLUMN_NAME.ToLower());
+                                                sqlWhere.AppendLine($"    {filterString}");
+                                            }
+                                        }
+                                    });
+
+                                    var defaultCols = join.DEFAULTSELECT.Split(new[] {",", ", "},
+                                        StringSplitOptions.RemoveEmptyEntries);
+
+                                    defaultCols.ToList().ForEach(col =>
+                                    {
+                                        if(!sqlInlineColumns.Contains(col)) sqlInlineColumns.Add(col);
+                                    });
+
+                                    defaultSelect = string.Join(", ", sqlInlineColumns);
+                                    sql.AppendLine($"             , (");
+                                    if (string.IsNullOrEmpty(join.AUDITTABLENAME))
+                                    {
+                                        sql.AppendLine($"                select distinct {defaultSelect} ");
+                                        sql.AppendLine($"                  from {join.TABLENAME} ");
+                                    }
+                                    else
+                                    {
+                                        sql.AppendLine($"                select distinct {defaultSelect} ");
+                                        sql.AppendLine($"                  from ( ");
+                                        sql.AppendLine($"                          select {defaultSelect} from {join.TABLENAME} ");
+                                        sql.AppendLine($"                           union all ");
+                                        sql.AppendLine($"                          select {defaultSelect} from {join.AUDITTABLENAME}@{dbLink} ");
+                                        sql.AppendLine($"                     ) ");
+                                        sql.AppendLine($"               ) {join.ALIAS} ");
+
+                                    }
+
+                                    sqlJoin.AppendLine(firstPass
+                                        ? $"             and {join.JOINSTRING}"
+                                        : $"             and {join.JOINSTRING.Replace("a.", $"{parentNode.TABLENAME}.")}");
+
+
+
+                                    if (join.JOINSTRING.IndexOf(":companyid",
+                                            StringComparison.InvariantCultureIgnoreCase) >= 0)
+                                    {
+                                        p.Add(new OracleParameter("companyId", companyId));
+                                    }
+
+                                    
+                                    if (defaultSelect.IndexOf(":companyid", StringComparison.InvariantCultureIgnoreCase) >= 0)
+                                    {
+                                        sqlWhere.Append($"             and {join.TABLENAME}.companyId = :companyId");
+                                        tmpArray.Add(new OracleParameter("companyId", companyId));
+                                    }
+
+                                    sqlJoin.AppendLine(sqlWhere.ToString());
+                                    p.AddRange(tmpArray);
+
+                                    firstPass = false;
+
+                                });
+                            }
+
+                            currentNode = parentNode;
+                            parentNode = parentNode.PARENTNODE;
+                            firstPass = false;
+                        } while (parentNode != null && parentNode.NODEID >= rootNodeId);
+                    }
+                }
+            }
+
             sql.AppendLine($"           where a.audid = ah.audid ");
-            int countCompanyIds = 0;
-            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
+
+            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any() && (rootNodeId == nodeId || rootNodeId != nodeId && (filters == null  || filters.Count == 0)))
             {
                 auditParam.JoinInfoList.ForEach(join =>
                 {
                     sql.AppendLine($"             and {string.Join(" and ", join.Join)} ");
-                    if (join.Join.IndexOf(":companyId") > 0)
-                    {
-                        countCompanyIds++;
-                    }
+                    if(join.Join.IndexOf(":companyId", StringComparison.InvariantCultureIgnoreCase) >= 0) p.Add(new OracleParameter("companyId", companyId));
                 });
-
             }
+
+            if (sqlJoin.Length > 0)
+            {
+                sql.AppendLine(sqlJoin.ToString());
+            }
+
 
             if (auditParam.IsCompnayfilter)
             {
-                sql.AppendLine("             and a.companyId = :companyId");
-                countCompanyIds++;
+                sql.AppendLine($"             and a.companyId = :companyId");
+                p.Add(new OracleParameter("companyId", companyId));
             }
 
             sql.AppendLine($"           ) a");
 
-            // Filters
-            List<object> p = new List<object>();
-            for (int i = 0; i < countCompanyIds; i++)
-            {
-                p.Add(new OracleParameter("companyId", companyId));
-            }
 
-            if (auditParam.Filters != null && auditParam.Filters.Any() && dataTypes != null)
+            //filter
+            if (buildFilters != null && buildFilters.Any() && dataTypes != null)
             {
-                sql.Append(BuildFilters(auditParam.Filters, dataTypes, out List<object> parms));
-                parms.ForEach(x => p.Add(x));
+                sql.Append(BuildFilters(buildFilters, dataTypes, out List<object> parms));
+                p.AddRange(parms);
             }
             sql.AppendLine($"       ) a");
 
@@ -272,7 +472,6 @@ namespace EM.Entities.Repositories
         public List<AuditTabCount> GetOpenTabCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null)
         {
             var nodeInfo = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(a => a.NODEID == nodeId);
-            var defaultFilters = new string[] {"ahloginid", "ahfirstname", "ahlastname", "transdate"};
             if (nodeInfo == null) return new List<AuditTabCount>();
 
             var sql = new StringBuilder();
@@ -306,13 +505,22 @@ namespace EM.Entities.Repositories
             var nodes = data.Select(a => new AuditTabCount
             {
                 NodeId = Convert.ToInt16(a.NODEID),
-                Count = GetAuditTableRecordsCount(Convert.ToInt16(a.NODEID), companyId, filters?.Where(b => a.FILTERS.Contains(b.Key) || defaultFilters.Contains(b.Key)).ToDictionary(pair => pair.Key, pair => pair.Value)),
+                Count = 0,
                 Name = a.NAME,
                 TableName = a.TABLENAME,
                 AuditTableName = a.AUDITTABLENAME
-            }).Where(a => a.Count > 0).ToList();
+            }).ToList();
 
-            return nodes;
+            nodes.ForEach(node =>
+            {
+                Log.Info($"GetOpenTabCount - start counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
+                node.Count = GetAuditTableRecordsCount(nodeId, Convert.ToInt16(node.NodeId), companyId, filters);
+                Log.Info($"GetOpenTabCount - table name - {node.TableName}, count - {node.Count}");
+                Log.Info($"GetOpenTabCount - end counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
+            });
+
+            var result = nodes.Where(a => a.Count > 0).ToList();
+            return result;
         }
 
         #endregion audit tables
@@ -453,7 +661,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private IEnumerable<dynamic> GetData(int pageSize, int page, int nodeId, int companyId, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
+        private IEnumerable<dynamic> GetData(int pageSize, int page, int rootNodeId, int nodeId, int companyId, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
         {
             //var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
             var dbLink = "ah1.dblink";
@@ -465,7 +673,7 @@ namespace EM.Entities.Repositories
             {
                 TableName = nodeInfo.TABLENAME,
                 AuditTableName = nodeInfo.AUDITTABLENAME,
-                Filters = filters,
+                ParentJoin = nodeInfo.PARENTJOIN,
                 IsCompnayfilter = !string.IsNullOrEmpty(nodeInfo.ISCOMPANYFILTER) &&
                                   nodeInfo.ISCOMPANYFILTER.Equals("Y"),
             };
@@ -487,6 +695,17 @@ namespace EM.Entities.Repositories
             }
 
             var columns = GetColumns(auditParam.AuditTableName);
+
+
+            var buildFilters = filters == null
+                ? null
+                : columns.ToList().Where(a => filters.ContainsKey(a.COLUMN_NAME.ToLower()))
+                    .Select(a => new
+                    {
+                        Key = (string) a.COLUMN_NAME.ToLower(), Value = (List<string>) filters[a.COLUMN_NAME.ToLower()]
+                    }).ToDictionary(pair => pair.Key, pair => pair.Value);
+
+
             var colsWithAlias = columns
                 .Where(a => !new[]
                 {
@@ -500,13 +719,15 @@ namespace EM.Entities.Repositories
 
             columns.ForEach(col =>
             {
-                if (auditParam.Filters != null && auditParam.Filters.ContainsKey(col.COLUMN_NAME.ToLower()))
+                if (buildFilters != null && buildFilters.ContainsKey(col.COLUMN_NAME.ToLower()))
                 {
                     if (dataTypes == null) dataTypes = new Dictionary<string, string>();
                     if (!dataTypes.ContainsKey(col.COLUMN_NAME.ToLower())) dataTypes.Add(col.COLUMN_NAME.ToLower(), col.DATA_TYPE.ToLower());
                 }
             });
 
+            // Filters
+            List<object> p = new List<object>();
             var sql = new StringBuilder();
             var sortOrder = sortDescending ? "desc" : "asc";
             var sortColumnParameter = string.IsNullOrEmpty(sortColumn) ? "a.transdate" : $"a.{sortColumn}";
@@ -577,7 +798,9 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"                 end ahcompanyname, ");
             sql.AppendLine($"                 {cols}");
             sql.AppendLine($"            from {auditParam.AuditTableName}@{dbLink} a, ah_audit@{dbLink} ah");
-            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
+            
+            var sqlJoin = new StringBuilder();
+            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any() && (rootNodeId == nodeId || rootNodeId != nodeId && (filters == null  || filters.Count == 0)))
             {
                 auditParam.JoinInfoList.ForEach(join =>
                 {
@@ -600,25 +823,222 @@ namespace EM.Entities.Repositories
                     }
                 });
             }
+            else
+            {
+                if (filters != null && filters.Count > 0)
+                {
+                    var parentNode = nodeInfo.PARENTNODE;
+                    var currentNode = nodeInfo;
+                    var defaultFilters = new[] {"ahloginid", "ahfirstname", "ahlastname", "transdate"};
+
+                    if (rootNodeId != nodeId && parentNode != null)
+                    {
+                        var firstPass = true;
+                        do
+                        {
+                            var sqlWhere = new StringBuilder();
+                            var sqlInlineColumns = new List<string>();
+                            //var sqlInlineColumns = new StringBuilder();
+                            var parentColumns = GetColumns(parentNode.AUDITTABLENAME);
+                            filters.Where(a=>!defaultFilters.Any(b=>a.Key.Equals(b))).ToList().ForEach(a =>
+                            {
+                                if (parentColumns.Any(b => b.COLUMN_NAME.ToLower().Equals(a.Key)))
+                                {
+                                    var parentColumn =
+                                        parentColumns.FirstOrDefault(b => b.COLUMN_NAME.ToLower().Equals(a.Key));
+                                    var filterDictionary = new Dictionary<string, List<string>>();
+                                    var dataTypeDictionary = new Dictionary<string, string>();
+                                    if (parentColumn != null)
+                                    {
+                                        filterDictionary.Add(a.Key, a.Value);
+                                        dataTypeDictionary.Add(a.Key, parentColumn.DATA_TYPE.ToLower());
+                                        var filterString = BuildFilters(filterDictionary, dataTypeDictionary,
+                                            out List<object> parms, false, parentNode.TABLENAME);
+                                        p.AddRange(parms);
+                                        if(!sqlInlineColumns.Contains(parentColumn.COLUMN_NAME.ToLower())) sqlInlineColumns.Add(parentColumn.COLUMN_NAME.ToLower());
+                                        sqlWhere.AppendLine($"    {filterString}");
+                                    }
+                                }
+                            });
+
+
+                            var foundJoinColumn = false;
+                            var arrJoin = currentNode.PARENTJOIN.Split(new[] { ",", ", " },
+                                StringSplitOptions.RemoveEmptyEntries);
+                            arrJoin.ToList().ForEach(col =>
+                            {
+                                var joinColumn = currentNode.TABLENAME.Equals("ems_transaction_tax_list")
+                                    ? "transactionid"
+                                    : col;
+
+                                if (!sqlInlineColumns.Contains(col.ToLower())) sqlInlineColumns.Add(col.ToLower());
+
+                                sqlJoin.AppendLine(firstPass
+                                    ? $"             and a.{joinColumn} = {parentNode.TABLENAME}.{col}"
+                                    : $"             and {currentNode.TABLENAME}.{joinColumn} = {parentNode.TABLENAME}.{col}");
+                                firstPass = false;
+
+                                if (!foundJoinColumn && parentNode.PARENTNODE != null &&
+                                    !string.IsNullOrEmpty(parentNode.PARENTNODE.KEYS) &&
+                                    parentNode.PARENTNODE.KEYS.IndexOf(col,
+                                        StringComparison.InvariantCultureIgnoreCase) >= 0)
+                                {
+                                    foundJoinColumn = true;
+                                }
+                            });
+
+                            if (!foundJoinColumn && parentNode.PARENTNODE != null && !string.IsNullOrEmpty(parentNode.PARENTNODE.KEYS))
+                            {
+                                var keys = parentNode.PARENTNODE.KEYS.Split(new[] { ",", ", " },
+                                    StringSplitOptions.RemoveEmptyEntries);
+
+                                keys.ToList().ForEach(key =>
+                                {
+                                    if (parentColumns.Any(a => a.COLUMN_NAME.ToLower().Equals(key)) && !sqlInlineColumns.Contains(key))
+                                    {
+                                        sqlInlineColumns.Add(key);
+                                    }
+                                });
+
+                            }
+
+                            if (!sqlInlineColumns.Contains("companyid") && parentNode.ISCOMPANYFILTER.Equals("Y") &&
+                                parentNode.FILTERS.IndexOf("companyid", StringComparison.InvariantCultureIgnoreCase) < 0
+                            ) sqlInlineColumns.Add("companyid");
+
+                            var defaultSelect = string.Join(", ", sqlInlineColumns);
+
+                            sql.AppendLine($"             , (");
+                            sql.AppendLine($"                select distinct {defaultSelect} ");
+                            sql.AppendLine($"                  from ( ");
+                            sql.AppendLine($"                          select {defaultSelect} from {parentNode.TABLENAME} ");
+                            sql.AppendLine($"                           union all ");
+                            sql.AppendLine($"                          select {defaultSelect} from {parentNode.AUDITTABLENAME}@{dbLink} ");
+                            sql.AppendLine($"                     ) ");
+                            sql.AppendLine($"               ) {parentNode.TABLENAME} ");
+
+                            if (parentNode.ISCOMPANYFILTER.Equals("Y"))
+                            {
+                                sqlWhere.Append($"             and {parentNode.TABLENAME}.companyId = :companyId");
+                                p.Add(new OracleParameter("companyId", companyId));
+                            }
+
+                            sqlJoin.AppendLine(sqlWhere.ToString());
+
+                            if (parentNode.PARENTNODE != null && parentNode.NODEID == rootNodeId && parentNode.AH_AUDIT_JOIN_INFO_LIST != null && parentNode.AH_AUDIT_JOIN_INFO_LIST.Any())
+                            {
+                                sqlWhere = new StringBuilder();
+                                sqlInlineColumns = new List<string>();
+                                //var sqlInlineColumns = new StringBuilder();
+
+                                parentNode.AH_AUDIT_JOIN_INFO_LIST.ToList().ForEach(join =>
+                                {
+                                    var tmpArray = new List<object>();
+                                    parentColumns = GetColumns(join.AUDITTABLENAME);
+                                    filters.Where(a=>!defaultFilters.Any(b=>a.Key.Equals(b))).ToList().ForEach(a =>
+                                    {
+                                        if (parentColumns.Any(b => b.COLUMN_NAME.ToLower().Equals(a.Key)))
+                                        {
+                                            var parentColumn =
+                                                parentColumns.FirstOrDefault(b => b.COLUMN_NAME.ToLower().Equals(a.Key));
+                                            var filterDictionary = new Dictionary<string, List<string>>();
+                                            var dataTypeDictionary = new Dictionary<string, string>();
+                                            if (parentColumn != null)
+                                            {
+                                                filterDictionary.Add(a.Key, a.Value);
+                                                dataTypeDictionary.Add(a.Key, parentColumn.DATA_TYPE.ToLower());
+                                                var filterString = BuildFilters(filterDictionary, dataTypeDictionary,
+                                                    out List<object> parms, false, join.TABLENAME);
+                                                tmpArray.AddRange(parms);
+                                                if(!sqlInlineColumns.Contains(parentColumn.COLUMN_NAME.ToLower())) sqlInlineColumns.Add(parentColumn.COLUMN_NAME.ToLower());
+                                                sqlWhere.AppendLine($"    {filterString}");
+                                            }
+                                        }
+                                    });
+
+                                    var defaultCols = join.DEFAULTSELECT.Split(new[] {",", ", "},
+                                        StringSplitOptions.RemoveEmptyEntries);
+
+                                    defaultCols.ToList().ForEach(col =>
+                                    {
+                                        if(!sqlInlineColumns.Contains(col)) sqlInlineColumns.Add(col);
+                                    });
+
+                                    defaultSelect = string.Join(", ", sqlInlineColumns);
+                                    sql.AppendLine($"             , (");
+                                    if (string.IsNullOrEmpty(join.AUDITTABLENAME))
+                                    {
+                                        sql.AppendLine($"                select distinct {defaultSelect} ");
+                                        sql.AppendLine($"                  from {join.TABLENAME} ");
+                                    }
+                                    else
+                                    {
+                                        sql.AppendLine($"                select distinct {defaultSelect} ");
+                                        sql.AppendLine($"                  from ( ");
+                                        sql.AppendLine($"                          select {defaultSelect} from {join.TABLENAME} ");
+                                        sql.AppendLine($"                           union all ");
+                                        sql.AppendLine($"                          select {defaultSelect} from {join.AUDITTABLENAME}@{dbLink} ");
+                                        sql.AppendLine($"                     ) ");
+                                        sql.AppendLine($"               ) {join.ALIAS} ");
+
+                                    }
+
+                                    sqlJoin.AppendLine(firstPass
+                                        ? $"             and {join.JOINSTRING}"
+                                        : $"             and {join.JOINSTRING.Replace("a.", $"{parentNode.TABLENAME}.")}");
+
+
+
+                                    if (join.JOINSTRING.IndexOf(":companyid",
+                                            StringComparison.InvariantCultureIgnoreCase) >= 0)
+                                    {
+                                        p.Add(new OracleParameter("companyId", companyId));
+                                    }
+
+                                    
+                                    if (defaultSelect.IndexOf(":companyid", StringComparison.InvariantCultureIgnoreCase) >= 0)
+                                    {
+                                        sqlWhere.Append($"             and {join.TABLENAME}.companyId = :companyId");
+                                        tmpArray.Add(new OracleParameter("companyId", companyId));
+                                    }
+
+                                    sqlJoin.AppendLine(sqlWhere.ToString());
+                                    p.AddRange(tmpArray);
+
+                                    firstPass = false;
+
+                                });
+                            }
+
+                            currentNode = parentNode;
+                            parentNode = parentNode.PARENTNODE;
+                            firstPass = false;
+                        } while (parentNode != null && parentNode.NODEID >= rootNodeId);
+                    }
+                }
+
+            }
+
             sql.AppendLine($"           where a.audid = ah.audid ");
-            int countCompanyIds = 0;
-            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any())
+            if (auditParam.JoinInfoList != null && auditParam.JoinInfoList.Any() && (rootNodeId == nodeId || rootNodeId != nodeId && (filters == null  || filters.Count == 0)))
             {
                 auditParam.JoinInfoList.ForEach(join =>
                 {
                     sql.AppendLine($"             and {string.Join(" and ", join.Join)} ");
-                    if (join.Join.IndexOf(":companyId") > 0)
-                    {
-                        countCompanyIds++;
-                    }
+                    if(join.Join.IndexOf(":companyId", StringComparison.InvariantCultureIgnoreCase) >= 0) p.Add(new OracleParameter("companyId", companyId));
                 });
-
             }
+
+            if (sqlJoin.Length > 0)
+            {
+                sql.AppendLine(sqlJoin.ToString());
+            }
+
 
             if (auditParam.IsCompnayfilter)
             {
-                sql.AppendLine("             and a.companyId = :companyId");
-                countCompanyIds++;
+                sql.AppendLine($"             and a.companyId = :companyId");
+                p.Add(new OracleParameter("companyId", companyId));
             }
 
             var from = pageSize * (page - 1);
@@ -626,17 +1046,12 @@ namespace EM.Entities.Repositories
 
             sql.AppendLine($"           ) a");
 
-            // Filters
-            List<object> p = new List<object>();
-            for (int i = 0; i < countCompanyIds; i++)
+            //filter
+            if (buildFilters != null && buildFilters.Any())
             {
-                p.Add(new OracleParameter("companyId", companyId));
-            }
-
-            if (auditParam.Filters != null && auditParam.Filters.Any())
-            {
-                sql.Append(BuildFilters(auditParam.Filters, dataTypes, out List<object> parms));
-                parms.ForEach(x => p.Add(x));
+                var filterString = BuildFilters(buildFilters, dataTypes, out List<object> parms);
+                sql.Append(filterString);
+                p.AddRange(parms);
             }
 
             sql.AppendLine($"       ) a");
@@ -650,6 +1065,7 @@ namespace EM.Entities.Repositories
             Log.Info($"getdata-end");
 
             var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p.ToArray());
+
             return data;
         }
 
@@ -668,7 +1084,7 @@ namespace EM.Entities.Repositories
         public List<dynamic> GetCurrentRecord(int nodeId, int companyId, Dictionary<string, string> filters)
         {
             var entity = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(x => x.NODEID == nodeId);
-            var tableName = "";
+            string tableName;
             bool isCompanyFilter;
             string[] keys;
             List<string> keysValidate = new List<string>();
@@ -685,7 +1101,7 @@ namespace EM.Entities.Repositories
             }
 
             var sql = new StringBuilder($"select * from {tableName}");
-            var parameters = new List<OracleParameter>();
+            var parameters = new List<object>();
 
             if (filters != null && filters.Any())
             {
@@ -853,19 +1269,21 @@ namespace EM.Entities.Repositories
             return chunks;
         }
 
-        private string BuildFilters(Dictionary<string, List<string>> filters, Dictionary<string, string> dataTypes, out List<object> parms)
+        private string BuildFilters(Dictionary<string, List<string>> filters, Dictionary<string, string> dataTypes, out List<object> parms, bool isWhere=true, string alias="")
         {
             var result = new StringBuilder();
+            var actualAlias = string.IsNullOrEmpty(alias) ? string.Empty : $"{alias}.";
             parms = new List<object>();
             foreach (var filter in filters)
             {
                 if (filter.Value != null && filter.Value.Any())
                 {
-                    result.Append(result.Length == 0 ? "       where " : "         and ");
+                    result.Append(isWhere ? "       where " : "         and ");
+                    isWhere = false;
                     if (filter.Value.Count == 1)
                     {
                         filter.Value[0] = TranslateFilterValue(filter);
-                        
+
                         switch (dataTypes[filter.Key].ToLower())
                         {
                             case "varchar":
@@ -876,20 +1294,20 @@ namespace EM.Entities.Repositories
                             case "nvarchar2":
                             case "clob":
                             case "raw":
-                                result.Append($"lower({filter.Key}) like lower('%' || :{filter.Key} || '%')");
+                                result.Append($"lower({actualAlias}{filter.Key}) like lower('%' || :{filter.Key} || '%')");
                                 parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
                                 break;
                             case "date":
-                                result.Append($"{filter.Key} = to_date(:{filter.Key}, 'MM/dd/yyyy')");
+                                result.Append($"{actualAlias}{filter.Key} = to_date(:{filter.Key}, 'MM/dd/yyyy')");
                                 parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
                                 break;
                             case "datetime":
                                 var format = new[] { "am", "pm" }.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append($"{filter.Key} = to_date(:{filter.Key}, '{format}')");
+                                result.Append($"{actualAlias}{filter.Key} = = to_date(:{filter.Key}, '{format}')");
                                 parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
                                 break;
                             case "number":
-                                result.Append($"{filter.Key} = :{filter.Key}");
+                                result.Append($"{actualAlias}{filter.Key} = :{filter.Key}");
                                 if (int.TryParse(filter.Value[0], out int intCheck))
                                 {
                                     parms.Add(new OracleParameter
@@ -910,7 +1328,7 @@ namespace EM.Entities.Repositories
                                 }
                                 break;
                             default:
-                                result.Append($"{filter.Key} = :{filter.Key}");
+                                result.Append($"{actualAlias}{filter.Key}  = :{filter.Key}");
                                 parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
                                 break;
 
@@ -927,56 +1345,23 @@ namespace EM.Entities.Repositories
                             if (string.IsNullOrEmpty(filter.Value[0]) && !string.IsNullOrEmpty(filter.Value[1]))
                             {
                                 var format = arr.Any(a => filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} <= to_date(:{filter.Key}, 'MM/dd/yyyy')" : $"{filter.Key} <= to_date(:{filter.Key}, '{format}')");
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{actualAlias}{filter.Key} <= to_date(:{filter.Key}, 'MM/dd/yyyy')" : $"{actualAlias}{filter.Key} <= to_date(:{filter.Key}, '{format}')");
                                 parms.Add(new OracleParameter(filter.Key, filter.Value[1]));
                             }
                             else if (!string.IsNullOrEmpty(filter.Value[0]) && string.IsNullOrEmpty(filter.Value[1]))
                             {
                                 var format = arr.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} >= to_date(:{filter.Key}, 'MM/dd/yyyy')" : $"{filter.Key} >= to_date({filter.Key}, '{format}')");
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{actualAlias}{filter.Key} >= to_date({filter.Key}, 'MM/dd/yyyy')" : $"{actualAlias}{filter.Key} >= to_date({filter.Key}, '{format}')");
                                 parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
                             }
                             else
                             {
                                 var format0 = arr.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
                                 var format1 = arr.Any(a => filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{filter.Key} between to_date(:{filter.Key + "0"}, 'MM/dd/yyyy') and to_date(:{filter.Key + "1"}, 'MM/dd/yyyy')" : $"{filter.Key} between to_date(:{filter.Key + "0"}, '{format0}') and to_date(:{filter.Key + "1"}, '{format1}')");
-                                parms.Add(new OracleParameter(filter.Key + "0", filter.Value[0]));
-                                parms.Add(new OracleParameter(filter.Key + "1", filter.Value[1]));
+                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{actualAlias}{filter.Key} between to_date(:{filter.Key}0, 'MM/dd/yyyy') and to_date(:{filter.Key}1, 'MM/dd/yyyy')" : $"{actualAlias}{filter.Key} between to_date(:{filter.Key}0, '{format0}') and to_date({filter.Key}1, '{format1}')");
+                                parms.Add(new OracleParameter($"{filter.Key}0", filter.Value[0]));
+                                parms.Add(new OracleParameter($"{filter.Key}1", filter.Value[1]));
                             }
-                        }
-                        else
-                        {
-                            /* CURRENTLY NOT SUPPORTED BY UI 
-                            result.Append($"{filter.Key} in(");
-                            filter.Value.ForEach(a =>
-                            {
-                                switch (dataTypes[filter.Key].ToLower())
-                                {
-                                    case "varchar":
-                                    case "string":
-                                    case "char":
-                                    case "varchar2":
-                                    case "nvarchar":
-                                    case "nvarchar2":
-                                    case "clob":
-                                    case "raw":
-                                        result.Append($"'{a}',");
-                                        break;
-                                    case "date":
-                                        result.Append($"to_date('{a}', 'MM/dd/yyyy'),");
-                                        break;
-                                    case "datetime":
-                                        var format = new[] { "am", "pm" }.Any(b => filter.Value[1].ToLower().IndexOf(b, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                        result.Append($"to_date('{a}', '{format}'),");
-                                        break;
-                                    default:
-                                        result.Append($"{a},");
-                                        break;
-
-                                }
-                            });
-                            result = result.Replace(",", ") ", result.Length - 1, 1); */
                         }
                         result.AppendLine();
                     }
@@ -1006,5 +1391,6 @@ namespace EM.Entities.Repositories
 
             return filter.Value[0];
         }
+
     }
 }
