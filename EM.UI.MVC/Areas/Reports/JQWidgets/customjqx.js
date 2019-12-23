@@ -7138,19 +7138,19 @@ var subModuleJ = (function (jqxGrid, window) {
                             "class": "columnbox"
                         },
                         {
-                            "name": "cc_com_between_txtupper",
-                            "id": "cc_com_between_txtupper",
-                            "caption": "Upper Bound",
-                            "type": "text"
-                        },
-                        {
                             "name": "cc_com_between_txtlower",
                             "id": "cc_com_between_txtlower",
                             "caption": "Lower Bound",
                             "type": "text"
+                        },
+                        {
+                            "name": "cc_com_between_txtupper",
+                            "id": "cc_com_between_txtupper",
+                            "caption": "Upper Bound",
+                            "type": "text"
                         }
                     ],
-                    formula: "BETWEEN(cc_com_between_drpColumn, cc_com_between_txtupper, cc_com_between_txtlower)"
+                    formula: "BETWEEN(cc_com_between_drpColumn, cc_com_between_txtlower, cc_com_between_txtupper)"
                 },
                 {
                     funcName: 'IN',
