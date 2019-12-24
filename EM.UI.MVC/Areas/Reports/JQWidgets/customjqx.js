@@ -6082,8 +6082,18 @@ var subModuleJ = (function (jqxGrid, window) {
                 code: '',
                 dispHTML: ''
             }, {
+                format: '7/1/2018',
+                value: 'm/d/yyyy',
+                code: '',
+                dispHTML: ''
+            }, {
                 format: '7/10/18',
                 value: 'm/dd/yy',
+                code: '',
+                dispHTML: ''
+            }, {
+                format: '7/1/18',
+                value: 'm/d/yy',
                 code: '',
                 dispHTML: ''
             }, {
@@ -8680,6 +8690,12 @@ var subModuleJ = (function (jqxGrid, window) {
                 break;
             case "m/dd/yy":
                 ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/dd/yy');
+                break;
+            case "m/d/yyyy":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yyyy');
+                break;
+            case "m/d/yy":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yy');
                 break;
             case "generalNumber":
                 //ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'n');                
