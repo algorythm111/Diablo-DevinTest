@@ -237,7 +237,10 @@ var subModuleG = (function (jqxGrid, window) {
                 if (chkall == true) {
                     for (var j = 0; j < objcolumn1.length; j++) {
                         if (j <= i === isgroup) {
-                            $("#jqxcheckboxgroupBy" + objcolumn1[j]["id"].replace("runtimediv", "")).jqxCheckBox({ checked: isgroup });
+                            var checkbox = $("#jqxcheckboxgroupBy" + objcolumn1[j]["id"].replace("runtimediv", ""));
+                            if (checkbox.length) {
+                                checkbox.jqxCheckBox({ checked: isgroup });
+                            }
                         }
                     }
                 }
