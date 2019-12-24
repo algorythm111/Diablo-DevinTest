@@ -235,14 +235,11 @@ var subModuleG = (function (jqxGrid, window) {
             if (objcolumn1[i]["id"] == id) {
                 objcolumn1[i]["isgroup"] = isgroup;
                 if (chkall == true) {
-                    //   if (i == objcolumn1.length - 1) {
                     for (var j = 0; j < objcolumn1.length; j++) {
-                        if (j <= i) {
-                            $("#jqxcheckboxgroupBy" + objcolumn1[j]["id"].replace("runtimediv", "")).jqxCheckBox({ checked: true });
+                        if (j <= i === isgroup) {
+                            $("#jqxcheckboxgroupBy" + objcolumn1[j]["id"].replace("runtimediv", "")).jqxCheckBox({ checked: isgroup });
                         }
-                        //  objcolumn1[j]["isgroup"] = true;
                     }
-                    //   }
                 }
                 break;
             }
@@ -1886,7 +1883,7 @@ var subModuleG = (function (jqxGrid, window) {
             _updategroupingAry(runtimediv.id, true, true, _gchkgroupheader);
         });
         $("#" + chk1div.id).on('unchecked', function (event) {
-            _updategroupingAry(runtimediv.id, false, false, _gchkgroupheader);
+            _updategroupingAry(runtimediv.id, false, true, _gchkgroupheader);
         });
         //if (displayelmentid != 0) {
         $("#" + ahyperlinkelement.id).bind('click', function (event) {
