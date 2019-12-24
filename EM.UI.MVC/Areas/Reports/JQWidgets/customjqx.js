@@ -5291,8 +5291,9 @@ var subModuleG = (function (jqxGrid, window) {
             _sgtempgrouping = [];
             _createElementsSorting(ctrls);
 
-            var customJqxState = CustomJQX.getCustomSaveStateObj().customJqxState;
-            customJqxState.sortedungroupped = customJqxState.sortinggrouping.filter(x => !x.isgroup).map(x => x.title);
+            $.each(CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping, function (i, x) {
+                x.isgrouporiginal = x.isgroup;
+            });
 
             ctrls.sg_popup.jqxWindow('open');
         });
@@ -5347,10 +5348,15 @@ var subModuleG = (function (jqxGrid, window) {
                 ctrls.sg_popup.jqxWindow('close');
                 chkcloseokpopup = false;
 
-                // set repeat values for sorted ungrouped columns
-                var customJqxState = CustomJQX.getCustomSaveStateObj().customJqxState;
-                var columns = customJqxState.sortinggrouping.filter(x => !x.isgroup && customJqxState.sortedungroupped.indexOf(x.title) === -1);
-                columns.forEach(x => subModuleJ.removeDNR(x.title, ctrls));
+                // for standard report, remove do-not-repeat flag for sorted non-grouped columns
+                var rptData = CustomJQX.getRptData();
+                if (rptData && rptData.Report && rptData.Report.StandardReport) {
+                    $.each(CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping, function (i, x) {
+                        if (!x.isgroup && x.isgrouporiginal) {
+                            subModuleJ.removeDNR(x.title, ctrls);
+                        }
+                    });
+                }
 
                 setTimeout(function () {
                     customDisplayEventSorting(ctrls);
@@ -8950,7 +8956,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 }
             }
             else {
-                retClass = 'none'; 
+                retClass = 'none';
             }
             return retClass;
 
@@ -10149,7 +10155,7 @@ var subModuleJ = (function (jqxGrid, window) {
                     if (obj.aggregateBy[i].onTblFooterPos) {
                         aggrposition = 'foot';
                     } else {
-                       // aggrposition = 'head'; /// For footer agg total only
+                        // aggrposition = 'head'; /// For footer agg total only
                         aggrposition = 'foot';
                     }
                 }
@@ -12071,7 +12077,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             doNotRepeat: [],
             computedColumns: [],
             sortinggrouping: [],
-            sortedungroupped: [],
             conditionalformatting: [],
             filtercondition: [],
             headertext: [],
@@ -12487,7 +12492,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         else {
             _UIControls.genReportTitle.text(data.Report.Title);
         }
-        
+
         //  _ccustomState.reportHeader.title.text = data.Report.Title;
         _UIControls.genDateRange.text('Report Date Range: ' + data.Report.ReportFromDate + '-' + data.Report.ReportToDate);
         // _ccustomState.reportHeader.dateRange.text = data.Report.ReportFromDate + '-' + data.Report.ReportToDate;
