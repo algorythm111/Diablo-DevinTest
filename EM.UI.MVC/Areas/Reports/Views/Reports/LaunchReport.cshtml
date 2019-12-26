@@ -68,30 +68,38 @@
 
                             <div class="card-body">
 
+                                @*<div class="row">
+                                    <div class="col-sm-4">
+                                        <div class="form form-group">
+                                            <button class="form-control input-sm btn btn-primary" id="runReportBtn" ng-click="ctrl.runReport()">RUN REPORT</button>
+                                        </div>
+                                    </div>
+                                </div>*@
+
                                 <div class="row">
                                     @*<div ng-if="ctrl.reportService.options.fiscalPeriods.length > 0" class="col-sm-12">
-                                        <div class="row">
-                                            <div class="col-sm-8 col-sm-offset-4">
-                                                <label class="control-label">Fiscal Periods</label>
-                                            </div>
-                                            <div class="col-sm-2 col-sm-offset-4">
-                                                <div class="form form-group">
-                                                    <label class="control-label">From:</label>
-                                                    <select name="fiscalPeriods" ng-model="ctrl.reportService.fromFiscalPeriodSelected" class="form-control input-sm"
-                                                            id="fiscalPeriods" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateReportDatesWithFiscalPeriods()"
-                                                            ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-2">
-                                                <div class="form form-group">
-                                                    <label class="control-label">To:</label>
-                                                    <select name="fiscalPeriods2" ng-model="ctrl.reportService.toFiscalPeriodSelected" class="form-control input-sm"
-                                                            id="fiscalPeriods2" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateToReportDateWithFiscalPeriod()"
-                                                            ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>*@
+                <div class="row">
+                    <div class="col-sm-8 col-sm-offset-4">
+                        <label class="control-label">Fiscal Periods</label>
+                    </div>
+                    <div class="col-sm-2 col-sm-offset-4">
+                        <div class="form form-group">
+                            <label class="control-label">From:</label>
+                            <select name="fiscalPeriods" ng-model="ctrl.reportService.fromFiscalPeriodSelected" class="form-control input-sm"
+                                    id="fiscalPeriods" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateReportDatesWithFiscalPeriods()"
+                                    ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <label class="control-label">To:</label>
+                            <select name="fiscalPeriods2" ng-model="ctrl.reportService.toFiscalPeriodSelected" class="form-control input-sm"
+                                    id="fiscalPeriods2" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateToReportDateWithFiscalPeriod()"
+                                    ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>*@
                                     <div ng-repeat="(i,filter) in ctrl.reportService.reportFilterObj.filters track by filter.filterName">
                                         <div ng-if="$index === 1 && ctrl.reportService.options.fiscalPeriods.length > 0">
                                             <div class="col-sm-4">
@@ -103,12 +111,14 @@
                                                         <div class="col-sm-5">
                                                             <select name="fiscalPeriods" ng-model="ctrl.reportService.fromFiscalPeriodSelected" class="form-control input-sm"
                                                                     id="fiscalPeriods" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateReportDatesWithFiscalPeriods()"
-                                                                    ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>                                                        </div>
+                                                                    ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>
+                                                        </div>
                                                         <div class="col-sm-1 report-fiscal-periods-to">To:</div>
                                                         <div class="col-sm-5 pull-left">
                                                             <select name="fiscalPeriods2" ng-model="ctrl.reportService.toFiscalPeriodSelected" class="form-control input-sm"
                                                                     id="fiscalPeriods2" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateToReportDateWithFiscalPeriod()"
-                                                                    ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>                                                        </div>
+                                                                    ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -142,7 +152,7 @@
                                                 <div class="form form-group">
                                                     <label class="control-label" for="{{filter.filterName}}txt">{{filter.filterName | uppercase}}</label>
                                                     <input type="text" class="form-control input-sm" name="{{filter.filterName}}txt" id="{{filter.filterName}}txt"
-                                                           element-modifier="inputValModifier" ng-model="filter.selectedFilterItems"/>
+                                                           element-modifier="inputValModifier" ng-model="filter.selectedFilterItems" />
                                                 </div>
                                             </div>
                                         </div>
@@ -203,14 +213,13 @@
                                                                  model="filter.selectedFilterItems"
                                                                  options="filter.reportFilterItems"
                                                                  select-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)">
-                                                            
+
                                                 </filter-dropdown>
                                             </div>
                                         </div>
                                     </div>
 
                                 </div>
-
                                 <div class="row">
                                     <div class="col-sm-2 pull-right">
                                         <label></label>

@@ -2,7 +2,7 @@
 
     angular.module("reports").service("reportSvc", svcFn);
 
-    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location","$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc"];
+    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location", "$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc"];
     function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, $localStorage, tokenSvc, reportPopupSvc) {
         var windowOnload = window.onload || function () { };
         window.onload = function () { windowOnload(); };
@@ -33,7 +33,7 @@
 
         me.hideInteractive = profileStorage["hideInteractive"] === "Y";
         me.hideVersion1 = profileStorage["hideInteractiveV1"] === "Y";
-        
+
         me.isInitialized = { initialized: false };
         me.selectedCriteria = { id: "", value: "" };
         me.options = { frequencies: [], audiences: [], types: [], subcategories: [], fiscalPeriods: [] };
@@ -55,7 +55,7 @@
             me.reportCode = "";
 
         // for form
-        me.formFilterObj = initFormFilterObj();        
+        me.formFilterObj = initFormFilterObj();
 
         var resetReport = function () {
             me.report = {};
@@ -160,6 +160,9 @@
 
             $q.all([promise1, promise2, promise3, promise4])
                 .then(function (results) {
+                    var reportTypeFilter = _.find(results[0].filters, function (x) { return x.filterCode === "ReportType"; });
+                    reportTypeFilter.reportFilterItems.push({ id: "custom", value: "Custom Report", isSelected: false });
+
                     if (results[1][0] == "D") {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert("Report Deleted");
@@ -524,7 +527,7 @@
             //} else {
             //    return me.gateway.runReport("standard", filterObj, me.responseAsByteArray);
             //}
-           
+
         };
 
         me.runStandardReportV1 = function () {
@@ -657,9 +660,9 @@
                     me.createInteractivePopupWindow(data, [script]);
                     //   reportPopupSvc.popUpInteractive(data, loaderUrl, me.report.name, [script]);
                 });
-        // } else {
-        // return me.gateway.runReport("interactive", filterObj, me.responseAsByteArray);
-        // }     
+            // } else {
+            // return me.gateway.runReport("interactive", filterObj, me.responseAsByteArray);
+            // }     
         };
 
         me.createInteractivePopupWindow = function (data, scripts) {
@@ -868,7 +871,7 @@
                 uiAlertsService.createErrorAlert('Report no delete');
             });
         };
-        
+
         me.keepAlive = function () {
             var currTime = new Date();
             if (getNextUpdateTime() <= currTime) {
