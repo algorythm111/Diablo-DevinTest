@@ -8276,7 +8276,8 @@ License: https://jqwidgets.com/license/
             }
 
             if (renderrow.bounddata.totalsrow) {
-                classname += ' ' + this.toTP(column.datafield + '-aggrclass jqx-grid-cell-pinned');
+                classname += ' ' + this.toTP(column.datafield + '-aggrclass jqx-grid-cell-pinned jqx-grid-aggr-cell');
+
             }
 
             if ((column.pinned && this.showpinnedcolumnbackground) || column.grouped) {
