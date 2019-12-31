@@ -5168,7 +5168,8 @@ License: https://jqwidgets.com/license/
             }
 
             if (this.pageable && this.updatepagerdetails) {
-                this.updatepagerdetails();
+                var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
+                this.updatepagerdetails(pbstructure);
                 if (this.autoheight) {
                     this._updatepageviews();
                 }
@@ -13640,7 +13641,7 @@ License: https://jqwidgets.com/license/
                             }
 
                             object.dataview.pageable = object.pageable;
-                            object.dataview.pagenum = 0;
+                            //object.dataview.pagenum = 0;
                             object.dataview.pagesize = object._getpagesize();
                             if (object.virtualmode) {
                                 object.updatebounddata();
@@ -15256,7 +15257,20 @@ License: https://jqwidgets.com/license/
             this.updateview = function (from, to) {
                 var self = this.that;
                 var currentRowIndex = this.pagesize * this.pagenum;
+                var lastRowIndex = this.pagesize * (1 + this.pagenum);
                 var currentPageIndex = 0;
+                if (this.sortdata) {
+                    var pbstructure = subModuleG.getPBstructure(this.sortdata);
+                    if (pbstructure) {
+                        var i = 0;
+                        currentRowIndex = 0;
+                        lastRowIndex = 0;
+                        for (; i <= this.pagenum; i++) {
+                            lastRowIndex += pbstructure[i];
+                        }
+                        currentRowIndex = lastRowIndex - pbstructure[i - 1];
+                    }
+                }               
                 var rows = new Array();
                 var filter = this.filters;
                 var updated = this.updated;
@@ -15265,7 +15279,7 @@ License: https://jqwidgets.com/license/
                 if (this.pageable) {
                     if (this.virtualmode) {
                         if (!this.groupable || this.groups.length == 0) {
-                            this.loadflatrecords(this.pagesize * this.pagenum, this.pagesize * (1 + this.pagenum), filter, currentPageIndex, updated, rows, rl, []);
+                            this.loadflatrecords(currentRowIndex, lastRowIndex, filter, currentPageIndex, updated, rows, rl, []);
                             this.totalrows = rows.length;
                         }
                         else if (this.groupable && this.groups.length > 0 && this.loadgrouprecords) {
@@ -15275,12 +15289,12 @@ License: https://jqwidgets.com/license/
                                 return;
                             }
 
-                            var endindex = this.pagesize * (1 + this.pagenum);
+                            var endindex = lastRowIndex;
                             if (endindex > this.totalrecords) {
                                 endindex = this.totalrecords;
                             }
                             var groupAggrHeadStatus = this.showgroupaggregatesheader; // added by intelliswift for group aggregate header
-                            this.loadgrouprecords(0, this.pagesize * this.pagenum, endindex, filter, currentPageIndex, updated, rows, rl, [], false);
+                            this.loadgrouprecords(0, currentRowIndex, endindex, filter, currentPageIndex, updated, rows, rl, [], false);
                             this._cachegrouppages[this.pagenum + '_' + this.pagesize] = this.rows;
                             this.totalrows = this.rows.length;
                             return;
@@ -15293,14 +15307,14 @@ License: https://jqwidgets.com/license/
                         if (pagesize == 0) {
                             pagesize = Math.min(100, this.totalrecords);
                         }
-                        var start = pagesize * this.pagenum;
+                        var start = currentRowIndex;
                         if (this.loadedrecords.length == 0) start = 0;
 
                         if (from != null && to != null) {
                             this.loadflatrecords(from, to, filter, currentPageIndex, updated, rows, rl, []);
                         }
                         else {
-                            this.loadflatrecords(this.pagesize * this.pagenum, this.pagesize * (1 + this.pagenum), filter, currentPageIndex, updated, rows, rl, []);
+                            this.loadflatrecords(currentRowIndex, lastRowIndex, filter, currentPageIndex, updated, rows, rl, []);
                         }
                         this.totalrows = this.loadedrecords.length;
                         this.rows = rows;
@@ -15311,14 +15325,14 @@ License: https://jqwidgets.com/license/
                 }
 
                 if (this.groupable && this.pageable && this.groups.length > 0 && this._updategroupsinpage) {
-                    rows = this._updategroupsinpage(self, filter, currentRowIndex, currentPageIndex, rl, this.pagesize * this.pagenum, this.pagesize * (1 + this.pagenum));
+                    rows = this._updategroupsinpage(self, filter, currentRowIndex, currentPageIndex, rl, currentRowIndex, lastRowIndex);
                 }
                 else {
-                    for (var i = this.pagesize * this.pagenum; i < this.pagesize * (1 + this.pagenum); i++) {
+                    for (var i = currentRowIndex; i < lastRowIndex; i++) {
                         var item = i < this.loadedrecords.length ? this.loadedrecords[i] : null;
                         if (item == null) continue;
 
-                        if (!this.pagesize || (currentRowIndex >= this.pagesize * this.pagenum && currentRowIndex <= this.pagesize * (this.pagenum + 1))) {
+                        if (!this.pagesize || (currentRowIndex <= lastRowIndex)) {
                             rows[currentPageIndex] = item;
                             currentPageIndex++;
                         }
@@ -15330,7 +15344,7 @@ License: https://jqwidgets.com/license/
                 if ((rows.length == 0 || rows.length < this.pagesize) && !this.pageable && this.virtualmode) {
                     currentPageIndex = rows.length;
                     var startlength = rows.length;
-                    for (var i = this.pagesize * this.pagenum; i < this.pagesize * (1 + this.pagenum) - startlength; i++) {
+                    for (var i = currentRowIndex; i < lastRowIndex - startlength; i++) {
                         var item = {};
                         item.boundindex = i + startlength;
                         item.visibleindex = i + startlength;

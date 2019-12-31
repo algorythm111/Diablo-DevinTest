@@ -174,7 +174,8 @@ License: https://jqwidgets.com/license/
                 }
                 this.pagershowrows[0].innerHTML = pagershowrowsstring;
                 this.pagergoto[0].innerHTML = pagergotopagestring;
-                this.updatepagerdetails();
+                var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
+                this.updatepagerdetails(pbstructure);
                 this.pagershowrowscombo.jqxDropDownList({ selectedIndex: selectedindex });
                 this.pagerpageinput = this.pagergotoinput.find('input');
                 this.pagerpageinput.addClass(this.toThemeProperty('jqx-input'));
@@ -307,7 +308,7 @@ License: https://jqwidgets.com/license/
                         else {
                             me.gotoprevpage();
                         }
-                    }
+                    }                    
                 });
                 this.addHandler(this.pagerleftbutton, 'click', function () {
                     if (!me.pagerleftbutton.jqxButton('disabled')) {
@@ -566,6 +567,10 @@ License: https://jqwidgets.com/license/
             this._raiseEvent(25, { oldpagenum: this.dataview.pagenum, pagenum: pagenum, pagesize: this.dataview.pagesize });
 
             var pages = Math.ceil(totalrecords / this.pagesize);
+            var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
+            if (pbstructure) {
+                pages = Object.size(pbstructure);
+            }
             if (pagenum >= pages) {
                 if (this.dataview.totalrecords == 0) {
                     this.dataview.pagenum = 0;
@@ -592,6 +597,15 @@ License: https://jqwidgets.com/license/
                         if (this.rendergridrows) {
                             var startboundindex = pagenum * this.dataview.pagesize;
                             var endboundindex = startboundindex + this.dataview.pagesize;
+                            if (pbstructure) {
+                                var i = 0;
+                                startboundindex = 0;
+                                endboundindex = 0;
+                                for (; i <= this.pagenum; i++) {
+                                    endboundindex += pbstructure[i];
+                                }
+                                startboundindex = endboundindex - pbstructure[i - 1];
+                            }
                             if (startboundindex != null && endboundindex != null) {
                                 if (this.pagerrightbutton) {
                                     this.pagerrightbutton.jqxButton({ disabled: true });
@@ -615,14 +629,14 @@ License: https://jqwidgets.com/license/
                     }
                     else this.dataview.updateview();
 
-                    this._loadrows();
-
+                    this._loadrows();                    
                     this._updatepageviews();
                     this.tableheight = null;
                     this._updatecolumnwidths();
                     this._updatecellwidths();
                     this._renderrows(this.virtualsizeinfo);
-                    this.updatepagerdetails();
+                    var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
+                    this.updatepagerdetails(pbstructure);
                     if (this.autoheight || this.autorowheight) {
                         var newheight = this.host.height() - this._gettableheight();
                         height = newheight + this._pageviews[0].height;
@@ -647,6 +661,7 @@ License: https://jqwidgets.com/license/
             }
 
             subModuleJ.setTableHeaderAggr();
+            subModuleG._applyPBbygroup(this.dataview.pagenum)
         },
 
         // goes to a previous page.
@@ -661,6 +676,10 @@ License: https://jqwidgets.com/license/
                         totalrecords += this.summaryrows.length;
                     }
                     var pages = Math.ceil(totalrecords / this.pagesize);
+                    var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
+                    if (pbstructure) {
+                        pages = Object.size(pbstructure);
+                    }
                     this.gotopage(pages - 1);
                 }
             }
@@ -673,6 +692,11 @@ License: https://jqwidgets.com/license/
                 totalrecords += this.summaryrows.length;
             }
             var pages = Math.ceil(totalrecords / this.pagesize);
+            var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
+            if (pbstructure) {
+                pages = Object.size(pbstructure);
+            }
+
             if (this.dataview.pagenum < pages - 1) {
                 this.gotopage(this.dataview.pagenum + 1);
             }
@@ -684,10 +708,19 @@ License: https://jqwidgets.com/license/
         },
 
         // updates a pager details.
-        updatepagerdetails: function () {
+        updatepagerdetails: function (newpagestructure) {
             if (this.pagerdetails != null && this.pagerdetails.length > 0) {
                 var currentrecord = this.dataview.pagenum * this.pagesize;
                 var lastrecord = (this.dataview.pagenum + 1) * this.pagesize;
+                if (newpagestructure) {
+                    currentrecord = 0;
+                    lastrecord = 0;
+                    var i = 0;
+                    for (; i <= this.dataview.pagenum; i++) {
+                        lastrecord += newpagestructure[i];
+                    }
+                    currentrecord = lastrecord - newpagestructure[i-1];
+                }
                 if (lastrecord >= this.dataview.totalrecords) {
                     lastrecord = this.dataview.totalrecords;
                 }
@@ -700,6 +733,10 @@ License: https://jqwidgets.com/license/
 
                 currentrecord++;
                 var pagescount = Math.ceil(totalrecords / this.dataview.pagesize);
+
+                if (newpagestructure)
+                    pagescount = Object.size(newpagestructure);
+
                 if (pagescount >= 1) pagescount--;
                 pagescount++;
 
