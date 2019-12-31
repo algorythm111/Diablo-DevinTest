@@ -24,6 +24,8 @@ namespace EM.Tests.APIControllerTests
         private int testRole = 22; // SOA
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
+
         public void ListAllEquityHoldersTest()
         {
             var setup = SessionScaffolder;
@@ -42,6 +44,8 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
+
         public void GetEquityHolderGeneralTest()
         {
             // represents our perfect test participant
@@ -92,6 +96,8 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
+
         public void GetEquityHolderHasNullsTest()
         {
             var setup = SessionScaffolder;
@@ -112,6 +118,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetEquityHolderCrossCompanyFailureTest()
         {
             var setup = SessionScaffolder;
