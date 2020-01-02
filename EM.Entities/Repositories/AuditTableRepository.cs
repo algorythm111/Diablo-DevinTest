@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Dynamic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using EM.BusinessLogic.Audits;
@@ -1298,13 +1299,10 @@ namespace EM.Entities.Repositories
                                 parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
                                 break;
                             case "date":
-                                result.Append($"{actualAlias}{filter.Key} = to_date(:{filter.Key}, 'MM/dd/yyyy')");
-                                parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
-                                break;
                             case "datetime":
-                                var format = new[] { "am", "pm" }.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append($"{actualAlias}{filter.Key} = = to_date(:{filter.Key}, '{format}')");
-                                parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
+                                result.Append($"{actualAlias}{filter.Key} = :{filter.Key}");
+                                var dt = ToDateTimeFromFilters(filter.Value[0]);
+                                parms.Add(new OracleParameter(filter.Key, dt));
                                 break;
                             case "number":
                                 result.Append($"{actualAlias}{filter.Key} = :{filter.Key}");
@@ -1344,23 +1342,25 @@ namespace EM.Entities.Repositories
                             var arr = new[] { "am", "pm" };
                             if (string.IsNullOrEmpty(filter.Value[0]) && !string.IsNullOrEmpty(filter.Value[1]))
                             {
-                                var format = arr.Any(a => filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{actualAlias}{filter.Key} <= to_date(:{filter.Key}, 'MM/dd/yyyy')" : $"{actualAlias}{filter.Key} <= to_date(:{filter.Key}, '{format}')");
-                                parms.Add(new OracleParameter(filter.Key, filter.Value[1]));
+                                result.Append($"{actualAlias}{filter.Key} <= :{filter.Key}");
+                                var endDate = ToDateTimeFromFilters(filter.Value[1], true);
+                                parms.Add(new OracleParameter(filter.Key, endDate));
                             }
                             else if (!string.IsNullOrEmpty(filter.Value[0]) && string.IsNullOrEmpty(filter.Value[1]))
                             {
-                                var format = arr.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{actualAlias}{filter.Key} >= to_date({filter.Key}, 'MM/dd/yyyy')" : $"{actualAlias}{filter.Key} >= to_date({filter.Key}, '{format}')");
-                                parms.Add(new OracleParameter(filter.Key, filter.Value[0]));
+                                result.Append($"{actualAlias}{filter.Key} >= :{filter.Key}");
+                                var startDate = ToDateTimeFromFilters(filter.Value[0]);
+                                parms.Add(new OracleParameter(filter.Key, startDate));
                             }
                             else
                             {
-                                var format0 = arr.Any(a => filter.Value[0].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                var format1 = arr.Any(a => filter.Value[1].ToLower().IndexOf(a, StringComparison.Ordinal) >= 0) ? "MM/dd/yyyy, hh:mi:ss pm" : "MM/dd/yyyy, hh24:mi:ss";
-                                result.Append(dataTypes[filter.Key].Equals("date") ? $"{actualAlias}{filter.Key} between to_date(:{filter.Key}0, 'MM/dd/yyyy') and to_date(:{filter.Key}1, 'MM/dd/yyyy')" : $"{actualAlias}{filter.Key} between to_date(:{filter.Key}0, '{format0}') and to_date({filter.Key}1, '{format1}')");
-                                parms.Add(new OracleParameter($"{filter.Key}0", filter.Value[0]));
-                                parms.Add(new OracleParameter($"{filter.Key}1", filter.Value[1]));
+                                result.Append($"{actualAlias}{filter.Key} between :{filter.Key}0 and :{filter.Key}1");
+                                
+                                var startDate = ToDateTimeFromFilters(filter.Value[0]);
+                                var endDate = ToDateTimeFromFilters(filter.Value[1], true);
+                                
+                                parms.Add(new OracleParameter($"{filter.Key}0", startDate));
+                                parms.Add(new OracleParameter($"{filter.Key}1", endDate));
                             }
                         }
                         result.AppendLine();
@@ -1390,6 +1390,32 @@ namespace EM.Entities.Repositories
             }
 
             return filter.Value[0];
+        }
+
+        private DateTime ToDateTimeFromFilters(string source, bool addEodtimeIfEodIsNull = false)
+        {
+            try
+            {
+                var dt = addEodtimeIfEodIsNull
+                    ? new[] {"T", "t", "Z", "z"}.Any(source.Contains)
+                        ? DateTime.ParseExact(
+                            source.Contains("T00:00:00.000Z")
+                                ? source.Replace("T00:00:00.000Z", "T23:59:59:000Z")
+                                : source, "yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture,
+                            DateTimeStyles.AdjustToUniversal)
+                        : DateTime.Parse(source.Contains(":") ? $"{source} 23:59:59" : source)
+                    : new[] {"T", "t", "Z", "z"}.Any(source.Contains)
+                        ? DateTime.ParseExact(source, "yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture,
+                            DateTimeStyles.AdjustToUniversal)
+                        : DateTime.Parse(source);
+                return dt;
+            }
+            catch (Exception e)
+            {
+                return DateTime.Now;
+                throw;
+            }
+            
         }
 
     }
