@@ -1410,10 +1410,9 @@ namespace EM.Entities.Repositories
                         : DateTime.Parse(source);
                 return dt;
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 return DateTime.Now;
-                throw;
             }
             
         }
