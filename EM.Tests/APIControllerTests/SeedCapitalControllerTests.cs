@@ -249,7 +249,7 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(options.SeedCapitalSecurities.Count, model.SeedCapitalSecurities.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Unit Test")]
         public async Task CanGetSeedCapitalTransactionsList()
         {

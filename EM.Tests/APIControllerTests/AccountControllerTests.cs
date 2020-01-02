@@ -264,6 +264,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ChooseRoleSingleCompanyTest()
         {
             var setup = SessionScaffolder;
@@ -392,6 +393,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void LogoutTest()
         {
             var setup = SessionScaffolder;
@@ -1189,7 +1191,7 @@ namespace EM.Tests.APIControllerTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void UXEnabledTrueTest()
         {
