@@ -336,7 +336,7 @@
             );
         };
 
-        vm.dropDownSelectChange = function (filterName, selectedValue) {
+        vm.dropDownSelectChange = function(filterName, selectedValue) {
 
             if (filterName === "ESPP Offering Period:") {
                 $timeout(function() {
@@ -384,6 +384,7 @@
                 disabled: true,
                 hide: vm.hideInteractive
             },
+
             {
                 displayName: "CUSTOMIZE REPORT",
                 action: vm.runInteractive,
