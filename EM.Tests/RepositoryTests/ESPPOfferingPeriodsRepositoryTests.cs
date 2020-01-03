@@ -283,9 +283,10 @@ namespace EM.Tests.RepositoryTests
             Assert.True(enrollments.Any(x => x.OfferingPeriodId == _offeringPeriodId));
             Assert.True(enrollments.Any(x => x.WithdrawDate == null));
         }
-         
 
-        [Fact]
+
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetESPPEligibilityTest()
         {
             var eligibilities = EsppOfferingPeriodsRepository.GetOfferingPeriodEligibilities(_companyId, _offeringPeriodId);
@@ -319,7 +320,8 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateEligibiltyTest()
         {
             var eligibility = EsppOfferingPeriodsRepository.GetEligibilityDetails(_companyId, 362993);
