@@ -600,6 +600,7 @@ namespace EM.Entities.Repositories
                                     EVENTSTATUS = (d.RemainingSharesToBeSold == 0) ? _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed) : _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed),
                                     SHARESSOLD = d.SharesSold,
                                     SALEPRICE = d.SalePrice,
+                                    REMAININGTOBESOLD = d.RemainingSharesToBeSold,
                                     TRANSFERDATETIME = null,
                                     LASTMODUSERID = userId
                                 };
@@ -610,14 +611,18 @@ namespace EM.Entities.Repositories
                                 }
                                 else
                                 {
+                                    // Save Long Shares Event Log record to be able to get the Total Shares Confirmed later,
+                                    // (just in case there are 1 or more RS Sale confirmation for the same lot in the same RS Sale confirmation request).
+                                    context.SaveChanges();
+
                                     if (d.RemainingSharesToBeSold == 0)
                                     {
-                                        // Get total RS Sale already confirmed
-                                        decimal totalRSSaleConfirmed = GetTotalSharesConfirmed(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed));
+                                        decimal totalSharesSold = GetRSSaleConfirmationInfo(d.LotId).TryGetValue("TotalSharesSold", out decimal sharesSold) ? sharesSold : 0;
+                                        decimal averageSalePrice = GetRSSaleConfirmationInfo(d.LotId).TryGetValue("WeightedAverageSalePrice", out decimal salePrice) ? salePrice : 0;
 
                                         // If the RemainingSharesToBeSold value is zero,
                                         // Create a Lot Sale Transaction record for RS Sale
-                                        var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalRSSaleConfirmed + d.SharesSold, lsLot.LOTID, d.SalePrice, DateTime.Now, userId, DateTime.Now);
+                                        var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalSharesSold, lsLot.LOTID, averageSalePrice, DateTime.Now, userId, DateTime.Now);
                                         CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
                                     }
 
@@ -1898,10 +1903,11 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private decimal GetTotalSharesConfirmed(int lotid, string eventType, string eventStatus)
+        private decimal GetTotalSharesDepositConfirmed(int lotid)
         {
             decimal totalShares = 0;
-            LotEventType enumEventType = _lsEnumTranslator.TranslateLotEventType(eventType);
+            var eventType   = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
+            var eventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed);
 
             try
             {
@@ -1911,10 +1917,7 @@ namespace EM.Entities.Repositories
                              && e.EVENTSTATUS == eventStatus)
                     .ToList();
 
-                totalShares = (enumEventType == LotEventType.Deposit)
-                    ? eventLogs.Sum(l => l.NUMBEROFSHARES)
-                    : eventLogs.Sum(l => l.SHARESSOLD);
-
+                totalShares = eventLogs.Sum(l => l.NUMBEROFSHARES);
             }
             catch (Exception ex)
             {
@@ -1923,6 +1926,43 @@ namespace EM.Entities.Repositories
             }
 
             return totalShares;
+        }
+
+        private Dictionary<string, decimal> GetRSSaleConfirmationInfo(int lotid)
+        {
+            var eventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
+            var confirmedStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed);
+            var completedStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed);
+            var rsSoldEventStatuses = new[] { confirmedStatus, completedStatus };
+
+            decimal totalSharesSold = 0;
+            decimal totalSaleAmount = 0;
+            decimal weightedAverageSalePrice = 0;
+
+            try
+            {
+                var eventLogs = context.EMS_LONG_SHARES_EVENT_LOG
+                    .Where(e => e.LOTID == lotid
+                             && e.EVENTTYPE == eventType
+                             && rsSoldEventStatuses.Contains(e.EVENTSTATUS))
+                    .ToList();
+
+                totalSharesSold = eventLogs.Sum(l => l.SHARESSOLD);
+                totalSaleAmount = eventLogs.Sum(l => (l.SHARESSOLD * l.SALEPRICE));
+                weightedAverageSalePrice = (totalSharesSold > 0) ? totalSaleAmount / totalSharesSold : 0;
+
+            }
+            catch (Exception ex)
+            {
+                //catch and log exception
+                Log.Error("Failed to get RS Sale Confirmation Info - ", ex);
+            }
+
+            return new Dictionary<string, decimal>()
+            {
+                { "TotalSharesSold", totalSharesSold },
+                { "WeightedAverageSalePrice", weightedAverageSalePrice }
+            }; 
         }
 
         public virtual bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus, int depositId = 0)
@@ -2606,7 +2646,7 @@ namespace EM.Entities.Repositories
                     else
                     {
                         // Update Lot Status based on the sum of the Shares Deposit Confirmed successfully.
-                        decimal totalSharesConfirmed = GetTotalSharesConfirmed(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed));
+                        decimal totalSharesConfirmed = GetTotalSharesDepositConfirmed(d.LotId);
                         var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
                         var lotSource = _lsEnumTranslator.TranslateLotSource(lsLot.ACQUISITIONSOURCE);
                         if (depositConfirmedResult.Result == (int)ResultCodes.SUCCESSFUL
