@@ -160,9 +160,10 @@
 
             $q.all([promise1, promise2, promise3, promise4])
                 .then(function (results) {
-                    var reportTypeFilter = _.find(results[0].filters, function (x) { return x.filterCode === "ReportType"; });
-                    reportTypeFilter.reportFilterItems.push({ id: "custom", value: "Custom Report", isSelected: false });
-
+                    if (results[1].isCustomizable) {
+                        var reportTypeFilter = _.find(results[0].filters, function (x) { return x.filterCode === "ReportType"; });
+                        reportTypeFilter.reportFilterItems.push({ id: "custom", value: "Custom", isSelected: false });
+                    }
                     if (results[1][0] == "D") {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert("Report Deleted");
