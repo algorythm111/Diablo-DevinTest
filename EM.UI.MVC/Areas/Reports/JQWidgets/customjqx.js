@@ -1487,7 +1487,7 @@ var subModuleG = (function (jqxGrid, window) {
     var _createElementsSortingpopup = function (ctrls) {
         ctrls.sg_popup.jqxWindow({
             maxWidth: 550, minWidth: 250, height: 'auto', width: 470,
-            position: 'center', resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
+            resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
             initContent: function () {
                 ctrls.sg_btnok.jqxButton({
                     width: '65px'
@@ -1554,8 +1554,8 @@ var subModuleG = (function (jqxGrid, window) {
             });
             _gcountsortingelements = displayelmentid;
         }
-
-    }
+        ctrls.sg_popup.jqxWindow({ position: 'center' });
+    };
     var _applysortinggrouping = function (ctrls, chkcondforgroup) {
         if (chkcondforgroup !== undefined) {
             $("#grid").jqxGrid({ autorowheight: false, autoheight: false });
@@ -1805,7 +1805,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         //////////////////Initialize controls for advance sorting
         $('#' + drpdiv.id).jqxDropDownList({
-            selectedIndex: 0, height: 32, source: _gdataAdaptersorting, height: 32, displayMember: "displaytext", valueMember: "id"
+            selectedIndex: 0, height: 32, source: _gdataAdaptersorting, displayMember: "displaytext", valueMember: "id"
         });
         $('#' + drpdiv.id).on('select', function (event) {
             //var args = event.args;
