@@ -540,6 +540,7 @@
     <Content Include="Areas\Reports\JQWidgets\customjqx.js" />
     <Content Include="Areas\Reports\JQWidgets\gateway.js" />
     <Content Include="Areas\Reports\JQWidgets\jqxinitilization.js" />
+    <Content Include="Areas\Reports\JQWidgets\scripts\bootstrap.min.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery-3.3.1.min.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery.dform-1.1.0.min.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxbuttons.js" />
