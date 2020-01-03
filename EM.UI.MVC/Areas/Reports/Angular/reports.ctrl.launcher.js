@@ -277,7 +277,6 @@
         vm.keepAlive = function(noCompareTime, action) {
             var currTime = new Date();
             if (getNextUpdateTime() <= currTime || noCompareTime) {
-                //vm.reportService.isInitialized.initialized = false;
                 var promise = vm.gateway.keepAlive();
                 promise.then(function() {
                     uiAlertsService.clearAlerts();
@@ -310,13 +309,11 @@
                     }
                     default:
                     {
-                        //vm.reportService.isInitialized.initialized = true;
                         console.log("Session time is updated");
                     }
                     }
                 });
                 promise.catch(function() {
-                    //vm.reportService.isInitialized.initialized = true;
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNew("error", "", "Oops! Session is timeout ");
                 });
@@ -342,16 +339,16 @@
         vm.dropDownSelectChange = function (filterName, selectedValue) {
 
             if (filterName === "ESPP Offering Period:") {
-                $timeout(function () {
+                $timeout(function() {
                     $scope.esppOfferingPeriodValue = _.find(vm.reportService.reportFilterObj.filters,
-                        function (filter) { return filter.filterName === filterName }).selectedFilterItems;
+                        function(filter) { return filter.filterName === filterName }).selectedFilterItems;
                     $scope.ppFilter = _.find(vm.reportService.reportFilterObj.filters,
-                        function (filter) { return filter.filterName === "ESPP Purchase Period:" });
+                        function(filter) { return filter.filterName === "ESPP Purchase Period:" });
 
                     if ($scope.ppFilter.filterName === "ESPP Purchase Period:") {
                         var promise =
                             vm.reportService.getPurchasePeriodsForEsppReports($scope.esppOfferingPeriodValue.id);
-                        promise.then(function (result) {
+                        promise.then(function(result) {
                             if (result.data && result.data.length > 0) {
                                 $scope.ppFilter.reportFilterItems = [];
                                 for (var i = 0; i < result.data.length; i++) {
@@ -381,18 +378,18 @@
                 disabled: true,
                 hide: vm.hideinteractive
             },
-            //{
-            //    displayName: "RUN STANDARD",
-            //    action: vm.runStandard,
-            //    disabled: true,
-            //    hide: vm.hideInteractive
-            //},
-            //{
-            //    displayName: "CUSTOMIZE REPORT",
-            //    action: vm.runInteractive,
-            //    disabled: true,
-            //    hide: vm.hideInteractive
-            //},
+            {
+                displayName: "RUN STANDARD",
+                action: vm.runStandard,
+                disabled: true,
+                hide: vm.hideInteractive
+            },
+            {
+                displayName: "CUSTOMIZE REPORT",
+                action: vm.runInteractive,
+                disabled: true,
+                hide: vm.hideInteractive
+            },
             {
                 displayName: "RUN STANDARD CLASSIC",
                 action: vm.runStandardV1,

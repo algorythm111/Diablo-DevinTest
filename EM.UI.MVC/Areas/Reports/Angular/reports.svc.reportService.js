@@ -2,7 +2,7 @@
 
     angular.module("reports").service("reportSvc", svcFn);
 
-    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location", "$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc"];
+    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location","$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc"];
     function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, $localStorage, tokenSvc, reportPopupSvc) {
         var windowOnload = window.onload || function () { };
         window.onload = function () { windowOnload(); };
