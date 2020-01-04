@@ -617,8 +617,9 @@ namespace EM.Entities.Repositories
 
                                     if (d.RemainingSharesToBeSold == 0)
                                     {
-                                        decimal totalSharesSold = GetRSSaleConfirmationInfo(d.LotId).TryGetValue("TotalSharesSold", out decimal sharesSold) ? sharesSold : 0;
-                                        decimal averageSalePrice = GetRSSaleConfirmationInfo(d.LotId).TryGetValue("WeightedAverageSalePrice", out decimal salePrice) ? salePrice : 0;
+                                        var rsSaleConfirmationInfo = GetRSSaleConfirmationInfo(d.LotId);
+                                        decimal totalSharesSold  = rsSaleConfirmationInfo.Item1;
+                                        decimal averageSalePrice = rsSaleConfirmationInfo.Item2;
 
                                         // If the RemainingSharesToBeSold value is zero,
                                         // Create a Lot Sale Transaction record for RS Sale
@@ -1928,41 +1929,27 @@ namespace EM.Entities.Repositories
             return totalShares;
         }
 
-        private Dictionary<string, decimal> GetRSSaleConfirmationInfo(int lotid)
+        public virtual List<EMS_LONG_SHARES_EVENT_LOG> GetRSSaleConfirmationEventLogs(decimal lotId)
         {
             var eventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
             var confirmedStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed);
             var completedStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed);
             var rsSoldEventStatuses = new[] { confirmedStatus, completedStatus };
 
-            decimal totalSharesSold = 0;
-            decimal totalSaleAmount = 0;
-            decimal weightedAverageSalePrice = 0;
+            return context.EMS_LONG_SHARES_EVENT_LOG
+                      .Where(e => e.LOTID == lotId 
+                               && e.EVENTTYPE == eventType 
+                               && rsSoldEventStatuses.Contains(e.EVENTSTATUS))
+                      .ToList();
+        }
 
-            try
-            {
-                var eventLogs = context.EMS_LONG_SHARES_EVENT_LOG
-                    .Where(e => e.LOTID == lotid
-                             && e.EVENTTYPE == eventType
-                             && rsSoldEventStatuses.Contains(e.EVENTSTATUS))
-                    .ToList();
-
-                totalSharesSold = eventLogs.Sum(l => l.SHARESSOLD);
-                totalSaleAmount = eventLogs.Sum(l => (l.SHARESSOLD * l.SALEPRICE));
-                weightedAverageSalePrice = (totalSharesSold > 0) ? totalSaleAmount / totalSharesSold : 0;
-
-            }
-            catch (Exception ex)
-            {
-                //catch and log exception
-                Log.Error("Failed to get RS Sale Confirmation Info - ", ex);
-            }
-
-            return new Dictionary<string, decimal>()
-            {
-                { "TotalSharesSold", totalSharesSold },
-                { "WeightedAverageSalePrice", weightedAverageSalePrice }
-            }; 
+        public Tuple<decimal, decimal> GetRSSaleConfirmationInfo(int lotid)
+        {
+            List<EMS_LONG_SHARES_EVENT_LOG> eventLogs = GetRSSaleConfirmationEventLogs(lotid);
+            decimal totalSharesSold = eventLogs.Sum(l => l.SHARESSOLD);
+            decimal totalSaleAmount = eventLogs.Sum(l => (l.SHARESSOLD * l.SALEPRICE));
+            decimal weightedAverageSalePrice = (totalSharesSold > 0) ? totalSaleAmount / totalSharesSold : 0;
+            return new Tuple<decimal, decimal>(totalSharesSold, Math.Round(weightedAverageSalePrice, 2));
         }
 
         public virtual bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus, int depositId = 0)

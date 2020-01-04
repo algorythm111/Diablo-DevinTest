@@ -589,5 +589,55 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(expectedResult.confirmationResult[0].ResultDetail.Count, actualResult.confirmationResult[0].ResultDetail.Count);
         }
 
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetRSSaleConfirmationInfoTest()
+        {
+            var expectedResult = new Tuple<decimal, decimal>(404, Convert.ToDecimal(35.37));
+            var eventLogs = new List<Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG>()
+            {
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000064,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Confirmed),
+                    SHARESSOLD = 150,
+                    SALEPRICE = 34,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                },
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000064,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Confirmed),
+                    SHARESSOLD = 150,
+                    SALEPRICE = 37,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                },
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000064,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Confirmed),
+                    SHARESSOLD = 104,
+                    SALEPRICE = 35,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                }
+            };
+
+            var lotId = 1000064;
+            var dbCtx = Substitute.For<IOracleContext>();
+            var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
+            uut.GetRSSaleConfirmationEventLogs(lotId).Returns(eventLogs);
+            var actualRSSaleConfInfo = uut.GetRSSaleConfirmationInfo(lotId);
+
+            // assert
+            Assert.NotNull(actualRSSaleConfInfo);
+            Assert.Equal(expectedResult.Item1, actualRSSaleConfInfo.Item1);
+            Assert.Equal(expectedResult.Item2, actualRSSaleConfInfo.Item2);
+        }
     }
 }
