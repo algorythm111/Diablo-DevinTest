@@ -60,6 +60,9 @@ var subModuleG = (function (jqxGrid, window) {
         },
         {
             id: "menuAggregation", html: "<div id='ag_gridaggregate'>Aggregation</div>"
+        },
+        {
+            id: "menuDeleteAggregation", html: "<div id='ag_grid_delete_aggregate'>Delete Aggregation</div>"
         }
     ];
     var _gridMenuemptySource = [
@@ -688,7 +691,7 @@ var subModuleG = (function (jqxGrid, window) {
         var genMenuBox = "<div class='" + className + "'>";
         $('body').append(genMenuBox);
         return $("." + className).jqxMenu({
-            source: dataSrc, width: '120px', height: 'auto', autoOpenPopup: false, mode: 'popup'
+            source: dataSrc, width: '128px', height: 'auto', autoOpenPopup: false, mode: 'popup'
         });
     }
     var generateMenu = function (target) {
@@ -10091,6 +10094,28 @@ var subModuleJ = (function (jqxGrid, window) {
 
     }
 
+    var _deleteAggregation = function (ctrls) {
+        $('.modalbox').show();
+
+        setTimeout(function() {
+            var _customState = CustomJQX.getCustomSaveStateObj();
+            var aggrArr = _customState.customJqxState.aggregation;
+
+            for (var i = 0; i < aggrArr.length; i++) {
+                aggrObj = aggrArr[i];
+                aggrObj.aggregateBy = [];
+                aggrObj = _getAggregateloop(aggrObj);
+                aggrObj.mode = 'custom';
+                CustomJQX.setCustomSaveStateObj(_customState);
+                _setAggregateGrid(ctrls, aggrObj);
+            }
+
+            $('.modalbox').hide();
+
+        }, 100);
+
+    }
+
     var _getAggregateloop = function (temp) {
 
         for (var counter = 0; counter < _agcountelements.length; counter++) {
@@ -11285,6 +11310,9 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.ag_menu.off('click').on('click', function () {
             _createaggregationelements(ctrls);
             ctrls.ag_popup.jqxWindow('open');
+        });
+        ctrls.ag_delete_menu.off('click').on('click', function () {
+            _deleteAggregation(ctrls);
         });
         ctrls.ag_addAggregation.off('click').on('click', function () {
             var ar = [0, 1, 2];
@@ -12481,6 +12509,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         self.af_clearvalues = $("#hrefafclearvalues");
         //Aggregation
         self.ag_menu = $("#ag_gridaggregate");
+        self.ag_delete_menu = $("#ag_grid_delete_aggregate");
         self.ag_btnok = $("#btnagOk");
         self.ag_btncancel = $("#btnagCancel");
         self.ag_mainpopup = $("#jqxaggregatepopup");
