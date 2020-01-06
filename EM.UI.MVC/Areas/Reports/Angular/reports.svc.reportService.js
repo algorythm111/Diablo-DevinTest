@@ -160,7 +160,7 @@
 
             $q.all([promise1, promise2, promise3, promise4])
                 .then(function (results) {
-                    if (results[1].isCustomizable) {
+                    if (results[1].isCustomizable && !me.hideInteractive) {
                         var reportTypeFilter = _.find(results[0].filters, function (x) { return x.filterCode === "ReportType"; });
                         reportTypeFilter.reportFilterItems.push({ id: "custom", value: "Customize Report", isSelected: false });
                     }
