@@ -8,7 +8,7 @@
     var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
     var isBamlEnv = companyName.ToLower() == "baml";
-    var isTdaEnv = BrandingHelper.IsTdaBrand(companyName.ToLower());
+    var isTdaEnv = BrandingHelper.IsTdaBrand();
 }
 
 <!DOCTYPE html>
