@@ -10095,18 +10095,25 @@ var subModuleJ = (function (jqxGrid, window) {
     }
 
     var _deleteAggregation = function (ctrls) {
-        var _customState = CustomJQX.getCustomSaveStateObj();
-        var aggrArr = _customState.customJqxState.aggregation;
+        $('.modalbox').show();
 
-        for (var i = 0; i < aggrArr.length; i++) {
-            aggrArr[i].aggregateBy = [];
-            aggrArr[i] = _getAggregateloop(aggrArr[i]);
-            aggrObj = aggrArr[i];
-            aggrObj.mode = 'custom';
-        }
+        setTimeout(function() {
+            var _customState = CustomJQX.getCustomSaveStateObj();
+            var aggrArr = _customState.customJqxState.aggregation;
 
-        CustomJQX.setCustomSaveStateObj(_customState);
-        _setAggregateGrid(ctrls, {});
+            for (var i = 0; i < aggrArr.length; i++) {
+                aggrObj = aggrArr[i];
+                aggrObj.aggregateBy = [];
+                aggrObj = _getAggregateloop(aggrObj);
+                aggrObj.mode = 'custom';
+                CustomJQX.setCustomSaveStateObj(_customState);
+                _setAggregateGrid(ctrls, aggrObj);
+            }
+
+            $('.modalbox').hide();
+
+        }, 100);
+
     }
 
     var _getAggregateloop = function (temp) {
