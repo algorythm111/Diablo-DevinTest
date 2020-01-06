@@ -571,12 +571,26 @@ namespace EM.Tests.RepositoryTests
                 LASTMODDATETIME = DateTime.Today
             };
 
+            var eventLogs = new List<Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG>()
+            {
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Completed),
+                    SHARESSOLD = 222,
+                    SALEPRICE = 25,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                }
+            };
+
             var lotId = 1000063;
             var dbCtx = Substitute.For<IOracleContext>();
             var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
             uut.GetLot(lotId).Returns(lsLot);            
             uut.IsLongSharesEventFound(default, default, default).ReturnsForAnyArgs(true, false);
             uut.CreateLongSharesEventLog(lsLot, lsEventLog).Returns(999);
+            uut.GetRSSaleConfirmationEventLogs(lotId).Returns(eventLogs);
             uut.CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale).Returns(888);
             var actualResult = uut.RSSalesConfirmation(0, rsSaleConfRequest);
 
@@ -593,7 +607,8 @@ namespace EM.Tests.RepositoryTests
         [Trait("Category", "Unit Test")]
         public void GetRSSaleConfirmationInfoTest()
         {
-            var expectedResult = new Tuple<decimal, decimal>(404, Convert.ToDecimal(35.37));
+            var expectedTotalSharesSold = Convert.ToDecimal(404);
+            var expectedWeightedAverageSalePrice = Convert.ToDecimal(35.37);
             var eventLogs = new List<Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG>()
             {
                 new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
@@ -632,12 +647,11 @@ namespace EM.Tests.RepositoryTests
             var dbCtx = Substitute.For<IOracleContext>();
             var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
             uut.GetRSSaleConfirmationEventLogs(lotId).Returns(eventLogs);
-            var actualRSSaleConfInfo = uut.GetRSSaleConfirmationInfo(lotId);
+            (decimal? totalSharesSold, decimal? weightedAverageSalePrice) = uut.GetRSSaleConfirmationInfo(lotId);
 
             // assert
-            Assert.NotNull(actualRSSaleConfInfo);
-            Assert.Equal(expectedResult.Item1, actualRSSaleConfInfo.Item1);
-            Assert.Equal(expectedResult.Item2, actualRSSaleConfInfo.Item2);
+            Assert.Equal(expectedTotalSharesSold, totalSharesSold);
+            Assert.Equal(expectedWeightedAverageSalePrice, weightedAverageSalePrice);
         }
     }
 }

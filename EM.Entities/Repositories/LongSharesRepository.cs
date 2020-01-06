@@ -617,13 +617,11 @@ namespace EM.Entities.Repositories
 
                                     if (d.RemainingSharesToBeSold == 0)
                                     {
-                                        var rsSaleConfirmationInfo = GetRSSaleConfirmationInfo(d.LotId);
-                                        decimal totalSharesSold  = rsSaleConfirmationInfo.Item1;
-                                        decimal averageSalePrice = rsSaleConfirmationInfo.Item2;
+                                        (decimal? totalSharesSold, decimal? weightedAverageSalePrice) = GetRSSaleConfirmationInfo(d.LotId);
 
                                         // If the RemainingSharesToBeSold value is zero,
                                         // Create a Lot Sale Transaction record for RS Sale
-                                        var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalSharesSold, lsLot.LOTID, averageSalePrice, DateTime.Now, userId, DateTime.Now);
+                                        var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalSharesSold, lsLot.LOTID, weightedAverageSalePrice, DateTime.Now, userId, DateTime.Now);
                                         CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
                                     }
 
@@ -1943,13 +1941,13 @@ namespace EM.Entities.Repositories
                       .ToList();
         }
 
-        public Tuple<decimal, decimal> GetRSSaleConfirmationInfo(int lotid)
+        public (decimal? totalSharesSold, decimal? weightedAverageSalePrice) GetRSSaleConfirmationInfo(int lotid)
         {
             List<EMS_LONG_SHARES_EVENT_LOG> eventLogs = GetRSSaleConfirmationEventLogs(lotid);
             decimal totalSharesSold = eventLogs.Sum(l => l.SHARESSOLD);
             decimal totalSaleAmount = eventLogs.Sum(l => (l.SHARESSOLD * l.SALEPRICE));
             decimal weightedAverageSalePrice = (totalSharesSold > 0) ? totalSaleAmount / totalSharesSold : 0;
-            return new Tuple<decimal, decimal>(totalSharesSold, Math.Round(weightedAverageSalePrice, 2));
+            return (totalSharesSold, Math.Round(weightedAverageSalePrice, 2));
         }
 
         public virtual bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus, int depositId = 0)
