@@ -5177,27 +5177,6 @@ namespace EM.Entities.Repositories
                 };
         }
 
-        //Added by Shravan 4-Oct-18 for saving(update) interactive report customized json
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="param"></param>
-        /// <param name="sessionId"></param>
-        /// <param name="reportCode"></param>
-        /// <returns></returns>
-        private object[] BuildParametersForUpdateInteractiveReportJSONdata(CustomInteractiveReport customReport, int companyId,
-            int userId)
-        {
-            return new[]
-                {
-                  //  new OracleParameter("P_COMPANYID", OracleDbType.Int32, ParameterDirection.Input).Value = companyId,
-                    new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value = customReport.ReportCode,
-                    new OracleParameter("P_REPORTTITLE", OracleDbType.Varchar2, ParameterDirection.Input).Value = customReport.ReportTitle,
-                    new OracleParameter("P_INTERACTIVEDATA", OracleDbType.Clob, ParameterDirection.Input).Value = customReport.InteractiveJSON,
-
-                };
-        }
-
         private string LoadAsString(IDataReader reader, ReportResult result, string separator, bool hasErrors)
         {
             var sb = new StringBuilder();
