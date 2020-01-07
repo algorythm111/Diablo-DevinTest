@@ -877,7 +877,6 @@ namespace EM.Entities.Repositories
             entity.STATUSMESSAGE = model.STATUSMESSAGE;
             entity.REQUESTEDLIMITPRICE = model.REQUESTEDLIMITPRICE;
             entity.FIXORDERID = model.FIXORDERID;
-            entity.REQUESTEDLIMITPRICE = model.REQUESTEDLIMITPRICE;
         }
 
         public virtual decimal CreateOrderFromModel(Order model, decimal userId)
