@@ -1052,7 +1052,7 @@ namespace EM.Entities.Repositories
                         var p2 = new OracleParameter("InUserID", OracleDbType.Int32).Value = userId;
                         var deuParameters = new[] { p1, p2 };
                         context.Database.ExecuteSqlCommand(
-                            "BEGIN PKG_EMS_DEU.SP_EMS_CREATE_DEU_VST_SCHEDULE(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
+                            "BEGIN PKG_EMS_DEU.SP_CREATE_DEU_VST_SCHEDULE(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
 
                         context.Database.ExecuteSqlCommand(
                             "BEGIN PKG_EMS_DEU.SP_EMS_UpdateDEU_banking(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
