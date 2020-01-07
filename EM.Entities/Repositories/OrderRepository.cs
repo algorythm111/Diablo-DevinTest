@@ -272,6 +272,7 @@ namespace EM.Entities.Repositories
                 return (null, new[] { errorMessage ?? OrderServiceConstProvider.FixError });
             }
             newOrder.FIXORDERID = fixOrderId;
+            UpdateOrderFromModel(newOrder);
 
             return (newOrder.ORDERID, Enumerable.Empty<string>());
         }
@@ -874,6 +875,8 @@ namespace EM.Entities.Repositories
             entity.ORDEREXPIRATIONDATE = model.ORDEREXPIRATIONDATE;
             entity.STATUS = transactionEnumTranslator.TranslateOrderStatus(model.STATUS, true);
             entity.STATUSMESSAGE = model.STATUSMESSAGE;
+            entity.REQUESTEDLIMITPRICE = model.REQUESTEDLIMITPRICE;
+            entity.FIXORDERID = model.FIXORDERID;
             entity.REQUESTEDLIMITPRICE = model.REQUESTEDLIMITPRICE;
         }
 
