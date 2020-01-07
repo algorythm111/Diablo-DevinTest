@@ -7539,7 +7539,7 @@ namespace EM.Entities.Repositories
             var parameters = new object[] { p1, p2, p3, p4 };
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN PKG_EMS_DEU.SP_UPDATE_DEU_VST_SCHD_ALL(inrsawardid => :inrsawardid, inasofdate => :inasofdate, inuserid => :inuserid, ininputtype => :ininputtype); END;",
+                "BEGIN PKG_EMS_DEU.SP_NEW_UPDATE_DEU_VST_SCHD_ALL(inrsawardid => :inrsawardid, inasofdate => :inasofdate, inuserid => :inuserid, ininputtype => :ininputtype); END;",
                 parameters);
         }
 
