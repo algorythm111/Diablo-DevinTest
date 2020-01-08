@@ -851,6 +851,7 @@
 
                     try {
 
+                        vm.reportSubcategory = inObj.Report.SubCategory;
                         vm.companyId = inObj.Report.CompanyId;
                         vm.userId = inObj.Report.UserId;
                         vm.reportTitle = inObj.Report.Title;
@@ -904,6 +905,9 @@
                             option.value = subCategories[i].id; //or id
                             option.text = subCategories[i].name;
                             selectElement.appendChild(option);
+                        }
+                        if (vm.reportCode.slice(0, 4) === 'USER') {
+                            selectElement.value = vm.reportSubcategory;
                         }
 
                         document.getElementById("reportUserCode").value = vm.reportUserCode;
