@@ -337,7 +337,6 @@
         };
 
         vm.dropDownSelectChange = function(filterName, selectedValue) {
-
             if (filterName === "ESPP Offering Period:") {
                 $timeout(function() {
                     $scope.esppOfferingPeriodValue = _.find(vm.reportService.reportFilterObj.filters,
@@ -368,6 +367,14 @@
                         });
                     }
                 });
+            }
+
+            if(filterName === "Report Type:") {
+                var reportTypeFilter = _.find(vm.reportService.reportFilterObj.filters, function (x) { return x.filterCode === "ReportType"; });
+                setTimeout(function() {
+                    var action = _.find(vm.actionList, function(action) { return action.displayName === "RUN STANDARD CLASSIC"});
+                    action.disabled = reportTypeFilter && reportTypeFilter.selectedFilterItems.id === "custom";
+                }, 100);
             }
         };
 
@@ -577,7 +584,6 @@
                     });
                 }
             });
-
      }
    
 })();
