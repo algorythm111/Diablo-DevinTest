@@ -37,6 +37,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Configuration;
 using System.Globalization;
 using System.Linq;
 using EM.BusinessLogic.Enums;
@@ -948,7 +949,7 @@ namespace EM.Entities.Repositories
             {
                 if (Directory.Exists(fileName))
                 {
-                    allFiles = Directory.GetFiles(fileName, "*.*");
+                    allFiles = Directory.GetFiles(fileName, "*.*", SearchOption.AllDirectories);
                     allFiles = allFiles.Select(x => x.ToUpper()).ToArray();
                 }
 
@@ -1587,8 +1588,15 @@ namespace EM.Entities.Repositories
 
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
 
+            if (batchReport != null)
+            {
+                var internalpath = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
+
+                fileName = batchReport.Path.First().Replace(internalpath, deploymentInfo.KeyValue + "\\" ) + "\\";
+            }
+
 #if DEBUG
-      //      fileName = "C:\\Temp\\LocalBRSOutput\\";
+            //      fileName = "C:\\Temp\\LocalBRSOutput\\";
 #endif
 
             if (fileType == 1)
@@ -3512,6 +3520,9 @@ namespace EM.Entities.Repositories
         public ISaveResult RunStandardReport(string sessionId, int roleId, int userId, int companyId,
             ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
         {
+            // folder for temporary run standard reports
+            var reportTypeFolder = "\\_RunStandardTemp";
+
             var result = new ReportResult
             {
                 Report = new Report(roleId, userId, filterGraph.ReportCode, companyId, filterGraph.IsSummary,
@@ -3562,7 +3573,7 @@ namespace EM.Entities.Repositories
             var batch = new BatchReport
             {
                 CompanyId = companyId,
-                DestinationFolder = $"{reportFolder}{clientCompanyId}",
+                DestinationFolder = $"{reportFolder}{clientCompanyId}{reportTypeFolder}",
                 UserId = userId,
                 RoleId = roleId,
                 RunBatchOnce = true,
