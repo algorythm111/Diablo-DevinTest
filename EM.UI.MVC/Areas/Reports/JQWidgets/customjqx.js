@@ -176,6 +176,7 @@ var subModuleG = (function (jqxGrid, window) {
     var _sgtempgrouping = [];
     var chkcdfvalidation = false;
     var chkfilterdatatype = "";
+    var _pbstructure;
     //////////////Common methods//////////////////////////////////////
     var getVisibleobj = function () {
         return _hidecolumnobj;
@@ -195,7 +196,7 @@ var subModuleG = (function (jqxGrid, window) {
         objcolumn.push(obj);
         //  _selectcolumnobj.push(obj);
     }
-    var _pushTogroupAry = function (name, displayname, val, position, sorting, chkremoveoradd, isgroup, objcolumn) {
+    var _pushTogroupAry = function (name, displayname, val, position, sorting, chkremoveoradd, isgroup, objcolumn, ispagebreak) {
         var obj = {};
         obj["id"] = name;
         obj["title"] = val;
@@ -204,6 +205,7 @@ var subModuleG = (function (jqxGrid, window) {
         obj["sorting"] = sorting;
         obj["chkremoveoradd"] = chkremoveoradd;
         obj["isgroup"] = isgroup;
+        obj["ispagebreak"] = ispagebreak;
         obj["isshowcol"] = true;
 
         var objgridcellindex;
@@ -233,20 +235,38 @@ var subModuleG = (function (jqxGrid, window) {
         }
         return objcolumn;
     }
-    var _updategroupingAry = function (id, isgroup, chkall, objcolumn1) {
+    var _updategroupingAry = function (id, isgroup, chkall, objcolumn1, ispagebreak, chkallpb) {
         for (var i = 0; i < objcolumn1.length; i++) {
-            if (objcolumn1[i]["id"] == id) {
-                objcolumn1[i]["isgroup"] = isgroup;
+            if (objcolumn1[i]["id"] == id) {                
+                objcolumn1[i]["ispagebreak"] = ispagebreak;
                 if (chkall == true) {
+                    objcolumn1[i]["isgroup"] = isgroup;
                     for (var j = 0; j < objcolumn1.length; j++) {
                         if (j <= i === isgroup) {
                             var checkbox = $("#jqxcheckboxgroupBy" + objcolumn1[j]["id"].replace("runtimediv", ""));
                             if (checkbox.length) {
                                 checkbox.jqxCheckBox({ checked: isgroup });
                             }
+                            if (!isgroup) {
+                                var pbcheckbox = $("#jqxcheckboxpagebreak" + j);
+                                if (pbcheckbox.length) {
+                                    pbcheckbox.jqxCheckBox({ checked: false });
+                                }
+                            }
                         }
                     }
                 }
+                if (chkallpb == true) {
+                    for (var j = 0; j < objcolumn1.length; j++) {
+                        if (j <= i === ispagebreak) {
+                            var pbcheckbox = $("#jqxcheckboxpagebreak" + objcolumn1[j]["id"].replace("runtimediv", ""));
+                            if (pbcheckbox.length) {
+                                pbcheckbox.jqxCheckBox({ checked: ispagebreak });
+                            }
+                        }
+                    }
+                }
+                
                 break;
             }
         }
@@ -1489,8 +1509,8 @@ var subModuleG = (function (jqxGrid, window) {
     }
     var _createElementsSortingpopup = function (ctrls) {
         ctrls.sg_popup.jqxWindow({
-            maxWidth: 550, minWidth: 250, height: 'auto', width: 470,
-            resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
+            maxWidth: 560, minWidth: 250, height: 'auto', width: 560,
+            position: 'center', resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
             initContent: function () {
                 ctrls.sg_btnok.jqxButton({
                     width: '65px'
@@ -1533,7 +1553,7 @@ var subModuleG = (function (jqxGrid, window) {
         };
         _gdataAdaptersorting = new $.jqx.dataAdapter(sourcesorting);
         if (_gchkgroupheader.length == 0) {
-            createSortingGrouping(0, 0, '', '', '', false, _gdataAdaptersorting, ctrls);
+            createSortingGrouping(0, 0, '', '', '', false,false, _gdataAdaptersorting, ctrls);
         }
         else {
             var displayelmentid = 0;
@@ -1541,14 +1561,14 @@ var subModuleG = (function (jqxGrid, window) {
                 if (_gchkgroupheader[i]["chkremoveoradd"] == "Remove") {
                     if (_gchkgroupheader.length == 1) {
                         _gchkgroupheader.splice(i, 1);
-                        createSortingGrouping(0, 0, '', '', '', false, _gdataAdaptersorting, ctrls);
+                        createSortingGrouping(0, 0, '', '', '', false,false, _gdataAdaptersorting, ctrls);
                     }
                     else {
                         displayelmentid = displayelmentid - 1;
                     }
                 }
                 else {
-                    createSortingGrouping(_gchkgroupheader[i]["position"], displayelmentid, _gchkgroupheader[i]["title"], _gchkgroupheader[i]["sorting"], _gchkgroupheader[i]["chkremoveoradd"], _gchkgroupheader[i]["isgroup"], _gdataAdaptersorting, ctrls);
+                    createSortingGrouping(_gchkgroupheader[i]["position"], displayelmentid, _gchkgroupheader[i]["title"], _gchkgroupheader[i]["sorting"], _gchkgroupheader[i]["chkremoveoradd"], _gchkgroupheader[i]["isgroup"], _gchkgroupheader[i]["ispagebreak"], _gdataAdaptersorting, ctrls);
                 }
                 displayelmentid = parseInt(_gchkgroupheader[i]["position"]) + 1;
                 if (i == 5) {
@@ -1557,8 +1577,52 @@ var subModuleG = (function (jqxGrid, window) {
             });
             _gcountsortingelements = displayelmentid;
         }
-        ctrls.sg_popup.jqxWindow({ position: 'center' });
-    };
+
+    }
+
+    var getPagesSize = function (rows, groupname) {
+        if (!groupname || !rows)
+            return
+        var pages_size = {};//example {page_number: rows_count}
+        var count = 0;
+        var page_number = 0;
+        for (var i = 0; i < rows.length - 1; i++) {
+            count++;
+            if (rows[i].value[groupname] != rows[i + 1].value[groupname]) {
+                pages_size[page_number++] = count;
+                if (i + 2 == rows.length) {
+                    pages_size[page_number] = count;
+                }
+                count = 0;
+            }
+        }        
+        return pages_size;
+    }
+
+    var getPBlevel = function () {        
+        var grp = CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping;
+
+        var i = 0;
+        for (; i < grp.length; i++) {
+            if (!grp[i].ispagebreak)
+                break;
+        }
+        if (--i == -1)
+            return
+        return grp[i].title;
+    }
+    var getPBstructure = function (rows) {
+        return getPagesSize(rows, getPBlevel())
+    }
+    var _applyPBbygroup = function (pagenum) {
+        _pbstructure = getPBstructure($('#grid').jqxGrid('dataview').sortdata);
+        if (_pbstructure) {
+            $("#grid").jqxGrid('pbstructure', _pbstructure);
+            $("#grid").jqxGrid('pagesize', _pbstructure[pagenum]);
+        }
+            
+    } 
+
     var _applysortinggrouping = function (ctrls, chkcondforgroup) {
         if (chkcondforgroup !== undefined) {
             $("#grid").jqxGrid({ autorowheight: false, autoheight: false });
@@ -1724,8 +1788,9 @@ var subModuleG = (function (jqxGrid, window) {
         _applysortinggrouping(ctrls, true);
         $("#divstatictimecontrols").html('');
         _setcustomsortinggrouping();
+        _applyPBbygroup(0);
     }
-    function createSortingGrouping(id, displayelmentid, datafield, sorting, chkremoveoradd, isgroup, _gdataAdaptersorting, ctrls, chktemp) {
+    function createSortingGrouping(id, displayelmentid, datafield, sorting, chkremoveoradd, isgroup, ispagebreak, _gdataAdaptersorting, ctrls, chktemp) {
         var mainruntimediv = document.getElementById("divstatictimecontrols");
         ///Main runtime div
         var runtimediv = document.createElement("div");
@@ -1744,8 +1809,13 @@ var subModuleG = (function (jqxGrid, window) {
             isortbydiv.textContent = "Sort By";
             sortbydiv.appendChild(isortbydiv);
 
+            var pbdiv = document.createElement("div");
+            pbdiv.style.cssText = "float:right;margin-right: 45px;";
+            pbdiv.textContent = "Page Break";
+            sortbydiv.appendChild(pbdiv);
+
             var gsortbydiv = document.createElement("div");
-            gsortbydiv.style.cssText = "float:right;margin-right: 45px;";
+            gsortbydiv.style.cssText = "float:right;margin-right: 20px;";
             gsortbydiv.textContent = "Group By";
             sortbydiv.appendChild(gsortbydiv);
         }
@@ -1763,7 +1833,7 @@ var subModuleG = (function (jqxGrid, window) {
         ///Create jqx radiolistlist
         var rdldiv = document.createElement("div");
         rdldiv.id = "jqxascending" + id;
-        rdldiv.style.cssText = "float:left;margin-right: 70px; margin-top:-14px"
+        rdldiv.style.cssText = "float:left;margin-top:-14px"
         runtimediv.appendChild(rdldiv);
 
         var rdlinsidediv = document.createElement("div");
@@ -1783,7 +1853,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         ////////////////Group by check box
         var chkdiv = document.createElement("div");
-        chkdiv.style.cssText = "float:right;margin-top:-40px;margin-right: -40px";
+        chkdiv.style.cssText = "float:right;margin-right: 45px";
         runtimediv.appendChild(chkdiv);
 
         var chk1div = document.createElement("div");
@@ -1794,6 +1864,21 @@ var subModuleG = (function (jqxGrid, window) {
         $("#" + chk1div.id).jqxCheckBox({
             width: 120, height: 25
         });
+
+        ////////////////Page break by group by check box
+        var pbchkdiv = document.createElement("div");
+        pbchkdiv.style.cssText = "float:right;margin-top:-25px;margin-right: -30px";
+        runtimediv.appendChild(pbchkdiv);
+
+        var pbchk1div = document.createElement("div");
+        pbchk1div.id = "jqxcheckboxpagebreak" + id;
+        pbchkdiv.appendChild(pbchk1div);
+
+        // create jqxCheckBox.
+        $("#" + pbchk1div.id).jqxCheckBox({
+            width: 120, height: 25
+        });
+
         ////////////////////Delete links
         //  if (displayelmentid != 0) {
         var ahyperlinkelement = document.createElement('a');
@@ -1878,18 +1963,26 @@ var subModuleG = (function (jqxGrid, window) {
             //$("#" + chk1div.id).jqxCheckBox('check');
             if (isgroup == true) {
                 $("#" + chk1div.id).jqxCheckBox({ checked: true });
-                _updategroupingAry(runtimediv.id, true, false, _sgtempgrouping);
+                $("#" + pbchk1div.id).jqxCheckBox({ checked: ispagebreak ? true : false });
+                _updategroupingAry(runtimediv.id, true, false, _sgtempgrouping, ispagebreak? true : false, false);
             } else {
                 $("#" + chk1div.id).jqxCheckBox({ checked: false });
-                _updategroupingAry(runtimediv.id, false, false, _sgtempgrouping);
+                $("#" + pbchk1div.id).jqxCheckBox({ checked: false });
+                _updategroupingAry(runtimediv.id, false, false, _sgtempgrouping, false, false);
             }
 
         }
         $("#" + chk1div.id).on('checked', function (event) {
-            _updategroupingAry(runtimediv.id, true, true, _gchkgroupheader);
+            _updategroupingAry(runtimediv.id, true, true, _gchkgroupheader,false, true);
         });
         $("#" + chk1div.id).on('unchecked', function (event) {
-            _updategroupingAry(runtimediv.id, false, true, _gchkgroupheader);
+            _updategroupingAry(runtimediv.id, false, true, _gchkgroupheader, false, false);
+        });
+        $("#" + pbchk1div.id).on('checked', function (event) {
+            _updategroupingAry(runtimediv.id, true, true, _gchkgroupheader, true, true);
+        });
+        $("#" + pbchk1div.id).on('unchecked', function (event) {
+            _updategroupingAry(runtimediv.id, false, false, _gchkgroupheader, false, true);
         });
         //if (displayelmentid != 0) {
         $("#" + ahyperlinkelement.id).bind('click', function (event) {
@@ -5322,7 +5415,7 @@ var subModuleG = (function (jqxGrid, window) {
             if (totalgroupelements <= 5) {
                 ctrls.sg_linkaddsort.show();
                 _gcountsortingelements = _gcountsortingelements + 1;
-                createSortingGrouping(_gcountsortingelements, displayelementid, '', '', '', false, _gdataAdaptersorting, ctrls, "chktemp");
+                createSortingGrouping(_gcountsortingelements, displayelementid, '', '', '', false, false, _gdataAdaptersorting, ctrls, "chktemp");
                 if (totalgroupelements == 5) {
                     ctrls.sg_linkaddsort.hide();
                 }
@@ -5760,6 +5853,8 @@ var subModuleG = (function (jqxGrid, window) {
         _setFontcellclass: _setFontcellclass,
         _getFontcellclass: _getFontcellclass,
         _applyconditionformat: _applyconditionformat,
+        _applyPBbygroup: _applyPBbygroup,
+        getPBstructure: getPBstructure,
         getFormattedDate: getFormattedDate,
         _applysortinggrouping: _applysortinggrouping,
         customFormatting: _customFormatting,
@@ -10326,7 +10421,9 @@ var subModuleJ = (function (jqxGrid, window) {
 
         var currPage = $('#grid').jqxGrid('dataview').pagenum + 1;
         var lastPage = Math.ceil($('#grid').jqxGrid('dataview').totalrecords / $('#grid').jqxGrid('pagesize'));
-
+        if (subModuleG._pbstructure) {
+            lastPage = Object.size(subModuleG._pbstructure);
+        }
         //if (headlen > 0) {
         //    $('#grid').jqxGrid({ 'showstatusbartop': true });
         //    $('.jqx-grid-statusbar-top').remove();
@@ -12421,7 +12518,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         self.sg_drpsortingcolumns = $('#jqxsortingdropdown');
         self.sg_rblascending = $('#jqxradiobutton1');
         self.sg_rbldescending = $('#jqxradiobutton2');
-        self.sg_chkgroupby = $('#jqxcheckboxgroupBy');
         self.sg_menushowdetails = $('#divShowDetails');
         self.sg_menuhidedetails = $('#divHideDetails');
         self.sg_menusortgroup = $('#divSortGroup');
@@ -12625,9 +12721,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 }
             }
         });
-    }
+    }    
 
-    var countheader = 0;
     // Initialize the JQXgrid plugin and configuration
     var _initJQXGrid = function (data, isfirstload) {
         var dataAdapter = new $.jqx.dataAdapter(_reportsource);
@@ -12747,6 +12842,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                     $('#jqxWidget').height(gridHeight);
                 }
             });
+            //$("#grid").jqxGrid('pagesize', getPagesSize($('#grid').jqxGrid('dataview').records, JSON.parse(data.Report.InteractiveData).customJqxState.sortinggrouping[0].title)[0]);
         }
         else {
             $("#grid").jqxGrid({ autorowheight: false, autoheight: false });
@@ -12772,6 +12868,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
         setTimeout(function () {
             subModuleG.setLoadState(_UIControls, data);
+            subModuleG._applyPBbygroup(0);
             $("#grid").jqxGrid({ autorowheight: true, autoheight: true });
             subModuleG.checkShowHideDetails(_UIControls)
             $("#grid").jqxGrid('hideloadelement');
