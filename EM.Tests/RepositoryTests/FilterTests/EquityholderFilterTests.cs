@@ -6,7 +6,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
 {
     public class EquityholderFilterTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void FilterTestId()
         {
             int companyId = 106371; // ABCC
@@ -37,7 +37,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
             Assert.NotEmpty(equityholders);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void FilterTestMiddleName()
         {
             int companyId = 106371; // ABCC
@@ -157,7 +157,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
             Assert.NotEmpty(equityholders);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void FilterTestSecCategory()
         {
             int companyId = 106371; // ABCC
@@ -257,7 +257,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
             Assert.NotEmpty(equityholders);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void FilterTestTitle()
         {
             int companyId = 106371; // ABCC
@@ -347,7 +347,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
             Assert.NotEmpty(equityholders);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void FilterTestTermType()
         {
             int companyId = 106371; // ABCC

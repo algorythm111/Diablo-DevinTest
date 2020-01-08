@@ -111,7 +111,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ReserveShareValidatorTest()
         {
             var rs = new ReserveShares
@@ -127,7 +127,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ReserveShareParameterValidationTest()
         {
             var rsp = new ReserveSharesParameter
@@ -167,7 +167,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             Assert.Equal(true, result.Errors.Any(x => x.ErrorMessage == "'Suffix' must be between 0 and 5 characters. You entered 9 characters."));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void PlanProvisionValidator()
         {
             var provision = new PlanProvision

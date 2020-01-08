@@ -11,8 +11,8 @@
     <title></title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="icon" type="image/ico" href="@Url.Content("~/content/favicon.ico")" />
-    <link rel="icon" href="@Url.Content("~/content/favicon.ico")" /> 
-    <link href="~/Areas/Reports/jQWidgets/styles/jqx.base.css?823" rel="stylesheet" /> 
+    <link rel="icon" href="@Url.Content("~/content/favicon.ico")" />
+    <link href="~/Areas/Reports/jQWidgets/styles/jqx.base.css?823" rel="stylesheet" />
     <link href="~/Areas/Reports/jQWidgets/styles/jqx.light.css?823" rel="stylesheet" />
     <style type="text/css">
         .report-table {
@@ -122,17 +122,19 @@
             font-size: 12px;
         }
 
-        .btn-primary {
+        .btn-primary,
+        .btn-primary:focus,
+        .btn-primary:visited {
             color: #fff;
-            background-color: #FF7130;
-            border-color: #ff6017;
+            background-color: #FF7130 !important;
+            border-color: #ff6017 !important;
             text-transform: uppercase;
         }
 
             .btn-primary:hover, .btn-primary:active {
                 color: #fff;
-                background-color: #fc4f00;
-                border-color: #d84400;
+                background-color: #fc4f00 !important;
+                border-color: #d84400 !important;
                 text-transform: uppercase;
             }
 
@@ -148,23 +150,62 @@
                 line-height: 12px !important;
                 white-space: pre-wrap !important;
             }
-
-        #alertContainer {
-            z-index: 999999;
-        }
     </style>
 
     <link href="~/Areas/Reports/jQWidgets/customCSS.css?823" rel="stylesheet" />
 
 </head>
 <body class='defaultgrid'>
+    <!-- Modal -->
+    <div class="modal fade" id="save-report-modal" tabindex="-1" role="dialog" aria-labelledby="save-report-modal-label">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="save-report-modal-label">Save Custom Report</h4>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group">
+                            <label for="reportUserCode" class="control-label">REPORT CODE</label>
+                            <input type="text" class="form-control" id="reportUserCode" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportTitle" class="control-label">REPORT TITLE</label>
+                            <input type="text" class="form-control" id="reportTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportCategory" class="control-label">CATEGORY</label>
+                            <input type="text" class="form-control" id="reportCategory" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportSubcategory" class="control-label">REPORT SUBCATEGORY</label>
+                            <select class="form-control" id="reportSubcategory"></select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">CLOSE</button>
+                    <button type="submit" class="btn btn-primary" data-dismiss="modal" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">SAVE</button>
+                    <button type="submit" class="btn btn-primary" data-dismiss="modal" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">SAVE AS NEW</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div>
         <div class="container-fluid">
 
         </div>
     </div>
-    <div class="modal-body">
+
+    <div class="modal-body hidden" id="rptFooter">
+        <div class="row form-group" id="soaControls">
+            <div class="col-sm-2 pull-right text-right">
+                <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#save-report-modal">Save Report</button>
+                <button class="btn btn-default" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">Delete Report</button>
+            </div>
+        </div>
         <div id="errors">
             <div class="row">
                 <div id="alertContainer" class="col-sm-10 col-sm-offset-1 top-buffer">
@@ -175,50 +216,6 @@
 
     <div id='jqxWidget' onclick="interactiveReport.keepAlive()">
         <div id="grid">
-        </div>
-    </div>
-
-    <div class="modal-footer hidden" id="rptFooter">
-        <div class="hidden">
-            <input type="hidden" id="hdnUserId" value="" />
-            <input type="hidden" id="hdnCompanyId" value="" />
-        </div>
-        <div class="top" id="soaControls">
-            <div class="row">
-                <div class="col-sm-3">
-                    <div class="form form-group text-left">
-                        <label for="reportUserCode">Report Code</label>
-                        <input type="text" class="form-control" id="reportUserCode" disabled value="" />
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form form-group text-left">
-                        <label for="reportTitle">Report Title</label>
-                        <input id="reportTitle" type="text" class="form-control" value="" />
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form form-group text-left">
-                        <label for="reportCategory">Category</label>
-                        <input id="reportCategory" type="text" class="form-control" disabled value="" />
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form form-group text-left">
-                        <label for="reportSubcategory">Report Subcategory</label>
-                        <select name="reportSubCategory" class="form-control" id="reportSubcategory"></select>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-offset-8 col-sm-4">
-                    <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
-                    <span>&nbsp;&nbsp;</span>
-                    <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
-                    <span>&nbsp;&nbsp;</span>
-                    <button class="btn btn-primary" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">Delete Report</button>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -267,6 +264,7 @@
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.grouping.js?823"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/moment.min.js"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/gateway.js?823"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/bootstrap.min.js"></script>
 
     <script type="text/javascript">
         function linkReport(reportCodeLinked, value, valueId, rowIndex) {
@@ -612,7 +610,9 @@
                         vm.reportUserCode = "USER" + String(vm.hashnumber);
                         document.getElementById("reportUserCode").value = vm.reportUserCode;
                     }
-                    CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = "Report Nbr: " + vm.reportUserCode;
+                    var reportNbr = "Report Nbr: " + vm.reportUserCode;
+                    CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = reportNbr;
+                    $("#reportCode").text(reportNbr);
                     //CustomJQX.getCustomSaveStateObj().reportHeader.title.text = vm.reportTitle;
                     vm.isChangeForSaving = true;
                 }
@@ -629,8 +629,8 @@
                     customInteractiveReport.reportCode = vm.reportUserCode;
                     customInteractiveReport.reportTitle = vm.reportTitle;
                 }
-                function success() 
-                { 
+                function success()
+                {
                     vm.clearAlerts();
                     alert.type = "success";
                     alert.message = "Custom report saved successfully";
@@ -643,10 +643,10 @@
                     }
                     if (createNew) {
                         vm.isChangeReportUserCode = true;
-                    }                       
+                    }
                 }
-                function error() 
-                { 
+                function error()
+                {
                     vm.clearAlerts();
                     alert.type = "danger";
                     alert.message = "There was an error in saving the custom report.  Please try saving again";
@@ -661,8 +661,8 @@
                 vm.computedColumnCtrls = ctrls;
                 defination.ReportCode = vm.reportCode;
 
-                function success(data) 
-                { 
+                function success(data)
+                {
                     var newCols = JSON.parse(data);
                     if (newCols != null && newCols.Successful == true) {
                         CustomJQX.updateDataSource(newCols, vm.computedColumnCtrls);
@@ -674,10 +674,10 @@
                         alert.type = "danger";
                         alert.message = newCols.Errors[0];
                         vm.addAlert(alert);
-                    }               
+                    }
                 }
-                function error(error) 
-                { 
+                function error(error)
+                {
                     vm.clearAlerts();
                     alert.type = "danger";
                     alert.message = error;
@@ -692,32 +692,32 @@
 
                 defination.ReportCode = vm.reportCode;
 
-                function success(data) 
-                { 
-                     $('.modalbox').hide();
-                        // CustomJQX.showhideLoader();
-                        if (data.toLowerCase().indexOf('true') > -1) {
+                function success(data)
+                {
+                    $('.modalbox').hide();
+                    // CustomJQX.showhideLoader();
+                    if (data.toLowerCase().indexOf('true') > -1) {
 
-                            vm.clearAlerts();
-                            alert.type = "success";
-                            alert.message = "Valid expression.";
-                            vm.addAlert(alert);
-                            //  setTimeout(function () {
-                            //vm.clearAlerts();
-                            //}, 5000);
-                        }
-                        else {
-                            vm.clearAlerts();
-                            alert.type = "danger";
-                            alert.message = "Invalid expression.";
-                            vm.addAlert(alert);
-                            // setTimeout(function () {
-                            //vm.clearAlerts();
-                            //}, 5000);
-                        }               
+                        vm.clearAlerts();
+                        alert.type = "success";
+                        alert.message = "Valid expression.";
+                        vm.addAlert(alert);
+                        //  setTimeout(function () {
+                        //vm.clearAlerts();
+                        //}, 5000);
+                    }
+                    else {
+                        vm.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = "Invalid expression.";
+                        vm.addAlert(alert);
+                        // setTimeout(function () {
+                        //vm.clearAlerts();
+                        //}, 5000);
+                    }
                 }
-                function error(error) 
-                { 
+                function error(error)
+                {
                     $('.modalbox').hide();
                     //  CustomJQX.showhideLoader();
                     vm.clearAlerts();
@@ -735,13 +735,13 @@
                 var sendbackctrl = ctrl;
                 defination.ReportCode = vm.reportCode;
 
-                function success(data) 
-                { 
+                function success(data)
+                {
                     var retStatus = JSON.parse(data);
-                    CustomJQX.callDeleteAction(sendbackctrl, retStatus, true);  
+                    CustomJQX.callDeleteAction(sendbackctrl, retStatus, true);
                 }
-                function error(error) 
-                { 
+                function error(error)
+                {
                     CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
                     vm.clearAlerts();
                     alert.type = "danger";
@@ -757,13 +757,13 @@
                 var currTime = new Date();
                 if (getNextUpdateTime() <= currTime) {
 
-                    function success(data) 
-                    { 
+                    function success(data)
+                    {
                         vm.lastTimeUpdate = currTime;
                         console.log("Session time is updated");
                     }
-                    function error(error) 
-                    { 
+                    function error(error)
+                    {
                         vm.clearAlerts();
                         vm.isKeepAlive = false;
                         alert.type = "danger";
@@ -772,7 +772,7 @@
                     }
 
                     vm.gw.CreateResource(vm.keepAliveUrl, vm.token);
-                    vm.gw.Get("", success, error);                    
+                    vm.gw.Get("", success, error);
                 }
 
             }
@@ -783,8 +783,8 @@
 
                 if (isDeleted) {
                     //me.reportService.deleteReport(me.reportCode)
-                    function success(data) 
-                    { 
+                    function success(data)
+                    {
                         vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = "Report Deleted.  Close After 5 Seconds";
@@ -794,8 +794,8 @@
                             window.close();
                         }, 5000);
                     }
-                    function error(error) 
-                    { 
+                    function error(error)
+                    {
                         vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = "Report no deleted";
@@ -803,7 +803,7 @@
                     }
 
                     vm.gw.CreateResource(vm.deleteReportUrl + vm.reportCode, vm.token);
-                    vm.gw.Get("", success, error);   
+                    vm.gw.Get("", success, error);
                 }
             };
 
@@ -851,6 +851,7 @@
 
                     try {
 
+                        vm.reportSubcategory = inObj.Report.SubCategory;
                         vm.companyId = inObj.Report.CompanyId;
                         vm.userId = inObj.Report.UserId;
                         vm.reportTitle = inObj.Report.Title;
@@ -904,6 +905,9 @@
                             option.value = subCategories[i].id; //or id
                             option.text = subCategories[i].name;
                             selectElement.appendChild(option);
+                        }
+                        if (vm.reportCode.slice(0, 4) === 'USER') {
+                            selectElement.value = vm.reportSubcategory;
                         }
 
                         document.getElementById("reportUserCode").value = vm.reportUserCode;
@@ -1099,7 +1103,7 @@
 
         })();
 
-            // interactiveReport.checkReportAvailability();
+                                                // interactiveReport.checkReportAvailability();
 
     </script>
 </body>

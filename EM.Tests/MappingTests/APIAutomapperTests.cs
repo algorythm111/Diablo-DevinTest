@@ -22,7 +22,7 @@ namespace EM.Tests.MappingTests
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ValidAutomapConfigTest()
         {
             bool success = true;
@@ -89,6 +89,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ToMenuDTOMapTest()
         {
 

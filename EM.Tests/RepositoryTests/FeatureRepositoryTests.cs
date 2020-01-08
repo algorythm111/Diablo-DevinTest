@@ -4,7 +4,7 @@ namespace EM.Tests.RepositoryTests
 {
     public class FeatureRepositoryTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void IsFeatureEnabledTest()
         {
             var result = FeatureRepository.IsFeatureEnabled(1, 151377);

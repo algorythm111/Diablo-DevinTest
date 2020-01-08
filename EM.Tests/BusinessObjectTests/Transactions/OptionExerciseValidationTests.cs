@@ -13,7 +13,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 {
     public class OptionExerciseValidationTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void SettledFieldsNotChangingFailTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -61,7 +61,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void SettledFieldsNotChangingNewSettledExerTest()
         {
             var awardDataGenerator = new AwardDataGenerator();

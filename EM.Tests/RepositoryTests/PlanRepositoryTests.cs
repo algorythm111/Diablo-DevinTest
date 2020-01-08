@@ -15,7 +15,7 @@ namespace EM.Tests.RepositoryTests
 {
     public class PlanRepositoryTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetPlanListTest()
         {
@@ -172,7 +172,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(true, defs.Any(x => x.AwardType == AwardType.RSU));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetPlanTerminationConfigurationsTest()
         {
@@ -238,7 +238,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(1, defs.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void UpdatePlanDontBreakAnythingTest()
         {
@@ -405,7 +405,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void CreatePlanTest()
         {

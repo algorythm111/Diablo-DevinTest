@@ -60,6 +60,9 @@ var subModuleG = (function (jqxGrid, window) {
         },
         {
             id: "menuAggregation", html: "<div id='ag_gridaggregate'>Aggregation</div>"
+        },
+        {
+            id: "menuDeleteAggregation", html: "<div id='ag_grid_delete_aggregate'>Delete Aggregation</div>"
         }
     ];
     var _gridMenuemptySource = [
@@ -708,7 +711,7 @@ var subModuleG = (function (jqxGrid, window) {
         var genMenuBox = "<div class='" + className + "'>";
         $('body').append(genMenuBox);
         return $("." + className).jqxMenu({
-            source: dataSrc, width: '120px', height: 'auto', autoOpenPopup: false, mode: 'popup'
+            source: dataSrc, width: '128px', height: 'auto', autoOpenPopup: false, mode: 'popup'
         });
     }
     var generateMenu = function (target) {
@@ -1890,7 +1893,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         //////////////////Initialize controls for advance sorting
         $('#' + drpdiv.id).jqxDropDownList({
-            selectedIndex: 0, height: 32, source: _gdataAdaptersorting, height: 32, displayMember: "displaytext", valueMember: "id"
+            selectedIndex: 0, height: 32, source: _gdataAdaptersorting, displayMember: "displaytext", valueMember: "id"
         });
         $('#' + drpdiv.id).on('select', function (event) {
             //var args = event.args;
@@ -5383,6 +5386,11 @@ var subModuleG = (function (jqxGrid, window) {
             $("#sgerrormsg").hide();
             _sgtempgrouping = [];
             _createElementsSorting(ctrls);
+
+            $.each(CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping, function (i, x) {
+                x.isgrouporiginal = x.isgroup;
+            });
+
             ctrls.sg_popup.jqxWindow('open');
         });
         ////////////Sorting and Grouping/////////////////////////////
@@ -5435,6 +5443,17 @@ var subModuleG = (function (jqxGrid, window) {
                 ctrls.grid.jqxGrid('showloadelement');
                 ctrls.sg_popup.jqxWindow('close');
                 chkcloseokpopup = false;
+
+                // for standard report, remove do-not-repeat flag for sorted non-grouped columns
+                var rptData = CustomJQX.getRptData();
+                if (rptData && rptData.Report && rptData.Report.StandardReport) {
+                    $.each(CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping, function (i, x) {
+                        if (!x.isgroup && x.isgrouporiginal) {
+                            subModuleJ.removeDNR(x.title, ctrls);
+                        }
+                    });
+                }
+
                 setTimeout(function () {
                     customDisplayEventSorting(ctrls);
                 }, 200);
@@ -6177,8 +6196,18 @@ var subModuleJ = (function (jqxGrid, window) {
                 code: '',
                 dispHTML: ''
             }, {
+                format: '7/1/2018',
+                value: 'm/d/yyyy',
+                code: '',
+                dispHTML: ''
+            }, {
                 format: '7/10/18',
                 value: 'm/dd/yy',
+                code: '',
+                dispHTML: ''
+            }, {
+                format: '7/1/18',
+                value: 'm/d/yy',
                 code: '',
                 dispHTML: ''
             }, {
@@ -7233,19 +7262,19 @@ var subModuleJ = (function (jqxGrid, window) {
                             "class": "columnbox"
                         },
                         {
-                            "name": "cc_com_between_txtupper",
-                            "id": "cc_com_between_txtupper",
-                            "caption": "Upper Bound",
-                            "type": "text"
-                        },
-                        {
                             "name": "cc_com_between_txtlower",
                             "id": "cc_com_between_txtlower",
                             "caption": "Lower Bound",
                             "type": "text"
+                        },
+                        {
+                            "name": "cc_com_between_txtupper",
+                            "id": "cc_com_between_txtupper",
+                            "caption": "Upper Bound",
+                            "type": "text"
                         }
                     ],
-                    formula: "BETWEEN(cc_com_between_drpColumn, cc_com_between_txtupper, cc_com_between_txtlower)"
+                    formula: "BETWEEN(cc_com_between_drpColumn, cc_com_between_txtlower, cc_com_between_txtupper)"
                 },
                 {
                     funcName: 'IN',
@@ -8776,6 +8805,12 @@ var subModuleJ = (function (jqxGrid, window) {
             case "m/dd/yy":
                 ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/dd/yy');
                 break;
+            case "m/d/yyyy":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yyyy');
+                break;
+            case "m/d/yy":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yy');
+                break;
             case "generalNumber":
                 //ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'n');                
                 _setGeneralNumber(ctrls, col);
@@ -9035,7 +9070,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 }
             }
             else {
-                retClass = 'none'; 
+                retClass = 'none';
             }
             return retClass;
 
@@ -10154,6 +10189,28 @@ var subModuleJ = (function (jqxGrid, window) {
 
     }
 
+    var _deleteAggregation = function (ctrls) {
+        $('.modalbox').show();
+
+        setTimeout(function() {
+            var _customState = CustomJQX.getCustomSaveStateObj();
+            var aggrArr = _customState.customJqxState.aggregation;
+
+            for (var i = 0; i < aggrArr.length; i++) {
+                aggrObj = aggrArr[i];
+                aggrObj.aggregateBy = [];
+                aggrObj = _getAggregateloop(aggrObj);
+                aggrObj.mode = 'custom';
+                CustomJQX.setCustomSaveStateObj(_customState);
+                _setAggregateGrid(ctrls, aggrObj);
+            }
+
+            $('.modalbox').hide();
+
+        }, 100);
+
+    }
+
     var _getAggregateloop = function (temp) {
 
         for (var counter = 0; counter < _agcountelements.length; counter++) {
@@ -10234,7 +10291,7 @@ var subModuleJ = (function (jqxGrid, window) {
                     if (obj.aggregateBy[i].onTblFooterPos) {
                         aggrposition = 'foot';
                     } else {
-                       // aggrposition = 'head'; /// For footer agg total only
+                        // aggrposition = 'head'; /// For footer agg total only
                         aggrposition = 'foot';
                     }
                 }
@@ -11350,6 +11407,9 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.ag_menu.off('click').on('click', function () {
             _createaggregationelements(ctrls);
             ctrls.ag_popup.jqxWindow('open');
+        });
+        ctrls.ag_delete_menu.off('click').on('click', function () {
+            _deleteAggregation(ctrls);
         });
         ctrls.ag_addAggregation.off('click').on('click', function () {
             var ar = [0, 1, 2];
@@ -12545,6 +12605,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         self.af_clearvalues = $("#hrefafclearvalues");
         //Aggregation
         self.ag_menu = $("#ag_gridaggregate");
+        self.ag_delete_menu = $("#ag_grid_delete_aggregate");
         self.ag_btnok = $("#btnagOk");
         self.ag_btncancel = $("#btnagCancel");
         self.ag_mainpopup = $("#jqxaggregatepopup");
@@ -12572,7 +12633,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         else {
             _UIControls.genReportTitle.text(data.Report.Title);
         }
-        
+
         //  _ccustomState.reportHeader.title.text = data.Report.Title;
         _UIControls.genDateRange.text('Report Date Range: ' + data.Report.ReportFromDate + '-' + data.Report.ReportToDate);
         // _ccustomState.reportHeader.dateRange.text = data.Report.ReportFromDate + '-' + data.Report.ReportToDate;

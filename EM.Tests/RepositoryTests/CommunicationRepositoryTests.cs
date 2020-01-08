@@ -8,7 +8,7 @@ namespace EM.Tests.RepositoryTests
     {
 
         #region ogc test
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetDocumentList()
         {
             var companyId = 153774;
@@ -94,7 +94,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetGrantPackageResponseForOption()
         {
             var companyId = 153774;
@@ -115,7 +115,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetGrantPackageResponseForRs()
         {
             var companyId = 153774;

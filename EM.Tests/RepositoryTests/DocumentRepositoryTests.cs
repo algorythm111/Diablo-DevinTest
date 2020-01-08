@@ -56,7 +56,7 @@ namespace EM.Tests.RepositoryTests
         }
 
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void SearchDocumentListByTypeAndDocumentName()
         {
             var documents = DocumentRepository.GetDocumentList(companyId, linkedTo: "grant", documentName: "test");
@@ -157,7 +157,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEmpty(exercises);
         }
 		
-		[Fact]
+		[Fact(Skip = "Ignore")]
 		public void GetDocumentSecurityIssues()
         {
             var docId = 63262;

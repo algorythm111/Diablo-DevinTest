@@ -32,7 +32,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(true, securities.Any(x => x.SecurityName == "STWD2019"));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetSecurityTest()
         {
             int companyId = 153774; // abcc
@@ -66,7 +66,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(0, security.StockSplits.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetMarketPricesTest()
         {
             int companyId = 153412; // CDx, Inc.
@@ -144,7 +144,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Null(savedSecurity);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetMarketPriceTest()
         {
             var asOfDate = new DateTime(2016, 8, 19);

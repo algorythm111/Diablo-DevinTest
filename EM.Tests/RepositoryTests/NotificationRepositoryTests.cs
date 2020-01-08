@@ -52,7 +52,7 @@ namespace EM.Tests.RepositoryTests
         //    Assert.DoesNotContain("[[company]]", RenderedEmail.Body);
         //}
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetCertentTrackingIdForOutboundEmailReturnsDictionary()
         {
             //Act
@@ -68,7 +68,7 @@ namespace EM.Tests.RepositoryTests
             NotificationRepository.ProcessNotificationQueueItemAsync(1);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void AttemptNotificationTokenTest()
         {
             var invalid = new NotificationToken()

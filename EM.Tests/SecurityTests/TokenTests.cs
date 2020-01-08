@@ -38,7 +38,7 @@ namespace EM.Tests.SecurityTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void LoginTest()
         {
             var loginData = new TokenGenerator(Database).GenerateAll();

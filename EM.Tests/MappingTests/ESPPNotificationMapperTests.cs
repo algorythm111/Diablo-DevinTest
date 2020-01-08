@@ -17,7 +17,7 @@ namespace EM.Tests.MappingTests
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Unit Test")]
         public void ToESPPNotificationPreferenceDTOMappingTest()
         {
@@ -44,7 +44,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(pref.EnableSendToEmail, dto.EnableSendToEmail);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Unit Test")]
         public void FromESPPNotificationPreferenceDTOMappingTest()
         {
@@ -71,7 +71,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(pref.EnableSendToEmail, dto.EnableSendToEmail);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Unit Test")]
         public void ToWorkflowEmailDTOMappingTest()
         {
@@ -96,7 +96,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(pref.LastModDateTime, dto.LastModDateTime);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Unit Test")]
         public void FromWorkflowEmailDTOMappingTest()
         {

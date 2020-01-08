@@ -216,7 +216,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("records")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        public HttpResponseMessage GetAuditRecords(int pageSize, int page, int nodeId, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetAuditRecords(int pageSize, int page, int rootNodeId, int nodeId, [FromUri]string filters = "", [FromUri]string sort = null)
         {
             try
             {
@@ -230,8 +230,8 @@ namespace EM.Services.Controllers
                 var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                           new Dictionary<string, List<string>>();
 
-                var auditTables = _auditTableRepository.GetAuditTableRecords(pageSize, page, nodeId, SessionVars.CompanyID, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
-                var totalRecords = _auditTableRepository.GetAuditTableRecordsCount(nodeId, SessionVars.CompanyID, deserializedFilters);
+                var auditTables = _auditTableRepository.GetAuditTableRecords(pageSize, page, rootNodeId, nodeId, SessionVars.CompanyID, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+                var totalRecords = _auditTableRepository.GetAuditTableRecordsCount(rootNodeId, nodeId, SessionVars.CompanyID, deserializedFilters);
 
                 var response = Request.CreateResponseMessage(auditTables, totalRecords);
                 return response;

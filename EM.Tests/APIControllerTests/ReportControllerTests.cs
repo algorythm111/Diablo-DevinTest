@@ -596,7 +596,7 @@ namespace EM.Tests.APIControllerTests
             _setup.CleanupSession(_suid);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void SearchGrantee()
         {
             var controller = GetController();
@@ -638,7 +638,7 @@ namespace EM.Tests.APIControllerTests
             _setup.CleanupSession(_suid);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetQuickLookURL()
         {
             string reportCode = "ACCT_ENTRIES_RS_AWRD";
