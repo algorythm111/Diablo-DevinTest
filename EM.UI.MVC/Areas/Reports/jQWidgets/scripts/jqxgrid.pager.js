@@ -567,9 +567,8 @@ License: https://jqwidgets.com/license/
             this._raiseEvent(25, { oldpagenum: this.dataview.pagenum, pagenum: pagenum, pagesize: this.dataview.pagesize });
 
             var pages = Math.ceil(totalrecords / this.pagesize);
-            var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
-            if (pbstructure) {
-                pages = Object.size(pbstructure);
+            if (this.dataview.pbstructure) {
+                pages = Object.size(this.dataview.pbstructure);
             }
             if (pagenum >= pages) {
                 if (this.dataview.totalrecords == 0) {
@@ -597,14 +596,14 @@ License: https://jqwidgets.com/license/
                         if (this.rendergridrows) {
                             var startboundindex = pagenum * this.dataview.pagesize;
                             var endboundindex = startboundindex + this.dataview.pagesize;
-                            if (pbstructure) {
+                            if (this.dataview.pbstructure) {
                                 var i = 0;
                                 startboundindex = 0;
                                 endboundindex = 0;
                                 for (; i <= this.pagenum; i++) {
-                                    endboundindex += pbstructure[i];
+                                    endboundindex += this.dataview.pbstructure[i];
                                 }
-                                startboundindex = endboundindex - pbstructure[i - 1];
+                                startboundindex = endboundindex - this.dataview.pbstructure[i - 1];
                             }
                             if (startboundindex != null && endboundindex != null) {
                                 if (this.pagerrightbutton) {
@@ -635,8 +634,7 @@ License: https://jqwidgets.com/license/
                     this._updatecolumnwidths();
                     this._updatecellwidths();
                     this._renderrows(this.virtualsizeinfo);
-                    var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
-                    this.updatepagerdetails(pbstructure);
+                    this.updatepagerdetails();
                     if (this.autoheight || this.autorowheight) {
                         var newheight = this.host.height() - this._gettableheight();
                         height = newheight + this._pageviews[0].height;
@@ -661,7 +659,7 @@ License: https://jqwidgets.com/license/
             }
 
             subModuleJ.setTableHeaderAggr();
-            subModuleG._applyPBbygroup(this.dataview.pagenum)
+            $("#grid").jqxGrid('pagesize', this.dataview.pbstructure[pagenum]);
         },
 
         // goes to a previous page.
@@ -676,9 +674,8 @@ License: https://jqwidgets.com/license/
                         totalrecords += this.summaryrows.length;
                     }
                     var pages = Math.ceil(totalrecords / this.pagesize);
-                    var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
-                    if (pbstructure) {
-                        pages = Object.size(pbstructure);
+                    if (this.dataview.pbstructure) {
+                        pages = Object.size(this.dataview.pbstructure);
                     }
                     this.gotopage(pages - 1);
                 }
@@ -692,9 +689,8 @@ License: https://jqwidgets.com/license/
                 totalrecords += this.summaryrows.length;
             }
             var pages = Math.ceil(totalrecords / this.pagesize);
-            var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
-            if (pbstructure) {
-                pages = Object.size(pbstructure);
+            if (this.dataview.pbstructure) {
+                pages = Object.size(this.dataview.pbstructure);
             }
 
             if (this.dataview.pagenum < pages - 1) {
@@ -708,18 +704,18 @@ License: https://jqwidgets.com/license/
         },
 
         // updates a pager details.
-        updatepagerdetails: function (newpagestructure) {
+        updatepagerdetails: function () {
             if (this.pagerdetails != null && this.pagerdetails.length > 0) {
                 var currentrecord = this.dataview.pagenum * this.pagesize;
                 var lastrecord = (this.dataview.pagenum + 1) * this.pagesize;
-                if (newpagestructure) {
+                if (this.dataview.pbstructure) {
                     currentrecord = 0;
                     lastrecord = 0;
                     var i = 0;
                     for (; i <= this.dataview.pagenum; i++) {
-                        lastrecord += newpagestructure[i];
+                        lastrecord += this.dataview.pbstructure[i];
                     }
-                    currentrecord = lastrecord - newpagestructure[i-1];
+                    currentrecord = lastrecord - this.dataview.pbstructure[i-1];
                 }
                 if (lastrecord >= this.dataview.totalrecords) {
                     lastrecord = this.dataview.totalrecords;
@@ -734,8 +730,8 @@ License: https://jqwidgets.com/license/
                 currentrecord++;
                 var pagescount = Math.ceil(totalrecords / this.dataview.pagesize);
 
-                if (newpagestructure)
-                    pagescount = Object.size(newpagestructure);
+                if (this.dataview.pbstructure)
+                    pagescount = Object.size(this.dataview.pbstructure);
 
                 if (pagescount >= 1) pagescount--;
                 pagescount++;

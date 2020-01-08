@@ -173,6 +173,7 @@ var subModuleG = (function (jqxGrid, window) {
     var _sgtempgrouping = [];
     var chkcdfvalidation = false;
     var chkfilterdatatype = "";
+    var _pbstructure;
     //////////////Common methods//////////////////////////////////////
     var getVisibleobj = function () {
         return _hidecolumnobj;
@@ -1611,9 +1612,12 @@ var subModuleG = (function (jqxGrid, window) {
         return getPagesSize(rows, getPBlevel())
     }
     var _applyPBbygroup = function (pagenum) {
-        var pbstructure = getPBstructure($('#grid').jqxGrid('dataview').sortdata);
-        if (pbstructure)
-            $("#grid").jqxGrid('pagesize', pbstructure[pagenum]);
+        _pbstructure = getPBstructure($('#grid').jqxGrid('dataview').sortdata);
+        if (_pbstructure) {
+            $("#grid").jqxGrid('pbstructure', _pbstructure);
+            $("#grid").jqxGrid('pagesize', _pbstructure[pagenum]);
+        }
+            
     } 
 
     var _applysortinggrouping = function (ctrls, chkcondforgroup) {
@@ -10360,9 +10364,8 @@ var subModuleJ = (function (jqxGrid, window) {
 
         var currPage = $('#grid').jqxGrid('dataview').pagenum + 1;
         var lastPage = Math.ceil($('#grid').jqxGrid('dataview').totalrecords / $('#grid').jqxGrid('pagesize'));
-        var pbstructure = subModuleG.getPBstructure($('#grid').jqxGrid('dataview').sortdata);
-        if (pbstructure) {
-            lastPage = Object.size(pbstructure);
+        if (subModuleG._pbstructure) {
+            lastPage = Object.size(subModuleG._pbstructure);
         }
         //if (headlen > 0) {
         //    $('#grid').jqxGrid({ 'showstatusbartop': true });
@@ -12804,6 +12807,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
         setTimeout(function () {
             subModuleG.setLoadState(_UIControls, data);
+            subModuleG._applyPBbygroup(0);
             $("#grid").jqxGrid({ autorowheight: true, autoheight: true });
             subModuleG.checkShowHideDetails(_UIControls)
             $("#grid").jqxGrid('hideloadelement');

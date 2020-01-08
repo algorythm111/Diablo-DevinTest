@@ -27,6 +27,8 @@ License: https://jqwidgets.com/license/
                 groupsheaderheight: 34,
                 // sets the default page size.
                 pagesize: 10,
+                // sets the default page break structure.
+                pbstructure: null,
                 // sets the available page sizes.
                 pagesizeoptions: ['5', '10', '20'],
                 // sets the rows height.
@@ -5168,8 +5170,7 @@ License: https://jqwidgets.com/license/
             }
 
             if (this.pageable && this.updatepagerdetails) {
-                var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
-                this.updatepagerdetails(pbstructure);
+                this.updatepagerdetails();
                 if (this.autoheight) {
                     this._updatepageviews();
                 }
@@ -13662,6 +13663,11 @@ License: https://jqwidgets.com/license/
                         object._render(false, false, false);
                     }
                     break;
+                case "pbstructure":
+                    if (object._serializeObject(oldvalue) !== object._serializeObject(value)) {
+                        object.dataview.pbstructure = value;
+                    }
+                    break;
                 case "groups":
                     if (object._serializeObject(oldvalue) !== object._serializeObject(value)) {
                         object.dataview.groups = value;
@@ -14275,6 +14281,7 @@ License: https://jqwidgets.com/license/
         this.source = null;
         this.changedrecords = new Array();
         this.rowschangecallback = null;
+        this.pbstructure = null;
         this.that = this;
 
         this.destroy = function () {
@@ -14303,6 +14310,7 @@ License: https://jqwidgets.com/license/
             delete this.source;
             delete this.changedrecords;
             delete this.rowschangecallback;
+            delete this.pbstructure;
             delete this.that;
         },
 
@@ -15259,18 +15267,15 @@ License: https://jqwidgets.com/license/
                 var currentRowIndex = this.pagesize * this.pagenum;
                 var lastRowIndex = this.pagesize * (1 + this.pagenum);
                 var currentPageIndex = 0;
-                if (this.sortdata) {
-                    var pbstructure = subModuleG.getPBstructure(this.sortdata);
-                    if (pbstructure) {
-                        var i = 0;
-                        currentRowIndex = 0;
-                        lastRowIndex = 0;
-                        for (; i <= this.pagenum; i++) {
-                            lastRowIndex += pbstructure[i];
-                        }
-                        currentRowIndex = lastRowIndex - pbstructure[i - 1];
+                if (this.pbstructure) {
+                    var i = 0;
+                    currentRowIndex = 0;
+                    lastRowIndex = 0;
+                    for (; i <= this.pagenum; i++) {
+                        lastRowIndex += this.pbstructure[i];
                     }
-                }               
+                    currentRowIndex = lastRowIndex - this.pbstructure[i - 1];
+                }        
                 var rows = new Array();
                 var filter = this.filters;
                 var updated = this.updated;
