@@ -3985,6 +3985,7 @@ namespace EM.Entities.Repositories
             }
 
             result.Report.Name = emsReport.REPORTNAME;
+            result.Report.SubCategory = emsReport.SUBCATEGORYID.ToString();
             result.Report.Title = emsReport.REPORTTITLE;
             result.Report.Description = emsReport.REPORTDESCRIPTION;
             result.Report.ReportType = "standard";
