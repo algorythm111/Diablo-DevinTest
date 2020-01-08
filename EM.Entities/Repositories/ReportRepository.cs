@@ -3520,7 +3520,8 @@ namespace EM.Entities.Repositories
         public ISaveResult RunStandardReport(string sessionId, int roleId, int userId, int companyId,
             ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
         {
-            var reportTypeFolder = "\\_runstandard";
+            // folder for temporary run standard reports
+            var reportTypeFolder = "\\_RunStandardTemp";
 
             var result = new ReportResult
             {
