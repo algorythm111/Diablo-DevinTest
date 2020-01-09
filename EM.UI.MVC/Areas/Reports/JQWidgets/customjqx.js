@@ -1261,19 +1261,27 @@ var subModuleG = (function (jqxGrid, window) {
             var style = document.createElement('style');
             style.type = 'text/css';
             style.id = customSaveState.customJqxState.format[i].elName;
-            style.innerHTML += ".jqx-grid-column-" + customSaveState.customJqxState.format[i].elName + '{ font-family:' + customSaveState.customJqxState.format[i].style['fontfamily'] + ';font-weight: ' + customSaveState.customJqxState.format[i].style['fontweight'] + ';font-style:' + customSaveState.customJqxState.format[i].style['fontstyle'] + '; text-decoration-line:' + customSaveState.customJqxState.format[i].style['textdecorationline'] + '; background-color:#' + customSaveState.customJqxState.format[i].style['backgroundcolor'] + '; color:#' + customSaveState.customJqxState.format[i].style['color'] + ';font-size:' + customSaveState.customJqxState.format[i].style['fontsize'] + 'px;} ';
-            document.getElementsByTagName('head')[0].appendChild(style);
+            if (style.id === 'aggr-cell') {
+                style.innerHTML = ".jqx-grid-aggr-cell" + '{ font-family:' + customSaveState.customJqxState.format[i].style['fontfamily'] + '!important;font-weight: ' + customSaveState.customJqxState.format[i].style['fontweight'] + '!important;font-style:' + customSaveState.customJqxState.format[i].style['fontstyle'] + '!important; text-decoration-line:' + customSaveState.customJqxState.format[i].style['textdecorationline'] + '!important; background-color:#' + customSaveState.customJqxState.format[i].style['backgroundcolor'] + '!important; color:#' + customSaveState.customJqxState.format[i].style['color'] + '!important;font-size:' + customSaveState.customJqxState.format[i].style['fontsize'] + 'px !important;} ';
+                document.getElementsByTagName('head')[0].appendChild(style);
+            }
+            else {
+                style.innerHTML += ".jqx-grid-column-" + customSaveState.customJqxState.format[i].elName + '{ font-family:' + customSaveState.customJqxState.format[i].style['fontfamily'] + ';font-weight: ' + customSaveState.customJqxState.format[i].style['fontweight'] + ';font-style:' + customSaveState.customJqxState.format[i].style['fontstyle'] + '; text-decoration-line:' + customSaveState.customJqxState.format[i].style['textdecorationline'] + '; background-color:#' + customSaveState.customJqxState.format[i].style['backgroundcolor'] + '; color:#' + customSaveState.customJqxState.format[i].style['color'] + ';font-size:' + customSaveState.customJqxState.format[i].style['fontsize'] + 'px;} ';
+                document.getElementsByTagName('head')[0].appendChild(style);
+            }
         }
 
         for (var i = 0; i < customSaveState.customJqxState.format.length; i++) {
-            ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.format[i].elName, 'cellclassname', 'jqx-grid-column-' + customSaveState.customJqxState.format[i].elName);
-            subModuleG.objfontcellclass = {};
-            subModuleG.objfontcellclass["datafield"] = customSaveState.customJqxState.format[i].elName;
-            subModuleG.objfontcellclass["title"] = customSaveState.customJqxState.format[i].elName;
-            subModuleG.objfontcellclass["value"] = "";
-            subModuleG.objfontcellclass["cellclassname"] = 'jqx-grid-column-' + customSaveState.customJqxState.format[i].elName;
-            subModuleG.objfontcellclass["chkcolumnstyleorconditionalstyle"] = true;
-            subModuleG._setFontcellclass(subModuleG.objfontcellclass, subModuleG.arrytemprowcellclass)
+            if (customSaveState.customJqxState.format[i].elName != 'aggr-cell') {
+                ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.format[i].elName, 'cellclassname', 'jqx-grid-column-' + customSaveState.customJqxState.format[i].elName);
+                subModuleG.objfontcellclass = {};
+                subModuleG.objfontcellclass["datafield"] = customSaveState.customJqxState.format[i].elName;
+                subModuleG.objfontcellclass["title"] = customSaveState.customJqxState.format[i].elName;
+                subModuleG.objfontcellclass["value"] = "";
+                subModuleG.objfontcellclass["cellclassname"] = 'jqx-grid-column-' + customSaveState.customJqxState.format[i].elName;
+                subModuleG.objfontcellclass["chkcolumnstyleorconditionalstyle"] = true;
+                subModuleG._setFontcellclass(subModuleG.objfontcellclass, subModuleG.arrytemprowcellclass)
+            }
         }
 
         for (var i = 0; i < customSaveState.customJqxState.headformat.length; i++) {
@@ -8055,10 +8063,10 @@ var subModuleJ = (function (jqxGrid, window) {
     }
 
     var _setDefaultFontAndFillStyle = function (ctrls) {
-        ctrls.ff_drpFont.jqxDropDownList('selectItem', _defaultHeaderFontSetting['fontfamily']);
-        ctrls.ff_drpsize.jqxDropDownList('selectItem', _defaultHeaderFontSetting['fontsize']);
-        ctrls.ff_fontColor.jqxColorPicker('setColor', _defaultHeaderFontSetting['color']);
-        tContent = "<div style='text-shadow: none; position: relative; padding-bottom: 2px; margin-top: 8px;'>" + _currentDefaultFontSetting['backgroundcolor'] + "</div>";
+        ctrls.ff_drpFont.jqxDropDownList('selectItem', _defaultFontSetting['fontfamily']);
+        ctrls.ff_drpsize.jqxDropDownList('selectItem', _defaultFontSetting['fontsize']);
+        ctrls.ff_fontColor.jqxColorPicker('setColor', _defaultFontSetting['color']);
+        tContent = "<div style='text-shadow: none; position: relative; padding-bottom: 2px; margin-top: 8px;'>" + _defaultFontSetting['backgroundcolor'] + "</div>";
         ctrls.ff_drpBackBtn.jqxDropDownButton('setContent', tContent);
         ctrls.ff_bold.css('background-color', '#fff');
         ctrls.ff_bold.css('color', '#333');
@@ -8069,6 +8077,15 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.ff_underline.css('background-color', '#fff');
         ctrls.ff_underline.css('color', '#333');
         popupunderlinecount = 0;
+        ctrls.ff_previewbox.css({
+            "font-family": _defaultFontSetting['fontfamily'],
+            "font-size": _defaultFontSetting['fontsize'],
+            "color": _defaultFontSetting['color'],
+            "background-color": _defaultFontSetting['backgroundcolor'] == "White/Gray" ? "white" : _defaultFontSetting['backgroundcolor'],
+            "font-weight": _defaultFontSetting['fontweight'],
+            "font-style": _defaultFontSetting['fontstyle'],
+            "text-decoration-line": _defaultFontSetting['textdecorationline']
+        });
     }
 
     var _setCustomFontAndFillStyle = function (ctrls, selectedFormat) {
@@ -8108,6 +8125,15 @@ var subModuleJ = (function (jqxGrid, window) {
             ctrls.ff_underline.css('color', '#333');
             popupunderlinecount = 0;
         }
+        ctrls.ff_previewbox.css({
+            "font-family": selectedFormat.style['fontfamily'],
+            "font-size": selectedFormat.style['fontsize'],
+            "color": selectedFormat.style['color'],
+            "background-color": selectedFormat.style['backgroundcolor'] == "White/Gray" ? "white" : selectedFormat.style['backgroundcolor'],
+            "font-weight": selectedFormat.style['fontweight'],
+            "font-style": selectedFormat.style['fontstyle'],
+            "text-decoration-line": selectedFormat.style['textdecorationline']
+        });
     } 
 
     /***** Computed Column Context Menu *****/
@@ -11264,34 +11290,57 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.ff_btntable.off('change').on('change', function (event) {
             if (event.args.checked) {
                 _currentFontSetting.applyToSrc = "table";
-                _setDefaultFontAndFillStyle(ctrls);
-                if (tableFormat != null) {
-                    _setCustomFontAndFillStyle(ctrls, tableFormat);
+                var customState = CustomJQX.getCustomSaveStateObj();
+                var arr = customState.customJqxState.format;
+                var findex;
+                if (/*@cc_on!@*/false || !!document.documentMode) {
+                    findex = arr.indexOf(arr.filter(function (t) { return t.elName === CustomJQX.columnheadercell; })[0]);
+                } else {
+                    findex = arr.findIndex(function (t) { return t.elName === CustomJQX.columnheadercell; });
+                }
+                if (findex != -1) {
+                    _setCustomFontAndFillStyle(ctrls, arr[findex]);
+                }
+                else {
+                    _setDefaultFontAndFillStyle(ctrls);
                 }
             }
         });
         ctrls.ff_btncolumn.off('change').on('change', function (event) {
             if (event.args.checked) {
                 _currentFontSetting.applyToSrc = "column";
-                _setDefaultFontAndFillStyle(ctrls);
-                if (columnFormat != null) {
-                    findex = columnFormat.findIndex(function (t) { return t.elName === CustomJQX.columnheadercell; });
-                    if (findex != -1) {
-                        selectedColumnFormat = columnFormat[findex];
-                        _setCustomFontAndFillStyle(ctrls, selectedColumnFormat);
-                    }
+                var customState = CustomJQX.getCustomSaveStateObj();
+                var arr = customState.customJqxState.format;
+                var findex;
+                if (/*@cc_on!@*/false || !!document.documentMode) {
+                    findex = arr.indexOf(arr.filter(function (t) { return t.elName === CustomJQX.columnheadercell; })[0]);
+                } else {
+                    findex = arr.findIndex(function (t) { return t.elName === CustomJQX.columnheadercell; });
                 }
-                else if (tableFormat != null) {
-                    _setCustomFontAndFillStyle(ctrls, tableFormat);
+                if (findex != -1) {
+                    _setCustomFontAndFillStyle(ctrls, arr[findex]);
+                }
+                else {
+                    _setDefaultFontAndFillStyle(ctrls);
                 }
             }
         });
         ctrls.ff_btnaggrtotal.off('change').on('change', function (event) {
             if (event.args.checked) {
                 _currentFontSetting.applyToSrc = "aggrtotal";
-                _setDefaultFontAndFillStyle(ctrls);
-                if (aggrTotalFormat != null) {
-                    _setCustomFontAndFillStyle(ctrls, aggrTotalFormat);
+                var customState = CustomJQX.getCustomSaveStateObj();
+                var arr = customState.customJqxState.format;
+                var findex;
+                if (/*@cc_on!@*/false || !!document.documentMode) {
+                    findex = arr.indexOf(arr.filter(function (t) { return t.elName === 'aggr-cell'; })[0]);
+                } else {
+                    findex = arr.findIndex(function (t) { return t.elName === 'aggr-cell'; });
+                }
+                if (findex != -1) {
+                    _setCustomFontAndFillStyle(ctrls, arr[findex]);
+                }
+                else {
+                    _setDefaultFontAndFillStyle(ctrls);
                 }
             }
         });
@@ -11611,8 +11660,6 @@ var subModuleJ = (function (jqxGrid, window) {
                 checkDNRStatus(_reportcolumns[index].datafield, ctrls);
             }
             $("#grid").jqxGrid('endupdate');
-            columnFormat = customState.customJqxState.format;
-            tableFormat = tempFormat_table;
             CustomJQX.setCustomSaveStateObj(customState);
 
         } else if (_currentFontSetting.applyToSrc == "column") {
@@ -11677,7 +11724,6 @@ var subModuleJ = (function (jqxGrid, window) {
                 arr[findex].applyToSrc = 'column';
                 arr[findex].style = h.style;
             }
-            columnFormat = arr;
             CustomJQX.setCustomSaveStateObj(customState);
             checkDNRStatus(CustomJQX.columnheadercell, ctrls);
 
@@ -11698,15 +11744,41 @@ var subModuleJ = (function (jqxGrid, window) {
                 setBackCol = 'background-color:#' + tempFormat_table.style['backgroundcolor'] + ' !important';
             }
 
+            $("#grid").jqxGrid('beginupdate');
+            tempFormat_table.elName = 'aggr-cell';
             tempFormat_table.className = 'jqx-grid-aggr-cell';
-
             var style = document.createElement('style');
             style.type = 'text/css';
             style.innerHTML = ".jqx-grid-aggr-cell" + '{ font-family:' + tempFormat_table.style['fontfamily'] + ' !important;font-weight: ' + tempFormat_table.style['fontweight'] + ' !important;font-style:' + tempFormat_table.style['fontstyle'] + '!important;text-decoration-line:' + tempFormat_table.style['textdecorationline'] + '!important;' + setBackCol + '; ' + setFontCol + ';font-size:' + tempFormat_table.style['fontsize'] + 'px !important;}';
             document.getElementsByTagName('head')[0].appendChild(style);
-            aggrTotalFormat = tempFormat_table;
-
-            checkDNRStatus(CustomJQX.columnheadercell, ctrls);
+            var arr = customState.customJqxState.format;
+            var findex;
+            if (/*@cc_on!@*/false || !!document.documentMode) {
+                findex = arr.indexOf(arr.filter(function (t) { return t.elName === 'aggr-cell'; })[0]);
+            } else {
+                findex = arr.findIndex(function (t) { return t.elName === 'aggr-cell'; });
+            }
+            var h = {}
+            if (findex == -1) {
+                arr.push(tempFormat_table);
+            }
+            else {
+                h.style = {};
+                h.style.fontfamily = tempFormat_table.style.fontfamily;
+                h.style.fontweight = tempFormat_table.style.fontweight;
+                h.style.fontstyle = tempFormat_table.style.fontstyle;
+                h.style.textdecorationline = tempFormat_table.style.textdecorationline;
+                h.style.color = tempFormat_table.style.color;
+                h.style.backgroundcolor = tempFormat_table.style.backgroundcolor;
+                h.style.fontsize = tempFormat_table.style.fontsize;
+                arr[findex].className = 'jqx-grid-aggr-cell';
+                arr[findex].applyToSrc = 'aggrtotal';
+                arr[findex].style = h.style;
+            }
+            $('#grid').jqxGrid('setcolumnproperty', 'aggr-cell', 'cellclassname', 'jqx-grid-aggr-cell');
+            $("#grid").jqxGrid('endupdate');
+            CustomJQX.setCustomSaveStateObj(customState);
+            checkDNRStatus('aggr-cell', ctrls);
         }
         subModuleG._applyconditionformat(ctrls, true);
         ctrls.grid.jqxGrid('hideloadelement');
