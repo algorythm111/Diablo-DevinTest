@@ -711,7 +711,7 @@ var subModuleG = (function (jqxGrid, window) {
         var genMenuBox = "<div class='" + className + "'>";
         $('body').append(genMenuBox);
         return $("." + className).jqxMenu({
-            source: dataSrc, width: '128px', height: 'auto', autoOpenPopup: false, mode: 'popup'
+            source: dataSrc, width: '128px', autoOpenPopup: false, mode: 'popup'
         });
     }
     var generateMenu = function (target) {
@@ -867,7 +867,7 @@ var subModuleG = (function (jqxGrid, window) {
         }
         if (h !== undefined && h.chkremoveoradd == 'Add' && h.isgroup == true) {
             // $('#divDNRV').parent().css('display', 'none');
-            $('#menuFilter').css('display', 'none');
+            $('#menuFilter').hide();
             //jqxGridMenu.jqxMenu('disable', 'menuFilter', true);
             jqxGridMenu.jqxMenu('disable', 'divAsc', true);
             $('#divAsc').parent().css('display', 'none');
@@ -878,7 +878,7 @@ var subModuleG = (function (jqxGrid, window) {
         }
         else {
             //   $('#divDNRV').parent().css('display', 'block'); 
-            $('#menuFilter').css('display', 'block');
+            $('#menuFilter').show();
             //jqxGridMenu.jqxMenu('disable', 'menuFilter', false);
             $('#divAsc').parent().css('display', 'block');
             $('#divDesc').parent().css('display', 'block');
@@ -12444,7 +12444,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var bindUI = function () {
         var self = {};
         self.default = $('.defaultgrid');
-        self.generalLabels = $('.modal-title');
+        self.generalLabels = $('#jqxWidget .modal-title');
         self.genCompanyName = $('#companyName');
         self.genReportTitle = $('#title')
         self.genDateRange = $('#dateRange');
