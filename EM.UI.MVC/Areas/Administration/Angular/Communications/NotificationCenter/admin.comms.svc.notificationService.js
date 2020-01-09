@@ -131,6 +131,11 @@
             var putPromise = notificationGatewayService.updatenotificationConfiguration(notificationConfigurationDTO);
             return putPromise;
         }
+
+        me.getHistory = function (pageSize, pageNum, filters, sort) {
+            var historyPromise = notificationGatewayService.getHistoryPromise(pageSize, pageNum, filters, sort);
+            return historyPromise;
+        }
     }
 
 })();

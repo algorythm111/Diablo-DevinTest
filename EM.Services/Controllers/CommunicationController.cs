@@ -556,6 +556,39 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets the list of Notifications History
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("notificationcenter/history/list")]
+        [ResponseType(typeof(MetaData<List<NotificationDTO>>))]
+        public HttpResponseMessage GetWorkflowNotificationHistory(int page, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                      new Dictionary<string, List<string>>();
+
+            var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ??
+                                   new SortDTO { SortColumn = "LASTMODDATETIME", SortDescending = true };
+
+            // validate paging inputs
+            var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            if (page < 1) page = 1;
+            if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+            var tuple = _workflowRepository.GetWorkflowEmailHistory(SessionVars.CompanyID, pageSize, page,
+                deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+
+            var count = tuple.Item1;
+            var workflowEmails = tuple.Item2;
+
+            var dtos = Mapper.Map<List<WorkflowEmailDTO>>(workflowEmails);
+
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
         /// Get notification preference for a given company
         /// </summary>
         /// <returns></returns>

@@ -103,6 +103,12 @@
             return putPromise;
         }
 
+        me.getHistoryPromise = function (pageSize, pageNum, filters, sort) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/history/list', { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+            var promise = resource.query().$promise;
+            return promise;
+        }
+
     }
 
 })();
