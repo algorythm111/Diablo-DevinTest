@@ -2029,7 +2029,8 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetPerformanceCycleParametersTest()
         {
             int scheduleId = 109126; // doNotDeleteMe

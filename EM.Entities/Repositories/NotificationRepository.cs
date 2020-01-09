@@ -914,13 +914,26 @@ namespace EM.Entities.Repositories
                     .Include(n => n.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE)
                     .Where(a => a.COMPANYID == companyId && a.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE.ToUpper() == onboardingNotificationTypeCode.ToUpper()).ToList();
 
-                if (automatedNotificationConfiguration.OnboardingNotificationType.Value == true)
+                if(entities.Count == 0)
                 {
-                    entities.ForEach(n => n.ENABLED = "Y");
+                    NOTIFICATION_TYPE_TEMPLATE notificationTypeTemplate = context.NOTIFICATION_TYPE_TEMPLATES.Where(n => n.NOTIFICATION_TYPE.TYPECODE == onboardingNotificationTypeCode).FirstOrDefault();
+                    NOTIFICATION_AUTOMATION entity = new NOTIFICATION_AUTOMATION();
+                    entity.COMPANYID = companyId;
+                    entity.ENABLED = "Y";
+                    entity.TYPETEMPLATEID = notificationTypeTemplate.TYPETEMPLATEID;
+                    entity.NOTIFICATIONAUTOMATIONID = context.Database.SqlQuery<decimal>("SELECT SEQ_NOTIFICATION_AUTOMATION.NEXTVAL FROM DUAL").FirstOrDefault().ToInt();
+                    context.NOTIFICATION_AUTOMATIONS.Add(entity);
                 }
                 else
                 {
-                    entities.ForEach(n => n.ENABLED = "N");
+                    if (automatedNotificationConfiguration.OnboardingNotificationType.Value == true)
+                    {
+                        entities.ForEach(n => n.ENABLED = "Y");
+                    }
+                    else
+                    {
+                        entities.ForEach(n => n.ENABLED = "N");
+                    }
                 }
             }
 

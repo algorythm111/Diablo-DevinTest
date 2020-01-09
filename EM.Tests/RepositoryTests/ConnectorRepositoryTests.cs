@@ -33,7 +33,8 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(profile);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ExportDataTest()
         {
             var companyId = 101025; // Invacare Corporation

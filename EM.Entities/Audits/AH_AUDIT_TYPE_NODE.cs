@@ -20,9 +20,12 @@ namespace EM.Entities.Audits
         public string AUDITTABLENAME { get; set; }
         public string FILTERS { get; set; }
         public string KEYS { get; set; }
+        public string PARENTJOIN { get; set; }
         [StringLength(1)]
         public string ISCOMPANYFILTER { get; set; }
         public virtual ICollection<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO_LIST { get; set; }
-        public virtual AH_AUDIT_TYPE AH_AUDIT_TYPE { get; set; }
+        public virtual AH_AUDIT_TYPE TYPE { get; set; }
+        public virtual AH_AUDIT_TYPE_NODE PARENTNODE { get; set; }
+        public virtual ICollection<AH_AUDIT_TYPE_NODE> CHILDRENNODES { get; set; }
     }
 }

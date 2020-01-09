@@ -13,6 +13,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
     public class EquityHolderValidationTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TerminationTypeValidationTest()
         {
             var badCompanyInfo = new EquityHolderCompanyInfo();
@@ -29,6 +30,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TerminationStatusValidationTest()
         {
             var badCompanyInfo = new EquityHolderCompanyInfo();
@@ -45,6 +47,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TerminationDateValidationTest()
         {
             var badCompanyInfo = new EquityHolderCompanyInfo();
@@ -61,6 +64,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void HireDateValidationTest()
         {
             var badCompanyInfo = new EquityHolderCompanyInfo();
@@ -77,6 +81,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DuplicateTaxIdValidationTest()
         {
             int companyId = 153774; // qa-diablo unit test
@@ -93,7 +98,8 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void NamedExecutiveNonEmployeeTest()
         {
             var badInfo = new EquityHolderCompanyInfo();
