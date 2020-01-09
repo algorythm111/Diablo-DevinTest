@@ -573,7 +573,7 @@ namespace EM.Entities.Repositories
                             resultDetails.Add((int)ConfirmationError.SALE_PRICE_VALUE_ERR_MSG);
                         }
 
-                        var lsLot = context.EMS_LONG_SHARES_LOTS.FirstOrDefault(a => a.LOTID == d.LotId);
+                        var lsLot = GetLot(d.LotId);
                         if (lsLot != null)
                         {
                             // Validate if RS Sale Request transaction exists
@@ -600,6 +600,7 @@ namespace EM.Entities.Repositories
                                     EVENTSTATUS = (d.RemainingSharesToBeSold == 0) ? _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed) : _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed),
                                     SHARESSOLD = d.SharesSold,
                                     SALEPRICE = d.SalePrice,
+                                    REMAININGTOBESOLD = d.RemainingSharesToBeSold,
                                     TRANSFERDATETIME = null,
                                     LASTMODUSERID = userId
                                 };
@@ -610,6 +611,20 @@ namespace EM.Entities.Repositories
                                 }
                                 else
                                 {
+                                    // Save Long Shares Event Log record to be able to get the Total Shares Confirmed later,
+                                    // (just in case there are 1 or more RS Sale confirmation for the same lot in the same RS Sale confirmation request).
+                                    context.SaveChanges();
+
+                                    if (d.RemainingSharesToBeSold == 0)
+                                    {
+                                        (decimal? totalSharesSold, decimal? weightedAverageSalePrice) = GetRSSaleConfirmationInfo(d.LotId);
+
+                                        // If the RemainingSharesToBeSold value is zero,
+                                        // Create a Lot Sale Transaction record for RS Sale
+                                        var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalSharesSold, lsLot.LOTID, weightedAverageSalePrice, DateTime.Now, userId, DateTime.Now);
+                                        CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
+                                    }
+
                                     // If RSSale is complete, check if sharesdepositrequest is confirmed
                                     // before updating lot status to 'Active'.
                                     if (lsEventLog.EVENTSTATUS == _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)
@@ -643,6 +658,11 @@ namespace EM.Entities.Repositories
                 context.SaveChanges();
             }
             return salesConfirmationResponse;
+        }
+
+        public virtual EMS_LONG_SHARES_LOT GetLot(decimal lotId)
+        {
+            return context.EMS_LONG_SHARES_LOTS.FirstOrDefault(a => a.LOTID == lotId);
         }
 
         public List<LongShare> GetEquityHolderLongshares(int equityHolderId)
@@ -1320,7 +1340,8 @@ namespace EM.Entities.Repositories
                 accountAndAdvisor.AccountNumber,
                 companyId,
                 equityHolderId,
-                userId);
+                userId,
+                review.CurrentMarketPrice);
             context.SaveChanges();
 
             string saleStatus = errors.Any() ?
@@ -1449,8 +1470,11 @@ namespace EM.Entities.Repositories
                 return errorResult;
             }
 
+            string tickerSymbol = lsSaleInfo.SaleRecords.First().EMS_ORDER.EMS_FIX_ORDER.TICKERSYMBOL;
+            double? currentMarketPrice = GetCurrentMarketPrice(tickerSymbol);
+
             var changeResult = _orderRepository.ChangeLimitOrder(
-                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice);
+                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice, currentMarketPrice);
             if (!changeResult.Success)
             {
                 var errMsg = $"Validation: {changeResult.ValidationError}, Fix code: {changeResult.FixErrorCode}, Fix error: {changeResult.FixErrorMessage}";
@@ -1804,7 +1828,7 @@ namespace EM.Entities.Repositories
             return lots;
         }
 
-        private int CreateLongSharesEventLog(EMS_LONG_SHARES_LOT lot, EMS_LONG_SHARES_EVENT_LOG lsEventLog)
+        public virtual int CreateLongSharesEventLog(EMS_LONG_SHARES_LOT lot, EMS_LONG_SHARES_EVENT_LOG lsEventLog)
         {
             int result = 0;
 
@@ -1878,17 +1902,21 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private decimal GetTotalSharesConfirmed(int lotid, string eventType, string eventStatus)
+        private decimal GetTotalSharesDepositConfirmed(int lotid)
         {
             decimal totalShares = 0;
+            var eventType   = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
+            var eventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed);
 
             try
             {
-                totalShares = context.EMS_LONG_SHARES_EVENT_LOG
-                                     .Where(e => e.LOTID == lotid
-                                              && e.EVENTTYPE == eventType
-                                              && e.EVENTSTATUS == eventStatus)
-                                     .Sum(e => e.NUMBEROFSHARES);
+                var eventLogs = context.EMS_LONG_SHARES_EVENT_LOG
+                    .Where(e => e.LOTID == lotid
+                             && e.EVENTTYPE == eventType
+                             && e.EVENTSTATUS == eventStatus)
+                    .ToList();
+
+                totalShares = eventLogs.Sum(l => l.NUMBEROFSHARES);
             }
             catch (Exception ex)
             {
@@ -1899,25 +1927,35 @@ namespace EM.Entities.Repositories
             return totalShares;
         }
 
-        private bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus, int depositId = 0)
+        public virtual List<EMS_LONG_SHARES_EVENT_LOG> GetRSSaleConfirmationEventLogs(decimal lotId)
         {
-            int recordCount = 0;
+            var eventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
+            var confirmedStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed);
+            var completedStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed);
+            var rsSoldEventStatuses = new[] { confirmedStatus, completedStatus };
 
-            try
-            {
+            return context.EMS_LONG_SHARES_EVENT_LOG
+                      .Where(e => e.LOTID == lotId 
+                               && e.EVENTTYPE == eventType 
+                               && rsSoldEventStatuses.Contains(e.EVENTSTATUS))
+                      .ToList();
+        }
 
-                recordCount = context.EMS_LONG_SHARES_EVENT_LOG.Count(y => y.LOTID == lotid
-                                                                        && y.EVENTTYPE == eventType
-                                                                        && y.EVENTSTATUS == eventStatus
-                                                                        && (depositId == 0 || y.DEPOSITID == depositId));
-            }
-            catch (Exception ex)
-            {
-                //catch and log exception
-                Log.Error("Failed to check if event is found - ", ex);
-            }
+        public (decimal? totalSharesSold, decimal? weightedAverageSalePrice) GetRSSaleConfirmationInfo(int lotid)
+        {
+            List<EMS_LONG_SHARES_EVENT_LOG> eventLogs = GetRSSaleConfirmationEventLogs(lotid);
+            decimal totalSharesSold = eventLogs.Sum(l => l.SHARESSOLD);
+            decimal totalSaleAmount = eventLogs.Sum(l => (l.SHARESSOLD * l.SALEPRICE));
+            decimal weightedAverageSalePrice = (totalSharesSold > 0) ? totalSaleAmount / totalSharesSold : 0;
+            return (totalSharesSold, Math.Round(weightedAverageSalePrice, 2));
+        }
 
-            return (recordCount > 0) ? true : false;
+        public virtual bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus, int depositId = 0)
+        {
+            return context.EMS_LONG_SHARES_EVENT_LOG.Any(y =>y.LOTID == lotid
+                && y.EVENTTYPE == eventType
+                && y.EVENTSTATUS == eventStatus
+                && (depositId == 0 || y.DEPOSITID == depositId));
         }
 
         private RSSalesConfirmationResult CreateRSSalesConfResultObject(int lotId, List<int> resultDetail)
@@ -2593,7 +2631,7 @@ namespace EM.Entities.Repositories
                     else
                     {
                         // Update Lot Status based on the sum of the Shares Deposit Confirmed successfully.
-                        decimal totalSharesConfirmed = GetTotalSharesConfirmed(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed));
+                        decimal totalSharesConfirmed = GetTotalSharesDepositConfirmed(d.LotId);
                         var activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
                         var lotSource = _lsEnumTranslator.TranslateLotSource(lsLot.ACQUISITIONSOURCE);
                         if (depositConfirmedResult.Result == (int)ResultCodes.SUCCESSFUL
@@ -3002,7 +3040,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private decimal CreateLongShareTransaction(EMS_LONG_SHARES_TRANSACTION trx, LSTransactionType trxType)
+        public virtual decimal CreateLongShareTransaction(EMS_LONG_SHARES_TRANSACTION trx, LSTransactionType trxType)
         {
             if (trx == null) { return 0; }
 
@@ -3178,13 +3216,16 @@ namespace EM.Entities.Repositories
             }
 
             OrderActionType orderActionType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
-            string orderRequestValidation = _orderRepository.ValidateNewOrderRequest(dto.limitPrice, orderActionType, companyId, brokerId);
+            decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);
+
+            double marketPrice = GetCurrentMarketPrice(ticker);
+            string orderRequestValidation = _orderRepository.ValidateNewOrderRequest(
+                dto.limitPrice, orderActionType, companyId, brokerId, totalSharesToSell, marketPrice);
             if (!string.IsNullOrEmpty(orderRequestValidation))
             {
                 return new LotSaleReviewResult(orderRequestValidation);
             }
 
-            decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);
             var hasBalance = CheckAccountSharesBalance(
                 companyId,
                 accountNumber,
@@ -3196,7 +3237,6 @@ namespace EM.Entities.Repositories
             }
 
             // get market price for a ticker
-            double marketPrice = GetCurrentMarketPrice(ticker);
             decimal? fees = this.GetLotSaleFees(totalSharesToSell, marketPrice, companyId);
 
             return new LotSaleReviewResult

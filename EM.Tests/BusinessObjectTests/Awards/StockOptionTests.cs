@@ -19,7 +19,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class StockOptionTests : BaseTest
     {
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void DeleteOptionTest()
         {
             var gen = new AwardDataGenerator();
@@ -49,7 +49,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ValidationSharesGrantedHighTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -122,7 +122,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("'Shares Granted' must be greater than '0'.", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ValidationOptionExpirationDateTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -159,7 +159,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("'Option Expiration Date' should not be empty.", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ValidationReserveSharesTest()
         {
             int equityHolderId = 2485865; // hank aaron

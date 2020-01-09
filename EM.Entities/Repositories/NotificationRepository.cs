@@ -16,6 +16,7 @@ using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Configuration;
 using System.Data;
 using System.Data.Entity;
@@ -574,37 +575,93 @@ namespace EM.Entities.Repositories
 
         }
 
-        public bool IsParticipantOnboardingEligible(int equityHolderId, int companyId, int roleId)
+        public bool IsParticipantOnboardingEligible(int companyId, int equityHolderId, int? brokerId, out string message)
         {
-            if (_equityHolderRepository.Exists(equityHolderId, companyId))
+            message = null;
+            var equityHolder = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.COMPANYID == companyId && x.EQUITYHOLDERID == equityHolderId);
+            if (equityHolder == null)
             {
-                var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
-                var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
-
-                if (brokerId.HasValue)
-                {
-                    var translator = new NotificationEnumTranslator();
-
-                    string notificationTypeCode = translator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro);
-
-                    List<int> qualifyingEquityHolderIds = context.Database.SqlQuery<Onboarding>(
-                                        @"begin pkg_notification.sp_get_valid_participants(in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
-                                        new object[] {
-                            new OracleParameter("COMPANYID", companyId),
-                            new OracleParameter("ROLEID",    roleId),
-                            new OracleParameter("TYPECODE",  notificationTypeCode),
-                            new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).Select(o => o.equityholderid).ToList();
-
-                    var participantAdvisor = context.EMS_PARTICIPANT_ADVISORS.Where(p => p.EQUITYHOLDERID == equityHolderId && p.BROKERID == brokerId).FirstOrDefault();
-
-                    if (qualifyingEquityHolderIds.Contains(equityHolderId) && (participantAdvisor == null || participantAdvisor.ACCOUNTNUMBER == null))
-                    {
-                        return true;
-                    }
-                }
+                message = "Equity holder not found";
+                return false;
             }
-
-            return false;
+            if (!equityHolder.DATEOFBIRTH.HasValue)
+            {
+                message = "Date of birth is null";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(equityHolder.EMAILADDRESS))
+            {
+                message = "Email address is null or white space";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(equityHolder.EQUITYHOLDERCODE))
+            {
+                message = "Equity holder code is null or white space";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(equityHolder.FIRSTNAME))
+            {
+                message = "First name is null or white space";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(equityHolder.LASTNAME))
+            {
+                message = "Last name is null or white space";
+                return false;
+            }
+            var emailValidator = new EmailAddressAttribute();
+            if (!emailValidator.IsValid(equityHolder.EMAILADDRESS))
+            {
+                message = $"Email address \"{equityHolder.EMAILADDRESS}\" is not valid";
+                return false;
+            }
+            if (!brokerId.HasValue || brokerId.Value <= 0)
+            {
+                message = "Equity holder account number indeterminable. Broker ID is null or invalid.";
+                return false;
+            }
+            var participantAdvisor = context.EMS_PARTICIPANT_ADVISORS.Where(p => p.EQUITYHOLDERID == equityHolderId && p.BROKERID == brokerId.Value).FirstOrDefault();
+            if (participantAdvisor != null && participantAdvisor.ACCOUNTNUMBER != null)
+            {
+                message = "Equity holder already has an account number";
+                return false;
+            }
+            var residentialAddress = context.EMS_EQUITYHOLDER_LOCATIONS
+                .Where(x => x.EQUITYHOLDERID == equityHolderId
+                    && x.LOCATIONTYPECODE != null
+                    && x.LOCATIONTYPECODE.Trim().ToUpper() == "R"
+                    && x.ASOFDATE <= DateTime.Now)
+                .OrderByDescending(x => x.ASOFDATE).FirstOrDefault();
+            if (residentialAddress == null)
+            {
+                message = "Residential address not found";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(residentialAddress.ADDRESSLINE1))
+            {
+                message = "Residential address line one is null or white space";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(residentialAddress.COUNTRYCODE))
+            {
+                message = "Residential country code is null or white space";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(residentialAddress.POSTALCODE))
+            {
+                message = "Residential postal code is null or white space";
+                return false;
+            }
+            var sharesOutstanding = context.Database.SqlQuery<decimal>(
+                "select pkg_notification.f_get_shares_outstanding(in_companyid => :companyId, in_equityholderid => :equityHolderId) from dual",
+                companyId,
+                equityHolderId).FirstOrDefault();
+            if (sharesOutstanding <= 0)
+            {
+                message = "Equity holder does not have shares outstanding";
+                return false;
+            }
+            return true;
         }
 
         private DateTime GetNextRunTimeOfSchedule(int scheduleId)
@@ -857,13 +914,26 @@ namespace EM.Entities.Repositories
                     .Include(n => n.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE)
                     .Where(a => a.COMPANYID == companyId && a.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE.ToUpper() == onboardingNotificationTypeCode.ToUpper()).ToList();
 
-                if (automatedNotificationConfiguration.OnboardingNotificationType.Value == true)
+                if(entities.Count == 0)
                 {
-                    entities.ForEach(n => n.ENABLED = "Y");
+                    NOTIFICATION_TYPE_TEMPLATE notificationTypeTemplate = context.NOTIFICATION_TYPE_TEMPLATES.Where(n => n.NOTIFICATION_TYPE.TYPECODE == onboardingNotificationTypeCode).FirstOrDefault();
+                    NOTIFICATION_AUTOMATION entity = new NOTIFICATION_AUTOMATION();
+                    entity.COMPANYID = companyId;
+                    entity.ENABLED = "Y";
+                    entity.TYPETEMPLATEID = notificationTypeTemplate.TYPETEMPLATEID;
+                    entity.NOTIFICATIONAUTOMATIONID = context.Database.SqlQuery<decimal>("SELECT SEQ_NOTIFICATION_AUTOMATION.NEXTVAL FROM DUAL").FirstOrDefault().ToInt();
+                    context.NOTIFICATION_AUTOMATIONS.Add(entity);
                 }
                 else
                 {
-                    entities.ForEach(n => n.ENABLED = "N");
+                    if (automatedNotificationConfiguration.OnboardingNotificationType.Value == true)
+                    {
+                        entities.ForEach(n => n.ENABLED = "Y");
+                    }
+                    else
+                    {
+                        entities.ForEach(n => n.ENABLED = "N");
+                    }
                 }
             }
 

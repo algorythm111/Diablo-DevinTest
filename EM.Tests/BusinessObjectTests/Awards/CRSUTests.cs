@@ -12,7 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class CRSUTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CreateCRSUTest()
         {
             var gen = new AwardDataGenerator();
@@ -56,6 +56,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CRSUValidationTest()
         {
             var gen = new AwardDataGenerator();

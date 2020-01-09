@@ -8,7 +8,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 {
     public class SecurityTransferValidationTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void ValidSecurityTransferTest()
         {
             var securityTransfer = new SecurityTransfer();

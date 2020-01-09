@@ -313,8 +313,17 @@ namespace EM.Tests.RepositoryTests
                 NewLimitPrice = 20,
                 OrderId = orderId
             };
+            double fmv = 20;
             string pendingSale = new LongSharesEnumTranslator().TranslateLSTransactionStatus(LSTransactionStatus.Pending);
             BusinessLogic.Enums.RoleEnum role = BusinessLogic.Enums.RoleEnum.Employee;
+            string tickerSymbol = "test ticker";
+            var lotOrder = new Entities.Exercises.EMS_ORDER
+            {
+                EMS_FIX_ORDER = new Entities.Exercises.EMS_FIX_ORDER
+                {
+                    TICKERSYMBOL = tickerSymbol
+                }
+            };
             var lotSaleInfo = new LongSharesRepository.LotSaleInfo
             {
                 SaleRecords = new List<Entities.LongShares.EMS_LONG_SHARES_TRANSACTION>()
@@ -328,7 +337,8 @@ namespace EM.Tests.RepositoryTests
                             COMPANYID = companyId,
                             EQUITYHOLDERID = equityHolderId,
                         },
-                        STATUS = pendingSale
+                        STATUS = pendingSale,
+                        EMS_ORDER = lotOrder
                     },
                     new Entities.LongShares.EMS_LONG_SHARES_TRANSACTION()
                     {
@@ -339,7 +349,8 @@ namespace EM.Tests.RepositoryTests
                             COMPANYID = companyId,
                             EQUITYHOLDERID = equityHolderId,
                         },
-                        STATUS = pendingSale
+                        STATUS = pendingSale,
+                        EMS_ORDER = lotOrder
                     }
                 }
             };
@@ -347,12 +358,13 @@ namespace EM.Tests.RepositoryTests
 
             // mocks
             var orderRepoSub = Substitute.For<IOrderRepository>();
-            orderRepoSub.ChangeLimitOrder(host, suid, updateDto.OrderId, companyId, equityHolderId, role, updateDto.NewLimitPrice)
+            orderRepoSub.ChangeLimitOrder(host, suid, updateDto.OrderId, companyId, equityHolderId, role, updateDto.NewLimitPrice, fmv)
                 .Returns(changeLimitResult);
             var dbCtx = Substitute.For<IOracleContext>();
             var uut = CreateLongSharesRepoMock(dbCtx: dbCtx, orderRepository: orderRepoSub);
             uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
             uut.GetLotSaleInfo(orderId).Returns(lotSaleInfo);
+            uut.GetCurrentMarketPrice(tickerSymbol).Returns(fmv);
 
             // act
             var result = uut.UpdateLongSharesOrder(updateDto, equityHolderId, companyId, role, host, suid);
@@ -491,6 +503,155 @@ namespace EM.Tests.RepositoryTests
             }
             Assert.NotNull(actual);
             Assert.Equal(expected, actual);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void RSSalesConfirmationTest()
+        {
+            var expectedResult = new RSSalesConfirmationResponse()
+            {
+                confirmationResult = new List<RSSalesConfirmationResult>()
+                {
+                    new RSSalesConfirmationResult()
+                    {
+                        LotId = 1000063,
+                        Result = 200,
+                        ResultDetail = new List<int>()
+                    }
+                }
+            };
+
+            var rsSaleConfRequest = new RSSalesConfirmationRequests();
+            rsSaleConfRequest.confirmations = new List<RSSalesConfirmation>()
+            {
+                new RSSalesConfirmation()
+                {
+                    LotId = 1000063,
+                    SharesSold = 222,
+                    SalePrice = 25,
+                    RemainingSharesToBeSold = 0
+                }
+            };
+
+            var lsLot = new Entities.LongShares.EMS_LONG_SHARES_LOT()
+            {
+                LOTID = 1000063,
+                LOTDATE = DateTime.Today,
+                COMPANYID = 108791,
+                EQUITYHOLDERID = 4176059,
+                SECURITYID = 12173,
+                RSTAXABLEEVENTID = 6149598,
+                NUMBEROFSHARES = 700,
+                COSTBASIS = (decimal)24.26,
+                ACQUISITIONSOURCE = "RSRelease",
+                STATUS = "Pending",
+                LASTMODUSERID = 5240484,
+                LASTMODDATETIME = DateTime.Today
+            };
+
+            var lsEventLog = new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+            {
+                EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Completed),
+                SHARESSOLD = 222,
+                SALEPRICE = 25,
+                TRANSFERDATETIME = null,
+                LASTMODUSERID = 5240484
+            };
+
+            var rsSaleTrx = new Entities.LongShares.EMS_LONG_SHARES_TRANSACTION()
+            {
+                STATUS = new LongSharesEnumTranslator().TranslateLSTransactionStatus(LSTransactionStatus.Completed),
+                SHARESFILLED = 222,
+                LOTID = 1000063,
+                SALEPRICE = 25,
+                DATETIMECREATED = DateTime.Today,
+                LASTMODUSERID = 5240484,
+                LASTMODDATETIME = DateTime.Today
+            };
+
+            var eventLogs = new List<Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG>()
+            {
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Completed),
+                    SHARESSOLD = 222,
+                    SALEPRICE = 25,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                }
+            };
+
+            var lotId = 1000063;
+            var dbCtx = Substitute.For<IOracleContext>();
+            var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
+            uut.GetLot(lotId).Returns(lsLot);            
+            uut.IsLongSharesEventFound(default, default, default).ReturnsForAnyArgs(true, false);
+            uut.CreateLongSharesEventLog(lsLot, lsEventLog).Returns(999);
+            uut.GetRSSaleConfirmationEventLogs(lotId).Returns(eventLogs);
+            uut.CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale).Returns(888);
+            var actualResult = uut.RSSalesConfirmation(0, rsSaleConfRequest);
+
+            // assert
+            Assert.NotNull(actualResult);
+            Assert.NotNull(actualResult.confirmationResult);
+            Assert.True(expectedResult.confirmationResult.Count == actualResult.confirmationResult.Count);
+            Assert.Equal(expectedResult.confirmationResult[0].LotId, actualResult.confirmationResult[0].LotId);
+            Assert.Equal(expectedResult.confirmationResult[0].Result, actualResult.confirmationResult[0].Result);
+            Assert.Equal(expectedResult.confirmationResult[0].ResultDetail.Count, actualResult.confirmationResult[0].ResultDetail.Count);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetRSSaleConfirmationInfoTest()
+        {
+            var expectedTotalSharesSold = Convert.ToDecimal(404);
+            var expectedWeightedAverageSalePrice = Convert.ToDecimal(35.37);
+            var eventLogs = new List<Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG>()
+            {
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000064,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Confirmed),
+                    SHARESSOLD = 150,
+                    SALEPRICE = 34,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                },
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000064,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Confirmed),
+                    SHARESSOLD = 150,
+                    SALEPRICE = 37,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                },
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000064,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Confirmed),
+                    SHARESSOLD = 104,
+                    SALEPRICE = 35,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                }
+            };
+
+            var lotId = 1000064;
+            var dbCtx = Substitute.For<IOracleContext>();
+            var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
+            uut.GetRSSaleConfirmationEventLogs(lotId).Returns(eventLogs);
+            (decimal? totalSharesSold, decimal? weightedAverageSalePrice) = uut.GetRSSaleConfirmationInfo(lotId);
+
+            // assert
+            Assert.Equal(expectedTotalSharesSold, totalSharesSold);
+            Assert.Equal(expectedWeightedAverageSalePrice, weightedAverageSalePrice);
         }
     }
 }

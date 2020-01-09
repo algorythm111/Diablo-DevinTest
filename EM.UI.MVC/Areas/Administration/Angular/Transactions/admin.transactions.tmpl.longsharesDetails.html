@@ -92,21 +92,21 @@
                                             <div class="form-group col-sm-3">
                                                 <label for="originalShares" class="form-label">ORIGINAL SHARES</label>
                                                 <input type="text" name="originalShares" id="originalShares" class="form-control input-sm" readonly
-                                                       ng-value="ctrl.longsharesdetail.originalshares" />
+                                                       ng-model="ctrl.longsharesdetail.originalshares" valuetype="shares" format-numbers />
                                             </div>
 
                                             <!-- Available Shares -->
                                             <div class="form-group col-sm-3">
                                                 <label for="availableShares" class="form-label">AVAILABLE SHARES</label>
                                                 <input type="text" name="availableShares" id="availableShares" class="form-control input-sm" readonly
-                                                       ng-value="ctrl.longsharesdetail.availableshares" />
+                                                       ng-model="ctrl.longsharesdetail.availableshares" valuetype="shares" format-numbers />
                                             </div>
 
                                             <!-- Shares Sold -->
                                             <div class="form-group col-sm-3">
                                                 <label for="sharesSold" class="form-label">SHARES SOLD</label>
                                                 <input type="text" name="sharesSold" id="sharesSold" class="form-control input-sm" readonly
-                                                       ng-value="ctrl.longsharesdetail.sharessold" />
+                                                       ng-model="ctrl.longsharesdetail.sharessold" valuetype="shares" format-numbers />
                                             </div>
                                         </div>
 

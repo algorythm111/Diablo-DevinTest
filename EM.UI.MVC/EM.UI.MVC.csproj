@@ -121,6 +121,7 @@
       <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.3\lib\net45\System.Net.Http.Formatting.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="System.Runtime.Caching" />
     <Reference Include="System.Security" />
     <Reference Include="System.Web.DynamicData" />
     <Reference Include="System.Web.Entity" />
@@ -538,6 +539,7 @@
     <Content Include="Areas\Reports\JQWidgets\customjqx.js" />
     <Content Include="Areas\Reports\JQWidgets\gateway.js" />
     <Content Include="Areas\Reports\JQWidgets\jqxinitilization.js" />
+    <Content Include="Areas\Reports\JQWidgets\scripts\bootstrap.min.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery-3.3.1.min.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery.dform-1.1.0.min.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxbuttons.js" />

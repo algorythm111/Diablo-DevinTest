@@ -35,16 +35,20 @@ namespace EM.UI.MVC.Filters
 
                 var host = requestReferer != null ? requestReferer.Host.ToString() : requestHost;
                 var origin = requestReferer != null ? requestReferer.AbsoluteUri.TrimEnd('/') : requestOrigin;
+                var allowOrigin = origin ?? host;
 
                 log.Debug($"[CorsFilter] requestHost is : {host}");
 
-                ctx.Response.Headers.Add("Access-Control-Allow-Origin", origin);
-                ctx.Response.Headers.Add("Access-Control-Allow-Headers", "*");
-                ctx.Response.Headers.Add("Access-Control-Allow-Method", "*");
-                ctx.Response.Headers.Add("Access-Control-Allow-Credentials", "true");
+                if (allowOrigin != null)
+                {
+                    ctx.Response.Headers.Add("Access-Control-Allow-Origin", allowOrigin);
+                    ctx.Response.Headers.Add("Access-Control-Allow-Headers", "*");
+                    ctx.Response.Headers.Add("Access-Control-Allow-Method", "*");
+                    ctx.Response.Headers.Add("Access-Control-Allow-Credentials", "true");
+                }
  
             }
-            if (!corsAllowed)
+            else
             {
                 ctx.Response.Headers.Add("X-Frame-Options", "SAMEORIGIN");
             }

@@ -52,7 +52,7 @@ namespace EM.Tests.RepositoryTests
         //    Assert.DoesNotContain("[[company]]", RenderedEmail.Body);
         //}
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetCertentTrackingIdForOutboundEmailReturnsDictionary()
         {
             //Act
@@ -68,7 +68,7 @@ namespace EM.Tests.RepositoryTests
             NotificationRepository.ProcessNotificationQueueItemAsync(1);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void AttemptNotificationTokenTest()
         {
             var invalid = new NotificationToken()
@@ -91,6 +91,28 @@ namespace EM.Tests.RepositoryTests
             var result = NotificationRepository.AttemptNotificationToken(notificationToken);
             Assert.NotNull(result);
             Assert.True(result.Successful);
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(0, 0, null, false)]
+        [InlineData(0, 0, 0, false)]
+        [InlineData(-1, -1, -1, false)]
+        [InlineData(152943, 0, null, false)]
+        [InlineData(152943, 0, 0, false)]
+        [InlineData(152943, -1, -1, false)]
+        [InlineData(152943, 4381205, null, false)]
+        [InlineData(152943, 4381205, 0, false)]
+        [InlineData(152943, 4381205, -1, false)]
+        public void IsParticipantOnboardingEligibleTest(int companyId, int equityHolderId, int? brokerId, bool expected)
+        {
+            string message = null;
+            var actual = NotificationRepository.IsParticipantOnboardingEligible(companyId, equityHolderId, brokerId, out message);
+            Assert.Equal(expected, actual);
+            if (!actual)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(message));
+            }
         }
     }
 }

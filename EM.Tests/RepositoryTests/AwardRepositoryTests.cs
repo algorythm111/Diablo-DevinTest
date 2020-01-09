@@ -30,7 +30,7 @@ namespace EM.Tests.RepositoryTests
             Assert.True(awards.All(x => nonPerfAwardTypes.Contains(x.AwardType)));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetRestrictedAwardTest()
         {
             int companyId = 106371; // ABCC
@@ -70,7 +70,7 @@ namespace EM.Tests.RepositoryTests
             Assert.False(awards.Any(x => nonPerfAwardTypes.Contains(x.AwardType)));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetPerformanceRestrictedAwardTest()
         {
             int companyId = 106371; // ABCC
@@ -343,7 +343,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEqual("0", nextNum);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GeneralCreateOptionTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -481,7 +481,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GeneralUpdateOptionTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -757,7 +757,7 @@ namespace EM.Tests.RepositoryTests
 
         // performance general create has been relegated to the PNQTests as there is only 1 kind of performance option. same with update
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GeneralCreateRSTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -1076,7 +1076,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GeneralCreatePerfRSTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -1293,7 +1293,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GeneralUpdatePerfRSTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -1599,7 +1599,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CancelStockOptionTest()
         {
             var gen = new AwardDataGenerator();
@@ -1634,7 +1634,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CancelRestrictedAwardSuccessTest()
         {
             var gen = new AwardDataGenerator();
@@ -1939,7 +1939,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void UpdateOptionCancellationTest()
         {
             var gen = new AwardDataGenerator();
@@ -2029,7 +2029,8 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetPerformanceCycleParametersTest()
         {
             int scheduleId = 109126; // doNotDeleteMe
@@ -2466,7 +2467,7 @@ namespace EM.Tests.RepositoryTests
             });
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetVestingScheduleWithIsPerformanceStockOptionsLockedTrueTest()
         {
             var result =

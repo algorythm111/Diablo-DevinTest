@@ -282,7 +282,7 @@ namespace EM.Tests.RepositoryTests
 
         #endregion
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetBatchReportJobsTest()
         {
             // first create a batch job, then check if exists.
@@ -308,7 +308,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(queueEntries.Any(), true);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetBatchReportQueueEntryTestasSOA()
         {
             var companyId = 104131;
@@ -320,7 +320,7 @@ namespace EM.Tests.RepositoryTests
         }
 
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetBatchReportQueueEntryTestAsAdmin()
         {
             var companyId = 104131;
@@ -381,7 +381,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(options.PeriodTypes);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetAllAvailableReportsTest()
         {
             var setup = new SessionScaffolder();
@@ -399,7 +399,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetFavoriteReportsTest()
         {
             var setup = new SessionScaffolder();
@@ -502,7 +502,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void RunStandardReportAsHtml()
         {
             var setup = new SessionScaffolder();
@@ -515,7 +515,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(runReportResult.Successful, true);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void RunStandardReportAsCsv()
         {
             var setup = new SessionScaffolder();
@@ -528,7 +528,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(runReportResult.Successful, true);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void RunStandardReportAsTxt()
         {
             var setup = new SessionScaffolder();

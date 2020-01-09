@@ -37,6 +37,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Configuration;
 using System.Globalization;
 using System.Linq;
 using EM.BusinessLogic.Enums;
@@ -948,7 +949,7 @@ namespace EM.Entities.Repositories
             {
                 if (Directory.Exists(fileName))
                 {
-                    allFiles = Directory.GetFiles(fileName, "*.*");
+                    allFiles = Directory.GetFiles(fileName, "*.*", SearchOption.AllDirectories);
                     allFiles = allFiles.Select(x => x.ToUpper()).ToArray();
                 }
 
@@ -1587,8 +1588,15 @@ namespace EM.Entities.Repositories
 
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
 
+            if (batchReport != null)
+            {
+                var internalpath = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
+
+                fileName = batchReport.Path.First().Replace(internalpath, deploymentInfo.KeyValue + "\\" ) + "\\";
+            }
+
 #if DEBUG
-      //      fileName = "C:\\Temp\\LocalBRSOutput\\";
+            //      fileName = "C:\\Temp\\LocalBRSOutput\\";
 #endif
 
             if (fileType == 1)
@@ -3512,6 +3520,9 @@ namespace EM.Entities.Repositories
         public ISaveResult RunStandardReport(string sessionId, int roleId, int userId, int companyId,
             ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
         {
+            // folder for temporary run standard reports
+            var reportTypeFolder = "\\_RunStandardTemp";
+
             var result = new ReportResult
             {
                 Report = new Report(roleId, userId, filterGraph.ReportCode, companyId, filterGraph.IsSummary,
@@ -3562,7 +3573,7 @@ namespace EM.Entities.Repositories
             var batch = new BatchReport
             {
                 CompanyId = companyId,
-                DestinationFolder = $"{reportFolder}{clientCompanyId}",
+                DestinationFolder = $"{reportFolder}{clientCompanyId}{reportTypeFolder}",
                 UserId = userId,
                 RoleId = roleId,
                 RunBatchOnce = true,
@@ -3825,7 +3836,7 @@ namespace EM.Entities.Repositories
                     result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, reportSql,
                         reportResponseFormat);
                 else
-                    result.ReportData = GetReportDataV1(emsReport.STOREDPROCNAME, companyId, result, reportSql,
+                    result.ReportData = GetReportDataV1(emsReport.STOREDPROCNAME, companyId, result, reportSql, roleId,
                         out reportErrors);
 
                 if (!string.IsNullOrEmpty(reportErrors))
@@ -3985,6 +3996,7 @@ namespace EM.Entities.Repositories
             }
 
             result.Report.Name = emsReport.REPORTNAME;
+            result.Report.SubCategory = emsReport.SUBCATEGORYID.ToString();
             result.Report.Title = emsReport.REPORTTITLE;
             result.Report.Description = emsReport.REPORTDESCRIPTION;
             result.Report.ReportType = "standard";
@@ -4190,7 +4202,7 @@ namespace EM.Entities.Repositories
             int order = 0;
             result.ColumnInformation.Select(c => { c.ColumnOrder = order; order++; return c; }).ToList();
 
-            result.ReportDataSet = GetReportData(emsReport.STOREDPROCNAME, companyId, result, reportSql, out reportErrors);
+            result.ReportDataSet = GetReportData(emsReport.STOREDPROCNAME, companyId, result, reportSql, roleId, out reportErrors);
             result.StringData = JsonConvert.SerializeObject(result.ReportDataSet, Formatting.Indented);
 
             if (result.ReportDataSet.Tables.Count > 0)
@@ -4501,7 +4513,7 @@ namespace EM.Entities.Repositories
         /// <param name="reportSql"></param>
         /// <param name="reportErrors"></param>
         /// <returns></returns>
-        public DataSet GetReportData(String storedProcName, int companyId, ReportResult result, string reportSql,
+        public DataSet GetReportData(String storedProcName, int companyId, ReportResult result, string reportSql, int roleId,
             out string reportErrors)
         {
             var sql = "";
@@ -4572,7 +4584,7 @@ namespace EM.Entities.Repositories
                     if (reader.HasRows)
                     {
                         ds = SafeLoad(reader, result);
-                        UseFractionalSharesPrecision(companyId, result);
+                        UseFractionalSharesPrecision(companyId, result, roleId);
                     }
                     var reportId = result.Report.GUID.ToString();
                     var errors = context.EMS_REPORT_ERROR_LOGS.Where(x => x.REPORTID == reportId).ToList();
@@ -4598,7 +4610,7 @@ namespace EM.Entities.Repositories
         /// <param name="reportSql"></param>
         /// <param name="reportErrors"></param>
         /// <returns></returns>
-        public string GetReportDataV1(String storedProcName, int companyId, ReportResult result, string reportSql,
+        public string GetReportDataV1(String storedProcName, int companyId, ReportResult result, string reportSql, int roleId,
             out string reportErrors)
         {
             var sql = "";
@@ -4642,7 +4654,7 @@ namespace EM.Entities.Repositories
                     {
                         //dataTable = SimpleSafeLoad(reader, result);
                         ds = SafeLoadV1(reader, result);
-                        UseFractionalSharesPrecision(companyId, result);
+                        UseFractionalSharesPrecision(companyId, result, roleId);
                         //UpdateColumnPrecisionLength(ds, result);
 
                     }
@@ -6279,15 +6291,24 @@ namespace EM.Entities.Repositories
         //}
 
 
-        private void UseFractionalSharesPrecision(int companyId, ReportResult result)
+        private void UseFractionalSharesPrecision(int companyId, ReportResult result, int roleId)
         {
 
             Dictionary<String, String> precisionCol = result.ColumnInformation
                 .Where(x => x.UseFractionalSharePrecision == "Y")
                 .ToSafeDictionary(x => x.SqlColumnName.ToLower(), x => x.ColumnTypeCode, x => x.SqlColumnName != null);
 
-            var plans = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
-            int maxPrecision = plans.Any() ? plans.Max(x => x.SHAREPRECISION).ToInt() : 0;
+            int maxPrecision = 0;
+            if ((roleId == (int)RoleEnum.ESPP_Plan_Admin) || (roleId == (int)RoleEnum.ESPP_REPORTS_ONLY))
+            {
+                var plans = context.ESPP_RNDG_AND_PRCSN.Where(x => x.ESPP_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
+                maxPrecision = plans.Any() ? plans.Max(x => x.PRECISION).ToInt() : 0;
+            }
+            else
+            {
+                var plans = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+                maxPrecision = plans.Any() ? plans.Max(x => x.SHAREPRECISION).ToInt() : 0;
+            }
 
             foreach (KeyValuePair<string, string> kvp in precisionCol)
             {

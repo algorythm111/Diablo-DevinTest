@@ -69,7 +69,7 @@ namespace EM.Tests.RepositoryTests
             Assert.True(dividendPreview.Count > 30);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CreateDividendPreviewAwardTest()
         {
             var dividend = new Dividend();

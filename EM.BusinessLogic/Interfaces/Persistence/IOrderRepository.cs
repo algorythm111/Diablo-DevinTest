@@ -26,7 +26,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             string accountNumber,
             decimal companyId,
             decimal equityHolderId,
-            decimal userId);
+            decimal userId,
+            double? fmv);
 
         CancelOrderResult CancelOrder(
             decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, ExerciseCancellationReason reason);
@@ -37,12 +38,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             decimal companyId,
             decimal equityHolderId,
             RoleEnum role,
-            decimal newLimitPrice);
+            decimal newLimitPrice,
+            double? fmv);
         // string[] GetOrderRequestValidations - validate against broker setup. may be used during ls sale
 
         // Data access service
         CompanyBroker GetBrokerSetupForOrders(decimal companyId, decimal brokerId);
         bool SetActionsOnLsSaleOrders(List<LongShareOrder> lsOrders, CompanyBroker brokerSettings, RoleEnum role, decimal companyId, decimal brokerId);
-        string ValidateNewOrderRequest(decimal? limitPrice, OrderActionType orderActionType, decimal companyId, decimal brokerId);
+        string ValidateNewOrderRequest(decimal? limitPrice, OrderActionType orderActionType, decimal companyId, decimal brokerId, decimal requestedShares, double? fmv);
     }
 }

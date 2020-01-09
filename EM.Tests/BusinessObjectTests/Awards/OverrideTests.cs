@@ -15,7 +15,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class OverrideTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void SaveOptionOverridesTest()
         {
             var gen = new AwardDataGenerator();

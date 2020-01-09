@@ -43,7 +43,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Null(seed2);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void CanSaveValidSeedCapitalToRepository()
         {

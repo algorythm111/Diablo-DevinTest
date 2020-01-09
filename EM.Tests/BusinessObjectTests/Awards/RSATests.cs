@@ -12,6 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class RSATests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateRSATest()
         {
             var gen = new AwardDataGenerator();
@@ -54,6 +55,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void RSAValidationTest()
         {
             var gen = new AwardDataGenerator();

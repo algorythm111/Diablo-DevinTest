@@ -8,6 +8,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class CSARTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateCSARTest()
         {
             var gen = new AwardDataGenerator();
@@ -50,7 +51,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void CSARValidationTest()
         {
             var gen = new AwardDataGenerator();

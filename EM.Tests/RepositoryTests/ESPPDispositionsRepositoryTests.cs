@@ -24,7 +24,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetEsppDisposition()
         {
             int companyId = 106371;
@@ -48,7 +48,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(2, lots.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetPurchaseLots2()
         {
             int companyId = 106371;
@@ -80,7 +80,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         public void GetEsppDispositionsByEquityHolderIdTest()
         {
             int companyid = 117012;
