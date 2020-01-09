@@ -619,7 +619,8 @@
                     customInteractiveReport.reportCode = vm.reportUserCode;
                     customInteractiveReport.reportTitle = vm.reportTitle;
                 }
-                function success() {
+                function success()
+                {
                     vm.clearAlerts();
                     alert.type = "success";
                     alert.message = "Custom report saved successfully";
@@ -634,7 +635,8 @@
                         vm.isChangeReportUserCode = true;
                     }
                 }
-                function error() {
+                function error()
+                {
                     vm.clearAlerts();
                     alert.type = "danger";
                     alert.message = "There was an error in saving the custom report.  Please try saving again";
@@ -649,7 +651,8 @@
                 vm.computedColumnCtrls = ctrls;
                 defination.ReportCode = vm.reportCode;
 
-                function success(data) {
+                function success(data)
+                {
                     var newCols = JSON.parse(data);
                     if (newCols != null && newCols.Successful == true) {
                         CustomJQX.updateDataSource(newCols, vm.computedColumnCtrls);
@@ -663,7 +666,8 @@
                         vm.addAlert(alert);
                     }
                 }
-                function error(error) {
+                function error(error)
+                {
                     vm.clearAlerts();
                     alert.type = "danger";
                     alert.message = error;
@@ -701,7 +705,8 @@
                         //}, 5000);
                     }
                 }
-                function error(error) {
+                function error(error)
+                {
                     $('.modalbox').hide();
                     //  CustomJQX.showhideLoader();
                     vm.clearAlerts();
@@ -719,11 +724,13 @@
                 var sendbackctrl = ctrl;
                 defination.ReportCode = vm.reportCode;
 
-                function success(data) {
+                function success(data)
+                {
                     var retStatus = JSON.parse(data);
                     CustomJQX.callDeleteAction(sendbackctrl, retStatus, true);
                 }
-                function error(error) {
+                function error(error)
+                {
                     CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
                     vm.clearAlerts();
                     alert.type = "danger";
@@ -739,11 +746,13 @@
                 var currTime = new Date();
                 if (getNextUpdateTime() <= currTime) {
 
-                    function success(data) {
+                    function success(data)
+                    {
                         vm.lastTimeUpdate = currTime;
                         console.log("Session time is updated");
                     }
-                    function error(error) {
+                    function error(error)
+                    {
                         vm.clearAlerts();
                         vm.isKeepAlive = false;
                         alert.type = "danger";
@@ -763,7 +772,8 @@
 
                 if (isDeleted) {
                     //me.reportService.deleteReport(me.reportCode)
-                    function success(data) {
+                    function success(data)
+                    {
                         vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = "Report Deleted.  Close After 5 Seconds";
@@ -773,7 +783,8 @@
                             window.close();
                         }, 5000);
                     }
-                    function error(error) {
+                    function error(error)
+                    {
                         vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = "Report no deleted";
