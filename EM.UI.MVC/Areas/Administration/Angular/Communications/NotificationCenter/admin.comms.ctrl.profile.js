@@ -12,7 +12,7 @@
         vm.profileData = {};
         vm.initialized = false;
         
-        //save the data
+        // save the data
         vm.saveProfileData = function () {
             uiAlertsService.clearAlerts();
             var alert = { type: "danger", message: "There are missing or invalid fields required for save. See field(s) indicated below." };
@@ -28,20 +28,21 @@
             alert = { type: "info", message: "Updating Profile..." };
             uiAlertsService.addNewAlert(alert);
 
-            //// save
-            //var updateProfileDataPromise = esppNotificationSvc.updateProfile(vm.profileData);
-            //updateProfileDataPromise.then(function () {
-            //        uiAlertsService.clearAlerts();
-            //        alert = { type: "success", message: "Profile Updated Successfully" };
-            //        vm.initialized = true;
-            //        uiAlertsService.addNewAlert(alert);
-            //    })
-            //    .catch(function (err) {
-            //        uiAlertsService.clearAlerts();
-            //        uiAlertsService.createErrorAlert(err);
-            //        vm.initialized = true;
-            //    });
-            //return;
+            // save
+            var updateProfileDataPromise = notificationService.updatePreferences(vm.profileData);
+            updateProfileDataPromise.then(function () {
+                uiAlertsService.clearAlerts();
+                alert = { type: "success", message: "Profile Updated Successfully" };
+                vm.initialized = true;
+                uiAlertsService.addNewAlert(alert);
+            })
+            .catch(function (err) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+                vm.initialized = true;
+            });
+
+            return;
         };
 
         vm.actionList = [{

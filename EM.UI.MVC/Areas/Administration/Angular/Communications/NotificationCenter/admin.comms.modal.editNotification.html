@@ -1,0 +1,109 @@
+<div class="modal-header">
+    <h3 class="modal-title">{{ctrl.modalPageName}}</h3>
+</div>
+<div class="row">
+    <!-- alerts -->
+    <div class="col-sm-10 col-sm-offset-1 top-buffer">
+        <modal-alert class="borderless"></modal-alert>
+    </div>
+</div>
+<div class="modal-body" ng-form="notificationEditForm">
+    <treasure-overlay-spinner active="!ctrl.initialized">
+        <div class="row">
+            <div class="col-sm-5">
+                <div class="form form-group">
+                    <label class="control-label" for="notificationEvent">NOTIFICATION EVENT</label>
+                    <select type="text" class="form-control input-sm" ng-model="ctrl.notification.workflowItem.id" id="notificationEvent" name="notificationEvent"
+                            ng-options="item.id as item.codeDescription for item in ctrl.lists.notificationEvents" ng-change="ctrl.checkNotificationType()" required element-modifier="inputValModifier"></select>
+                </div>
+            </div>
+            <div class="col-sm-5" align="right">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="enableNotification" name="enableNotification" ng-model="ctrl.notification.enableNotification" />
+                        <label for="enableNotification"><strong>Enable Notification</strong></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-5">
+                <div class="form form-group">
+                    <label class="control-label" for="fromAddress">FROM ADDRESS</label>
+                    <input type="email" class="form-control input-sm" id="fromAddress" name="fromAddress"
+                           ng-model="ctrl.notification.fromAddress"
+                           maxlength="255" required element-modifier="inputValModifier"/>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-5">
+                <div class="form form-group">
+                    <label class="control-label" for="subject">SUBJECT</label>
+                    <input type="text" class="form-control input-sm" id="subject" name="subject" ng-model="ctrl.notification.subject" maxlength="255" required element-modifier="inputValModifier"/>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <label class="control-label" for="message">MESSAGE (2000 characters)</label>
+                    <textarea rows="8" class="form-control input-sm" name="message" id="message" ng-model="ctrl.notification.message" required element-modifier="inputValModifier"></textarea>
+                    <p class="input-sm pull-right" ng-style="ctrl.notification.message.length > 2000 && {'color': 'red'}">{{ctrl.notification.message.length || 0}}/2000 Characters.</p>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form form-group">
+                    <label class="control-label" for="sendNotificationToParticipant">SEND TO</label>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="sendNotificationToParticipant" name="sendNotificationToParticipant" value="participant" required element-modifier="inputValModifier"
+                               ng-model="ctrl.notification.sendNotificationType"
+                               ng-disabled="!ctrl.preferences.enableSendToParticipant">
+                        <label class="control-label" for="sendNotificationToParticipant">Participant</label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="sendNotificationToRole" name="sendNotificationToRole" value="role" required element-modifier="inputValModifier"
+                               ng-model="ctrl.notification.sendNotificationType"
+                               ng-disabled="!ctrl.preferences.enableSendToRole || ctrl.notification.purchaseSelected">
+                        <label class="control-label" for="sendNotificationToRole">Specific Role</label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="sendNotificationToEmail" name="sendNotificationToEmail" value="email" required element-modifier="inputValModifier"
+                               ng-model="ctrl.notification.sendNotificationType"
+                               ng-disabled="!ctrl.preferences.enableSendToEmail || ctrl.notification.purchaseSelected">
+                        <label class="control-label" for="sendNotificationToEmail">Specific Email</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div ng-if="ctrl.notification.sendNotificationType === ctrl.sendToType.ROLE.type" class="col-sm-5">
+                <div class="form form-group" for="sendNotificationToRoleId">
+                    <select type="text" class="form-control input-sm" id="sendNotificationToRoleId" name="sendNotificationToRoleId"
+                            ng-model="ctrl.notification.roleId"
+                            ng-options="item.id as item.value for item in ctrl.lists.notificationRoles | orderBy: 'value'"
+                            ng-required="ctrl.notification.sendNotificationType === ctrl.sendToType.ROLE.type"
+                            ng-disabled="ctrl.notification.sendNotificationType !== ctrl.sendToType.ROLE.type"
+                            element-modifier="inputValModifier"></select>
+                </div>
+            </div>
+            <div ng-if="ctrl.notification.sendNotificationType === ctrl.sendToType.EMAIL.type" class="col-sm-12">
+                <div class="form form-group" for="sendNotificationToEmailList">
+                    <textarea rows="4" class="form-control input-sm" name="sendNotificationToEmailList" id="sendNotificationToEmailList" element-modifier="inputValModifier"
+                              ng-model="ctrl.notification.notificationEmailAddress" 
+                              ng-required="ctrl.notification.sendNotificationType === ctrl.sendToType.EMAIL.type"
+                              ng-disabled="ctrl.notification.sendNotificationType !== ctrl.sendToType.EMAIL.type"></textarea>
+                    <p class="input-sm pull-right" ng-style="ctrl.notification.notificationEmailAddress.length > 250 && {'color': 'red'}">
+                        Separate multiple email addresses with semi-colons. {{ctrl.notification.notificationEmailAddress.length || 0}}/250 Characters.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.save()">Save</button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

@@ -162,7 +162,8 @@ namespace EM.Tests.RepositoryTests
         public void GetNotificationPreferenceTest()
         {
             var companyId = 153774;
-            var preference = CommunicationRepository.GetNotificationPreference(companyId);
+            var userId = SessionScaffolder.GetUserId("ENGR");
+            var preference = CommunicationRepository.GetNotificationPreference(companyId, userId);
             Assert.NotNull(preference);
         }
 

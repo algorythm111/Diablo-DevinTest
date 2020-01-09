@@ -3,9 +3,9 @@
 
     angular.module('admin.comms').service('notificationService', ctrlFn);
 
-    ctrlFn.$inject = ['notificationGatewayService', 'gatewaySvc', 'commsMainSvc', 'uiAlertsService', '$q'];
+    ctrlFn.$inject = ['notificationGatewayService'];
 
-    function ctrlFn(notificationGatewayService, gatewaySvc, commsMainSvc, uiAlertsService, $q) {
+    function ctrlFn(notificationGatewayService) {
         var me = this;
 
         me.isLoading = false;

@@ -196,7 +196,6 @@
     <Compile Include="Communications\NotificationDTO.cs" />
     <Compile Include="Communications\NotificationPreferenceDTO.cs" />
     <Compile Include="Communications\OgcNotificationDTO.cs" />
-    <Compile Include="Communications\PreferenceDTO.cs" />
     <Compile Include="Communications\WorkflowItemDTO.cs" />
     <Compile Include="Dividend\DividendDTO.cs" />
     <Compile Include="Dividend\DEUDTO.cs" />
