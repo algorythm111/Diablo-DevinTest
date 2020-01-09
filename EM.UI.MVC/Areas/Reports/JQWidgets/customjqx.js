@@ -11444,58 +11444,19 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.ff_btntable.off('change').on('change', function (event) {
             if (event.args.checked) {
                 _currentFontSetting.applyToSrc = "table";
-                var customState = CustomJQX.getCustomSaveStateObj();
-                var arr = customState.customJqxState.format;
-                var findex;
-                if (/*@cc_on!@*/false || !!document.documentMode) {
-                    findex = arr.indexOf(arr.filter(function (t) { return t.elName === CustomJQX.columnheadercell; })[0]);
-                } else {
-                    findex = arr.findIndex(function (t) { return t.elName === CustomJQX.columnheadercell; });
-                }
-                if (findex != -1) {
-                    _setCustomFontAndFillStyle(ctrls, arr[findex]);
-                }
-                else {
-                    _setDefaultFontAndFillStyle(ctrls);
-                }
+                setCurrentFontSetting(ctrls, "table");
             }
         });
         ctrls.ff_btncolumn.off('change').on('change', function (event) {
             if (event.args.checked) {
                 _currentFontSetting.applyToSrc = "column";
-                var customState = CustomJQX.getCustomSaveStateObj();
-                var arr = customState.customJqxState.format;
-                var findex;
-                if (/*@cc_on!@*/false || !!document.documentMode) {
-                    findex = arr.indexOf(arr.filter(function (t) { return t.elName === CustomJQX.columnheadercell; })[0]);
-                } else {
-                    findex = arr.findIndex(function (t) { return t.elName === CustomJQX.columnheadercell; });
-                }
-                if (findex != -1) {
-                    _setCustomFontAndFillStyle(ctrls, arr[findex]);
-                }
-                else {
-                    _setDefaultFontAndFillStyle(ctrls);
-                }
+                setCurrentFontSetting(ctrls, "column");
             }
         });
         ctrls.ff_btnaggrtotal.off('change').on('change', function (event) {
             if (event.args.checked) {
                 _currentFontSetting.applyToSrc = "aggrtotal";
-                var customState = CustomJQX.getCustomSaveStateObj();
-                var arr = customState.customJqxState.format;
-                var findex;
-                if (/*@cc_on!@*/false || !!document.documentMode) {
-                    findex = arr.indexOf(arr.filter(function (t) { return t.elName === 'aggr-cell'; })[0]);
-                } else {
-                    findex = arr.findIndex(function (t) { return t.elName === 'aggr-cell'; });
-                }
-                if (findex != -1) {
-                    _setCustomFontAndFillStyle(ctrls, arr[findex]);
-                }
-                else {
-                    _setDefaultFontAndFillStyle(ctrls);
-                }
+                setCurrentFontSetting(ctrls, "aggrtotal");
             }
         });
         ctrls.ff_innerPopup.on('click', function () {
@@ -11608,6 +11569,24 @@ var subModuleJ = (function (jqxGrid, window) {
             CustomJQX.initJQXGrid(newLoadData, true);
         });
 
+    }
+
+    function setCurrentFontSetting(ctrls, applyToSrc) {
+        var customState = CustomJQX.getCustomSaveStateObj();
+        var arr = customState.customJqxState.format;
+        var findex;
+        if (applyToSrc !== "aggrtotal") {
+            findex = arr.findIndex(function (t) { return t.elName === CustomJQX.columnheadercell; });
+        }
+        else {
+            findex = arr.findIndex(function (t) { return t.elName === 'aggr-cell'; });
+        }
+        if (findex != -1) {
+            _setCustomFontAndFillStyle(ctrls, arr[findex]);
+        }
+        else {
+            _setDefaultFontAndFillStyle(ctrls);
+        }
     }
 
     /* Common Functions */
