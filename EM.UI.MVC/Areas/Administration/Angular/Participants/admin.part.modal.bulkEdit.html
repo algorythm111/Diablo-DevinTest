@@ -148,10 +148,10 @@
                 <div class="form form-group">
                     <label class="control-label" ng-class="{'label-disabled' : ctrl.equityHolderItems.status.value !== 't'}" for="terminationDate">TERMINATED ON</label>
                     <!--<input type="date" class="form-control input-sm" name="terminationDate" element-modifier="inputValModifier"
-                           ng-model="ctrl.equityHolderItems.terminationDate.value" id="terminationDate"
-                           ng-required="ctrl.equityHolderItems.terminationType.value || ctrl.equityHolderItems.status.value === 't'"
-                           ng-disabled="ctrl.equityHolderItems.status.value !== 't'"/>-->
-                    <date-picker-input input-id="terminationDate" input-name="terminationDate" is-required="ctrl.equityHolderItems.terminationType.value || ctrl.equityHolderItems.status.value === 't'" 
+                ng-model="ctrl.equityHolderItems.terminationDate.value" id="terminationDate"
+                ng-required="ctrl.equityHolderItems.terminationType.value || ctrl.equityHolderItems.status.value === 't'"
+                ng-disabled="ctrl.equityHolderItems.status.value !== 't'"/>-->
+                    <date-picker-input input-id="terminationDate" input-name="terminationDate" is-required="ctrl.equityHolderItems.terminationType.value || ctrl.equityHolderItems.status.value === 't'"
                                        date-model="ctrl.equityHolderItems.terminationDate.value" is-disabled="ctrl.equityHolderItems.status.value !== 't'">
                     </date-picker-input>
                 </div>
@@ -333,6 +333,43 @@
                 </div>
             </div>
         </div>
+        
+        <!-- ProhibitEsppLongShares -->
+        <div class="row" ng-if="ctrl.isLongSharesEnabled()">
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="prohibitEsppLongShares" ng-model="ctrl.equityHolderItems.prohibitEsppLongShares.value">
+                        <label class="control-label" for="prohibitEsppLongShares">Prohibit ESPP Long Share Creation</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            <!-- ProhibitRsLongShares -->
+            <div class="row" ng-if="ctrl.isLongSharesEnabled()">
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="prohibitRsLongShares" ng-model="ctrl.equityHolderItems.prohibitRsLongShares.value">
+                            <label class="control-label" for="prohibitRsLongShares">Prohibit RS Long Share Creation</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ProhibitOptionLongShares -->
+            <div class="row" ng-if="ctrl.isLongSharesEnabled()">
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="prohibitOptionLongShares" ng-model="ctrl.equityHolderItems.prohibitOptionLongShares.value">
+                            <label class="control-label" for="prohibitOptionLongShares">Prohibit Option Long Share Creation</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
     </treasure-overlay-spinner>
 </div>
 
