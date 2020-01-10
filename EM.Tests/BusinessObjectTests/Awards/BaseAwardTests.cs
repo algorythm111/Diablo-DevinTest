@@ -235,7 +235,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("Category", "Integration Test")]
         public void ValidationForExistingRecordTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -248,7 +248,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
                 GrantDate = new DateTime(2010, 1, 1),
                 SharesGranted = 10,
                 PlanId = 72716,
-                AwardNumber = "123"
+                AwardNumber = "123456789"
             };
 
             award.VestingStartDate = award.GrantDate;
