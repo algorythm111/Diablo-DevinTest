@@ -38,16 +38,17 @@ namespace EM.Entities.Repositories
 
         private readonly IDocumentRepository _documentRepository;
         private readonly IBrokerRepository _brokerRepository;
-
+        private readonly IFeatureRepository _featureRepository;
         /// <summary>
         /// default constructor
         /// </summary>
         /// <param name="databaseContext"></param>
         /// <param name="documentRepository"></param>
-        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository, IBrokerRepository brokerRepository) : base(databaseContext)
+        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository, IBrokerRepository brokerRepository, IFeatureRepository featureRepository) : base(databaseContext)
         {
             _documentRepository = documentRepository;
             _brokerRepository = brokerRepository;
+            _featureRepository = featureRepository;
         }
 
         #region online grant communication center
@@ -1732,27 +1733,42 @@ namespace EM.Entities.Repositories
 
         #region Activation Notification
 
-        public ActivationNoticeOptions GetActivationNoticeOptions()
+        public ActivationNoticeOptions GetActivationNoticeOptions(int companyId)
         {
             var options = new ActivationNoticeOptions
             {
-                ActivationNoticeTypes = GetActivationNoticeTypes(),
+                ActivationNoticeTypes = GetActivationNoticeTypes(companyId),
                 ActivationNoticeTypeTemplates = GetActivationNoticeTypeTemplates()
             };
             return options;
         }
 
-        private List<ActivationNoticeType> GetActivationNoticeTypes()
+        private List<ActivationNoticeType> GetActivationNoticeTypes(int companyId)
         {
+            //which group does this type belong to - is this feature enabled for company or not
+
             var result =
-                context.NOTIFICATION_TYPES.Where(n => n.SYSTEMTYPE != "Y").Select(
+                context.NOTIFICATION_TYPES
+                .Where(n => n.SYSTEMTYPE != "Y" && _featureRepository.IsFeatureEnabled((int)n.NOTIFICATION_GROUP.FEATUREID, companyId).Enabled == true).Select(
                         a =>
                             new ActivationNoticeType
                             {
-                                typeid   = (int)a.TYPEID,
+                                typeid = (int)a.TYPEID,
                                 typecode = a.TYPECODE,
                                 typename = a.NAME
                             }).OrderBy(a => a.typename).ToList();
+
+
+
+            //var result =
+            //    context.NOTIFICATION_TYPES.Where(n => n.SYSTEMTYPE != "Y").Select(
+            //            a =>
+            //                new ActivationNoticeType
+            //                {
+            //                    typeid = (int)a.TYPEID,
+            //                    typecode = a.TYPECODE,
+            //                    typename = a.NAME
+            //                }).OrderBy(a => a.typename).ToList();
 
 
             return !result.Any() ? new List<ActivationNoticeType>() : result;
@@ -1811,7 +1827,7 @@ namespace EM.Entities.Repositories
                         //if participant advisor exists for that broker, then account number shouldn't be present
                         EMS_PARTICIPANT_ADVISOR participantAdvisor = context.EMS_PARTICIPANT_ADVISORS.Where(x => x.BROKERID == brokerId && x.EQUITYHOLDERID == entity.equityholderid).FirstOrDefault();
 
-                        if (participantAdvisor == null ||  participantAdvisor.ACCOUNTNUMBER == null)
+                        if (participantAdvisor == null || participantAdvisor.ACCOUNTNUMBER == null)
                         {
                             recipientData = new ActivationNoticeRecipients();
 
@@ -1859,7 +1875,7 @@ namespace EM.Entities.Repositories
                 {
                     Log.Error("Unable to get activation notice recipients", ex);
                 }
-            }           
+            }
             return recipientsList;
         }
 
