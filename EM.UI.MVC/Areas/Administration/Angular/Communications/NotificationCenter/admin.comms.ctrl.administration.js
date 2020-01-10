@@ -18,6 +18,7 @@
         
         vm.columnDefs = [
             { field: 'workflowItem.codeDescription', displayName: 'NOTIFICATION EVENT', type: 'text', filterCellFiltered: true, visible: true, width: '25%' },
+            { field: 'enableNotification', displayName: 'ENABLE NOTIFICATION', type: 'text', filterCellFiltered: true, visible: true, width: '10%' },
             { field: 'fromAddress', displayName: 'FROM', type: 'text', filterCellFiltered: true, visible: true, width: '15%' },
             { field: 'subject', displayName: 'SUBJECT', type: 'text', filterCellFiltered: true, visible: true, width: '20%' },
             { field: 'message', displayName: 'MESSAGE', type: 'text', filterCellFiltered: true, visible: true}

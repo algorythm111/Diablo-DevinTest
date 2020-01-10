@@ -40,7 +40,8 @@
             disableDaysBeforeEvent: true,
             daysBeforeEvent: 0,
             sendNotificationType: null,
-            purchaseSelected: false
+            purchaseSelected: false,
+            enableNotification: true
         };
         
         vm.initModal = function () {

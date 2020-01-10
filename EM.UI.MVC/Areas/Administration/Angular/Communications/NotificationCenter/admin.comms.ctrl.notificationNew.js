@@ -43,7 +43,8 @@
                 systemMessageHandler: ""
             },
             disableDaysBeforeEvent: true,
-            daysBeforeEvent: ""
+            daysBeforeEvent: "",
+            enableNotification: true
         }
 
         initNotificationEvents();
