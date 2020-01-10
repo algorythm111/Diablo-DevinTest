@@ -27,6 +27,8 @@ License: https://jqwidgets.com/license/
                 groupsheaderheight: 34,
                 // sets the default page size.
                 pagesize: 10,
+                // sets the default page break structure.
+                pbstructure: null,
                 // sets the available page sizes.
                 pagesizeoptions: ['5', '10', '20'],
                 // sets the rows height.
@@ -8276,7 +8278,8 @@ License: https://jqwidgets.com/license/
             }
 
             if (renderrow.bounddata.totalsrow) {
-                classname += ' ' + this.toTP(column.datafield + '-aggrclass jqx-grid-cell-pinned');
+                classname += ' ' + this.toTP(column.datafield + '-aggrclass jqx-grid-cell-pinned jqx-grid-aggr-cell');
+
             }
 
             if ((column.pinned && this.showpinnedcolumnbackground) || column.grouped) {
@@ -13640,7 +13643,7 @@ License: https://jqwidgets.com/license/
                             }
 
                             object.dataview.pageable = object.pageable;
-                            object.dataview.pagenum = 0;
+                            //object.dataview.pagenum = 0;
                             object.dataview.pagesize = object._getpagesize();
                             if (object.virtualmode) {
                                 object.updatebounddata();
@@ -13659,6 +13662,11 @@ License: https://jqwidgets.com/license/
                             }
                         }
                         object._render(false, false, false);
+                    }
+                    break;
+                case "pbstructure":
+                    if (object._serializeObject(oldvalue) !== object._serializeObject(value)) {
+                        object.dataview.pbstructure = value;
                     }
                     break;
                 case "groups":
@@ -14274,6 +14282,7 @@ License: https://jqwidgets.com/license/
         this.source = null;
         this.changedrecords = new Array();
         this.rowschangecallback = null;
+        this.pbstructure = null;
         this.that = this;
 
         this.destroy = function () {
@@ -14302,6 +14311,7 @@ License: https://jqwidgets.com/license/
             delete this.source;
             delete this.changedrecords;
             delete this.rowschangecallback;
+            delete this.pbstructure;
             delete this.that;
         },
 
@@ -15256,7 +15266,17 @@ License: https://jqwidgets.com/license/
             this.updateview = function (from, to) {
                 var self = this.that;
                 var currentRowIndex = this.pagesize * this.pagenum;
+                var lastRowIndex = this.pagesize * (1 + this.pagenum);
                 var currentPageIndex = 0;
+                if (this.pbstructure) {
+                    var i = 0;
+                    currentRowIndex = 0;
+                    lastRowIndex = 0;
+                    for (; i <= this.pagenum; i++) {
+                        lastRowIndex += this.pbstructure[i];
+                    }
+                    currentRowIndex = lastRowIndex - this.pbstructure[i - 1];
+                }        
                 var rows = new Array();
                 var filter = this.filters;
                 var updated = this.updated;
@@ -15265,7 +15285,7 @@ License: https://jqwidgets.com/license/
                 if (this.pageable) {
                     if (this.virtualmode) {
                         if (!this.groupable || this.groups.length == 0) {
-                            this.loadflatrecords(this.pagesize * this.pagenum, this.pagesize * (1 + this.pagenum), filter, currentPageIndex, updated, rows, rl, []);
+                            this.loadflatrecords(currentRowIndex, lastRowIndex, filter, currentPageIndex, updated, rows, rl, []);
                             this.totalrows = rows.length;
                         }
                         else if (this.groupable && this.groups.length > 0 && this.loadgrouprecords) {
@@ -15275,12 +15295,12 @@ License: https://jqwidgets.com/license/
                                 return;
                             }
 
-                            var endindex = this.pagesize * (1 + this.pagenum);
+                            var endindex = lastRowIndex;
                             if (endindex > this.totalrecords) {
                                 endindex = this.totalrecords;
                             }
                             var groupAggrHeadStatus = this.showgroupaggregatesheader; // added by intelliswift for group aggregate header
-                            this.loadgrouprecords(0, this.pagesize * this.pagenum, endindex, filter, currentPageIndex, updated, rows, rl, [], false);
+                            this.loadgrouprecords(0, currentRowIndex, endindex, filter, currentPageIndex, updated, rows, rl, [], false);
                             this._cachegrouppages[this.pagenum + '_' + this.pagesize] = this.rows;
                             this.totalrows = this.rows.length;
                             return;
@@ -15293,14 +15313,14 @@ License: https://jqwidgets.com/license/
                         if (pagesize == 0) {
                             pagesize = Math.min(100, this.totalrecords);
                         }
-                        var start = pagesize * this.pagenum;
+                        var start = currentRowIndex;
                         if (this.loadedrecords.length == 0) start = 0;
 
                         if (from != null && to != null) {
                             this.loadflatrecords(from, to, filter, currentPageIndex, updated, rows, rl, []);
                         }
                         else {
-                            this.loadflatrecords(this.pagesize * this.pagenum, this.pagesize * (1 + this.pagenum), filter, currentPageIndex, updated, rows, rl, []);
+                            this.loadflatrecords(currentRowIndex, lastRowIndex, filter, currentPageIndex, updated, rows, rl, []);
                         }
                         this.totalrows = this.loadedrecords.length;
                         this.rows = rows;
@@ -15311,14 +15331,14 @@ License: https://jqwidgets.com/license/
                 }
 
                 if (this.groupable && this.pageable && this.groups.length > 0 && this._updategroupsinpage) {
-                    rows = this._updategroupsinpage(self, filter, currentRowIndex, currentPageIndex, rl, this.pagesize * this.pagenum, this.pagesize * (1 + this.pagenum));
+                    rows = this._updategroupsinpage(self, filter, currentRowIndex, currentPageIndex, rl, currentRowIndex, lastRowIndex);
                 }
                 else {
-                    for (var i = this.pagesize * this.pagenum; i < this.pagesize * (1 + this.pagenum); i++) {
+                    for (var i = currentRowIndex; i < lastRowIndex; i++) {
                         var item = i < this.loadedrecords.length ? this.loadedrecords[i] : null;
                         if (item == null) continue;
 
-                        if (!this.pagesize || (currentRowIndex >= this.pagesize * this.pagenum && currentRowIndex <= this.pagesize * (this.pagenum + 1))) {
+                        if (!this.pagesize || (currentRowIndex <= lastRowIndex)) {
                             rows[currentPageIndex] = item;
                             currentPageIndex++;
                         }
@@ -15330,7 +15350,7 @@ License: https://jqwidgets.com/license/
                 if ((rows.length == 0 || rows.length < this.pagesize) && !this.pageable && this.virtualmode) {
                     currentPageIndex = rows.length;
                     var startlength = rows.length;
-                    for (var i = this.pagesize * this.pagenum; i < this.pagesize * (1 + this.pagenum) - startlength; i++) {
+                    for (var i = currentRowIndex; i < lastRowIndex - startlength; i++) {
                         var item = {};
                         item.boundindex = i + startlength;
                         item.visibleindex = i + startlength;

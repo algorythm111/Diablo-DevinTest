@@ -199,12 +199,15 @@
 
                                         <div ng-if="filter.filterType === 'DropDown'">
                                             <div class="col-sm-4">
-                                                <filter-dropdown filter-name="{{filter.filterName}}"
-                                                                 model="filter.selectedFilterItems"
-                                                                 options="filter.reportFilterItems"
-                                                                 select-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="{{filter.filterName}}-dropdown">{{filter.filterName | uppercase}}</label>
+                                                    <select name="{{filter.filterName}}" ng-model="filter.selectedFilterItems" class="form-control input-sm"
+                                                            id="{{filter.filterName}}-dropdown" element-modifier="inputValModifier" ng-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)"
+                                                            ng-options="item as item.value for item in filter.reportFilterItems">
+                                                        <option value="" disabled>-- Choose --</option>
+                                                    </select>
 
-                                                </filter-dropdown>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

@@ -37,6 +37,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Configuration;
 using System.Globalization;
 using System.Linq;
 using EM.BusinessLogic.Enums;
@@ -895,9 +896,9 @@ namespace EM.Entities.Repositories
             {
                 case (int)RoleEnum.Stock_Option_Admin:
                     entities = query1
-                        .Where(x => x.RoleId == (int)RoleEnum.Stock_Option_Admin 
-                                    || x.RoleId == (int)RoleEnum.Batch_Reporting_Only 
-                                    || x.RoleId == (int)RoleEnum.ESPP_Plan_Admin 
+                        .Where(x => x.RoleId == (int)RoleEnum.Stock_Option_Admin
+                                    || x.RoleId == (int)RoleEnum.Batch_Reporting_Only
+                                    || x.RoleId == (int)RoleEnum.ESPP_Plan_Admin
                                     || x.RoleId == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN)
                         .OrderByDescending(x => x.JobId);
                     break;
@@ -948,7 +949,7 @@ namespace EM.Entities.Repositories
             {
                 if (Directory.Exists(fileName))
                 {
-                    allFiles = Directory.GetFiles(fileName, "*.*");
+                    allFiles = Directory.GetFiles(fileName, "*.*", SearchOption.AllDirectories);
                     allFiles = allFiles.Select(x => x.ToUpper()).ToArray();
                 }
 
@@ -1587,8 +1588,15 @@ namespace EM.Entities.Repositories
 
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
 
+            if (batchReport != null)
+            {
+                var internalpath = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
+
+                fileName = batchReport.Path.First().Replace(internalpath, deploymentInfo.KeyValue + "\\" ) + "\\";
+            }
+
 #if DEBUG
-      //      fileName = "C:\\Temp\\LocalBRSOutput\\";
+            //      fileName = "C:\\Temp\\LocalBRSOutput\\";
 #endif
 
             if (fileType == 1)
@@ -3512,6 +3520,9 @@ namespace EM.Entities.Repositories
         public ISaveResult RunStandardReport(string sessionId, int roleId, int userId, int companyId,
             ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
         {
+            // folder for temporary run standard reports
+            var reportTypeFolder = "\\_RunStandardTemp";
+
             var result = new ReportResult
             {
                 Report = new Report(roleId, userId, filterGraph.ReportCode, companyId, filterGraph.IsSummary,
@@ -3562,7 +3573,7 @@ namespace EM.Entities.Repositories
             var batch = new BatchReport
             {
                 CompanyId = companyId,
-                DestinationFolder = $"{reportFolder}{clientCompanyId}",
+                DestinationFolder = $"{reportFolder}{clientCompanyId}{reportTypeFolder}",
                 UserId = userId,
                 RoleId = roleId,
                 RunBatchOnce = true,
@@ -3770,7 +3781,7 @@ namespace EM.Entities.Repositories
                     result.Report.ReportOrderBy += " order by ";
                     var orderByList =
                         sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER.IndexOf("D") >= 0 ? " desc" : " asc"))
-//                        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER == "D" ? " desc" : " asc"))
+                            //                        sqlColumn.Select(column => column.SQLCOLUMNNAME + (column.SORTORDER == "D" ? " desc" : " asc"))
                             .ToList();
                     result.Report.ReportOrderBy += string.Join(", ", orderByList);
                 }
@@ -3954,7 +3965,7 @@ namespace EM.Entities.Repositories
 
             result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters);
 
-          
+
 
             // using (var ctx = context.Database.Connection)
             // {
@@ -3985,6 +3996,7 @@ namespace EM.Entities.Repositories
             }
 
             result.Report.Name = emsReport.REPORTNAME;
+            result.Report.SubCategory = emsReport.SUBCATEGORYID.ToString();
             result.Report.Title = emsReport.REPORTTITLE;
             result.Report.Description = emsReport.REPORTDESCRIPTION;
             result.Report.ReportType = "standard";
@@ -4061,7 +4073,7 @@ namespace EM.Entities.Repositories
                 result.Report.ReportOrderBy += " order by ";
                 var orderByList =
                     sqlColumn.Select(column => column.SqlColumnName + (column.SortOrder.IndexOf("D") >= 0 ? " desc" : " asc"))
-                    //sqlColumn.Select(column => column.SqlColumnName + (column.SortOrder == "D" ? " desc" : " asc"))
+                        //sqlColumn.Select(column => column.SqlColumnName + (column.SortOrder == "D" ? " desc" : " asc"))
                         .ToList();
                 result.Report.ReportOrderBy += string.Join(", ", orderByList);
             }
@@ -4350,7 +4362,7 @@ namespace EM.Entities.Repositories
             result.Report.IsCcsv = filterGraph.IncludeCCSV;
             result.Report.IsHtml = filterGraph.IncludeHTML;
             result.Report.IsXlsx = filterGraph.IncludeXLSX;
-            result.Report.IsTsv = filterGraph.IncludeTXT; 
+            result.Report.IsTsv = filterGraph.IncludeTXT;
             result.Report.ProcessingOrder = 1;
             result.Report.IsPdf = true;
             result.Report.PdfFileName = $"{result.Report.ReportCode}.pdf";
@@ -4389,7 +4401,7 @@ namespace EM.Entities.Repositories
             }
 
             SaveFilterStringForReportHeader(sessionId, result.Report.ReportCode, result.SelectedParameters);
-            
+
             // create batch
 
             var batchEntry = new BatchReportEntry(result.Report);
@@ -4999,7 +5011,7 @@ namespace EM.Entities.Repositories
                                                        "P_PARAMFROMDATE => :InParamFromDate, " +
                                                        "P_PARAMTODATE => :InParamToDate);" +
                                                        "END;", parameters);
-            
+
                     if (!report.IsBirtReport) continue;
 
                     parameters = BuildParametersForReportFilter(param, sessionId, reportCode);
@@ -5115,7 +5127,7 @@ namespace EM.Entities.Repositories
                  new OracleParameter("P_COMPANYID", OracleDbType.Varchar2, ParameterDirection.Input).Value = companyId,
                     new OracleParameter("P_USERID", OracleDbType.Int32, ParameterDirection.Input).Value = userId,
                     new OracleParameter("P_ROLEID", OracleDbType.Int32, ParameterDirection.Input).Value = roleId,
-                    
+
                 new OracleParameter("P_REPORTTITLE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
                     customReport.ReportTitle,
                 new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
@@ -5173,27 +5185,6 @@ namespace EM.Entities.Repositories
                     new OracleParameter("P_USERID", OracleDbType.Int32, ParameterDirection.Input).Value = userId,
                     new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value = customReport.UserCode,
                     new OracleParameter("P_JSON", OracleDbType.Clob, ParameterDirection.Input).Value = customReport.InteractiveJSON,
-
-                };
-        }
-
-        //Added by Shravan 4-Oct-18 for saving(update) interactive report customized json
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="param"></param>
-        /// <param name="sessionId"></param>
-        /// <param name="reportCode"></param>
-        /// <returns></returns>
-        private object[] BuildParametersForUpdateInteractiveReportJSONdata(CustomInteractiveReport customReport, int companyId,
-            int userId)
-        {
-            return new[]
-                {
-                  //  new OracleParameter("P_COMPANYID", OracleDbType.Int32, ParameterDirection.Input).Value = companyId,
-                    new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value = customReport.ReportCode,
-                    new OracleParameter("P_REPORTTITLE", OracleDbType.Varchar2, ParameterDirection.Input).Value = customReport.ReportTitle,
-                    new OracleParameter("P_INTERACTIVEDATA", OracleDbType.Clob, ParameterDirection.Input).Value = customReport.InteractiveJSON,
 
                 };
         }
@@ -6840,25 +6831,23 @@ namespace EM.Entities.Repositories
             }
             else
             {
-                var intrParametersForUpdate = BuildParametersForUpdateInteractiveReportJSONdata(customReport, companyId, userId);
+                var emsReport = context.EMS_REPORTS.FirstOrDefault(x => x.REPORTCODE == customReport.ReportCode);
+                if (emsReport != null)
+                {
+                    emsReport.INTERACTIVEDATA = customReport.InteractiveJSON;
+                    emsReport.REPORTTITLE = customReport.ReportTitle;
+                    emsReport.REPORTNAME = customReport.ReportTitle;
+                    emsReport.SUBCATEGORYID = customReport.ReportSubCategory;
+                }
 
                 try
                 {
-                    //Create a new report in EMS_REPORT table
-                    context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_UPDATE_CUSTOM_REPORT(" +
-                                                       //  "P_COMPANYID => :P_COMPANYID, " +
-                                                       "P_REPORTCODE => :P_REPORTCODE, " +
-                                                       "P_REPORTTITLE => :P_REPORTTITLE, " +
-                                                       "P_INTERACTIVEDATA => :P_INTERACTIVEDATA" +
-                                                       ");" +
-                                                       "END;", intrParametersForUpdate);
-
-
+                    result.RecordsChanged += context.SaveChanges();
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error saving params into temp table " + ex.Message);
-                    result.Errors.Add(ex.Message);
+                    Log.Error("Error updating custom interactive report: " + ex.Message);
+                    result.Errors.Add("Database error during save operation.");
                 }
             }
             return result;
