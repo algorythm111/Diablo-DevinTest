@@ -87,6 +87,34 @@
                 filters = vm.filters;
             }
 
+            if (filters) {
+                if (filters.hasOwnProperty("transdate")) {
+                    switch (filters.transdate.length) {
+                        case 1:
+                            if (filters.transdate[0] === "" ||
+                                filters.transdate[0] === null ||
+                                angular.isUndefined(filters.transdate[0])) {
+                                delete filters.transdate;
+                            }
+                        break;
+                        default:
+                            if (filters.transdate[0] === "" ||
+                                filters.transdate[0] === null ||
+                                angular.isUndefined(filters.transdate[0])) {
+                                filters.transdate[0] = null;
+                            }
+                            if (filters.transdate[1] === "" ||
+                                filters.transdate[1] === null ||
+                                angular.isUndefined(filters.transdate[1])) {
+                                filters.transdate[1] = null;
+                            }
+                            if (filters.transdate[0] === null && filters.transdate[1] === null) {
+                                delete filters.transdate;
+                            }
+                    }
+                }
+            }
+
             var promise = vm.service.loadAuditRecords(vm.service.rootNodeId || vm.service.activeTab.nodeId, vm.service.activeTab.nodeId, pageSize, pageNum, filters, sort);
             promise.then(function (results) {
                 uiAlertsService.clearAlerts();
@@ -215,19 +243,19 @@
                     if (keyVal[0] === "transdate") {
                         var tempArr = [];
                         if (keyVal[1].hasOwnProperty("0")) {
-                            tempArr.push(keyVal[1][0] && keyVal[1][0].toLocaleString());
+                            tempArr.push(keyVal[1][0] && keyVal[1][0]);
                         } else {
                             tempArr.push(null);
                         }
                         if (keyVal[1].hasOwnProperty("1")) {
-                            tempArr.push(keyVal[1][1] && keyVal[1][1].toLocaleString());
+                            tempArr.push(keyVal[1][1] && keyVal[1][1]);
                         } else {
                             tempArr.push(null);
                         }
                         vm.filters[keyVal[0]] = tempArr;
                     } else {
                         if (keyVal[0].indexOf('date') >= 0 && keyVal[1]) {
-                            temp = keyVal[1].toLocaleDateString();
+                            temp = keyVal[1];
                         } else {
                             temp = keyVal[1];
                         }

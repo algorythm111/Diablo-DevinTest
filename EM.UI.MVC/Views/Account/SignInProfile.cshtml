@@ -7,7 +7,7 @@
     Layout = "";
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
     var isBamlEnv = companyName.ToLower() == "baml";
-    var isTdaEnv = BrandingHelper.IsTdaBrand(companyName.ToLower());
+    var isTdaEnv = BrandingHelper.IsTdaBrand();
 }
 
 <!DOCTYPE html>
