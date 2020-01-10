@@ -27,6 +27,7 @@ using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
 using Syncfusion.DocToPDFConverter;
 using Syncfusion.Pdf;
+using System.Data.Entity;
 
 
 namespace EM.Entities.Repositories
@@ -1746,33 +1747,23 @@ namespace EM.Entities.Repositories
         private List<ActivationNoticeType> GetActivationNoticeTypes(int companyId)
         {
             //which group does this type belong to - is this feature enabled for company or not
+            List<ActivationNoticeType> activationNoticeTypes = new List<ActivationNoticeType>();
 
-            var result =
-                context.NOTIFICATION_TYPES
-                .Where(n => n.SYSTEMTYPE != "Y" && _featureRepository.IsFeatureEnabled((int)n.NOTIFICATION_GROUP.FEATUREID, companyId).Enabled == true).Select(
-                        a =>
-                            new ActivationNoticeType
-                            {
-                                typeid = (int)a.TYPEID,
-                                typecode = a.TYPECODE,
-                                typename = a.NAME
-                            }).OrderBy(a => a.typename).ToList();
+            foreach (NOTIFICATION_TYPE type in context.NOTIFICATION_TYPES.Include(n => n.NOTIFICATION_GROUP))
+            {
+                if(type.SYSTEMTYPE != "Y" && _featureRepository.IsFeatureEnabled((int)type.NOTIFICATION_GROUP.FEATUREID, companyId).Enabled == true)
+                {
+                    var activationNoticeType = new ActivationNoticeType()
+                    {
+                        typeid = (int)type.TYPEID,
+                        typecode = type.TYPECODE,
+                        typename = type.NAME
+                    };
+                    activationNoticeTypes.Add(activationNoticeType);
+                }
+            }
 
-
-
-            //var result =
-            //    context.NOTIFICATION_TYPES.Where(n => n.SYSTEMTYPE != "Y").Select(
-            //            a =>
-            //                new ActivationNoticeType
-            //                {
-            //                    typeid = (int)a.TYPEID,
-            //                    typecode = a.TYPECODE,
-            //                    typename = a.NAME
-            //                }).OrderBy(a => a.typename).ToList();
-
-
-            return !result.Any() ? new List<ActivationNoticeType>() : result;
-
+            return activationNoticeTypes;
         }
 
         private List<ActivationNoticeTypeTemplate> GetActivationNoticeTypeTemplates()
