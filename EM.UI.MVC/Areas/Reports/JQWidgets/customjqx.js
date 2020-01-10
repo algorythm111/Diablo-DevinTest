@@ -1284,19 +1284,27 @@ var subModuleG = (function (jqxGrid, window) {
             var style = document.createElement('style');
             style.type = 'text/css';
             style.id = customSaveState.customJqxState.format[i].elName;
-            style.innerHTML += ".jqx-grid-column-" + customSaveState.customJqxState.format[i].elName + '{ font-family:' + customSaveState.customJqxState.format[i].style['fontfamily'] + ';font-weight: ' + customSaveState.customJqxState.format[i].style['fontweight'] + ';font-style:' + customSaveState.customJqxState.format[i].style['fontstyle'] + '; text-decoration-line:' + customSaveState.customJqxState.format[i].style['textdecorationline'] + '; background-color:#' + customSaveState.customJqxState.format[i].style['backgroundcolor'] + '; color:#' + customSaveState.customJqxState.format[i].style['color'] + ';font-size:' + customSaveState.customJqxState.format[i].style['fontsize'] + 'px;} ';
-            document.getElementsByTagName('head')[0].appendChild(style);
+            if (style.id === 'aggr-cell') {
+                style.innerHTML = ".jqx-grid-aggr-cell" + '{ font-family:' + customSaveState.customJqxState.format[i].style['fontfamily'] + '!important;font-weight: ' + customSaveState.customJqxState.format[i].style['fontweight'] + '!important;font-style:' + customSaveState.customJqxState.format[i].style['fontstyle'] + '!important; text-decoration-line:' + customSaveState.customJqxState.format[i].style['textdecorationline'] + '!important; background-color:#' + customSaveState.customJqxState.format[i].style['backgroundcolor'] + '!important; color:#' + customSaveState.customJqxState.format[i].style['color'] + '!important;font-size:' + customSaveState.customJqxState.format[i].style['fontsize'] + 'px !important;} ';
+                document.getElementsByTagName('head')[0].appendChild(style);
+            }
+            else {
+                style.innerHTML += ".jqx-grid-column-" + customSaveState.customJqxState.format[i].elName + '{ font-family:' + customSaveState.customJqxState.format[i].style['fontfamily'] + ';font-weight: ' + customSaveState.customJqxState.format[i].style['fontweight'] + ';font-style:' + customSaveState.customJqxState.format[i].style['fontstyle'] + '; text-decoration-line:' + customSaveState.customJqxState.format[i].style['textdecorationline'] + '; background-color:#' + customSaveState.customJqxState.format[i].style['backgroundcolor'] + '; color:#' + customSaveState.customJqxState.format[i].style['color'] + ';font-size:' + customSaveState.customJqxState.format[i].style['fontsize'] + 'px;} ';
+                document.getElementsByTagName('head')[0].appendChild(style);
+            }
         }
 
         for (var i = 0; i < customSaveState.customJqxState.format.length; i++) {
-            ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.format[i].elName, 'cellclassname', 'jqx-grid-column-' + customSaveState.customJqxState.format[i].elName);
-            subModuleG.objfontcellclass = {};
-            subModuleG.objfontcellclass["datafield"] = customSaveState.customJqxState.format[i].elName;
-            subModuleG.objfontcellclass["title"] = customSaveState.customJqxState.format[i].elName;
-            subModuleG.objfontcellclass["value"] = "";
-            subModuleG.objfontcellclass["cellclassname"] = 'jqx-grid-column-' + customSaveState.customJqxState.format[i].elName;
-            subModuleG.objfontcellclass["chkcolumnstyleorconditionalstyle"] = true;
-            subModuleG._setFontcellclass(subModuleG.objfontcellclass, subModuleG.arrytemprowcellclass)
+            if (customSaveState.customJqxState.format[i].elName != 'aggr-cell') {
+                ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.format[i].elName, 'cellclassname', 'jqx-grid-column-' + customSaveState.customJqxState.format[i].elName);
+                subModuleG.objfontcellclass = {};
+                subModuleG.objfontcellclass["datafield"] = customSaveState.customJqxState.format[i].elName;
+                subModuleG.objfontcellclass["title"] = customSaveState.customJqxState.format[i].elName;
+                subModuleG.objfontcellclass["value"] = "";
+                subModuleG.objfontcellclass["cellclassname"] = 'jqx-grid-column-' + customSaveState.customJqxState.format[i].elName;
+                subModuleG.objfontcellclass["chkcolumnstyleorconditionalstyle"] = true;
+                subModuleG._setFontcellclass(subModuleG.objfontcellclass, subModuleG.arrytemprowcellclass)
+            }
         }
 
         for (var i = 0; i < customSaveState.customJqxState.headformat.length; i++) {
@@ -7739,6 +7747,7 @@ var subModuleJ = (function (jqxGrid, window) {
         //Initialize component
         ctrls.ff_btntable.jqxRadioButton({ groupName: 'fontstyle', width: 120, height: 25 });
         ctrls.ff_btncolumn.jqxRadioButton({ groupName: 'fontstyle', width: 120, height: 25 });
+        ctrls.ff_btnaggrtotal.jqxRadioButton({ groupName: 'fontstyle', width: 120, height: 25 });
         //   ctrls.ff_drpFont.jqxDropDownList({ source: sourcefontfamily, width: 150, height: 32 });
         //   ctrls.ff_drpsize.jqxDropDownList({ source: sourcefontsize, width: 150, height: 32 });
         if (srcId == 'ff_conditionformatpreview') {
@@ -8176,6 +8185,80 @@ var subModuleJ = (function (jqxGrid, window) {
             previousstyle = "";
         }
     }
+
+    var _setDefaultFontAndFillStyle = function (ctrls) {
+        ctrls.ff_drpFont.jqxDropDownList('selectItem', _defaultFontSetting['fontfamily']);
+        ctrls.ff_drpsize.jqxDropDownList('selectItem', _defaultFontSetting['fontsize']);
+        ctrls.ff_fontColor.jqxColorPicker('setColor', _defaultFontSetting['color']);
+        tContent = "<div style='text-shadow: none; position: relative; padding-bottom: 2px; margin-top: 8px;'>" + _defaultFontSetting['backgroundcolor'] + "</div>";
+        ctrls.ff_drpBackBtn.jqxDropDownButton('setContent', tContent);
+        ctrls.ff_bold.css('background-color', '#fff');
+        ctrls.ff_bold.css('color', '#333');
+        popupboldcount = 0;
+        ctrls.ff_italic.css('background-color', '#fff');
+        ctrls.ff_italic.css('color', '#333');
+        popupItaliccount = 0;
+        ctrls.ff_underline.css('background-color', '#fff');
+        ctrls.ff_underline.css('color', '#333');
+        popupunderlinecount = 0;
+        ctrls.ff_previewbox.css({
+            "font-family": _defaultFontSetting['fontfamily'],
+            "font-size": _defaultFontSetting['fontsize'],
+            "color": _defaultFontSetting['color'],
+            "background-color": _defaultFontSetting['backgroundcolor'] == "White/Gray" ? "white" : _defaultFontSetting['backgroundcolor'],
+            "font-weight": _defaultFontSetting['fontweight'],
+            "font-style": _defaultFontSetting['fontstyle'],
+            "text-decoration-line": _defaultFontSetting['textdecorationline']
+        });
+    }
+
+    var _setCustomFontAndFillStyle = function (ctrls, selectedFormat) {
+        ctrls.ff_drpFont.jqxDropDownList('selectItem', selectedFormat.style.fontfamily);
+        ctrls.ff_drpsize.jqxDropDownList('selectItem', selectedFormat.style.fontsize);
+        ctrls.ff_fontColor.jqxColorPicker('setColor', selectedFormat.style.color);
+        if (selectedFormat.style.backgroundcolor !== "White/Gray") {
+            ctrls.ff_backColor.jqxColorPicker('setColor', selectedFormat.style.backgroundcolor);
+        } else {
+            tContent = "<div style='text-shadow: none; position: relative; padding-bottom: 2px; margin-top: 8px;'>" + _currentDefaultFontSetting['backgroundcolor'] + "</div>";
+            ctrls.ff_drpBackBtn.jqxDropDownButton('setContent', tContent);
+        }
+        if (selectedFormat.style.fontweight != '' && selectedFormat.style.fontweight != 'normal') {
+            ctrls.ff_bold.css('background-color', '#ff7130');
+            ctrls.ff_bold.css('color', '#fff');
+            popupboldcount = 1;
+        } else {
+            ctrls.ff_bold.css('background-color', '#fff');
+            ctrls.ff_bold.css('color', '#333');
+            popupboldcount = 0;
+        }
+        if (selectedFormat.style.fontstyle != '' && selectedFormat.style.fontstyle != 'normal') {
+            ctrls.ff_italic.css('background-color', '#ff7130');
+            ctrls.ff_italic.css('color', '#fff');
+            popupItaliccount = 1;
+        } else {
+            ctrls.ff_italic.css('background-color', '#fff');
+            ctrls.ff_italic.css('color', '#333');
+            popupItaliccount = 0;
+        }
+        if (selectedFormat.style.textdecorationline != '' && selectedFormat.style.textdecorationline != 'none') {
+            ctrls.ff_underline.css('background-color', '#ff7130');
+            ctrls.ff_underline.css('color', '#fff');
+            popupunderlinecount = 1;
+        } else {
+            ctrls.ff_underline.css('background-color', '#fff');
+            ctrls.ff_underline.css('color', '#333');
+            popupunderlinecount = 0;
+        }
+        ctrls.ff_previewbox.css({
+            "font-family": selectedFormat.style['fontfamily'],
+            "font-size": selectedFormat.style['fontsize'],
+            "color": selectedFormat.style['color'],
+            "background-color": selectedFormat.style['backgroundcolor'] == "White/Gray" ? "white" : selectedFormat.style['backgroundcolor'],
+            "font-weight": selectedFormat.style['fontweight'],
+            "font-style": selectedFormat.style['fontstyle'],
+            "text-decoration-line": selectedFormat.style['textdecorationline']
+        });
+    } 
 
     /***** Computed Column Context Menu *****/
     /* Set initial option for function names */
@@ -11361,11 +11444,19 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.ff_btntable.off('change').on('change', function (event) {
             if (event.args.checked) {
                 _currentFontSetting.applyToSrc = "table";
+                setCurrentFontSetting(ctrls, "table");
             }
         });
         ctrls.ff_btncolumn.off('change').on('change', function (event) {
             if (event.args.checked) {
                 _currentFontSetting.applyToSrc = "column";
+                setCurrentFontSetting(ctrls, "column");
+            }
+        });
+        ctrls.ff_btnaggrtotal.off('change').on('change', function (event) {
+            if (event.args.checked) {
+                _currentFontSetting.applyToSrc = "aggrtotal";
+                setCurrentFontSetting(ctrls, "aggrtotal");
             }
         });
         ctrls.ff_innerPopup.on('click', function () {
@@ -11478,6 +11569,24 @@ var subModuleJ = (function (jqxGrid, window) {
             CustomJQX.initJQXGrid(newLoadData, true);
         });
 
+    }
+
+    function setCurrentFontSetting(ctrls, applyToSrc) {
+        var customState = CustomJQX.getCustomSaveStateObj();
+        var arr = customState.customJqxState.format;
+        var findex;
+        if (applyToSrc !== "aggrtotal") {
+            findex = arr.findIndex(function (t) { return t.elName === CustomJQX.columnheadercell; });
+        }
+        else {
+            findex = arr.findIndex(function (t) { return t.elName === 'aggr-cell'; });
+        }
+        if (findex != -1) {
+            _setCustomFontAndFillStyle(ctrls, arr[findex]);
+        }
+        else {
+            _setDefaultFontAndFillStyle(ctrls);
+        }
     }
 
     /* Common Functions */
@@ -11689,7 +11798,7 @@ var subModuleJ = (function (jqxGrid, window) {
             $("#grid").jqxGrid('endupdate');
             CustomJQX.setCustomSaveStateObj(customState);
 
-        } else {
+        } else if (_currentFontSetting.applyToSrc == "column") {
 
             if (tempFormat_table.style['color'] == '') {
                 setFontCol = '';
@@ -11754,6 +11863,58 @@ var subModuleJ = (function (jqxGrid, window) {
             CustomJQX.setCustomSaveStateObj(customState);
             checkDNRStatus(CustomJQX.columnheadercell, ctrls);
 
+        }
+        else {
+            tempFormat_table.applyToSrc = 'aggrtotal';
+
+            if (tempFormat_table.style['color'] == '') {
+                setFontCol = '';
+            } else {
+                setFontCol = 'color:#' + tempFormat_table.style['color'].replace('#', '') + ' !important';
+            }
+            if (tempFormat_table.style['backgroundcolor'] == '') {
+                setBackCol = '';
+            } else if (tempFormat_table.style['backgroundcolor'] == 'White/Gray') {
+                setBackCol = 'background-color:#e8e8e8 !important';
+            } else {
+                setBackCol = 'background-color:#' + tempFormat_table.style['backgroundcolor'] + ' !important';
+            }
+
+            $("#grid").jqxGrid('beginupdate');
+            tempFormat_table.elName = 'aggr-cell';
+            tempFormat_table.className = 'jqx-grid-aggr-cell';
+            var style = document.createElement('style');
+            style.type = 'text/css';
+            style.innerHTML = ".jqx-grid-aggr-cell" + '{ font-family:' + tempFormat_table.style['fontfamily'] + ' !important;font-weight: ' + tempFormat_table.style['fontweight'] + ' !important;font-style:' + tempFormat_table.style['fontstyle'] + '!important;text-decoration-line:' + tempFormat_table.style['textdecorationline'] + '!important;' + setBackCol + '; ' + setFontCol + ';font-size:' + tempFormat_table.style['fontsize'] + 'px !important;}';
+            document.getElementsByTagName('head')[0].appendChild(style);
+            var arr = customState.customJqxState.format;
+            var findex;
+            if (/*@cc_on!@*/false || !!document.documentMode) {
+                findex = arr.indexOf(arr.filter(function (t) { return t.elName === 'aggr-cell'; })[0]);
+            } else {
+                findex = arr.findIndex(function (t) { return t.elName === 'aggr-cell'; });
+            }
+            var h = {}
+            if (findex == -1) {
+                arr.push(tempFormat_table);
+            }
+            else {
+                h.style = {};
+                h.style.fontfamily = tempFormat_table.style.fontfamily;
+                h.style.fontweight = tempFormat_table.style.fontweight;
+                h.style.fontstyle = tempFormat_table.style.fontstyle;
+                h.style.textdecorationline = tempFormat_table.style.textdecorationline;
+                h.style.color = tempFormat_table.style.color;
+                h.style.backgroundcolor = tempFormat_table.style.backgroundcolor;
+                h.style.fontsize = tempFormat_table.style.fontsize;
+                arr[findex].className = 'jqx-grid-aggr-cell';
+                arr[findex].applyToSrc = 'aggrtotal';
+                arr[findex].style = h.style;
+            }
+            $('#grid').jqxGrid('setcolumnproperty', 'aggr-cell', 'cellclassname', 'jqx-grid-aggr-cell');
+            $("#grid").jqxGrid('endupdate');
+            CustomJQX.setCustomSaveStateObj(customState);
+            checkDNRStatus('aggr-cell', ctrls);
         }
         subModuleG._applyconditionformat(ctrls, true);
         ctrls.grid.jqxGrid('hideloadelement');
@@ -12363,7 +12524,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
     var createfontformatpopup = function () {
         var _appendHTML = '';
-        _appendHTML = '<div style="display: none;" id="jqxstylepopup"><div id="divstylepopup"><div> <!--img width="14" height="14" src="./styles/images/help.png" alt="" /--> Font and Fill</div><div class="sty_popbox"><div id="div3"><div class="sty_font_size" id="div4"><div class="sty_font_label"><div>Font:</div><div><div id="jqxfontdropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontName" value="Default" /></div></div></div><div class="sty_font_ctrl"><div>Size:</div><div><div id="jqxsizedropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontSize" value="Default" /></div></div></div></div><div class="sty_font_size" id="div1"><div class="sty_colorpicker"><div>Font Color:</div><div><div id="fontdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxfontcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontColor" value="Default" /></div></div></div><div class="sty_colorpicker side_r"><div>Background Color:</div><div><div id="backcdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxbackgroundcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoBackColor" value="Default" /></div></div></div></div><div class="sty_font_size"><div class="sty_bold_box"><div> <input type="button" class="btnSquare" id="btnBold" value="B" /> <input type="button" class="btnSquare" id="btnItalic" value="I" /> <input type="button" class="btnSquare" id="btnunderline" value="U" /></div></div><div class="sty_applyto"><div><div class="sty_col" id="jqxrbntable"> Apply to Table</div><div class="sty_col" id="jqxrbncolumn"> Apply to Column</div></div></div></div><div class="sty_font_size"><div class="sty_preview_box"><div><div id="divpreviewtext">Preview</div></div></div></div><div class="sty_font_size"><div style="float:right; margin-top:10px; margin-bottom:10px;"><div> <input type="button" id="btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="btncancelstyle" value="Cancel" /></div></div></div></div></div></div></div>';
+        _appendHTML = '<div style="display: none;" id="jqxstylepopup"><div id="divstylepopup"><div> <!--img width="14" height="14" src="./styles/images/help.png" alt="" /--> Font and Fill</div><div class="sty_popbox"><div id="div3"><div class="sty_font_size" id="div4"><div class="sty_font_label"><div>Font:</div><div><div id="jqxfontdropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontName" value="Default" /></div></div></div><div class="sty_font_ctrl"><div>Size:</div><div><div id="jqxsizedropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontSize" value="Default" /></div></div></div></div><div class="sty_font_size" id="div1"><div class="sty_colorpicker"><div>Font Color:</div><div><div id="fontdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxfontcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontColor" value="Default" /></div></div></div><div class="sty_colorpicker side_r"><div>Background Color:</div><div><div id="backcdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxbackgroundcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoBackColor" value="Default" /></div></div></div></div><div class="sty_font_size"><div class="sty_bold_box"><div> <input type="button" class="btnSquare" id="btnBold" value="B" /> <input type="button" class="btnSquare" id="btnItalic" value="I" /> <input type="button" class="btnSquare" id="btnunderline" value="U" /></div></div><div class="sty_applyto"><div><div class="sty_col" id="jqxrbntable"> Apply to Table</div><div class="sty_col" id="jqxrbncolumn"> Apply to Column</div><div class="sty_col" id="jqxrbnaggrtotal"> Apply to Aggregation total</div></div></div></div><div class="sty_font_size"><div class="sty_preview_box"><div><div id="divpreviewtext">Preview</div></div></div></div><div class="sty_font_size"><div style="float:right; margin-top:10px; margin-bottom:10px;"><div> <input type="button" id="btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="btncancelstyle" value="Cancel" /></div></div></div></div></div></div></div>';
         $('body').append(_appendHTML);
     }
 
@@ -12487,8 +12648,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         self.ff_italic = $('#btnItalic');
         self.ff_underline = $('#btnunderline');
         self.ff_previewbox = $("#divpreviewtext");
-        self.ff_btntable = $("#jqxrbntable")
+        self.ff_btntable = $("#jqxrbntable");
         self.ff_btncolumn = $("#jqxrbncolumn");
+        self.ff_btnaggrtotal = $("#jqxrbnaggrtotal");
         self.ff_drpFont = $('#jqxfontdropdown');
         self.ff_drpsize = $('#jqxsizedropdown');
         self.ff_drpFontBtn = $("#fontdropDownButton");
