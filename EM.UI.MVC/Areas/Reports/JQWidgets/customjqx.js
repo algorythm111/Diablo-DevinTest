@@ -1510,7 +1510,7 @@ var subModuleG = (function (jqxGrid, window) {
     var _createElementsSortingpopup = function (ctrls) {
         ctrls.sg_popup.jqxWindow({
             maxWidth: 560, minWidth: 250, height: 'auto', width: 560,
-            position: 'center', resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
+            resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
             initContent: function () {
                 ctrls.sg_btnok.jqxButton({
                     width: '65px'
@@ -1553,7 +1553,7 @@ var subModuleG = (function (jqxGrid, window) {
         };
         _gdataAdaptersorting = new $.jqx.dataAdapter(sourcesorting);
         if (_gchkgroupheader.length == 0) {
-            createSortingGrouping(0, 0, '', '', '', false,false, _gdataAdaptersorting, ctrls);
+            createSortingGrouping(0, 0, '', '', '', false, false, _gdataAdaptersorting, ctrls);
         }
         else {
             var displayelmentid = 0;
@@ -1561,7 +1561,7 @@ var subModuleG = (function (jqxGrid, window) {
                 if (_gchkgroupheader[i]["chkremoveoradd"] == "Remove") {
                     if (_gchkgroupheader.length == 1) {
                         _gchkgroupheader.splice(i, 1);
-                        createSortingGrouping(0, 0, '', '', '', false,false, _gdataAdaptersorting, ctrls);
+                        createSortingGrouping(0, 0, '', '', '', false, false, _gdataAdaptersorting, ctrls);
                     }
                     else {
                         displayelmentid = displayelmentid - 1;
@@ -1577,8 +1577,8 @@ var subModuleG = (function (jqxGrid, window) {
             });
             _gcountsortingelements = displayelmentid;
         }
-
-    }
+        ctrls.sg_popup.jqxWindow({ position: 'center' });
+    };
 
     var getPagesSize = function (rows, groupname) {
         if (!groupname || !rows)
