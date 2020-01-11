@@ -27,6 +27,9 @@
         IsNamedExecutive,
         IsOver10PercentOwner,
         IsDirector,
-        SuspendAwardVestUponTerm
+        SuspendAwardVestUponTerm,
+        ProhibitEsppLongShares,
+        ProhibitOptionLongShares,
+        ProhibitRsLongShares
     }
 }
