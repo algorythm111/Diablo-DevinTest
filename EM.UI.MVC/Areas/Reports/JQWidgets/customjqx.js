@@ -767,15 +767,21 @@ var subModuleG = (function (jqxGrid, window) {
                     $.each(_gridMenuSource, function (i, el) {
                         jqxGridMenu.jqxMenu('setItemOpenDirection', el.id, 'left', 'down');
                     })
-                    jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuHeaderAlign', 'left', 'down');
+                    //jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuHeaderAlign', 'left', 'down');
                 } else {
                     leftpos = cposx;
                     $.each(_gridMenuSource, function (i, el) {
                         jqxGridMenu.jqxMenu('setItemOpenDirection', el.id, 'right', 'down');
                     })
-                    jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuHeaderAlign', 'right', 'down');
+                    //jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuHeaderAlign', 'right', 'down');
                 }
-                jqxGridMenu.jqxMenu('open', leftpos + 5 + scrollLeft, parseInt(event.args.originalEvent.clientY) + 5 + scrollTop);
+
+                var top = parseInt(event.args.originalEvent.clientY) + scrollTop;
+                if (top + jqxGridMenu.height() + 3 > $(window).height()) {
+                    top -= jqxGridMenu.height();
+                }
+
+                jqxGridMenu.jqxMenu('open', leftpos + scrollLeft, top);
 
                 // for checking whether the selected cell is in grouping list
                 checkGroupingState(CustomJQX.columnheadercell);
