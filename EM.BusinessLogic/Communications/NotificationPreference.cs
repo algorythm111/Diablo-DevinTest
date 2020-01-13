@@ -9,7 +9,6 @@ namespace EM.BusinessLogic.Communications
 {
     public class NotificationPreference : BaseEntity
     {
-        //public Preference ActivateCheckedOrSuspendUncheckedTheNotificationsYouHaveSelectedCheckedBelow { get; set; }
         public bool NotificationsEnabled { get; set; }
         public string DefaultFromAddress { get; set; }
         public bool EnableSendToParticipant { get; set; }

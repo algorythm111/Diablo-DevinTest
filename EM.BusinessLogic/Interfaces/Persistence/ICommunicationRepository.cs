@@ -38,7 +38,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult SaveNotification(Notification notification, int companyId, int userId);
         ISaveResult DeleteNotification(int companyId, int notificationListId);
         
-        NotificationPreference GetNotificationPreference(int companyId, int userId);
+        NotificationPreference GetNotificationPreference(int companyId);
         ISaveResult SaveNotificationPreference(NotificationPreference notificationPreference, int companyId, int userId);
 
         ISaveResult UpdateGrantActionStatusForRs(int awardId, int companyId, int specialInstructionsCode, int statusCode, int userId);

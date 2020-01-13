@@ -971,9 +971,8 @@ namespace EM.Entities.Repositories
         /// Get notification preference for a company
         /// </summary>
         /// <param name="companyId"></param>
-        /// <param name="userId"></param>
         /// <returns></returns>
-        public NotificationPreference GetNotificationPreference(int companyId, int userId)
+        public NotificationPreference GetNotificationPreference(int companyId)
         {
             var result = new NotificationPreference();
             var company = context.BS__EMS_COMPANIES.FirstOrDefault(a => a.COMPANYID == companyId);
@@ -1040,6 +1039,8 @@ namespace EM.Entities.Repositories
                     preference.ENABLESENDTOPARTICIPANT = notificationPreference.EnableSendToParticipant ? "Y" : "N";
                     preference.ENABLESENDTOROLE = notificationPreference.EnableSendToRole ? "Y" : "N";
                     preference.ENABLESENDTOEMAIL = notificationPreference.EnableSendToEmail ? "Y" : "N";
+                    preference.LASTMODUSERID = userId;
+                    preference.LASTMODDATETIME = DateTime.Now;
                 }
 
 
