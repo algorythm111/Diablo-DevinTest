@@ -592,7 +592,7 @@ namespace EM.Services.Controllers
             {
                 Log.Error("Error while getting notification history", ex);
                 var errResult = new SaveResult();
-                errResult.Errors.Add("Error while mapping notification preference  dto to domain.");
+                errResult.Errors.Add("Error while getting notification history");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
 
