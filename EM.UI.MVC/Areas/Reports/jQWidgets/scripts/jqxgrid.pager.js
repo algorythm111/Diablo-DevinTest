@@ -853,6 +853,8 @@ License: https://jqwidgets.com/license/
                 else {
                     this.pagerdetails[0].innerHTML = totalrecords + this.gridlocalization.pagerrangestring + lastrecord + '-' + currentrecord;
                 }
+                
+                this.isLastPage = lastrecord == totalrecords;
 
                 if (currentrecord > lastrecord) {
                     this.gotoprevpage();
