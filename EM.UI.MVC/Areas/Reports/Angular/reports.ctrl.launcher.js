@@ -379,6 +379,16 @@
                     }
                 });
             }
+
+            if(filterName === "Report Type:") {
+                var reportTypeFilter = _.find(vm.reportService.reportFilterObj.filters, function (x) { return x.filterCode === "ReportType"; });
+                setTimeout(function() {
+                    var action = _.find(vm.actionList, function(action) { return action.displayName === "RUN STANDARD CLASSIC"});
+                    if(action) {
+                        action.disabled = reportTypeFilter && reportTypeFilter.selectedFilterItems.id === "custom";
+                    }
+                }, 100);
+            }
         };
 
         vm.actionList = [
@@ -604,7 +614,6 @@
                     });
                 }
             });
-
      }
    
 })();
