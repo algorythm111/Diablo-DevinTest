@@ -571,12 +571,26 @@ namespace EM.Tests.RepositoryTests
                 LASTMODDATETIME = DateTime.Today
             };
 
+            var eventLogs = new List<Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG>()
+            {
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Completed),
+                    SHARESSOLD = 222,
+                    SALEPRICE = 25,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                }
+            };
+
             var lotId = 1000063;
             var dbCtx = Substitute.For<IOracleContext>();
             var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
             uut.GetLot(lotId).Returns(lsLot);            
             uut.IsLongSharesEventFound(default, default, default).ReturnsForAnyArgs(true, false);
             uut.CreateLongSharesEventLog(lsLot, lsEventLog).Returns(999);
+            uut.GetRSSaleConfirmationEventLogs(lotId).Returns(eventLogs);
             uut.CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale).Returns(888);
             var actualResult = uut.RSSalesConfirmation(0, rsSaleConfRequest);
 
@@ -589,5 +603,55 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(expectedResult.confirmationResult[0].ResultDetail.Count, actualResult.confirmationResult[0].ResultDetail.Count);
         }
 
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetRSSaleConfirmationInfoTest()
+        {
+            var expectedTotalSharesSold = Convert.ToDecimal(404);
+            var expectedWeightedAverageSalePrice = Convert.ToDecimal(35.37);
+            var eventLogs = new List<Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG>()
+            {
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000064,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Confirmed),
+                    SHARESSOLD = 150,
+                    SALEPRICE = 34,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                },
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000064,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Confirmed),
+                    SHARESSOLD = 150,
+                    SALEPRICE = 37,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                },
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000064,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.RSSale),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Confirmed),
+                    SHARESSOLD = 104,
+                    SALEPRICE = 35,
+                    TRANSFERDATETIME = null,
+                    LASTMODUSERID = 5240484
+                }
+            };
+
+            var lotId = 1000064;
+            var dbCtx = Substitute.For<IOracleContext>();
+            var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
+            uut.GetRSSaleConfirmationEventLogs(lotId).Returns(eventLogs);
+            (decimal? totalSharesSold, decimal? weightedAverageSalePrice) = uut.GetRSSaleConfirmationInfo(lotId);
+
+            // assert
+            Assert.Equal(expectedTotalSharesSold, totalSharesSold);
+            Assert.Equal(expectedWeightedAverageSalePrice, weightedAverageSalePrice);
+        }
     }
 }

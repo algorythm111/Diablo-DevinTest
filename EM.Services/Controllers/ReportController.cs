@@ -1584,6 +1584,28 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Set type flags on all batch entries of batch report 
+        /// </summary>
+        /// <param name="batchReportId"></param>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("batch/{batchReportId:int}/types")]
+        [ResponseType(typeof(SaveResult))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage SaveBatchReportsTypes(int batchReportId, [FromBody]BatchReportTypesDTO dto)
+        {
+            ISaveResult result = _reportRepository.SaveBatchReportTypes(batchReportId, dto);
+
+            if (!result.Successful)
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+
+        /// <summary>
         /// 
         /// </summary>
         /// <param name="batchReportId"></param>
