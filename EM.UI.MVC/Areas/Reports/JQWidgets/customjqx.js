@@ -4771,7 +4771,7 @@ var subModuleG = (function (jqxGrid, window) {
     var _createaggregationpopup = function (ctrls) {
         ctrls.ag_popup.jqxWindow({
             maxWidth: 650, minHeight: 30, minWidth: 450, height: 'auto', width: 600,
-            position: 'center', resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
+            resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
             cancelButton: ctrls.ag_btncancel,
             initContent: function () {
                 ctrls.ag_btnok.jqxButton({
@@ -5411,6 +5411,7 @@ var subModuleG = (function (jqxGrid, window) {
             var chktempgroupelemets = 0;
             var totalgroupelements = 0;
             var displayelementid = 0;
+            var windowHeight = $(window).height();
             $.each(_gchkgroupheader, function (i, el) {
                 _gcountsortingelements = parseInt(_gchkgroupheader[i]["position"]);
                 if (_gchkgroupheader[i]["chkremoveoradd"] == "Add") {
@@ -5436,6 +5437,11 @@ var subModuleG = (function (jqxGrid, window) {
                 ctrls.sg_linkaddsort.hide();
             }
 
+            var top = windowHeight - ctrls.sg_popup.height() - 2;
+            var position = ctrls.sg_popup.position();
+            if (position.top > top) {
+                ctrls.sg_popup.jqxWindow('move', position.left, top);
+            }
         });
         ctrls.sg_btnok.off('click').on('click', function (event) {
             var chksgvalidation = false;
@@ -9980,8 +9986,8 @@ var subModuleJ = (function (jqxGrid, window) {
             });
         }
         $('#agpopuperrormessage').hide().html('');
-
-    }
+        ctrls.ag_popup.jqxWindow({ position: 'center' });
+    };
 
     var _createaghtml = function (id, ctrls, value) {
         var _reportcolumns = CustomJQX.getreportColumns();
@@ -11507,6 +11513,7 @@ var subModuleJ = (function (jqxGrid, window) {
             _deleteAggregation(ctrls);
         });
         ctrls.ag_addAggregation.off('click').on('click', function () {
+            var windowHeight = $(window).height();
             var ar = [0, 1, 2];
             var emptyvals = ar.filter(function (a) {
                 return _agcountelements.indexOf(a) === -1;
@@ -11522,6 +11529,11 @@ var subModuleJ = (function (jqxGrid, window) {
                 }
             }
 
+            var top = windowHeight - ctrls.ag_popup.height() - 2;
+            var position = ctrls.ag_popup.position();
+            if (position.top > top) {
+                ctrls.ag_popup.jqxWindow('move', position.left, top);
+            }
         });
         ctrls.ag_btnok.off('click').on('click', function (e) {
             $('.modalbox').show();
