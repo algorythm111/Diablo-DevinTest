@@ -7282,7 +7282,7 @@ var subModuleJ = (function (jqxGrid, window) {
                             "type": "text"
                         }
                     ],
-                    formula: "BETWEEN(cc_com_between_drpColumn, cc_com_between_txtlower, cc_com_between_txtupper)"
+                    formula: "BETWEEN(cc_com_between_drpColumn, cc_com_between_txtupper, cc_com_between_txtlower)"
                 },
                 {
                     funcName: 'IN',
