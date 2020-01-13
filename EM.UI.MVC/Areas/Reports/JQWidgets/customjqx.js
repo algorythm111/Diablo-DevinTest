@@ -6189,17 +6189,17 @@ var subModuleJ = (function (jqxGrid, window) {
                 ],
                 formatCode: ['M/D/yyyy', 'dddd, MMMM DD, yyyy', 'MMMM DD', 'yyyy MMMM', 'MM/DD/yyyy', 'MM/DD/yy']
             }, {
-                format: 'July 10, 2018',
+                format: 'July 01, 2018',
                 value: 'MMMM dd, YYYY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: 'Jul 10, 2018',
+                format: 'Jul 01, 2018',
                 value: 'MMM dd, yyyy',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '07/10/2018',
+                format: '07/01/2018',
                 value: 'MM/dd/yyyy',
                 code: '',
                 dispHTML: ''
@@ -6209,7 +6209,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 code: '',
                 dispHTML: ''
             }, {
-                format: '7/10/18',
+                format: '7/01/18',
                 value: 'm/dd/yy',
                 code: '',
                 dispHTML: ''
