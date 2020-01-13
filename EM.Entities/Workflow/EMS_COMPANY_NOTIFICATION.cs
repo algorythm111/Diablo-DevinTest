@@ -84,7 +84,6 @@ namespace EM.Entities.Workflow
         [StringLength(1)]
         public string EMPTERMEVENT { get; set; }
 
-        [Required]
         [StringLength(1)]
         public string FUTURERSTAXABLEEVENT { get; set; }
 
@@ -97,19 +96,15 @@ namespace EM.Entities.Workflow
         [StringLength(1)]
         public string EXPIRINGCERTIFICATE { get; set; }
 
-        [Required]
         [StringLength(1)]
         public string HRPCSUCCESSNOERRORS { get; set; }
 
-        [Required]
         [StringLength(1)]
         public string HRPCSUCCESSWITHERRORS { get; set; }
 
-        [Required]
         [StringLength(1)]
         public string HRPCFAILURE { get; set; }
 
-        [Required]
         [StringLength(1)]
         public string PARTICIPANTSUCCESS { get; set; }
 
