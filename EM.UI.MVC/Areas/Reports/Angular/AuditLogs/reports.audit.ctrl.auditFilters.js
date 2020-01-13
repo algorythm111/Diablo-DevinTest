@@ -140,6 +140,7 @@
                         vm.oldVal = event.nodeDataItem.data.id;
                     }
                     vm.service.nodeSelected = event;
+                    vm.service.rootNodeId = vm.service.nodeSelected.nodeDataItem.data.nodeId;
                     vm.buildFilters();
                     if (event.type === 'collapse') {
                         event.continue = false;
