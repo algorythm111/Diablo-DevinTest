@@ -11,7 +11,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class RSPTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void CreateRSPTest()
         {
@@ -55,7 +55,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void RSPValidationTest()
         {

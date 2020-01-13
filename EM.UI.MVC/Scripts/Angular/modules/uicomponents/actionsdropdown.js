@@ -28,6 +28,10 @@
                             !action.safeForReadOnly && $localStorage.userProfileLocal.securityLevel < 2 ||
                             action.hide;
                     }
+
+                    if (!angular.isDefined(action.title)) {
+                        action.title = "";
+                    }
                 });
             }
         };
