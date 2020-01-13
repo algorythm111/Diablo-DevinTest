@@ -239,24 +239,25 @@ var subModuleG = (function (jqxGrid, window) {
         for (var i = 0; i < objcolumn1.length; i++) {
             if (objcolumn1[i]["id"] == id) {                
                 objcolumn1[i]["ispagebreak"] = ispagebreak;
-                if (chkall == true) {
-                    objcolumn1[i]["isgroup"] = isgroup;
+                objcolumn1[i]["isgroup"] = isgroup;
+                if (chkall == true)
                     for (var j = 0; j < objcolumn1.length; j++) {
                         if (j <= i === isgroup) {
                             var checkbox = $("#jqxcheckboxgroupBy" + objcolumn1[j]["id"].replace("runtimediv", ""));
                             if (checkbox.length) {
                                 checkbox.jqxCheckBox({ checked: isgroup });
-                            }
-                            if (!isgroup) {
-                                var pbcheckbox = $("#jqxcheckboxpagebreak" + j);
-                                if (pbcheckbox.length) {
-                                    pbcheckbox.jqxCheckBox({ checked: false });
-                                }
+                            }                            
+                            
+                        }
+                        else if (i == j && !isgroup) {
+                            var pbcheckbox = $("#jqxcheckboxpagebreak" + objcolumn1[j]["id"].replace("runtimediv", ""));
+                            if (pbcheckbox.length) {
+                                pbcheckbox.jqxCheckBox({ checked: isgroup });
                             }
                         }
+                       
                     }
-                }
-                if (chkallpb == true) {
+                if (chkallpb == true)
                     for (var j = 0; j < objcolumn1.length; j++) {
                         if (j <= i === ispagebreak) {
                             var pbcheckbox = $("#jqxcheckboxpagebreak" + objcolumn1[j]["id"].replace("runtimediv", ""));
@@ -264,9 +265,7 @@ var subModuleG = (function (jqxGrid, window) {
                                 pbcheckbox.jqxCheckBox({ checked: ispagebreak });
                             }
                         }
-                    }
-                }
-                
+                    }                
                 break;
             }
         }
@@ -1628,6 +1627,11 @@ var subModuleG = (function (jqxGrid, window) {
             $("#grid").jqxGrid('pbstructure', _pbstructure);
             $("#grid").jqxGrid('pagesize', _pbstructure[pagenum]);
         }
+        else {
+            var pb = CustomJQX.getCustomSaveStateObj().customJqxState.pageBreak;
+            $("#grid").jqxGrid('pbstructure', null);
+            $("#grid").jqxGrid('pagesize', pb ? parseInt(pb) : CustomJQX.getBasePageSize());
+        }
             
     } 
 
@@ -1984,7 +1988,7 @@ var subModuleG = (function (jqxGrid, window) {
             _updategroupingAry(runtimediv.id, true, true, _gchkgroupheader,false, true);
         });
         $("#" + chk1div.id).on('unchecked', function (event) {
-            _updategroupingAry(runtimediv.id, false, true, _gchkgroupheader, false, false);
+            _updategroupingAry(runtimediv.id, false, true, _gchkgroupheader, false, true);
         });
         $("#" + pbchk1div.id).on('checked', function (event) {
             _updategroupingAry(runtimediv.id, true, true, _gchkgroupheader, true, true);
@@ -12402,6 +12406,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var colWidth;
     var tempreportdata = [];
     var tempjsonreportdata = [];
+    var basepagesize = 86;
+
+    var getBasePageSize = function() {
+        return basepagesize;
+    }
 
     var getRptData = function () {
         return _rptDefination;
@@ -12963,8 +12972,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 altrows: true,
                 source: dataAdapter,
                 pageable: true,
-                pagesize: 86,
-                pagesizeoptions: ['86'],
+                pagesize: getBasePageSize(),
+                pagesizeoptions: [getBasePageSize.toString()],
                 enablehover: false,
                 keyboardnavigation: false,
                 groupable: true,
@@ -13289,6 +13298,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getallreportColumns: getallreportColumns,
         getreportColumnsType: getreportColumnsType,
         setreportColumns: setreportColumns,
+        getBasePageSize: getBasePageSize,
         getRptData: getRptData,
         setRptData: setRptData,
         setDefaultState: setDefaultState,
