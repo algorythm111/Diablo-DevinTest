@@ -1026,15 +1026,9 @@ namespace EM.Entities.Repositories
                 {
                     preference = new EMS_COMPANY_NOTIFICATION
                     {
-                        COMPANYID = companyId,
-                        // These columns are no longer being used  and will be removed in future item. For now defaults are added to satisfy DB requirement. 
-                        HRPCSUCCESSNOERRORS = "N",
-                        HRPCFAILURE = "N",
-                        HRPCSUCCESSWITHERRORS = "N",
-                        FUTURERSTAXABLEEVENT = "N"
+                        COMPANYID = companyId
                     };
                     context.EMS_COMPANY_NOTIFICATIONS.Add(preference);
-
                 }
                 else
                 {
