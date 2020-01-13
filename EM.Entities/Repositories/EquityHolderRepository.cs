@@ -4102,7 +4102,15 @@ namespace EM.Entities.Repositories
                         workingEqh.EquityHolderCompanyInfo.IsSection16Insider = kvp.Value.ToBool();
                         workingEqh.EquityHolderCompanyInfo.IsSection16InsiderAsOf = workingAsOfDate;
                         break;
-
+                    case BulkUpdateField.ProhibitEsppLongShares:
+                        workingEqh.ProhibitEsppLongShares = kvp.Value.ToBool();
+                        break;
+                    case BulkUpdateField.ProhibitOptionLongShares:
+                        workingEqh.ProhibitOptionLongShares = kvp.Value.ToBool();
+                        break;
+                    case BulkUpdateField.ProhibitRsLongShares:
+                        workingEqh.ProhibitRsLongShares = kvp.Value.ToBool();
+                        break;
                 }
 
             }

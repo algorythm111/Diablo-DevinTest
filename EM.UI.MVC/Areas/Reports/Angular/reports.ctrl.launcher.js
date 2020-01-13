@@ -337,6 +337,16 @@
         };
 
         vm.dropDownSelectChange = function(filterName, selectedValue) {
+            var actionStandardClassic = _.find(vm.actionList, function (action) { return action.displayName === "RUN STANDARD CLASSIC"; });
+
+            if (actionStandardClassic !== 'undefined') {
+                if (filterName === "Report Type:" && (selectedValue.id === "pdf" || selectedValue.id === "xlsx"))
+                {
+                    actionStandardClassic.disabled = true;
+                }
+                else
+                   actionStandardClassic.disabled = actionStandardClassic.origDisable;
+            }
 
             if (filterName === "ESPP Offering Period:") {
                 $timeout(function() {
@@ -369,6 +379,16 @@
                     }
                 });
             }
+
+            if(filterName === "Report Type:") {
+                var reportTypeFilter = _.find(vm.reportService.reportFilterObj.filters, function (x) { return x.filterCode === "ReportType"; });
+                setTimeout(function() {
+                    var action = _.find(vm.actionList, function(action) { return action.displayName === "RUN STANDARD CLASSIC"});
+                    if(action) {
+                        action.disabled = reportTypeFilter && reportTypeFilter.selectedFilterItems.id === "custom";
+                    }
+                }, 100);
+            }
         };
 
         vm.actionList = [
@@ -376,30 +396,36 @@
                 displayName: "RUN STANDARD",
                 action: vm.runReport,
                 disabled: true,
-                hide: vm.hideInteractive
+                hide: vm.hideInteractive,
+                origDisable: true
             },
             {
                 displayName: "RUN STANDARD CLASSIC",
                 action: vm.runStandardV1,
                 disabled: true,
-                hide: true //!vm.hideInteractive || vm.hideVersion1
+                hide: true, //!vm.hideInteractive || vm.hideVersion1,
+                origDisable: true,
+                title: "PDF and XLSX not available"
             },            
             {
                 displayName: "RUN INTERACTIVE",
                 action: vm.runInteractiveV1,
                 disabled: true,
-                hide: vm.hideVersion1
+                hide: vm.hideVersion1,
+                origDisable: true
             },
             {
                 displayName: "RUN HANDS-FREE",
                 action: vm.runHandsFree,
-                disabled: true
+                disabled: true,
+                origDisable: true
             },
             {
                 displayName: "DELETE REPORT",
                 action: vm.deleteReport,
                 disabled: true,
-                hide: true
+                hide: true,
+                origDisable: true
             }
         ];
 
@@ -566,6 +592,9 @@
                             if (action.hide && !newVal.isInteractive)
                                 action.hide = false;
                             action.displayName = (vm.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
+                        } else if (action.displayName === "CUSTOMIZE REPORT") {
+                            //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                            action.disabled = !newVal.isCustomizable; //!newVal.isReportBatchable;
                         } else if (action.displayName === "DELETE REPORT") {
                             var isDeleted = vm.reportService.reportCode.slice(0, 4) == "USER";
                             action.hide = !isDeleted;
@@ -574,10 +603,12 @@
                             // action.displayName === "RUN HANDS-FREE"
                             action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;
                         }
+
+                        //saving the original disable value so it can be reset after if needed
+                        action.origDisable = action.disabled;
                     });
                 }
             });
-
      }
    
 })();

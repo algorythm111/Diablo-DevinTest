@@ -245,6 +245,7 @@
     <Compile Include="Reports\BatchReportEntryDTO.cs" />
     <Compile Include="Reports\BatchReportQueueEntryDTO.cs" />
     <Compile Include="Reports\BatchReportScheduleDTO.cs" />
+    <Compile Include="Reports\BatchReportTypesDTO.cs" />
     <Compile Include="Reports\BatchScheduleEventDTO.cs" />
     <Compile Include="Reports\ComputedColumnDTO.cs" />
     <Compile Include="Reports\ComputedColumnResultDTO.cs" />
