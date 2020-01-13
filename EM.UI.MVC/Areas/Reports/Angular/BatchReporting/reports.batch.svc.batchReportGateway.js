@@ -26,9 +26,14 @@
             var deleteBatchReport = gatewaySvc.createResourceWithParams("/EM/api/reports/batch/:id", { id: batchId }, false);
             return deleteBatchReport.delete().$promise;
         };
+
+        me.saveBatchReportTypes = function (batchId, batchReportTypes) {
+            var setBatchReportTypes = gatewaySvc.createResourceWithParams("/EM/api/reports/batch/:id/types", { id: batchId }, false);
+            return setBatchReportTypes.set(batchReportTypes).$promise;
+        };
         // -----------------
         // entry (reports)
-            // BATCH REPORT ENTRY
+        // BATCH REPORT ENTRY
         me.loadReportDetails = function (batchReportEntryId) {
             var getReportDetails = gatewaySvc.createResourceWithParams("/EM/api/reports/batch/report/:id", { id: batchReportEntryId }, false);
             return getReportDetails.query().$promise;

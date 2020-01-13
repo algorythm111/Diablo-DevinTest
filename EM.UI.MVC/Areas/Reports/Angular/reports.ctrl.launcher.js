@@ -379,6 +379,16 @@
                     }
                 });
             }
+
+            if(filterName === "Report Type:") {
+                var reportTypeFilter = _.find(vm.reportService.reportFilterObj.filters, function (x) { return x.filterCode === "ReportType"; });
+                setTimeout(function() {
+                    var action = _.find(vm.actionList, function(action) { return action.displayName === "RUN STANDARD CLASSIC"});
+                    if(action) {
+                        action.disabled = reportTypeFilter && reportTypeFilter.selectedFilterItems.id === "custom";
+                    }
+                }, 100);
+            }
         };
 
         vm.actionList = [
@@ -590,6 +600,9 @@
                             if (action.hide && !newVal.isInteractive)
                                 action.hide = false;
                             action.displayName = (vm.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
+                        } else if (action.displayName === "CUSTOMIZE REPORT") {
+                            //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                            action.disabled = !newVal.isCustomizable; //!newVal.isReportBatchable;
                         } else if (action.displayName === "DELETE REPORT") {
                             var isDeleted = vm.reportService.reportCode.slice(0, 4) == "USER";
                             action.hide = !isDeleted;
@@ -604,7 +617,6 @@
                     });
                 }
             });
-
      }
    
 })();

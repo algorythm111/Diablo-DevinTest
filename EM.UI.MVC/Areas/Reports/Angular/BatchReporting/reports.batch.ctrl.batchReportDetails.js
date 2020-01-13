@@ -67,6 +67,8 @@
         vm.selectedReport = {};
         vm.reportFiltersInitialized = true;
 
+        vm.batchReportsTypes = {};
+
         vm.loadReportDetails = function (batchReportEntryId, index) {
 
             vm.selectedReportIndex = index;
@@ -229,6 +231,32 @@
 
                     });
                 });
+        };
+
+        vm.saveBatchReportTypes = function() {
+          $confirm({ text: 'Set types for all batch reports. Are you sure?'}, { size: 'sm'})
+              .then(function() {
+                  vm.alertsSvc.clearAlerts();
+                  vm.alertsSvc.addNew("saving", "", "Saving report types");
+                  var setTypesPromise = vm.batchReportSvc.saveBatchReportTypes(batchReportId, vm.batchReportsTypes);
+                  setTypesPromise.then(function(result) {
+                      vm.alertsSvc.clearAlerts();
+                      if (result.successful) {
+                          vm.alertsSvc.addNew("saved", "", "Saved successfully");
+
+                          if(vm.selectedReport) {
+                              vm.selectedReport.createCSV = vm.batchReportsTypes.createCSV;
+                              vm.selectedReport.createCCSV = vm.batchReportsTypes.createCCSV;
+                              vm.selectedReport.createPDF = vm.batchReportsTypes.createPDF;
+                              vm.selectedReport.createXLSX = vm.batchReportsTypes.createXLSX;
+                              vm.selectedReport.createHTML = vm.batchReportsTypes.createHTML;
+                              vm.selectedReport.createTSV = vm.batchReportsTypes.createTSV;
+                          }
+                      } else {
+                          vm.alertsSvc.addNew("error", "", "Failed to save report types");
+                      }
+                  });
+              });
         };
 
         $scope.selectedRows = { rows: [] };

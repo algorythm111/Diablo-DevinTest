@@ -12,7 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class RSUTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void CreateRSUTest()
         {

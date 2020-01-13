@@ -11,7 +11,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class RSATests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void CreateRSATest()
         {
