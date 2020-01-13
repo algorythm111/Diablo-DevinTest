@@ -885,7 +885,8 @@ a:hover {
 #arrowmenuHeaderAlign.jqx-menu-item-arrow-right-selected{
     margin-right: 0px
 }
-.jqx-menu-item-arrow-right-selected, .jqx-menu-item-arrow-up-selected, .jqx-menu-item-arrow-down-selected, .jqx-menu-item-arrow-top-right {
+.jqx-menu-item-arrow-right-selected, .jqx-menu-item-arrow-up-selected, .jqx-menu-item-arrow-down-selected, .jqx-menu-item-arrow-top-right,
+.jqx-menu-item-arrow-left-selected, .jqx-menu-item-arrow-top-left {
     margin-right: 0px;
     margin: 5px 0px;
 }
