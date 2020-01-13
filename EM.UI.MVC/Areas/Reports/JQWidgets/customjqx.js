@@ -754,6 +754,7 @@ var subModuleG = (function (jqxGrid, window) {
             var scrollTop = $(window).scrollTop();
             var scrollLeft = $(window).scrollLeft();
             var windowWidth = $(window).width();
+            var windowHeight = $(window).height();
             var leftpos, cposx, horizontalDirection, horizontalDirection2, left, top;
             if (event.args !== undefined) {
                 cposx = parseInt(event.args.originalEvent.clientX);
@@ -775,9 +776,12 @@ var subModuleG = (function (jqxGrid, window) {
                 leftpos = left < cposx ? left : cposx;
 
                 top = parseInt(event.args.originalEvent.clientY) + scrollTop;
-                if (top + jqxGridMenu.height() + 3 > $(window).height()) {
+                if (top + jqxGridMenu.height() + 3 > windowHeight) {
                     top -= jqxGridMenu.height();
                 }
+
+                verticalDirection2 = windowHeight - top < 312 ? 'up' : 'down';
+                jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuFormat', horizontalDirection2, verticalDirection2);
 
                 jqxGridMenu.jqxMenu('open', leftpos + scrollLeft, top);
 
@@ -807,9 +811,13 @@ var subModuleG = (function (jqxGrid, window) {
                     leftpos = left < cposx ? left : cposx;
 
                     top = parseInt(event.clientY) + scrollTop;
-                    if (top + jqxGridMenu.height() + 3 > $(window).height()) {
+                    if (top + jqxGridMenu.height() + 3 > windowHeight) {
                         top -= jqxGridMenu.height();
                     }
+
+                    verticalDirection2 = windowHeight - top < 312 ? 'up' : 'down';
+                    jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuFormat', horizontalDirection2, verticalDirection2);
+
                     jqxGridMenu.jqxMenu('open', leftpos + scrollLeft, top);
                 }
                 else {
