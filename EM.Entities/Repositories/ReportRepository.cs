@@ -64,6 +64,7 @@ using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Companies.Enums;
 using EM.Utilities.Helpers;
 using EM.NCalc;
+using EM.DTO.Reports;
 
 namespace EM.Entities.Repositories
 {
@@ -246,6 +247,40 @@ namespace EM.Entities.Repositories
                     .Count(x => x.REPORTCODE == "FAS_PLAN_PARAMS") < 1)
             {
                 var saveFASReport = AddBatchReportEntry(entity.REPORTBATCHID.ToInt(), "FAS_PLAN_PARAMS", false);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Set type flags on all batch entries of batch report 
+        /// </summary>
+        /// <param name="batchReportId"></param>
+        /// <param name="batchReportTypes"></param>
+        /// <returns></returns>
+        public ISaveResult SaveBatchReportTypes(int batchReportId, BatchReportTypesDTO batchReportTypes)
+        {
+            var result = new SaveResult();
+
+            var batchReportEntries = context.EMS_REPORT_BATCH_ENTRY.Where(o => o.REPORTBATCHID == batchReportId);
+       
+            foreach(var batchReportEntry in batchReportEntries)
+            {
+                batchReportEntry.CREATEPDFFLAG = batchReportTypes.CreatePDF ? "Y" : "N";
+                batchReportEntry.CREATECCSVFLAG = batchReportTypes.CreateCCSV ? "Y" : "N";
+                batchReportEntry.CREATECSVFLAG = batchReportTypes.CreateCSV ? "Y" : "N";
+                batchReportEntry.CREATEXLSXFLAG = batchReportTypes.CreateXLSX ? "Y" : "N";
+                batchReportEntry.CREATEHTMLFLAG = batchReportTypes.CreateHTML ? "Y" : "N";
+                batchReportEntry.CREATETSVFLAG = batchReportTypes.CreateTSV ? "Y" : "N";
+            }
+
+            try
+            {
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch(Exception ex) {
+                Log.Error("Failed to save batch report types", ex);
+                result.Errors.Add("Failed to save batch report types");
             }
 
             return result;
