@@ -600,6 +600,9 @@
                             if (action.hide && !newVal.isInteractive)
                                 action.hide = false;
                             action.displayName = (vm.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
+                        } else if (action.displayName === "CUSTOMIZE REPORT") {
+                            //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
+                            action.disabled = !newVal.isCustomizable; //!newVal.isReportBatchable;
                         } else if (action.displayName === "DELETE REPORT") {
                             var isDeleted = vm.reportService.reportCode.slice(0, 4) == "USER";
                             action.hide = !isDeleted;
