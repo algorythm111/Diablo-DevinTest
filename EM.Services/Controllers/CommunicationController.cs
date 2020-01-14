@@ -633,7 +633,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ActivationNoticeOptionsDTO))]
         public HttpResponseMessage GetActivationNoticeOptions()
         {
-            var options = _communicationRepository.GetActivationNoticeOptions();
+            var options = _communicationRepository.GetActivationNoticeOptions(SessionVars.CompanyID);
             var dto = Mapper.Map<ActivationNoticeOptionsDTO>(options);
             var response = Request.CreateResponse(dto);
             return response;

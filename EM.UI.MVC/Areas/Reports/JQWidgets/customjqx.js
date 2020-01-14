@@ -239,24 +239,25 @@ var subModuleG = (function (jqxGrid, window) {
         for (var i = 0; i < objcolumn1.length; i++) {
             if (objcolumn1[i]["id"] == id) {
                 objcolumn1[i]["ispagebreak"] = ispagebreak;
-                if (chkall == true) {
-                    objcolumn1[i]["isgroup"] = isgroup;
+                objcolumn1[i]["isgroup"] = isgroup;
+                if (chkall == true)
                     for (var j = 0; j < objcolumn1.length; j++) {
                         if (j <= i === isgroup) {
                             var checkbox = $("#jqxcheckboxgroupBy" + objcolumn1[j]["id"].replace("runtimediv", ""));
                             if (checkbox.length) {
                                 checkbox.jqxCheckBox({ checked: isgroup });
-                            }
-                            if (!isgroup) {
-                                var pbcheckbox = $("#jqxcheckboxpagebreak" + j);
-                                if (pbcheckbox.length) {
-                                    pbcheckbox.jqxCheckBox({ checked: false });
-                                }
+                            }                            
+                            
+                        }
+                        else if (i == j && !isgroup) {
+                            var pbcheckbox = $("#jqxcheckboxpagebreak" + objcolumn1[j]["id"].replace("runtimediv", ""));
+                            if (pbcheckbox.length) {
+                                pbcheckbox.jqxCheckBox({ checked: isgroup });
                             }
                         }
+                       
                     }
-                }
-                if (chkallpb == true) {
+                if (chkallpb == true)
                     for (var j = 0; j < objcolumn1.length; j++) {
                         if (j <= i === ispagebreak) {
                             var pbcheckbox = $("#jqxcheckboxpagebreak" + objcolumn1[j]["id"].replace("runtimediv", ""));
@@ -264,9 +265,7 @@ var subModuleG = (function (jqxGrid, window) {
                                 pbcheckbox.jqxCheckBox({ checked: ispagebreak });
                             }
                         }
-                    }
-                }
-
+                    }                
                 break;
             }
         }
@@ -1635,8 +1634,13 @@ var subModuleG = (function (jqxGrid, window) {
             $("#grid").jqxGrid('pbstructure', _pbstructure);
             $("#grid").jqxGrid('pagesize', _pbstructure[pagenum]);
         }
-
-    }
+        else {
+            var pb = CustomJQX.getCustomSaveStateObj().customJqxState.pageBreak;
+            $("#grid").jqxGrid('pbstructure', null);
+            $("#grid").jqxGrid('pagesize', pb ? parseInt(pb) : CustomJQX.getBasePageSize());
+        }
+            
+    } 
 
     var _applysortinggrouping = function (ctrls, chkcondforgroup) {
         if (chkcondforgroup !== undefined) {
@@ -1991,7 +1995,7 @@ var subModuleG = (function (jqxGrid, window) {
             _updategroupingAry(runtimediv.id, true, true, _gchkgroupheader, false, true);
         });
         $("#" + chk1div.id).on('unchecked', function (event) {
-            _updategroupingAry(runtimediv.id, false, true, _gchkgroupheader, false, false);
+            _updategroupingAry(runtimediv.id, false, true, _gchkgroupheader, false, true);
         });
         $("#" + pbchk1div.id).on('checked', function (event) {
             _updategroupingAry(runtimediv.id, true, true, _gchkgroupheader, true, true);
@@ -4774,7 +4778,7 @@ var subModuleG = (function (jqxGrid, window) {
     var _createaggregationpopup = function (ctrls) {
         ctrls.ag_popup.jqxWindow({
             maxWidth: 650, minHeight: 30, minWidth: 450, height: 'auto', width: 600,
-            position: 'center', resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
+            resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
             cancelButton: ctrls.ag_btncancel,
             initContent: function () {
                 ctrls.ag_btnok.jqxButton({
@@ -5414,6 +5418,7 @@ var subModuleG = (function (jqxGrid, window) {
             var chktempgroupelemets = 0;
             var totalgroupelements = 0;
             var displayelementid = 0;
+            var windowHeight = $(window).height();
             $.each(_gchkgroupheader, function (i, el) {
                 _gcountsortingelements = parseInt(_gchkgroupheader[i]["position"]);
                 if (_gchkgroupheader[i]["chkremoveoradd"] == "Add") {
@@ -5439,6 +5444,11 @@ var subModuleG = (function (jqxGrid, window) {
                 ctrls.sg_linkaddsort.hide();
             }
 
+            var top = windowHeight - ctrls.sg_popup.height() - 2;
+            var position = ctrls.sg_popup.position();
+            if (position.top > top) {
+                ctrls.sg_popup.jqxWindow('move', position.left, top);
+            }
         });
         ctrls.sg_btnok.off('click').on('click', function (event) {
             var chksgvalidation = false;
@@ -6196,17 +6206,17 @@ var subModuleJ = (function (jqxGrid, window) {
                 ],
                 formatCode: ['M/D/yyyy', 'dddd, MMMM DD, yyyy', 'MMMM DD', 'yyyy MMMM', 'MM/DD/yyyy', 'MM/DD/yy']
             }, {
-                format: 'July 10, 2018',
+                format: 'July 01, 2018',
                 value: 'MMMM dd, YYYY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: 'Jul 10, 2018',
+                format: 'Jul 01, 2018',
                 value: 'MMM dd, yyyy',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '07/10/2018',
+                format: '07/01/2018',
                 value: 'MM/dd/yyyy',
                 code: '',
                 dispHTML: ''
@@ -6216,7 +6226,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 code: '',
                 dispHTML: ''
             }, {
-                format: '7/10/18',
+                format: '7/01/18',
                 value: 'm/dd/yy',
                 code: '',
                 dispHTML: ''
@@ -9983,8 +9993,8 @@ var subModuleJ = (function (jqxGrid, window) {
             });
         }
         $('#agpopuperrormessage').hide().html('');
-
-    }
+        ctrls.ag_popup.jqxWindow({ position: 'center' });
+    };
 
     var _createaghtml = function (id, ctrls, value) {
         var _reportcolumns = CustomJQX.getreportColumns();
@@ -11510,6 +11520,7 @@ var subModuleJ = (function (jqxGrid, window) {
             _deleteAggregation(ctrls);
         });
         ctrls.ag_addAggregation.off('click').on('click', function () {
+            var windowHeight = $(window).height();
             var ar = [0, 1, 2];
             var emptyvals = ar.filter(function (a) {
                 return _agcountelements.indexOf(a) === -1;
@@ -11525,6 +11536,11 @@ var subModuleJ = (function (jqxGrid, window) {
                 }
             }
 
+            var top = windowHeight - ctrls.ag_popup.height() - 2;
+            var position = ctrls.ag_popup.position();
+            if (position.top > top) {
+                ctrls.ag_popup.jqxWindow('move', position.left, top);
+            }
         });
         ctrls.ag_btnok.off('click').on('click', function (e) {
             $('.modalbox').show();
@@ -12409,6 +12425,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var colWidth;
     var tempreportdata = [];
     var tempjsonreportdata = [];
+    var basepagesize = 86;
+
+    var getBasePageSize = function() {
+        return basepagesize;
+    }
 
     var getRptData = function () {
         return _rptDefination;
@@ -12970,8 +12991,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 altrows: true,
                 source: dataAdapter,
                 pageable: true,
-                pagesize: 86,
-                pagesizeoptions: ['86'],
+                pagesize: getBasePageSize(),
+                pagesizeoptions: [getBasePageSize.toString()],
                 enablehover: false,
                 keyboardnavigation: false,
                 groupable: true,
@@ -13296,6 +13317,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getallreportColumns: getallreportColumns,
         getreportColumnsType: getreportColumnsType,
         setreportColumns: setreportColumns,
+        getBasePageSize: getBasePageSize,
         getRptData: getRptData,
         setRptData: setRptData,
         setDefaultState: setDefaultState,

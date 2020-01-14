@@ -47,7 +47,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         GrantPackageResponse GetGrantPackageResponseForOption(int companydId, int grantId);
         GrantPackageResponse GetGrantPackageResponseForRs(int companydId, int awardId);
 
-        ActivationNoticeOptions GetActivationNoticeOptions();
+        ActivationNoticeOptions GetActivationNoticeOptions(int companyId);
 
         List<ActivationNoticeRecipients> GetActivationNoticeRecipients(int companyId, int roleId, int typeTemplateId);
 

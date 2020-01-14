@@ -174,8 +174,7 @@ License: https://jqwidgets.com/license/
                 }
                 this.pagershowrows[0].innerHTML = pagershowrowsstring;
                 this.pagergoto[0].innerHTML = pagergotopagestring;
-                var pbstructure = subModuleG.getPBstructure(this.dataview.sortdata);
-                this.updatepagerdetails(pbstructure);
+                this.updatepagerdetails();
                 this.pagershowrowscombo.jqxDropDownList({ selectedIndex: selectedindex });
                 this.pagerpageinput = this.pagergotoinput.find('input');
                 this.pagerpageinput.addClass(this.toThemeProperty('jqx-input'));
@@ -659,7 +658,8 @@ License: https://jqwidgets.com/license/
             }
 
             subModuleJ.setTableHeaderAggr();
-            $("#grid").jqxGrid('pagesize', this.dataview.pbstructure[pagenum]);
+            if (this.dataview.pbstructure)
+                $("#grid").jqxGrid('pagesize', this.dataview.pbstructure[pagenum]);
         },
 
         // goes to a previous page.

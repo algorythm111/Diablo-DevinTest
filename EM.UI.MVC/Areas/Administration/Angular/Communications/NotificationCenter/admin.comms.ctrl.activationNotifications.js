@@ -123,10 +123,12 @@
                 });
 
                 vm.notificationTemplates = null;
-                vm.notificationTemplate = null;
+               // vm.notificationTemplate = null;
                 if (availableNoticeTemplates !== null && availableNoticeTemplates.length > 0) {
                     vm.notificationTemplates = availableNoticeTemplates;
-                    vm.notificationTemplate = availableNoticeTemplates[0];
+                    if (vm.notificationTemplate === null) {
+                        vm.notificationTemplate = availableNoticeTemplates[0];
+                    }
                 }
             }
 

@@ -399,14 +399,6 @@
                 hide: vm.hideInteractive,
                 origDisable: true
             },
-
-            {
-                displayName: "CUSTOMIZE REPORT",
-                action: vm.runInteractive,
-                disabled: true,
-                hide: vm.hideInteractive,
-                origDisable: true
-            },
             {
                 displayName: "RUN STANDARD CLASSIC",
                 action: vm.runStandardV1,
