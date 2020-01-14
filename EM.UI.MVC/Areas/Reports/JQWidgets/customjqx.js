@@ -754,7 +754,7 @@ var subModuleG = (function (jqxGrid, window) {
             var scrollLeft = $(window).scrollLeft();
             var windowWidth = $(window).width();
             var windowHeight = $(window).height();
-            var leftpos, cposx, horizontalDirection, horizontalDirection2, left, top;
+            var leftpos, cposx, left, top, horizontalDirection, verticalDirection2, horizontalDirection2;
             if (event.args !== undefined) {
                 cposx = parseInt(event.args.originalEvent.clientX);
                 CustomJQX.columnheadercell = event.args.datafield;
