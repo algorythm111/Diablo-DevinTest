@@ -10006,7 +10006,7 @@ var subModuleJ = (function (jqxGrid, window) {
         straghtml += '<div class="cdf_height ag_borderclass" style="height: 75px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div><div id="jqxagtableheader' + id + '" style="float:left; display:none">header</div><div style="display:none" id="jqxagtablefooter' + id + '" >footer</div></div>';
         straghtml += '<div><div id="jqxagchkgroup' + id + '"  style="float:left">group level</div><div id="jqxaggroupdropdown' + id + '" style="float:left; display:none"></div><div id="jqxaggroupheader' + id + '" style="float:left; display:none">header</div><div style="display:none" id="jqxaggroupfooter' + id + '" >footer</div></div></div></div>';
         straghtml += '<div class="cdf_height ag_borderclass" id="divagsum' + id + '" style="margin-top:10px;padding:5px 5px;" ><div class="cdf_floatleft" style="padding-left:5px;" id="divagtotalsum' + id + '"></div><div class="cdf_floatleft" id="divagtotalsumvalue' + id + '"></div>';
-        straghtml += '<div style="float:right; width:60%"><div style="float:left;padding-top:6px;margin-left: 40px;" class="lbl_controls"> Enter Label:</div><div style="float:left; padding-left:5px;"> <input class="label_txt" id="jqxaginputlabel' + id + '"/></div><div style="margin-top:10px"><a style="margin-left:5px;" href="javascript:void(0);" id="hrefagformat' + id + '">Format</a></div></div></div>';
+        straghtml += '<div style="float:right; width:60%"><div style="float:left;padding-top:6px;margin-left: 40px;" class="lbl_controls"> Enter Label:</div><div style="float:left; padding-left:5px;"> <input class="label_txt" id="jqxaginputlabel' + id + '"/></div><div style="margin-top:10px"><a style="margin-left:5px;" href="javascript:void(0);" id="hrefagformat' + id + '" class="aggrformat">Format</a></div></div></div>';
         straghtml += '</div></div>';
         agruntimediv.append(straghtml);
 
@@ -10091,6 +10091,20 @@ var subModuleJ = (function (jqxGrid, window) {
                         'color': value.format.style['color'],
                         'backgroundcolor': value.format.style['backgroundcolor'],
                         'fontsize': value.format.style['fontsize']
+                    },
+                    'applyToSrc': ''
+                }
+            }
+            else {
+                aggrStyle[id] = {
+                    'style': {
+                        'fontfamily': _defaultAggFontSetting['fontfamily'],
+                        'fontweight': _defaultAggFontSetting['fontweight'],
+                        'fontstyle': _defaultAggFontSetting['fontstyle'],
+                        'textdecorationline': _defaultAggFontSetting['textdecorationline'],
+                        'color': _defaultAggFontSetting['color'],
+                        'backgroundcolor': _defaultAggFontSetting['backgroundcolor'],
+                        'fontsize': _defaultAggFontSetting['fontsize']
                     },
                     'applyToSrc': ''
                 }
@@ -10200,6 +10214,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
         ////////////////// Format Style Popup/////////////
         $('#hrefagformat' + id).on('click', function (event) {
+            $(this).data('clicked', true);
             _aggrStyleIndex = id;
             if (aggrStyle && aggrStyle[_aggrStyleIndex]) {
                 _formatStyle("ff_aggregateformat", ctrls, aggrStyle[_aggrStyleIndex]);
@@ -11450,7 +11465,18 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.ff_btncolumn.off('change').on('change', function (event) {
             if (event.args.checked) {
                 _currentFontSetting.applyToSrc = "column";
-                setCurrentFontSetting(ctrls, "column");
+                isAggrFormat = false;
+                if ($(".aggrformat")) {
+                    for (let id = 0; id < $(".aggrformat").length; id ++){
+                        if ($('#hrefagformat' + id).data("clicked")) {
+                            isAggrFormat = true;
+                            $('#hrefagformat' + id).data("clicked", false);
+                            break;
+                        }
+                    }
+                }
+                if (!isAggrFormat)
+                    setCurrentFontSetting(ctrls, "column");
             }
         });
         ctrls.ff_btnaggrtotal.off('change').on('change', function (event) {
