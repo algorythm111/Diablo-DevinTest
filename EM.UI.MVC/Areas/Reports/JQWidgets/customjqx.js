@@ -238,16 +238,16 @@ var subModuleG = (function (jqxGrid, window) {
     var _updategroupingAry = function (id, isgroup, chkall, objcolumn1, ispagebreak, chkallpb) {
         for (var i = 0; i < objcolumn1.length; i++) {
             if (objcolumn1[i]["id"] == id) {                
-                objcolumn1[i]["ispagebreak"] = ispagebreak;
-                objcolumn1[i]["isgroup"] = isgroup;
-                if (chkall == true)
+                objcolumn1[i]["ispagebreak"] = ispagebreak;                
+                if (chkall == true) {
+                    objcolumn1[i]["isgroup"] = isgroup;
                     for (var j = 0; j < objcolumn1.length; j++) {
                         if (j <= i === isgroup) {
                             var checkbox = $("#jqxcheckboxgroupBy" + objcolumn1[j]["id"].replace("runtimediv", ""));
                             if (checkbox.length) {
                                 checkbox.jqxCheckBox({ checked: isgroup });
-                            }                            
-                            
+                            }
+
                         }
                         else if (i == j && !isgroup) {
                             var pbcheckbox = $("#jqxcheckboxpagebreak" + objcolumn1[j]["id"].replace("runtimediv", ""));
@@ -255,8 +255,9 @@ var subModuleG = (function (jqxGrid, window) {
                                 pbcheckbox.jqxCheckBox({ checked: isgroup });
                             }
                         }
-                       
+
                     }
+                }
                 if (chkallpb == true)
                     for (var j = 0; j < objcolumn1.length; j++) {
                         if (j <= i === ispagebreak) {
