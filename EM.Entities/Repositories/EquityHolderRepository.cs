@@ -1958,13 +1958,13 @@ namespace EM.Entities.Repositories
                     {
                         if (grantEntity.HasValue)
                         {
-                            Log.Error("Grants were granted to this user on " + grantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
-                            result.AddError("Grants were granted to this user on " + grantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                            Log.Error("Grants were issued to this user on " + grantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                            result.AddError("Grants were issued to this user on " + grantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
                         }
                         if (awardEntity.HasValue)
                         {
-                            Log.Error("Grants were granted to this user on " + awardEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
-                            result.AddError("Grants were granted to this user on " + awardEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                            Log.Error("Grants were issued to this user on " + awardEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                            result.AddError("Grants were issued to this user on " + awardEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
                         }
 
                         earliestAsOfDate = grantEntity.HasValue && grantEntity.Value < earliestAsOfDate ? grantEntity.Value : earliestAsOfDate;
