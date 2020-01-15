@@ -6,7 +6,7 @@ License: https://jqwidgets.com/license/
 /* eslint-disable */
 
 
-(function ($) {
+(function ($, subModuleJ) {
 
     $.jqx.dataview.grouping = function () {
         this.loadgrouprecords = function (startvisibleindex, startindex, endindex, filter, currentPageIndex, updated, rows, rl, diff, withTotalForLastGroupInPage) {
@@ -2038,6 +2038,6 @@ License: https://jqwidgets.com/license/
             subModuleJ.setWidthGroupTotal();
         }
     });
-})(jqxBaseFramework);
+})(jqxBaseFramework, subModuleJ);
 
 

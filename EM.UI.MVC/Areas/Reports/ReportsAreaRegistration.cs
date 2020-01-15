@@ -43,10 +43,8 @@ namespace EM.UI.MVC.Areas.Reports
                 .IncludeDirectory("~/Areas/Reports/Content/", "*.css", true));
 
             bundles.Add(new ScriptBundle("~/bundles/js/Reports/Loader/")
-                .Include("~/Areas/Reports/jQWidgets/scripts/jquery-3.3.1.min.js")
-                .Include("~/Areas/Reports/jQWidgets/scripts/bootstrap.min.js")
-                .Include("~/Areas/Reports/jQWidgets/scripts/moment.min.js")
-
+                .Include("~/Areas/Reports/jQWidgets/scripts/jquery-{version}.js")
+                .Include("~/Areas/Reports/jQWidgets/scripts/jquery.dform-{version}.js")
                 .Include("~/Areas/Reports/jQWidgets/scripts/jqxcore.js")
                 .Include("~/Areas/Reports/jQWidgets/scripts/jqxdata.js")
                 .Include("~/Areas/Reports/jQWidgets/scripts/jqxbuttons.js")
@@ -71,20 +69,23 @@ namespace EM.UI.MVC.Areas.Reports
                 .Include("~/Areas/Reports/jQWidgets/scripts/jqxwindow.js")
                 .Include("~/Areas/Reports/jQWidgets/scripts/jqxdropdownbutton.js")
                 .Include("~/Areas/Reports/jQWidgets/scripts/jqxvalidator.js")
-                .Include("~/Areas/Reports/jQWidgets/scripts/jqxwindow.js")
                 .Include("~/Areas/Reports/jQWidgets/scripts/jqxinput.js")
                 .Include("~/Areas/Reports/jQWidgets/scripts/jqxtextarea.js")
-                .Include("~/Areas/Reports/jQWidgets/scripts/jquery.dform-1.1.0.min.js")
                 .Include("~/Areas/Reports/jQWidgets/scripts/jqxgrid.aggregates.js")
-                .Include("~/Areas/Reports/jQWidgets/scripts/jqxgrid.grouping.js")
-
                 .Include("~/Areas/Reports/jQWidgets/jqxinitilization.js")
-                .Include("~/Areas/Reports/jQWidgets/gateway.js")
                 .Include("~/Areas/Reports/jQWidgets/customjqx.js")
+                .Include("~/Areas/Reports/jQWidgets/scripts/jqxgrid.grouping.js")
+                //.Include("~/Areas/Reports/jQWidgets/scripts/moment.min.js")
+                .Include("~/Areas/Reports/jQWidgets/gateway.js")
+                .Include("~/Areas/Reports/jQWidgets/scripts/bootstrap.js")
                 );
 
-            bundles.Add(new StyleBundle("~/Reports/Loader/css")
-                .IncludeDirectory("~/Areas/Reports/JQWidgets", "*.css", true));
+            bundles.Add(new StyleBundle("~/Areas/Reports/JQWidgets/styles/css")
+                .Include("~/Areas/Reports/JQWidgets/styles/bootstrap.css")
+                .Include("~/Areas/Reports/JQWidgets/styles/jqx.base.css")
+                .Include("~/Areas/Reports/JQWidgets/styles/jqx.light.css")
+                .Include("~/Areas/Reports/JQWidgets/customCSS.css")
+                );
         }
     }
 }
