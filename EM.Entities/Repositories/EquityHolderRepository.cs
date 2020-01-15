@@ -28,6 +28,8 @@ using EM.BusinessLogic.Helpers;
 using Z.EntityFramework.Plus;
 using System.Text;
 using System.Data.Entity.Infrastructure;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Transactions.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -1913,25 +1915,93 @@ namespace EM.Entities.Repositories
                 // verify that the code is good
                 var translator = new EquityHolderEnumTranslator();
                 var code = translator.TranslateEquityHolderStatus(status);
-                var entity = context.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate && x.EMS_EQUITYHOLDER.COMPANYID == companyId);
-
-                if(entity == null)
+                var firstEntity = context.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate && x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+                
+                if(firstEntity == null || (firstEntity != null && firstEntity.STATUSCODE == code))
                 {
-                    entity = context.EMS_EQUITYHOLDER_DATA.First(x => x.EQUITYHOLDERID == equityHolderId 
+                    firstEntity = context.EMS_EQUITYHOLDER_DATA.First(x => x.EQUITYHOLDERID == equityHolderId
                                     && x.ASOFDATE <= context.EMS_EQUITYHOLDER_DATA.Where(y => y.EQUITYHOLDERID == equityHolderId).Min(y => y.ASOFDATE));
+                    var entityList = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).OrderBy(x => x.ASOFDATE).ToList();
+                    var earliestAsOfDate = asOfDate;
 
-                    if (asOfDate < entity.ASOFDATE)
+                    // check earliest asofdate for grants, warrants, and securities issued to eqh
+                    var awardEnumTranslator = new AwardEnumTranslator();
+                    var grantCancCode = awardEnumTranslator.TranslateGrantStatus(GrantStatus.Cancelled);
+                    var grantReplCode = awardEnumTranslator.TranslateGrantStatus(GrantStatus.Replaced);
+                    var transactionEnumTranslator = new TransactionEnumTranslator();
+                    var warrantCancCode = transactionEnumTranslator.TranslateWarrantStatus(WarrantStatus.Cancelled);
+                    var securityEnumTranslator = new SecurityEnumTranslator();
+                    var securityCancCode = securityEnumTranslator.TranslateIssueStatus(IssueStatus.Cancelled);
+                    
+                    var grantEntity = context.BS__EMS_OPTION_GRANTS.FirstOrDefault(x =>
+                        x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId && x.STATUS != grantCancCode && x.STATUS != grantReplCode
+                        && x.GRANTDATE < asOfDate)?.GRANTDATE ;
+                    var awardEntity = context.EMS_RS_AWARDS.FirstOrDefault(x =>
+                        x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId && x.STATUS != grantCancCode
+                        && x.AWARDDATE < asOfDate)?.AWARDDATE;
+                    var warrantEntity = context.BS__EMS_WARRANTS.FirstOrDefault(x =>
+                        x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId && x.STATUS != warrantCancCode
+                        && x.ISSUEDATE < asOfDate)?.ISSUEDATE;
+                    var securityEntity = context.BS__EMS_SECURITY_ISSUES.FirstOrDefault(x =>
+                        x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId && x.STATUS != securityCancCode
+                        && x.ISSUEDATE < asOfDate)?.ISSUEDATE;
+
+                    //verify asofdate is before any other status asofdate
+                    if (entityList.Count > 1 && asOfDate >= entityList[1].ASOFDATE)
                     {
-                        context.EMS_EQUITYHOLDER_DATA.Remove(entity);
+                        //return error that the date cannot be after the next.ASOFDATE here
+                        Log.Error("Hire date cannot be on or later than any other participant data as of date " + entityList[1].ASOFDATE.ToShortDateString());
+                        result.AddError("Hire date cannot be on or later than any other participant data as of date " + entityList[1].ASOFDATE.ToShortDateString());
+                        earliestAsOfDate = entityList[1].ASOFDATE <= earliestAsOfDate ? entityList[1].ASOFDATE.AddDays(-1) : earliestAsOfDate;
+                    }
+                    if ((grantEntity.HasValue && grantEntity.Value < asOfDate) || (awardEntity.HasValue && awardEntity.Value < asOfDate))
+                    {
+                        if (grantEntity.HasValue)
+                        {
+                            Log.Error("Grants were granted to this user on " + grantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                            result.AddError("Grants were granted to this user on " + grantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                        }
+                        if (awardEntity.HasValue)
+                        {
+                            Log.Error("Grants were granted to this user on " + awardEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                            result.AddError("Grants were granted to this user on " + awardEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                        }
+
+                        earliestAsOfDate = grantEntity.HasValue && grantEntity.Value < earliestAsOfDate ? grantEntity.Value : earliestAsOfDate;
+                        earliestAsOfDate = awardEntity.HasValue && awardEntity.Value < earliestAsOfDate ? awardEntity.Value : earliestAsOfDate;
+                    }
+
+                    if (warrantEntity.HasValue && warrantEntity.Value < asOfDate)
+                    {
+                        Log.Error("Warrants were issued to this user on " + warrantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                        result.AddError("Warrants were issued to this user on " + warrantEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                        earliestAsOfDate = warrantEntity.HasValue && warrantEntity.Value < earliestAsOfDate ? warrantEntity.Value : earliestAsOfDate;
+                    }
+
+                    if (securityEntity.HasValue && securityEntity.Value < asOfDate)
+                    {
+                        Log.Error("Securities were issued to this user on " + securityEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                        result.AddError("Securities were issued to this user on " + securityEntity.Value.ToShortDateString() + ". Hire date must be prior to this transaction.");
+                        earliestAsOfDate = securityEntity.HasValue && securityEntity.Value < earliestAsOfDate ? securityEntity.Value : earliestAsOfDate;
+                    }
+
+                    if (asOfDate <= earliestAsOfDate)
+                    {
+                        context.EMS_EQUITYHOLDER_DATA.Remove(firstEntity);
                         context.SaveChanges();
 
-                        entity.ASOFDATE = asOfDate;
-                        context.EMS_EQUITYHOLDER_DATA.Add(entity);
+                        firstEntity.ASOFDATE = asOfDate;
+                        context.EMS_EQUITYHOLDER_DATA.Add(firstEntity);
+                    }
+                    else
+                    {
+                        Log.Error("Hire date must be on or before " + earliestAsOfDate.ToShortDateString() + ".");
+                        result.AddError("Hire date must be on or before " + earliestAsOfDate.ToShortDateString() + ".");
                     }
                 }
-                entity.STATUSCODE = code;
-                entity.LASTMODUSERID = userId;
-                entity.LASTMODDATETIME = DateTime.Now;
+                firstEntity.STATUSCODE = code;
+                firstEntity.LASTMODUSERID = userId;
+                firstEntity.LASTMODDATETIME = DateTime.Now;
                 result.RecordsChanged = context.SaveChanges();
             }
             catch (Exception ex)
