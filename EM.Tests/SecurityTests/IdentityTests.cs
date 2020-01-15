@@ -21,6 +21,7 @@ namespace EM.Tests.SecurityTests
         
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void AccountIsLockoutTrueTest()
         {
             var setup = SessionScaffolder;
@@ -49,6 +50,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void TriggerLockoutTest()
         {
             // set this up in Oracle and disable their account
@@ -94,6 +96,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void PasswordHasherSuccessTest()
         {
             var hasher = new OraclePasswordHasher();
@@ -106,6 +109,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void PasswordHasherMismatchFailTest()
         {
             var hasher = new OraclePasswordHasher();
@@ -118,6 +122,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void PasswordHasherEncodingFailTest()
         {
             var hasher = new OraclePasswordHasher();
@@ -129,6 +134,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void FindUserTest()
         {
             var loginId = "ENGR";
@@ -140,6 +146,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetUserPasswordHashTest()
         {
             var user = new EMUser();
@@ -153,6 +160,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void InvalidSignInTest()
         {
             var signInHelper = new SignInHelper(new EMUserManager(new EMUserStore(new OracleContext())));

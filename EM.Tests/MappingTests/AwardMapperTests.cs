@@ -24,6 +24,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void AwardInheritenceMappingTest()
         {
             var iso = new ISO();
@@ -41,6 +42,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void VestingScheduleToDTOMappingTest()
         {
             var schedule = new VestingSchedule
@@ -88,11 +90,12 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.IsAwardLocked, dto.IsAwardLocked);
             Assert.Equal(schedule.IsPerformanceStockOptionsLocked, dto.IsPerformanceStockOptionsLocked);
             Assert.Equal(schedule.LockAll, dto.LockAll);
-            Assert.Equal(false, dto.LockAll);
+            Assert.False(dto.LockAll);
             Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void VestingScheduleToDTOMappingLockAllIsTrueBecauseAwardIsLockedTest()
         {
             var schedule = new VestingSchedule
@@ -140,11 +143,12 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.IsAwardLocked, dto.IsAwardLocked);
             Assert.Equal(schedule.IsPerformanceStockOptionsLocked, dto.IsPerformanceStockOptionsLocked);
             Assert.Equal(schedule.LockAll, dto.LockAll);
-            Assert.Equal(true, dto.LockAll);
+            Assert.True(dto.LockAll);
             Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void VestingScheduleToDTOMappingLockAllIsTrueBecauseAllProcessIsTrueTest()
         {
             var schedule = new VestingSchedule
@@ -192,11 +196,12 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.IsAwardLocked, dto.IsAwardLocked);
             Assert.Equal(schedule.IsPerformanceStockOptionsLocked, dto.IsPerformanceStockOptionsLocked);
             Assert.Equal(schedule.LockAll, dto.LockAll);
-            Assert.Equal(true, dto.LockAll);
+            Assert.True(dto.LockAll);
             Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void VestingScheduleFromDTOMappingTest()
         {
             var schedule = new VestingScheduleDTO
@@ -244,11 +249,12 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.IsAwardLocked, bo.IsAwardLocked);
             Assert.Equal(schedule.IsPerformanceStockOptionsLocked, bo.IsPerformanceStockOptionsLocked);
             Assert.Equal(schedule.LockAll, bo.LockAll);
-            Assert.Equal(false, bo.LockAll);
+            Assert.False(bo.LockAll);
             Assert.Equal(VestGrantType.StockOptions, bo.GrantType);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void VestingScheduleFromDTOMappingLockAllIsTrueBecauseAwardIsLockedTest()
         {
             var schedule = new VestingScheduleDTO
@@ -294,13 +300,14 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.IsGAAPModified, bo.IsGAAPModified);
             Assert.Equal(schedule.IsISONonComplicance, bo.IsISONonComplicance);
             Assert.Equal(schedule.IsAwardLocked, bo.IsAwardLocked);
-            Assert.Equal(true, bo.IsAwardLocked);
+            Assert.True(bo.IsAwardLocked);
             Assert.Equal(schedule.IsPerformanceStockOptionsLocked, bo.IsPerformanceStockOptionsLocked);
-            Assert.Equal(true, bo.LockAll);
+            Assert.True(bo.LockAll);
             Assert.Equal(VestGrantType.StockOptions, bo.GrantType);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void VestingScheduleFromDTOMappingLockAllIsTrueBecauseAllProcessIsTrueTest()
         {
             var schedule = new VestingScheduleDTO
@@ -348,11 +355,12 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.IsAwardLocked, bo.IsAwardLocked);
             Assert.Equal(schedule.IsPerformanceStockOptionsLocked, bo.IsPerformanceStockOptionsLocked);
             Assert.Equal(schedule.VestingSegments.Count == schedule.VestingSegments.Count(a=>a.Processed), bo.LockAll);
-            Assert.Equal(true, bo.LockAll);
+            Assert.True(bo.LockAll);
             Assert.Equal(VestGrantType.PerformanceRestrictedAwards, bo.GrantType);
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void VestingSegmentToDTOMappingTest()
         {
             var segment = new VestingScheduleSegment
@@ -377,6 +385,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void VestingSegmentFromDTOMappingTest()
         {
             var scheduleSegmentDTO = new VestingScheduleSegmentDTO
@@ -402,6 +411,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void VestingTemplateSegmentDTOMapping()
         {
 
@@ -442,6 +452,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void VestingTemplateSegmenFromDTOMapping()
         {
 
@@ -485,6 +496,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void AwardProcessingDefaultsToMappingTest()
         {
             var bo = new AwardProcessingDefault()
@@ -506,6 +518,7 @@ namespace EM.Tests.MappingTests
 
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void AwardProcessingDefaultsFromMappingTest()
         {
             var dto = new AwardProcessingDefaultDTO()

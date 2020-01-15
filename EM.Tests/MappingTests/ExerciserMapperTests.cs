@@ -16,6 +16,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void FixOrderFromDtoMappingTest()
         {
             var dto = new FixOrderDTO
@@ -32,6 +33,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void FixOrderToDtoMappingTest()
         {
             var bo = new FixOrder

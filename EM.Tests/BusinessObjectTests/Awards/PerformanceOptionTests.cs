@@ -13,7 +13,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class PerformanceOptionTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeletePerformanceOptionTest()
         {
             var gen = new AwardDataGenerator();
@@ -43,7 +44,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationPerfScheduleTest()
         {
             int equityHolderId = 2485865; // hank aaron

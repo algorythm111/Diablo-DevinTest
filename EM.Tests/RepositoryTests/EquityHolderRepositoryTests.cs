@@ -19,6 +19,7 @@ namespace EM.Tests.RepositoryTests
         private int companyId = 106371;
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ListEquityHoldersTest()
         {
  // ABCC
@@ -32,6 +33,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ListTerminatedOnlyFilteredEquityholderTest()
         {
  // ABCC
@@ -42,7 +44,9 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEmpty(equityHolders);
             Assert.True(equityHolders.All(x=>x.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated));
         }
+
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ListActiveOnlyFilteredEquityholderTest()
         {
  // ABCC
@@ -55,6 +59,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ExistsTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -66,7 +71,8 @@ namespace EM.Tests.RepositoryTests
             Assert.False(exists);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void FindByIdTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -106,7 +112,8 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void FindByUserIdTest()
         {
             int userId = 2380968; // hank aaron
@@ -145,7 +152,8 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void FindByUserOldAsOfDateTest()
         {
             // hank aaron's title wasn't CFO back in the day. confirm we can get at it. also check s16 insider status change
@@ -164,6 +172,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void EquityHolderListAllLookupsTest()
         {
  // ABCC
@@ -179,6 +188,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEquityHolderOptionsTest()
         {
  // ABCC
@@ -222,6 +232,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetCompensationSourcesHistoryTest()
         {
             try
@@ -243,6 +254,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetCitizenshipHistoryTest()
         {
 
@@ -264,6 +276,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetExerciseTaxTreatmentHistoryTest()
         {
             try
@@ -282,6 +295,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetHomeCountryHistoryTest()
         {
             try
@@ -301,6 +315,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetHostCountryHistoryTest()
         {
             try
@@ -320,6 +335,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetExpatriateTaxStatusHistoryTest()
         {
             try
@@ -340,6 +356,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetRelationshipHistoryTest()
         {
             try
@@ -359,6 +376,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetHireDateHistoryTest()
         {
             try
@@ -378,6 +396,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetTerminationDateHistoryTest()
         {
             try
@@ -397,6 +416,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetTerminationTypeHistoryTest()
         {
             try
@@ -416,6 +436,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetStatusHistoryTest()
         {
             try
@@ -436,6 +457,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetBlackoutInsiderHistoryTest()
         {
             try
@@ -454,6 +476,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetOfficerHistoryTest()
         {
             try
@@ -473,6 +496,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetSection16HistoryTest()
         {
             try
@@ -491,6 +515,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetNamedExecutiveHistoryTest()
         {
             try
@@ -510,6 +535,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetOver10OwnerHistoryTest()
         {
             try
@@ -529,6 +555,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetDirectorHistoryTest()
         {
             try
@@ -548,6 +575,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetTitleHistoryTest()
         {
             try
@@ -567,6 +595,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetDepartmentHistoryTest()
         {
             try
@@ -585,6 +614,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetBranchHistoryTest()
         {
             try
@@ -603,6 +633,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetSectionHistoryTest()
         {
             try
@@ -621,6 +652,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetSubsidiaryHistoryTest()
         {
             try
@@ -639,6 +671,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetAnnualSalaryHistoryTest()
         {
             try
@@ -660,6 +693,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetTaxEntityCodeHistoryTest()
         {
             try
@@ -679,6 +713,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetExperienceGroupHistoryTest()
         {
             try
@@ -697,6 +732,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetResidenceAddressHistoryTest()
         {
             try
@@ -716,6 +752,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetBusinessAddressHistoryTest()
         {
             try
@@ -735,6 +772,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateCompensationSourceHistoryTest()
         {
             try
@@ -761,6 +799,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateCitizenshipHistoryTest()
         {
             try
@@ -787,6 +826,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateExerciseTaxTreatmentHistoryTest()
         {
             try
@@ -812,6 +852,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateHomeCountryHistoryTest()
         {
             try
@@ -838,6 +879,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateHostCountryHistoryTest()
         {
             try
@@ -864,6 +906,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateExpatriateTaxStatusHistoryTest()
         {
             try
@@ -890,6 +933,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateRelationshipHistoryTest()
         {
             try
@@ -916,6 +960,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateHireDateHistoryTest()
         {
             try
@@ -941,6 +986,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateTerminationDateHistoryTest()
         {
             try
@@ -1026,6 +1072,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateBlackoutInsiderHistoryTest()
         {
             try
@@ -1249,6 +1296,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateBranchHistoryTest()
         {
             try
@@ -1279,6 +1327,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateSectionHistoryTest()
         {
             try
@@ -1309,6 +1358,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateSubsidiaryHistoryTest()
         {
             try
@@ -1339,6 +1389,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateAnnualSalaryHistoryTest()
         {
             try
@@ -1365,6 +1416,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateTaxEntityCodeHistoryTest()
         {
             try
@@ -1391,6 +1443,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateExperienceGroupHistoryTest()
         {
             try
@@ -1421,6 +1474,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateResidenceAddressHistoryTest()
         {
             try
@@ -1460,6 +1514,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateBusinessAddressHistoryTest()
         {
             try
@@ -1499,6 +1554,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteCompensationSourceHistoryTest()
         {
             try
@@ -1526,6 +1582,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteCitizenshipHistoryTest()
         {
             try
@@ -1552,6 +1609,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteExerciseTaxTreatmentHistoryTest()
         {
             try
@@ -1578,6 +1636,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteHomeCountryHistoryTest()
         {
             try
@@ -1604,6 +1663,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteHostCountryHistoryTest()
         {
             try
@@ -1630,6 +1690,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteExpatriateTaxStatusHistoryTest()
         {
             try
@@ -1656,6 +1717,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteRelationshipHistoryTest()
         {
             try
@@ -1682,6 +1744,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteHireDateHistoryTest()
         {
             try
@@ -1708,6 +1771,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteTerminationDateHistoryTest()
         {
             try
@@ -1734,6 +1798,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteTerminationTypeHistoryTest()
         {
             try
@@ -1760,6 +1825,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteStatusHistoryTest()
         {
             try
@@ -1787,6 +1853,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteBlackoutInsiderHistoryTest()
         {
             try
@@ -1813,6 +1880,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteOfficerHistoryTest()
         {
             try
@@ -1839,6 +1907,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteSection16HistoryTest()
         {
             try
@@ -1865,6 +1934,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteNamedExecutiveHistoryTest()
         {
             try
@@ -1891,6 +1961,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteOver10OwnerHistoryTest()
         {
             try
@@ -1917,6 +1988,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteDirectorHistoryTest()
         {
             try
@@ -1943,6 +2015,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteTitleHistoryTest()
         {
             try
@@ -1974,6 +2047,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteDepartmentHistoryTest()
         {
             try
@@ -2005,6 +2079,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteBranchHistoryTest()
         {
             try
@@ -2035,6 +2110,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteSectionHistoryTest()
         {
             try
@@ -2065,6 +2141,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteSubsidiaryHistoryTest()
         {
             try
@@ -2095,6 +2172,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteAnnualSalaryHistoryTest()
         {
             try
@@ -2121,6 +2199,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteExperienceGroupHistoryTest()
         {
             try
@@ -2151,6 +2230,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteResidenceAddressHistoryTest()
         {
             try
@@ -2177,6 +2257,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteBusinessAddressHistoryTest()
         {
             try
@@ -2203,6 +2284,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateEquityHolderTest()
         {
  // abcc
@@ -2268,6 +2350,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateEquityHolderWithInsaneDatesTest()
         {
  // abcc
@@ -2314,6 +2397,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateEquityHolderTest()
         {
  // abcc
@@ -2384,6 +2468,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void UpdateNonexistentEquityHolderTest()
         {
  // abcc
@@ -2396,6 +2481,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void UpdateBadCompanyEquityHolderTest()
         {
             //int companyId = 106371; // abcc - used in the gen'd data
@@ -2408,6 +2494,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateEquityHolderCrossCompanyFailTest()
         {
             var gen = new EquityholderDataGenerator();
@@ -2436,6 +2523,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetCompensationHistoryTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -2453,6 +2541,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void BulkUpdateTest()
         {
  // abcc
@@ -2495,6 +2584,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetEquityholderReport()
         {
             int companyId = 104131; // 10ADtestCompany
@@ -2506,6 +2596,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetEquityholderReportWithPastDate()
         {
             int companyId = 104131; // 10ADtestCompany  
@@ -2518,6 +2609,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetEquityholderReportForTerminated()
         {
             int companyId = 104131; // 10ADtestCompany  
@@ -2530,6 +2622,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetEquityholderReportForNonTerminated()
         {
             int companyId = 104131; // 10ADtestCompany  
@@ -2756,6 +2849,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         private void GetEquityHolderOptionsWithFutureTest()
         {
             var companyId = 139537;
@@ -2764,6 +2858,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void FindByEquityholderCodeTest()
         {
             int companyId = 151898;

@@ -9,6 +9,7 @@ namespace EM.Tests.RepositoryTests
     public class ESPPEligibilityRepositoryTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetESPPEligibilitiesByEquityHolderCodeTest()
         {
             int companyid = 107251;

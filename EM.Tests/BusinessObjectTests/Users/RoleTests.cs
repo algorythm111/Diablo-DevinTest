@@ -13,6 +13,7 @@ namespace EM.Tests.BusinessObjectTests.Users
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ProxyCompanyRequiredTest()
         {
             var role = new Role(UserRepository);

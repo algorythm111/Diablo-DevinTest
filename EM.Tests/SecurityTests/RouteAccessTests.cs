@@ -17,6 +17,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CanAccessURLSuccessTest()
         {
             var validator = new RouteAccessValidator(UserRepository);
@@ -33,6 +34,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CanAccessURLCompanySpecificSuccessTest()
         {
             var validator = new RouteAccessValidator(UserRepository);
@@ -49,6 +51,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CanAccessURLFailTest()
         {
             var validator = new RouteAccessValidator(UserRepository);
@@ -65,6 +68,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SkipUrlSecurityLevelPostPassTest()
         {
             var validator = new RouteAccessValidator(UserRepository);
@@ -80,6 +84,7 @@ namespace EM.Tests.SecurityTests
         }
         
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SecurityLevelFailTest()
         {
             var validator = new RouteAccessValidator(UserRepository);

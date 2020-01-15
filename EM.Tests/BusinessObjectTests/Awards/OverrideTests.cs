@@ -16,6 +16,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class OverrideTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SaveOptionOverridesTest()
         {
             var gen = new AwardDataGenerator();
@@ -73,26 +74,6 @@ namespace EM.Tests.BusinessObjectTests.Awards
             }
 
         }
-
-        [Fact]
-        public void UpdateOptionOverrideTest()
-        {
-            
-        }
-
-        [Fact]
-        public void SaveRSOverridesTest()
-        {
-
-        }
-
-        [Fact]
-        public void UpdateRSOverrideTest()
-        {
-
-        }
-
- 
 
         private IRestrictedAward CreateAward(int equityHolderId)
         {

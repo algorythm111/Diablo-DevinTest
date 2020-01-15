@@ -7,6 +7,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
     public class EquityholderEnumTranslatorTests
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateEquityHolderStatusToEnumTest()
         {
             var translator = new EquityHolderEnumTranslator();
@@ -29,6 +30,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateEquityHolderStatusFromEnumTest()
         {
             var translator = new EquityHolderEnumTranslator();
@@ -52,6 +54,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateEquityHolderRelationshipToEnum()
         {
             var translator = new EquityHolderEnumTranslator();
@@ -66,6 +69,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateEquityHolderRelationshipFromEnum()
         {
             var translator = new EquityHolderEnumTranslator();

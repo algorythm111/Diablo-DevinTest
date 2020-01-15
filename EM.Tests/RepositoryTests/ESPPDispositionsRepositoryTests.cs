@@ -11,20 +11,22 @@ namespace EM.Tests.RepositoryTests
     public class ESPPDispositionsRepositoryTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppDispositionsListforSeqNumber()
         {
             int companyid = 106371;
 
             var esppDispositions = EsppDispositionsRepository.GetEsppDispositions(companyid);
 
-            Assert.Equal(true, esppDispositions.Any(x => x.DispositionSequenceNumber == 2858));
-            Assert.Equal(true, esppDispositions.Any(x => x.DispositionSequenceNumber == 80452));
-            Assert.Equal(false, esppDispositions.Any(x => x.DispositionSequenceNumber == 1234));
+            Assert.Contains(esppDispositions, x => x.DispositionSequenceNumber == 2858);
+            Assert.Contains(esppDispositions, x => x.DispositionSequenceNumber == 80452);
+            Assert.DoesNotContain(esppDispositions, x => x.DispositionSequenceNumber == 1234);
 
         }
 
         
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetEsppDisposition()
         {
             int companyId = 106371;
@@ -36,6 +38,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPurchaseLots1()
         {
             int companyId = 106371;
@@ -49,6 +52,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetPurchaseLots2()
         {
             int companyId = 106371;
@@ -62,6 +66,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SaveDisposition()
         {
             int companyId = 106371;
@@ -81,6 +86,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetEsppDispositionsByEquityHolderIdTest()
         {
             int companyid = 117012;

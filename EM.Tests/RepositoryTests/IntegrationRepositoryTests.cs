@@ -10,6 +10,7 @@ namespace EM.Tests.RepositoryTests
     public class IntegrationRepositoryTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetIssuerIntegrationTransferStatusTest()
         {
             var companyId = 153285; // CU Bancroft
@@ -19,6 +20,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetIssuerIntegrationTransferStatusErrorsTest()
         {
             var companyId = 152285; // 152285
