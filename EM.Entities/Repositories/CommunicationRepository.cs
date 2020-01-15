@@ -713,7 +713,8 @@ namespace EM.Entities.Repositories
             var options = new NotificationCenterOption
             {
                 WorkflowItems = GetWorkflowItemOptions(companyId),
-                Roles = GetRoleOptions(companyId)
+                Roles = GetRoleOptions(companyId),
+                DefaultTemplates = GetDefaultTemplate()
             };
             return options;
         }
@@ -1272,6 +1273,69 @@ namespace EM.Entities.Repositories
 
             return !result.Any() ? new List<WorkflowItem>() : result;
 
+        }
+
+        /// <summary>
+        /// get notificaiton defaults
+        /// </summary>
+        /// <returns></returns>
+        private List<Notification> GetDefaultTemplate()
+        {
+            var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
+            var entities = (from notificationList in
+                context.EMS_WORKFLOW_NOTIFICATION_LISTS.AsExpandable().Where(predicate)
+                            join notification in context.EMS_WORKFLOW_NOTIFICATIONS on notificationList.NOTIFICATIONID equals
+                            notification.NOTIFICATIONID
+                            join workflowItem in context.EMS_WORKFLOW_ITEMS on notification.ITEMCODEID equals
+                            workflowItem.ITEMCODEID
+                            where
+                            notification.COMPANYID != null && notification.COMPANYID == 0 &&
+                            (workflowItem.COMPANYID == notification.COMPANYID || workflowItem.COMPANYID == 0) &&
+                            workflowItem.WORKFLOWTYPEID == 1
+                            select new
+                            {
+                                Id = (int)notificationList.LISTID,
+                                RoleId = (int)notificationList.ROLEID,
+                                NotificationEmailAddress = notificationList.EMAILADDRESS,
+                                NotificationMessageId = (int)notification.NOTIFICATIONID,
+                                FromAddress = notification.FROMADDRESS,
+                                Subject = notification.SUBJECT,
+                                Message = notification.MESSAGE,
+                                EnableNotification = notification.ENABLENOTIFICATION,
+                                DaysBeforeEvent = (int)notification.DAYSBEFOREEVENT,
+                                ItemCodeId = (int)notification.ITEMCODEID,
+                                ItemCodeTypeId = (int)notification.EMS_WORKFLOW_ITEM_CODE.ITEMCODETYPEID,
+                                CodeDescription = workflowItem.DESCR
+                            }).OrderBy(a => a.CodeDescription);
+
+            var materializedEntities = entities.ToList();
+
+            var result = new List<Notification>();
+
+            materializedEntities.ForEach(a =>
+            {
+                var message = new Notification
+                {
+                    Id = a.Id,
+                    RoleId = a.RoleId,
+                    NotificationEmailAddress = a.NotificationEmailAddress,
+                    NotificationMessageId = a.NotificationMessageId,
+                    FromAddress = a.FromAddress,
+                    Subject = a.Subject,
+                    Message = a.Message,
+                    EnableNotification = a.EnableNotification,
+                    DaysBeforeEvent = a.DaysBeforeEvent,
+                    WorkflowItem = new WorkflowItem
+                    {
+                        Id = a.ItemCodeId,
+                        CodeDescription = a.CodeDescription,
+                        ItemCodeTypeId = a.ItemCodeTypeId
+                    }
+                };
+                result.Add(message);
+            });
+
+            return result;
         }
 
         /// <summary>

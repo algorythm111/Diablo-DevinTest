@@ -8,8 +8,10 @@ namespace EM.BusinessLogic.Communications
         {
             WorkflowItems = new List<WorkflowItem>();
             Roles = new Dictionary<int, string>();
+            DefaultTemplates = new List<Notification>();
         }
         public List<WorkflowItem> WorkflowItems { get; set; }
         public Dictionary<int, string> Roles { get; set; }
+        public List<Notification> DefaultTemplates { get; set; }
     }
 }

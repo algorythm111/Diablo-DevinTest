@@ -8,11 +8,13 @@
     function headerControlFunction($scope, notificationService, $uibModalInstance, $q, $window, action, selectedData, modalAlertService, gatewaySvc, validationService) {
         var vm = this;
         vm.initialized = false;
+        vm.defaultChanged = false;
         vm.action = action;
         vm.preferences = {};
         var roleKeyValues = {};
         var eventLookup = {};
         vm.purchaseNotificationId = 0;
+        vm.defaultTemplates = [];
 
         vm.lists = {
             notificationEvents: null,
@@ -67,6 +69,8 @@
             getOptionsPromise.then(function (data) {
                 if (data) {
                     vm.lists.notificationEvents = data.workflowItems;
+                    vm.defaultTemplates = data.defaultTemplates;
+
                     vm.lists.notificationEvents.forEach(function(event) {
                         eventLookup[event.id] = event;
                     });
@@ -125,6 +129,9 @@
                     if (action === "NEW") {
                         vm.notification.fromAddress = vm.preferences.defaultFromAddress;
                     }
+                    if (action === "NEW" && !vm.notification.fromAddress) {
+                        vm.notification.fromAddress = 'admin@certent.com';
+                    }
                 }
 
             });
@@ -159,6 +166,36 @@
                 });
 
 
+        }
+
+        vm.isChanged = function() {
+            vm.defaultChanged = true;
+        }
+
+        vm.roleChanged = function() {
+            if (vm.action === 'NEW' && !vm.defaultChanged) {
+                vm.defaultTemplates.forEach(function(item) {
+                    if (item.roleId === vm.notification.roleId &&
+                        vm.notification.workflowItem.id === item.workflowItem.id) {
+                        vm.notification.message = item.message;
+                        vm.notification.subject = item.subject;
+                        return;
+                    }
+                });
+            }
+        }
+
+        vm.enableParticipantChange = function() {
+            if (vm.action === 'NEW' && !vm.defaultChanged) {
+                vm.defaultTemplates.forEach(function (item) {
+                    if (item.roleId === 2 && // Role id = 2 is defined as the employee role for participants 
+                        vm.notification.workflowItem.id === item.workflowItem.id) {
+                        vm.notification.message = item.message;
+                        vm.notification.subject = item.subject;
+                        return;
+                    }
+                });
+            }
         }
 
         // initialize the modal
