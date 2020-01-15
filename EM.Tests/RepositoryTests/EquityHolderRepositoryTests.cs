@@ -10,6 +10,7 @@ using EM.Entities.Equityholders;
 using EM.Tests.BusinessObjectTests.Equityholders;
 using Xunit;
 using EM.Entities.Results;
+using System.Transactions;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -17,6 +18,7 @@ namespace EM.Tests.RepositoryTests
     {
         private int equityHolderId = 2485865; // hank aaron of abcc
         private int companyId = 106371;
+        private int userId = 5231244;
 
         [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
@@ -1068,6 +1070,27 @@ namespace EM.Tests.RepositoryTests
             finally
             {
                 CleanupStagedEntityDetails(equityHolderId, companyId);
+            }
+        }
+
+        [Fact]
+        [Trait("Category", "Integration Test")]
+        public void UpdateStatusHistoryChangeDateForwardTest()
+        {
+            using (TransactionScope scope = new TransactionScope())
+            {
+                var equityHolder = EquityHolderRepository.FindById(equityHolderId, companyId, DateTime.Now);
+                var origAsOfDate = equityHolder.EquityHolderCompanyInfo.HireDate;
+                var status = equityHolder.EquityHolderCompanyInfo.Status;
+                var newAsOfDate = origAsOfDate.HasValue ? origAsOfDate.Value.AddDays(1) : new DateTime(1900, 1, 1);
+
+                if (newAsOfDate != new DateTime(1900, 1, 1))
+                {
+                    var result =
+                        EquityHolderRepository.UpdateStatusHistory(equityHolderId, companyId, newAsOfDate, status, userId);
+
+                    Assert.True(result.Successful);
+                }
             }
         }
 
@@ -2656,172 +2679,7 @@ namespace EM.Tests.RepositoryTests
             var result = EquityHolderRepository.UpdateEquityHolder(equityHolder, companyId, 0);
 
         }
-        private void StageEntityDetails_Original()
-        {
-            int equityHolderId = 2485865; // hank aaron of abcc
-
-            var entity1 = new EMS_EQUITYHOLDER_DATA();
-            entity1.EQUITYHOLDERID = equityHolderId;
-            entity1.ASOFDATE = new DateTime(2020,2,1);
-            entity1.ANNUALSALARY = 5000;
-            entity1.COMPENSATIONSOURCECOUNTRYCODE = 73557; // australia
-            entity1.CITIZENSHIPCOUNTRYCODE = 73557; // australia
-            entity1.EXERCISETAXTREATMENTLOOKUPID = 9; // pay w/exercise
-            entity1.HOMECOUNTRYLOOKUPID = 73557; // australia
-            entity1.HOSTCOUNTRYLOOKUPID = 73557; // australia
-            entity1.EXPATRIATETAXSTATUSLOOKUPID = 503; // domestic
-            entity1.SECTION16INSIDER = "N";
-            entity1.RELATIONSHIPTOCOMPANYCODE = "E";
-            entity1.STATUSCODE = "L";
-            entity1.TERMINATIONTYPELOOKUPID = null;
-            entity1.INSIDER = "Y";
-            entity1.DIRECTOR = "Y";
-            entity1.OFFICERFLAG = "Y";
-            entity1.OWNERSHIPPERCENT = 10.5m;
-            entity1.NAMEDEXECUTIVE = "Y";
-            entity1.SECTION16INSIDER = "Y";
-            entity1.ANNUALSALARY = 5000;
-
-            var entity2 = new EMS_EQUITYHOLDER_DATA();
-            entity2.EQUITYHOLDERID = equityHolderId;
-            entity2.ASOFDATE = new DateTime(2020, 3, 5);
-            entity2.ANNUALSALARY = 6000;
-            entity2.COMPENSATIONSOURCECOUNTRYCODE = 104836; // finland
-            entity2.CITIZENSHIPCOUNTRYCODE = 104836; // finland
-            entity2.EXERCISETAXTREATMENTLOOKUPID = null;
-            entity2.HOMECOUNTRYLOOKUPID = 104836; // finland
-            entity2.HOSTCOUNTRYLOOKUPID = 104836; // finland
-            entity2.EXPATRIATETAXSTATUSLOOKUPID = 501; // exemp
-            entity2.SECTION16INSIDER = "Y";
-            entity2.RELATIONSHIPTOCOMPANYCODE = "N";
-            entity2.STATUSCODE = "T";
-            entity2.TERMINATIONTYPELOOKUPID = 5;
-            entity2.INSIDER = "Y";
-            entity2.DIRECTOR = "Y";
-            entity2.OFFICERFLAG = "Y";
-            entity2.OWNERSHIPPERCENT = 10.5m;
-            entity2.NAMEDEXECUTIVE = "Y";
-            entity2.SECTION16INSIDER = "Y";
-            entity2.ANNUALSALARY = 10000;
-
-            var entity3 = new EMS_EQUITYHOLDER_DATA();
-            entity3.EQUITYHOLDERID = equityHolderId;
-            entity3.ASOFDATE = new DateTime(2020, 4, 15);
-            entity3.ANNUALSALARY = 7000;
-            entity3.COMPENSATIONSOURCECOUNTRYCODE = 68082; // india
-            entity3.CITIZENSHIPCOUNTRYCODE = 68082; // india
-            entity3.EXERCISETAXTREATMENTLOOKUPID = null;
-            entity3.HOMECOUNTRYLOOKUPID = 73557; // australia
-            entity3.HOSTCOUNTRYLOOKUPID = 73557; // australia
-            entity3.EXPATRIATETAXSTATUSLOOKUPID = 502; //non-exempt
-            entity3.SECTION16INSIDER = "N";
-            entity3.RELATIONSHIPTOCOMPANYCODE = "E";
-            entity3.STATUSCODE = "A";
-            entity3.TERMINATIONTYPELOOKUPID = null;
-            entity3.INSIDER = "N";
-            entity3.DIRECTOR = "N";
-            entity3.OFFICERFLAG = "N";
-            entity3.OWNERSHIPPERCENT = 0m;
-            entity3.NAMEDEXECUTIVE = "N";
-            entity3.SECTION16INSIDER = "N";
-            entity3.ANNUALSALARY = 999;
-
-            var lookup1 = new EMS_EQUITYHOLDER_LOOKUP_CATEG();
-            lookup1.EQUITYHOLDERID = equityHolderId;
-            lookup1.ASOFDATE = new DateTime(2020,2,1);
-            lookup1.LOOKUPCATEGORYID = 7; // title
-            lookup1.LOOKUPID = 67643; // product manager
-
-            var lookup2 = new EMS_EQUITYHOLDER_LOOKUP_CATEG();
-            lookup2.EQUITYHOLDERID = equityHolderId;
-            lookup2.ASOFDATE = new DateTime(2020, 2, 1);
-            lookup2.LOOKUPCATEGORYID = 2; // department
-            lookup2.LOOKUPID = 221178; // engineering
-
-            var lookup3 = new EMS_EQUITYHOLDER_LOOKUP_CATEG();
-            lookup3.EQUITYHOLDERID = equityHolderId;
-            lookup3.ASOFDATE = new DateTime(2020, 2, 1);
-            lookup3.LOOKUPCATEGORYID = 4; // branch
-            lookup3.LOOKUPID = 301813; // hong kong
-
-            var lookup4 = new EMS_EQUITYHOLDER_LOOKUP_CATEG();
-            lookup4.EQUITYHOLDERID = equityHolderId;
-            lookup4.ASOFDATE = new DateTime(2020, 2, 1);
-            lookup4.LOOKUPCATEGORYID = 3; // section
-            lookup4.LOOKUPID = 73623; // AP
-
-            var lookup5 = new EMS_EQUITYHOLDER_LOOKUP_CATEG();
-            lookup5.EQUITYHOLDERID = equityHolderId;
-            lookup5.ASOFDATE = new DateTime(2020, 2, 1);
-            lookup5.LOOKUPCATEGORYID = 23; // subsidiary
-            lookup5.LOOKUPID = 449092; // GPS
-
-            var lookup6 = new EMS_EQUITYHOLDER_LOOKUP_CATEG();
-            lookup6.EQUITYHOLDERID = equityHolderId;
-            lookup6.ASOFDATE = new DateTime(2020, 2, 1);
-            lookup6.LOOKUPCATEGORYID = 20; // exp group
-            lookup6.LOOKUPID = 818065; // salem
-
-            var tax1 = new EMS_EQUITYHOLDER_TAX_ENTITY();
-            tax1.EQUITYHOLDERID = equityHolderId;
-            tax1.ASOFDATE = new DateTime(2020, 2, 1);
-            tax1.TAXENTITYID = 1623;
-
-            var address1 = new EMS_EQUITYHOLDER_LOCATION();
-            address1.EQUITYHOLDERID = equityHolderId;
-            address1.ASOFDATE = new DateTime(2020,2,1);
-            address1.ADDRESSLINE1 = "some line";
-            address1.CITY = "some city";
-            address1.STATEORPROVINCECODE = "az";
-            address1.HOMEPHONE = "123";
-            address1.OFFICEPHONE = "456";
-            address1.LOCATIONTYPECODE = "R";
-
-            var address2 = new EMS_EQUITYHOLDER_LOCATION();
-            address2.EQUITYHOLDERID = equityHolderId;
-            address2.ASOFDATE = new DateTime(2020, 3, 2);
-            address2.ADDRESSLINE1 = "some line 2";
-            address2.CITY = "some city 2";
-            address2.STATEORPROVINCECODE = "ca";
-            address2.HOMEPHONE = "456";
-            address2.OFFICEPHONE = "789";
-            address2.LOCATIONTYPECODE = "R";
-
-            var address3 = new EMS_EQUITYHOLDER_LOCATION();
-            address3.EQUITYHOLDERID = equityHolderId;
-            address3.ASOFDATE = new DateTime(2020, 2, 1);
-            address3.ADDRESSLINE1 = "some line B";
-            address3.CITY = "some city B";
-            address3.STATEORPROVINCECODE = "az";
-            address3.HOMEPHONE = "123";
-            address3.OFFICEPHONE = "456";
-            address3.LOCATIONTYPECODE = "W";
-
-            var address4 = new EMS_EQUITYHOLDER_LOCATION();
-            address4.EQUITYHOLDERID = equityHolderId;
-            address4.ASOFDATE = new DateTime(2020, 3, 2);
-            address4.ADDRESSLINE1 = "some line B2";
-            address4.CITY = "some city B2";
-            address4.STATEORPROVINCECODE = "ca";
-            address4.HOMEPHONE = "456";
-            address4.OFFICEPHONE = "789";
-            address4.LOCATIONTYPECODE = "W";
-            Database.EMS_EQUITYHOLDER_DATA.Add(entity1);
-            Database.EMS_EQUITYHOLDER_DATA.Add(entity2);
-            Database.EMS_EQUITYHOLDER_DATA.Add(entity3);
-            Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.Add(lookup1);
-            Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.Add(lookup2);
-            Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.Add(lookup3);
-            Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.Add(lookup4);
-            Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.Add(lookup5);
-            Database.EMS_EQUITYHOLDER_LOOKUP_CATEG.Add(lookup6);
-            Database.EMS_EQUITYHOLDER_TAX_ENTITIES.Add(tax1);
-            Database.EMS_EQUITYHOLDER_LOCATIONS.Add(address1);
-            Database.EMS_EQUITYHOLDER_LOCATIONS.Add(address2);
-            Database.EMS_EQUITYHOLDER_LOCATIONS.Add(address3);
-            Database.EMS_EQUITYHOLDER_LOCATIONS.Add(address4);
-            Database.SaveChanges();
-        }
+        
         private void CleanupStagedEntityDetails(int eqhId, int companyId)
         {
             int equityHolderId = 2485865; // hank aaron
