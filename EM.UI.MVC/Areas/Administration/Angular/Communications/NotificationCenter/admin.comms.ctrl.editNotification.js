@@ -4,8 +4,8 @@
 
     angular.module("admin.comms").controller("editNotificationController", headerControlFunction);
 
-    headerControlFunction.$inject = ["$scope", "notificationService", "$uibModalInstance", "$q", "$window", "action", "selectedData", "modalAlertService", "gatewaySvc", "validationService"];
-    function headerControlFunction($scope, notificationService, $uibModalInstance, $q, $window, action, selectedData, modalAlertService, gatewaySvc, validationService) {
+    headerControlFunction.$inject = ["$scope", "notificationService", "$uibModalInstance", "$q", "$window", "action", "selectedData", "modalAlertService", "gatewaySvc", "validationService", "roleEnum"];
+    function headerControlFunction($scope, notificationService, $uibModalInstance, $q, $window, action, selectedData, modalAlertService, gatewaySvc, validationService, roleEnum) {
         var vm = this;
         vm.initialized = false;
         vm.defaultChanged = false;
@@ -128,9 +128,9 @@
                     vm.preferences = results;
                     if (action === "NEW") {
                         vm.notification.fromAddress = vm.preferences.defaultFromAddress;
-                    }
-                    if (action === "NEW" && !vm.notification.fromAddress) {
-                        vm.notification.fromAddress = 'admin@certent.com';
+                        if (!vm.notification.fromAddress) {
+                            vm.notification.fromAddress = 'admin@certent.com';
+                        }
                     }
                 }
 
@@ -177,7 +177,7 @@
                 vm.defaultTemplates.forEach(function(item) {
                     if (item.roleId === vm.notification.roleId &&
                         vm.notification.workflowItem.id === item.workflowItem.id) {
-                        vm.notification.message = item.message;
+                        vm.notification.message = item.message.replace('EASi', 'Certent');
                         vm.notification.subject = item.subject;
                         return;
                     }
@@ -188,9 +188,9 @@
         vm.enableParticipantChange = function() {
             if (vm.action === 'NEW' && !vm.defaultChanged) {
                 vm.defaultTemplates.forEach(function (item) {
-                    if (item.roleId === 2 && // Role id = 2 is defined as the employee role for participants 
+                    if (item.roleId === roleEnum.Employee &&   
                         vm.notification.workflowItem.id === item.workflowItem.id) {
-                        vm.notification.message = item.message;
+                        vm.notification.message = item.message.replace('EASi', 'Certent');
                         vm.notification.subject = item.subject;
                         return;
                     }
