@@ -23,6 +23,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetSearchNavLinksTest()
         {
             var setup = SessionScaffolder;
@@ -44,6 +45,7 @@ namespace EM.Tests.APIControllerTests
 
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetMenuStructureTest()
         {
             var setup = SessionScaffolder;
@@ -63,6 +65,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetNetSuiteMenuLinkTest()
         {
             var setup = SessionScaffolder;
@@ -84,6 +87,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetNetSuiteMenuLinkTestWithLanding()
         {
             var setup = SessionScaffolder;
@@ -103,6 +107,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetHelpMenuLinkTest()
         {
             var setup = SessionScaffolder;
@@ -119,6 +124,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetNetsuiteMenuLinkTest()
         {
             MenuItemDTO netsuiteLink = null;

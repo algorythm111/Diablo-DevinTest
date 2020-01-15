@@ -12,6 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class PSSBTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreatePSSBTest()
         {
             var gen = new AwardDataGenerator();

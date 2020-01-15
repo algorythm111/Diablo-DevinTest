@@ -12,6 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class CPSUMTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateCPSUMTest()
         {
             var gen = new AwardDataGenerator();

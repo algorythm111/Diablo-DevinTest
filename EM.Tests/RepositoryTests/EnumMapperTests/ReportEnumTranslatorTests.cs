@@ -12,6 +12,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
     public class ReportEnumTranslatorTests
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateReportSourceToEnumTest()
         {
             var translator = new ReportEnumTranslator();
@@ -34,6 +35,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateReportSourceToEnumFromDescriptionTest()
         {
             var translator = new ReportEnumTranslator();
@@ -56,6 +58,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateReportSourceFromEnumTest()
         {
             var translator = new ReportEnumTranslator();
@@ -80,6 +83,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateFilterTypeTest()
         {
             var translator = new ReportEnumTranslator();

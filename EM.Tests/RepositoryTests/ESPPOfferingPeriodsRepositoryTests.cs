@@ -19,6 +19,7 @@ namespace EM.Tests.RepositoryTests
         private const int _offeringPeriodId = 40868;
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetESPPOfferingPeriodsTest()
         {
             var offeringPeriods = EsppOfferingPeriodsRepository.GetEsppOfferingPeriodsList(_companyId);
@@ -27,6 +28,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppOfferingPeriodDetailsTest()
         {
             var beginDate = new DateTime(2017, 1, 1);
@@ -48,6 +50,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppPurchasePeriodsTest()
         {
             var beginDate = new DateTime(2017, 1, 1);
@@ -62,6 +65,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SavePurchasePeriodTest()
         {
             var period =
@@ -90,6 +94,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppEnrollmentPeriodsTest()
         {
             var beginDate = new DateTime(2016, 12, 1);
@@ -105,6 +110,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateEnrollmentPeriodTest()
         {
             var generator = new ESPPGenerator(EsppOfferingPeriodsRepository);
@@ -134,6 +140,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void UpdateEnrollmentPeriodTest()
         {
             var period =
@@ -170,6 +177,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteEnrollmentPeriodTest()
         {
 
@@ -184,6 +192,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void DeleteEnrollmentPeriodWithEnrollmentsTest()
         {
             var generator = new ESPPGenerator(EsppOfferingPeriodsRepository);
@@ -193,6 +202,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateEsppOfferingPeriodTest()
         {
             ISaveResult result = new SaveResult();
@@ -220,6 +230,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void UpdateEsppOfferingPeriodPassTest()
         {
             var offeringPeriod = EsppOfferingPeriodsRepository.GetEsppOfferingPeriod(_companyId, _offeringPeriodId);
@@ -249,6 +260,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void NonExistentOfferingPeriodUpdateTest()
         {
             var offeringPeriod = EsppOfferingPeriodsRepository.GetEsppOfferingPeriod(_companyId, _offeringPeriodId);
@@ -260,6 +272,7 @@ namespace EM.Tests.RepositoryTests
 
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteOfferingPeriodTest()
         {
             var generator = new ESPPGenerator(EsppOfferingPeriodsRepository);
@@ -273,6 +286,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppEnrollmentsTest()
         {
             var asOfDate = new DateTime(2017, 1, 1);
@@ -296,6 +310,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateEligibilityTest()
         {
             var generator = new ESPPGenerator(EsppOfferingPeriodsRepository);
@@ -348,6 +363,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteEligibilityTest()
         {
             var generator = new ESPPGenerator(EsppOfferingPeriodsRepository);
@@ -368,6 +384,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPurchasePeriodContributions()
         {
             var purchasePeriodId = 40547;
@@ -380,6 +397,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void AddNewPurchasePeriodContributions()
         {
             var purchasePeriodId = 40547;
@@ -410,6 +428,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeletePurchasePeriodContribution()
         {
             var purchasePeriodId = 40547;
@@ -435,6 +454,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetPurchasePeriodPurchasesTest()
         {
             var purchasePeriodId = 35905;
@@ -444,17 +464,20 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEnrollmentParticipantListTest()
         {
             var t = EsppOfferingPeriodsRepository.GetEnrollmentParticipantList(106371, 1280, 1700, "");
         }
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void TestPreviewActivation()
         {
             var t = EsppOfferingPeriodsRepository.PreviewActivationResult(62088, 62089, "ER", 1, 0, 0, 100, 1, null);
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppOfferingPeriodsListByEquityHolderIdTest()
         {
             int companyId = 151898;
