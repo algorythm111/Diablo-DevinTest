@@ -381,7 +381,6 @@
 				        vm.participantGateway.updateStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
 			        promise.then(function result(resp) {
 				        if (!resp.successful) {
-					        //uiAlertsService.createErrorAlert(resp.errors[0]);
 					        uiAlertsService.createErrorAlert(resp);
 					        return;
 				        }

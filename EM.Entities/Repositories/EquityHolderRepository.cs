@@ -1917,7 +1917,7 @@ namespace EM.Entities.Repositories
                 var code = translator.TranslateEquityHolderStatus(status);
                 var firstEntity = context.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate && x.EMS_EQUITYHOLDER.COMPANYID == companyId);
                 
-                if(firstEntity == null || (firstEntity != null && firstEntity.STATUSCODE == code))
+                if(firstEntity == null || firstEntity.STATUSCODE == code)
                 {
                     firstEntity = context.EMS_EQUITYHOLDER_DATA.First(x => x.EQUITYHOLDERID == equityHolderId
                                     && x.ASOFDATE <= context.EMS_EQUITYHOLDER_DATA.Where(y => y.EQUITYHOLDERID == equityHolderId).Min(y => y.ASOFDATE));
