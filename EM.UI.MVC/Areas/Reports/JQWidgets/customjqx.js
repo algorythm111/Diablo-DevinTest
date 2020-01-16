@@ -1953,26 +1953,27 @@ var subModuleG = (function (jqxGrid, window) {
 
         }
         if (sorting != '') {
-            if (sorting == 'asc') {
+            var currGroupHeader = _gchkgroupheader.filter(function (newobj) { return newobj.id === runtimediv.id; })[0];
+            if (sorting == 'asc' && currGroupHeader) {
                 $("#" + rdl1div.id).jqxRadioButton({
                     checked: true
                 });
                 if (chktemp === undefined) {
-                    _pushTogroupAry(runtimediv.id, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').label, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').value, id, 'asc', 'Add', false, _sgtempgrouping);
+                    _pushTogroupAry(runtimediv.id, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').label, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').value, id, 'asc', 'Add', currGroupHeader.isgroup ? true : false, _sgtempgrouping, currGroupHeader.ispagebreak ? true : false);
                 }
             }
-            if (sorting == 'desc') {
+            if (sorting == 'desc' && currGroupHeader) {
                 $("#" + rdl2div.id).jqxRadioButton({
                     checked: true
                 });
                 if (chktemp === undefined) {
-                    _pushTogroupAry(runtimediv.id, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').label, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').value, id, 'desc', 'Add', false, _sgtempgrouping);
+                    _pushTogroupAry(runtimediv.id, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').label, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').value, id, 'desc', 'Add', currGroupHeader.isgroup ? true : false, _sgtempgrouping, currGroupHeader.ispagebreak ? true : false);
                 }
             }
         }
 
         // bind to change event.
-        if ((chkremoveoradd == "Add")) {
+        if (chkremoveoradd == "Add") {
             //$("#" + chk1div.id).jqxCheckBox('check');
             if (isgroup == true) {
                 $("#" + chk1div.id).jqxCheckBox({ checked: true });
