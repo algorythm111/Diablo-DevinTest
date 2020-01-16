@@ -510,10 +510,11 @@ namespace EM.Entities.Repositories
 
                         if (featureEnabledResult.Enabled == true)
                         {
+                            int? partnerId = null;
                             //If feature is a partner feature then the fix broker should be the same as the partner
                             if (featureEnabledResult.IsPartnerFeature)
                             {
-                                var partnerId = context.PARTINT_PARTNERS.FirstOrDefault(x => x.COMPANYID == brokerId.Value)?.PARTNERID.ToInt();
+                                partnerId = context.PARTINT_PARTNERS.FirstOrDefault(x => x.COMPANYID == brokerId.Value)?.PARTNERID.ToInt();
 
                                 if (!partnerId.HasValue || !featureEnabledResult.PartnerIds.Contains(partnerId.Value))
                                 {
@@ -536,7 +537,6 @@ namespace EM.Entities.Repositories
                             }
                             else
                             {
-                                var partnerId = context.PARTINT_PARTNERS.FirstOrDefault(x => x.COMPANYID == brokerId.Value)?.PARTNERID.ToInt();
                                 var partnerNotification = context.PARTINT_NOTIFICATIONS.Where(n => n.PARTNERID == partnerId && n.TYPETEMPLATEID == entity.TYPETEMPLATEID).FirstOrDefault();
 
                                 if(partnerNotification != null)
@@ -551,6 +551,11 @@ namespace EM.Entities.Repositories
                                 }
                             }
 
+                            if (!nextRunTimesForCurrentAutomationSchedules.Any())
+                            {
+                                log.Error("Hangfire: company is set for notification automation, but no schedule attached: "+entity.COMPANYID);
+                                continue;
+                            }
                             //earliest next run time in the list of schedules for the particular automation
                             DateTime nextRunTimeForAutomation = nextRunTimesForCurrentAutomationSchedules.OrderBy(n => n).First();
 
