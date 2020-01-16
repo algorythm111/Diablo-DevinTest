@@ -6221,8 +6221,8 @@ var subModuleJ = (function (jqxGrid, window) {
                 code: '',
                 dispHTML: ''
             }, {
-                format: '7/01/18',
-                value: 'm/dd/yy',
+                format: '07/01/18',
+                value: 'mm/dd/yy',
                 code: '',
                 dispHTML: ''
             }, {
@@ -9062,6 +9062,9 @@ var subModuleJ = (function (jqxGrid, window) {
             case "m/d/yyyy":
                 ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yyyy');
                 break;
+            case "mm/dd/yy":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MM/dd/yy');
+                break;
             case "m/d/yy":
                 ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yy');
                 break;
@@ -9154,6 +9157,9 @@ var subModuleJ = (function (jqxGrid, window) {
                     break;
                 case "MM/dd/yyyy":
                     return $.jqx.dataFormat.formatdate(value, "MM/dd/yyyy");
+                    break;
+                case "mm/dd/yy":
+                    return $.jqx.dataFormat.formatdate(value, "MM/dd/yy");
                     break;
                 case "m/dd/yy":
                     return $.jqx.dataFormat.formatdate(value, "M/dd/yy");
