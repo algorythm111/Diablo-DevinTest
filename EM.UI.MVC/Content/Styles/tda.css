@@ -4,10 +4,10 @@ body.tda {
   background-color: #FFFFFF;
   font-size: 14px;
   font-family: TDASansDisplay, helvetica, arial, sans-serif; }
-  body.tda a {
+  body.tda a, body.tda .hyperlink-text {
     color: #0055B7;
     text-decoration: underline; }
-    body.tda a:hover {
+    body.tda a:hover, body.tda .hyperlink-text:hover {
       color: #087900; }
   body.tda .btn-primary {
     background-color: #087900 !important;
@@ -559,6 +559,9 @@ body.tda {
     box-shadow: none !important;
     outline: none !important;
     text-decoration: none !important; }
+  body.tda .bg-primary {
+    background-color: #ECF7EB;
+    color: #000000; }
 
 .tda-help .help-modal {
   background-color: #FFFFFF;
