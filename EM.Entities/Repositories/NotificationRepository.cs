@@ -537,15 +537,11 @@ namespace EM.Entities.Repositories
                             else
                             {
                                 var partnerId = context.PARTINT_PARTNERS.FirstOrDefault(x => x.COMPANYID == brokerId.Value)?.PARTNERID.ToInt();
-                                var partnerNotification = context.PARTINT_NOTIFICATIONS
-                                    .Include(n => n.PARTINT_NOTIFICATION_SCHEDULE).Where(n => n.PARTNERID == partnerId && n.TYPETEMPLATEID == entity.TYPETEMPLATEID).FirstOrDefault();
+                                var partnerNotification = context.PARTINT_NOTIFICATIONS.Where(n => n.PARTNERID == partnerId && n.TYPETEMPLATEID == entity.TYPETEMPLATEID).FirstOrDefault();
 
                                 if(partnerNotification != null)
                                 {
-                                    IQueryable<PARTINT_NOTIFICATION_SCHEDULE> partnerNotificationSchedules = context.PARTINT_NOTIFICATION_SCHEDULES
-                                        .Where(p => p.PARTINTNOTIFICATIONID == partnerNotification.PARTINTNOTIFICATIONID);
-
-                                    foreach(PARTINT_NOTIFICATION_SCHEDULE partnerNotificationSchedule in partnerNotificationSchedules)
+                                    foreach(PARTINT_NOTIFICATION_SCHEDULE partnerNotificationSchedule in partnerNotification.PARTINT_NOTIFICATION_SCHEDULE)
                                     {
                                         DateTime nextRunTimeForScheduleid = GetNextRunTimeOfSchedule(partnerNotificationSchedule.SCHEDULEID.ToInt());
 
@@ -554,9 +550,6 @@ namespace EM.Entities.Repositories
                                     }
                                 }
                             }
-
-
-
 
                             //earliest next run time in the list of schedules for the particular automation
                             DateTime nextRunTimeForAutomation = nextRunTimesForCurrentAutomationSchedules.OrderBy(n => n).First();
