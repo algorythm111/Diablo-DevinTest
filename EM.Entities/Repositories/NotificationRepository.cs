@@ -11,6 +11,7 @@ using EM.BusinessLogic.TokenStore;
 using EM.BusinessLogic.TokenStore.Enums;
 using EM.Entities.Helpers;
 using EM.Entities.Notifications;
+using EM.Entities.PartnerIntegration;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
@@ -523,13 +524,39 @@ namespace EM.Entities.Repositories
                             ICollection<NOTIFICATION_SCHEDULE> notificationSchedules = entity.NOTIFICATION_SCHEDULE;
                             List<DateTime> nextRunTimesForCurrentAutomationSchedules = new List<DateTime>();
 
-                            foreach (NOTIFICATION_SCHEDULE notificationSchedule in notificationSchedules)
+                            if (notificationSchedules.Any())
                             {
-                                DateTime nextRunTimeForScheduleid = GetNextRunTimeOfSchedule(notificationSchedule.SCHEDULEID.ToInt());
+                                foreach (NOTIFICATION_SCHEDULE notificationSchedule in notificationSchedules)
+                                {
+                                    DateTime nextRunTimeForScheduleid = GetNextRunTimeOfSchedule(notificationSchedule.SCHEDULEID.ToInt());
 
-                                //Assuming all next runtimes are in the future
-                                nextRunTimesForCurrentAutomationSchedules.Add(nextRunTimeForScheduleid);
+                                    //Assuming all next runtimes are in the future
+                                    nextRunTimesForCurrentAutomationSchedules.Add(nextRunTimeForScheduleid);
+                                }
                             }
+                            else
+                            {
+                                var partnerId = context.PARTINT_PARTNERS.FirstOrDefault(x => x.COMPANYID == brokerId.Value)?.PARTNERID.ToInt();
+                                var partnerNotification = context.PARTINT_NOTIFICATIONS
+                                    .Include(n => n.PARTINT_NOTIFICATION_SCHEDULE).Where(n => n.PARTNERID == partnerId && n.TYPETEMPLATEID == entity.TYPETEMPLATEID).FirstOrDefault();
+
+                                if(partnerNotification != null)
+                                {
+                                    IQueryable<PARTINT_NOTIFICATION_SCHEDULE> partnerNotificationSchedules = context.PARTINT_NOTIFICATION_SCHEDULES
+                                        .Where(p => p.PARTINTNOTIFICATIONID == partnerNotification.PARTINTNOTIFICATIONID);
+
+                                    foreach(PARTINT_NOTIFICATION_SCHEDULE partnerNotificationSchedule in partnerNotificationSchedules)
+                                    {
+                                        DateTime nextRunTimeForScheduleid = GetNextRunTimeOfSchedule(partnerNotificationSchedule.SCHEDULEID.ToInt());
+
+                                        //Assuming all next runtimes are in the future
+                                        nextRunTimesForCurrentAutomationSchedules.Add(nextRunTimeForScheduleid);
+                                    }
+                                }
+                            }
+
+
+
 
                             //earliest next run time in the list of schedules for the particular automation
                             DateTime nextRunTimeForAutomation = nextRunTimesForCurrentAutomationSchedules.OrderBy(n => n).First();
