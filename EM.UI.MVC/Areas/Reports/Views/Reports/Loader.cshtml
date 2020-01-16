@@ -218,6 +218,37 @@
         </div>
     </div>
 
+    @*Customize Columns popup*@
+    <div style="visibility: hidden;" id="jqxWidgetpopup">
+        <div id="showColWindow">
+            <div>Customize Columns</div>
+            <div class="window-content">
+                <div class="showColBox" style="float: left;">
+                    <label class="lbl_controls">Hidden Columns</label>
+                    <div style="margin-top: 0px" id="jqxlistboxcolumns"></div>
+                </div>
+                <div style="float: left; margin-top: 168px;">
+                    <div style="margin: 8px">
+                        <input type="button" id="showColWindow_add" value="Add <span class='glyphicon glyphicon-arrow-right' aria-hidden='true'></span>" />
+                    </div>
+                    <div style="margin: 8px">
+                        <input type="button" id="showColWindow_remove" value="<span class='glyphicon glyphicon-arrow-left' aria-hidden='true'></span> Remove" />
+                    </div>
+                </div>
+                <div class="showColBox" style="float: left;">
+                    <label class="lbl_controls">Selected Columns</label>
+                    <div style="margin-top: 0px" id="jqxlistboxselectedcolumns"></div>
+                </div>
+                <div>
+                    <div style="float: right; margin-top: 15px; margin-bottom: 15px;">
+                        <input type="button" id="ok" value="OK" style="margin-right: 10px" />
+                        <input type="button" id="cancel" value="Cancel" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     @*Javascript files reference for interactive report*@
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jquery-3.3.1.min.js"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcore.js?823"></script>
@@ -255,6 +286,7 @@
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/moment.min.js"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/gateway.js?823"></script>
     <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/bootstrap.min.js"></script>
+    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdragdrop.js"></script>
 
     <script type="text/javascript">
         function linkReport(reportCodeLinked, value, valueId, rowIndex) {
@@ -619,8 +651,7 @@
                     customInteractiveReport.reportCode = vm.reportUserCode;
                     customInteractiveReport.reportTitle = vm.reportTitle;
                 }
-                function success()
-                {
+                function success() {
                     vm.clearAlerts();
                     alert.type = "success";
                     alert.message = "Custom report saved successfully";
@@ -635,8 +666,7 @@
                         vm.isChangeReportUserCode = true;
                     }
                 }
-                function error()
-                {
+                function error() {
                     vm.clearAlerts();
                     alert.type = "danger";
                     alert.message = "There was an error in saving the custom report.  Please try saving again";
@@ -651,8 +681,7 @@
                 vm.computedColumnCtrls = ctrls;
                 defination.ReportCode = vm.reportCode;
 
-                function success(data)
-                {
+                function success(data) {
                     var newCols = JSON.parse(data);
                     if (newCols != null && newCols.Successful == true) {
                         CustomJQX.updateDataSource(newCols, vm.computedColumnCtrls);
@@ -666,8 +695,7 @@
                         vm.addAlert(alert);
                     }
                 }
-                function error(error)
-                {
+                function error(error) {
                     vm.clearAlerts();
                     alert.type = "danger";
                     alert.message = error;
@@ -682,8 +710,7 @@
 
                 defination.ReportCode = vm.reportCode;
 
-                function success(data)
-                {
+                function success(data) {
                     $('.modalbox').hide();
                     // CustomJQX.showhideLoader();
                     if (data.toLowerCase().indexOf('true') > -1) {
@@ -706,8 +733,7 @@
                         //}, 5000);
                     }
                 }
-                function error(error)
-                {
+                function error(error) {
                     $('.modalbox').hide();
                     //  CustomJQX.showhideLoader();
                     vm.clearAlerts();
@@ -725,13 +751,11 @@
                 var sendbackctrl = ctrl;
                 defination.ReportCode = vm.reportCode;
 
-                function success(data)
-                {
+                function success(data) {
                     var retStatus = JSON.parse(data);
                     CustomJQX.callDeleteAction(sendbackctrl, retStatus, true);
                 }
-                function error(error)
-                {
+                function error(error) {
                     CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
                     vm.clearAlerts();
                     alert.type = "danger";
@@ -747,13 +771,11 @@
                 var currTime = new Date();
                 if (getNextUpdateTime() <= currTime) {
 
-                    function success(data)
-                    {
+                    function success(data) {
                         vm.lastTimeUpdate = currTime;
                         console.log("Session time is updated");
                     }
-                    function error(error)
-                    {
+                    function error(error) {
                         vm.clearAlerts();
                         vm.isKeepAlive = false;
                         alert.type = "danger";
@@ -773,8 +795,7 @@
 
                 if (isDeleted) {
                     //me.reportService.deleteReport(me.reportCode)
-                    function success(data)
-                    {
+                    function success(data) {
                         vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = "Report Deleted.  Close After 5 Seconds";
@@ -784,8 +805,7 @@
                             window.close();
                         }, 5000);
                     }
-                    function error(error)
-                    {
+                    function error(error) {
                         vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = "Report no deleted";
@@ -1093,7 +1113,7 @@
 
         })();
 
-                                                                // interactiveReport.checkReportAvailability();
+                                                                                            // interactiveReport.checkReportAvailability();
 
     </script>
 </body>

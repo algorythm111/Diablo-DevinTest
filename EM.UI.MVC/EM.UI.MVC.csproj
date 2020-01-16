@@ -549,6 +549,7 @@
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxcolorpicker.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxcore.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxdata.js" />
+    <Content Include="Areas\Reports\JQWidgets\scripts\jqxdragdrop.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxdropdownbutton.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxdropdownlist.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxeditor.js" />
