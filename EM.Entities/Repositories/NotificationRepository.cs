@@ -11,6 +11,7 @@ using EM.BusinessLogic.TokenStore;
 using EM.BusinessLogic.TokenStore.Enums;
 using EM.Entities.Helpers;
 using EM.Entities.Notifications;
+using EM.Entities.PartnerIntegration;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
@@ -509,10 +510,11 @@ namespace EM.Entities.Repositories
 
                         if (featureEnabledResult.Enabled == true)
                         {
+                            int? partnerId = null;
                             //If feature is a partner feature then the fix broker should be the same as the partner
                             if (featureEnabledResult.IsPartnerFeature)
                             {
-                                var partnerId = context.PARTINT_PARTNERS.FirstOrDefault(x => x.COMPANYID == brokerId.Value)?.PARTNERID.ToInt();
+                                partnerId = context.PARTINT_PARTNERS.FirstOrDefault(x => x.COMPANYID == brokerId.Value)?.PARTNERID.ToInt();
 
                                 if (!partnerId.HasValue || !featureEnabledResult.PartnerIds.Contains(partnerId.Value))
                                 {
@@ -523,14 +525,37 @@ namespace EM.Entities.Repositories
                             ICollection<NOTIFICATION_SCHEDULE> notificationSchedules = entity.NOTIFICATION_SCHEDULE;
                             List<DateTime> nextRunTimesForCurrentAutomationSchedules = new List<DateTime>();
 
-                            foreach (NOTIFICATION_SCHEDULE notificationSchedule in notificationSchedules)
+                            if (notificationSchedules.Any())
                             {
-                                DateTime nextRunTimeForScheduleid = GetNextRunTimeOfSchedule(notificationSchedule.SCHEDULEID.ToInt());
+                                foreach (NOTIFICATION_SCHEDULE notificationSchedule in notificationSchedules)
+                                {
+                                    DateTime nextRunTimeForScheduleid = GetNextRunTimeOfSchedule(notificationSchedule.SCHEDULEID.ToInt());
 
-                                //Assuming all next runtimes are in the future
-                                nextRunTimesForCurrentAutomationSchedules.Add(nextRunTimeForScheduleid);
+                                    //Assuming all next runtimes are in the future
+                                    nextRunTimesForCurrentAutomationSchedules.Add(nextRunTimeForScheduleid);
+                                }
+                            }
+                            else
+                            {
+                                var partnerNotification = context.PARTINT_NOTIFICATIONS.Where(n => n.PARTNERID == partnerId && n.TYPETEMPLATEID == entity.TYPETEMPLATEID).FirstOrDefault();
+
+                                if(partnerNotification != null)
+                                {
+                                    foreach(PARTINT_NOTIFICATION_SCHEDULE partnerNotificationSchedule in partnerNotification.PARTINT_NOTIFICATION_SCHEDULE)
+                                    {
+                                        DateTime nextRunTimeForScheduleid = GetNextRunTimeOfSchedule(partnerNotificationSchedule.SCHEDULEID.ToInt());
+
+                                        //Assuming all next runtimes are in the future
+                                        nextRunTimesForCurrentAutomationSchedules.Add(nextRunTimeForScheduleid);
+                                    }
+                                }
                             }
 
+                            if (!nextRunTimesForCurrentAutomationSchedules.Any())
+                            {
+                                log.Error("Hangfire: company is set for notification automation, but no schedule attached: "+entity.COMPANYID);
+                                continue;
+                            }
                             //earliest next run time in the list of schedules for the particular automation
                             DateTime nextRunTimeForAutomation = nextRunTimesForCurrentAutomationSchedules.OrderBy(n => n).First();
 
