@@ -9,6 +9,7 @@ namespace EM.Tests.RepositoryTests
 
         #region ogc test
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetDocumentList()
         {
             var companyId = 153774;
@@ -38,7 +39,8 @@ namespace EM.Tests.RepositoryTests
             Assert.True(!grantPackage.Documents.Any());
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void updateGrantPackageForOptionTest()
         {
             var companyId = 153774;
@@ -66,7 +68,8 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void updateGrantPackageForRSTest()
         {
             var companyId = 153774;
@@ -95,6 +98,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetGrantPackageResponseForOption()
         {
             var companyId = 153774;
@@ -116,6 +120,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetGrantPackageResponseForRs()
         {
             var companyId = 153774;
@@ -139,6 +144,7 @@ namespace EM.Tests.RepositoryTests
 
         #region notification center test
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetNotificationCenterOptionsTest()
         {
             var companyId = 153774;
@@ -151,6 +157,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetNotificationsTest()
         {
             var companyId = 153774;
@@ -159,6 +166,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetNotificationPreferenceTest()
         {
             var companyId = 153774;

@@ -59,10 +59,11 @@ var subModuleG = (function (jqxGrid, window) {
             ]
         },
         {
-            id: "menuAggregation", html: "<div id='ag_gridaggregate'>Aggregation</div>"
-        },
-        {
-            id: "menuDeleteAggregation", html: "<div id='ag_grid_delete_aggregate'>Delete Aggregation</div>"
+            id: "menuAggregationGroup", html: "<div id='ag_gridaggregate_menu'>Aggregation</div>", items: [
+                { id: "menuAggregation", html: "<div id='ag_gridaggregate'>Set Aggregation</div>" },
+                { id: "menuDeleteAggregation", html: "<div id='ag_grid_delete_aggregate'>Delete Aggregations</div>" },
+                { id: "menuEditGrandTotal", html: "<div id='ag_grid_edit_grand_total'>Edit Grand Total Label</div>" },
+            ]
         }
     ];
     var _gridMenuemptySource = [
@@ -238,7 +239,7 @@ var subModuleG = (function (jqxGrid, window) {
     var _updategroupingAry = function (id, isgroup, chkall, objcolumn1, ispagebreak, chkallpb) {
         for (var i = 0; i < objcolumn1.length; i++) {
             if (objcolumn1[i]["id"] == id) {                
-                objcolumn1[i]["ispagebreak"] = ispagebreak;
+                objcolumn1[i]["ispagebreak"] = ispagebreak;                
                 if (chkall == true) {
                     objcolumn1[i]["isgroup"] = isgroup;
                     for (var j = 0; j < objcolumn1.length; j++) {
@@ -247,16 +248,18 @@ var subModuleG = (function (jqxGrid, window) {
                             if (checkbox.length) {
                                 checkbox.jqxCheckBox({ checked: isgroup });
                             }
-                            if (!isgroup) {
-                                var pbcheckbox = $("#jqxcheckboxpagebreak" + j);
-                                if (pbcheckbox.length) {
-                                    pbcheckbox.jqxCheckBox({ checked: false });
-                                }
+
+                        }
+                        else if (i == j && !isgroup) {
+                            var pbcheckbox = $("#jqxcheckboxpagebreak" + objcolumn1[j]["id"].replace("runtimediv", ""));
+                            if (pbcheckbox.length) {
+                                pbcheckbox.jqxCheckBox({ checked: isgroup });
                             }
                         }
+
                     }
                 }
-                if (chkallpb == true) {
+                if (chkallpb == true)
                     for (var j = 0; j < objcolumn1.length; j++) {
                         if (j <= i === ispagebreak) {
                             var pbcheckbox = $("#jqxcheckboxpagebreak" + objcolumn1[j]["id"].replace("runtimediv", ""));
@@ -264,9 +267,7 @@ var subModuleG = (function (jqxGrid, window) {
                                 pbcheckbox.jqxCheckBox({ checked: ispagebreak });
                             }
                         }
-                    }
-                }
-                
+                    }                
                 break;
             }
         }
@@ -1628,6 +1629,11 @@ var subModuleG = (function (jqxGrid, window) {
             $("#grid").jqxGrid('pbstructure', _pbstructure);
             $("#grid").jqxGrid('pagesize', _pbstructure[pagenum]);
         }
+        else {
+            var pb = CustomJQX.getCustomSaveStateObj().customJqxState.pageBreak;
+            $("#grid").jqxGrid('pbstructure', null);
+            $("#grid").jqxGrid('pagesize', pb ? parseInt(pb) : CustomJQX.getBasePageSize());
+        }
             
     } 
 
@@ -1948,26 +1954,27 @@ var subModuleG = (function (jqxGrid, window) {
 
         }
         if (sorting != '') {
-            if (sorting == 'asc') {
+            var currGroupHeader = _gchkgroupheader.filter(function (newobj) { return newobj.id === runtimediv.id; })[0];
+            if (sorting == 'asc' && currGroupHeader) {
                 $("#" + rdl1div.id).jqxRadioButton({
                     checked: true
                 });
                 if (chktemp === undefined) {
-                    _pushTogroupAry(runtimediv.id, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').label, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').value, id, 'asc', 'Add', false, _sgtempgrouping);
+                    _pushTogroupAry(runtimediv.id, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').label, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').value, id, 'asc', 'Add', currGroupHeader.isgroup ? true : false, _sgtempgrouping, currGroupHeader.ispagebreak ? true : false);
                 }
             }
-            if (sorting == 'desc') {
+            if (sorting == 'desc' && currGroupHeader) {
                 $("#" + rdl2div.id).jqxRadioButton({
                     checked: true
                 });
                 if (chktemp === undefined) {
-                    _pushTogroupAry(runtimediv.id, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').label, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').value, id, 'desc', 'Add', false, _sgtempgrouping);
+                    _pushTogroupAry(runtimediv.id, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').label, $('#' + drpdiv.id).jqxDropDownList('getSelectedItem').value, id, 'desc', 'Add', currGroupHeader.isgroup ? true : false, _sgtempgrouping, currGroupHeader.ispagebreak ? true : false);
                 }
             }
         }
 
         // bind to change event.
-        if ((chkremoveoradd == "Add")) {
+        if (chkremoveoradd == "Add") {
             //$("#" + chk1div.id).jqxCheckBox('check');
             if (isgroup == true) {
                 $("#" + chk1div.id).jqxCheckBox({ checked: true });
@@ -1984,7 +1991,7 @@ var subModuleG = (function (jqxGrid, window) {
             _updategroupingAry(runtimediv.id, true, true, _gchkgroupheader,false, true);
         });
         $("#" + chk1div.id).on('unchecked', function (event) {
-            _updategroupingAry(runtimediv.id, false, true, _gchkgroupheader, false, false);
+            _updategroupingAry(runtimediv.id, false, true, _gchkgroupheader, false, true);
         });
         $("#" + pbchk1div.id).on('checked', function (event) {
             _updategroupingAry(runtimediv.id, true, true, _gchkgroupheader, true, true);
@@ -4767,7 +4774,7 @@ var subModuleG = (function (jqxGrid, window) {
     var _createaggregationpopup = function (ctrls) {
         ctrls.ag_popup.jqxWindow({
             maxWidth: 650, minHeight: 30, minWidth: 450, height: 'auto', width: 600,
-            position: 'center', resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
+            resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
             cancelButton: ctrls.ag_btncancel,
             initContent: function () {
                 ctrls.ag_btnok.jqxButton({
@@ -5407,6 +5414,7 @@ var subModuleG = (function (jqxGrid, window) {
             var chktempgroupelemets = 0;
             var totalgroupelements = 0;
             var displayelementid = 0;
+            var windowHeight = $(window).height();
             $.each(_gchkgroupheader, function (i, el) {
                 _gcountsortingelements = parseInt(_gchkgroupheader[i]["position"]);
                 if (_gchkgroupheader[i]["chkremoveoradd"] == "Add") {
@@ -5432,6 +5440,11 @@ var subModuleG = (function (jqxGrid, window) {
                 ctrls.sg_linkaddsort.hide();
             }
 
+            var top = windowHeight - ctrls.sg_popup.height() - 2;
+            var position = ctrls.sg_popup.position();
+            if (position.top > top) {
+                ctrls.sg_popup.jqxWindow('move', position.left, top);
+            }
         });
         ctrls.sg_btnok.off('click').on('click', function (event) {
             var chksgvalidation = false;
@@ -6189,17 +6202,17 @@ var subModuleJ = (function (jqxGrid, window) {
                 ],
                 formatCode: ['M/D/yyyy', 'dddd, MMMM DD, yyyy', 'MMMM DD', 'yyyy MMMM', 'MM/DD/yyyy', 'MM/DD/yy']
             }, {
-                format: 'July 10, 2018',
+                format: 'July 01, 2018',
                 value: 'MMMM dd, YYYY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: 'Jul 10, 2018',
+                format: 'Jul 01, 2018',
                 value: 'MMM dd, yyyy',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '07/10/2018',
+                format: '07/01/2018',
                 value: 'MM/dd/yyyy',
                 code: '',
                 dispHTML: ''
@@ -6209,8 +6222,8 @@ var subModuleJ = (function (jqxGrid, window) {
                 code: '',
                 dispHTML: ''
             }, {
-                format: '7/10/18',
-                value: 'm/dd/yy',
+                format: '07/01/18',
+                value: 'mm/dd/yy',
                 code: '',
                 dispHTML: ''
             }, {
@@ -7282,7 +7295,7 @@ var subModuleJ = (function (jqxGrid, window) {
                             "type": "text"
                         }
                     ],
-                    formula: "BETWEEN(cc_com_between_drpColumn, cc_com_between_txtlower, cc_com_between_txtupper)"
+                    formula: "BETWEEN(cc_com_between_drpColumn, cc_com_between_txtupper, cc_com_between_txtlower)"
                 },
                 {
                     funcName: 'IN',
@@ -7456,6 +7469,8 @@ var subModuleJ = (function (jqxGrid, window) {
     };
     var _currentFontSetting = $.extend({}, _defaultFontSetting);
     var _currentDefaultFontSetting = $.extend({}, _defaultFontSetting);
+    var _currentGrandTotalFontSetting = $.extend({}, _defaultAggFontSetting);
+    var _currentGrandTotalText = 'Grand Total';
 
     var _currentFormatDataSetting = {
         "elName": '',
@@ -7627,7 +7642,7 @@ var subModuleJ = (function (jqxGrid, window) {
     var columnDataType = '';
     var _agcountelements = [];
     var computedDataType = '';
-    var popupboldcount, popupItaliccount, popupunderlinecount, _srcId, _aggrStyleIndex, aggrStyle = {}, _agSortFlag = true;
+    var popupboldcount, popupItaliccount, popupunderlinecount, gtpopupboldcount, gtpopupItaliccount, gtpopupunderlinecount, _srcId, _aggrStyleIndex, aggrStyle = {}, _agSortFlag = true;
 
     /***** Font Format Context Menu *****/
     var _formatStyle = function (srcId, ctrls, param1) {
@@ -8012,6 +8027,80 @@ var subModuleJ = (function (jqxGrid, window) {
 
         }
     }
+
+    var _displayEventStyleGt = function (event, ctrls) {
+
+        if (event.type === 'close') {
+            if ($("#gt_fontdropDownButton").jqxDropDownButton('isOpened')) {
+                $("#gt_fontdropDownButton").jqxDropDownButton('close');
+            }
+            if ($("#gt_backcdropDownButton").jqxDropDownButton('isOpened')) {
+                $("#gt_backcdropDownButton").jqxDropDownButton('close');
+            }
+            if (event.args !== undefined) {
+                if (event.args.dialogResult.OK) {
+
+                    _applyToGrandTotalLabel();
+
+                    ctrls.grid.jqxGrid('hideloadelement');
+                    $('.modalbox').hide();
+                } else if (event.args.dialogResult.Cancel) {
+                    _currentGrandTotalFontSetting = {
+                        "fontfamily": '',
+                        "fontsize": '',
+                        "color": '',
+                        "backgroundcolor": '',
+                        "fontweight": '',
+                        "fontstyle": '',
+                        "textdecorationline": '',
+                        "applyToSrc": ''
+                    }
+                }
+
+            }
+
+
+        }
+    }
+
+    var _setCurrentGrandTotalConfig = function() {
+        var _customState = CustomJQX.getCustomSaveStateObj();
+        if (_customState.customJqxState.grandTotal) {
+            _currentGrandTotalFontSetting = _customState.customJqxState.grandTotal.fontStyle;
+            _currentGrandTotalText = _customState.customJqxState.grandTotal.text;
+        }
+    }
+
+    var _applyToGrandTotalLabel = function() {
+        var _customState = CustomJQX.getCustomSaveStateObj();
+        if (!_customState.customJqxState.grandTotal) {
+            _customState.customJqxState.grandTotal = {};
+        }
+        var grandTotalConfig = _customState.customJqxState.grandTotal;
+        grandTotalConfig.text = _currentGrandTotalText;
+        grandTotalConfig.fontStyle = _currentGrandTotalFontSetting;
+
+        var statusRowRef = $('#grid');
+        if (!statusRowRef.length) {
+            console.log('_applyToGrandTotalLabel: no target elemen found')
+        }
+        var styleRef = $('#grandtotalstyle');
+        styleRef.remove();
+        var s = grandTotalConfig.fontStyle;
+        var styleHtml = [
+            '<style id="grandtotalstyle">#statusrowgrid:before{',
+            'font-family: ' + s.fontfamily + ';',
+            'font-weight: ' + s.fontweight + ';',
+            'font-style: ' + s.fontstyle + ';',
+            'text-decoration-line: ' + s.textdecorationline + ';',
+            'background-color: #' + s.backgroundcolor + ';',
+            'color: #' + s.color + ';',
+            'font-size: ' + s.fontsize + 'px;',
+            'content: "' + grandTotalConfig.text + '"',
+            '}</style>'
+        ].join('');
+        statusRowRef.append(styleHtml)
+    }
     /* Set Style Bold Toggle Event */
     var _setBold = function (target, ctrls) {
         if (popupboldcount == "" || popupboldcount == undefined) {
@@ -8026,6 +8115,23 @@ var subModuleJ = (function (jqxGrid, window) {
             popupboldcount = "";
             _currentFontSetting['fontweight'] = "normal";
             ctrls.ff_previewbox.css("font-weight", "normal");
+            $(target).css('background-color', '#fff');
+            $(target).css('color', '#333');
+        }
+    }
+    var _setBoldGt = function (target, ctrls) {
+        if (gtpopupboldcount == "" || gtpopupboldcount == undefined) {
+            gtpopupboldcount = 1;
+            _currentGrandTotalFontSetting['fontweight'] = "bold";
+            ctrls.gt_previewbox.css("font-weight", "bold");
+            $(target).css('background-color', '#ff7130');
+            $(target).css('color', '#fff');
+
+        }
+        else {
+            gtpopupboldcount = "";
+            _currentGrandTotalFontSetting['fontweight'] = "normal";
+            ctrls.gt_previewbox.css("font-weight", "normal");
             $(target).css('background-color', '#fff');
             $(target).css('color', '#333');
         }
@@ -8047,6 +8153,22 @@ var subModuleJ = (function (jqxGrid, window) {
             $(target).css('color', '#333');
         }
     }
+    var _setItalicGt = function (target, ctrls) {
+        if (gtpopupItaliccount == "" || gtpopupItaliccount == undefined) {
+            gtpopupItaliccount = 1;
+            _currentGrandTotalFontSetting['fontstyle'] = "italic";
+            ctrls.gt_previewbox.css("font-style", "italic");
+            $(target).css('background-color', '#ff7130');
+            $(target).css('color', '#fff');
+        }
+        else {
+            gtpopupItaliccount = "";
+            _currentGrandTotalFontSetting['fontstyle'] = "normal";
+            ctrls.gt_previewbox.css("font-style", "normal");
+            $(target).css('background-color', '#fff');
+            $(target).css('color', '#333');
+        }
+    }
     /* Set Style Underline Toggle Event */
     var _setUnderline = function (target, ctrls) {
         if (popupunderlinecount == "" || popupunderlinecount == undefined) {
@@ -8064,6 +8186,22 @@ var subModuleJ = (function (jqxGrid, window) {
             $(target).css('color', '#333');
         }
     }
+    var _setUnderlineGt = function (target, ctrls) {
+        if (gtpopupunderlinecount == "" || gtpopupunderlinecount == undefined) {
+            gtpopupunderlinecount = 1;
+            _currentGrandTotalFontSetting['textdecorationline'] = "underline";
+            ctrls.gt_previewbox.css("text-decoration-line", "underline");
+            $(target).css('background-color', '#ff7130');
+            $(target).css('color', '#fff');
+        }
+        else {
+            gtpopupunderlinecount = "";
+            _currentGrandTotalFontSetting['textdecorationline'] = "none";
+            ctrls.gt_previewbox.css("text-decoration-line", "none");
+            $(target).css('background-color', '#fff');
+            $(target).css('color', '#333');
+        }
+    }
     /* Set font-size and font-name to auto(Default State) */
     var _setToAuto = function (target, ctrls) {
         if (target == 'size') {
@@ -8077,6 +8215,18 @@ var subModuleJ = (function (jqxGrid, window) {
             ctrls.ff_previewbox.css("font-family", _defaultFontSetting['fontfamily']);
         }
     }
+    var _setToAutoGt = function (target, ctrls) {
+        if (target == 'size') {
+            ctrls.gt_drpsize.jqxDropDownList('selectItem', _defaultAggFontSetting['fontsize']);
+            _currentFontSetting['fontsize'] = _defaultAggFontSetting['fontsize'];
+            ctrls.gt_previewbox.css("font-size", _defaultAggFontSetting['fontsize']);
+
+        } else if (target == 'fontname') {
+            ctrls.gt_drpFont.jqxDropDownList('selectItem', _defaultAggFontSetting['fontfamily']);
+            _currentFontSetting['fontfamily'] = _defaultAggFontSetting['fontfamily'];
+            ctrls.gt_previewbox.css("font-family", _defaultAggFontSetting['fontfamily']);
+        }
+    }
     /* Set font-size and font-name*/
     var _setFontandSize = function (target, ctrls) {
         if (target == 'size') {
@@ -8088,6 +8238,28 @@ var subModuleJ = (function (jqxGrid, window) {
             _currentFontSetting['fontfamily'] = tempFont;
             ctrls.ff_previewbox.css("font-family", tempFont);
         }
+    }
+    var _setFontandSizeGt = function (target, ctrls) {
+        if (target == 'size') {
+            var tempSize = ctrls.gt_drpsize.jqxDropDownList('getSelectedItem').value == 'Auto'
+                ? _defaultAggFontSetting['size']
+                : ctrls.gt_drpsize.jqxDropDownList('getSelectedItem').value;
+
+            _currentGrandTotalFontSetting['fontsize'] = tempSize;
+            ctrls.gt_previewbox.css("font-size", tempSize + "px");
+        } else if (target == 'fontname') {
+            var tempFont = ctrls.gt_drpFont.jqxDropDownList('getSelectedItem').value == 'Auto'
+            ? _defaultAggFontSetting['fontfamily']
+            : ctrls.gt_drpFont.jqxDropDownList('getSelectedItem').value;
+
+            _currentGrandTotalFontSetting['fontfamily'] = tempFont;
+            ctrls.gt_previewbox.css("font-family", tempFont);
+        }
+    }
+    /* Set preview text content */
+    var _setPreviewTextcontentGt = function (value, ctrls) {
+        ctrls.gt_previewbox[0].textContent = value;
+        _currentGrandTotalText = value;
     }
     /***** Copy Style Context Menu *****/
     var _copyStyle = function (ctrls) {
@@ -8891,6 +9063,9 @@ var subModuleJ = (function (jqxGrid, window) {
             case "m/d/yyyy":
                 ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yyyy');
                 break;
+            case "mm/dd/yy":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MM/dd/yy');
+                break;
             case "m/d/yy":
                 ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yy');
                 break;
@@ -8983,6 +9158,9 @@ var subModuleJ = (function (jqxGrid, window) {
                     break;
                 case "MM/dd/yyyy":
                     return $.jqx.dataFormat.formatdate(value, "MM/dd/yyyy");
+                    break;
+                case "mm/dd/yy":
+                    return $.jqx.dataFormat.formatdate(value, "MM/dd/yy");
                     break;
                 case "m/dd/yy":
                     return $.jqx.dataFormat.formatdate(value, "M/dd/yy");
@@ -9976,8 +10154,8 @@ var subModuleJ = (function (jqxGrid, window) {
             });
         }
         $('#agpopuperrormessage').hide().html('');
-
-    }
+        ctrls.ag_popup.jqxWindow({ position: 'center' });
+    };
 
     var _createaghtml = function (id, ctrls, value) {
         var _reportcolumns = CustomJQX.getreportColumns();
@@ -10006,7 +10184,7 @@ var subModuleJ = (function (jqxGrid, window) {
         straghtml += '<div class="cdf_height ag_borderclass" style="height: 75px; margin-top:10px;padding:0px 5px;" id="divaggregateon' + id + '"><label class="lbl_controls">Aggregate on:</label><div><div><div id="jqxagchktable' + id + '" style="float:left">table level</div><div id="jqxagtableheader' + id + '" style="float:left; display:none">header</div><div style="display:none" id="jqxagtablefooter' + id + '" >footer</div></div>';
         straghtml += '<div><div id="jqxagchkgroup' + id + '"  style="float:left">group level</div><div id="jqxaggroupdropdown' + id + '" style="float:left; display:none"></div><div id="jqxaggroupheader' + id + '" style="float:left; display:none">header</div><div style="display:none" id="jqxaggroupfooter' + id + '" >footer</div></div></div></div>';
         straghtml += '<div class="cdf_height ag_borderclass" id="divagsum' + id + '" style="margin-top:10px;padding:5px 5px;" ><div class="cdf_floatleft" style="padding-left:5px;" id="divagtotalsum' + id + '"></div><div class="cdf_floatleft" id="divagtotalsumvalue' + id + '"></div>';
-        straghtml += '<div style="float:right; width:60%"><div style="float:left;padding-top:6px;margin-left: 40px;" class="lbl_controls"> Enter Label:</div><div style="float:left; padding-left:5px;"> <input class="label_txt" id="jqxaginputlabel' + id + '"/></div><div style="margin-top:10px"><a style="margin-left:5px;" href="javascript:void(0);" id="hrefagformat' + id + '">Format</a></div></div></div>';
+        straghtml += '<div style="float:right; width:60%"><div style="float:left;padding-top:6px;margin-left: 40px;" class="lbl_controls"> Enter Label:</div><div style="float:left; padding-left:5px;"> <input class="label_txt" id="jqxaginputlabel' + id + '"/></div><div style="margin-top:10px"><a style="margin-left:5px;" href="javascript:void(0);" id="hrefagformat' + id + '" class="aggrformat">Format</a></div></div></div>';
         straghtml += '</div></div>';
         agruntimediv.append(straghtml);
 
@@ -10091,6 +10269,20 @@ var subModuleJ = (function (jqxGrid, window) {
                         'color': value.format.style['color'],
                         'backgroundcolor': value.format.style['backgroundcolor'],
                         'fontsize': value.format.style['fontsize']
+                    },
+                    'applyToSrc': ''
+                }
+            }
+            else {
+                aggrStyle[id] = {
+                    'style': {
+                        'fontfamily': _defaultAggFontSetting['fontfamily'],
+                        'fontweight': _defaultAggFontSetting['fontweight'],
+                        'fontstyle': _defaultAggFontSetting['fontstyle'],
+                        'textdecorationline': _defaultAggFontSetting['textdecorationline'],
+                        'color': _defaultAggFontSetting['color'],
+                        'backgroundcolor': _defaultAggFontSetting['backgroundcolor'],
+                        'fontsize': _defaultAggFontSetting['fontsize']
                     },
                     'applyToSrc': ''
                 }
@@ -10200,6 +10392,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
         ////////////////// Format Style Popup/////////////
         $('#hrefagformat' + id).on('click', function (event) {
+            $(this).data('clicked', true);
             _aggrStyleIndex = id;
             if (aggrStyle && aggrStyle[_aggrStyleIndex]) {
                 _formatStyle("ff_aggregateformat", ctrls, aggrStyle[_aggrStyleIndex]);
@@ -10292,6 +10485,155 @@ var subModuleJ = (function (jqxGrid, window) {
 
         }, 100);
 
+    }
+
+    var _editGrandTotal = function (ctrls) {
+
+        var _customState = CustomJQX.getCustomSaveStateObj();
+        var grandTotalConfig = _customState.customJqxState.grandTotal || {};
+        var grandTotalName = grandTotalConfig.text || 'Grand Total';
+        var grandTotalFontStyle = grandTotalConfig.fontStyle;
+
+        _currentDefaultFontSetting = $.extend({}, _defaultAggFontSetting);
+        if (grandTotalFontStyle) {
+            var h = grandTotalFontStyle;
+            _currentGrandTotalFontSetting = {
+                "fontfamily": h['fontfamily'],
+                "fontweight": h['fontweight'],
+                "fontstyle": h['fontstyle'],
+                "textdecorationline": h['textdecorationline'],
+                "backgroundcolor": h['backgroundcolor'],
+                "color": h['color'],
+                "fontsize": h['fontsize'],
+                "applyToSrc": ''
+            };
+        }
+        else {
+            _currentGrandTotalFontSetting = $.extend({}, _defaultAggFontSetting);
+        }
+        ctrls.editGrandTotalPopup.css('display', 'block');
+        //Initialize component
+        ctrls.gt_name.jqxInput({ width: '190px', height: 32, value: grandTotalName });
+        ctrls.gt_drpFont.jqxDropDownList({ source: sourcefontfamily, width: 150, height: 32, disabled: false });
+        ctrls.gt_drpsize.jqxDropDownList({ source: sourcefontsize, width: 150, height: 32, disabled: false });
+        $("#gt_btnSetAutoFontName").removeClass('disabledcondfont');
+        $("#gt_btnSetAutoFontSize").removeClass('disabledcondfont');
+
+        ctrls.gt_fontColor.jqxColorPicker({ colorMode: 'saturation', width: 180, height: 200 });
+        ctrls.gt_backColor.jqxColorPicker({ colorMode: 'saturation', width: 180, height: 200 });
+        setTimeout(function() {
+            $('#dropDownButtonPopupgt_fontdropDownButton').css('z-index', 5500);
+            $('#dropDownButtonPopupgt_backcdropDownButton').css('z-index', 5500);
+        }, 100);
+        ctrls.gt_drpFontBtn.jqxDropDownButton({ width: 150, height: 32 });
+        ctrls.gt_drpFontBtn.jqxDropDownButton('setContent', _getTextElementByColor(_currentGrandTotalFontSetting['color'], 'f', ctrls));
+        ctrls.gt_drpBackBtn.jqxDropDownButton({ width: 150, height: 32 });
+        ctrls.gt_drpBackBtn.jqxDropDownButton('setContent', _getTextElementByColor(_currentGrandTotalFontSetting['backgroundcolor'], 'b', ctrls));
+        ctrls.gt_previewbox.css({
+            "font-family": _currentGrandTotalFontSetting['fontfamily'],
+            "font-size": _currentGrandTotalFontSetting['fontsize'],
+            "color": _currentGrandTotalFontSetting['color'],
+            "background-color": _currentGrandTotalFontSetting['backgroundcolor'] == "White/Gray" ? "white" : _currentGrandTotalFontSetting['backgroundcolor'],
+            "font-weight": _currentGrandTotalFontSetting['fontweight'],
+            "font-style": _currentGrandTotalFontSetting['fontstyle'],
+            "text-decoration-line": _currentGrandTotalFontSetting['textdecorationline']
+        });
+        ctrls.gt_previewbox[0].textContent = grandTotalName;
+
+        if (_currentGrandTotalFontSetting['fontweight'] != '' && _currentGrandTotalFontSetting['fontweight'] != 'normal') {
+            ctrls.gt_bold.css('background-color', '#ff7130');
+            ctrls.gt_bold.css('color', '#fff');
+            gtpopupboldcount = 1;
+        } else {
+            ctrls.gt_bold.css('background-color', '#fff');
+            ctrls.gt_bold.css('color', '#333');
+            gtpopupboldcount = 0;
+        }
+
+        if (_currentGrandTotalFontSetting['fontstyle'] != '' && _currentGrandTotalFontSetting['fontstyle'] != 'normal') {
+            ctrls.gt_italic.css('background-color', '#ff7130');
+            ctrls.gt_italic.css('color', '#fff');
+            gtpopupItaliccount = 1;
+        } else {
+            ctrls.gt_italic.css('background-color', '#fff');
+            ctrls.gt_italic.css('color', '#333');
+            gtpopupItaliccount = 0;
+        }
+
+        if (_currentGrandTotalFontSetting['textdecorationline'] != '' && _currentGrandTotalFontSetting['textdecorationline'] != 'none') {
+            ctrls.gt_underline.css('background-color', '#ff7130');
+            ctrls.gt_underline.css('color', '#fff');
+            gtpopupunderlinecount = 1;
+        } else {
+            ctrls.gt_underline.css('background-color', '#fff');
+            ctrls.gt_underline.css('color', '#333');
+            gtpopupunderlinecount = 0;
+        }
+
+        if (_currentGrandTotalFontSetting['fontfamily'] !== '') {
+            ctrls.gt_drpFont.jqxDropDownList('selectItem', _currentGrandTotalFontSetting['fontfamily']);
+        } else {
+            ctrls.gt_drpFont.jqxDropDownList('selectItem', _defaultAggFontSetting['fontfamily']);
+        }
+
+        if (_currentGrandTotalFontSetting['fontsize'] !== '' && _currentGrandTotalFontSetting['fontsize'] !== 'inherit') {
+            ctrls.gt_drpsize.jqxDropDownList('selectItem', _currentGrandTotalFontSetting['fontsize']);
+        } else {
+            ctrls.gt_drpsize.jqxDropDownList('selectItem', _defaultAggFontSetting['fontsize']);
+        }
+
+        if (_currentGrandTotalFontSetting['color'] !== '') {
+            ctrls.gt_fontColor.jqxColorPicker('setColor', _currentGrandTotalFontSetting['color']);
+        } else {
+            ctrls.gt_fontColor.jqxColorPicker('setColor', _defaultAggFontSetting['color']);
+        }
+
+        if (_currentGrandTotalFontSetting['backgroundcolor'] !== '') {
+            ctrls.gt_backColor.jqxColorPicker('setColor', _currentGrandTotalFontSetting['backgroundcolor'])
+        } else {
+            ctrls.gt_backColor.jqxColorPicker('setColor', _defaultAggFontSetting['backgroundcolor'])
+        }
+
+        ctrls.gt_innerPopup.jqxWindow('open');
+    }
+
+    var callGrandTotalBox = function (ctrls) {
+        _createElementStyleGt(ctrls);
+        _addEventListenerStyleGt(ctrls);
+    }
+
+    var _createElementStyleGt = function (ctrls) {
+        var jqxWidget = ctrls.editGrandTotalPopup;
+
+        var offset = jqxWidget.offset();
+        ctrls.gt_innerPopup.jqxWindow({
+            maxHeight: 400, maxWidth: 500, minHeight: 30, minWidth: 350, height: 390, width: 500,
+            resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
+            okButton: ctrls.gt_btnok, cancelButton: ctrls.gt_btncancel,
+            initContent: function () {
+                ctrls.gt_btnok.jqxButton({ width: '65px' });
+                ctrls.gt_btncancel.jqxButton({ width: '65px' });
+                ctrls.gt_bold.jqxButton({});
+                ctrls.gt_italic.jqxButton({});
+                ctrls.gt_underline.jqxButton({});
+                ctrls.gt_btnok.focus();
+            }
+        });
+    }
+
+    var _addEventListenerStyleGt = function (ctrls) {
+        //Closed event
+        ctrls.gt_innerPopup.on('close', function (event) {
+
+            setTimeout(function () {
+                _displayEventStyleGt(event, ctrls);
+            }, 100);
+
+        });
+        //Open event
+        ctrls.gt_innerPopup.on('open', function (event) {
+            //  _displayEventStyle(event);
+        });
     }
 
     var _getAggregateloop = function (temp) {
@@ -11450,7 +11792,18 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.ff_btncolumn.off('change').on('change', function (event) {
             if (event.args.checked) {
                 _currentFontSetting.applyToSrc = "column";
-                setCurrentFontSetting(ctrls, "column");
+                isAggrFormat = false;
+                if ($(".aggrformat")) {
+                    for (let id = 0; id < $(".aggrformat").length; id ++){
+                        if ($('#hrefagformat' + id).data("clicked")) {
+                            isAggrFormat = true;
+                            $('#hrefagformat' + id).data("clicked", false);
+                            break;
+                        }
+                    }
+                }
+                if (!isAggrFormat)
+                    setCurrentFontSetting(ctrls, "column");
             }
         });
         ctrls.ff_btnaggrtotal.off('change').on('change', function (event) {
@@ -11465,6 +11818,59 @@ var subModuleJ = (function (jqxGrid, window) {
             }
             if (ctrls.ff_drpBackBtn.jqxDropDownButton('isOpened') == true) {
                 ctrls.ff_drpBackBtn.jqxDropDownButton('close');
+            }
+        });
+
+        ctrls.gt_innerPopup.on('click', function () {
+            if (ctrls.gt_drpFontBtn.jqxDropDownButton('isOpened')) {
+                ctrls.gt_drpFontBtn.jqxDropDownButton('close');
+            }
+            if (ctrls.gt_drpBackBtn.jqxDropDownButton('isOpened')) {
+                ctrls.gt_drpBackBtn.jqxDropDownButton('close');
+            }
+        });
+        ctrls.gt_name.off('change').on('change', function(event) {
+            _setPreviewTextcontentGt(event.target.value, ctrls);
+        });
+        ctrls.gt_drpFont.off('change').on('change', function (event) {
+            _setFontandSizeGt('fontname', ctrls);
+        });
+        ctrls.gt_drpsize.off('change').on('change', function (event) {
+            _setFontandSizeGt('size', ctrls);
+        });
+        ctrls.gt_fontColor.off('colorchange').on('colorchange', function (event) {
+            _getTextElementByColorGt(event.args.color.hex, 'f', ctrls);
+        });
+        ctrls.gt_backColor.off('colorchange').on('colorchange', function (event) {
+            _getTextElementByColorGt(event.args.color.hex, 'b', ctrls);
+        });
+        ctrls.gt_bold.off('click').on('click', function () {
+            _setBoldGt(this, ctrls);
+        });
+        ctrls.gt_italic.off('click').on('click', function () {
+            _setItalicGt(this, ctrls);
+        });
+        ctrls.gt_underline.off('click').on('click', function () {
+            _setUnderlineGt(this, ctrls);
+        });
+        ctrls.gt_SetAutoFontColor.on('click', function () {
+            _getTextElementByColorGt('', 'f', ctrls);
+        });
+        ctrls.gt_SetAutoBackColor.on('click', function () {
+            _getTextElementByColorGt('', 'b', ctrls);
+        });
+        ctrls.gt_SetAutoFontName.on('click', function () {
+            _setToAutoGt('fontname', ctrls);
+        });
+        ctrls.gt_SetAutoFontSize.on('click', function () {
+            _setToAutoGt('size', ctrls);
+        });
+        ctrls.gt_innerPopup.on('click', function () {
+            if (ctrls.gt_drpFontBtn.jqxDropDownButton('isOpened') == true) {
+                ctrls.gt_drpFontBtn.jqxDropDownButton('close');
+            }
+            if (ctrls.gt_drpBackBtn.jqxDropDownButton('isOpened') == true) {
+                ctrls.gt_drpBackBtn.jqxDropDownButton('close');
             }
         });
 
@@ -11502,7 +11908,11 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.ag_delete_menu.off('click').on('click', function () {
             _deleteAggregation(ctrls);
         });
+        ctrls.ag_edit_grand_total.off('click').on('click', function () {
+            _editGrandTotal(ctrls);
+        });
         ctrls.ag_addAggregation.off('click').on('click', function () {
+            var windowHeight = $(window).height();
             var ar = [0, 1, 2];
             var emptyvals = ar.filter(function (a) {
                 return _agcountelements.indexOf(a) === -1;
@@ -11518,6 +11928,11 @@ var subModuleJ = (function (jqxGrid, window) {
                 }
             }
 
+            var top = windowHeight - ctrls.ag_popup.height() - 2;
+            var position = ctrls.ag_popup.position();
+            if (position.top > top) {
+                ctrls.ag_popup.jqxWindow('move', position.left, top);
+            }
         });
         ctrls.ag_btnok.off('click').on('click', function (e) {
             $('.modalbox').show();
@@ -11957,6 +12372,42 @@ var subModuleJ = (function (jqxGrid, window) {
 
     }
 
+    function _getTextElementByColorGt(color, fontorback, ctrls) {
+        var tContent, setfontColor, setbackColor;
+        if (color == 'transparent' || color == "" || color == "White/Gray") {
+            if (fontorback == 'f') {
+                tContent = "<div style='text-shadow: none; position: relative; background:" + _currentDefaultFontSetting['color'] + "; padding-bottom: 2px; margin-top: 8px;'>" + _currentDefaultFontSetting['color'] + "</div>";
+                _currentGrandTotalFontSetting['color'] = _currentDefaultFontSetting['color'];
+                ctrls.gt_previewbox.css("color", _currentDefaultFontSetting['color']);
+                ctrls.gt_drpFontBtn.jqxDropDownButton('setContent', tContent);
+            }
+            else if (fontorback == 'b') {
+                tContent = "<div style='text-shadow: none; position: relative; padding-bottom: 2px; margin-top: 8px;'>" + _currentDefaultFontSetting['backgroundcolor'] + "</div>";
+                _currentGrandTotalFontSetting['backgroundcolor'] = _currentDefaultFontSetting['backgroundcolor'];
+                ctrls.gt_previewbox.css("background-color", _currentDefaultFontSetting['backgroundcolor'] == _defaultAggFontSetting['backgroundcolor'] ? "white" : _currentDefaultFontSetting['backgroundcolor']);
+                ctrls.gt_drpBackBtn.jqxDropDownButton('setContent', tContent);
+            }
+            return;
+        } else {
+            color = color.replace("#", "");
+            tContent = "<div class='jqx-rc-all' style='text-shadow: none; background:#" + color + "; position: relative; padding-bottom: 2px; margin-top: 6px;'>#" + color + "</div>";
+            if (fontorback == 'f') {
+                setfontColor = "#" + color;
+                _currentGrandTotalFontSetting['color'] = color;
+                ctrls.gt_previewbox.css("color", setfontColor);
+                ctrls.gt_drpFontBtn.jqxDropDownButton('setContent', tContent);
+            }
+            else if (fontorback == 'b') {
+                setbackColor = "#" + color;
+                _currentGrandTotalFontSetting['backgroundcolor'] = color;
+                ctrls.gt_previewbox.css("background-color", setbackColor);
+                ctrls.gt_drpBackBtn.jqxDropDownButton('setContent', tContent);
+            }
+            return;
+        }
+
+    }
+
     function _applyReportHeaderTextChange() {
         var customState = CustomJQX.getCustomSaveStateObj();
         var tempArr = [];
@@ -12169,6 +12620,11 @@ var subModuleJ = (function (jqxGrid, window) {
         }
     }
 
+    function initGrandTotalConfig() {
+        _setCurrentGrandTotalConfig();
+        _applyToGrandTotalLabel();
+    }
+
     /* returns object */
     jQuery.fn.extend({
         setCursorPosition: function (position) {
@@ -12281,6 +12737,7 @@ var subModuleJ = (function (jqxGrid, window) {
         bindContextMenu: bindContextMenu,
         callComputedColumnBox: callComputedColumnBox,
         callFontStyleBox: callFontStyleBox,
+        callGrandTotalBox: callGrandTotalBox,
         callFormatDataBox: callFormatDataBox,
         callCopyFormatBox: callCopyFormatBox,
         callPageBreakBox: callPageBreakBox,
@@ -12302,7 +12759,8 @@ var subModuleJ = (function (jqxGrid, window) {
         setStyleFormatAggr: _setStyleFormatAggr,
         getaggregateType: _getaggregateType,
         setClassAggr: _setClassAggr,
-        getGroupAggStatus: _getGroupAggStatus
+        getGroupAggStatus: _getGroupAggStatus,
+        initGrandTotalConfig: initGrandTotalConfig
     };
 
 })(jqxGrid, window);
@@ -12402,6 +12860,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var colWidth;
     var tempreportdata = [];
     var tempjsonreportdata = [];
+    var basepagesize = 86;
+
+    var getBasePageSize = function() {
+        return basepagesize;
+    }
 
     var getRptData = function () {
         return _rptDefination;
@@ -12525,6 +12988,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var createfontformatpopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div style="display: none;" id="jqxstylepopup"><div id="divstylepopup"><div> <!--img width="14" height="14" src="./styles/images/help.png" alt="" /--> Font and Fill</div><div class="sty_popbox"><div id="div3"><div class="sty_font_size" id="div4"><div class="sty_font_label"><div>Font:</div><div><div id="jqxfontdropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontName" value="Default" /></div></div></div><div class="sty_font_ctrl"><div>Size:</div><div><div id="jqxsizedropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontSize" value="Default" /></div></div></div></div><div class="sty_font_size" id="div1"><div class="sty_colorpicker"><div>Font Color:</div><div><div id="fontdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxfontcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontColor" value="Default" /></div></div></div><div class="sty_colorpicker side_r"><div>Background Color:</div><div><div id="backcdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxbackgroundcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoBackColor" value="Default" /></div></div></div></div><div class="sty_font_size"><div class="sty_bold_box"><div> <input type="button" class="btnSquare" id="btnBold" value="B" /> <input type="button" class="btnSquare" id="btnItalic" value="I" /> <input type="button" class="btnSquare" id="btnunderline" value="U" /></div></div><div class="sty_applyto"><div><div class="sty_col" id="jqxrbntable"> Apply to Table</div><div class="sty_col" id="jqxrbncolumn"> Apply to Column</div><div class="sty_col" id="jqxrbnaggrtotal"> Apply to Aggregation total</div></div></div></div><div class="sty_font_size"><div class="sty_preview_box"><div><div id="divpreviewtext">Preview</div></div></div></div><div class="sty_font_size"><div style="float:right; margin-top:10px; margin-bottom:10px;"><div> <input type="button" id="btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="btncancelstyle" value="Cancel" /></div></div></div></div></div></div></div>';
+        $('body').append(_appendHTML);
+    }
+    var createeditgrandtotalpopup = function () {
+        var _appendHTML = '';
+        _appendHTML = '<div style="display: none;" id="gt_jqxgrandtotalpopup"><div id="gt_divstylepopup"><div> <!--img width="14" height="14" src="./styles/images/help.png" alt="" /--> Grand Total</div><div class="sty_popbox"><div id="gt_div3"><div class="sty_font_size" id="gt_div0"><div class="sty_font_label"><input type="text" class="" id="gt_name_input" /></div></div><div class="sty_font_size" id="gt_div4"><div class="sty_font_label"><div>Font:</div><div><div id="gt_jqxfontdropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontName" value="Default" /></div></div></div><div class="sty_font_ctrl"><div>Size:</div><div><div id="gt_jqxsizedropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontSize" value="Default" /></div></div></div></div><div class="sty_font_size" id="gt_div1"><div class="sty_colorpicker"><div>Font Color:</div><div><div id="gt_fontdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="gt_jqxfontcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontColor" value="Default" /></div></div></div><div class="sty_colorpicker side_r"><div>Background Color:</div><div><div id="gt_backcdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="gt_jqxbackgroundcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoBackColor" value="Default" /></div></div></div></div><div class="sty_font_size"><div class="sty_bold_box"><div> <input type="button" class="btnSquare" id="gt_btnBold" value="B" /> <input type="button" class="btnSquare" id="gt_btnItalic" value="I" /> <input type="button" class="btnSquare" id="gt_btnunderline" value="U" /></div></div></div><div class="sty_font_size"><div class="sty_preview_box"><div><div id="gt_divpreviewtext">Preview</div></div></div></div><div class="sty_font_size"><div style="float:right; margin-top:10px; margin-bottom:10px;"><div> <input type="button" id="gt_btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="gt_btncancelstyle" value="Cancel" /></div></div></div></div></div></div></div>';
         $('body').append(_appendHTML);
     }
 
@@ -12664,6 +13132,31 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         self.ff_SetAutoFontName = $("#btnSetAutoFontName");
         self.ff_SetAutoFontSize = $("#btnSetAutoFontSize");
         self.applyToBox = $(".sty_applyto");
+
+        self.editGrandTotalPopup = $("#jqxgrandtotalpopup");
+        self.gt_btnok = $('#gt_btnokstyle');
+        self.gt_btncancel = $('#gt_btncancelstyle');
+        self.gt_innerPopup = $('#gt_divstylepopup');
+        self.gt_btnok = $('#gt_btnokstyle');
+        self.gt_btncancel = $('#gt_btncancelstyle');
+        self.gt_name = $("#gt_name_input");
+        self.gt_bold = $('#gt_btnBold');
+        self.gt_italic = $('#gt_btnItalic');
+        self.gt_underline = $('#gt_btnunderline');
+        self.gt_previewbox = $("#gt_divpreviewtext");
+        self.gt_drpFont = $('#gt_jqxfontdropdown');
+        self.gt_drpsize = $('#gt_jqxsizedropdown');
+        self.gt_drpFontBtn = $("#gt_fontdropDownButton");
+        self.gt_fontColor = $("#gt_jqxfontcolor");
+        self.gt_drpFontBtn_popup = $('#dropDownButtonPopupgt_fontdropDownButton');
+        self.gt_drpBackBtn = $("#gt_backcdropDownButton");
+        self.gt_backColor = $("#gt_jqxbackgroundcolor");
+        self.gt_drpBackBtn_popup = $('#dropDownButtonPopupgt_backcdropDownButton');
+        self.gt_SetAutoFontColor = $("#gt_btnSetAutoFontColor");
+        self.gt_SetAutoBackColor = $("#gt_btnSetAutoBackColor");
+        self.gt_SetAutoFontName = $("#gt_btnSetAutoFontName");
+        self.gt_SetAutoFontSize = $("#gt_btnSetAutoFontSize");
+
         self.lnkComputedColumns = $('#divComputedColumn');
         self.lnkEditComputedColumns = $('#divEditComputedColumn');
         self.computedColumnsPopup = $('#jqxComputedColumnpopup');
@@ -12768,6 +13261,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         //Aggregation
         self.ag_menu = $("#ag_gridaggregate");
         self.ag_delete_menu = $("#ag_grid_delete_aggregate");
+        self.ag_edit_grand_total = $("#ag_grid_edit_grand_total");
         self.ag_btnok = $("#btnagOk");
         self.ag_btncancel = $("#btnagCancel");
         self.ag_mainpopup = $("#jqxaggregatepopup");
@@ -12963,8 +13457,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 altrows: true,
                 source: dataAdapter,
                 pageable: true,
-                pagesize: 86,
-                pagesizeoptions: ['86'],
+                pagesize: getBasePageSize(),
+                pagesizeoptions: [getBasePageSize.toString()],
                 enablehover: false,
                 keyboardnavigation: false,
                 groupable: true,
@@ -13036,14 +13530,13 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             $("#grid").jqxGrid('hideloadelement');
             $('.modalbox').hide();
             subModuleJ.setWidthGroupTotal();
+            subModuleJ.initGrandTotalConfig();
             console.log("Customization time-" + new Date().toLocaleString());
         }, 10)
-
+        
         $("#grid").on("columnresized", function (event) {
             $('.modalbox').show();
-            //  setTimeout(function () {
             getNewColumnHeight();
-            //  }, 1);
             $('.modalbox').hide();
             subModuleJ.setTableHeaderAggr();
         });
@@ -13215,6 +13708,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         createshowColpopup();
         // create format font popup
         createfontformatpopup();
+        // create edit grand total popup
+        createeditgrandtotalpopup();
         // create delete conformation window
         createdeleteconfirmpopup();
         // create computed column popup
@@ -13258,10 +13753,12 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         //updatecolumngeader();
         // call the initialize grid method
         _initJQXGrid(_rDef, true);
+        
 
         $("#grid").jqxGrid('showgroupsheader', false);
         // instantiate computed column jqxwindow
         subModuleJ.callFontStyleBox(_UIControls);
+        subModuleJ.callGrandTotalBox(_UIControls);
         subModuleJ.callComputedColumnBox(_UIControls);
         subModuleJ.callFormatDataBox(_UIControls);
         subModuleG.callgroupingsortingBox(_UIControls);
@@ -13289,6 +13786,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getallreportColumns: getallreportColumns,
         getreportColumnsType: getreportColumnsType,
         setreportColumns: setreportColumns,
+        getBasePageSize: getBasePageSize,
         getRptData: getRptData,
         setRptData: setRptData,
         setDefaultState: setDefaultState,

@@ -13,6 +13,7 @@ namespace EM.Tests.RepositoryTests
     public class ESPPForfeitureExpPercentTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppForfeitureList()
         {
             int companyid = 106371;
@@ -20,6 +21,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void DeleteEsppForfeitureExpPercent()
         {
             int forfeitureId = 1102058;
@@ -27,6 +29,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppForfeiturePct()
         {
             int companyId = 106371;
@@ -35,6 +38,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SaveEsppForfeiturePct()
         {
             int companyId = 106371;

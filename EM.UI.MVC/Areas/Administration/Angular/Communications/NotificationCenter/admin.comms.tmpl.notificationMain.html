@@ -4,11 +4,16 @@
         <div class="col-sm-12">
             <ul class="nav nav-tabs nav-tabs-title" role="tablist">
                 <li role="presentation">
-                    <a role="tab" ui-sref="NotificationCenter.Dashboard" ui-sref-active="tab-title-active">Notification Dashboard</a>
+                    <a role="tab" ui-sref="NotificationCenter.Profile" ui-sref-active="tab-title-active">Profile</a>
                 </li>
                 <li role="presentation">
-                    <a role="tab" ui-sref="NotificationCenter.CustomNotifications" ui-sref-active="tab-title-active">Custom Notifications</a>
+                    <a role="tab" ui-sref="NotificationCenter.Administration" ui-sref-active="tab-title-active">Administration</a>
                 </li>
+                <li role="presentation">
+                    <a role="tab" ui-sref="NotificationCenter.History" ui-sref-active="tab-title-active">History</a>
+                </li>
+                
+                <!-- Onboarding Features -->
                 <li role="presentation" ng-if="ctrl.isOnboardingFeatureEnabled">
                     <a role="tab" ui-sref="NotificationCenter.ActivationNotifications" ui-sref-active="tab-title-active">Activation Notifications</a>
                 </li>

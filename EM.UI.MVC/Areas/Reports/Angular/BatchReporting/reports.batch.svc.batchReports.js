@@ -119,6 +119,10 @@
         me.deleteBatchReport = function(batchReportId){
             return me.gateway.deleteBatchReport(batchReportId);
         }
+
+        me.saveBatchReportTypes = function(batchId, batchReportTypes) {
+            return me.gateway.saveBatchReportTypes(batchId, batchReportTypes);
+        };
         
         me.deleteBatchReportJob = function (batchReportJobId) {
             return me.gateway.deleteBatchReportJob(batchReportJobId);

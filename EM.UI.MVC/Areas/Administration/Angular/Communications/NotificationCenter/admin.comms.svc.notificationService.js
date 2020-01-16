@@ -3,9 +3,9 @@
 
     angular.module('admin.comms').service('notificationService', ctrlFn);
 
-    ctrlFn.$inject = ['notificationGatewayService', 'gatewaySvc', 'commsMainSvc', 'uiAlertsService', '$q'];
+    ctrlFn.$inject = ['notificationGatewayService'];
 
-    function ctrlFn(notificationGatewayService, gatewaySvc, commsMainSvc, uiAlertsService, $q) {
+    function ctrlFn(notificationGatewayService) {
         var me = this;
 
         me.isLoading = false;
@@ -130,6 +130,11 @@
         me.updatenotificationConfiguration = function (notificationConfigurationDTO) {
             var putPromise = notificationGatewayService.updatenotificationConfiguration(notificationConfigurationDTO);
             return putPromise;
+        }
+
+        me.getHistory = function (pageSize, pageNum, filters, sort) {
+            var historyPromise = notificationGatewayService.getHistoryPromise(pageSize, pageNum, filters, sort);
+            return historyPromise;
         }
     }
 

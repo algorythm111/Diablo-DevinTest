@@ -9,6 +9,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
     public class RepurchaseValidationTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void RepurchaseFailValidationTest()
         {
             var repurchaseDetails = new Repurchase();
@@ -23,6 +24,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void RepurchasePassValidationTest()
         {
             var repurchaseDetails = new Repurchase();

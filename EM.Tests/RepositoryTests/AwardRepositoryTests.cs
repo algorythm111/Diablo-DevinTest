@@ -18,6 +18,7 @@ namespace EM.Tests.RepositoryTests
     public class AwardRepositoryTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetRestrictedAwardsTest()
         {
             int companyId = 106371; // ABCC
@@ -31,6 +32,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetRestrictedAwardTest()
         {
             int companyId = 106371; // ABCC
@@ -58,6 +60,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPerformanceRestrictedAwardsTest()
         {
             int companyId = 106371; // ABCC
@@ -71,6 +74,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetPerformanceRestrictedAwardTest()
         {
             int companyId = 106371; // ABCC
@@ -126,6 +130,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetStockOptionsTest()
         {
             int companyId = 106371; // ABCC
@@ -139,6 +144,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetStockOptionTest()
         {
             int companyId = 106371; // ABCC
@@ -166,6 +172,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetStockOptionsForEquityHolderTest()
         {
             int companyId = 106371; // ABCC
@@ -183,6 +190,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPerformanceStockOptionsTest()
         {
             int companyId = 106371; // ABCC
@@ -196,6 +204,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPerformanceStockOptionTest()
         {
             int companyId = 106371; // ABCC
@@ -247,6 +256,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetAwardOptionsTest()
         {
             int companyId = 153774; // Unit Test
@@ -262,6 +272,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetISODisqualifyingDispositionsTest()
         {
             int companyId = 104131; // 10 AD test
@@ -282,6 +293,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetDividendEquivalentsTest()
         {
             int companyId = 106371; // abcc
@@ -306,6 +318,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetVestingTemplatesTest()
         {
             var companyId = 106371; // abcc
@@ -331,6 +344,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetNextGrantNumberTest()
         {
             int companyId = 111751; // AAA Demo
@@ -344,6 +358,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GeneralCreateOptionTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -482,6 +497,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GeneralUpdateOptionTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -758,6 +774,7 @@ namespace EM.Tests.RepositoryTests
         // performance general create has been relegated to the PNQTests as there is only 1 kind of performance option. same with update
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GeneralCreateRSTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -890,6 +907,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GeneralUpdateRSTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -1077,6 +1095,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GeneralCreatePerfRSTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -1294,6 +1313,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GeneralUpdatePerfRSTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -1600,6 +1620,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CancelStockOptionTest()
         {
             var gen = new AwardDataGenerator();
@@ -1635,6 +1656,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CancelRestrictedAwardSuccessTest()
         {
             var gen = new AwardDataGenerator();
@@ -1671,6 +1693,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CancelRestrictedAwardTooManySharesTest()
         {
             var gen = new AwardDataGenerator();
@@ -1708,6 +1731,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CancelRestrictedAwardAlreadyCancelledTest()
         {
             var gen = new AwardDataGenerator();
@@ -1746,6 +1770,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetStockOptionCancellationDetailsTest()
         {
             var gen = new AwardDataGenerator();
@@ -1785,7 +1810,8 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetRestrictedAwardCancellationDetailsTest()
         {
             var gen = new AwardDataGenerator();
@@ -1827,6 +1853,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ManualISO422AdjustmentNoSplitTest()
         {
             var gen = new AwardDataGenerator();
@@ -1856,6 +1883,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void LinkModifiedStockOptionTest()
         {
             var gen = new AwardDataGenerator();
@@ -1898,6 +1926,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void LinkModifiedRestrictedAwardTest()
         {
             var gen = new AwardDataGenerator();
@@ -1940,6 +1969,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateOptionCancellationTest()
         {
             var gen = new AwardDataGenerator();
@@ -1983,7 +2013,8 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateRSCancellationTest()
         {
             var gen = new AwardDataGenerator();
@@ -2051,6 +2082,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreatePerformanceCycleParameterTest()
         {
             int companyId = 106371; // ABCC
@@ -2120,6 +2152,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void DeletePerformanceCycleParameterTest()
         {
             int companyId = 106371; // ABCC
@@ -2173,6 +2206,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void UpdatePerformanceCycleParameterTest()
         {
             int companyId = 153774; // ABCC
@@ -2208,6 +2242,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ActivatePendingGrantTest()
         {
             var gen = new AwardDataGenerator();
@@ -2239,6 +2274,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ActivateAllPendingGrantTest()
         {
             var gen = new AwardDataGenerator();
@@ -2268,7 +2304,8 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ActivatePendingRSTest()
         {
             var gen = new AwardDataGenerator();
@@ -2298,7 +2335,8 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ActivateAllPendingRSTest()
         {
             var gen = new AwardDataGenerator();
@@ -2329,6 +2367,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetVestingScheduleTest()
         {
             var result =
@@ -2360,6 +2399,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetVestingScheduleWithIsAwardLockedTrueTest()
         {
             var result =
@@ -2431,6 +2471,7 @@ namespace EM.Tests.RepositoryTests
         //}
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetVestingScheduleWithisIsoNonComplicanceTrueTest()
         {
             var result =
@@ -2468,6 +2509,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetVestingScheduleWithIsPerformanceStockOptionsLockedTrueTest()
         {
             var result =
@@ -2504,6 +2546,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ModifyVestingScheduleTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -2657,6 +2700,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateNewVestingScheduleTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -2777,6 +2821,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void DeleteVestingScheduleTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -2890,6 +2935,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetVestingTemplateOptionsTest()
         {
             var options = AwardRepository.GetVestingTemplateOptions();
@@ -2901,6 +2947,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetProcessedBankingCyclesTest()
         {
             var companyId = 106371;
@@ -2909,6 +2956,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GeneralCancelReplaceOptionTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -2960,6 +3008,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GeneralCancelReplaceRSAwardTest()
         {
             // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
@@ -3011,6 +3060,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GeneralCancelReplacePerformanceRSAwardTest()
         {
 
@@ -3060,6 +3110,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPerformanceStockOptionVestedEvents()
         {
             var uid = "#generalperfrsdummy#";
@@ -3072,6 +3123,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetPerformanceStockOptionVestedEventsWithFilters()
         {
             var uid = "#generalperfrsdummy#";

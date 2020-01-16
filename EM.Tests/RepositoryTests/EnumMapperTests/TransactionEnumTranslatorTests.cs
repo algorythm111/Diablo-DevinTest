@@ -7,6 +7,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
     public class TransactionEnumTranslatorTests
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateOrderStatusToEnumTest()
         {
             var translator = new TransactionEnumTranslator();
@@ -42,6 +43,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateOrderStatusFromEnumTest()
         {
             var translator = new TransactionEnumTranslator();
@@ -76,6 +78,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateOrderActionTypeToEnumTest()
         {
             var translator = new TransactionEnumTranslator();
@@ -99,6 +102,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateOrderActionTypeFromEnumTest()
         {
             var translator = new TransactionEnumTranslator();
@@ -122,6 +126,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateOrderCancellationReasonToEnumTest()
         {
             var translator = new TransactionEnumTranslator();
@@ -181,6 +186,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateOrderCancellationReasonFromEnumTest()
         {
             var translator = new TransactionEnumTranslator();

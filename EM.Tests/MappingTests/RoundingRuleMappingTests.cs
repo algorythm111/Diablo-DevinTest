@@ -8,6 +8,7 @@ namespace EM.Tests.MappingTests
     public class RoundingRuleMappingTests
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void MapRoundingRuleFromDTOTest()
         {
             var dto = new RoundingRuleDefinitionDTO();
@@ -21,6 +22,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void MapRoundingRuleFromDTONoDisplayNameTest()
         {
             var dto = new RoundingRuleDefinitionDTO();
@@ -34,6 +36,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void MapRoundingResidualFromDTOTest()
         {
             var dto = new RoundingRuleDefinitionDTO();
@@ -47,6 +50,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void MapRoundingResidualFromDTONoDisplayNameTest()
         {
             var dto = new RoundingRuleDefinitionDTO();

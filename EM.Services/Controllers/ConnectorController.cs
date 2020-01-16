@@ -606,7 +606,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<TransferJobDTO>>))]
         public HttpResponseMessage GetIssuerTransferJob(int pageSize, int page)
         {
-            var jobs = _connectorRepository.GetTransferJobs(SessionVars.CompanyID, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, pageSize, page);
+            var jobs = _connectorRepository.GetTransferJobsByRole(SessionVars.CompanyID, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, pageSize, page, SessionVars.RoleID);
             var count = _connectorRepository.GetTransferJobCount(SessionVars.CompanyID, ConnectorType.Issuer, ConnectorInterfaceType.Boomi);
             var dtos = Mapper.Map<List<TransferJobDTO>>(jobs);
             return Request.CreateResponseMessage(dtos, count);
