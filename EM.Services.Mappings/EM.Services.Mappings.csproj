@@ -136,7 +136,6 @@
     <Compile Include="FromDTO\Communications\FromNotificationDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromNotificationPreferenceDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromOgcNotificationDTOProfile.cs" />
-    <Compile Include="FromDTO\Communications\FromPreferenceDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromWorkflowItemDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromBasicCompanyDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyDTOProfile.cs" />
@@ -457,7 +456,6 @@
     <Compile Include="ToDTO\Communications\ToNotificationDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToNotificationPreferenceDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToNotificationStatusDTOProfile.cs" />
-    <Compile Include="ToDTO\Communications\ToPreferenceDTOProfile.cs" />
     <Compile Include="ToDTO\Communications\ToWorkflowItemDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToDateFormatEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToEstimatedValueMethodEnumDTOProfile.cs" />
