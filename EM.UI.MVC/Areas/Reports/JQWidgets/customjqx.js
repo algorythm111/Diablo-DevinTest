@@ -5304,6 +5304,10 @@ var subModuleG = (function (jqxGrid, window) {
             });
             CustomJQX.setCustomSaveStateObj(_customState);
 
+            // Leaving this line of code for compatibility reason only. 
+            // Some fuctions are incorrectly using _hidecolumnobj global array.
+            _hidecolumnobj = _customState.customJqxState.hiddencolumn;
+
             setTimeout(function () {
                 ctrls.grid.jqxGrid('beginupdate');
                 $.each(hiddenItems, function (i, val) {
