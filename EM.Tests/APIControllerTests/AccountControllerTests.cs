@@ -28,6 +28,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetAccountTest()
         {
             var setup = SessionScaffolder;
@@ -45,6 +46,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetAccountWithRoleTest()
         {
             var setup = SessionScaffolder;
@@ -71,6 +73,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetAccountWithRoleAndCompanyTest()
         {
             int roleId = 22;
@@ -95,6 +98,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetRolesTest()
         {
             var setup = SessionScaffolder;
@@ -121,6 +125,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetCompaniesTest()
         {
             var setup = SessionScaffolder;
@@ -146,6 +151,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetCompaniesNoRoleTest()
         {
             var setup = SessionScaffolder;
@@ -163,6 +169,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetProxyCompaniesTest()
         {
             int roleId = 230; //csr
@@ -183,6 +190,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetProxyCompaniesBadRoleTest()
         {
             int roleId = 999999; //garbage
@@ -202,6 +210,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetProxyCompaniesBrokerCSRTest()
         {
             int roleId = 240; // broker csr
@@ -227,6 +236,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ChooseRoleTest()
         {
             var setup = SessionScaffolder;
@@ -253,7 +263,8 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ChooseRoleSingleCompanyTest()
         {
             var setup = SessionScaffolder;
@@ -286,6 +297,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ChooseRoleBadUserTest()
         {
             var setup = SessionScaffolder;
@@ -305,6 +317,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ChooseCompanyTest()
         {
             var setup = SessionScaffolder;
@@ -339,6 +352,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ChooseCompanyWrongUserTest()
         {
             var setup = SessionScaffolder;
@@ -361,6 +375,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ChooseCompanyNoRoleTest()
         {
             var setup = SessionScaffolder;
@@ -377,7 +392,8 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(true, reason.Contains("You do not have access to this company."));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void LogoutTest()
         {
             var setup = SessionScaffolder;
@@ -399,6 +415,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void RefreshTest()
         {
             var setup = SessionScaffolder;
@@ -422,6 +439,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ChooseProxyCompanyTest()
         {
             var setup = SessionScaffolder;
@@ -453,6 +471,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ChooseProxyCompanyNoRoleTest()
         {
             var setup = SessionScaffolder;
@@ -484,6 +503,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ChooseProxyCompanyNoBaseCompanyTest()
         {
             var setup = SessionScaffolder;
@@ -502,6 +522,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ChooseProxyCompanyWrongRoleTest()
         {
             var setup = SessionScaffolder;
@@ -534,7 +555,8 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ChooseProxyEquityHolderTest()
         {
             var setup = SessionScaffolder;
@@ -573,7 +595,8 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ChooseProxyEquityHolderFailTest()
         {
             var setup = SessionScaffolder;
@@ -608,7 +631,8 @@ namespace EM.Tests.APIControllerTests
             setup.CleanupSession(suid);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetProxyEquityHoldersTest()
         {
             var setup = SessionScaffolder;
@@ -636,7 +660,8 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(100,result.Data.Count);            
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetProxyEquityHoldersLimitResultsTest()
         {
             var setup = SessionScaffolder;
@@ -665,6 +690,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetProxyEquityHoldersNoResultsTest()
         {
             var setup = SessionScaffolder;
@@ -692,6 +718,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetProxyEquityHoldersBadRoleTest()
         {
             var setup = SessionScaffolder;
@@ -718,7 +745,8 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(0, result.Data.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void PasswordMustChangeTest()
         {
             var setup = SessionScaffolder;
@@ -786,6 +814,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ResetPasswordInvalidIDTest()
         {
             var context = new ContextGenerator().GenerateEmptyControllerContext();
@@ -797,6 +826,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ResetPasswordNotAllowedTest()
         {
             // stage the company flag
@@ -817,6 +847,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ResetPasswordNoCompanyTest()
         {
             var context = new ContextGenerator().GenerateEmptyControllerContext();
@@ -828,6 +859,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ResetPasswordSSOUserTest()
         {
             var pass = SessionScaffolder.GetPassword("HAARON");
@@ -869,7 +901,8 @@ namespace EM.Tests.APIControllerTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ChangePasswordTest()
         {
             string loginId = "HAARON";
@@ -904,7 +937,8 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(PasswordResetResult.Success,resetMessage); 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ChangePasswordBadUserTest()
         {
             string loginId = ")$0wjhvce@";
@@ -917,7 +951,8 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(PasswordResetResult.NotFound, resetMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ChangePasswordBadCurrentPasswordTest()
         {
             string loginId = "HAARON";
@@ -932,7 +967,8 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(PasswordResetResult.NotFound, resetMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ChangePasswordMismatchTest()
         {
             string loginId = "HAARON";
@@ -949,6 +985,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void AcknowledgeESPPErrorsTest()
         {
             var setup = SessionScaffolder;
@@ -971,6 +1008,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void AcknowledgeCompanyErrorsTest()
         {
             var setup = SessionScaffolder;
@@ -1046,6 +1084,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetUserMessagesWithoutLoginTest()
         {
             var setup = SessionScaffolder;
@@ -1096,6 +1135,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void MarkUserMessageAsReadTest()
         {
             var setup = SessionScaffolder;
@@ -1151,7 +1191,8 @@ namespace EM.Tests.APIControllerTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UXEnabledTrueTest()
         {
             int roleId = 22;
@@ -1193,6 +1234,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void UXEnabledFalseTest()
         {
             int roleId = 22;

@@ -12,6 +12,7 @@ namespace EM.Tests.RepositoryTests
     public class SecuritiesRepositoryTest : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetSecuritiesListTest()
         {
             int companyId = 106371; // abcc
@@ -32,7 +33,8 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(true, securities.Any(x => x.SecurityName == "STWD2019"));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetSecurityTest()
         {
             int companyId = 153774; // abcc
@@ -66,7 +68,8 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(0, security.StockSplits.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetMarketPricesTest()
         {
             int companyId = 153412; // CDx, Inc.
@@ -83,6 +86,7 @@ namespace EM.Tests.RepositoryTests
 
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SaveSecurityTest()
         {
             ISaveResult result = null;
@@ -120,6 +124,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void DeleteSecurityTest()
         {
             ISaveResult result = null;
@@ -144,7 +149,8 @@ namespace EM.Tests.RepositoryTests
             Assert.Null(savedSecurity);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetMarketPriceTest()
         {
             var asOfDate = new DateTime(2016, 8, 19);
@@ -154,6 +160,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void DeleteMarketPrice()
         {
             var companyId = 153774;
@@ -178,6 +185,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void UpdateMarketPrice()
         {
 

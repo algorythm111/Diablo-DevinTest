@@ -23,7 +23,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void BasicCreateExerciseTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -59,7 +60,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseNoExerDateTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -94,7 +96,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseNoGrantIdTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -132,7 +135,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseMismatchShareElection()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -167,7 +171,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void BasicUpdateExerciseTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -213,7 +218,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseWHTCTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -255,7 +261,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseStockSwapTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -298,7 +305,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseFromDTOWHTCProblemTest()
         {
             var exerGen = new ExerciseSubmissionGenerator();
@@ -352,7 +360,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseFromDTOStockSwapProblemTest()
         {
             var exerGen = new ExerciseSubmissionGenerator();
@@ -407,7 +416,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseFromDTOSTCProblemTest()
         {
             var exerGen = new ExerciseSubmissionGenerator();
@@ -462,7 +472,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseFromDTOStockSwapSurrenderProblemTest()
         {
             var exerGen = new ExerciseSubmissionGenerator();
@@ -518,7 +529,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
         }
 
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseFromDTOCSARProblemTest()
         {
             // this will break after a data refresh. need to stage data.
@@ -575,7 +587,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseFromDTOSellRemainingStockSwapProblemTest()
         {
             // this will break after a data refresh. need to stage data.
@@ -632,7 +645,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateExerciseStockSwapWithTaxLoanTest()
         {
             // this will break after a data refresh. need to stage data.

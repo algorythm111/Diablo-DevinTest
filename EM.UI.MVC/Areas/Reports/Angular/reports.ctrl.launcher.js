@@ -138,6 +138,15 @@
             }
         }
 
+        vm.runReport = function () {
+            var reportTypeFilter = _.find(vm.reportService.reportFilterObj.filters, function (x) { return x.filterCode === "ReportType"; });
+            if (reportTypeFilter.selectedFilterItems.id === "custom") {
+                vm.runInteractive();
+            } else {
+                vm.runStandard();
+            }
+        };
+
         vm.runStandard = function(withOutKeepAlive) {
             if (!withOutKeepAlive)
                 if (vm.keepAlive(true, 1)) {
@@ -370,20 +379,22 @@
                     }
                 });
             }
-        }
+
+            if(filterName === "Report Type:") {
+                var reportTypeFilter = _.find(vm.reportService.reportFilterObj.filters, function (x) { return x.filterCode === "ReportType"; });
+                setTimeout(function() {
+                    var action = _.find(vm.actionList, function(action) { return action.displayName === "RUN STANDARD CLASSIC"});
+                    if(action) {
+                        action.disabled = reportTypeFilter && reportTypeFilter.selectedFilterItems.id === "custom";
+                    }
+                }, 100);
+            }
+        };
 
         vm.actionList = [
             {
                 displayName: "RUN STANDARD",
-                action: vm.runStandard,
-                disabled: true,
-                hide: vm.hideInteractive,
-                origDisable: true
-            },
-
-            {
-                displayName: "CUSTOMIZE REPORT",
-                action: vm.runInteractive,
+                action: vm.runReport,
                 disabled: true,
                 hide: vm.hideInteractive,
                 origDisable: true
@@ -583,9 +594,7 @@
                             action.displayName = (vm.hideInteractive) ? "RUN STANDARD" : "RUN STANDARD CLASSIC";
                         } else if (action.displayName === "CUSTOMIZE REPORT") {
                             //Below line Commented by Shravan as suggested by Sean to enable 'Run Standard' for all report in new interactive tool
-                            action.disabled =
-                                newVal.isCustomBirt &&
-                                !newVal.isInteractive; //!newVal.isReportBatchable;                       
+                            action.disabled = !newVal.isCustomizable; //!newVal.isReportBatchable;
                         } else if (action.displayName === "DELETE REPORT") {
                             var isDeleted = vm.reportService.reportCode.slice(0, 4) == "USER";
                             action.hide = !isDeleted;
@@ -600,7 +609,6 @@
                     });
                 }
             });
-
      }
    
 })();

@@ -565,6 +565,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SearchAwards()
         {
             var controller = GetController();
@@ -581,6 +582,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SearchFinancialAccount()
         {
             var controller = GetController();
@@ -596,7 +598,8 @@ namespace EM.Tests.APIControllerTests
             _setup.CleanupSession(_suid);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SearchGrantee()
         {
             var controller = GetController();
@@ -613,6 +616,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SearchNonExistingFilter()
         {
             var controller = GetController();
@@ -626,6 +630,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SearchWithEmptyValue()
         {
             var controller = GetController();
@@ -638,7 +643,8 @@ namespace EM.Tests.APIControllerTests
             _setup.CleanupSession(_suid);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetQuickLookURL()
         {
             string reportCode = "ACCT_ENTRIES_RS_AWRD";

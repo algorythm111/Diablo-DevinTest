@@ -12,6 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class NQSOTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateNQSOTest()
         {
             var gen = new AwardDataGenerator();
@@ -56,7 +57,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void NQSOValidationTest()
         {
             var gen = new AwardDataGenerator();

@@ -26,6 +26,9 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <LangVersion>latest</LangVersion>
+    <DocumentationFile>
+    </DocumentationFile>
+    <RegisterForComInterop>false</RegisterForComInterop>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -34,6 +37,9 @@
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <RegisterForComInterop>false</RegisterForComInterop>
+    <DocumentationFile>
+    </DocumentationFile>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
@@ -393,7 +399,6 @@
     <Compile Include="Communications\NotificationCenterOption.cs" />
     <Compile Include="Communications\NotificationPreference.cs" />
     <Compile Include="Communications\OgcNotification.cs" />
-    <Compile Include="Communications\Preference.cs" />
     <Compile Include="Communications\Validation\DocumentValidator.cs" />
     <Compile Include="Communications\Validation\NotificationPreferenceValidator.cs" />
     <Compile Include="Communications\Validation\NotificationValidator.cs" />

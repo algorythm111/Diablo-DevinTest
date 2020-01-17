@@ -12,7 +12,8 @@ namespace EM.Tests.DataGeneration
 {
     public class DataGenerationTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SelfCleanupTests()
         {
             int companyId;
@@ -42,7 +43,8 @@ namespace EM.Tests.DataGeneration
             return participant;
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public string GenerateNqsoWithDefaultValues()
         {
             IStockOption award;

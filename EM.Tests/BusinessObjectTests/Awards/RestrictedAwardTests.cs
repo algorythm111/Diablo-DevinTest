@@ -14,7 +14,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class RestrictedAwardTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeletePerformanceRSTest()
         {
             var gen = new AwardDataGenerator();
@@ -44,7 +45,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationAwardStatusTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -81,7 +83,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("New grants must initialize to a pending status", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationHighPriceTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -118,7 +121,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("'Market Price At Award' must be less than '999999'.", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationLowPriceTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -155,7 +159,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("'Market Price At Award' must be greater than '0'.", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationReserveSharesTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -192,7 +197,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("Insufficient reserve shares", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationReleaseDateTest()
         {
             int equityHolderId = 2485865; // hank aaron

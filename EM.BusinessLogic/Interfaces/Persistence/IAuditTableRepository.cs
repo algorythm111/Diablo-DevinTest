@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using EM.BusinessLogic.Audits;
-using EM.DTO.Audits;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -11,10 +10,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
 
         List<dynamic> GetDeveloperOperationsAuditTableRecords(string tableName, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
-        List<dynamic> GetAuditTableRecords(int pageSize, int page, int nodeId, int companyId, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
+        List<dynamic> GetAuditTableRecords(int pageSize, int page, int rootNodeId, int nodeId, int companyId, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false);
         
         int GetDeveloperOperationsAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null);
-        int GetAuditTableRecordsCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null);
+        int GetAuditTableRecordsCount(int rootNodeId, int nodeId, int companyId, Dictionary<string, List<string>> filters = null);
         List<AuditTabCount> GetOpenTabCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null);
 
         dynamic GetDeveloperOperationsAuditTableDetail(int auditId);

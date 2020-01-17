@@ -1,7 +1,7 @@
 ﻿(function () {
     angular.module('admin.participants').controller('historyController', editEmployeeInfoControllerFn);
 
-    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems", "availableOptions", "label", "controlType", "forceReadOnly", "$localStorage", "hireDate", "modalAlertService", "participantGatewaySvc", "participantSvc", "uiAlertsService", "$uibModal"];
+    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems","availableOptions", "label", "controlType", "forceReadOnly", "$localStorage", "hireDate", "modalAlertService", "participantGatewaySvc", "participantSvc", "uiAlertsService", "$uibModal"];
     function editEmployeeInfoControllerFn($uibModalInstance, $q, gatewaySvc, $scope, historicalItemsPromise, availableOptions, label, controlType, forceReadOnly, $localStorage, hireDate, modalAlertService, participantGatewaySvc, participantSvc, uiAlertsService, $uibModal) {
 
         modalAlertService.clearAlerts();
@@ -124,7 +124,7 @@
             $uibModalInstance.close(null);
         }
 
-        vm.onChange = function(item) {
+        vm.onChange = function (item) {
             if (vm.isCheckbox) {
                 if (item.isChecked) {
                     item.identifier = 'Y';
@@ -161,71 +161,78 @@
         vm.save = function () {
             modalAlertService.clearAlerts();
 
-            var alert = {type: "danger", message: "There are missing fields required for save. See field(s) indicated below." };
-            // validate all status as of dates except for the first
-            if (vm.label === "STATUS") {
-                var hasError = false;
+            // get status history to compare changes against
+            var origStatuspromise = vm.participantGateway.getStatusHistory(vm.participantService.equityHolderId);
+            origStatuspromise.then(function (result) {
+                vm.origHistoricalItems = result.data;
 
-                // check if invalidity
-                var activeForm = $scope.historyBodyForm;
-                if (activeForm.$invalid) {
-                    vm.alertsService.addNewAlert(alert);
-                    return;
-                }
+                var alert = { type: "danger", message: "There are missing fields required for save. See field(s) indicated below." };
+                // validate all status as of dates except for the first
+                if (vm.label === "STATUS") {
+                    var hasError = false;
 
-                // check for as of dates
-                var firstStatusDateTime = vm.historicalItems[0].asOfDate;
-                for (var i = 1, m = vm.historicalItems.length; i < m; i++) {
-                    var currentDateTime = vm.historicalItems[i].asOfDate;
-                    if (firstStatusDateTivm.getTime() < vm.hireDate.getTime()) {
-                        if (currentDateTivm.getTime() <= firstStatusDateTime.getTime()) {
-                            alert.message = "Effective date must be after the effective date " + convertToDateString(firstStatusDateTime) + ".";
-                            hasError = true;
-                        }
-                    } else {
-                        if (currentDateTime.getTime() <= vm.hireDate.getTime()) {
-                            alert.message = "Effective date must be after the effective date " + convertToDateString(vm.hireDate) + ".";
-                            hasError = true;
-                        }
-                    }
-                    if (hasError) {
-                        vm.historicalItems[i].class = "part-error-field";
-                        modalAlertService.addNewAlert(alert);
+                    // check if invalidity
+                    var activeForm = $scope.historyBodyForm;
+                    if (activeForm.$invalid) {
+                        vm.alertsService.addNewAlert(alert);
                         return;
                     }
-                }
 
-                if (vm.earliestHireStatusAsOf && (vm.earliestHireStatusAsOf.getTime() < firstStatusDateTime.getTime()) &&
-                    vm.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && vm.participantService.neverBeTerminated) {
-                    alert.message = "Hire date cannot be later than any other participant data as of date (" + convertToDateString(vm.earliestHireStatusAsOf) + ").";
-                    hasError = true;
-                    if (hasError) {
-                        vm.historicalItems[0].class = "part-error-field";
-                        modalAlertService.addNewAlert(alert);
-                        return;
+                    // check for as of dates
+                    var firstStatusDateTime = vm.historicalItems[0].asOfDate;
+                    for (var i = 1, m = vm.historicalItems.length; i < m; i++) {
+                        var currentDateTime = vm.historicalItems[i].asOfDate;
+                        if (firstStatusDateTime.getTime() < vm.hireDate.getTime()) {
+                            if (currentDateTime.getTime() <= firstStatusDateTime.getTime()) {
+                                alert.message = "Effective date must be after the effective date " + convertToDateString(firstStatusDateTime) + ".";
+                                hasError = true;
+                            }
+                        } else {
+                            if (currentDateTime.getTime() <= vm.hireDate.getTime()) {
+                                alert.message = "Effective date must be after the effective date " + convertToDateString(vm.hireDate) + ".";
+                                hasError = true;
+                            }
+                        }
+                        // only allow change date of 1st item
+                        // if other item changed we remove it from changeditem and reset the asofdate back to the original
+                        var origDate = new Date(vm.origHistoricalItems[i].asOfDate);
+                        if (currentDateTime.getTime() !== origDate.getTime() && i !== 0
+                            && (vm.origHistoricalItems[i].value === 'Active' || vm.origHistoricalItems[i].value === 'Terminated')) {
+                            alert.message = "Only the earliest status date can be updated, reverting change back to " + convertToDateString(origDate) + ".";
+                            var index = _.findLastIndex(vm.changedItems, { asOfDate: currentDateTime });
+                            vm.changedItems.splice(index, 1);
+                            vm.historicalItems[i].asOfDate = origDate;
+                            modalAlertService.addNewAlert(alert);
+                            return;
+                        }
+                        if (hasError) {
+                            vm.historicalItems[i].class = "part-error-field";
+                            modalAlertService.addNewAlert(alert);
+                            return;
+                        }
                     }
                 }
-            }
 
-            vm.deletedItems.forEach(function (item) {
-                var index = _.findLastIndex(vm.changedItems, { asOfDate: item.asOfDate });
-                if (index > -1) {
-                    vm.changedItems.splice(index, 1);
+                vm.deletedItems.forEach(function (item) {
+                    var index = _.findLastIndex(vm.changedItems, { asOfDate: item.asOfDate });
+                    if (index > -1) {
+                        vm.changedItems.splice(index, 1);
+                    }
+                });
+
+                var result = {};
+                result.deletedItems = vm.deletedItems;
+                result.changedItems = _.sortBy(vm.changedItems, 'asOfDate');
+                var allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
+                result.currentItem = _.last(allItemsSorted);
+                result.onlyOneDateLeft = vm.historicalItems.length === 1;
+
+                if (vm.label === "RELATIONSHIP" && result.currentItem.value === "Non-Employee" && vm.isoCount > 0) {
+                    $scope.showEmploymentChangeAlert("save", result);
                 }
+
+                $uibModalInstance.close(result);
             });
-
-            var result = {};
-            result.deletedItems = vm.deletedItems;
-            result.changedItems = _.sortBy(vm.changedItems, 'asOfDate');
-            var allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
-            result.currentItem = _.last(allItemsSorted);
-            result.onlyOneDateLeft = vm.historicalItems.length === 1;
-
-            if (vm.label === "RELATIONSHIP" && result.currentItem.value === "Non-Employee" && vm.isoCount > 0) {
-                $scope.showEmploymentChangeAlert("save", result);
-            }
-
-            $uibModalInstance.close(result);
         }
 
         vm.cancel = function () {

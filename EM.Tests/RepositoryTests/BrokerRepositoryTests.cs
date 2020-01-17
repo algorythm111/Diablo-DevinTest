@@ -6,6 +6,7 @@ namespace EM.Tests.RepositoryTests
     public class BrokerRepositoryTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetBrokerDetailById()
         {
             int brokerId = 152804;
@@ -15,6 +16,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetCompanyBroker()
         {
             int brokerId = 152804;
@@ -25,6 +27,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetAdvisorByIdTest()
         {
             int advId = 140; // jmayer
@@ -34,6 +37,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetBrokerRelationTest()
         {
             var relation = BrokerRepository.GetBrokerRelation(118440);

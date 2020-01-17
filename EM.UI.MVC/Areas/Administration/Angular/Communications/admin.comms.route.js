@@ -48,12 +48,12 @@
             }
         });
 
-        $stateProvider.state("NotificationCenter.Dashboard", {
-            url: "/Dashboard",
+        $stateProvider.state("NotificationCenter.History", {
+            url: "/History",
             views: {
                 "main@NotificationCenter": {
-                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.dashboard.html",
-                    controller: "notificationDashboardController as ctrl"
+                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.history.html",
+                    controller: "historyController as ctrl"
                 }
             },
             onEnter: function () {
@@ -61,12 +61,25 @@
             }
         });
 
-        $stateProvider.state("NotificationCenter.CustomNotifications", {
-            url: "/CustomNotifications",
+        $stateProvider.state("NotificationCenter.Profile", {
+            url: "/Profile",
+            views: {
+                "main@NotificationCenter": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.profile.html",
+                    controller: "notificationProfileController as ctrl"
+                }
+            },
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER');
+            }
+        });
+
+        $stateProvider.state("NotificationCenter.Administration", {
+            url: "/Administration",
             views: {
                 "main@NotificationCenter" : {
-                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.customNotifications.html",
-                    controller: "customNotificationsController as ctrl"
+                    templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.administration.html",
+                    controller: "notificationAdministrationController as ctrl"
                 }
             }
         });

@@ -23,6 +23,7 @@ namespace EM.Tests.ExtensionTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void CreateNormalResponseTest()
         {
             // fabricate a dummy controller for its context

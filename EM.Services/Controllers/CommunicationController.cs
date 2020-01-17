@@ -21,6 +21,9 @@ using Newtonsoft.Json;
 using EM.BusinessLogic.Communications.Validation;
 using EM.BusinessLogic.DomainServices;
 using System.Configuration;
+using EM.DTO.Common;
+using EM.Utilities.Extensions;
+using EM.DTO.Workflow;
 
 namespace EM.Services.Controllers
 {
@@ -33,15 +36,19 @@ namespace EM.Services.Controllers
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ICommunicationRepository _communicationRepository;
         private readonly INotificationRepository _notificationRepository;
+        private readonly IWorkflowRepository _workflowRepository;
 
         /// <summary>
         /// Default ctor with DI
         /// </summary>
         /// <param name="communicationRepository"></param>
-        public CommunicationController(ICommunicationRepository communicationRepository, INotificationRepository notificationRepository)
+        /// <param name="notificationRepository"></param>
+        /// <param name="workflowRepository"></param>
+        public CommunicationController(ICommunicationRepository communicationRepository, INotificationRepository notificationRepository, IWorkflowRepository workflowRepository)
         {
             _communicationRepository = communicationRepository;
             _notificationRepository = notificationRepository;
+            _workflowRepository = workflowRepository;
         }
 
         #region online grant communication center
@@ -461,7 +468,7 @@ namespace EM.Services.Controllers
             return response;
         }
 
-
+        
         /// <summary>
         /// Get all notificaton for the given company and id
         /// </summary>
@@ -549,6 +556,51 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets the list of Notifications History
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("notificationcenter/history/list")]
+        [ResponseType(typeof(MetaData<List<NotificationDTO>>))]
+        public HttpResponseMessage GetWorkflowNotificationHistory(int page, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            List<WorkflowEmailDTO> dtos = new List<WorkflowEmailDTO>();
+            int count = 0;
+            try
+            {
+                var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+                                          new Dictionary<string, List<string>>();
+
+                var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ??
+                                       new SortDTO {SortColumn = "LASTMODDATETIME", SortDescending = true};
+
+                // validate paging inputs
+                var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+                if (page < 1) page = 1;
+                if (pageSize > maxPageSize) pageSize = maxPageSize;
+
+                var tuple = _workflowRepository.GetWorkflowEmailHistory(SessionVars.CompanyID, pageSize, page,
+                    deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+
+                count = tuple.Item1;
+                var workflowEmails = tuple.Item2;
+
+                dtos = Mapper.Map<List<WorkflowEmailDTO>>(workflowEmails);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while getting notification history", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error while getting notification history");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
         /// Get notification preference for a given company
         /// </summary>
         /// <returns></returns>
@@ -620,7 +672,6 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
         }
 
-
         #endregion notification center
 
         #region activation notification
@@ -633,7 +684,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ActivationNoticeOptionsDTO))]
         public HttpResponseMessage GetActivationNoticeOptions()
         {
-            var options = _communicationRepository.GetActivationNoticeOptions();
+            var options = _communicationRepository.GetActivationNoticeOptions(SessionVars.CompanyID);
             var dto = Mapper.Map<ActivationNoticeOptionsDTO>(options);
             var response = Request.CreateResponse(dto);
             return response;

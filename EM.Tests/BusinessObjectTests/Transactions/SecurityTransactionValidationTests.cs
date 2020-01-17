@@ -7,7 +7,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
 {
     public class SecurityTransactionValidationTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DistinctCertNumberTest()
         {
             var companyId = 106371; // abcc
@@ -24,7 +25,8 @@ namespace EM.Tests.BusinessObjectTests.Transactions
             Assert.True(result.Errors.Any(x=>x.ErrorMessage == "Certificate numbers must be unique"));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SharesIssuedNotZeroTest()
         {
             var companyId = 106371; // abcc

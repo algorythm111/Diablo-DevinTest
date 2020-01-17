@@ -19,7 +19,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class StockOptionTests : BaseTest
     {
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteOptionTest()
         {
             var gen = new AwardDataGenerator();
@@ -49,7 +50,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationSharesGrantedHighTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -85,7 +87,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal(2, result.Errors.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationSharesGrantedLowTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -122,7 +125,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("'Shares Granted' must be greater than '0'.", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationOptionExpirationDateTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -159,7 +163,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("'Option Expiration Date' should not be empty.", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationReserveSharesTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -196,7 +201,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("Insufficient reserve shares", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationGrantStatusTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -234,7 +240,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("New grants must initialize to a pending status", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationHighPriceTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -271,7 +278,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("'Grant Price' must be less than or equal to '999999'.", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationLowPriceTest()
         {
             int equityHolderId = 2485865; // hank aaron

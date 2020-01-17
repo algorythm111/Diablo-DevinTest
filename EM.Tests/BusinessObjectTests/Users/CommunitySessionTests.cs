@@ -17,6 +17,7 @@ namespace EM.Tests.BusinessObjectTests.Users
 
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void PayloadCreationTest()
         {
             var setup = SessionScaffolder;

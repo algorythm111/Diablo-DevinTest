@@ -9,7 +9,7 @@
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
     var isEmProd = string.IsNullOrEmpty(environment);
 
-    var isTdaEnv = BrandingHelper.IsTdaBrand(companyName.ToLower());
+    var isTdaEnv = BrandingHelper.IsTdaBrand();
 
     var isTdaBrokerPartner = (Model.BrokerPartnerName == BrandingHelper.TDA_BRAND_COMPANY).ToString().ToLower();
 }

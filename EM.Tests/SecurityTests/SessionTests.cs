@@ -12,6 +12,7 @@ namespace EM.Tests.SecurityTests
     {
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void LoadSessionValuesTest()
         {
             var setup = SessionScaffolder;

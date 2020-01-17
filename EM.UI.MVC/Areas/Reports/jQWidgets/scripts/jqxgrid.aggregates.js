@@ -205,6 +205,7 @@ License: https://jqwidgets.com/license/
                 left = -1;
             }
             cellclass += ' ' + this.toThemeProperty('jqx-grid-cell-pinned');
+            cellclass += ' ' + this.toThemeProperty('jqx-grid-aggr-cell');
             //var cellclass = this.toThemeProperty('jqx-widget-header');
             var zindex = columnslength + 10;
             var cells = new Array();

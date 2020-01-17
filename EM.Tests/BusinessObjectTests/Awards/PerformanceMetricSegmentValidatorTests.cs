@@ -12,6 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class PerformanceMetricSegmentValidatorTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationMinPerfLowFactorTest()
         {
             var met = new PerformanceMetricSegment
@@ -31,6 +32,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationMinPerfToMaxFactorTest()
         {
             var met = new PerformanceMetricSegment
@@ -49,7 +51,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void ValidationMaxPerfLowFactorTest()
         {
             var met = new PerformanceMetricSegment
@@ -69,6 +72,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationMaxPerfHighFactorTest()
         {
             var met = new PerformanceMetricSegment
@@ -88,6 +92,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationMetricNameTest()
         {
             var met = new PerformanceMetricSegment
@@ -106,6 +111,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationPercentOfCycleSegmentSharesLowTest()
         {
             var met = new PerformanceMetricSegment
@@ -125,6 +131,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationPercentOfCycleSegmentSharesHighTest()
         {
             var met = new PerformanceMetricSegment

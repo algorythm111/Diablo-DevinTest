@@ -66,7 +66,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEmpty(exers);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetExerciseTest()
         {
@@ -84,7 +84,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void AddTaxItemToExerciseTest()
         {
@@ -132,7 +132,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void DeleteTaxItemFromExerciseTest()
         {
@@ -188,7 +188,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetSecurityTransactionsByExerciseTest()
         {
@@ -233,7 +233,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void DeleteExerciseTest()
         {
@@ -318,7 +318,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetSecurityIssuancesByAwardTest()
         {
@@ -408,7 +408,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void DeleteSeedCapitalSecurityTransactionsTest()
         {
@@ -495,7 +495,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void RepurchaseSecurityIssueTest()
         {
@@ -624,7 +624,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void TransferSecurityIssueTest()
         {
@@ -749,7 +749,7 @@ namespace EM.Tests.RepositoryTests
             Assert.True(warrants.Any(x => x.NumberOfShares == 1500));
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetWarrantDetailsTest()
         {
@@ -874,7 +874,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void UpdateExerciseApprovalToApprovedTest()
         {
@@ -915,7 +915,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void UpdateExerciseApprovalToDeniedTest()
         {
@@ -956,7 +956,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetPendingExerciseApprovalsTest()
         {
@@ -1005,7 +1005,7 @@ namespace EM.Tests.RepositoryTests
 
         #region seed capital
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetSeedCapitalSecurityIssuanceTest()
         {
@@ -1059,7 +1059,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetAllSeedCapitalSecurityIssuancesTest()
         {
@@ -1156,7 +1156,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void UpdateSeedCapitalSecurityIssuanceTest()
         {

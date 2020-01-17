@@ -574,6 +574,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
 
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateReleaseTermTypeTest()
         {
             var translator = new PlanEnumTranslator();
@@ -594,6 +595,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateReleaseTermTypeFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -603,6 +605,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateReleaseTermTypeBadDataTest()
         {
             var translator = new PlanEnumTranslator();
