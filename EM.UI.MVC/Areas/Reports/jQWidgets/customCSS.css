@@ -905,20 +905,3 @@ input[type=number]::-webkit-outer-spin-button {
 .label_disabled{
     background-color: #efefef !important;
 }
-
-.jqx-grid-aggr-row {
-    background-color: #e8e8e8 !important;
-    height: 36px !important;
-}
-
-.jqx-grid-aggr-row .jqx-grid-aggr-group-cell {
-    border: none !important;
-    height: 50%;
-    top: 0;
-}
-
-.jqx-grid-aggr-row .jqx-grid-aggr-essive-cell {
-    border: none !important;
-    height: 50%;
-    bottom: 0;
-}
