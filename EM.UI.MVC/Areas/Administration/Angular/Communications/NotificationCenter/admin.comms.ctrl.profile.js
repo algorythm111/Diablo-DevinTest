@@ -3,15 +3,14 @@
 
     angular.module("admin.comms").controller("notificationProfileController", headerControlFunction);
 
-    headerControlFunction.$inject = ["$scope", "notificationService", "commsMainSvc", "$uibModal", "$q", "$localStorage", "profileState", "uiAlertsService"];
+    headerControlFunction.$inject = ["$scope", "notificationService", "commsMainSvc", "$uibModal", "$q", "$location", "profileState", "uiAlertsService"];
 
     
-    function headerControlFunction($scope, notificationService, commsMainSvc, $uibModal, $q, $localStorage, profileState, uiAlertsService) {
+    function headerControlFunction($scope, notificationService, commsMainSvc, $uibModal, $q, $location, profileState, uiAlertsService) {
 
         var vm = this;
         vm.profileData = {};
         vm.initialized = false;
-        //vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         
         // save the data
         vm.saveProfileData = function () {
