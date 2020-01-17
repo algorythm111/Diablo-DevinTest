@@ -117,6 +117,22 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
+        public async Task<List<AddLotResponse>> SendAddLotsRequestAsync(AddLotRequests addLotRequests)
+        {
+            if (addLotRequests == null)
+            {
+                return null;
+            }
+            var addLotRequestUrl = GetPartnerDictionaryKeyValue("LS_UpdateLotsUrl");
+            string url = $"{_baseUrl}{addLotRequestUrl}";
+            string serialized = JsonConvert.SerializeObject(addLotRequests);
+            using (var response = await SendHttpMessage(HttpMethod.Post, url, default, serialized).ConfigureAwait(false))
+            {
+                response.EnsureSuccessStatusCode();
+                return await ReadResponseStreamAsync<List<AddLotResponse>>(response).ConfigureAwait(false);
+            }
+        }
+
         public int GetMaxApiRetries()
         {
             return int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out int retryCount) ? retryCount : DEFAULT_MAX_RETRIES;

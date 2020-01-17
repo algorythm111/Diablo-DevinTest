@@ -11,6 +11,8 @@
         InActive,
         Error,
         RequestFailed,
-        DepositFailed
+        DepositFailed,
+        Imported,
+        AddLotFailed
     }
 }

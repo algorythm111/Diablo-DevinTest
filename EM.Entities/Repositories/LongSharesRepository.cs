@@ -1613,6 +1613,72 @@ namespace EM.Entities.Repositories
             }
             return (lotCount > 0) ? true : false;
         }
+
+        public void ProcessImportedLots()
+        {
+            var importedLots = GetImportedLots();
+            QueueImportedLots(importedLots);
+            ProcessQueuedImportLots();
+        }
+
+        public virtual IQueryable<EMS_LONG_SHARES_LOT> GetImportedLots()
+        {
+            var lotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Imported);
+            var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.AddLot);
+            var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+
+            //Get all long shares lots with status of 'Imported' and not yet Queued for TDA AddLot
+            IQueryable<EMS_LONG_SHARES_LOT> entities = context.EMS_LONG_SHARES_LOTS
+                .Where(n => n.STATUS == lotStatus
+                         && !context.EMS_LONG_SHARES_EVENT_LOG.Any(l => l.LOTID == n.LOTID
+                                                                     && l.EVENTTYPE == lotEventType
+                                                                     && l.EVENTSTATUS == lotEventStatus));
+            return entities;
+        }
+
+        public virtual IQueryable<EMS_LONG_SHARES_EVENT_LOG> GetQueuedImportedLots()
+        {
+            var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.AddLot);
+            var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+
+            IQueryable<EMS_LONG_SHARES_EVENT_LOG> entities = context.EMS_LONG_SHARES_EVENT_LOG
+                .Where(n => n.EVENTTYPE == lotEventType
+                         && n.EVENTSTATUS == lotEventStatus);
+            return entities;
+        }
+
+        public void QueueImportedLots(IQueryable<EMS_LONG_SHARES_LOT> importedLots)
+        {
+            foreach (EMS_LONG_SHARES_LOT lot in importedLots)
+            {
+                try
+                {
+                    // Create an entry in the ems_long_shares_event_log with status 'Queued'
+                    var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
+                    {
+                        EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.AddLot),
+                        EVENTSTATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued),
+                        NUMBEROFSHARES = lot.NUMBEROFSHARES.Value,
+                        COSTBASIS = lot.COSTBASIS.Value,
+                        DATEACQUIRED = lot.LOTDATE,
+                        TRANSFERDATETIME = null,
+                        LASTMODUSERID = 0
+                    };
+                    CreateLongSharesEventLog(lot, lsEventLog);
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(string.Format("Hangfire: Unable to queue imported lot {0} for processing", lot.LOTID), ex);
+                }
+            }
+            context.SaveChanges();
+        }
+
+        public void ProcessQueuedImportLots()
+        {
+            var queuedImportLots = GetQueuedImportedLots();
+        }
         #endregion
 
         #region Public non-interface methods
