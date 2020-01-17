@@ -3,8 +3,8 @@
     .controller("adminParticipantProfileController", ctrlFn);
 
 	//Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService) {
         var vm = this;
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
@@ -16,6 +16,7 @@
         vm.latestEqhCodeBuffer = "";
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
+        uiAlertsService.clearAlerts();
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
@@ -338,37 +339,37 @@
 		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeAsOf = null;
 		        vm.ctSvc.deRegister('terminationType');
 		    });
-		};
+        };
 
 		vm.statusHistory = function () {
-		    var modalInstance = $uibModal.open({
-		        templateUrl: historyTemplate,
-		        controller: 'historyController',
-		        controllerAs: 'ctrl',
-		        size: '',
-		        scope: $scope,
-		        // feed these into the controller
-		        resolve: {
-		            historicalItems: function () {
-		                return vm.participantGateway.getStatusHistory(vm.participantService.equityHolderId);
-		            },
-		            availableOptions: function () {
-		                return vm.participantService.options.statuses;
-		            },
-		            label: function () {
-		                return 'STATUS';
-		            },
-		            controlType: function () {
-		                return 'dropdown';
-		            },
-		            forceReadOnly: false,
-                    hireDate: function() {
-                        return vm.participantService.equityHolder.equityHolderCompanyInfo.hireDate;
-                    }
+			var modalInstance = $uibModal.open({
+				templateUrl: historyTemplate,
+				controller: 'historyController',
+				controllerAs: 'ctrl',
+				size: '',
+				scope: $scope,
+				// feed these into the controller
+				resolve: {
+					historicalItems: function() {
+						return vm.participantGateway.getStatusHistory(vm.participantService.equityHolderId);
+					},
+					availableOptions: function() {
+						return vm.participantService.options.statuses;
+					},
+					label: function() {
+						return 'STATUS';
+					},
+					controlType: function() {
+						return 'dropdown';
+					},
+					forceReadOnly: false,
+					hireDate: function() {
+						return vm.participantService.equityHolder.equityHolderCompanyInfo.hireDate;
+					}
 		        }
-		    });
-
-		    modalInstance.result.then(function (result) {
+            });
+            modalInstance.result.then(function (result) {
+	            uiAlertsService.clearAlerts();
 		        if (result == null) { return; }
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
@@ -376,7 +377,17 @@
 		        });
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            vm.participantGateway.updateStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
+			        var promise =
+				        vm.participantGateway.updateStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
+			        promise.then(function result(resp) {
+				        if (!resp.successful) {
+					        uiAlertsService.createErrorAlert(resp);
+					        return;
+				        }
+                    });
+			        promise.catch(function (err) {
+				        uiAlertsService.createErrorAlert(err.data.message);
+			        });
 		        });
 		        vm.participantService.equityHolder.equityHolderCompanyInfo.status = result.currentItem.value;
 		        vm.ctSvc.deRegister('status');

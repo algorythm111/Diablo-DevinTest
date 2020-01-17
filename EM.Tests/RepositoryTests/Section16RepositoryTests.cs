@@ -10,6 +10,7 @@ namespace EM.Tests.RepositoryTests
     public class Section16RepositoryTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetSection16EventsTest()
         {
             var companyId = 153774; // QA-Diablo Unit Test Only
@@ -19,6 +20,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void UpdateFilingDateTest()
         {
             var companyId = 153774;

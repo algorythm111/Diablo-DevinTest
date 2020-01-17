@@ -517,11 +517,11 @@ jqx-grid-cell span {
     visibility: hidden;
 }
 
-#statusrowgrid:after {
+#statusrowgrid:before {
     content: 'Grand Total';
-    position: absolute;
-    bottom: 6px;
-    left: 2px;
+    /*position: absolute;*/
+    margin-bottom: 6px;
+    padding-left: 2px;
     z-index: 999;
 }
 

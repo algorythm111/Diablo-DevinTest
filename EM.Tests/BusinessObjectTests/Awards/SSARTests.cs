@@ -56,6 +56,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSARValidationTest()
         {
             var gen = new AwardDataGenerator();

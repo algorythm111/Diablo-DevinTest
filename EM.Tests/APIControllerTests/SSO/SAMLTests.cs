@@ -17,7 +17,8 @@ namespace EM.Tests.APIControllerTests.SSO
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginSignedResponseUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -47,7 +48,8 @@ namespace EM.Tests.APIControllerTests.SSO
             Assert.NotNull(result.TokenResponse);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginSignedResponseEncryptedUsingSubjectSuccessTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -75,7 +77,8 @@ namespace EM.Tests.APIControllerTests.SSO
             Assert.Equal("SUCCESS", result.Message);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginSignedResponseEncryptedUsingSubjectFailTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -103,7 +106,8 @@ namespace EM.Tests.APIControllerTests.SSO
             Assert.Equal("PROVIDER_USING_ENCRYPTED_ASSERTIONS_AND_NOT_ASSOCIATED_WITH_PRIVATE_CERT", result.Message);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginSignedAssertionUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -134,7 +138,8 @@ namespace EM.Tests.APIControllerTests.SSO
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginSignedAssertionEncryptedUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -165,6 +170,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginEncryptOnlyUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -193,7 +199,8 @@ namespace EM.Tests.APIControllerTests.SSO
             Assert.Equal("NEITHER_SAML_RESPONSE_NOR_ASSERTION_SIGNED", result.Message);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginSignEverythingUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -222,6 +229,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginSignNothingUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -249,7 +257,8 @@ namespace EM.Tests.APIControllerTests.SSO
             Assert.Equal("NEITHER_SAML_RESPONSE_NOR_ASSERTION_SIGNED", result.Message);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginUsingMissingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -277,7 +286,8 @@ namespace EM.Tests.APIControllerTests.SSO
             Assert.Equal("USER_SHOULD_BE_IN_ASSERTION_ISSUER", result.Message);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginUsingAttributeSuccessTest()
         {
             string issuerIdentifier = "RAYMOND_JAMES";
@@ -320,7 +330,8 @@ namespace EM.Tests.APIControllerTests.SSO
             Assert.NotNull(result.TokenResponse);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginUsingAttributeMissingCompanyTest()
         {
             var setup = SessionScaffolder;
@@ -365,7 +376,8 @@ namespace EM.Tests.APIControllerTests.SSO
             Assert.Equal("TOKEN_INVALID_2", result.Message);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginUsingAttributeMissingRoleTest()
         {
             var setup = SessionScaffolder;
@@ -410,7 +422,8 @@ namespace EM.Tests.APIControllerTests.SSO
             Assert.Equal("SAML_ASSERTION_ID_NOT_FOUND", result.Message);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginUsingAttributeMissingUserTest()
         {
             var setup = SessionScaffolder;
@@ -455,6 +468,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginTDATest()
         {
             var setup = SessionScaffolder;
@@ -486,7 +500,8 @@ namespace EM.Tests.APIControllerTests.SSO
             Assert.Equal("SUCCESS", result.Message);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SSOSAMLLoginTDAFailTest()
         {
             var setup = SessionScaffolder;

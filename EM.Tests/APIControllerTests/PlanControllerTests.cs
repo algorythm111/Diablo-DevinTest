@@ -21,6 +21,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void PlansWithoutFMVRecordsExistTest()
         {
             var setup = SessionScaffolder;
@@ -38,6 +39,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetPlanListTest()
         {
             var setup = SessionScaffolder;

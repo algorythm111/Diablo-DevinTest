@@ -71,29 +71,41 @@ namespace EM.Entities.Repositories
 
         public List<TransferJob> GetTransferJobs(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page)
         {
+            return GetTransferJobsByRole(companyId, connectorType, connectorInterfaceType, pageSize, page, 0);
+        }
+
+        public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId)
+        {
             var transfers = new List<TransferJob>();
             var connectorCompany = GetConnectorCompany(companyId, connectorType, connectorInterfaceType);
+            var FileDataTypes = roleId == 0 ? new string[0] : "HRPCDemog,HRPCDemogYTDComp,HRPCDemogYTDTxWthg,HRPCDemogYTDTxWthgComp,HRPCESPPEligibility,HRPCESPPPayroll,HRPCESPPContrib".Split(',');
             if (connectorCompany != null)
             {
                 var entities = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
-                    x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
-                    x.QUEUETIMESTAMP.HasValue).Select(x => new
-                    {
-                        x.TRANSFERQUEUEID,
-                        x.QUEUETIMESTAMP,
-                        Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
-                        x.TRANSFERTYPECODE,
-                        x.MANUALLYQUEUED,
-                        x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
-                        x.RETRYCOUNT,
-                        x.LASTMODDATETIME,
-                        x.COMMENTS,
-                        x.RUNID,
-                        ErrCount = (connectorType == ConnectorType.Broker) ? x.EMS_BROKER_VALIDATION_ERROR.Count : x.EMS_CONNECTOR_VALIDATION_ERROR.Count,
-                        x.CONNECTORCOMPANYFILEID,
-                        x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.CONNECTORFILEID,
-                        x.EMS_CONNECTOR_COMPANY_FILE.APPROVEFLAG
-                    }).OrderByDescending(x => x.QUEUETIMESTAMP);
+                                x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
+                                x.QUEUETIMESTAMP.HasValue)
+                        .Where(x => roleId == 0 || 
+                                    ( roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
+                                        || FileDataTypes.Count() == 0
+                                        || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.ESPP_Plan_Admin 
+                                        && FileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE))))
+                        .Select(x => new
+                                {
+                                    x.TRANSFERQUEUEID,
+                                    x.QUEUETIMESTAMP,
+                                    Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
+                                    x.TRANSFERTYPECODE,
+                                    x.MANUALLYQUEUED,
+                                    x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
+                                    x.RETRYCOUNT,
+                                    x.LASTMODDATETIME,
+                                    x.COMMENTS,
+                                    x.RUNID,
+                                    ErrCount = (connectorType == ConnectorType.Broker) ? x.EMS_BROKER_VALIDATION_ERROR.Count : x.EMS_CONNECTOR_VALIDATION_ERROR.Count,
+                                    x.CONNECTORCOMPANYFILEID,
+                                    x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.CONNECTORFILEID,
+                                    x.EMS_CONNECTOR_COMPANY_FILE.APPROVEFLAG
+                                }).OrderByDescending(x => x.QUEUETIMESTAMP);
 
                 var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
                 var trans = new ConnectorEnumTranslator();

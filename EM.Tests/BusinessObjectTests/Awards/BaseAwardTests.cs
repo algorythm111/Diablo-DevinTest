@@ -127,6 +127,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationMissingEquityholderTest()
         {
             var award = new NQSO();
@@ -234,7 +235,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("Vesting template is required", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void ValidationForExistingRecordTest()
         {

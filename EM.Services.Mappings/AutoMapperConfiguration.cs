@@ -163,7 +163,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToNotificationCenterOptionDTOProfile());
                 config.AddProfile(new ToWorkflowItemDTOProfile());
                 config.AddProfile(new ToNotificationDTOProfile());
-                config.AddProfile(new ToPreferenceDTOProfile());
                 config.AddProfile(new ToNotificationPreferenceDTOProfile());
                 config.AddProfile(new ToGrantPackageResponseDTOProfile());
                 config.AddProfile(new ToActivationNoticeOptionsDTOProfile());
@@ -653,7 +652,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromOgcNotificationDTOProfile());
                 config.AddProfile(new FromWorkflowItemDTOProfile());
                 config.AddProfile(new FromNotificationDTOProfile());
-                config.AddProfile(new FromPreferenceDTOProfile());
                 config.AddProfile(new FromNotificationPreferenceDTOProfile());
                 config.AddProfile(new FromGrantPackageResponseDTOProfile());
                 config.AddProfile(new FromAutomatedNotificationConfigurationDTOProfile());

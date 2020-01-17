@@ -23,6 +23,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void ValidAutomapConfigTest()
         {
             bool success = true;
@@ -35,7 +36,7 @@ namespace EM.Tests.MappingTests
                 Console.WriteLine(ex.Message);
                 success = false;
             }
-            Assert.Equal(true,success);
+            Assert.True(success);
         }
 
 

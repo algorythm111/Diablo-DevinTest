@@ -13,6 +13,7 @@ namespace EM.Tests.RepositoryTests
     public class EsppVolatilityRateTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppVolatilityRateList()
         {
             int companyid = 106371;
@@ -20,6 +21,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void DeleteEsppVolatilityRate()
         {
             try
@@ -37,6 +39,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppVolatilityRate()
         {
             int companyid = 106371;
@@ -50,7 +53,9 @@ namespace EM.Tests.RepositoryTests
             var forfeiturePct = EsppVolatilityRateRepository.GetEsppVolatilityRate(companyId, forfeitureId);
             EsppVolatilityRateRepository.SaveEsppVolatilityRate(companyId, userid, forfeiturePct);
         }
+
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppVolatilityRatedetail()
         {
             int companyid = 106371;

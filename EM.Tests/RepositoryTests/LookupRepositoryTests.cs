@@ -8,11 +8,14 @@ namespace EM.Tests.RepositoryTests
     public class LookupRepositoryTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppLookups()
         {
             var lookups = LookupRepository.GetEsppLookups(106371,0);
         }
+
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppLookupCategoriesByLookupIdTest()
         {
             var lookupCategoryId = 29;
@@ -22,7 +25,9 @@ namespace EM.Tests.RepositoryTests
             Assert.True(category.LookupValues.Any());
             Assert.True(category.IsValues);
         }
+
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetLookupCategoriesByLookupIdTest()
         {
             var lookupCategoryId = 6;
@@ -34,6 +39,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetLookupCategoryValueDomainByLookupValueIdTest()
         {
             var lookupValueId = 910725;
@@ -47,6 +53,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetLookupOptionsTest()
         {
             var companyId = 153774;
@@ -68,6 +75,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SaveLookupNewLookupAndDeleteTest()
         {
             var lookupValue = new LookupCategoryValueDomain
@@ -106,6 +114,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SaveLookupNewDuplicateLookupAndDeleteTest()
         {
             var lookupValue = new LookupCategoryValueDomain
@@ -149,6 +158,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SaveLookupUpdateExistingAndDeleteTest()
         {
             var lookupValue = new LookupCategoryValueDomain
@@ -204,6 +214,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetExchangeRatesTest()
         {
             var compnayId = 153535;
@@ -212,6 +223,7 @@ namespace EM.Tests.RepositoryTests
         }
         
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetExchangeRateDetailsTest()
         {
             var compnayId = 153535;
@@ -222,6 +234,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetExchangeRateOptionsTest()
         {
             var compnayId = 153535;

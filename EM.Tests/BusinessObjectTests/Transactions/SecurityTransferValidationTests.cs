@@ -9,6 +9,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
     public class SecurityTransferValidationTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidSecurityTransferTest()
         {
             var securityTransfer = new SecurityTransfer();
@@ -23,6 +24,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void InValidSecurityTransferTest()
         {
             var securityTransfer = new SecurityTransfer();
