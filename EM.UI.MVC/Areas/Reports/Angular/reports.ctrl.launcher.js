@@ -339,7 +339,7 @@
         vm.dropDownSelectChange = function(filterName, selectedValue) {
             var actionStandardClassic = _.find(vm.actionList, function (action) { return action.displayName === "RUN STANDARD CLASSIC"; });
 
-            if (actionStandardClassic !== 'undefined') {
+            if (actionStandardClassic) {
                 if (filterName === "Report Type:" && (selectedValue.id === "pdf" || selectedValue.id === "xlsx"))
                 {
                     actionStandardClassic.disabled = true;
