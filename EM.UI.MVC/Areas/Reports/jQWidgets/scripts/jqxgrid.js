@@ -8,7 +8,7 @@ License: https://jqwidgets.com/license/
 /* eslint-disable */
 (function ($) {
 
-    $.jqx.jqxWidget("jqxGrid", "", {});
+    $.jqx.jqxWidget("jqxGrid", "", {}); 
 
     $.extend($.jqx._jqxGrid.prototype, {
         defineInstance: function () {
@@ -7891,6 +7891,7 @@ License: https://jqwidgets.com/license/
                 this._pagescache = new Array();
                 var y = 0;
                 var height = 0;
+                var groupCount = 0;
                 for (var i = 0; i < this.visiblerows.length; i++) {
                     var row = this.visiblerows[i];
                     // console.log(row)
@@ -7900,8 +7901,13 @@ License: https://jqwidgets.com/license/
                     var hasdetails = this.rowdetails && row.rowdetails;
                     var showdetails = !row.rowdetailshidden;
                     var tablerow = this.table[0].rows[i];
+
                     if (hasdetails && showdetails) {
                         i++;
+                    }
+
+                    if(tablerow.className.indexOf('jqx-grid-aggr-row') != -1 && tablerow.style.height != "36px") {
+                        height += 14;
                     }
 
                     for (var cindex = hcolumnstart; cindex < hcolumnend; cindex++) {
@@ -8278,8 +8284,24 @@ License: https://jqwidgets.com/license/
             }
 
             if (renderrow.bounddata.totalsrow) {
-                classname += ' ' + this.toTP(column.datafield + '-aggrclass jqx-grid-cell-pinned jqx-grid-aggr-cell');
+                if(column.datafield) {
+                    classname += ' ' + this.toTP(column.datafield + '-aggrclass jqx-grid-cell-pinned jqx-grid-aggr-cell jqx-grid-aggr-essive-cell');
+                } else {
+                    classname += ' ' + this.toTP(column.datafield + '-aggrclass jqx-grid-cell-pinned jqx-grid-aggr-cell jqx-grid-aggr-group-cell');
+                }
 
+                if(column.datafield) {
+                    var classes = 'jqx-grid-aggr-row jqx-grid-aggr-essive-row ';
+                    if(this.isLastPage) {
+                        classes += 'jqx-grid-aggr-essive-row-lastpage';
+                    }
+                    $(tablerow).addClass(classes);
+                }
+            }
+
+            if(tablerow.className.indexOf('jqx-grid-aggr-row') != -1 &&
+                $(tablerow).children('.jqx-grid-aggr-essive-cell').length == 0) {
+                $(tablerow).removeClass("jqx-grid-aggr-row jqx-grid-aggr-essive-row");
             }
 
             if ((column.pinned && this.showpinnedcolumnbackground) || column.grouped) {
