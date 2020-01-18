@@ -117,19 +117,14 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
-        public async Task<List<AddLotResponse>> SendAddLotsRequestAsync(AddLotRequests addLotRequests)
+        public async Task<bool> SendAddLotsRequestAsync(AddLotRequests addLotRequests)
         {
-            if (addLotRequests == null)
-            {
-                return null;
-            }
             var addLotRequestUrl = GetPartnerDictionaryKeyValue("LS_UpdateLotsUrl");
             string url = $"{_baseUrl}{addLotRequestUrl}";
             string serialized = JsonConvert.SerializeObject(addLotRequests);
             using (var response = await SendHttpMessage(HttpMethod.Post, url, default, serialized).ConfigureAwait(false))
             {
-                response.EnsureSuccessStatusCode();
-                return await ReadResponseStreamAsync<List<AddLotResponse>>(response).ConfigureAwait(false);
+                return response.IsSuccessStatusCode;
             }
         }
 
