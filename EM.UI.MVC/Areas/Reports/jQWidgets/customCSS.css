@@ -761,18 +761,37 @@ body {
 .jqx-grid-column-header a:link, .jqx-grid-column-header a:visited {
     margin:0px;
 }
+.reorder-wrap {
+    float: left;
+    padding: 4px;
+    height: 52px;
+    padding-top: 20px;
+}
+.reorderdiv {
+    text-align: center;
+    font-size: 16px;
+    line-height: 10px;
+}
+.reorderdiv a:hover {
+    color: #0000ff;
+    text-decoration: none;
+}
 .classruntimediv {
     margin-bottom:10px;
     border: 1px solid #efefef;
     padding: 10px;
     position: relative;
 }
+.runtimediv {
+    width: 550px;
+    float: right;
+}
 
-    .classruntimediv:after {
-        display: table;
-        content: '';
-        clear: both;
-    }
+.classruntimediv:after {
+    display: table;
+    content: '';
+    clear: both;
+}
 
 .aggLabel {
     white-space: nowrap;
