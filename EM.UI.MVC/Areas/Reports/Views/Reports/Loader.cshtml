@@ -9,152 +9,11 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <title></title>
-    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="icon" type="image/ico" href="@Url.Content("~/content/favicon.ico")" />
     <link rel="icon" href="@Url.Content("~/content/favicon.ico")" />
-    <link href="~/Areas/Reports/jQWidgets/styles/jqx.base.css?823" rel="stylesheet" />
-    <link href="~/Areas/Reports/jQWidgets/styles/jqx.light.css?823" rel="stylesheet" />
-    <style type="text/css">
-        .report-table {
-            font-size: 12px;
-        }
-
-        .printable {
-            display: none;
-        }
-
-        h6.title-date {
-            font-size: 12px;
-            margin-left: 0px;
-        }
-
-        h6.title-report-code {
-            font-size: 12px;
-            margin-right: 0px;
-            padding: 2px 15px 2px 15px;
-        }
-
-        h6.title-error {
-            font-size: 10px;
-            font-weight: bold;
-            text-align: center;
-        }
-
-        h6.title-parameters {
-            font-size: 12px;
-            text-align: center;
-            padding: 0px 15px 0px 15px;
-        }
-
-        h3.company {
-            font-size: 16px;
-            font-weight: bold;
-            text-align: center;
-            padding: 0px 15px 0px 15px;
-        }
-
-
-
-        .modal-title {
-            line-height: 1.0;
-        }
-
-        body {
-            width: 100%;
-        }
-
-            body .report-table table.table-condensed table.table-condensed {
-                white-space: normal;
-                line-height: normal;
-                text-align: start;
-            }
-
-
-            body .report-table table.table-condensed > tbody > tr > td,
-            body .report-table table.table-condensed > tbody > tr > th,
-            body .report-table table.table-condensed > thead > tr > td,
-            body .report-table table.table-condensed > thead > tr > th {
-                padding: 2px;
-                line-height: normal;
-            }
-
-        .table-striped > tbody > tr:nth-of-type(even) {
-            background-color: #eee;
-        }
-
-        body .report-table table tbody tr.is-summary {
-            background-color: white;
-            font-weight: bold;
-            border-bottom: 13px solid white;
-        }
-
-        body .report-table table.table-condensed > tbody > tr > td {
-            border-top: none;
-            font-size: 10px;
-        }
-
-        body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
-            border-top: 1px solid black;
-        }
-
-        body .report-table table.table-condensed > thead > tr > th {
-            background-color: #ccc;
-            color: black;
-            border-top: 1px solid black !important;
-            border-bottom: 1px solid black;
-            vertical-align: middle;
-            font-size: 10px;
-        }
-
-        body .report-table table.table-condensed > tbody > tr.is-summary > td {
-            border-top: 1px solid black;
-        }
-
-            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
-                border: none;
-            }
-
-        body #errorMsgs {
-            display: none;
-        }
-
-        .report-table-header {
-            font-size: 12px;
-        }
-
-        .btn-primary,
-        .btn-primary:focus,
-        .btn-primary:visited {
-            color: #fff;
-            background-color: #FF7130 !important;
-            border-color: #ff6017 !important;
-        }
-
-            .btn-primary:hover, .btn-primary:active {
-                color: #fff;
-                background-color: #fc4f00 !important;
-                border-color: #d84400 !important;
-            }
-
-        div#soaControls .form-control, div#soaControls .btn {
-            font: 12px/16px 'Source Sans Pro', tahoma, verdana, arial, sans-serif;
-        }
-
-        .jqx-grid-column-header {
-            font-weight: bold !important;
-        }
-
-            .jqx-grid-column-header a:link, .jqx-grid-column-header a:visited {
-                line-height: 12px !important;
-                white-space: pre-wrap !important;
-            }
-    </style>
-
-    <link href="~/Areas/Reports/jQWidgets/customCSS.css?823" rel="stylesheet" />
-
+    @Styles.Render("~/Areas/Reports/JQWidgets/styles/css")
 </head>
 <body class='defaultgrid'>
-    <!-- Modal -->
     <div class="modal fade" id="save-report-modal" tabindex="-1" role="dialog" aria-labelledby="save-report-modal-label">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -219,42 +78,7 @@
     </div>
 
     @*Javascript files reference for interactive report*@
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jquery-3.3.1.min.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcore.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdata.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxbuttons.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxscrollbar.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxmenu.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxpanel.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcheckbox.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxlistbox.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdropdownlist.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxradiobutton.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxeditor.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.js??823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.columnsresize.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.columnsreorder.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.sort.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.pager.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.selection.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.edit.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.filter.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.storage.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcolorpicker.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxwindow.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdropdownbutton.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxvalidator.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxwindow.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxinput.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxtextarea.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jquery.dform-1.1.0.min.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.aggregates.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/jqxinitilization.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/customjqx.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.grouping.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/moment.min.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/gateway.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/bootstrap.min.js"></script>
+    @Scripts.Render("~/bundles/js/Reports/JQWidgets/")
 
     <script type="text/javascript">
         function linkReport(reportCodeLinked, value, valueId, rowIndex) {
