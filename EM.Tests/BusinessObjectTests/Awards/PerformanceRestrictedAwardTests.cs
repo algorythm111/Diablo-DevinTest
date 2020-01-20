@@ -10,7 +10,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class PerformanceRestrictedAwardTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeletePerformanceRSTest()
         {
             var gen = new AwardDataGenerator();

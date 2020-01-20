@@ -6,6 +6,7 @@ namespace EM.Tests.RepositoryTests
     public class SearchRepositoryTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SearchRestrictedAwardsTest()
         {
             var companyId = 153774;
@@ -19,6 +20,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void SearchOptionsTest()
         {
             var companyId = 153774;
@@ -31,6 +33,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SearchEquityholdersTest()
         {
             var companyId = 153774;
@@ -43,6 +46,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SearchReportsTest()
         {
             var companyId = 153774;

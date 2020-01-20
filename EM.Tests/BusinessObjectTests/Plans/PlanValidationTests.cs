@@ -13,6 +13,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
     {
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidatePlanPassTest()
         {
             // setup
@@ -27,6 +28,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidatePlanFailTest()
         {
             // setup
@@ -53,6 +55,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void DuplicateReserveShareTest()
         {
             var plan = MakeGoodPlan();
@@ -79,6 +82,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void DuplicateReserveShareParameterTest()
         {
             var plan = MakeGoodPlan();
@@ -112,6 +116,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void ReserveShareValidatorTest()
         {
             var rs = new ReserveShares
@@ -128,6 +133,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void ReserveShareParameterValidationTest()
         {
             var rsp = new ReserveSharesParameter
@@ -146,6 +152,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void GrantNamingRuleValidationTest()
         {
 
@@ -168,6 +175,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void PlanProvisionValidator()
         {
             var provision = new PlanProvision

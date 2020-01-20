@@ -12,6 +12,7 @@ namespace EM.Tests.RepositoryTests
     public class TaxRepositoryTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetTaxWithholdingsTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -26,6 +27,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetTaxItemsTest()
         {
             int companyId = 106371; // ABCC
@@ -36,6 +38,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetTaxEventsByAwardTest()
         {
             int companyId = 106371; // abcc
@@ -72,6 +75,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetTaxItemTransactionTypesTest()
         {
             var taxItemTransactionTypes = TaxRepository.GetTaxItemTransactionTypes();
@@ -79,6 +83,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetTaxItemDetailsTest()
         {
             var companyId = 106371;
@@ -93,6 +98,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateTaxItemTest()
         {
             var taxItem = new TaxItem();
@@ -139,6 +145,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void DeleteTaxItemTest()
         {
             var taxItem = new TaxItem();
@@ -170,6 +177,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetTaxItemTransactionsTest()
         {
             var transactions = TaxRepository.GetTaxItemTransactions(106371);
@@ -194,6 +202,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void SaveTaxItemTransactionTest()
         {
             var taxItem = new TaxItem();

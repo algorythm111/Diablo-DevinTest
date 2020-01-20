@@ -6,6 +6,7 @@ namespace EM.Tests.WebReferenceTests
     public class XigniteTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         void IsTickerSymbolValidTest()
         {
             var tickerSymbol = "BA";
@@ -19,6 +20,7 @@ namespace EM.Tests.WebReferenceTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         void CombineTest()
         {
             var tickerSymbol1 = "ba";

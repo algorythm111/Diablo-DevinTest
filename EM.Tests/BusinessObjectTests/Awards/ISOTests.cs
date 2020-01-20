@@ -67,6 +67,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void DeleteISODDTest()
         {
             var gen = new AwardDataGenerator();
@@ -115,6 +116,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateISODDTest()
         {
             var gen = new AwardDataGenerator();
@@ -166,6 +168,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UpdateISODDTest()
         {
             var gen = new AwardDataGenerator();
@@ -230,6 +233,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ISOValidationTest()
         {
             var gen = new AwardDataGenerator();
@@ -291,6 +295,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ISOValidation100KRuleTest()
         {
             var gen = new AwardDataGenerator();

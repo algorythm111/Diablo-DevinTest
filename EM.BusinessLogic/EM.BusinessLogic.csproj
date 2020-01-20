@@ -399,7 +399,6 @@
     <Compile Include="Communications\NotificationCenterOption.cs" />
     <Compile Include="Communications\NotificationPreference.cs" />
     <Compile Include="Communications\OgcNotification.cs" />
-    <Compile Include="Communications\Preference.cs" />
     <Compile Include="Communications\Validation\DocumentValidator.cs" />
     <Compile Include="Communications\Validation\NotificationPreferenceValidator.cs" />
     <Compile Include="Communications\Validation\NotificationValidator.cs" />

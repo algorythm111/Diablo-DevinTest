@@ -15,6 +15,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void RegisterSessionVarTest()
         {
             var setup = SessionScaffolder;
@@ -32,6 +33,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void RegisterSessionVarEmptyTest()
         {
             var setup = SessionScaffolder;
@@ -48,6 +50,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ReadSessionVarTest()
         {
             var setup = SessionScaffolder;
@@ -64,6 +67,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ReadSessionVarMissingTest()
         {
             var setup = SessionScaffolder;
@@ -81,6 +85,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void RemoveSessionVarTest()
         {
             var setup = SessionScaffolder;

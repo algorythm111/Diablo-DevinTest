@@ -16,6 +16,7 @@ namespace EM.Tests.SecurityTests
 
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void IsValidIPTest()
         {
             var validator = new IPValidator(UserRepository);
@@ -25,6 +26,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void IsValidIPClientTest()
         {
             var validator = new IPValidator(UserRepository);
@@ -34,6 +36,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void IsInvalidIPTest()
         {
             var validator = new IPValidator(UserRepository);
@@ -42,6 +45,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void IPWhitelistedTrueTest()
         {
             int companyId = 106371; // ABCC
@@ -67,6 +71,7 @@ namespace EM.Tests.SecurityTests
 
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void IPWhitelistedMissingTest()
         {
             int companyId = 106371; // ABCC
@@ -77,6 +82,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void IPWhitelistedFailByIPTest()
         {
             int companyId = 106371; // ABCC

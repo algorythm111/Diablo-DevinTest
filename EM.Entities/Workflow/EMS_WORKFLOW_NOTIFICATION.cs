@@ -39,6 +39,9 @@ namespace EM.Entities.Workflow
 
         public decimal DAYSBEFOREEVENT { get; set; }
 
+        [StringLength(1)]
+        public string ENABLENOTIFICATION { get; set; }
+
         [Required]
         [StringLength(1)]
         public string USESYSTEMMESSAGE { get; set; }

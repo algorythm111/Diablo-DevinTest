@@ -22,6 +22,7 @@ namespace EM.BusinessLogic.Communications
         public string FromAddress { get; set; }
         public string Subject { get; set; }
         public string Message { get; set; }
+        public string EnableNotification { get; set; }
         public WorkflowItem WorkflowItem { get; set; }
         public bool DisableDaysBeforeEvent => WorkflowItem.ItemCodeTypeId != 2;
         public int DaysBeforeEvent { get; set; }

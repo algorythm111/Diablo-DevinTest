@@ -17,6 +17,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void AwardToDTOMappingTest()
         {
 
@@ -71,6 +72,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void AwardTempTaxableEventDTOMappingTest()
         {
             var awardTaxableEvent = new AwardTempTaxableEvent
@@ -100,6 +102,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void AwardTempSecurityIssueDTOMappingTest()
         {
             var awardSecurity = new AwardTempSecurityIssue
@@ -122,6 +125,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void AwardTempRsuDeferralDTOMappingTest()
         {
             var awardRsuDeferral = new AwardTempRsuDeferral
@@ -149,6 +153,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void AwardTempDataDTOMappingTest()
         {
             var awardTaxableEvent = new AwardTempTaxableEvent
@@ -242,6 +247,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void ProcessAwardDTOMappingWithMarkepPriceMessageTrueAndPlanWithoutFmvRecordMessageFalseTest()
         {
             var award = new InterimAward
@@ -424,6 +430,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void ProcessAwardDTOMappingWithMarkepPriceMessageFalseAndPlanWithoutFmvRecordMessageTrueTest()
         {
             var award = new InterimAward
