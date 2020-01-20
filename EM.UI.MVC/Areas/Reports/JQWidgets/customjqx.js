@@ -1450,7 +1450,7 @@ var subModuleG = (function (jqxGrid, window) {
     }
     var _createElementsSortingpopup = function (ctrls) {
         ctrls.sg_popup.jqxWindow({
-            maxWidth: 560, minWidth: 250, height: 'auto', width: 560,
+            maxWidth: 620, minWidth: 250, height: 'auto', width: 620,
             resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
             initContent: function () {
                 ctrls.sg_btnok.jqxButton({
@@ -1741,11 +1741,50 @@ var subModuleG = (function (jqxGrid, window) {
         ///Main runtime div
         var runtimediv = document.createElement("div");
         runtimediv.id = "runtimediv" + id;
-        runtimediv.className = "classruntimediv";
+        // runtimediv.className = "classruntimediv";
+        runtimediv.className = "runtimediv";
         mainruntimediv.appendChild(runtimediv);
+
+        var reorderdiv = document.createElement('div');
+        reorderdiv.id = 'reorderdiv_' + id;
+        reorderdiv.className = 'reorder-wrap';
+    
+        var reorderdivup = document.createElement('div');
+        reorderdivup.className = 'reorderdiv';
+        var reorderbtnup = document.createElement('a');
+        reorderbtnup.id = 'reorder-up-' + id;
+        reorderbtnup.className = 'reorderbtn reorder-up';
+        reorderbtnup.title = 'UP';
+        reorderbtnup.href = '#'
+        reorderbtnup.appendChild(document.createTextNode('\u2BC5'));
+        reorderdivup.appendChild(reorderbtnup);
+
+        var reorderdivdown = document.createElement('div');
+        reorderdivdown.className = 'reorderdiv';
+        var reorderbtndown = document.createElement('a');
+        reorderbtndown.id = 'reorder-down-' + id;
+        reorderbtndown.className = 'reorderbtn reorder-down';
+        reorderbtndown.title = 'DOWN';
+        reorderbtndown.href = '#'
+        reorderbtndown.appendChild(document.createTextNode('\u2BC6'));
+        reorderdivdown.appendChild(reorderbtndown);
+
+        reorderdiv.appendChild(reorderdivup);
+        reorderdiv.appendChild(reorderdivdown);
+        // runtimediv.appendChild(reorderdiv);
 
         var sortbydiv = document.createElement("div");
         sortbydiv.style.cssText = "height:20px;";
+
+        var wrapdiv = document.createElement('div');
+        wrapdiv.id = 'wrapdiv' + id;
+        wrapdiv.className = 'classruntimediv runtimediv-content';
+        wrapdiv.appendChild(reorderdiv);
+        wrapdiv.appendChild(runtimediv);
+        var clearbothdiv = document.createElement('div');
+        clearbothdiv.cssText = 'clear: both;';
+        wrapdiv.appendChild(clearbothdiv);
+        mainruntimediv.appendChild(wrapdiv);
         runtimediv.appendChild(sortbydiv);
 
         if (displayelmentid == 0) {
@@ -1956,7 +1995,45 @@ var subModuleG = (function (jqxGrid, window) {
                 }
             });
         });
+        var index = id - 1;
+        $('#' + reorderbtnup.id).bind('click', function (event) {
+            if (index > 0 ) {
+                _reorderGroupHeaderArray(index, index - 1, ctrls);
+            }
+        });
+        $('#' + reorderbtndown.id).bind('click', function (event) {
+            if (index < _gchkgroupheader.length - 1) {
+                _reorderGroupHeaderArray(index, index + 1, ctrls);
+            }
+        });
         //}
+    }
+    var _reorderGroupHeaderArray = function(pos, newpos, ctrls) {
+        var x, y = null;
+ 
+        $.each(_gchkgroupheader, function (i, el) {
+            if (i === pos) {
+                x = el;
+            }
+            if (i === newpos) {
+                y = el;
+            }
+            el.isgroup = false;
+            el.ispagebreak = false;
+        });
+
+        var temp = $.extend({}, x);
+        x.id = y.id;
+        y.id = temp.id;
+
+        x.position = y.position;
+        y.position = temp.position;
+
+        _gchkgroupheader[newpos] = x;
+        _gchkgroupheader[pos] = y;
+
+        $('.classruntimediv').remove();
+        _createElementsSorting(ctrls)
     }
     var _setcustomsortinggrouping = function () {
         var _customState = CustomJQX.getCustomSaveStateObj();
