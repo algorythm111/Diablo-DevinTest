@@ -8115,12 +8115,12 @@ var subModuleJ = (function (jqxGrid, window) {
         }
     }
 
-    var _applyToGrandTotalLabel = function () {
+    var _applyToGrandTotalLabel = function (skipInitState) {
         var _customState = CustomJQX.getCustomSaveStateObj();
-        if (!_customState.customJqxState.grandTotal) {
+        if (!_customState.customJqxState.grandTotal && !skipInitState) {
             _customState.customJqxState.grandTotal = {};
         }
-        var grandTotalConfig = _customState.customJqxState.grandTotal;
+        var grandTotalConfig = _customState.customJqxState.grandTotal || {};
         grandTotalConfig.text = _currentGrandTotalText;
         grandTotalConfig.fontStyle = _currentGrandTotalFontSetting;
 
@@ -12666,7 +12666,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
     function initGrandTotalConfig() {
         _setCurrentGrandTotalConfig();
-        _applyToGrandTotalLabel();
+        _applyToGrandTotalLabel(true);
     }
 
     /* returns object */
