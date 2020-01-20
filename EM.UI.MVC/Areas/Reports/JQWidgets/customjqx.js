@@ -10739,15 +10739,27 @@ var subModuleJ = (function (jqxGrid, window) {
     }
 
     var calcColWidth = function () {
-        var collength = CustomJQX.getDisplayedColumns().length;
-        var GridWidth = $(window).width() - 30;
+        var collength;
+        var _reportcolumnsLen = CustomJQX.getreportColumnsLength();
+        var visibleCols = subModuleG.getVisibleobj();
+        var deletedCols = subModuleG.getDeletedColumns();
         var groups = $('#grid').jqxGrid('groups');
+        if (visibleCols.length > 0) {
+            collength = parseInt(_reportcolumnsLen - visibleCols.length);
+        } else {
+            collength = _reportcolumnsLen;
+        }
+
+        // if (deletedCols.length > 0) {
+        //     collength = parseInt(collength - deletedCols.length);
+        // }
+        var GridWidth = $(window).width() - 30;
         if (groups.length > 0) {
             GridWidth = GridWidth - (15 * groups.length);
         }
         var colWidth = parseInt((GridWidth / parseInt(collength)));
 
-        $('#grid').jqxGrid({ width: '99%' });
+        $('#grid').jqxGrid({ width: '99%' })
         $('#grid').jqxGrid('refresh');
         var rData = CustomJQX.getRptData();
         if (rData != undefined) {
@@ -10779,7 +10791,7 @@ var subModuleJ = (function (jqxGrid, window) {
         }
 
         CustomJQX.getNewColumnHeight();
-    };
+    }
 
     var setTableHeaderAggr = function () {
         //var headlen = $('#statusrowgrid').find('.head').length;
@@ -12824,6 +12836,10 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         return _reportcolumns;
     }
 
+    var getreportColumnsLength = function () {
+        return _reportcolumns.length;
+    }
+
     var getallreportColumns = function () {
         return _reportallcolumns;
     }
@@ -13747,6 +13763,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         columnheadertext: columnheadertext,
         columnheaderindex: columnheaderindex,
         getreportColumns: getreportColumns,
+        getreportColumnsLength: getreportColumnsLength,
         getallreportColumns: getallreportColumns,
         getreportColumnsType: getreportColumnsType,
         setreportColumns: setreportColumns,
