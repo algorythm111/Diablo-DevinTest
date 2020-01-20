@@ -13686,7 +13686,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         // create general DOM elements
         createGeneralDOMElements();
         // create show columns popup
-        // createshowColpopup();
         // create format font popup
         createfontformatpopup();
         // create edit grand total popup
