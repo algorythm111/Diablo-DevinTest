@@ -1128,44 +1128,42 @@ var subModuleG = (function (jqxGrid, window) {
             okButton: ctrls.dc_btnOk, cancelButton: ctrls.dc_btnCancel,
             initContent: function () {
                 ctrls.dc_btnAdd.jqxButton({ width: 100, height: 24 });
-                ctrls.dc_btnAdd = $("#dc_btnAdd");
                 ctrls.dc_btnRemove.jqxButton({ width: 100, height: 24 });
-                ctrls.dc_btnRemove = $("#dc_btnRemove");
+                ctrls.dc_btnReset.jqxButton({ width: 65 });
+                ctrls.dc_btnCancel.jqxButton({ width: 65 });
                 ctrls.dc_btnOk.jqxButton({ width: 65 });
                 ctrls.dc_btnOk.focus();
-                ctrls.dc_btnCancel.jqxButton({ width: 65 });
-                ctrls.dc_btnReset.jqxButton({ width: 65 });
-
-                ctrls.dc_btnAdd.on('click', function (event) {
-                    var selectedItems = ctrls.dc_lbHiddenCols.jqxListBox('getSelectedItems');
-                    ctrls.dc_lbHiddenCols.jqxListBox('clearSelection');
-                    $.each(selectedItems, function (i, val) {
-                        ctrls.dc_lbSelectedCols.jqxListBox('addItem', val);
-                        ctrls.dc_lbHiddenCols.jqxListBox('removeItem', val);
-                    });
-                    var items = ctrls.dc_lbSelectedCols.jqxListBox('getItems');
-                    ctrls.dc_btnOk.jqxButton({ disabled: !items.length });
-                });
-
-                ctrls.dc_btnRemove.on('click', function (event) {
-                    var selectedItems = ctrls.dc_lbSelectedCols.jqxListBox('getSelectedItems');
-                    ctrls.dc_lbSelectedCols.jqxListBox('clearSelection');
-                    $.each(selectedItems, function (i, val) {
-                        ctrls.dc_lbHiddenCols.jqxListBox('addItem', val);
-                        ctrls.dc_lbSelectedCols.jqxListBox('removeItem', val);
-                    });
-                    var items = ctrls.dc_lbSelectedCols.jqxListBox('getItems');
-                    ctrls.dc_btnOk.jqxButton({ disabled: !items.length });
-                });
-
-                ctrls.dc_btnReset.on('click', function (event) {
-                    var columns = CustomJQX.getreportColumns();
-                    var hiddenColumns = columns.filter(function (x) { return !x.showonreport; });
-                    var displayedColumns = columns.filter(function (x) { return x.showonreport; });
-                    _initColumnCustomizerListBox(ctrls.dc_lbHiddenCols, hiddenColumns);
-                    _initColumnCustomizerListBox(ctrls.dc_lbSelectedCols, displayedColumns);
-                });
             }
+        });
+
+        ctrls.dc_btnAdd.on('click', function (event) {
+            var selectedItems = ctrls.dc_lbHiddenCols.jqxListBox('getSelectedItems');
+            ctrls.dc_lbHiddenCols.jqxListBox('clearSelection');
+            $.each(selectedItems, function (i, val) {
+                ctrls.dc_lbSelectedCols.jqxListBox('addItem', val);
+                ctrls.dc_lbHiddenCols.jqxListBox('removeItem', val);
+            });
+            var items = ctrls.dc_lbSelectedCols.jqxListBox('getItems');
+            ctrls.dc_btnOk.jqxButton({ disabled: !items.length });
+        });
+
+        ctrls.dc_btnRemove.on('click', function (event) {
+            var selectedItems = ctrls.dc_lbSelectedCols.jqxListBox('getSelectedItems');
+            ctrls.dc_lbSelectedCols.jqxListBox('clearSelection');
+            $.each(selectedItems, function (i, val) {
+                ctrls.dc_lbHiddenCols.jqxListBox('addItem', val);
+                ctrls.dc_lbSelectedCols.jqxListBox('removeItem', val);
+            });
+            var items = ctrls.dc_lbSelectedCols.jqxListBox('getItems');
+            ctrls.dc_btnOk.jqxButton({ disabled: !items.length });
+        });
+
+        ctrls.dc_btnReset.on('click', function (event) {
+            var columns = CustomJQX.getreportColumns();
+            var hiddenColumns = columns.filter(function (x) { return !x.showonreport; });
+            var displayedColumns = columns.filter(function (x) { return x.showonreport; });
+            _initColumnCustomizerListBox(ctrls.dc_lbHiddenCols, hiddenColumns);
+            _initColumnCustomizerListBox(ctrls.dc_lbSelectedCols, displayedColumns);
         });
 
         ctrls.dc_window.on('open', function (event) {
@@ -1643,7 +1641,8 @@ var subModuleG = (function (jqxGrid, window) {
             }
         }
         return pages_size;
-    }
+    };
+
     var getPBstrucrureByRows = function (pbstructure, rowscount, pbsize) {
         var newPBStructure = {};
         var newPageNumber = 0;
@@ -1667,8 +1666,8 @@ var subModuleG = (function (jqxGrid, window) {
             if (rowscount % pbsize > 0)
                 newPBStructure[newPageNumber++] = rowscount % pbsize;
         }
-        return Object.size(newPBStructure) > 0 ? newPBStructure:null;
-    }
+        return Object.size(newPBStructure) > 0 ? newPBStructure : null;
+    };
 
     var getPBLastGroupName = function () {
         var grp = CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping;
@@ -1700,7 +1699,7 @@ var subModuleG = (function (jqxGrid, window) {
             $("#grid").jqxGrid('pbstructure', null);
             $("#grid").jqxGrid('pagesize', pb ? parseInt(pb) : CustomJQX.getBasePageSize());
         }
-    } 
+    }
 
     var _applysortinggrouping = function (ctrls, chkcondforgroup) {
         if (chkcondforgroup !== undefined) {
@@ -5009,7 +5008,7 @@ var subModuleG = (function (jqxGrid, window) {
                 if (data) {
                     $.each(data.ColumnInformation, function (i, el) {
                         if (el.ShowOnReport === false) {
-                            _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false);
+                            _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj);
                         }
                     });
                     $.each(customState.customJqxState.sortinggrouping, function (index, el) {
