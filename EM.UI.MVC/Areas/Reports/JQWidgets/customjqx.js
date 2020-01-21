@@ -1203,7 +1203,6 @@ var subModuleG = (function (jqxGrid, window) {
                         if (ctrls.grid.jqxGrid('iscolumnvisible', val.value)) {
                             ctrls.grid.jqxGrid('hidecolumn', val.value);
                         }
-                        val.index = i + selectedItems.length;
                     });
 
                     // Show columns
@@ -1212,7 +1211,6 @@ var subModuleG = (function (jqxGrid, window) {
                         if (!ctrls.grid.jqxGrid('iscolumnvisible', val.value)) {
                             ctrls.grid.jqxGrid('showcolumn', val.value);
                         }
-                        val.index = i;
                     });
 
                     ctrls.grid.jqxGrid('endupdate');
