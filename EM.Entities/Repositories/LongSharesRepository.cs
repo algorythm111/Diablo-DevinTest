@@ -1618,8 +1618,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var importedLots = GetImportedLots();
-                QueueImportedLots(importedLots);
+                QueueImportedLots(GetImportedLots());
                 ProcessQueuedImportLots();
             }
             catch (Exception ex)
@@ -1659,11 +1658,9 @@ namespace EM.Entities.Repositories
         public void ProcessQueuedImportLots()
         {
             var queuedImportLots = GetQueuedImportedLots();
-            var companyIds = queuedImportLots.Select(l => l.EMS_LONG_SHARES_LOT.COMPANYID.Value).Distinct().ToArray();
-            var partnerIssuers = GetPartnerIssuer(companyIds);
-            var partnerIds = partnerIssuers.Select(p => p.Key).ToList();
+            var partnerIssuers = GetPartnerIssuer(queuedImportLots);
 
-            foreach (var partnerId in partnerIds)
+            foreach (var partnerId in partnerIssuers.Select(p => p.Key).ToList())
             {
                 var partnerDictionary = GetPartnerDictionary(partnerId.ToInt());
                 var partnerAPIClient = partnerDictionary != null ? new PartnerAPIClient(partnerDictionary) : null;
@@ -1712,8 +1709,9 @@ namespace EM.Entities.Repositories
             return _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
         }
 
-        public virtual Dictionary<decimal, List<decimal>> GetPartnerIssuer(decimal[] companyIds)
+        public virtual Dictionary<decimal, List<decimal>> GetPartnerIssuer(List<EMS_LONG_SHARES_EVENT_LOG> queuedImportLots)
         {
+            var companyIds = queuedImportLots.Select(l => l.EMS_LONG_SHARES_LOT.COMPANYID.Value).Distinct().ToArray();
             var partnerIssuers = context.PARTINT_ISSUERS
                 .Where(p => companyIds.Contains(p.COMPANYID))
                 .GroupBy(p => p.PARTNERID)
@@ -1741,7 +1739,7 @@ namespace EM.Entities.Repositories
             return partnerQueuedItems;
         }
         
-        public virtual bool SendAddLotRequests(PartnerAPIClient partnerApiClient, AddLotRequests addLotRequests)
+        public bool SendAddLotRequests(PartnerAPIClient partnerApiClient, AddLotRequests addLotRequests)
         {
             if (!addLotRequests.lots.Any() || partnerApiClient == null)
             {

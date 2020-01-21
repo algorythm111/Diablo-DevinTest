@@ -129,6 +129,7 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 14 * * *");
+                    RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.ProcessImportedLots(), "*/1 * * * *");
                 }
                 catch (Exception e)
                 {

@@ -712,10 +712,10 @@ namespace EM.Tests.RepositoryTests
             var partnerId = 10;
             var partnerDictionary = new Dictionary<string, string>
             {
-                { "LS_BaseURL", "https://xxxx-xxx.xx.com"},
+                { "LS_BaseURL", "https://apiext-ste0.tdameritrade.com"},
                 { "LS_RequestTokenURL", "/v1/oauth2/token"},
-                { "LS_RequestTokenUserName", "xxxx@xxx.xx"},
-                { "LS_RequestTokenPassword", "1234567890"},
+                { "LS_RequestTokenUserName", "CERTENT@AMER.OAUTHAP"},
+                { "LS_RequestTokenPassword", "23232323"},
                 { "LS_RequestTokenGrantType", "client_credentials"},
                 { "LS_RequestTokenContentType", "application/x-www-form-urlencoded"},
                 { "LS_RequestTokenKeyName", "access_token"},
@@ -728,6 +728,7 @@ namespace EM.Tests.RepositoryTests
                 { 
                     new AddLotDto 
                     {
+                        LotId = 1000064,
                         AccountNumber = "123456789",
                         TickerSymbol = "AMTD",
                         NumberOfShares = 150,
@@ -737,6 +738,7 @@ namespace EM.Tests.RepositoryTests
                     },
                     new AddLotDto
                     {
+                        LotId = 1000065,
                         AccountNumber = "123456789",
                         TickerSymbol = "AMTD",
                         NumberOfShares = 250,
@@ -746,6 +748,7 @@ namespace EM.Tests.RepositoryTests
                     },
                     new AddLotDto
                     {
+                        LotId = 1000066,
                         AccountNumber = "123456789",
                         TickerSymbol = "AMTD",
                         NumberOfShares = 350,
@@ -762,10 +765,9 @@ namespace EM.Tests.RepositoryTests
             var dbCtx = Substitute.For<IOracleContext>();
             var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
             uut.GetQueuedImportedLots().Returns(queuedImportLots);
-            uut.GetPartnerIssuer(companyIds).Returns(partnerIssuers);
+            uut.GetPartnerIssuer(queuedImportLots).Returns(partnerIssuers);
             uut.GetPartnerDictionary(partnerId).Returns(partnerDictionary);
-            uut.GetPartnerQueuedItems(partnerCompanyIds, queuedImportLots);
-            uut.SendAddLotRequests(partnerAPIClient, addLotRequests).Returns(true);
+            uut.GetPartnerQueuedItems(partnerCompanyIds, queuedImportLots).Returns(addLotRequests.lots);
             uut.ProcessQueuedImportLots();
 
             // assert
