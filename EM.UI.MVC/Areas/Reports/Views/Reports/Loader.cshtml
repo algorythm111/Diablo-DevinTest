@@ -1,4 +1,9 @@
-﻿
+﻿@using System.Configuration
+@using System.Web.Optimization
+@using EM.UI.MVC.Helpers
+@{
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+}
 <!DOCTYPE html>
 
 <html>
@@ -9,8 +14,7 @@
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
     <title></title>
-    <link rel="icon" type="image/ico" href="@Url.Content("~/content/favicon.ico")" />
-    <link rel="icon" href="@Url.Content("~/content/favicon.ico")" />
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
     @Styles.Render("~/Areas/Reports/JQWidgets/styles/css")
 </head>
 <body class='defaultgrid'>
@@ -936,7 +940,7 @@
 
         })();
 
-                                                                                                                // interactiveReport.checkReportAvailability();
+                                                                                                                        // interactiveReport.checkReportAvailability();
 
     </script>
 </body>
