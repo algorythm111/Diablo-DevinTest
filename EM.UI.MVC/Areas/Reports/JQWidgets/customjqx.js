@@ -177,7 +177,6 @@ var subModuleG = (function (jqxGrid, window) {
     var _sgtempgrouping = [];
     var chkcdfvalidation = false;
     var chkfilterdatatype = "";
-    var _pbstructure;
     //////////////Common methods//////////////////////////////////////
     var getVisibleobj = function () {
         return _hidecolumnobj;
@@ -1525,7 +1524,7 @@ var subModuleG = (function (jqxGrid, window) {
         ctrls.sg_popup.jqxWindow({ position: 'center' });
     };
 
-    var getPagesSize = function (rows, groupname) {
+    var getPBstrucrureByGroups = function (rows, groupname) {
         if (!groupname || !rows)
             return
         var pages_size = {};//example {page_number: rows_count}
@@ -1543,8 +1542,33 @@ var subModuleG = (function (jqxGrid, window) {
         }
         return pages_size;
     }
+    var getPBstrucrureByRows = function (pbstructure, rowscount, pbsize) {
+        var newPBStructure = {};
+        var newPageNumber = 0;
+        if (pbstructure) {
+            var pagesize;
+            var pagecount;
+            for (var page in pbstructure) {
+                pagesize = pbstructure[page];
+                pagecount = parseInt(pagesize / pbsize)
+                for (var i = 0; i < pagecount; i++) {
+                    newPBStructure[newPageNumber++] = pbsize;
+                }
+                if (pagesize % pbsize > 0)
+                    newPBStructure[newPageNumber++] = pagesize % pbsize;
+            }
+        }
+        else {
+            for (var i = pbsize; i < rowscount; i += pbsize) {
+                newPBStructure[newPageNumber++] = pbsize;
+            }
+            if (rowscount % pbsize > 0)
+                newPBStructure[newPageNumber++] = rowscount % pbsize;
+        }
+        return Object.size(newPBStructure) > 0 ? newPBStructure:null;
+    }
 
-    var getPBlevel = function () {
+    var getPBLastGroupName = function () {
         var grp = CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping;
 
         var i = 0;
@@ -1557,11 +1581,15 @@ var subModuleG = (function (jqxGrid, window) {
         return grp[i].title;
     }
     var getPBstructure = function (rows) {
-        return getPagesSize(rows, getPBlevel())
+        var grpName = getPBLastGroupName();
+        var pbStructureByGroups = getPBstrucrureByGroups(rows, grpName);
+        var pb = CustomJQX.getCustomSaveStateObj().customJqxState.pageBreak;
+        var pbStructureByRows = getPBstrucrureByRows(pbStructureByGroups, Object.size(rows), pb ? parseInt(pb) : CustomJQX.getBasePageSize());
+        return pbStructureByRows;
     }
     var _applyPBbygroup = function (pagenum) {
-        _pbstructure = getPBstructure($('#grid').jqxGrid('dataview').sortdata);
-        if (_pbstructure) {
+        var _pbstructure = getPBstructure($('#grid').jqxGrid('dataview').sortdata);
+        if (Object.size(_pbstructure)) {
             $("#grid").jqxGrid('pbstructure', _pbstructure);
             $("#grid").jqxGrid('pagesize', _pbstructure[pagenum]);
         }
@@ -1570,8 +1598,7 @@ var subModuleG = (function (jqxGrid, window) {
             $("#grid").jqxGrid('pbstructure', null);
             $("#grid").jqxGrid('pagesize', pb ? parseInt(pb) : CustomJQX.getBasePageSize());
         }
-
-    }
+    } 
 
     var _applysortinggrouping = function (ctrls, chkcondforgroup) {
         if (chkcondforgroup !== undefined) {
@@ -5926,6 +5953,7 @@ var subModuleG = (function (jqxGrid, window) {
         _applyconditionformat: _applyconditionformat,
         _applyPBbygroup: _applyPBbygroup,
         getPBstructure: getPBstructure,
+        getPBstrucrureByRows: getPBstrucrureByRows,
         getFormattedDate: getFormattedDate,
         _applysortinggrouping: _applysortinggrouping,
         customFormatting: _customFormatting,
@@ -10133,22 +10161,21 @@ var subModuleJ = (function (jqxGrid, window) {
     var _applyPageBreak = function (ctrls) {
 
         ctrls.grid.jqxGrid('cleargroups');
-        ctrls.grid.jqxGrid('updatebounddata');
         var pagebreakval = ctrls.pb_txtpagebreak.jqxInput('val');
         var _customState = CustomJQX.getCustomSaveStateObj();
-        //console.log($.isNumeric(pagebreakval));
         if ($.isNumeric(pagebreakval)) {
             if (pagebreakval !== '' && pagebreakval !== '0') {
-                ctrls.grid.jqxGrid('pagesize', parseInt(pagebreakval));
                 _customState.customJqxState.pageBreak = pagebreakval;
             } else {
-                ctrls.grid.jqxGrid('pagesize', 40);
-                _customState.customJqxState.pageBreak = 40;
+                var pagesize = CustomJQX.getBasePageSize()
+                _customState.customJqxState.pageBreak = pagesize;
             }
-            subModuleG.applyfilterconditions(ctrls);
-            //subModuleG._applysortinggrouping(ctrls);
-            subModuleJ.setTableHeaderAggr();
+
         }
+        subModuleG.applyfilterconditions(ctrls);
+        subModuleG._applyPBbygroup(0);
+        ctrls.grid.jqxGrid('updatepagerdetails');
+        subModuleJ.setTableHeaderAggr();
 
         ctrls.grid.jqxGrid('hideloadelement');
     }
@@ -10896,8 +10923,9 @@ var subModuleJ = (function (jqxGrid, window) {
 
         var currPage = $('#grid').jqxGrid('dataview').pagenum + 1;
         var lastPage = Math.ceil($('#grid').jqxGrid('dataview').totalrecords / $('#grid').jqxGrid('pagesize'));
-        if (subModuleG._pbstructure) {
-            lastPage = Object.size(subModuleG._pbstructure);
+        var sizePBStr = Object.size($('#grid').jqxGrid('pbstructure'));
+        if (sizePBStr > 0) {
+            lastPage = sizePBStr;
         }
         //if (headlen > 0) {
         //    $('#grid').jqxGrid({ 'showstatusbartop': true });
@@ -13588,7 +13616,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                     $('#jqxWidget').height(gridHeight);
                 }
             });
-            //$("#grid").jqxGrid('pagesize', getPagesSize($('#grid').jqxGrid('dataview').records, JSON.parse(data.Report.InteractiveData).customJqxState.sortinggrouping[0].title)[0]);
         }
         else {
             _UIControls.grid.jqxGrid({ autorowheight: false, autoheight: false });

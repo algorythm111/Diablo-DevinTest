@@ -723,7 +723,7 @@ License: https://jqwidgets.com/license/
                 var totalrecords = this.dataview.totalrecords;
                 if (this.summaryrows) {
                     totalrecords += this.summaryrows.length;
-                    if ((this.dataview.pagenum + 1) * this.pagesize > this.dataview.totalrecords)
+                    if (lastrecord > this.dataview.totalrecords)
                     { lastrecord = totalrecords; }
                 }
 
