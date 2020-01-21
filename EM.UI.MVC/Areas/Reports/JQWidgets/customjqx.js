@@ -782,7 +782,9 @@ var subModuleG = (function (jqxGrid, window) {
                 }
 
                 verticalDirection2 = windowHeight - top < 312 ? 'up' : 'down';
-                jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuFormat', horizontalDirection2, verticalDirection2);
+                jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuAlignment', horizontalDirection, verticalDirection2);
+                jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuFormat', horizontalDirection, verticalDirection2);
+                jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuAggregationGroup', horizontalDirection, verticalDirection2);
 
                 jqxGridMenu.jqxMenu('open', leftpos + scrollLeft, top);
 
@@ -817,7 +819,9 @@ var subModuleG = (function (jqxGrid, window) {
                     }
 
                     verticalDirection2 = windowHeight - top < 312 ? 'up' : 'down';
-                    jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuFormat', horizontalDirection2, verticalDirection2);
+                    jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuAlignment', horizontalDirection, verticalDirection2);
+                    jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuFormat', horizontalDirection, verticalDirection2);
+                    jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuAggregationGroup', horizontalDirection, verticalDirection2);
 
                     jqxGridMenu.jqxMenu('open', leftpos + scrollLeft, top);
                 }
