@@ -1932,11 +1932,16 @@ namespace EM.Entities.Repositories
                    response.Securities.Sum(s => s.Quantity) >= totalRequestedShares;
         }
 
-        public virtual double GetCurrentMarketPrice(string tickerSymbol)
+        public virtual XIgnieCredentials GetXIgniteCredentials()
         {
-            var creds = this.context.Database
+            return this.context.Database
                 .SqlQuery<XIgnieCredentials>("SELECT USERNAME, PASSWORD FROM EMS_PRICE_FEED_CONFIG")
                 .FirstOrDefault();
+        }
+
+        public virtual double GetCurrentMarketPrice(string tickerSymbol)
+        {
+            var creds = this.GetXIgniteCredentials();
             if (creds == null)
             {
                 return 0;
@@ -4105,7 +4110,7 @@ namespace EM.Entities.Repositories
             public IEnumerable<LotTransaction> Transactions { get; set; }
         }
 
-        private class XIgnieCredentials
+        public class XIgnieCredentials
         {
             public string USERNAME { get; set; }
             public string PASSWORD { get; set; }

@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.DomainServices;
+﻿using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
@@ -10,10 +11,12 @@ using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using Newtonsoft.Json;
 using NSubstitute;
+using NSubstitute.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
+using static EM.Entities.Repositories.LongSharesRepository;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -451,11 +454,55 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(marketPrice, result.CurrentMarketPrice);
         }
 
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void GetCurrentMarketPrice()
+        {
+            // arrange
+            const string tickerSymbol = "test";
+            var creds = new XIgnieCredentials()
+            {
+                USERNAME = "username",
+                PASSWORD = "password"
+            };
+            DateTime startDate = DateTime.Now.AddDays(-1);
+            DateTime endDate = DateTime.Now;
+            var quotes = new BusinessLogic.xiGlobalHistoricalV3.GlobalHistoricalQuotes()
+            {
+                HistoricalQuotes = new BusinessLogic.xiGlobalHistoricalV3.HistoricalQuote[]
+                {
+                    new BusinessLogic.xiGlobalHistoricalV3.HistoricalQuote
+                    {
+                        Close = 10
+                    },
+                    new BusinessLogic.xiGlobalHistoricalV3.HistoricalQuote
+                    {
+                        Close = 20
+                    }
+                }
+            };
+
+            // subs
+            var xigniteSub = Substitute.For<IXignite>();
+            xigniteSub.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, Arg.Any<DateTime>(), Arg.Any<DateTime>())
+                .Returns(quotes);
+            var uut = CreateLongSharesRepoPartialMock(xignite: xigniteSub);
+            uut.WhenForAnyArgs(s => s.GetXIgniteCredentials()).DoNotCallBase();
+            uut.GetXIgniteCredentials().Returns(creds);
+
+            // act
+            var result = uut.GetCurrentMarketPrice(tickerSymbol);
+
+            // assert
+            Assert.Equal(10, result);
+        }
+
         public LongSharesRepository CreateLongSharesRepoMock(
             IOracleContext dbCtx = null,
             IOrderRepository orderRepository = null,
             ILongSharesLotUpdateManagerFactory lsUpdFac = null,
-            IBrokerRepository brokerRepository = null)
+            IBrokerRepository brokerRepository = null,
+            IXignite xignite = null)
         {
             /*
              * IOracleContext databaseContext,
@@ -475,7 +522,36 @@ namespace EM.Tests.RepositoryTests
              */
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
-                null, null, null, null, null, null, orderRepository, lsUpdFac);
+                xignite, null, null, null, null, null, orderRepository, lsUpdFac);
+            return uut;
+        }
+
+        public LongSharesRepository CreateLongSharesRepoPartialMock(
+            IOracleContext dbCtx = null,
+            IOrderRepository orderRepository = null,
+            ILongSharesLotUpdateManagerFactory lsUpdFac = null,
+            IBrokerRepository brokerRepository = null,
+            IXignite xignite = null)
+        {
+            /*
+             * IOracleContext databaseContext,
+             * IBrokerRepository brokerRepository,
+             * IPartnerIntegrationRepository partnerIntegrationRepository,
+             * IFeatureRepository featureRepository,
+             * ITransactionRepository transactionRepository,
+             * LongSharesEnumTranslator longSharesEnumTranslator,
+             * IXignite xignite,
+             * AwardEnumTranslator awardEnumTranslator,
+             * ExerciseEnumTranslator exerciseEnumTranslator,
+             * FeatureCodeEnumTranslator featureCodeEnumTranslator,
+             * TaxEnumTranslator taxEnumTranslator,
+             * TransactionEnumTranslator transactionEnumTranslator,
+             * IOrderRepository orderRepository
+             * ILongSharesLotUpdateManagerFactory lsUpdFac
+             */
+            var uut = Substitute.ForPartsOf<LongSharesRepository>(
+                dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
+                xignite, null, null, null, null, null, orderRepository, lsUpdFac);
             return uut;
         }
 
