@@ -442,7 +442,7 @@ License: https://jqwidgets.com/license/
 
 
             if (!withTotalForLastGroupInPage) {
-                if (grouprecords[grouprecords.length - 1].isNotShowTotal != null) {
+                if (typeof grouprecords[grouprecords.length - 1].isNotShowTotal != "undefined") {
                     grouprecords[grouprecords.length - 1].isNotShowTotal = true;
                 }
 
