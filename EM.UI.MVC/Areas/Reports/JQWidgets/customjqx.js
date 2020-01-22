@@ -1567,7 +1567,7 @@ var subModuleG = (function (jqxGrid, window) {
     var capitaliseFirstLetter = function (string) {
         return string.charAt(0).toUpperCase() + string.slice(1);
     }
-    var _createElementsSorting = function (ctrls) {
+    var _createElementsSorting = function (ctrls, skippopup) {
         // var jqxWidget =  ctrls.sg_mainpopup;
         _gcountgroup = 0;
         var offset = ctrls.sg_mainpopup.offset();
@@ -1619,7 +1619,9 @@ var subModuleG = (function (jqxGrid, window) {
             });
             _gcountsortingelements = displayelmentid;
         }
-        ctrls.sg_popup.jqxWindow({ position: 'center' });
+        if (!skippopup) {
+            ctrls.sg_popup.jqxWindow({ position: 'center' });
+        }
     };
 
     var getPBstrucrureByGroups = function (rows, groupname) {
@@ -1907,7 +1909,7 @@ var subModuleG = (function (jqxGrid, window) {
         sortbydiv.style.cssText = "height:20px;";
 
         var wrapdiv = document.createElement('div');
-        wrapdiv.id = 'wrapdiv' + id;
+        wrapdiv.id = 'runtime-div-' + id;
         wrapdiv.className = 'classruntimediv runtimediv-content';
         wrapdiv.appendChild(reorderdiv);
         wrapdiv.appendChild(runtimediv);
@@ -2102,7 +2104,7 @@ var subModuleG = (function (jqxGrid, window) {
         });
         //if (displayelmentid != 0) {
         $("#" + ahyperlinkelement.id).bind('click', function (event) {
-            document.getElementById(runtimediv.id).remove();
+            document.getElementById(wrapdiv.id).remove();
             var gdeletecount = 0;
             $.each(_gchkgroupheader, function (i, el) {
                 if (_gchkgroupheader[i] !== undefined) {
@@ -2127,13 +2129,27 @@ var subModuleG = (function (jqxGrid, window) {
         });
         var index = id - 1;
         $('#' + reorderbtnup.id).bind('click', function (event) {
-            if (index > 0) {
-                _reorderGroupHeaderArray(index, index - 1, ctrls);
+            var newindex = null;
+            for(var i = index - 1; i >= 0; i--) {
+                if (_gchkgroupheader[i].chkremoveoradd == "Add") {
+                    newindex = i;
+                    break;
+                }
+            }
+            if (index > 0 && newindex !== null) {
+                _reorderGroupHeaderArray(index, newindex, ctrls);
             }
         });
         $('#' + reorderbtndown.id).bind('click', function (event) {
-            if (index < _gchkgroupheader.length - 1) {
-                _reorderGroupHeaderArray(index, index + 1, ctrls);
+            var newindex = null;
+            for (var i = index + 1; i < _gchkgroupheader.length; i++) {
+                if (_gchkgroupheader[i].chkremoveoradd == "Add") {
+                    newindex = i;
+                    break;
+                }
+            }
+            if (index < _gchkgroupheader.length - 1 && newindex !== null) {
+                _reorderGroupHeaderArray(index, newindex, ctrls);
             }
         });
         //}
@@ -2163,7 +2179,7 @@ var subModuleG = (function (jqxGrid, window) {
         _gchkgroupheader[pos] = y;
 
         $('.classruntimediv').remove();
-        _createElementsSorting(ctrls)
+        _createElementsSorting(ctrls, true)
     }
     var _setcustomsortinggrouping = function () {
         var _customState = CustomJQX.getCustomSaveStateObj();
@@ -13206,12 +13222,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         $('body').append(_appendHTML);
     }
 
-    var createsortingandgroupingpopup = function () {
-        var _appendHTML = '';
-        _appendHTML = '<div style="display: none;" id="jqxsortinggroupingpopup"> <div id="divsortingpopup"> <div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /--> Sorting & Grouping </div> <div> <div id="divruntimecontrols"></div><div id="sgerrormsg" class="customerrormsg">Selected fields cannot be duplicate.</div>  <div style="overflow:hidden;" id="divstatictimecontrols"> </div> <div style="width:100%;"> <div style="padding:15px 0px; text-align:center"> <a href="#" style="font-weight:bold;" id="hrefAddsort">Add More</a> </div> <div style="float:right; margin-top:10px; margin-bottom:10px;"> <input type="button" id="btngroupingOk" value="OK" style="margin-right: 10px" /> <input type="button" id="btngroupingCancel" value="Cancel" /> </div> </div> </div> </div> </div> </div>';
-        $('body').append(_appendHTML);
-    }
-
     var createformatdatapopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div style="display: none;" id="jqxFormatDataPopup"><div id="formatDataWindow"><div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /-->String Column Format</div><div><div class="inline-form"><div class="customerrormsg" id="errformattxt"></div><div class="row"> <label>Format <span class="fd_lbl_dataType"></span> As</label><div class="control"><div id="fd_drpFormat"></div></div></div><form id="frm_formattype"></form><div class="helptxt" id="fd_helphtml"></div></div><div><div style="float: right; margin-top: 15px; margin-bottom: 15px;"> <input type="button" id="fd_ok" value="OK" style="margin-right: 10px" /> <input type="button" id="fd_cancel" value="Cancel" /></div></div></div></div></div>';
@@ -13922,8 +13932,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         createformatdatapopup();
         // create copy format popup
         createcopyformatpopup();
-        // create sorting and grouping popup
-        createsortingandgroupingpopup()
         //create conditional formatting
         createconditionformatpopup();
         //create conditional formatting - Select values
