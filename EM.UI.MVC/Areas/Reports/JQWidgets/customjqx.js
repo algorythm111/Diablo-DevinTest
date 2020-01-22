@@ -786,11 +786,15 @@ var subModuleG = (function (jqxGrid, window) {
                 jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuAggregationGroup', horizontalDirection, verticalDirection2);
 
                 jqxGridMenu.jqxMenu('open', leftpos + scrollLeft, top);
-
                 // for checking whether the selected cell is in grouping list
                 checkGroupingState(CustomJQX.columnheadercell);
                 checkComputedState(CustomJQX.columnheadercell);
                 checkShowHideState(CustomJQX.columnheadercell);
+
+                if(CustomJQX.columnheaderindex === 1) {
+                    jqxGridMenu.jqxMenu('disable', 'menuAggregationGroup', true);
+                }
+
             }
             else {
                 if (headercontext !== undefined) {
@@ -823,6 +827,10 @@ var subModuleG = (function (jqxGrid, window) {
                     jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuAggregationGroup', horizontalDirection, verticalDirection2);
 
                     jqxGridMenu.jqxMenu('open', leftpos + scrollLeft, top);
+
+                    if(CustomJQX.columnheaderindex === 1) {
+                        jqxGridMenu.jqxMenu('disable', 'menuAggregationGroup', true);
+                    }
                 }
                 else {
                     jqxEmptyGridMenu.jqxMenu({ clickToOpen: true });
