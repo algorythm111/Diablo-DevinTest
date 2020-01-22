@@ -854,5 +854,112 @@ namespace EM.Tests.RepositoryTests
             uut.Received().UpdateImportLotStatus(Arg.Is(true), Arg.Is(addLotRequests), Arg.Is(3));
             uut.Received(1).UpdateImportLotStatus(Arg.Any<bool>(), Arg.Any<AddLotRequests>(), Arg.Any<int>());
         }
+
+        [Fact]
+        [Trait("Category", "Unit Test")]
+        public void UpdateImportLotStatusTest()
+        {
+            var addLotRequests = new AddLotRequests
+            {
+                lots = new List<AddLotDto>
+                {
+                    new AddLotDto
+                    {
+                        LotId = 1000064,
+                        AccountNumber = "123456789",
+                        TickerSymbol = "AMTD",
+                        NumberOfShares = 150,
+                        CostBasis = 34,
+                        AcquisitionDate = DateTime.Today,
+                        ShareSource = new LongSharesEnumTranslator().TranslateLotSource(LotSource.ESPP)
+                    },
+                    new AddLotDto
+                    {
+                        LotId = 1000065,
+                        AccountNumber = "123456789",
+                        TickerSymbol = "AMTD",
+                        NumberOfShares = 250,
+                        CostBasis = 35,
+                        AcquisitionDate = DateTime.Today,
+                        ShareSource = new LongSharesEnumTranslator().TranslateLotSource(LotSource.OptionExercise),
+                    },
+                    new AddLotDto
+                    {
+                        LotId = 1000066,
+                        AccountNumber = "123456789",
+                        TickerSymbol = "AMTD",
+                        NumberOfShares = 350,
+                        CostBasis = 36,
+                        AcquisitionDate = DateTime.Today,
+                        ShareSource = new LongSharesEnumTranslator().TranslateLotSource(LotSource.OptionExercise),
+                    }
+                }
+            };
+
+            var eventLogs = new List<Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG>()
+            {
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000064,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.AddLot),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Queued),
+                    NUMBEROFSHARES = 150,
+                    COSTBASIS = 34,
+                    RETRYCOUNT = 2,
+                    EMS_LONG_SHARES_LOT = new Entities.LongShares.EMS_LONG_SHARES_LOT()
+                    {
+                        COMPANYID = 9997,
+                        ACQUISITIONSOURCE = new LongSharesEnumTranslator().TranslateLotSource(LotSource.ESPP)
+                    }
+                },
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000065,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.AddLot),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Queued),
+                    NUMBEROFSHARES = 250,
+                    COSTBASIS = 35,
+                    RETRYCOUNT = 2,
+                    EMS_LONG_SHARES_LOT = new Entities.LongShares.EMS_LONG_SHARES_LOT()
+                    {
+                        COMPANYID = 9998,
+                        ACQUISITIONSOURCE = new LongSharesEnumTranslator().TranslateLotSource(LotSource.OptionExercise)
+                    }
+                },
+                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
+                {
+                    LOTID = 1000066,
+                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.AddLot),
+                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Queued),
+                    NUMBEROFSHARES = 350,
+                    COSTBASIS = 36,
+                    RETRYCOUNT = 2,
+                    EMS_LONG_SHARES_LOT = new Entities.LongShares.EMS_LONG_SHARES_LOT()
+                    {
+                        COMPANYID = 9999,
+                        ACQUISITIONSOURCE = new LongSharesEnumTranslator().TranslateLotSource(LotSource.RSRelease)
+                    }
+                }
+            };
+
+            var dbCtx = Substitute.For<IOracleContext>();
+            var uut = CreateLongSharesRepoPartialMock(dbCtx: dbCtx);
+            uut.WhenForAnyArgs(s => s.GetProcessedEventsByLotIs(Arg.Any<decimal[]>())).DoNotCallBase();
+            uut.GetProcessedEventsByLotIs(Arg.Any<decimal[]>()).Returns(eventLogs);
+
+            // act
+            uut.UpdateImportLotStatus(true, addLotRequests, 3);
+
+            // assert            
+            dbCtx.Received().SaveChanges();
+
+            // act
+            uut.UpdateImportLotStatus(false, addLotRequests, 3);
+
+            // assert            
+            dbCtx.Received().SaveChanges();
+
+        }
+
     }
 }
