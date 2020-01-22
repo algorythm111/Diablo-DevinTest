@@ -486,8 +486,8 @@ namespace EM.Tests.RepositoryTests
             xigniteSub.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, Arg.Any<DateTime>(), Arg.Any<DateTime>())
                 .Returns(quotes);
             var uut = CreateLongSharesRepoPartialMock(xignite: xigniteSub);
-            uut.WhenForAnyArgs(s => s.GetXIgnieCredentials()).DoNotCallBase();
-            uut.GetXIgnieCredentials().Returns(creds);
+            uut.WhenForAnyArgs(s => s.GetXIgniteCredentials()).DoNotCallBase();
+            uut.GetXIgniteCredentials().Returns(creds);
 
             // act
             var result = uut.GetCurrentMarketPrice(tickerSymbol);

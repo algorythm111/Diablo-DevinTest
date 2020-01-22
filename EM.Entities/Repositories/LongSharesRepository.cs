@@ -1749,7 +1749,7 @@ namespace EM.Entities.Repositories
                    response.Securities.Sum(s => s.Quantity) >= totalRequestedShares;
         }
 
-        public virtual XIgnieCredentials GetXIgnieCredentials()
+        public virtual XIgnieCredentials GetXIgniteCredentials()
         {
             return this.context.Database
                 .SqlQuery<XIgnieCredentials>("SELECT USERNAME, PASSWORD FROM EMS_PRICE_FEED_CONFIG")
@@ -1758,7 +1758,7 @@ namespace EM.Entities.Repositories
 
         public virtual double GetCurrentMarketPrice(string tickerSymbol)
         {
-            var creds = this.GetXIgnieCredentials();
+            var creds = this.GetXIgniteCredentials();
             if (creds == null)
             {
                 return 0;
