@@ -35,6 +35,7 @@ namespace EM.DTO.ESPP
         public DateTime? ResetDate { get; set; }
         public string ResetToOPNumber { get; set; }
         public string RollForwardOn { get; set; }
+        public bool AllowFractionalPenny { get; set; }
         //public List<ESPPPurchasePeriodDTO> PurchasePeriods { get; set; }
         //public List<ESPPEnrollmentPeriodsDTO> EnrollmentPeriods { get; set; }
     }
