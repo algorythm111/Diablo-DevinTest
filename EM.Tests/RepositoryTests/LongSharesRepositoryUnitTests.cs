@@ -761,17 +761,22 @@ namespace EM.Tests.RepositoryTests
 
             var hasPartnerCompanyIds = partnerIssuers.TryGetValue(partnerId, out List<decimal> partnerCompanyIds);
             var partnerAPIClient = new PartnerAPIClient(partnerDictionary);
+            decimal[] lotIds = new decimal[] { 1000064, 1000065, 1000066 };
 
             var dbCtx = Substitute.For<IOracleContext>();
             var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
             uut.GetQueuedImportedLots().Returns(queuedImportLots);
             uut.GetPartnerIssuer(queuedImportLots).Returns(partnerIssuers);
             uut.GetPartnerDictionary(partnerId).Returns(partnerDictionary);
-            uut.GetPartnerQueuedItems(partnerCompanyIds, queuedImportLots).Returns(addLotRequests.lots);
+            uut.GetPartnerAddLotRequests(partnerCompanyIds, queuedImportLots).Returns(addLotRequests);
+            uut.SendAddLotRequests(Arg.Any<PartnerAPIClient>(), Arg.Any<AddLotRequests>()).Returns(true);
+            uut.GetProcessedEventsByLotIs(Arg.Any<decimal[]>());
+            uut.UpdateImportLotStatus(Arg.Any<bool>(), Arg.Any<AddLotRequests>(), Arg.Any<int>());
             uut.ProcessQueuedImportLots();
 
             // assert
-
+            uut.Received().UpdateImportLotStatus(Arg.Is(true), Arg.Is(addLotRequests), Arg.Is(3));
+            uut.Received(1).UpdateImportLotStatus(Arg.Any<bool>(), Arg.Any<AddLotRequests>(), Arg.Any<int>());
         }
     }
 }

@@ -1668,9 +1668,9 @@ namespace EM.Entities.Repositories
 
                 if (partnerIssuers.TryGetValue(partnerId, out List<decimal> partnerCompanyIds))
                 {
-                    var partnerQueuedItems = GetPartnerQueuedItems(partnerCompanyIds, queuedImportLots);
-                    var requestAccepted = SendAddLotRequests(partnerAPIClient, new AddLotRequests { lots = partnerQueuedItems });
-                    UpdateImportLotStatus(requestAccepted, partnerQueuedItems.Select(l => Convert.ToDecimal(l.LotId)).ToArray(), maxRetries);
+                    AddLotRequests partnerAddLotRequests = GetPartnerAddLotRequests(partnerCompanyIds, queuedImportLots);
+                    bool requestAccepted = SendAddLotRequests(partnerAPIClient, partnerAddLotRequests);
+                    UpdateImportLotStatus(requestAccepted, partnerAddLotRequests, maxRetries);
                 }
             }
         }
@@ -1720,9 +1720,9 @@ namespace EM.Entities.Repositories
             return partnerIssuers;
         }
 
-        public virtual List<AddLotDto> GetPartnerQueuedItems(List<decimal> partnerCompanyIds, List<EMS_LONG_SHARES_EVENT_LOG> queuedImportLots)
+        public virtual AddLotRequests GetPartnerAddLotRequests(List<decimal> partnerCompanyIds, List<EMS_LONG_SHARES_EVENT_LOG> queuedImportLots)
         {
-            var partnerQueuedItems = queuedImportLots
+            List<AddLotDto> partnerQueuedItems = queuedImportLots
                 .Where(q => partnerCompanyIds.Contains(q.EMS_LONG_SHARES_LOT.COMPANYID.Value))
                 .Select(q => new AddLotDto()
                 {
@@ -1736,10 +1736,10 @@ namespace EM.Entities.Repositories
                 })
                 .ToList();
 
-            return partnerQueuedItems;
+            return new AddLotRequests { lots = partnerQueuedItems };
         }
         
-        public bool SendAddLotRequests(PartnerAPIClient partnerApiClient, AddLotRequests addLotRequests)
+        public virtual bool SendAddLotRequests(PartnerAPIClient partnerApiClient, AddLotRequests addLotRequests)
         {
             if (!addLotRequests.lots.Any() || partnerApiClient == null)
             {
@@ -1749,35 +1749,21 @@ namespace EM.Entities.Repositories
             return SendAddLotRequestAsync(partnerApiClient, addLotRequests).Result;
         }
 
-        public virtual void UpdateImportLotStatus(bool requestAccepted, decimal[] lotIds, int maxRetries)
+        public virtual void UpdateImportLotStatus(bool requestAccepted, AddLotRequests partnerAddLotRequests, int maxRetries)
         {
-            var importedStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Imported);
             var activeStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
             var addLotFailed = _lsEnumTranslator.TranslateLotStatus(LotStatus.AddLotFailed);
-            var addLotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.AddLot);
-            var addLotEventQueuedStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
             var addLotEventRequestedStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
             var addLotEventErrorStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error);
 
-            var lots = context.EMS_LONG_SHARES_LOTS
-                .Where(l => lotIds.Contains(l.LOTID)
-                         && l.STATUS == importedStatus);
-
-            var eventLogs = context.EMS_LONG_SHARES_EVENT_LOG
-                .Where(l => lotIds.Contains(l.LOTID)
-                         && l.EVENTTYPE == addLotEventType
-                         && l.EVENTSTATUS == addLotEventQueuedStatus);
+            List< EMS_LONG_SHARES_EVENT_LOG> eventLogs = GetProcessedEventsByLotIs(partnerAddLotRequests.lots.Select(l => Convert.ToDecimal(l.LotId)).ToArray());
 
             if (requestAccepted)
             {
-                foreach (var lot in lots)
-                {
-                    lot.STATUS = activeStatus;
-                }
-
                 foreach (var eventLog in eventLogs)
                 {
                     eventLog.EVENTSTATUS = addLotEventRequestedStatus;
+                    eventLog.EMS_LONG_SHARES_LOT.STATUS = activeStatus;
                 }
             } 
             else
@@ -1794,6 +1780,22 @@ namespace EM.Entities.Repositories
             }
             context.SaveChanges();
         }
+
+        public virtual List<EMS_LONG_SHARES_EVENT_LOG> GetProcessedEventsByLotIs(decimal[] lotIds)
+        {
+            var importedStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Imported);
+            var addLotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.AddLot);
+            var addLotEventQueuedStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+            
+            return context.EMS_LONG_SHARES_EVENT_LOG
+                .Include(l => l.EMS_LONG_SHARES_LOT)
+                .Where(l => lotIds.Contains(l.LOTID)
+                         && l.EVENTTYPE == addLotEventType
+                         && l.EVENTSTATUS == addLotEventQueuedStatus
+                         && l.EMS_LONG_SHARES_LOT.STATUS == importedStatus)
+                .ToList();
+        }
+
         #endregion
 
         #region Public non-interface methods
