@@ -791,10 +791,7 @@ var subModuleG = (function (jqxGrid, window) {
                 checkComputedState(CustomJQX.columnheadercell);
                 checkShowHideState(CustomJQX.columnheadercell);
 
-                if(CustomJQX.columnheaderindex === 1) {
-                    jqxGridMenu.jqxMenu('disable', 'menuAggregationGroup', true);
-                }
-
+                jqxGridMenu.jqxMenu('disable', 'menuAggregationGroup', CustomJQX.columnheaderindex === 1);
             }
             else {
                 if (headercontext !== undefined) {
@@ -828,9 +825,7 @@ var subModuleG = (function (jqxGrid, window) {
 
                     jqxGridMenu.jqxMenu('open', leftpos + scrollLeft, top);
 
-                    if(CustomJQX.columnheaderindex === 1) {
-                        jqxGridMenu.jqxMenu('disable', 'menuAggregationGroup', true);
-                    }
+                    jqxGridMenu.jqxMenu('disable', 'menuAggregationGroup', CustomJQX.columnheaderindex === 1);
                 }
                 else {
                     jqxEmptyGridMenu.jqxMenu({ clickToOpen: true });
