@@ -1,6 +1,7 @@
 ﻿<div class="card-body">
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-12" style="visibility:hidden; height: 0">
+            <!-- Hidden, waiting fix bug with batch queue-->
             <div class="form-inline">
 
                 <h5 class="form form-group right-buffer-sm no-margin">Set Report Types</h5>
@@ -18,19 +19,19 @@
                 </div>
                 <div class="form form-group right-buffer-sm">
                     <div class="checkbox checkbox-primary">
-                        <input ng-model="ctrl.batchReportsTypes.createCCSV" type="checkbox" id="setCreateCCSV"/>
+                        <input ng-model="ctrl.batchReportsTypes.createCCSV" type="checkbox" id="setCreateCCSV" />
                         <label class="control-label" for="setCreateCCSV"> CUSTOM CSV </label>
                     </div>
                 </div>
                 <div class="form form-group right-buffer-sm">
                     <div class="checkbox checkbox-primary">
-                        <input ng-model="ctrl.batchReportsTypes.createXLSX" type="checkbox" id="setCreateXLSX"/>
+                        <input ng-model="ctrl.batchReportsTypes.createXLSX" type="checkbox" id="setCreateXLSX" />
                         <label class="control-label" for="setCreateXLSX"> XLSX </label>
                     </div>
                 </div>
                 <div class="form form-group right-buffer-sm">
                     <div class="checkbox checkbox-primary">
-                        <input ng-model="ctrl.batchReportsTypes.createHTML" type="checkbox" id="setCreateHTML"/>
+                        <input ng-model="ctrl.batchReportsTypes.createHTML" type="checkbox" id="setCreateHTML" />
                         <label class="control-label" for="setCreateHTML"> HTML </label>
                     </div>
                 </div>
