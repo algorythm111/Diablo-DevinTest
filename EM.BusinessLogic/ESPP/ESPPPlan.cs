@@ -89,6 +89,7 @@ namespace EM.BusinessLogic.ESPP
         public decimal? ReserveShares { get; set; }
         public string RollForwardOn { get; set; }
         public string ApplyMidcycleChangeTo { get; set; }
+        public bool AllowFractionalPenny { get; set; }
         public ESPPPlan()
         {
             PlanFMVDefinitions = new List<ESPPPlanFMVDefinition>();
