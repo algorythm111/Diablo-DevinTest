@@ -8411,8 +8411,9 @@ var subModuleJ = (function (jqxGrid, window) {
     }
     /* Set preview text content */
     var _setPreviewTextcontentGt = function (value, ctrls) {
-        ctrls.gt_previewbox[0].textContent = value;
-        _currentGrandTotalText = value;
+        var grandTotalText = value.replace(/(<([^>]+)>)/ig, '');
+        ctrls.gt_previewbox[0].textContent = grandTotalText;
+        _currentGrandTotalText = grandTotalText;
     }
     /***** Copy Style Context Menu *****/
     var _copyStyle = function (ctrls) {
@@ -10673,7 +10674,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
         var _customState = CustomJQX.getCustomSaveStateObj();
         var grandTotalConfig = _customState.customJqxState.grandTotal || {};
-        var grandTotalName = grandTotalConfig.text || 'Grand Total';
+        var grandTotalName = (grandTotalConfig.text === undefined || grandTotalConfig.text === null) ? 'Grand Total' : grandTotalConfig.text;
         var grandTotalFontStyle = grandTotalConfig.fontStyle;
 
         _currentDefaultFontSetting = $.extend({}, _defaultAggFontSetting);
