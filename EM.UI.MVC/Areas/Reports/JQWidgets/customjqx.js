@@ -1167,6 +1167,8 @@ var subModuleG = (function (jqxGrid, window) {
             var displayedColumns = columns.filter(function (x) { return x.showonreport; });
             _initColumnCustomizerListBox(ctrls.dc_lbHiddenCols, hiddenColumns);
             _initColumnCustomizerListBox(ctrls.dc_lbSelectedCols, displayedColumns);
+            ctrls.dc_lbHiddenCols.jqxListBox('clearFilter');
+            ctrls.dc_lbSelectedCols.jqxListBox('clearFilter');
         });
 
         ctrls.dc_window.on('open', function (event) {
