@@ -115,6 +115,100 @@
         </div>
     </div>
 
+    @*Sorting and Grouping popup*@
+    <div style="display: none;" id="jqxsortinggroupingpopup">
+        <div id="divsortingpopup">
+            <div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /--> Sorting & Grouping </div>
+            <div>
+                <div id="divruntimecontrols"></div>
+                <div id="sgerrormsg" class="customerrormsg">Selected fields cannot be duplicate.</div>
+                <div style="overflow:hidden;" id="divstatictimecontrols"></div>
+                <div style="width:100%;">
+                    <div style="padding:15px 0px; text-align:center">
+                        <a href="#" style="font-weight:bold;" id="hrefAddsort">Add More</a>
+                    </div>
+                    <div style="float:right; margin-top:10px; margin-bottom:10px;">
+                        <input type="button" id="btngroupingOk" value="OK" style="margin-right: 10px" />
+                        <input type="button" id="btngroupingCancel" value="Cancel" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @*Edit Grand Total popup*@
+    <div style="display: none;" id="gt_jqxgrandtotalpopup">
+        <div id="gt_divstylepopup">
+            <div>
+                <!--img width="14" height="14" src="./styles/images/help.png" alt="" /--> Grand Total
+            </div>
+            <div class="sty_popbox">
+                <div id="gt_div3">
+                    <div class="sty_font_size" id="gt_div0">
+                    <div class="sty_font_label"><input type="text" class="" id="gt_name_input" /></div>
+                    </div>
+                    <div class="sty_font_size" id="gt_div4">
+                    <div class="sty_font_label">
+                        <div>Font:</div>
+                        <div>
+                            <div id="gt_jqxfontdropdown" style="float:left;"></div>
+                            <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontName" value="Default" /></div>
+                        </div>
+                    </div>
+                    <div class="sty_font_ctrl">
+                        <div>Size:</div>
+                        <div>
+                            <div id="gt_jqxsizedropdown" style="float:left;"></div>
+                            <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontSize" value="Default" /></div>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="sty_font_size" id="gt_div1">
+                    <div class="sty_colorpicker">
+                        <div>Font Color:</div>
+                        <div>
+                            <div id="gt_fontdropDownButton" style="float:left;">
+                                <div style="padding: 3px;z-index:3500;">
+                                <div id="gt_jqxfontcolor"></div>
+                                </div>
+                            </div>
+                            <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontColor" value="Default" /></div>
+                        </div>
+                    </div>
+                    <div class="sty_colorpicker side_r">
+                        <div>Background Color:</div>
+                        <div>
+                            <div id="gt_backcdropDownButton" style="float:left;">
+                                <div style="padding: 3px;z-index:3500;">
+                                <div id="gt_jqxbackgroundcolor"></div>
+                                </div>
+                            </div>
+                            <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoBackColor" value="Default" /></div>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="sty_font_size">
+                    <div class="sty_bold_box">
+                        <div> <input type="button" class="btnSquare" id="gt_btnBold" value="B" /> <input type="button" class="btnSquare" id="gt_btnItalic" value="I" /> <input type="button" class="btnSquare" id="gt_btnunderline" value="U" /></div>
+                    </div>
+                    </div>
+                    <div class="sty_font_size">
+                    <div class="sty_preview_box">
+                        <div>
+                            <div id="gt_divpreviewtext">Preview</div>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="sty_font_size">
+                    <div style="float:right; margin-top:10px; margin-bottom:10px;">
+                        <div> <input type="button" id="gt_btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="gt_btncancelstyle" value="Cancel" /></div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     @*Javascript files reference for interactive report*@
     @Scripts.Render("~/bundles/js/Reports/JQWidgets/")
 

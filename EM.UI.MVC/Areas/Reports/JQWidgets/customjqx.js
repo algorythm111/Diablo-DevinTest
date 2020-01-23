@@ -786,11 +786,12 @@ var subModuleG = (function (jqxGrid, window) {
                 jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuAggregationGroup', horizontalDirection, verticalDirection2);
 
                 jqxGridMenu.jqxMenu('open', leftpos + scrollLeft, top);
-
                 // for checking whether the selected cell is in grouping list
                 checkGroupingState(CustomJQX.columnheadercell);
                 checkComputedState(CustomJQX.columnheadercell);
                 checkShowHideState(CustomJQX.columnheadercell);
+
+                jqxGridMenu.jqxMenu('disable', 'menuAggregationGroup', CustomJQX.columnheaderindex === 1);
             }
             else {
                 if (headercontext !== undefined) {
@@ -823,6 +824,8 @@ var subModuleG = (function (jqxGrid, window) {
                     jqxGridMenu.jqxMenu('setItemOpenDirection', 'menuAggregationGroup', horizontalDirection, verticalDirection2);
 
                     jqxGridMenu.jqxMenu('open', leftpos + scrollLeft, top);
+
+                    jqxGridMenu.jqxMenu('disable', 'menuAggregationGroup', CustomJQX.columnheaderindex === 1);
                 }
                 else {
                     jqxEmptyGridMenu.jqxMenu({ clickToOpen: true });
@@ -1565,7 +1568,7 @@ var subModuleG = (function (jqxGrid, window) {
     var capitaliseFirstLetter = function (string) {
         return string.charAt(0).toUpperCase() + string.slice(1);
     }
-    var _createElementsSorting = function (ctrls) {
+    var _createElementsSorting = function (ctrls, skippopup) {
         // var jqxWidget =  ctrls.sg_mainpopup;
         _gcountgroup = 0;
         var offset = ctrls.sg_mainpopup.offset();
@@ -1617,7 +1620,9 @@ var subModuleG = (function (jqxGrid, window) {
             });
             _gcountsortingelements = displayelmentid;
         }
-        ctrls.sg_popup.jqxWindow({ position: 'center' });
+        if (!skippopup) {
+            ctrls.sg_popup.jqxWindow({ position: 'center' });
+        }
     };
 
     var getPBstrucrureByGroups = function (rows, groupname) {
@@ -1905,7 +1910,7 @@ var subModuleG = (function (jqxGrid, window) {
         sortbydiv.style.cssText = "height:20px;";
 
         var wrapdiv = document.createElement('div');
-        wrapdiv.id = 'wrapdiv' + id;
+        wrapdiv.id = 'runtime-div-' + id;
         wrapdiv.className = 'classruntimediv runtimediv-content';
         wrapdiv.appendChild(reorderdiv);
         wrapdiv.appendChild(runtimediv);
@@ -2100,7 +2105,7 @@ var subModuleG = (function (jqxGrid, window) {
         });
         //if (displayelmentid != 0) {
         $("#" + ahyperlinkelement.id).bind('click', function (event) {
-            document.getElementById(runtimediv.id).remove();
+            document.getElementById(wrapdiv.id).remove();
             var gdeletecount = 0;
             $.each(_gchkgroupheader, function (i, el) {
                 if (_gchkgroupheader[i] !== undefined) {
@@ -2125,13 +2130,27 @@ var subModuleG = (function (jqxGrid, window) {
         });
         var index = id - 1;
         $('#' + reorderbtnup.id).bind('click', function (event) {
-            if (index > 0) {
-                _reorderGroupHeaderArray(index, index - 1, ctrls);
+            var newindex = null;
+            for(var i = index - 1; i >= 0; i--) {
+                if (_gchkgroupheader[i].chkremoveoradd == "Add") {
+                    newindex = i;
+                    break;
+                }
+            }
+            if (index > 0 && newindex !== null) {
+                _reorderGroupHeaderArray(index, newindex, ctrls);
             }
         });
         $('#' + reorderbtndown.id).bind('click', function (event) {
-            if (index < _gchkgroupheader.length - 1) {
-                _reorderGroupHeaderArray(index, index + 1, ctrls);
+            var newindex = null;
+            for (var i = index + 1; i < _gchkgroupheader.length; i++) {
+                if (_gchkgroupheader[i].chkremoveoradd == "Add") {
+                    newindex = i;
+                    break;
+                }
+            }
+            if (index < _gchkgroupheader.length - 1 && newindex !== null) {
+                _reorderGroupHeaderArray(index, newindex, ctrls);
             }
         });
         //}
@@ -2161,7 +2180,7 @@ var subModuleG = (function (jqxGrid, window) {
         _gchkgroupheader[pos] = y;
 
         $('.classruntimediv').remove();
-        _createElementsSorting(ctrls)
+        _createElementsSorting(ctrls, true)
     }
     var _setcustomsortinggrouping = function () {
         var _customState = CustomJQX.getCustomSaveStateObj();
@@ -6297,33 +6316,33 @@ var subModuleJ = (function (jqxGrid, window) {
                 code: '',
                 dispHTML: ''
             }, {
-                format: '01 July, 2018',
-                value: 'dd MMMM, YYYY',
+                format: '01 July 2018',
+                value: 'dd MMMM YYYY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '1 July, 2018',
-                value: 'd MMMM, YYYY',
+                format: '1 July 2018',
+                value: 'd MMMM YYYY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '1 July, 18',
-                value: 'd MMMM, YY',
+                format: '1 July 18',
+                value: 'd MMMM YY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '01 July, 18',
-                value: 'dd MMMM, YY',
+                format: '01 July 18',
+                value: 'dd MMMM YY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '01 Jul, 18',
-                value: 'dd MMM, YY',
+                format: '01 Jul 18',
+                value: 'dd MMM YY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '1 Jul, 18',
-                value: 'd MMM , YY',
+                format: '1 Jul 18',
+                value: 'd MMM YY',
                 code: '',
                 dispHTML: ''
             }, {
@@ -8373,8 +8392,9 @@ var subModuleJ = (function (jqxGrid, window) {
     }
     /* Set preview text content */
     var _setPreviewTextcontentGt = function (value, ctrls) {
-        ctrls.gt_previewbox[0].textContent = value;
-        _currentGrandTotalText = value;
+        var grandTotalText = value.replace(/(<([^>]+)>)/ig, '');
+        ctrls.gt_previewbox[0].textContent = grandTotalText;
+        _currentGrandTotalText = grandTotalText;
     }
     /***** Copy Style Context Menu *****/
     var _copyStyle = function (ctrls) {
@@ -9184,23 +9204,23 @@ var subModuleJ = (function (jqxGrid, window) {
             case "m/d/yy":
                 ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yy');
                 break;
-            case "dd MMMM, YYYY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM, yyyy');
+            case "dd MMMM YYYY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM yyyy');
                 break;
-            case "d MMMM, YYYY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM, yyyy');
+            case "d MMMM YYYY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM yyyy');
                 break;
-            case "d MMMM, YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM, yy');
+            case "d MMMM YY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM yy');
                 break;
-            case "dd MMMM, YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM, yy');
+            case "dd MMMM YY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM yy');
                 break;
-            case "dd MMM, YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMM, yy');
+            case "dd MMM YY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMM yy');
                 break;
-            case "d MMM , YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMM , yy');
+            case "d MMM YY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMM yy');
                 break;
             case "d/m/yy":
                 ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd/M/yy');
@@ -10635,7 +10655,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
         var _customState = CustomJQX.getCustomSaveStateObj();
         var grandTotalConfig = _customState.customJqxState.grandTotal || {};
-        var grandTotalName = grandTotalConfig.text || 'Grand Total';
+        var grandTotalName = (grandTotalConfig.text === undefined || grandTotalConfig.text === null) ? 'Grand Total' : grandTotalConfig.text;
         var grandTotalFontStyle = grandTotalConfig.fontStyle;
 
         _currentDefaultFontSetting = $.extend({}, _defaultAggFontSetting);
@@ -13168,11 +13188,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         _appendHTML = '<div style="display: none;" id="jqxstylepopup"><div id="divstylepopup"><div> <!--img width="14" height="14" src="./styles/images/help.png" alt="" /--> Font and Fill</div><div class="sty_popbox"><div id="div3"><div class="sty_font_size" id="div4"><div class="sty_font_label"><div>Font:</div><div><div id="jqxfontdropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontName" value="Default" /></div></div></div><div class="sty_font_ctrl"><div>Size:</div><div><div id="jqxsizedropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontSize" value="Default" /></div></div></div></div><div class="sty_font_size" id="div1"><div class="sty_colorpicker"><div>Font Color:</div><div><div id="fontdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxfontcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontColor" value="Default" /></div></div></div><div class="sty_colorpicker side_r"><div>Background Color:</div><div><div id="backcdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxbackgroundcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoBackColor" value="Default" /></div></div></div></div><div class="sty_font_size"><div class="sty_bold_box"><div> <input type="button" class="btnSquare" id="btnBold" value="B" /> <input type="button" class="btnSquare" id="btnItalic" value="I" /> <input type="button" class="btnSquare" id="btnunderline" value="U" /></div></div><div class="sty_applyto"><div><div class="sty_col" id="jqxrbntable"> Apply to Table</div><div class="sty_col" id="jqxrbncolumn"> Apply to Column</div><div class="sty_col" id="jqxrbnaggrtotal"> Apply to Aggregation total</div></div></div></div><div class="sty_font_size"><div class="sty_preview_box"><div><div id="divpreviewtext">Preview</div></div></div></div><div class="sty_font_size"><div style="float:right; margin-top:10px; margin-bottom:10px;"><div> <input type="button" id="btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="btncancelstyle" value="Cancel" /></div></div></div></div></div></div></div>';
         $('body').append(_appendHTML);
     }
-    var createeditgrandtotalpopup = function () {
-        var _appendHTML = '';
-        _appendHTML = '<div style="display: none;" id="gt_jqxgrandtotalpopup"><div id="gt_divstylepopup"><div> <!--img width="14" height="14" src="./styles/images/help.png" alt="" /--> Grand Total</div><div class="sty_popbox"><div id="gt_div3"><div class="sty_font_size" id="gt_div0"><div class="sty_font_label"><input type="text" class="" id="gt_name_input" /></div></div><div class="sty_font_size" id="gt_div4"><div class="sty_font_label"><div>Font:</div><div><div id="gt_jqxfontdropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontName" value="Default" /></div></div></div><div class="sty_font_ctrl"><div>Size:</div><div><div id="gt_jqxsizedropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontSize" value="Default" /></div></div></div></div><div class="sty_font_size" id="gt_div1"><div class="sty_colorpicker"><div>Font Color:</div><div><div id="gt_fontdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="gt_jqxfontcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontColor" value="Default" /></div></div></div><div class="sty_colorpicker side_r"><div>Background Color:</div><div><div id="gt_backcdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="gt_jqxbackgroundcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoBackColor" value="Default" /></div></div></div></div><div class="sty_font_size"><div class="sty_bold_box"><div> <input type="button" class="btnSquare" id="gt_btnBold" value="B" /> <input type="button" class="btnSquare" id="gt_btnItalic" value="I" /> <input type="button" class="btnSquare" id="gt_btnunderline" value="U" /></div></div></div><div class="sty_font_size"><div class="sty_preview_box"><div><div id="gt_divpreviewtext">Preview</div></div></div></div><div class="sty_font_size"><div style="float:right; margin-top:10px; margin-bottom:10px;"><div> <input type="button" id="gt_btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="gt_btncancelstyle" value="Cancel" /></div></div></div></div></div></div></div>';
-        $('body').append(_appendHTML);
-    }
 
     var createdeleteconfirmpopup = function () {
         var _appendHTML = '';
@@ -13183,12 +13198,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var createcomputedcolumnpopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div style="display: none;" id="jqxComputedColumnpopup"><div id="newComputedColumn"><div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /-->New Computed Column</div><div><form id="frmCC_post"><div class="cc_form"><div class="row"> <label>Column Label</label><div class="control"> <input id="cc_txtColumnLabel" type="text" /></div></div><div class="row"><div class="inline"> <label>Select Category</label><div class="control"><div id="cc_drpCategory"></div></div></div><div class="inline"> <label>Select Functions</label><div class="control"><div id="cc_drpFunctions"></div> <span class="lbl_help"></span></div></div></div><div id="helptxtbox"></div><div class="customerrormsg" id="errtxtbox"></div><div class="frmComputeColumns" id="frmComputeColumns"></div></div></form><div><div style="float: right; margin-top: 15px; margin-bottom: 15px;"> <input type="button" id="cc_ok" value="OK" style="margin-right: 10px" /> <input type="button" id="cc_cancel" value="Cancel" /></div></div></div></div></div>';
-        $('body').append(_appendHTML);
-    }
-
-    var createsortingandgroupingpopup = function () {
-        var _appendHTML = '';
-        _appendHTML = '<div style="display: none;" id="jqxsortinggroupingpopup"> <div id="divsortingpopup"> <div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /--> Sorting & Grouping </div> <div> <div id="divruntimecontrols"></div><div id="sgerrormsg" class="customerrormsg">Selected fields cannot be duplicate.</div>  <div style="overflow:hidden;" id="divstatictimecontrols"> </div> <div style="width:100%;"> <div style="padding:15px 0px; text-align:center"> <a href="#" style="font-weight:bold;" id="hrefAddsort">Add More</a> </div> <div style="float:right; margin-top:10px; margin-bottom:10px;"> <input type="button" id="btngroupingOk" value="OK" style="margin-right: 10px" /> <input type="button" id="btngroupingCancel" value="Cancel" /> </div> </div> </div> </div> </div> </div>';
         $('body').append(_appendHTML);
     }
 
@@ -13887,8 +13896,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         createGeneralDOMElements();
         // create format font popup
         createfontformatpopup();
-        // create edit grand total popup
-        createeditgrandtotalpopup();
         // create delete conformation window
         createdeleteconfirmpopup();
         // create computed column popup
@@ -13897,8 +13904,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         createformatdatapopup();
         // create copy format popup
         createcopyformatpopup();
-        // create sorting and grouping popup
-        createsortingandgroupingpopup()
         //create conditional formatting
         createconditionformatpopup();
         //create conditional formatting - Select values
