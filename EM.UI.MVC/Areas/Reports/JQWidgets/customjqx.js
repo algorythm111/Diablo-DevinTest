@@ -6335,33 +6335,33 @@ var subModuleJ = (function (jqxGrid, window) {
                 code: '',
                 dispHTML: ''
             }, {
-                format: '01 July, 2018',
-                value: 'dd MMMM, YYYY',
+                format: '01 July 2018',
+                value: 'dd MMMM YYYY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '1 July, 2018',
-                value: 'd MMMM, YYYY',
+                format: '1 July 2018',
+                value: 'd MMMM YYYY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '1 July, 18',
-                value: 'd MMMM, YY',
+                format: '1 July 18',
+                value: 'd MMMM YY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '01 July, 18',
-                value: 'dd MMMM, YY',
+                format: '01 July 18',
+                value: 'dd MMMM YY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '01 Jul, 18',
-                value: 'dd MMM, YY',
+                format: '01 Jul 18',
+                value: 'dd MMM YY',
                 code: '',
                 dispHTML: ''
             }, {
-                format: '1 Jul, 18',
-                value: 'd MMM , YY',
+                format: '1 Jul 18',
+                value: 'd MMM YY',
                 code: '',
                 dispHTML: ''
             }, {
@@ -9222,23 +9222,23 @@ var subModuleJ = (function (jqxGrid, window) {
             case "m/d/yy":
                 ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yy');
                 break;
-            case "dd MMMM, YYYY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM, yyyy');
+            case "dd MMMM YYYY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM yyyy');
                 break;
-            case "d MMMM, YYYY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM, yyyy');
+            case "d MMMM YYYY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM yyyy');
                 break;
-            case "d MMMM, YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM, yy');
+            case "d MMMM YY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM yy');
                 break;
-            case "dd MMMM, YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM, yy');
+            case "dd MMMM YY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM yy');
                 break;
-            case "dd MMM, YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMM, yy');
+            case "dd MMM YY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMM yy');
                 break;
-            case "d MMM , YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMM , yy');
+            case "d MMM YY":
+                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMM yy');
                 break;
             case "d/m/yy":
                 ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd/M/yy');
