@@ -1567,7 +1567,7 @@ var subModuleG = (function (jqxGrid, window) {
     var capitaliseFirstLetter = function (string) {
         return string.charAt(0).toUpperCase() + string.slice(1);
     }
-    var _createElementsSorting = function (ctrls, skippopup) {
+    var _createElementsSorting = function (ctrls, chktemp) {
         // var jqxWidget =  ctrls.sg_mainpopup;
         _gcountgroup = 0;
         var offset = ctrls.sg_mainpopup.offset();
@@ -1595,7 +1595,7 @@ var subModuleG = (function (jqxGrid, window) {
         };
         _gdataAdaptersorting = new $.jqx.dataAdapter(sourcesorting);
         if (_gchkgroupheader.length == 0) {
-            createSortingGrouping(0, 0, '', '', '', false, false, _gdataAdaptersorting, ctrls);
+            createSortingGrouping(0, 0, '', '', '', false, false, _gdataAdaptersorting, ctrls, chktemp);
         }
         else {
             var displayelmentid = 0;
@@ -1603,14 +1603,14 @@ var subModuleG = (function (jqxGrid, window) {
                 if (_gchkgroupheader[i]["chkremoveoradd"] == "Remove") {
                     if (_gchkgroupheader.length == 1) {
                         _gchkgroupheader.splice(i, 1);
-                        createSortingGrouping(0, 0, '', '', '', false, false, _gdataAdaptersorting, ctrls);
+                        createSortingGrouping(0, 0, '', '', '', false, false, _gdataAdaptersorting, ctrls, chktemp);
                     }
                     else {
                         displayelmentid = displayelmentid - 1;
                     }
                 }
                 else {
-                    createSortingGrouping(_gchkgroupheader[i]["position"], displayelmentid, _gchkgroupheader[i]["title"], _gchkgroupheader[i]["sorting"], _gchkgroupheader[i]["chkremoveoradd"], _gchkgroupheader[i]["isgroup"], _gchkgroupheader[i]["ispagebreak"], _gdataAdaptersorting, ctrls);
+                    createSortingGrouping(_gchkgroupheader[i]["position"], displayelmentid, _gchkgroupheader[i]["title"], _gchkgroupheader[i]["sorting"], _gchkgroupheader[i]["chkremoveoradd"], _gchkgroupheader[i]["isgroup"], _gchkgroupheader[i]["ispagebreak"], _gdataAdaptersorting, ctrls, chktemp);
                 }
                 displayelmentid = parseInt(_gchkgroupheader[i]["position"]) + 1;
                 if (i == 5) {
@@ -1619,7 +1619,7 @@ var subModuleG = (function (jqxGrid, window) {
             });
             _gcountsortingelements = displayelmentid;
         }
-        if (!skippopup) {
+        if (chktemp === undefined) {
             ctrls.sg_popup.jqxWindow({ position: 'center' });
         }
     };
@@ -2179,7 +2179,8 @@ var subModuleG = (function (jqxGrid, window) {
         _gchkgroupheader[pos] = y;
 
         $('.classruntimediv').remove();
-        _createElementsSorting(ctrls, true)
+        //createSortingGrouping
+        _createElementsSorting(ctrls, "chkTemp")
     }
     var _setcustomsortinggrouping = function () {
         var _customState = CustomJQX.getCustomSaveStateObj();
