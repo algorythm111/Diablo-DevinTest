@@ -3876,6 +3876,71 @@ namespace EM.Entities.Repositories
 
             return totalFees;
         }
+
+
+        public const int QDLotSaleFromPurchaseYears = 1;
+        public const int QDLotSaleFromOfferingPeriodYears = 2;
+        public virtual void ProcessLongShareSaleDispositions(EMS_LONG_SHARES_TRANSACTION transaction)
+        {   
+            if (transaction == null ||
+                transaction.EMS_LONG_SHARES_LOT == null ||
+                transaction.STATUS != _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed))
+            {
+                // ls sale is not completed, do not create Q/DD
+                return;
+            }
+
+            if (!transaction.EMS_LONG_SHARES_LOT.LOTDATE.HasValue || !transaction.FULFILLDATETIME.HasValue)
+            {
+                // we cannot calculate disposition date, do not create Q/DD
+                return;
+            }
+
+            var esppSrc = _lsEnumTranslator.TranslateLotSource(LotSource.ESPP);
+            var exerSrc = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
+
+            DateTime lotSrcOfferingDate = DateTime.Now;
+            string qualifiedLotSourceType = null;
+            if (transaction.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == esppSrc)
+            {
+                qualifiedLotSourceType = "espp";
+                // calculate offering date for ESPP
+                // TODO figure out offering date based on ESPP admin settings (begining of op or pp)
+                // TODO check for ESPP 423 qualification
+                lotSrcOfferingDate = DateTime.Now.AddYears(-3);
+            }
+            if (transaction.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == exerSrc)
+            {
+                // TODO get exercised grant and check grant type
+                qualifiedLotSourceType = "iso";
+                lotSrcOfferingDate = DateTime.Now.AddYears(-3);
+            }
+
+            if (string.IsNullOrEmpty(qualifiedLotSourceType))
+            {
+                // non-ISO/ESPP lot sale. do not create Q/DD
+                return;
+            }
+
+            var qdFromOfferingDate = lotSrcOfferingDate.AddYears(QDLotSaleFromOfferingPeriodYears);
+            var qdFromPurchaseDate = transaction.EMS_LONG_SHARES_LOT.LOTDATE.GetValueOrDefault().AddYears(QDLotSaleFromPurchaseYears);
+
+            bool qualifiedDisposition = transaction.FULFILLDATETIME.Value >= qdFromOfferingDate &&
+                transaction.FULFILLDATETIME.Value >= qdFromPurchaseDate;
+
+            switch (qualifiedLotSourceType)
+            {
+                case "espp":
+                    // TODO record espp disposition
+                    break;
+                case "iso":
+                    // TODO record iso disposition
+                    break;
+                default:
+                    // noop
+                    break;
+            }
+        }
         #endregion
 
         public class CompanyLotToUpdate
