@@ -221,7 +221,16 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="sharePurchaseDecPrecision">SHARE PURCHASE DECIMAL PRECISION</label>
                                     <input type="number" class="form-control input-sm text-right" id="sharePurchaseDecPrecision"
-                                           ng-model="ctrl.esppPlanService.esppPlanDetail.roundingPrecision" min = "0" max = "9"/>
+                                           ng-model="ctrl.esppPlanService.esppPlanDetail.roundingPrecision" min="0" max="9" />
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="allowFractionalPenny" ng-model="ctrl.esppPlanService.esppPlanDetail.allowFractionalPenny">
+                                        <label class="control-label" for="allowFractionalPenny">Allow fractional penny transaction</label>
+                                    </div>
                                 </div>
                             </div>
                         </div>

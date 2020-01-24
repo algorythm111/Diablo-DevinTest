@@ -211,7 +211,8 @@ License: https://jqwidgets.com/license/
             var top = y * height / 100;
 
             if (this.colorMode == 'saturation') {
-                var sliderValue = 100 - self.color.s;
+                var saturation = self.color.hex === '000000' ? 100 : self.color.s;
+                var sliderValue = 100 - saturation;
                 sliderValue = sliderValue * height / 100;
 
                 self._saturation = 100 - self.color.s;
