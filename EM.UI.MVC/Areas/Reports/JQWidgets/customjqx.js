@@ -1130,8 +1130,8 @@ var subModuleG = (function (jqxGrid, window) {
             resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
             okButton: ctrls.dc_btnOk, cancelButton: ctrls.dc_btnCancel,
             initContent: function () {
-                ctrls.dc_btnAdd.jqxButton({ width: 100, height: 24 });
-                ctrls.dc_btnRemove.jqxButton({ width: 100, height: 24 });
+                ctrls.dc_btnAdd.jqxButton({ width: 80, height: 24 });
+                ctrls.dc_btnRemove.jqxButton({ width: 80, height: 24 });
                 ctrls.dc_btnReset.jqxButton({ width: 65 });
                 ctrls.dc_btnCancel.jqxButton({ width: 65 });
                 ctrls.dc_btnOk.jqxButton({ width: 65 });
@@ -1252,7 +1252,7 @@ var subModuleG = (function (jqxGrid, window) {
                 multipleextended: true,
                 displayMember: "title",
                 valueMember: "id",
-                width: '260px',
+                width: '270px',
                 height: '300px',
                 filterable: true,
                 searchMode: 'containsignorecase',
