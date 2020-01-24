@@ -1,6 +1,4 @@
-﻿using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
@@ -11,12 +9,10 @@ using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using Newtonsoft.Json;
 using NSubstitute;
-using NSubstitute.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
-using static EM.Entities.Repositories.LongSharesRepository;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -454,55 +450,11 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(marketPrice, result.CurrentMarketPrice);
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
-        public void GetCurrentMarketPrice()
-        {
-            // arrange
-            const string tickerSymbol = "test";
-            var creds = new XIgnieCredentials()
-            {
-                USERNAME = "username",
-                PASSWORD = "password"
-            };
-            DateTime startDate = DateTime.Now.AddDays(-1);
-            DateTime endDate = DateTime.Now;
-            var quotes = new BusinessLogic.xiGlobalHistoricalV3.GlobalHistoricalQuotes()
-            {
-                HistoricalQuotes = new BusinessLogic.xiGlobalHistoricalV3.HistoricalQuote[]
-                {
-                    new BusinessLogic.xiGlobalHistoricalV3.HistoricalQuote
-                    {
-                        Close = 10
-                    },
-                    new BusinessLogic.xiGlobalHistoricalV3.HistoricalQuote
-                    {
-                        Close = 20
-                    }
-                }
-            };
-
-            // subs
-            var xigniteSub = Substitute.For<IXignite>();
-            xigniteSub.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, Arg.Any<DateTime>(), Arg.Any<DateTime>())
-                .Returns(quotes);
-            var uut = CreateLongSharesRepoPartialMock(xignite: xigniteSub);
-            uut.WhenForAnyArgs(s => s.GetXIgniteCredentials()).DoNotCallBase();
-            uut.GetXIgniteCredentials().Returns(creds);
-
-            // act
-            var result = uut.GetCurrentMarketPrice(tickerSymbol);
-
-            // assert
-            Assert.Equal(10, result);
-        }
-
         public LongSharesRepository CreateLongSharesRepoMock(
             IOracleContext dbCtx = null,
             IOrderRepository orderRepository = null,
             ILongSharesLotUpdateManagerFactory lsUpdFac = null,
-            IBrokerRepository brokerRepository = null,
-            IXignite xignite = null)
+            IBrokerRepository brokerRepository = null)
         {
             /*
              * IOracleContext databaseContext,
@@ -522,36 +474,7 @@ namespace EM.Tests.RepositoryTests
              */
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
-                xignite, null, null, null, null, null, orderRepository, lsUpdFac);
-            return uut;
-        }
-
-        public LongSharesRepository CreateLongSharesRepoPartialMock(
-            IOracleContext dbCtx = null,
-            IOrderRepository orderRepository = null,
-            ILongSharesLotUpdateManagerFactory lsUpdFac = null,
-            IBrokerRepository brokerRepository = null,
-            IXignite xignite = null)
-        {
-            /*
-             * IOracleContext databaseContext,
-             * IBrokerRepository brokerRepository,
-             * IPartnerIntegrationRepository partnerIntegrationRepository,
-             * IFeatureRepository featureRepository,
-             * ITransactionRepository transactionRepository,
-             * LongSharesEnumTranslator longSharesEnumTranslator,
-             * IXignite xignite,
-             * AwardEnumTranslator awardEnumTranslator,
-             * ExerciseEnumTranslator exerciseEnumTranslator,
-             * FeatureCodeEnumTranslator featureCodeEnumTranslator,
-             * TaxEnumTranslator taxEnumTranslator,
-             * TransactionEnumTranslator transactionEnumTranslator,
-             * IOrderRepository orderRepository
-             * ILongSharesLotUpdateManagerFactory lsUpdFac
-             */
-            var uut = Substitute.ForPartsOf<LongSharesRepository>(
-                dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
-                xignite, null, null, null, null, null, orderRepository, lsUpdFac);
+                null, null, null, null, null, null, orderRepository, lsUpdFac);
             return uut;
         }
 
@@ -730,236 +653,5 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(expectedTotalSharesSold, totalSharesSold);
             Assert.Equal(expectedWeightedAverageSalePrice, weightedAverageSalePrice);
         }
-
-        [Fact]
-        [Trait("Category", "Unit Test")]
-        public void ProcessQueuedImportLotsTest()
-        {
-            var queuedImportLots = new List<Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG>()
-            {
-                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
-                {
-                    LOTID = 1000064,
-                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.AddLot),
-                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Queued),
-                    NUMBEROFSHARES = 150,
-                    COSTBASIS = 34,
-                    EMS_LONG_SHARES_LOT = new Entities.LongShares.EMS_LONG_SHARES_LOT()
-                    {
-                        COMPANYID = 9997,
-                        ACQUISITIONSOURCE = new LongSharesEnumTranslator().TranslateLotSource(LotSource.ESPP)
-                    }
-                },
-                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
-                {
-                    LOTID = 1000065,
-                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.AddLot),
-                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Queued),
-                    NUMBEROFSHARES = 250,
-                    COSTBASIS = 35,
-                    EMS_LONG_SHARES_LOT = new Entities.LongShares.EMS_LONG_SHARES_LOT()
-                    {
-                        COMPANYID = 9998,
-                        ACQUISITIONSOURCE = new LongSharesEnumTranslator().TranslateLotSource(LotSource.OptionExercise)
-                    }
-                },
-                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
-                {
-                    LOTID = 1000066,
-                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.AddLot),
-                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Queued),
-                    NUMBEROFSHARES = 350,
-                    COSTBASIS = 36,
-                    EMS_LONG_SHARES_LOT = new Entities.LongShares.EMS_LONG_SHARES_LOT()
-                    {
-                        COMPANYID = 9999,
-                        ACQUISITIONSOURCE = new LongSharesEnumTranslator().TranslateLotSource(LotSource.RSRelease)
-                    }
-                }
-            };
-
-            decimal[] companyIds = new decimal[] { 9997, 9998, 9999 };
-
-            var partnerIssuers = new Dictionary<decimal, List<decimal>>
-            {
-                { 10, new List<decimal>() { 9997, 9998, 9999 } }
-            };
-
-            var partnerId = 10;
-            var partnerDictionary = new Dictionary<string, string>
-            {
-                { "LS_BaseURL", "https://apiext-ste0.tdameritrade.com"},
-                { "LS_RequestTokenURL", "/v1/oauth2/token"},
-                { "LS_RequestTokenUserName", "CERTENT@AMER.OAUTHAP"},
-                { "LS_RequestTokenPassword", "23232323"},
-                { "LS_RequestTokenGrantType", "client_credentials"},
-                { "LS_RequestTokenContentType", "application/x-www-form-urlencoded"},
-                { "LS_RequestTokenKeyName", "access_token"},
-                { "LS_UpdateLotsUrl", "/sps/v2/lots"}
-            };
-
-            var addLotRequests = new AddLotRequests
-            {
-                lots = new List<AddLotDto>
-                { 
-                    new AddLotDto 
-                    {
-                        LotId = 1000064,
-                        AccountNumber = "123456789",
-                        TickerSymbol = "AMTD",
-                        NumberOfShares = 150,
-                        CostBasis = 34,
-                        AcquisitionDate = DateTime.Today,
-                        ShareSource = new LongSharesEnumTranslator().TranslateLotSource(LotSource.ESPP)
-                    },
-                    new AddLotDto
-                    {
-                        LotId = 1000065,
-                        AccountNumber = "123456789",
-                        TickerSymbol = "AMTD",
-                        NumberOfShares = 250,
-                        CostBasis = 35,
-                        AcquisitionDate = DateTime.Today,
-                        ShareSource = new LongSharesEnumTranslator().TranslateLotSource(LotSource.OptionExercise),
-                    },
-                    new AddLotDto
-                    {
-                        LotId = 1000066,
-                        AccountNumber = "123456789",
-                        TickerSymbol = "AMTD",
-                        NumberOfShares = 350,
-                        CostBasis = 36,
-                        AcquisitionDate = DateTime.Today,
-                        ShareSource = new LongSharesEnumTranslator().TranslateLotSource(LotSource.OptionExercise),
-                    }
-                }
-            };
-
-            var hasPartnerCompanyIds = partnerIssuers.TryGetValue(partnerId, out List<decimal> partnerCompanyIds);
-            var partnerAPIClient = new PartnerAPIClient(partnerDictionary);
-            decimal[] lotIds = new decimal[] { 1000064, 1000065, 1000066 };
-
-            var dbCtx = Substitute.For<IOracleContext>();
-            var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
-            uut.GetQueuedImportedLots().Returns(queuedImportLots);
-            uut.GetPartnerIssuer(queuedImportLots).Returns(partnerIssuers);
-            uut.GetPartnerDictionary(partnerId).Returns(partnerDictionary);
-            uut.GetPartnerAddLotRequests(partnerCompanyIds, queuedImportLots).Returns(addLotRequests);
-            uut.SendAddLotRequests(Arg.Any<PartnerAPIClient>(), Arg.Any<AddLotRequests>()).Returns(true);
-            uut.GetProcessedEventsByLotIs(Arg.Any<decimal[]>());
-            uut.UpdateImportLotStatus(Arg.Any<bool>(), Arg.Any<AddLotRequests>(), Arg.Any<int>());
-            uut.ProcessQueuedImportLots();
-
-            // assert
-            uut.Received().UpdateImportLotStatus(Arg.Is(true), Arg.Is(addLotRequests), Arg.Is(3));
-            uut.Received(1).UpdateImportLotStatus(Arg.Any<bool>(), Arg.Any<AddLotRequests>(), Arg.Any<int>());
-        }
-
-        [Fact]
-        [Trait("Category", "Unit Test")]
-        public void UpdateImportLotStatusTest()
-        {
-            var addLotRequests = new AddLotRequests
-            {
-                lots = new List<AddLotDto>
-                {
-                    new AddLotDto
-                    {
-                        LotId = 1000064,
-                        AccountNumber = "123456789",
-                        TickerSymbol = "AMTD",
-                        NumberOfShares = 150,
-                        CostBasis = 34,
-                        AcquisitionDate = DateTime.Today,
-                        ShareSource = new LongSharesEnumTranslator().TranslateLotSource(LotSource.ESPP)
-                    },
-                    new AddLotDto
-                    {
-                        LotId = 1000065,
-                        AccountNumber = "123456789",
-                        TickerSymbol = "AMTD",
-                        NumberOfShares = 250,
-                        CostBasis = 35,
-                        AcquisitionDate = DateTime.Today,
-                        ShareSource = new LongSharesEnumTranslator().TranslateLotSource(LotSource.OptionExercise),
-                    },
-                    new AddLotDto
-                    {
-                        LotId = 1000066,
-                        AccountNumber = "123456789",
-                        TickerSymbol = "AMTD",
-                        NumberOfShares = 350,
-                        CostBasis = 36,
-                        AcquisitionDate = DateTime.Today,
-                        ShareSource = new LongSharesEnumTranslator().TranslateLotSource(LotSource.OptionExercise),
-                    }
-                }
-            };
-
-            var eventLogs = new List<Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG>()
-            {
-                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
-                {
-                    LOTID = 1000064,
-                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.AddLot),
-                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Queued),
-                    NUMBEROFSHARES = 150,
-                    COSTBASIS = 34,
-                    RETRYCOUNT = 2,
-                    EMS_LONG_SHARES_LOT = new Entities.LongShares.EMS_LONG_SHARES_LOT()
-                    {
-                        COMPANYID = 9997,
-                        ACQUISITIONSOURCE = new LongSharesEnumTranslator().TranslateLotSource(LotSource.ESPP)
-                    }
-                },
-                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
-                {
-                    LOTID = 1000065,
-                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.AddLot),
-                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Queued),
-                    NUMBEROFSHARES = 250,
-                    COSTBASIS = 35,
-                    RETRYCOUNT = 2,
-                    EMS_LONG_SHARES_LOT = new Entities.LongShares.EMS_LONG_SHARES_LOT()
-                    {
-                        COMPANYID = 9998,
-                        ACQUISITIONSOURCE = new LongSharesEnumTranslator().TranslateLotSource(LotSource.OptionExercise)
-                    }
-                },
-                new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
-                {
-                    LOTID = 1000066,
-                    EVENTTYPE = new LongSharesEnumTranslator().TranslateLotEventType(LotEventType.AddLot),
-                    EVENTSTATUS = new LongSharesEnumTranslator().TranslateLotEventStatus(LotEventStatus.Queued),
-                    NUMBEROFSHARES = 350,
-                    COSTBASIS = 36,
-                    RETRYCOUNT = 2,
-                    EMS_LONG_SHARES_LOT = new Entities.LongShares.EMS_LONG_SHARES_LOT()
-                    {
-                        COMPANYID = 9999,
-                        ACQUISITIONSOURCE = new LongSharesEnumTranslator().TranslateLotSource(LotSource.RSRelease)
-                    }
-                }
-            };
-
-            var dbCtx = Substitute.For<IOracleContext>();
-            var uut = CreateLongSharesRepoPartialMock(dbCtx: dbCtx);
-            uut.WhenForAnyArgs(s => s.GetProcessedEventsByLotIs(Arg.Any<decimal[]>())).DoNotCallBase();
-            uut.GetProcessedEventsByLotIs(Arg.Any<decimal[]>()).Returns(eventLogs);
-
-            // act
-            uut.UpdateImportLotStatus(true, addLotRequests, 3);
-
-            // assert            
-            dbCtx.Received().SaveChanges();
-
-            // act
-            uut.UpdateImportLotStatus(false, addLotRequests, 3);
-
-            // assert            
-            dbCtx.Received().SaveChanges();
-
-        }
-
     }
 }

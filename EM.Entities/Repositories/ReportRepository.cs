@@ -2755,7 +2755,8 @@ namespace EM.Entities.Repositories
                 IsCustomBirt = x.ISCUSTOMBIRT,
                 IsBirtReport = x.ISBIRTREPORT,
                 IsInteractive = x.INTERACTIVEDATA != null,
-                HasReportURL = x.REPORTURL !=null
+                HasReportURL = x.REPORTURL !=null,
+                Customizable = x.CUSTOMIZABLE
             });
 
             var reports = new List<Report>();
@@ -2789,7 +2790,7 @@ namespace EM.Entities.Repositories
                 report.IsCustomBirt = entity.IsCustomBirt == "Y";
                 report.IsInteractive = entity.IsInteractive;
                 report.IsReportBatchable = isReportBatchable;
-                report.IsCustomizable = !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive) || entity.HasReportURL);
+                report.IsCustomizable = string.IsNullOrEmpty(entity.Customizable) ? !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive) || entity.HasReportURL) : entity.Customizable == "Y";
                 report.ReportOrigin = (entity.IsInteractive ? "Custom" : entity.IsCustomBirt == "Y" ? "Interactive" : (!isReportBatchable && entity.ReportCode.Contains("USER")) ? "Report Builder" : "Standard");
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {

@@ -39,6 +39,5 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role);
         bool HasActiveLots(int companyId, int equityholderId, int sourceId);
         IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleID, int proxyEquityHolderID);
-        void ProcessImportedLots();
     }
 }
