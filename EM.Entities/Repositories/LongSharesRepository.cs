@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
@@ -12,9 +13,9 @@ using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Orders;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.LongShares;
-using EM.DTO.Orders;
 using EM.Entities.Exercises;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
@@ -51,6 +52,9 @@ namespace EM.Entities.Repositories
         private readonly TransactionEnumTranslator _transactionEnumTranslator;
         private readonly IOrderRepository _orderRepository;
         private readonly ILongSharesLotUpdateManagerFactory _lsLotUpdateFactory;
+        private readonly IESPPDispositionsRepository _esppDDRepo;
+        private readonly IAwardRepository _awardRepo;
+
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
         public const string LOT_SALE_INVALID_DTO_ERR = "LotSaleInvalidDtoError";
@@ -62,14 +66,14 @@ namespace EM.Entities.Repositories
         public const string LOT_SALE_CANNOT_UPDATE = "LSSaleOrderCannotBeUpdated";
         public const string LOT_SALE_ORDER_UPDATE_INVALID_REQUEST = "LSSaleOrderUpdateInvalidRequest";
 
-
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
             ITransactionRepository transactionRepository, LongSharesEnumTranslator longSharesEnumTranslator,
             IXignite xignite, AwardEnumTranslator awardEnumTranslator,
             ExerciseEnumTranslator exerciseEnumTranslator, FeatureCodeEnumTranslator featureCodeEnumTranslator,
             TaxEnumTranslator taxEnumTranslator, TransactionEnumTranslator transactionEnumTranslator,
-            IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac) : base(databaseContext)
+            IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac,
+            IESPPDispositionsRepository esppDDRepo, IAwardRepository awardRepo) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -84,6 +88,8 @@ namespace EM.Entities.Repositories
             _transactionEnumTranslator = transactionEnumTranslator;
             _orderRepository = orderRepository;
             _lsLotUpdateFactory = lsUpdFac;
+            _esppDDRepo = esppDDRepo;
+            _awardRepo = awardRepo;
         }
 
         /// <summary>
@@ -3901,6 +3907,7 @@ namespace EM.Entities.Repositories
 
             DateTime lotSrcOfferingDate = DateTime.Now;
             string qualifiedLotSourceType = null;
+            int grantOrEsppId = 0;
             if (transaction.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == esppSrc)
             {
                 qualifiedLotSourceType = "espp";
@@ -3908,12 +3915,14 @@ namespace EM.Entities.Repositories
                 // TODO figure out offering date based on ESPP admin settings (begining of op or pp)
                 // TODO check for ESPP 423 qualification
                 lotSrcOfferingDate = DateTime.Now.AddYears(-3);
+                grantOrEsppId = -1;
             }
             if (transaction.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == exerSrc)
             {
                 // TODO get exercised grant and check grant type
                 qualifiedLotSourceType = "iso";
                 lotSrcOfferingDate = DateTime.Now.AddYears(-3);
+                grantOrEsppId = -1;
             }
 
             if (string.IsNullOrEmpty(qualifiedLotSourceType))
@@ -3928,18 +3937,58 @@ namespace EM.Entities.Repositories
             bool qualifiedDisposition = transaction.FULFILLDATETIME.Value >= qdFromOfferingDate &&
                 transaction.FULFILLDATETIME.Value >= qdFromPurchaseDate;
 
+            ISaveResult ddSaveResult = null;
             switch (qualifiedLotSourceType)
             {
                 case "espp":
-                    // TODO record espp disposition
+                    var newEsppDD = new ESPPDisposition
+                    {
+                        // TODO confirm its sale initiation rather than sale completion date
+                        DispositionDate = transaction.DATETIMECREATED,
+                        DispositionPrice = transaction.SALEPRICE,
+                        Shares = transaction.SHARESFILLED.GetValueOrDefault(),
+                        DispositionType = BusinessLogic.ESPP.Enums.ESPPDispositionType.Sale,
+                        EquityHolder = new BusinessLogic.Equityholders.EquityHolder
+                        {
+                            EquityHolderId = transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt()
+                        },
+                        // TODO confirm no other data is required
+                    };
+
+                    ddSaveResult = this._esppDDRepo.SaveEsppDisposition(transaction.LASTMODUSERID.ToInt(), newEsppDD);
                     break;
+
                 case "iso":
-                    // TODO record iso disposition
+                    var newIsoDD = new ISODisqualifyingDisposition
+                    {
+                        // TODO confirm its sale initiation rather than sale completion date
+                        DispositionDate = transaction.DATETIMECREATED,
+                        MarketPriceOnDispositionDate = transaction.SALEPRICE.GetValueOrDefault(),
+                        SharesDisposed = transaction.SHARESFILLED.GetValueOrDefault(),
+                        Source = DispositionSource.Sale,
+                        // TODO confirm no other data is required
+                    };
+                    ddSaveResult = this._awardRepo.CreateISODisqualifyingDisposition(
+                        transaction.EMS_LONG_SHARES_LOT.COMPANYID.ToInt(),
+                        grantOrEsppId,
+                        transaction.LASTMODUSERID.ToInt(),
+                        newIsoDD);
+                    // TODO call above will not return new iso dd id because underlying sp does not expose it
                     break;
+
                 default:
                     // noop
                     break;
             }
+
+            if (ddSaveResult == null || !ddSaveResult.Successful)
+            {
+                // failed to save DD record,
+                // TODO what to do??
+                return;
+            }
+
+            // TODO update sale transaction record dd id. may not be possible due to iso dd sp limitations
         }
         #endregion
 
