@@ -13743,16 +13743,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         }, 10);
 
         _UIControls.grid.on("columnresized", function (event) {
-            _UIControls.grid.jqxGrid('showloadelement');
-
-            setTimeout(function () {
-                getNewColumnHeight();
-                subModuleJ.setTableHeaderAggr();
-
-                // save column width
-                CustomJQX.setColumnWidth(event.args.datafield, event.args.newwidth);
-                _UIControls.grid.jqxGrid('hideloadelement');
-            });
+            // save column width
+            CustomJQX.setColumnWidth(event.args.datafield, event.args.newwidth);
         });
     };
 
