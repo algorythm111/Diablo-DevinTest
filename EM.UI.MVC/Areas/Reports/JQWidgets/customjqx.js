@@ -13137,13 +13137,15 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     }
 
     var isColumnHidden = function (id) {
-        return getCustomSaveStateObj().customJqxState.hiddencolumn.some(function (x) {
+        var hiddencolumn = getCustomSaveStateObj().customJqxState.hiddencolumn || [];
+        return hiddencolumn.some(function (x) {
             return x.id === id;
         });
     };
 
     var isColumnDeleted = function (id) {
-        return getCustomSaveStateObj().customJqxState.deletecolumns.some(function (x) {
+        var deletecolumns = getCustomSaveStateObj().customJqxState.deletecolumns || [];
+        return deletecolumns.some(function (x) {
             return x.id === id;
         });
     };
@@ -13163,7 +13165,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     var setColumnWidth = function (id, width) {
-        var columnwidth = getCustomSaveStateObj().customJqxState.columnwidth;
+        var columnwidth = getCustomSaveStateObj().customJqxState.columnwidth || [];
         var column = columnwidth.filter(function (x) { return x.id === id; })[0];
         if (column) {
             column.width = width;
@@ -13174,7 +13176,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     var getColumnWidth = function (id) {
-        var columnwidth = getCustomSaveStateObj().customJqxState.columnwidth;
+        var columnwidth = getCustomSaveStateObj().customJqxState.columnwidth || [];
         var column = columnwidth.filter(function (x) { return x.id === id; })[0];
         return column ? column.width : undefined;
     };
