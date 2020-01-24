@@ -1627,21 +1627,28 @@ var subModuleG = (function (jqxGrid, window) {
         }
     };
 
-    var getPBstrucrureByGroups = function (rows, groupname) {
-        if (!groupname || !rows)
-            return
+    var getPBstrucrureByGroups = function (rows, groupsname) {
+        if (groupsname.length == 0 || !rows)
+            return null;
         var pages_size = {};//example {page_number: rows_count}
         var count = 0;
         var page_number = 0;
         for (var i = 0; i < rows.length - 1; i++) {
             count++;
-            if (rows[i].value[groupname] != rows[i + 1].value[groupname]) {
-                pages_size[page_number++] = count;
-                if (i + 2 == rows.length) {
-                    pages_size[page_number] = count;
+            for (var j = 0; j < groupsname.length; j++) {
+                if (rows[i].value[groupsname[j]] != rows[i + 1].value[groupsname[j]]) {
+                    pages_size[page_number++] = count;
+                    if (i + 2 == rows.length) {
+                        pages_size[page_number] = count;
+                    }
+                    count = 0;
+                    break;
                 }
-                count = 0;
-            }
+                else if (i + 2 == rows.length) {
+                    pages_size[page_number] = ++count;
+                    break;
+                }
+            }     
         }
         return pages_size;
     };
@@ -1672,21 +1679,20 @@ var subModuleG = (function (jqxGrid, window) {
         return Object.size(newPBStructure) > 0 ? newPBStructure : null;
     };
 
-    var getPBLastGroupName = function () {
+    var getPBGroupsName = function () {
         var grp = CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping;
-
+        var groupsName = [];
         var i = 0;
         for (; i < grp.length; i++) {
             if (!grp[i].ispagebreak)
                 break;
+            groupsName.push(grp[i].title);
         }
-        if (--i == -1)
-            return
-        return grp[i].title;
+        return groupsName;
     }
     var getPBstructure = function (rows) {
-        var grpName = getPBLastGroupName();
-        var pbStructureByGroups = getPBstrucrureByGroups(rows, grpName);
+        var grpsName = getPBGroupsName();
+        var pbStructureByGroups = getPBstrucrureByGroups(rows, grpsName);
         var pb = CustomJQX.getCustomSaveStateObj().customJqxState.pageBreak;
         var pbStructureByRows = getPBstrucrureByRows(pbStructureByGroups, Object.size(rows), pb ? parseInt(pb) : CustomJQX.getBasePageSize());
         return pbStructureByRows;
@@ -1714,12 +1720,16 @@ var subModuleG = (function (jqxGrid, window) {
         if (_pbstructure) {
             var old_pbstructure = ctrls.grid.jqxGrid('pbstructure');
             var currentPage = ctrls.grid.jqxGrid('dataview').pagenum;
-            var currNumberRows = getNumberRowsbyPagenum(old_pbstructure, currentPage);            
+            var currNumberRows = getNumberRowsbyPagenum(old_pbstructure, currentPage);
             var newPageNum = getPagenumbyNumberRows(_pbstructure, currNumberRows);
             ctrls.grid.jqxGrid('pbstructure', _pbstructure);
             ctrls.grid.jqxGrid('pagesize', _pbstructure[newPageNum]);
             if (currentPage != newPageNum)
                 ctrls.grid.jqxGrid('gotopage', newPageNum);
+            else {
+                $("#grid div[title='previous']").jqxButton({ disabled: newPageNum == 0 });
+                $("#grid div[title='next']").jqxButton({ disabled: newPageNum == (Object.size(_pbstructure) - 1) });
+            }
         }
         else {
             var pb = CustomJQX.getCustomSaveStateObj().customJqxState.pageBreak;
@@ -3633,8 +3643,8 @@ var subModuleG = (function (jqxGrid, window) {
         }
 
         ctrls.grid.jqxGrid('hideloadelement');
-        // subModuleJ.checkDNRStatus(ctrls);
-        //_updatedatacolforcell();
+
+       _applyPBbygroup(ctrls);
     }
     var _setfilterlistboxcondition = function (filteroradvance, ctrls) {
         if (filteroradvance == 0) {
@@ -10293,10 +10303,8 @@ var subModuleJ = (function (jqxGrid, window) {
 
         }
         subModuleG.applyfilterconditions(ctrls);
-        subModuleG._applyPBbygroup(ctrls);
         ctrls.grid.jqxGrid('updatepagerdetails');
         subModuleJ.setTableHeaderAggr();
-
         ctrls.grid.jqxGrid('hideloadelement');
     }
 
@@ -13682,7 +13690,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 source: dataAdapter,
                 pageable: true,
                 pagesize: getBasePageSize(),
-                pagesizeoptions: [getBasePageSize.toString()],
                 enablehover: false,
                 keyboardnavigation: false,
                 groupable: true,
@@ -13742,6 +13749,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 })
             });
         }
+        $("#grid div[title='previous']").jqxButton({ disabled: true });
         _UIControls.grid.jqxGrid('showloadelement');
 
         setTimeout(function () {
