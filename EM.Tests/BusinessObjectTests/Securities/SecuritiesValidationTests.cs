@@ -11,7 +11,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
     public class SecuritiesValidationTests : BaseTest
     {
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void ValidateSecurityPassTest()
         {
             // setup
@@ -40,7 +41,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
             Assert.Equal(0, validation.Errors.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void ValidateSecurityFailTest()
         {
             // setup
@@ -61,6 +63,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidateBlackoutPeriodPassTest()
         {
             var period = new BlackoutPeriod();
@@ -78,7 +81,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
             Assert.Equal(0, validation.Errors.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void ValidateBlackoutPeriodFailTest()
         {
             var period = new BlackoutPeriod();
@@ -90,6 +94,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidateStockSplitPassTest()
         {
             var split = new StockSplit();
@@ -109,6 +114,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidateStockSplitFailTest()
         {
             var split = new StockSplit();

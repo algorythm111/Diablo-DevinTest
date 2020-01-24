@@ -12,7 +12,8 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
 {
     public class ConnectorEnumTranslatorTests
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void TranslateTransferTypeToEnumTest()
         {
             var translator = new ConnectorEnumTranslator();
@@ -35,6 +36,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateTransferStatusToEnumTEst()
         {
             var translator = new ConnectorEnumTranslator();
@@ -80,6 +82,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateExportTypeToEnumTest()
         {
             var translator = new ConnectorEnumTranslator();
@@ -97,6 +100,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateExportTypeFromEnumTest()
         {
             var translator = new ConnectorEnumTranslator();

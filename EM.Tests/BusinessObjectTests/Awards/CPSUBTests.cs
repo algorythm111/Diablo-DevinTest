@@ -11,7 +11,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
 {
     public class CPSUBTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateCPSUBTest()
         {
             var gen = new AwardDataGenerator();
@@ -60,6 +61,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CPSUBValidationTest()
         {
             var gen = new AwardDataGenerator();

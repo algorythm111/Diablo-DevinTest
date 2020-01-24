@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Reports.Enums;
+using EM.DTO.Reports;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -24,6 +25,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<BatchReport> GetAllBatchReports(int companyId, int roleId);
         BatchReport GetBatchReportById(int companyId, int batchReportId);
         ISaveResult PersistBatchReport(BatchReport batchReport);
+        ISaveResult SaveBatchReportTypes(int batchReportId, BatchReportTypesDTO batchReportTypes);
         ISaveResult DeleteBatchReport(int batchReportId, int userId);
         List<Report> QueryReportsSimple(int companyId, int roleId, int userId);
 

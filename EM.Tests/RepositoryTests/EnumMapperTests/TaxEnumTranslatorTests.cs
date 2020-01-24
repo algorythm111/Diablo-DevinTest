@@ -6,7 +6,8 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
 {
     public class TaxEnumTranslatorTests
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void TranslateTaxPaymentMethodToEnum()
         {
             var translator = new TaxEnumTranslator();
@@ -44,7 +45,8 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             Assert.Equal("WHTC", result);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Unit Test")]
         public void TranslateTaxPaymentMethodFromEnum()
         {
             var translator = new TaxEnumTranslator();
@@ -84,6 +86,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateTaxEventTypeToEnumTest()
         {
             var translator = new TaxEnumTranslator();
@@ -122,6 +125,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateTaxEventTypeFromEnumTest()
         {
             var translator = new TaxEnumTranslator();

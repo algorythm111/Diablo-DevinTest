@@ -7,6 +7,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
     public class WorkflowEnumTranslatorTests
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateJobPriorityToEnumTest()
         {
             var translator = new WorkflowEnumTranslator();
@@ -36,6 +37,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateJobPriorityFromEnumTest()
         {
             var translator = new WorkflowEnumTranslator();
@@ -65,6 +67,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateImportErrorTypeToEnumTest()
         {
             var translator = new WorkflowEnumTranslator();
@@ -94,6 +97,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void TranslateImportErrorTypeFromEnumTest()
         {
             var translator = new WorkflowEnumTranslator();

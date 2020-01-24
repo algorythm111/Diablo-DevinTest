@@ -12,6 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
     {
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void DisplayNameWithOwnerTest()
         {
             var eqh = new EquityHolder();
@@ -24,6 +25,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void DisplayNameNoOwnerTest()
         {
             var eqh = new EquityHolder();
@@ -36,6 +38,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void DisplayNameOfNothingTest()
         {
             var eqh = new EquityHolder();
@@ -48,7 +51,8 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void TerminateTest()
         {
             var gen = new EquityholderDataGenerator();
@@ -91,7 +95,8 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void UnterminateTest()
         {
             var gen = new EquityholderDataGenerator();
@@ -140,7 +145,8 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void TermUntermTermUntermTest()
         {
             var gen = new EquityholderDataGenerator();

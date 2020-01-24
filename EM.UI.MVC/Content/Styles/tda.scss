@@ -208,9 +208,8 @@ body.tda {
     background-color: $tda-background;
     font-size: $tda-base-font-size;
     font-family: $tda-base-font-family;
-   
     //region Common
-    a {
+    a, .hyperlink-text {
         color: $tda-link-color;
         text-decoration: underline;
 
@@ -586,6 +585,7 @@ body.tda {
 
     .logo-wrapper {
         padding: 25px;
+
         .login-form-logo {
             display: block;
             width: 100%;
@@ -744,6 +744,11 @@ body.tda {
         }
     }
     //endregion
+
+    .bg-primary {
+        background-color: $tda-highlight;
+        color: $tda-black;
+    }
 }
 
 
@@ -805,3 +810,4 @@ body.tda {
     }
 }
 //endregion
+

@@ -52,7 +52,8 @@ namespace EM.Tests.RepositoryTests
         //    Assert.DoesNotContain("[[company]]", RenderedEmail.Body);
         //}
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetCertentTrackingIdForOutboundEmailReturnsDictionary()
         {
             //Act
@@ -63,12 +64,14 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void ProcessNotificationQueueItemAsyncTest()
         {
             NotificationRepository.ProcessNotificationQueueItemAsync(1);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void AttemptNotificationTokenTest()
         {
             var invalid = new NotificationToken()
@@ -94,7 +97,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("Category", "Integration Test")]
         [InlineData(0, 0, null, false)]
         [InlineData(0, 0, 0, false)]
         [InlineData(-1, -1, -1, false)]

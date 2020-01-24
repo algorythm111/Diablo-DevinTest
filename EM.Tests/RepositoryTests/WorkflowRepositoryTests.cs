@@ -16,6 +16,7 @@ namespace EM.Tests.RepositoryTests
     public class WorkflowRepositoryTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void WriteExceptionToWorkflowTest()
         {
             var exception = new ArgumentException("I am a test");
@@ -29,7 +30,8 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetUploadLogsTest()
         {
             int roleId = 22;
@@ -49,7 +51,8 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetUploadErrorLogsTest()
         {
             int roleId = 22;
@@ -71,7 +74,8 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetUploadErrorTypesTest()
         {
             int roleId = 22;

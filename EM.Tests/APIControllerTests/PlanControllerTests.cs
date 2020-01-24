@@ -20,7 +20,8 @@ namespace EM.Tests.APIControllerTests
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void PlansWithoutFMVRecordsExistTest()
         {
             var setup = SessionScaffolder;
@@ -37,7 +38,8 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(false, result.Data.Length > 20);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void GetPlanListTest()
         {
             var setup = SessionScaffolder;

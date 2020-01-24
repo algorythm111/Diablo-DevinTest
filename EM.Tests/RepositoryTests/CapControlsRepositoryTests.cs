@@ -73,7 +73,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEmpty(items);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetOptionPlanOwnership()
         {

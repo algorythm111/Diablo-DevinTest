@@ -166,6 +166,21 @@ namespace EM.Entities.Workflow.Configurations
                 Property(e => e.PARTICIPANTSUCCESS)
                 .IsFixedLength()    
                 .IsUnicode(false);
+
+                Property(e => e.DEFAULTFROMADDRESS)
+                    .IsUnicode(false);
+
+                Property(e => e.ENABLESENDTOPARTICIPANT)
+                    .IsFixedLength()
+                    .IsUnicode(false);
+
+                Property(e => e.ENABLESENDTOROLE)
+                    .IsFixedLength()
+                    .IsUnicode(false);
+
+                Property(e => e.ENABLESENDTOEMAIL)
+                    .IsFixedLength()
+                    .IsUnicode(false);
         }
     }
 }

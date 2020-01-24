@@ -16,6 +16,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class BaseAwardTests : BaseTest
     {
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationMissingGrantDateTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -52,6 +53,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationAccountingDateBadTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -89,6 +91,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationVestingDateMissingTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -123,7 +126,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal(1, result.Errors.Count);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationMissingEquityholderTest()
         {
             var award = new NQSO();
@@ -158,6 +162,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationMissingPlanTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -194,6 +199,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationMissingVestingTemplateTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -229,7 +235,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             Assert.Equal("Vesting template is required", result.Errors[0].ErrorMessage);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void ValidationForExistingRecordTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -242,7 +249,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
                 GrantDate = new DateTime(2010, 1, 1),
                 SharesGranted = 10,
                 PlanId = 72716,
-                AwardNumber = "123"
+                AwardNumber = "123456789"
             };
 
             award.VestingStartDate = award.GrantDate;
@@ -282,6 +289,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationHireDateTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -320,6 +328,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 
 
         [Fact]
+        [Trait("Category", "Unit Test")]
         public void ValidationTermDateTest()
         {
             int equityHolderId = 3450187; 

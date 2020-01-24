@@ -27,6 +27,7 @@ using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
 using Syncfusion.DocToPDFConverter;
 using Syncfusion.Pdf;
+using System.Data.Entity;
 
 
 namespace EM.Entities.Repositories
@@ -38,16 +39,17 @@ namespace EM.Entities.Repositories
 
         private readonly IDocumentRepository _documentRepository;
         private readonly IBrokerRepository _brokerRepository;
-
+        private readonly IFeatureRepository _featureRepository;
         /// <summary>
         /// default constructor
         /// </summary>
         /// <param name="databaseContext"></param>
         /// <param name="documentRepository"></param>
-        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository, IBrokerRepository brokerRepository) : base(databaseContext)
+        public CommunicationRepository(IOracleContext databaseContext, IDocumentRepository documentRepository, IBrokerRepository brokerRepository, IFeatureRepository featureRepository) : base(databaseContext)
         {
             _documentRepository = documentRepository;
             _brokerRepository = brokerRepository;
+            _featureRepository = featureRepository;
         }
 
         #region online grant communication center
@@ -713,7 +715,8 @@ namespace EM.Entities.Repositories
             var options = new NotificationCenterOption
             {
                 WorkflowItems = GetWorkflowItemOptions(companyId),
-                Roles = GetRoleOptions(companyId)
+                Roles = GetRoleOptions(companyId),
+                DefaultTemplates = GetDefaultTemplate()
             };
             return options;
         }
@@ -880,6 +883,7 @@ namespace EM.Entities.Repositories
                     notificationMessageEntity.ITEMCODEID = notification.WorkflowItem.Id;
                     notificationMessageEntity.LASTMODDATETIME = DateTime.Now;
                     notificationMessageEntity.LASTMODUSERID = userId;
+                    notificationMessageEntity.ENABLENOTIFICATION = notification.EnableNotification;
                 }
 
                 if (notificationListEntity != null)
@@ -977,235 +981,13 @@ namespace EM.Entities.Repositories
             var company = context.BS__EMS_COMPANIES.FirstOrDefault(a => a.COMPANYID == companyId);
             if (company != null)
             {
-                result.ActivateCheckedOrSuspendUncheckedTheNotificationsYouHaveSelectedCheckedBelow = new Preference
-                {
-                    Label = "Activate (checked) or Suspend (unchecked) the notifications you have selected (checked) below.",
-                    Value = company.EMAILACTIVE.Equals("Y"),
-                    Show = true
-                };
+                result.NotificationsEnabled = company.EMAILACTIVE.Equals("Y");
             }
 
             var preferences = context.EMS_COMPANY_NOTIFICATIONS.Where(a => a.COMPANYID == companyId);
 
             //initialize id to 0 stating this is a new record
             result.Id = 0;
-
-            result.NotifyWhenAnOptionIsCreated = new Preference
-            {
-                Label = NotificationType.EEOPTIONNOTIFYFLAG.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.NotifyWhenARestrictedStockIsCreated = new Preference
-            {
-                Label = NotificationType.EERSNOTIFYFLAG.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.NotifyOfEmployeeOnlineAcknowledgement = new Preference
-            {
-                Label = NotificationType.SOANOTIFYOFEEACTIONFLAG.GetDescription(),
-                Value = false,
-                Show = false
-            };
-
-            result.ElectronicSignatureRequiredReauthenticationForEmployeeAcknowledgement = new Preference
-            {
-                Label = NotificationType.ELECTRONICSIGNREQFLAG.GetDescription(),
-                Value = false,
-                Show = false
-            };
-
-            result.AllowEmployeeToAcknowledgeReceiptOfAwardOnline = new Preference
-            {
-                Label = NotificationType.EEALLOWONLINEACK.GetDescription(),
-                Value = false,
-                Show = false
-            };
-
-            result.AutomaticallyActivateOptionAwardsUponAcknowledgement = new Preference
-            {
-                Label = NotificationType.OPTIONAUTOACTIVATIONFLAG.GetDescription(),
-                Value = false,
-                Show = false
-            };
-
-            result.AutomaticallyActivateRestrictedStockAwardsUponAcknowledgement = new Preference
-            {
-                Label = NotificationType.RSAUTOACTIVATIONFLAG.GetDescription(),
-                Value = false,
-                Show = false
-            };
-
-            result.SendNotification14DaysBeforeOptionsExpire = new Preference
-            {
-                Label = NotificationType.OPTIONEXPIRE14.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotification30DaysBeforeOptionsExpire = new Preference
-            {
-                Label = NotificationType.OPTIONEXPIRE30.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotification60DaysBeforeOptionsExpire = new Preference
-            {
-                Label = NotificationType.OPTIONEXPIRE60.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotification90DaysBeforeOptionsExpire = new Preference
-            {
-                Label = NotificationType.OPTIONEXPIRE90.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotification180DaysBeforeOptionExpire = new Preference
-            {
-                Label = NotificationType.OPTIONEXPIRE180.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotification15DaysBeforeRetirementEligibility = new Preference
-            {
-                Label = NotificationType.RETELIGIBILITY15.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotification30DaysBeforeRetirementEligibility = new Preference
-            {
-                Label = NotificationType.RETELIGIBILITY30.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotification60DaysBeforeRetirementEligibility = new Preference
-            {
-                Label = NotificationType.RETELIGIBILITY60.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenAnExerciseApprovalIsRequired = new Preference
-            {
-                Label = NotificationType.EXERCISEAPPROVALNEEDED.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenAnExerciseIsApproved = new Preference
-            {
-                Label = NotificationType.EXERCISEAPPROVED.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenAnExerciseIsDenied = new Preference
-            {
-                Label = NotificationType.EXERCISEDENIED.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenAnExerciseStatuschange = new Preference
-            {
-                Label = NotificationType.EXERCISESETTLED.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenASection16EventHasOccurred = new Preference
-            {
-                Label = NotificationType.SECTION16EVENT.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenAnRsTaxEventHasOccurred = new Preference
-            {
-                Label = NotificationType.RSTAXEVENT.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenASecurityHasBeenIssued = new Preference
-            {
-                Label = NotificationType.SECURITYISSUE.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenAnEmployeeIsTerminated = new Preference
-            {
-                Label = NotificationType.EMPTERMEVENT.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationRegardingTheNextRsTaxableEvent = new Preference
-            {
-                Label = NotificationType.FUTURERSTAXABLEEVENT.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenABdbiFileIsSuccessfullyExportedImported = new Preference
-            {
-                Label = NotificationType.BDBIFILESUCCESS.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenABdbiFileIsFailedToExportImport = new Preference
-            {
-                Label = NotificationType.BDBIFILEFAILURE.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenCertificateIsExpiring = new Preference
-            {
-                Label = NotificationType.EXPIRINGCERTIFICATE.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenHrpcFilesImportSuccessfullyWithNoErrors = new Preference
-            {
-                Label = NotificationType.HRPCSUCCESSNOERRORS.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenHrpcFilesProcessSuccessfullyWithErrors = new Preference
-            {
-                Label = NotificationType.HRPCSUCCESSWITHERRORS.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenHrpcFilesAreReceivedAndProcessingFails = new Preference
-            {
-                Label = NotificationType.HRPCFAILURE.GetDescription(),
-                Value = false,
-                Show = true
-            };
-
-            result.SendNotificationWhenNewParticipantIsCreated = new Preference
-            {
-                Label = NotificationType.PARTICIPANTSUCCESS.GetDescription(),
-                Value = false,
-                Show = true
-            };
 
             if (preferences.Any())
             {
@@ -1214,53 +996,13 @@ namespace EM.Entities.Repositories
                 {
 
                     result.Id = companyId;
-
-                    result.NotifyWhenAnOptionIsCreated.Value = preference.EEOPTIONNOTIFYFLAG.Equals("Y");
-                    result.NotifyWhenARestrictedStockIsCreated.Value = preference.EERSNOTIFYFLAG.Equals("Y");
-
-                    result.NotifyOfEmployeeOnlineAcknowledgement.Value = preference.SOANOTIFYOFEEACTIONFLAG.Equals("Y");
-                    result.ElectronicSignatureRequiredReauthenticationForEmployeeAcknowledgement.Value = preference.ELECTRONICSIGNREQFLAG.Equals("Y");
-                    result.AllowEmployeeToAcknowledgeReceiptOfAwardOnline.Value = preference.EEALLOWONLINEACK.Equals("Y");
-                    result.AutomaticallyActivateOptionAwardsUponAcknowledgement.Value = preference.OPTIONAUTOACTIVATIONFLAG.Equals("Y");
-                    result.AutomaticallyActivateRestrictedStockAwardsUponAcknowledgement.Value = preference.RSAUTOACTIVATIONFLAG.Equals("Y");
-
-                    result.SendNotification14DaysBeforeOptionsExpire.Value = preference.OPTIONEXPIRE14.Equals("Y");
-                    result.SendNotification30DaysBeforeOptionsExpire.Value = preference.OPTIONEXPIRE30.Equals("Y");
-                    result.SendNotification60DaysBeforeOptionsExpire.Value = preference.OPTIONEXPIRE60.Equals("Y");
-                    result.SendNotification90DaysBeforeOptionsExpire.Value = preference.OPTIONEXPIRE90.Equals("Y");
-                    result.SendNotification180DaysBeforeOptionExpire.Value = preference.OPTIONEXPIRE180.Equals("Y");
-
-                    result.SendNotification15DaysBeforeRetirementEligibility.Value = preference.RETELIGIBILITY15.Equals("Y");
-                    result.SendNotification30DaysBeforeRetirementEligibility.Value = preference.RETELIGIBILITY30.Equals("Y");
-                    result.SendNotification60DaysBeforeRetirementEligibility.Value = preference.RETELIGIBILITY60.Equals("Y");
-
-                    result.SendNotificationWhenAnExerciseApprovalIsRequired.Value = preference.EXERCISEAPPROVALNEEDED.Equals("Y");
-                    result.SendNotificationWhenAnExerciseIsApproved.Value = preference.EXERCISEAPPROVED.Equals("Y");
-                    result.SendNotificationWhenAnExerciseIsDenied.Value = preference.EXERCISEDENIED.Equals("Y");
-                    result.SendNotificationWhenAnExerciseStatuschange.Value = preference.EXERCISESETTLED.Equals("Y");
-
-                    result.SendNotificationWhenASection16EventHasOccurred.Value = preference.SECTION16EVENT.Equals("Y");
-
-                    result.SendNotificationWhenAnRsTaxEventHasOccurred.Value = preference.RSTAXEVENT.Equals("Y");
-                    result.SendNotificationWhenASecurityHasBeenIssued.Value = preference.SECURITYISSUE.Equals("Y");
-
-                    result.SendNotificationWhenAnEmployeeIsTerminated.Value = preference.EMPTERMEVENT.Equals("Y");
-                    result.SendNotificationRegardingTheNextRsTaxableEvent.Value = preference.FUTURERSTAXABLEEVENT.Equals("Y");
-
-                    result.SendNotificationWhenABdbiFileIsSuccessfullyExportedImported.Value = preference.BDBIFILESUCCESS.Equals("Y");
-                    result.SendNotificationWhenABdbiFileIsFailedToExportImport.Value = preference.BDBIFILEFAILURE.Equals("Y");
-
-                    result.SendNotificationWhenCertificateIsExpiring.Value = preference.EXPIRINGCERTIFICATE.Equals("Y");
-                    result.SendNotificationWhenHrpcFilesImportSuccessfullyWithNoErrors.Value = preference.HRPCSUCCESSNOERRORS.Equals("Y");
-                    result.SendNotificationWhenHrpcFilesProcessSuccessfullyWithErrors.Value = preference.HRPCSUCCESSWITHERRORS.Equals("Y");
-                    result.SendNotificationWhenHrpcFilesAreReceivedAndProcessingFails.Value = preference.HRPCFAILURE.Equals("Y");
-
-                    result.SendNotificationWhenNewParticipantIsCreated.Value = preference.PARTICIPANTSUCCESS.Equals("Y");
+                    result.DefaultFromAddress = preference.DEFAULTFROMADDRESS;
+                    result.EnableSendToParticipant = preference.ENABLESENDTOPARTICIPANT.Equals("Y");
+                    result.EnableSendToRole = preference.ENABLESENDTOROLE.Equals("Y");
+                    result.EnableSendToEmail = preference.ENABLESENDTOEMAIL.Equals("Y");
 
                 }
             }
-
-
 
             return result;
 
@@ -1284,9 +1026,11 @@ namespace EM.Entities.Repositories
 
                 if (notificationPreference.Id == 0)
                 {
-                    preference = new EMS_COMPANY_NOTIFICATION { COMPANYID = companyId };
+                    preference = new EMS_COMPANY_NOTIFICATION
+                    {
+                        COMPANYID = companyId
+                    };
                     context.EMS_COMPANY_NOTIFICATIONS.Add(preference);
-
                 }
                 else
                 {
@@ -1294,47 +1038,12 @@ namespace EM.Entities.Repositories
                 }
                 if (preference != null)
                 {
-                    preference.EEOPTIONNOTIFYFLAG = notificationPreference.NotifyWhenAnOptionIsCreated.Result;
-                    preference.EERSNOTIFYFLAG = notificationPreference.NotifyWhenARestrictedStockIsCreated.Result;
-
-                    preference.ELECTRONICSIGNREQFLAG = notificationPreference.ElectronicSignatureRequiredReauthenticationForEmployeeAcknowledgement.Result;
-                    preference.SOANOTIFYOFEEACTIONFLAG = notificationPreference.NotifyOfEmployeeOnlineAcknowledgement.Result;
-                    preference.EEALLOWONLINEACK = notificationPreference.AllowEmployeeToAcknowledgeReceiptOfAwardOnline.Result;
-                    preference.OPTIONAUTOACTIVATIONFLAG = notificationPreference.AutomaticallyActivateOptionAwardsUponAcknowledgement.Result;
-                    preference.RSAUTOACTIVATIONFLAG = notificationPreference.AutomaticallyActivateRestrictedStockAwardsUponAcknowledgement.Result;
-
-                    preference.OPTIONEXPIRE14 = notificationPreference.SendNotification14DaysBeforeOptionsExpire.Result;
-                    preference.OPTIONEXPIRE30 = notificationPreference.SendNotification30DaysBeforeOptionsExpire.Result;
-                    preference.OPTIONEXPIRE60 = notificationPreference.SendNotification60DaysBeforeOptionsExpire.Result;
-                    preference.OPTIONEXPIRE90 = notificationPreference.SendNotification90DaysBeforeOptionsExpire.Result;
-                    preference.OPTIONEXPIRE180 = notificationPreference.SendNotification180DaysBeforeOptionExpire.Result;
-
-                    preference.RETELIGIBILITY15 = notificationPreference.SendNotification15DaysBeforeRetirementEligibility.Result;
-                    preference.RETELIGIBILITY30 = notificationPreference.SendNotification30DaysBeforeRetirementEligibility.Result;
-                    preference.RETELIGIBILITY60 = notificationPreference.SendNotification60DaysBeforeRetirementEligibility.Result;
-
-                    preference.EXERCISEAPPROVALNEEDED = notificationPreference.SendNotificationWhenAnExerciseApprovalIsRequired.Result;
-                    preference.EXERCISEAPPROVED = notificationPreference.SendNotificationWhenAnExerciseIsApproved.Result;
-                    preference.EXERCISEDENIED = notificationPreference.SendNotificationWhenAnExerciseIsDenied.Result;
-                    preference.EXERCISESETTLED = notificationPreference.SendNotificationWhenAnExerciseStatuschange.Result;
-
-                    preference.SECTION16EVENT = notificationPreference.SendNotificationWhenASection16EventHasOccurred.Result;
-
-                    preference.RSTAXEVENT = notificationPreference.SendNotificationWhenAnRsTaxEventHasOccurred.Result;
-                    preference.SECURITYISSUE = notificationPreference.SendNotificationWhenASecurityHasBeenIssued.Result;
-
-                    preference.EMPTERMEVENT = notificationPreference.SendNotificationWhenAnEmployeeIsTerminated.Result;
-                    preference.FUTURERSTAXABLEEVENT = notificationPreference.SendNotificationRegardingTheNextRsTaxableEvent.Result;
-
-                    preference.BDBIFILESUCCESS = notificationPreference.SendNotificationWhenABdbiFileIsSuccessfullyExportedImported.Result;
-                    preference.BDBIFILEFAILURE = notificationPreference.SendNotificationWhenABdbiFileIsFailedToExportImport.Result;
-
-                    preference.EXPIRINGCERTIFICATE = notificationPreference.SendNotificationWhenCertificateIsExpiring.Result;
-                    preference.HRPCSUCCESSNOERRORS = notificationPreference.SendNotificationWhenHrpcFilesImportSuccessfullyWithNoErrors.Result;
-                    preference.HRPCSUCCESSWITHERRORS = notificationPreference.SendNotificationWhenHrpcFilesProcessSuccessfullyWithErrors.Result;
-                    preference.HRPCFAILURE = notificationPreference.SendNotificationWhenHrpcFilesAreReceivedAndProcessingFails.Result;
-
-                    preference.PARTICIPANTSUCCESS = notificationPreference.SendNotificationWhenNewParticipantIsCreated.Result;
+                    preference.DEFAULTFROMADDRESS = notificationPreference.DefaultFromAddress;
+                    preference.ENABLESENDTOPARTICIPANT = notificationPreference.EnableSendToParticipant ? "Y" : "N";
+                    preference.ENABLESENDTOROLE = notificationPreference.EnableSendToRole ? "Y" : "N";
+                    preference.ENABLESENDTOEMAIL = notificationPreference.EnableSendToEmail ? "Y" : "N";
+                    preference.LASTMODUSERID = userId;
+                    preference.LASTMODDATETIME = DateTime.Now;
                 }
 
 
@@ -1342,9 +1051,7 @@ namespace EM.Entities.Repositories
                 var company = context.BS__EMS_COMPANIES.FirstOrDefault(a => a.COMPANYID == companyId);
                 if (company != null)
                 {
-                    company.EMAILACTIVE =
-                        notificationPreference
-                            .ActivateCheckedOrSuspendUncheckedTheNotificationsYouHaveSelectedCheckedBelow.Result;
+                    company.EMAILACTIVE = notificationPreference.NotificationsEnabled ? "Y" : "N";
                 }
 
                 try
@@ -1571,6 +1278,69 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
+        /// get notificaiton defaults
+        /// </summary>
+        /// <returns></returns>
+        private List<Notification> GetDefaultTemplate()
+        {
+            var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
+            var entities = (from notificationList in
+                context.EMS_WORKFLOW_NOTIFICATION_LISTS.AsExpandable().Where(predicate)
+                            join notification in context.EMS_WORKFLOW_NOTIFICATIONS on notificationList.NOTIFICATIONID equals
+                            notification.NOTIFICATIONID
+                            join workflowItem in context.EMS_WORKFLOW_ITEMS on notification.ITEMCODEID equals
+                            workflowItem.ITEMCODEID
+                            where
+                            notification.COMPANYID != null && notification.COMPANYID == 0 &&
+                            (workflowItem.COMPANYID == notification.COMPANYID || workflowItem.COMPANYID == 0) &&
+                            workflowItem.WORKFLOWTYPEID == 1
+                            select new
+                            {
+                                Id = (int)notificationList.LISTID,
+                                RoleId = (int)notificationList.ROLEID,
+                                NotificationEmailAddress = notificationList.EMAILADDRESS,
+                                NotificationMessageId = (int)notification.NOTIFICATIONID,
+                                FromAddress = notification.FROMADDRESS,
+                                Subject = notification.SUBJECT,
+                                Message = notification.MESSAGE,
+                                EnableNotification = notification.ENABLENOTIFICATION,
+                                DaysBeforeEvent = (int)notification.DAYSBEFOREEVENT,
+                                ItemCodeId = (int)notification.ITEMCODEID,
+                                ItemCodeTypeId = (int)notification.EMS_WORKFLOW_ITEM_CODE.ITEMCODETYPEID,
+                                CodeDescription = workflowItem.DESCR
+                            }).OrderBy(a => a.CodeDescription);
+
+            var materializedEntities = entities.ToList();
+
+            var result = new List<Notification>();
+
+            materializedEntities.ForEach(a =>
+            {
+                var message = new Notification
+                {
+                    Id = a.Id,
+                    RoleId = a.RoleId,
+                    NotificationEmailAddress = a.NotificationEmailAddress,
+                    NotificationMessageId = a.NotificationMessageId,
+                    FromAddress = a.FromAddress,
+                    Subject = a.Subject,
+                    Message = a.Message,
+                    EnableNotification = a.EnableNotification,
+                    DaysBeforeEvent = a.DaysBeforeEvent,
+                    WorkflowItem = new WorkflowItem
+                    {
+                        Id = a.ItemCodeId,
+                        CodeDescription = a.CodeDescription,
+                        ItemCodeTypeId = a.ItemCodeTypeId
+                    }
+                };
+                result.Add(message);
+            });
+
+            return result;
+        }
+
+        /// <summary>
         /// get espp work flow item options
         /// </summary>
         /// <param name="companyId"></param>
@@ -1670,6 +1440,7 @@ namespace EM.Entities.Repositories
                                 FromAddress = notification.FROMADDRESS,
                                 Subject = notification.SUBJECT,
                                 Message = notification.MESSAGE,
+                                EnableNotification = notification.ENABLENOTIFICATION,
                                 DaysBeforeEvent = (int)notification.DAYSBEFOREEVENT,
                                 ItemCodeId = (int)notification.ITEMCODEID,
                                 ItemCodeTypeId = (int)notification.EMS_WORKFLOW_ITEM_CODE.ITEMCODETYPEID,
@@ -1714,6 +1485,7 @@ namespace EM.Entities.Repositories
                     FromAddress = a.FromAddress,
                     Subject = a.Subject,
                     Message = a.Message,
+                    EnableNotification = a.EnableNotification,
                     DaysBeforeEvent = a.DaysBeforeEvent,
                     WorkflowItem = new WorkflowItem
                     {
@@ -1732,31 +1504,36 @@ namespace EM.Entities.Repositories
 
         #region Activation Notification
 
-        public ActivationNoticeOptions GetActivationNoticeOptions()
+        public ActivationNoticeOptions GetActivationNoticeOptions(int companyId)
         {
             var options = new ActivationNoticeOptions
             {
-                ActivationNoticeTypes = GetActivationNoticeTypes(),
+                ActivationNoticeTypes = GetActivationNoticeTypes(companyId),
                 ActivationNoticeTypeTemplates = GetActivationNoticeTypeTemplates()
             };
             return options;
         }
 
-        private List<ActivationNoticeType> GetActivationNoticeTypes()
+        private List<ActivationNoticeType> GetActivationNoticeTypes(int companyId)
         {
-            var result =
-                context.NOTIFICATION_TYPES.Where(n => n.SYSTEMTYPE != "Y").Select(
-                        a =>
-                            new ActivationNoticeType
-                            {
-                                typeid   = (int)a.TYPEID,
-                                typecode = a.TYPECODE,
-                                typename = a.NAME
-                            }).OrderBy(a => a.typename).ToList();
+            //which group does this type belong to - is this feature enabled for company or not
+            List<ActivationNoticeType> activationNoticeTypes = new List<ActivationNoticeType>();
 
+            foreach (NOTIFICATION_TYPE type in context.NOTIFICATION_TYPES.Include(n => n.NOTIFICATION_GROUP))
+            {
+                if(type.SYSTEMTYPE != "Y" && _featureRepository.IsFeatureEnabled((int)type.NOTIFICATION_GROUP.FEATUREID, companyId).Enabled == true)
+                {
+                    var activationNoticeType = new ActivationNoticeType()
+                    {
+                        typeid = (int)type.TYPEID,
+                        typecode = type.TYPECODE,
+                        typename = type.NAME
+                    };
+                    activationNoticeTypes.Add(activationNoticeType);
+                }
+            }
 
-            return !result.Any() ? new List<ActivationNoticeType>() : result;
-
+            return activationNoticeTypes;
         }
 
         private List<ActivationNoticeTypeTemplate> GetActivationNoticeTypeTemplates()
@@ -1811,7 +1588,7 @@ namespace EM.Entities.Repositories
                         //if participant advisor exists for that broker, then account number shouldn't be present
                         EMS_PARTICIPANT_ADVISOR participantAdvisor = context.EMS_PARTICIPANT_ADVISORS.Where(x => x.BROKERID == brokerId && x.EQUITYHOLDERID == entity.equityholderid).FirstOrDefault();
 
-                        if (participantAdvisor == null ||  participantAdvisor.ACCOUNTNUMBER == null)
+                        if (participantAdvisor == null || participantAdvisor.ACCOUNTNUMBER == null)
                         {
                             recipientData = new ActivationNoticeRecipients();
 
@@ -1859,7 +1636,7 @@ namespace EM.Entities.Repositories
                 {
                     Log.Error("Unable to get activation notice recipients", ex);
                 }
-            }           
+            }
             return recipientsList;
         }
 

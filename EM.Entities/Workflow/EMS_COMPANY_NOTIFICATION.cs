@@ -84,7 +84,7 @@ namespace EM.Entities.Workflow
         [StringLength(1)]
         public string EMPTERMEVENT { get; set; }
 
-        [Required]
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [StringLength(1)]
         public string FUTURERSTAXABLEEVENT { get; set; }
 
@@ -97,21 +97,35 @@ namespace EM.Entities.Workflow
         [StringLength(1)]
         public string EXPIRINGCERTIFICATE { get; set; }
 
-        [Required]
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [StringLength(1)]
         public string HRPCSUCCESSNOERRORS { get; set; }
 
-        [Required]
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [StringLength(1)]
         public string HRPCSUCCESSWITHERRORS { get; set; }
 
-        [Required]
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         [StringLength(1)]
         public string HRPCFAILURE { get; set; }
 
-        [Required]
         [StringLength(1)]
         public string PARTICIPANTSUCCESS { get; set; }
+
+        [StringLength(250)]
+        public string DEFAULTFROMADDRESS { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string ENABLESENDTOPARTICIPANT { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string ENABLESENDTOROLE { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string ENABLESENDTOEMAIL { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

@@ -71,16 +71,30 @@
   </Target>  
 
   <Target Name="DeployEM">    
-    <MakeDir Directories="$(MyArchiveDir)\$(BuildVersion)" Condition=" !Exists('$(MyArchiveDir)\$(BuildVersion)') " />
-    <MakeDir Directories="$(MyArchiveDir)\$(BuildVersion)\EM" Condition=" !Exists('$(MyArchiveDir)\$(BuildVersion)\EM') " />
+    <MakeDir Directories="$(MyDeploymentDir)" Condition=" !Exists('$(MyDeploymentDir)') " />
+    <MakeDir Directories="$(MyDeploymentDir)\EM" Condition=" !Exists('$(MyDeploymentDir)\EM') " />
 
-    <Message Text="%0a[EM.DEPLOY] Copy EM items from $(ArtifactRootDir) to $(MyArchiveDir)\$(BuildVersion)%0a" />
+    <Message Text="%0a[EM.DEPLOY] Copy EM items from $(ArtifactRootDir) to $(MyDeploymentDir)%0a" />
     <ItemGroup>
       <DeploymentItemsEM Include="$(ArtifactRootDir)\EM\EM.*\**\*.*"
                          Exclude="$(ArtifactRootDir)\EM\EM.*\**\*.pdb" />
     </ItemGroup>
     <Copy SourceFiles="@(DeploymentItemsEM)" 
-          DestinationFiles="@(DeploymentItemsEM->'$(MyArchiveDir)\$(BuildVersion)\EM\%(RecursiveDir)%(Filename)%(Extension)')" 
+          DestinationFiles="@(DeploymentItemsEM->'$(MyDeploymentDir)\EM\%(RecursiveDir)%(Filename)%(Extension)')" 
+          OverwriteReadOnlyFiles="true" />
+  </Target>
+
+  <Target Name="DeployEMBackground">    
+    <MakeDir Directories="$(MyDeploymentDir)Background" Condition=" !Exists('$(MyDeploymentDir)Background') " />
+    <MakeDir Directories="$(MyDeploymentDir)\EM" Condition=" !Exists('$(MyDeploymentDir)Background\EM') " />
+
+    <Message Text="%0a[EM.DEPLOY] Copy EM Background items from $(ArtifactRootDir) to $(MyDeploymentDir)Background%0a" />
+    <ItemGroup>
+      <DeploymentItemsEMBackground Include="$(ArtifactRootDir)\EM\EM.Services\**\*.*"
+                                   Exclude="$(ArtifactRootDir)\EM\EM.Services\**\*.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DeploymentItemsEMBackground)" 
+          DestinationFiles="@(DeploymentItemsEMBackground->'$(MyDeploymentDir)Background\EM\EM.Services\%(RecursiveDir)%(Filename)%(Extension)')" 
           OverwriteReadOnlyFiles="true" />
   </Target>  
 </Project>

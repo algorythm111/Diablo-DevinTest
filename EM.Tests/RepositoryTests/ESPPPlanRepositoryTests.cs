@@ -12,6 +12,7 @@ namespace EM.Tests.RepositoryTests
     public class EsppPlanRepositoryTests : BaseTest    
     {
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppPlansList()
         {
             int companyid = 106371;
@@ -25,6 +26,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppPlansListOpDuration()
         {
             int companyid = 106371;
@@ -38,6 +40,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppPlansListReserveShares()
         {
             int companyid = 106371;
@@ -49,7 +52,9 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(false, esppPlans.Any(x => x.ReserveShares == 10));
 
         }
+
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppPlan()
         {
             int PlanId = 32682;
@@ -57,6 +62,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void DeleteEsppPlan()
         {
             int planId = 54844;
@@ -64,6 +70,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void SaveEsppPlan()
         {
             int PlanId = 32682;
@@ -73,6 +80,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetEsppOfferingPeriodsListByEquityHolderIdTest()
         {
             int companyId = 108151;

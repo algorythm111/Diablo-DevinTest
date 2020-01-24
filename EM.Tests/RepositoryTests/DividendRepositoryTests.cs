@@ -17,6 +17,7 @@ namespace EM.Tests.RepositoryTests
         private readonly int CompanyId = 106371;
         
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetDividendDetailsTest()
         {
             var dividend = DividendRepository.GetDividendDetails(37556, CompanyId);
@@ -32,7 +33,9 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(0.5m, dividend.PaymentAmountPerUnit);
             Assert.Equal(3, dividend.Transactions.Count);
         }
+
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void GetDividendEquivalentDetailsTest()
         {
             var dividend = DividendRepository.GetDividendEquivalentDetails(41158, CompanyId);
@@ -49,6 +52,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateDividendPreviewSecurityTest()
         {
             var dividend = new Dividend();
@@ -69,7 +73,8 @@ namespace EM.Tests.RepositoryTests
             Assert.True(dividendPreview.Count > 30);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
+        [Trait("Category", "Integration Test")]
         public void CreateDividendPreviewAwardTest()
         {
             var dividend = new Dividend();
@@ -91,6 +96,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateDividendEquivalentPreviewTest()
         {
             var dividend = new DEU();
@@ -111,6 +117,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateDividendAwardTest()
         {
             ISaveResult result = new SaveResult();
@@ -147,6 +154,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        [Trait("Category", "Integration Test")]
         public void CreateDEUTest()
         {
             ISaveResult result = new SaveResult();

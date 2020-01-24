@@ -34,10 +34,11 @@ namespace EM.Entities.Workflow.Configurations
             Property(e => e.ITEMCODEID)
             .HasPrecision(38, 0);
 
-
             Property(e => e.DAYSBEFOREEVENT)
             .HasPrecision(38, 0);
 
+            Property(e => e.ENABLENOTIFICATION)
+            .IsUnicode(false);
 
             Property(e => e.USESYSTEMMESSAGE)
                 .IsFixedLength()

@@ -3,8 +3,8 @@
 
     angular.module('admin.comms').service('notificationGatewayService', ogcSvcFn);
 
-    ogcSvcFn.$inject = ["$resource", "gatewaySvc"];
-    function ogcSvcFn($resource, gatewaySvc) {
+    ogcSvcFn.$inject = ["gatewaySvc"];
+    function ogcSvcFn(gatewaySvc) {
         var me = this;
 
         me.getEventsForNotifications = function () {
@@ -13,7 +13,7 @@
             return getPromise;
         }
 
-        me.getAllNotifications = function() {
+        me.getAllNotifications = function () {
             var apiResource = gatewaySvc.createResource('/em/api/communication/notificationcenter/notifications');
             var getPromise = apiResource.query().$promise;
             return getPromise;
@@ -25,13 +25,13 @@
             return getPromise;
         }
 
-        me.createNotification = function(notificationDTO) {
+        me.createNotification = function (notificationDTO) {
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/notification');
             var postPromise = apiResource.set(notificationDTO).$promise;
             return postPromise;
         }
 
-        me.updateNotification = function(notificationDTO, notificationId) {
+        me.updateNotification = function (notificationDTO, notificationId) {
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/notification/:notificationId', { notificationId: notificationId});
             var putPromise = apiResource.update(notificationDTO).$promise;
             return putPromise;
@@ -43,19 +43,19 @@
             return deletePromise;
         }
 
-        me.getPreferences = function() {
+        me.getPreferences = function () {
             var apiResource = gatewaySvc.createResource('/em/api/communication/notificationcenter/preference');
             var getPromise = apiResource.query().$promise;
             return getPromise;
         }
 
-        me.updatePreferences = function(preferenceDTO) {
+        me.updatePreferences = function (preferenceDTO) {
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/preference');
             var putPromise = apiResource.update(preferenceDTO).$promise;
             return putPromise;
         }
 
-        me.addPreferences = function(preferenceDTO) {
+        me.addPreferences = function (preferenceDTO) {
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/preference');
             var postPromise = apiResource.set(preferenceDTO).$promise;
             return postPromise;
@@ -81,8 +81,7 @@
         } 
 
         me.getActivationNoticeRecipients = function (typeTemplateId) {
-            var apiResource = gatewaySvc.createResourceWithParams(
-                '/em/api/communication/notificationcenter/activationnoticerecipients', {typeTemplateId: typeTemplateId}, false);
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/activationnoticerecipients', {typeTemplateId: typeTemplateId}, false);
             var getPromise = apiResource.query().$promise;
             return getPromise;
         }
@@ -102,6 +101,12 @@
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/notificationconfiguration');
             var putPromise = apiResource.update(notificationConfigurationDTO).$promise;
             return putPromise;
+        }
+
+        me.getHistoryPromise = function (pageSize, pageNum, filters, sort) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/history/list', { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+            var promise = resource.query().$promise;
+            return promise;
         }
 
     }

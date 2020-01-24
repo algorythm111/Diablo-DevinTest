@@ -1,5 +1,52 @@
 ﻿<div class="card-body">
     <div class="row">
+        <div class="col-md-12" style="visibility:hidden; height: 0">
+            <!-- Hidden, waiting fix bug with batch queue-->
+            <div class="form-inline">
+
+                <h5 class="form form-group right-buffer-sm no-margin">Set Report Types</h5>
+                <div class="form form-group right-buffer-sm">
+                    <div class="checkbox checkbox-primary">
+                        <input ng-model="ctrl.batchReportsTypes.createPDF" type="checkbox" id="setCreatePDF" />
+                        <label class="control-label" for="setCreatePDF"> PDF </label>
+                    </div>
+                </div>
+                <div class="form form-group right-buffer-sm">
+                    <div class="checkbox checkbox-primary">
+                        <input ng-model="ctrl.batchReportsTypes.createCSV" type="checkbox" id="setCreateCSV" />
+                        <label class="control-label" for="setCreateCSV"> CSV </label>
+                    </div>
+                </div>
+                <div class="form form-group right-buffer-sm">
+                    <div class="checkbox checkbox-primary">
+                        <input ng-model="ctrl.batchReportsTypes.createCCSV" type="checkbox" id="setCreateCCSV" />
+                        <label class="control-label" for="setCreateCCSV"> CUSTOM CSV </label>
+                    </div>
+                </div>
+                <div class="form form-group right-buffer-sm">
+                    <div class="checkbox checkbox-primary">
+                        <input ng-model="ctrl.batchReportsTypes.createXLSX" type="checkbox" id="setCreateXLSX" />
+                        <label class="control-label" for="setCreateXLSX"> XLSX </label>
+                    </div>
+                </div>
+                <div class="form form-group right-buffer-sm">
+                    <div class="checkbox checkbox-primary">
+                        <input ng-model="ctrl.batchReportsTypes.createHTML" type="checkbox" id="setCreateHTML" />
+                        <label class="control-label" for="setCreateHTML"> HTML </label>
+                    </div>
+                </div>
+                <div class="form form-group right-buffer-sm">
+                    <div class="checkbox checkbox-primary">
+                        <input ng-model="ctrl.batchReportsTypes.createTSV" type="checkbox" id="setCreateTSV" />
+                        <label class="control-label" for="setCreateTSV"> TXT </label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <button type="button" class="btn btn-primary no-margin" ng-click="ctrl.saveBatchReportTypes()">APPLY</button>
+                </div>
+            </div>
+        </div>
+
         <div class="master-detail master-20-80">
             <div class="col-md-1 master">
                 <div class="master-header">REPORTS</div>
