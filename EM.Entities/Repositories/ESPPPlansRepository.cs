@@ -317,7 +317,7 @@ namespace EM.Entities.Repositories
                 WithdrawBeforeXDays = x.SEL_GROUP4_WITHDRAW_DAYS,
                 RollForwardOn = x.ROLLFORWARDON,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO,
-                RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y"                
+                RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y"
             }).ToList();
 
             var plans = new List<ESPPPlan>();
@@ -591,7 +591,6 @@ namespace EM.Entities.Repositories
                 companyId = x.BS__EMS_SECURITIES.COMPANYID,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO,
                 RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y"
-                ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS == "Y"
             }).FirstOrDefault();
             plan.Id = entity.ESPPPLANID.ToInt();
             plan.PlanId = entity.ESPPPLANID.ToInt();
@@ -603,7 +602,6 @@ namespace EM.Entities.Repositories
             plan.Security = new Security { Id = entity.SecurityId.ToInt(), SecurityName = entity.SecurityName };
             plan.Qualified423Plan = entity.Qualified423Plan[0];
             plan.UseCertentforEligibility = entity.UseCertentforEligibility;
-            plan.AllowFractionalPenny = entity.allowfractionalPenny;
             plan.AllowReset = entity.AllowReset;
             plan.OfferingPeriodDurationMonths = entity.OfferingDuration.ToInt();
             plan.OfferingPeriodUnits = entity.OfferingUnits;
@@ -864,7 +862,6 @@ namespace EM.Entities.Repositories
                 entity.QUALIFIED423PLAN = plan.Qualified423Plan.ToString();
                 entity.USEEASIFORELIGIBILITY = plan.UseCertentforEligibility.ToBool() ? "Y" : "N";
 
-                entity.ALLOW_FRACTIONAL_PENNY_TRANS = plan.AllowFractionalPenny.ToBool() ? "Y" : "N";
                 entity.ALLOWRESET = plan.AllowReset.ToBool() ? "Y" : "N";
                 entity.OFFERINGDURATION = plan.OfferingPeriodDurationMonths;
                 entity.OFFERINGUNITS = plan.OfferingPeriodUnits;

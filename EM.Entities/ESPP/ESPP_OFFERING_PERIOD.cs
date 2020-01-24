@@ -155,8 +155,5 @@ namespace EM.Entities.ESPP
 
         public virtual ICollection<ESPP_PURCHASE_PERIOD> ESPP_PURCHASE_PERIOD { get; set; }
         public DateTime? RESETDATE { get; set; }
-
-        [StringLength(1)]
-        public string ALLOW_FRACTIONAL_PENNY_TRANS { get; set; }
     }
 }

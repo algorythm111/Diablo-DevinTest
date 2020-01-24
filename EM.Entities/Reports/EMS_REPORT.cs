@@ -117,9 +117,6 @@ namespace EM.Entities.Reports
         public string INTERACTIVEDATA { get; set; }
 
         //public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
-        
-        [StringLength(1)]
-        public string CUSTOMIZABLE { get; set; }
 
         public virtual ICollection<EMS_REPORT_DISPLAY_PARM_GROUP> EMS_REPORT_DISPLAY_PARM_GROUP { get; set; }
 

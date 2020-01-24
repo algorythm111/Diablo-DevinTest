@@ -3573,7 +3573,6 @@ namespace EM.Entities.Repositories
                 ResetDate = x.RESETDATE,
                 RollforwardOn = x.ROLLFORWARDON,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO
-                ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS
             });
             var translator = new ESPPEnumTranslator();
             foreach (var entity in entities)
@@ -3683,7 +3682,6 @@ namespace EM.Entities.Repositories
                 }
 
                 offeringPeriod.UseCertentForEligibility = entity.UseCertentForEligibility == "Y";
-                offeringPeriod.AllowFractionalPenny = entity.allowfractionalPenny == "Y";
                 offeringPeriod.RollForwardEnrollments = entity.RollForwardToNewOffering;
                 offeringPeriod.Plan = new ESPPSimplePlan();
                 var plan = _esppPlanRepository.GetEsppPlan(entity.PlanId.ToInt());
@@ -5080,7 +5078,6 @@ namespace EM.Entities.Repositories
             entity.ANNUALSHARESLIMIT = offeringPeriod.PurchasesAndContributions.AnnualSharesLimit == 0 ? null : offeringPeriod.PurchasesAndContributions.AnnualSharesLimit;
             entity.CALENDARFISCALYEAR = offeringPeriod.PurchasesAndContributions.CalendarFiscalYear == null ? null : offeringPeriod.PurchasesAndContributions.CalendarFiscalYear;
             entity.USEEASIFORELIGIBILITY = offeringPeriod.UseCertentForEligibility ? "Y" : "N";
-            entity.ALLOW_FRACTIONAL_PENNY_TRANS  = offeringPeriod.AllowFractionalPenny ? "Y" : "N";
             entity.TOTALCASHCONTRIBUTIONLIMIT = offeringPeriod.PurchasesAndContributions.PurchaseTotalCashLimit == 0 ? null : offeringPeriod.PurchasesAndContributions.PurchaseTotalCashLimit;
             entity.ROLL_FORWARD_TO_NEW_OFFERING = offeringPeriod.RollForwardEnrollments;
             entity.ESPPPLANID = offeringPeriod.Plan.Id;
