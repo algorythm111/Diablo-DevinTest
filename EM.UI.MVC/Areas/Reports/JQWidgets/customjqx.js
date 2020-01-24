@@ -13623,11 +13623,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         }, 10);
 
         _UIControls.grid.on("columnresized", function (event) {
-            $('.modalbox').show();
-            getNewColumnHeight();
-            $('.modalbox').hide();
-            subModuleJ.setTableHeaderAggr();
-
             // save column width
             CustomJQX.setColumnWidth(event.args.datafield, event.args.newwidth);
         });
