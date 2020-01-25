@@ -1,12 +1,16 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.ESPP;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Orders;
+using EM.BusinessLogic.Transactions;
 using EM.DTO.LongShares;
 using EM.Entities;
 using EM.Entities.Helpers;
+using EM.Entities.LongShares;
 using EM.Entities.Repositories;
+using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using NSubstitute;
 using System;
@@ -454,7 +458,9 @@ namespace EM.Tests.RepositoryTests
             IOracleContext dbCtx = null,
             IOrderRepository orderRepository = null,
             ILongSharesLotUpdateManagerFactory lsUpdFac = null,
-            IBrokerRepository brokerRepository = null)
+            IBrokerRepository brokerRepository = null, 
+            IAwardRepository awardRepository = null,
+            IESPPDispositionsRepository dispositionsRepository = null)
         {
             /*
              * IOracleContext databaseContext,
@@ -471,10 +477,44 @@ namespace EM.Tests.RepositoryTests
              * TransactionEnumTranslator transactionEnumTranslator,
              * IOrderRepository orderRepository
              * ILongSharesLotUpdateManagerFactory lsUpdFac
+             * IAwardRepository awardRepository
+             * IESPPDispositionsRepository dispositionsRepository
              */
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
-                null, null, null, null, null, null, orderRepository, lsUpdFac);
+                null, new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac, dispositionsRepository, awardRepository);
+            return uut;
+        }
+
+        public LongSharesRepository CreateLongSharesRepoPartialMock(
+            IOracleContext dbCtx = null,
+            IOrderRepository orderRepository = null,
+            ILongSharesLotUpdateManagerFactory lsUpdFac = null,
+            IBrokerRepository brokerRepository = null,
+            IAwardRepository awardRepository = null,
+            IESPPDispositionsRepository esppDispRepsitory = null)
+        {
+            /*
+             * IOracleContext databaseContext,
+             * IBrokerRepository brokerRepository,
+             * IPartnerIntegrationRepository partnerIntegrationRepository,
+             * IFeatureRepository featureRepository,
+             * ITransactionRepository transactionRepository,
+             * LongSharesEnumTranslator longSharesEnumTranslator,
+             * IXignite xignite,
+             * AwardEnumTranslator awardEnumTranslator,
+             * ExerciseEnumTranslator exerciseEnumTranslator,
+             * FeatureCodeEnumTranslator featureCodeEnumTranslator,
+             * TaxEnumTranslator taxEnumTranslator,
+             * TransactionEnumTranslator transactionEnumTranslator,
+             * IOrderRepository orderRepository
+             * ILongSharesLotUpdateManagerFactory lsUpdFac
+             * IAwardRepository awardRepository
+             * IESPPDispositionsRepository dispositionsRepository
+             */
+            var uut = Substitute.ForPartsOf<LongSharesRepository>(
+                dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
+                null, new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac, esppDispRepsitory, awardRepository);
             return uut;
         }
 
@@ -652,6 +692,50 @@ namespace EM.Tests.RepositoryTests
             // assert
             Assert.Equal(expectedTotalSharesSold, totalSharesSold);
             Assert.Equal(expectedWeightedAverageSalePrice, weightedAverageSalePrice);
+        }
+
+        [Fact]
+        [Trait("Category", "Unit")]
+        public void ProcessLongShareSaleDispositions()
+        {
+            // arrange
+            var transaction = new EMS_LONG_SHARES_TRANSACTION
+            {
+                STATUS = "Completed",
+                EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT
+                {
+                    LOTDATE = new DateTime(2019, 12, 31),
+                    ACQUISITIONSOURCE = "OptionExercise",
+                    COMPANYID = 2
+                },
+                DATETIMECREATED = new DateTime(2020, 1, 1),
+                FULFILLDATETIME = new DateTime(2020, 1, 1),
+                LASTMODUSERID = 1,
+                SALEPRICE = 100,
+                SHARESFILLED = 1000,
+                SHARESREQUESTED = 2000
+            };
+
+            // sub
+            var awardSub = Substitute.For<IAwardRepository>();
+            var esppDispSub = Substitute.For<IESPPDispositionsRepository>();
+            var uut = CreateLongSharesRepoPartialMock(awardRepository: awardSub, esppDispRepsitory: esppDispSub);
+
+            // act
+            uut.ProcessLongShareSaleDispositions(transaction);
+
+            // assert
+            awardSub.Received().CreateISODisqualifyingDisposition(
+                transaction.EMS_LONG_SHARES_LOT.COMPANYID.GetValueOrDefault().ToInt(),
+                Arg.Any<int>(),
+                transaction.LASTMODUSERID.GetValueOrDefault().ToInt(),
+                Arg.Is<ISODisqualifyingDisposition>(dd =>
+                    dd.DispositionDate == transaction.DATETIMECREATED &&
+                    dd.MarketPriceOnDispositionDate == transaction.SALEPRICE.GetValueOrDefault() &&
+                    dd.SharesDisposed == transaction.SHARESFILLED.GetValueOrDefault() &&
+                    dd.Source == BusinessLogic.Transactions.Enums.DispositionSource.Sale
+                ));
+            esppDispSub.DidNotReceive().SaveEsppDisposition(Arg.Any<int>(), Arg.Any<ESPPDisposition>());
         }
     }
 }

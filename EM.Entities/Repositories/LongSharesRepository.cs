@@ -3938,6 +3938,12 @@ namespace EM.Entities.Repositories
             bool qualifiedDisposition = transaction.FULFILLDATETIME.Value >= qdFromOfferingDate &&
                 transaction.FULFILLDATETIME.Value >= qdFromPurchaseDate;
 
+            if (qualifiedDisposition)
+            {
+                // Transaction Sale resulted in Qualifying Disposition. Stop
+                return;
+            }
+
             ISaveResult ddSaveResult = null;
             switch (qualifiedLotSourceType)
             {
