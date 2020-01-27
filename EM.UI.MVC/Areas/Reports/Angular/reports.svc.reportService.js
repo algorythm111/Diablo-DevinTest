@@ -654,7 +654,7 @@
                 }
             }
             $http.post(interactiveReportURL, filterObj)
-                .success(function (textStatus, jqXhr) {
+                .success(function (data, textStatus, jqXhr) {
                     me.isInitialized.initialized = true;
                     debugger
                     me.createInteractivePopupWindow(data, filterObj);
