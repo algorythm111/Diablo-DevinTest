@@ -15,7 +15,7 @@
         var eventLookup = {};
         vm.purchaseNotificationId = 0;
         vm.defaultTemplates = [];
-
+        vm.showDaysInput = false;
         vm.lists = {
             notificationEvents: null,
             notificationRoles: []
@@ -45,6 +45,10 @@
             purchaseSelected: false,
             enableNotification: true
         };
+
+        vm.shouldShowDaysInput = function () {
+            vm.showDaysInput = eventLookup[vm.notification.workflowItem.id].itemCodeTypeId === 2;
+        }
         
         vm.initModal = function () {
             modalAlertService.clearAlerts();

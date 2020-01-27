@@ -14,9 +14,19 @@
                 <div class="form form-group">
                     <label class="control-label" for="notificationEvent">NOTIFICATION EVENT</label>
                     <select type="text" class="form-control input-sm" ng-model="ctrl.notification.workflowItem.id" id="notificationEvent" name="notificationEvent"
-                            ng-options="item.id as item.codeDescription for item in ctrl.lists.notificationEvents" ng-change="ctrl.checkNotificationType()" required element-modifier="inputValModifier"></select>
+                            ng-options="item.id as item.codeDescription for item in ctrl.lists.notificationEvents" ng-change="ctrl.shouldShowDaysInput()" required element-modifier="inputValModifier"></select>
                 </div>
             </div>
+
+            <!-- Days before event to notify -->
+            <div class="col-sm-3" ng-if="ctrl.notification.workflowItem.itemCodeTypeId === 2 || ctrl.showDaysInput">
+                <div class="form form-group">
+                    <label class="control-label" for="daysBeforeEventToNotify">DAYS BEFORE EVENT TO NOTIFY</label>
+                    <input class="form-control input-sm" type="number" id="daysBeforeEventToNotify" name="daysBeforeEventToNotify"
+                           required ng-model="ctrl.notification.daysBeforeEvent" />
+                </div>
+            </div>
+
             <div class="col-sm-3 pull-right">
                 <div class="form form-group">
                     <div class="checkbox checkbox-primary">
