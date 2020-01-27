@@ -23,7 +23,7 @@
                 <div class="form form-group">
                     <label class="control-label" for="daysBeforeEventToNotify">DAYS BEFORE EVENT TO NOTIFY</label>
                     <input class="form-control input-sm" type="number" id="daysBeforeEventToNotify" name="daysBeforeEventToNotify"
-                           required ng-model="ctrl.notification.daysBeforeEvent" />
+                           required ng-model="ctrl.notification.daysBeforeEvent" min="1" max="180"/>
                 </div>
             </div>
 
