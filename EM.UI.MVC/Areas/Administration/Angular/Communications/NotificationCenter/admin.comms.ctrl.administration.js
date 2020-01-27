@@ -25,10 +25,9 @@
         ];
 
         // Data load
-        vm.dataPager = function () {
-            var promise = notificationService.getAllNotifications();
-            return promise;
-        }
+        vm.dataSourcePromise = notificationService.getAllNotifications();
+        vm.dataSourcePromise.then(function (response) {
+        });
 
         // transforms the list page data after it has been received by the list page directive
         vm.dataTransformer = function (origData) {
