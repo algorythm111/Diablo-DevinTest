@@ -773,7 +773,8 @@
 
             vm.clearData = function () {
                 localStorage.removeItem("InteractiveReport-Construct");
-                delete window.opener.constructObj;
+                if(window.opener && window.opener.constructObj)
+                    delete window.opener.constructObj;
             }
 
             return {
@@ -1053,7 +1054,7 @@
             if (lsConstructObj) {
                 lsConstructObj = JSON.parse(lsConstructObj);
             }
-            var constructObj = window.opener.constructObj;
+            var constructObj = window.opener && window.opener.constructObj ? window.opener.constructObj : undefined;
             if (constructObj) {
                 localStorage.setItem("InteractiveReport-Construct", JSON.stringify(constructObj));
             }

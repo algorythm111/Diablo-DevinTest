@@ -13166,6 +13166,18 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         _customSaveState = newCustObj;
     }
 
+    var hideColumn = function (id, title) {
+        var state = getCustomSaveStateObj().customJqxState;
+        if (!Array.isArray(state.hiddencolumn)) {
+            state.hiddencolumn = [];
+        }
+        var column = state.hiddencolumn.filter(function (x) { return x.id === id; })[0];
+        if (!column) {
+            var item = { id: id, title: title, isshowcol: false };
+            state.hiddencolumn.push(item);
+        }
+    };
+
     var isColumnHidden = function (id) {
         var hiddencolumn = getCustomSaveStateObj().customJqxState.hiddencolumn || [];
         return hiddencolumn.some(function (x) {
@@ -13684,8 +13696,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 menu: false,
                 hidden: CustomJQX.isColumnHidden(columnId) || CustomJQX.isColumnDeleted(columnId),
 
-                // TODO for performance reason, custom cell formatting and agrregates must be set here, 
-                // at grid initialization
+                // TODO for performance reason, custom cell formatting, aggregates and filters
+                // must be set here, at grid initialization
                 //cellsformat: '',
                 //cellsrenderer: function (row, columnfield, value, defaulthtml, columnproperties) { },
                 //aggregates: [],
@@ -14027,7 +14039,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getDisplayedColumns: getDisplayedColumns,
         getHiddenColumns: getHiddenColumns,
         setColumnWidth: setColumnWidth,
-        getColumnWidth: getColumnWidth
+        getColumnWidth: getColumnWidth,
+        hideColumn: hideColumn
     };
 
 
