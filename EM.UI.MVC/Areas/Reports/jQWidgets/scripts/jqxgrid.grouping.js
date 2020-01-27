@@ -450,15 +450,17 @@ License: https://jqwidgets.com/license/
                     if (data.length == endindex) {
                         grouprecords[grouprecords.length - 1].isNotShowTotal = false;
                         break;
-                    }
-                    if (data[endindex].value) {
-                        if (Object.prototype.toString.call(data[endindex - 1].value[self.groups[i]]) === '[object Date]') {
-                            if (data[endindex].value[self.groups[i]].valueOf() != data[endindex - 1].value[self.groups[i]].valueOf()) {
+                    }                    
+                    if (data[endindex].value) { 
+                        var currEl = data[endindex].value[self.groups[i]];
+                        var prevEl = data[endindex - 1].value[self.groups[i]];
+                        if (Object.prototype.toString.call(prevEl) === '[object Date]') {
+                            if (currEl.valueOf() != prevEl.valueOf()) {
                                 grouprecords[grouprecords.length - 1].isNotShowTotal = false;
                                 break;
                             }
                         }
-                        else if (data[endindex].value[self.groups[i]] != data[endindex - 1].value[self.groups[i]]) {
+                        else if (currEl != prevEl) {
                             grouprecords[grouprecords.length - 1].isNotShowTotal = false;
                             break;
                         }

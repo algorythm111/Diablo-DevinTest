@@ -1658,11 +1658,14 @@ var subModuleG = (function (jqxGrid, window) {
         var pages_size = {};//example {page_number: rows_count}
         var count = 0;
         var page_number = 0;
+        var currEl, nextEl;
         for (var i = 0; i < rows.length - 1; i++) {
             count++;
             for (var j = 0; j < groupsname.length; j++) {
-                if (Object.prototype.toString.call(rows[i + 1].value[groupsname[j]]) === '[object Date]') {
-                    if (rows[i].value[groupsname[j]].valueOf() != rows[i + 1].value[groupsname[j]].valueOf()) {
+                currEl = rows[i].value[groupsname[j]];
+                nextEl = rows[i+1].value[groupsname[j]];
+                if (Object.prototype.toString.call(nextEl) === '[object Date]') {
+                    if (currEl.valueOf() != nextEl.valueOf()) {
                         pages_size[page_number++] = count;
                         if (i + 2 == rows.length) {
                             pages_size[page_number] = count;
@@ -1671,7 +1674,7 @@ var subModuleG = (function (jqxGrid, window) {
                         break;
                     }
                 }
-                else if (rows[i].value[groupsname[j]] != rows[i + 1].value[groupsname[j]]) {
+                else if (currEl != nextEl) {
                     pages_size[page_number++] = count;
                     if (i + 2 == rows.length) {
                         pages_size[page_number] = count;
