@@ -1857,7 +1857,7 @@ var subModuleG = (function (jqxGrid, window) {
         for (var i = 0; i < _gchkgroupheader.length; i++) {
             ctrls.grid.jqxGrid('sortby', _gchkgroupheader[i]["title"], _gchkgroupheader[i]["sorting"]);
         }
-
+        ctrls.grid.jqxGrid('beginupdate');
         for (var i = 0; i < _gchkgroupheader.length; i++) {
             if (_gchkgroupheader[i]["isgroup"] == true) {
                 var hiddenindex;
@@ -1880,7 +1880,7 @@ var subModuleG = (function (jqxGrid, window) {
 
             }
         }
-
+        ctrls.grid.jqxGrid('endupdate');
         if (chkcondforgroup !== undefined && chkcondforgroup == true) {
             subModuleJ.calcColWidth();
             subModuleJ.setTableHeaderAggr();
