@@ -657,117 +657,34 @@
                 .success(function (data, textStatus, jqXhr) {
                     me.isInitialized.initialized = true;
                     debugger
-                    var script = "var filterObj = " + JSON.stringify(filterObj) + "; var rptDefination = " + JSON.stringify(data) + "; ";
-                    me.createInteractivePopupWindow(data, [script]);
-                    //   reportPopupSvc.popUpInteractive(data, loaderUrl, me.report.name, [script]);
+                    me.createInteractivePopupWindow(data, filterObj);
                 });
             // } else {
             // return me.gateway.runReport("interactive", filterObj, me.responseAsByteArray);
             // }     
         };
 
-        me.createInteractivePopupWindow = function (data, scripts) {
-
+        me.createInteractivePopupWindow = function (data, filtersObj) {
+            var windowOptions = "top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no,width=" + screen.availWidth + ",height=" + screen.availHeight;
             var target = "_blank";
-            var w = window.open(loaderUrl,
-                target,
-                "top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no,width=" + screen.availWidth + ",height=" + screen.availHeight);
+            var w = window.open(loaderUrl, target, windowOptions);
 
             var ie = navigator.userAgent.indexOf("Trident") >= 0;
             debugger
-            var token = JSON.stringify(tokenSvc.getToken());
-            var url = JSON.stringify(saveInteractiveUrl);
-            var computedColumnUrl = JSON.stringify(customColumnUrl);
-            var deleteCustomColumnUrl = JSON.stringify(deleteuColumnUrl);
-            var validationUrl = JSON.stringify(formulaValidationUrl);
 
-            //var scriptText = "var textFile = null; " +
-            //     "var createTextFile = function(text){ " +
-            //     "    var textData = text.replace(/\\n/g, '\\r\\n');" +
-            //     "    var data = new Blob([textData], { type: 'text/plain' } ); " +
-            //     "    if(textFile !== null){ " +
-            //     "       window.URL.revokeObjectURL(textFile); " +
-            //     "    } " +
-            //     "    textFile = window.URL.createObjectURL(data); " +
-            //     "    return textFile; " +
-            //     "}; " +
-            //     "var msgLink = document.getElementById('viewErrors'); " +
-            //     "if(msgLink && errors){" +
-            //     "var errors = document.getElementById('errorMsgs');" +
-            //     "msgLink.href = createTextFile(errors.innerText); " +
-            //     "msgLink.style.display = 'block'; }";
+            data.reportTitle = me.report.name;
+            window.constructObj = {
+                data: data,
+                token: tokenSvc.getToken(),
+                url: saveInteractiveUrl,
+                computedColumnUrl: customColumnUrl,
+                deleteCustomColumnUrl: deleteuColumnUrl,
+                validationUrl: formulaValidationUrl,
+                subcategories: me.options.subcategories
+            };
+            window.filtersObj = filtersObj;
 
-            //// elements to load
-            //var div = w.document.createElement("div");
-            //// div.innerHTML = data;
-            ////console.log(data);
-            //var script = w.document.createElement("script");
-            //script.setAttribute("type", "text/javascript");
-            //script.text = scriptText;
-
-            //why it needs to be in the onload? onload function is executed once the new window content is completed.
-            //why IE needs a 'new' function? IE specific. Lots of answers can be found in stackoverflow.
-            //why the doc = w.document can't be outside the onload? Better not be. For some reason, IE sometimes has error creating the page.
-            // that is why the elements passing to appendChild() should be all inside the new function scope.
-            if (ie) {
-                w.onload = new function () {
-                    data.reportTitle = me.report.name;
-
-                    var scriptText = "interactiveReport.construct(" + JSON.stringify(data) + ", " + token + ", " + url + "," + computedColumnUrl + "," + deleteCustomColumnUrl + "," + validationUrl + "," + JSON.stringify(me.options.subcategories) + "); interactiveReport.init();";
-                    var doc = w.document;
-                    var initScript = w.document.createElement("script");
-                    initScript.setAttribute("type", "text/javascript");
-                    initScript.text = scriptText;
-                    // It keeps checking if doc state is ready and then appendChild. 
-                    // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
-                    var tid = setInterval(function () {
-                        if (doc.readyState !== 'complete') return;
-
-                        if (scripts && scripts.length > 0) {
-                            scripts.forEach(function (oneScript) {
-                                var bodyScript = w.document.createElement("script");
-                                bodyScript.setAttribute("type", "text/javascript");
-                                bodyScript.text = oneScript;
-                                doc.body.appendChild(bodyScript);
-                            });
-                        }
-
-                        doc.body.appendChild(initScript);
-                        // doc.body.appendChild(div);
-                        //doc.body.appendChild(script);
-                        clearInterval(tid);
-                    }, 1000);
-                }
-            }
-            else {
-                w.onload = function () {
-                    data.reportTitle = me.report.name;
-                    var scriptText = "interactiveReport.construct(" + JSON.stringify(data) + ", " + token + ", " + url + "," + computedColumnUrl + "," + deleteCustomColumnUrl + "," + validationUrl + "," + JSON.stringify(me.options.subcategories) + "); interactiveReport.init();";
-                    var doc = w.document;
-                    // doc.body.appendChild(div);
-                    // doc.body.appendChild(script);
-
-                    if (scripts && scripts.length > 0) {
-                        debugger
-                        scripts.forEach(function (oneScript) {
-                            var bodyScript = w.document.createElement("script");
-                            bodyScript.setAttribute("type", "text/javascript");
-                            bodyScript.text = oneScript;
-                            doc.body.appendChild(bodyScript);
-                        });
-                    }
-
-
-                    var initScript = w.document.createElement("script");
-                    initScript.setAttribute("type", "text/javascript");
-                    initScript.text = scriptText;
-                    doc.body.appendChild(initScript);
-
-
-                };
-            }
             w.focus();
-            // return false;
         };
 
         me.runInteractiveReportV1 = function () {
