@@ -1661,7 +1661,17 @@ var subModuleG = (function (jqxGrid, window) {
         for (var i = 0; i < rows.length - 1; i++) {
             count++;
             for (var j = 0; j < groupsname.length; j++) {
-                if (rows[i].value[groupsname[j]] != rows[i + 1].value[groupsname[j]]) {
+                if (Object.prototype.toString.call(rows[i + 1].value[groupsname[j]]) === '[object Date]') {
+                    if (rows[i].value[groupsname[j]].valueOf() != rows[i + 1].value[groupsname[j]].valueOf()) {
+                        pages_size[page_number++] = count;
+                        if (i + 2 == rows.length) {
+                            pages_size[page_number] = count;
+                        }
+                        count = 0;
+                        break;
+                    }
+                }
+                else if (rows[i].value[groupsname[j]] != rows[i + 1].value[groupsname[j]]) {
                     pages_size[page_number++] = count;
                     if (i + 2 == rows.length) {
                         pages_size[page_number] = count;

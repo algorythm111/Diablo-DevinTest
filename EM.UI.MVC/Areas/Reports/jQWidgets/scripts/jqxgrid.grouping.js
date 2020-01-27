@@ -441,8 +441,8 @@ License: https://jqwidgets.com/license/
             var visualRows = 0;
 
 
-            if (!withTotalForLastGroupInPage) {
-                if (typeof grouprecords[grouprecords.length - 1] != "undefined" && typeof grouprecords[grouprecords.length - 1].isNotShowTotal != "undefined") {
+            if (withTotalForLastGroupInPage == false) {
+                if (typeof grouprecords[grouprecords.length - 1] != "undefined") {
                     grouprecords[grouprecords.length - 1].isNotShowTotal = true;
                 }
 
@@ -452,7 +452,13 @@ License: https://jqwidgets.com/license/
                         break;
                     }
                     if (data[endindex].value) {
-                        if (data[endindex].value[self.groups[i]] != data[endindex - 1].value[self.groups[i]]) {
+                        if (Object.prototype.toString.call(data[endindex - 1].value[self.groups[i]]) === '[object Date]') {
+                            if (data[endindex].value[self.groups[i]].valueOf() != data[endindex - 1].value[self.groups[i]].valueOf()) {
+                                grouprecords[grouprecords.length - 1].isNotShowTotal = false;
+                                break;
+                            }
+                        }
+                        else if (data[endindex].value[self.groups[i]] != data[endindex - 1].value[self.groups[i]]) {
                             grouprecords[grouprecords.length - 1].isNotShowTotal = false;
                             break;
                         }
