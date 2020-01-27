@@ -247,6 +247,13 @@
                 return;
             }
 
+            if (eventLookup[vm.notification.workflowItem.id].itemCodeTypeId === 2 && (vm.notification.daysBeforeEvent > 180 || vm.notification.daysBeforeEvent < 1)) {
+                alert.message = "Days before event needs to be between 1 and 180 days.";
+                modalAlertService.addNewAlert(alert);
+                validationService.setFormDirty($scope.notificationEditForm);
+                return;
+            }
+
             // fill in descriptions on a couple items we already have IDs for
             vm.notification.workflowItem.codeDescription = eventLookup[vm.notification.workflowItem.id].codeDescription;
             vm.notification.workflowItem.itemCodeTypeId = eventLookup[vm.notification.workflowItem.id].itemCodeTypeId;

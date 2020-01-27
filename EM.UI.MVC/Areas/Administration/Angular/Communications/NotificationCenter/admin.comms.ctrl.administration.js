@@ -26,8 +26,6 @@
 
         // Data load
         vm.dataSourcePromise = notificationService.getAllNotifications();
-        vm.dataSourcePromise.then(function (response) {
-        });
 
         // transforms the list page data after it has been received by the list page directive
         vm.dataTransformer = function (origData) {
