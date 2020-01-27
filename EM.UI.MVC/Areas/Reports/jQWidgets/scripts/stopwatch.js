@@ -142,4 +142,3 @@ var StopWatch = (function () {
 
     return StopWatch;
 }());
-export { StopWatch };

@@ -145,64 +145,64 @@
             <div class="sty_popbox">
                 <div id="gt_div3">
                     <div class="sty_font_size" id="gt_div0">
-                    <div class="sty_font_label"><input type="text" class="" id="gt_name_input" /></div>
+                        <div class="sty_font_label"><input type="text" class="" id="gt_name_input" /></div>
                     </div>
                     <div class="sty_font_size" id="gt_div4">
-                    <div class="sty_font_label">
-                        <div>Font:</div>
-                        <div>
-                            <div id="gt_jqxfontdropdown" style="float:left;"></div>
-                            <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontName" value="Default" /></div>
+                        <div class="sty_font_label">
+                            <div>Font:</div>
+                            <div>
+                                <div id="gt_jqxfontdropdown" style="float:left;"></div>
+                                <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontName" value="Default" /></div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="sty_font_ctrl">
-                        <div>Size:</div>
-                        <div>
-                            <div id="gt_jqxsizedropdown" style="float:left;"></div>
-                            <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontSize" value="Default" /></div>
+                        <div class="sty_font_ctrl">
+                            <div>Size:</div>
+                            <div>
+                                <div id="gt_jqxsizedropdown" style="float:left;"></div>
+                                <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontSize" value="Default" /></div>
+                            </div>
                         </div>
-                    </div>
                     </div>
                     <div class="sty_font_size" id="gt_div1">
-                    <div class="sty_colorpicker">
-                        <div>Font Color:</div>
-                        <div>
-                            <div id="gt_fontdropDownButton" style="float:left;">
-                                <div style="padding: 3px;z-index:3500;">
-                                <div id="gt_jqxfontcolor"></div>
+                        <div class="sty_colorpicker">
+                            <div>Font Color:</div>
+                            <div>
+                                <div id="gt_fontdropDownButton" style="float:left;">
+                                    <div style="padding: 3px;z-index:3500;">
+                                        <div id="gt_jqxfontcolor"></div>
+                                    </div>
                                 </div>
+                                <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontColor" value="Default" /></div>
                             </div>
-                            <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontColor" value="Default" /></div>
                         </div>
-                    </div>
-                    <div class="sty_colorpicker side_r">
-                        <div>Background Color:</div>
-                        <div>
-                            <div id="gt_backcdropDownButton" style="float:left;">
-                                <div style="padding: 3px;z-index:3500;">
-                                <div id="gt_jqxbackgroundcolor"></div>
+                        <div class="sty_colorpicker side_r">
+                            <div>Background Color:</div>
+                            <div>
+                                <div id="gt_backcdropDownButton" style="float:left;">
+                                    <div style="padding: 3px;z-index:3500;">
+                                        <div id="gt_jqxbackgroundcolor"></div>
+                                    </div>
                                 </div>
+                                <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoBackColor" value="Default" /></div>
                             </div>
-                            <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoBackColor" value="Default" /></div>
                         </div>
                     </div>
-                    </div>
                     <div class="sty_font_size">
-                    <div class="sty_bold_box">
-                        <div> <input type="button" class="btnSquare" id="gt_btnBold" value="B" /> <input type="button" class="btnSquare" id="gt_btnItalic" value="I" /> <input type="button" class="btnSquare" id="gt_btnunderline" value="U" /></div>
-                    </div>
-                    </div>
-                    <div class="sty_font_size">
-                    <div class="sty_preview_box">
-                        <div>
-                            <div id="gt_divpreviewtext">Preview</div>
+                        <div class="sty_bold_box">
+                            <div> <input type="button" class="btnSquare" id="gt_btnBold" value="B" /> <input type="button" class="btnSquare" id="gt_btnItalic" value="I" /> <input type="button" class="btnSquare" id="gt_btnunderline" value="U" /></div>
                         </div>
                     </div>
+                    <div class="sty_font_size">
+                        <div class="sty_preview_box">
+                            <div>
+                                <div id="gt_divpreviewtext">Preview</div>
+                            </div>
+                        </div>
                     </div>
                     <div class="sty_font_size">
-                    <div style="float:right; margin-top:10px; margin-bottom:10px;">
-                        <div> <input type="button" id="gt_btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="gt_btncancelstyle" value="Cancel" /></div>
-                    </div>
+                        <div style="float:right; margin-top:10px; margin-bottom:10px;">
+                            <div> <input type="button" id="gt_btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="gt_btncancelstyle" value="Cancel" /></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -771,6 +771,11 @@
                 console.log('End report initialization : ' + new Date().toLocaleString());
             }
 
+            vm.clearData = function () {
+                localStorage.removeItem("InteractiveReport-Construct");
+                delete window.opener.constructObj;
+            }
+
             return {
                 logTimeStart: function () {
                     return vm.logTimeStart();
@@ -875,6 +880,7 @@
                         }
                         saveReportToDB(createNew);
                         vm.saveCount = vm.saveCount + 1;
+                        vm.clearData();
                     }
                     else {
                         vm.clearAlerts();
@@ -884,13 +890,13 @@
                     }
 
                 },
-                init: function () {
-                    vm.reportData = rptDefination;
+                init: function (data) {
+                    vm.reportData = data;
                     vm.clearAlerts();
                     vm.logTimeStart();
 
                     try {
-                        if (rptDefination.ReportData == null || rptDefination.ReportData == undefined) {
+                        if (vm.reportData.ReportData == null || vm.reportData.ReportData == undefined) {
                             $('.modalbox').hide();
                             $('#jqxWidget').remove();
                             $('#rptFooter').remove();
@@ -898,7 +904,7 @@
                             $('#errors').html('<h3 class="errorhandle">This report has no data.</h3>');
                         }
                         else
-                            CustomJQX.initReport({ data: rptDefination });
+                            CustomJQX.initReport({ data: vm.reportData });
                     }
                     catch (e) {
                         $('.modalbox').hide();
@@ -1037,8 +1043,24 @@
 
         })();
 
-                                                                                                                        // interactiveReport.checkReportAvailability();
+        // interactiveReport.checkReportAvailability();
 
+    </script>
+    <script type="text/javascript">
+        (function () {
+            var lsConstructObj = localStorage.getItem("InteractiveReport-Construct");
+            if (lsConstructObj) {
+                lsConstructObj = JSON.parse(lsConstructObj);
+            }
+            var constructObj = window.opener.constructObj;
+            if (constructObj) {
+                localStorage.setItem("InteractiveReport-Construct", JSON.stringify(constructObj));
+            }
+            var currentConstructObj = !!constructObj ? constructObj : !!lsConstructObj ? lsConstructObj : {};
+
+            interactiveReport.construct(currentConstructObj.data, currentConstructObj.token, currentConstructObj.url, currentConstructObj.computedColumnUrl, currentConstructObj.deleteCustomColumnUrl, currentConstructObj.validationUrl, currentConstructObj.subcategories);
+            interactiveReport.init(currentConstructObj.data);
+        })();
     </script>
 </body>
 </html>
