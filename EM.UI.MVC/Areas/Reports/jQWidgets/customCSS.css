@@ -674,9 +674,9 @@ jqx-grid-cell span {
 #jqxWidget {
     width: 99%;
     padding: 0px;
+    height: 100%;
     margin: 0px auto;
     overflow: auto;
-    height: 495px;
     border: 1px solid;
 }
 
