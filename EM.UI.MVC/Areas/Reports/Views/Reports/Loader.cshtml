@@ -901,6 +901,7 @@
                             CustomJQX.initReport({ data: rptDefination });
                     }
                     catch (e) {
+                        console.log(e);
                         $('.modalbox').hide();
                         $('#jqxWidget').remove();
                         $('img').remove();
