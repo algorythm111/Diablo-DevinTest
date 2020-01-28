@@ -1236,8 +1236,10 @@ var subModuleG = (function (jqxGrid, window) {
                 return { id: x.datafield, title: x.displaytext };
             });
 
-            var renderer = function (index, label, value) {
-                if (CustomJQX.getreportColumns().some(x => x.datafield === value && !x.showonreport)) {
+            var renderer = function(index, label, value) {
+                if (CustomJQX.getreportColumns().some(function(x) {
+                    return x.datafield === value && !x.showonreport;
+                })) {
                     return '<i>' + label + '</i>';
                 }
                 return label;
