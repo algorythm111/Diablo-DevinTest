@@ -2930,7 +2930,7 @@ namespace EM.Entities.Repositories
                     BeginPPDate = trx.ESPP_PURCHASE_PERIOD.PERIODBEGINDATE,
                     BeginOPDate = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE,
                     // TODO Capture enrollment date
-                    EnrollmentDate = new DateTime(2000, 1, 1)
+                    EnrollmentDate = (DateTime?)null
                 });
 
             var grantQry = context.BS__EMS_STOCK_OPTION_EXERCISES
@@ -3982,7 +3982,7 @@ namespace EM.Entities.Repositories
             // get grant date if ESPP lot
             var esppSrc = _lsEnumTranslator.TranslateLotSource(LotSource.ESPP);
             bool is423Qualified = !string.IsNullOrEmpty(qualified423Plan) &&
-                qualified423Plan.StartsWith("y", StringComparison.OrdinalIgnoreCase);
+                !qualified423Plan.StartsWith("n", StringComparison.OrdinalIgnoreCase);
             if (transaction.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == esppSrc &&
                 grantDateDefinition.HasValue &&
                 is423Qualified)
@@ -4028,7 +4028,8 @@ namespace EM.Entities.Repositories
                 transaction.FULFILLDATETIME.Value >= qdFromPurchaseDate;
             if (isQualifiedDisposition)
             {
-                // Transaction Sale resulted in Qualifying Disposition. Stop
+                // Transaction Sale resulted in Qualifying Disposition
+                // TODO we may still need to capture ESPP qualifying disposition. Confirm with Brad
                 return;
             }
 
@@ -4038,10 +4039,9 @@ namespace EM.Entities.Repositories
                 case "espp":
                     var newEsppDD = new ESPPDisposition
                     {
-                        // TODO confirm its sale initiation rather than sale completion date
                         // TODO populate DispositionPurchaseLot
                         // TODO SaveEsppDisposition runs in transaction. This may require us to change the process
-                        DispositionDate = transaction.DATETIMECREATED,
+                        DispositionDate = transaction.FULFILLDATETIME.GetValueOrDefault(),
                         DispositionPrice = transaction.SALEPRICE,
                         Shares = transaction.SHARESFILLED.GetValueOrDefault(),
                         DispositionType = ESPPDispositionType.Sale,
@@ -4065,8 +4065,7 @@ namespace EM.Entities.Repositories
                 case "iso":
                     var newIsoDD = new ISODisqualifyingDisposition
                     {
-                        // TODO confirm its sale initiation rather than sale completion date
-                        DispositionDate = transaction.DATETIMECREATED,
+                        DispositionDate = transaction.FULFILLDATETIME.GetValueOrDefault(),
                         MarketPriceOnDispositionDate = transaction.SALEPRICE.GetValueOrDefault(),
                         SharesDisposed = transaction.SHARESFILLED.GetValueOrDefault(),
                         Source = DispositionSource.Sale,
@@ -4077,7 +4076,6 @@ namespace EM.Entities.Repositories
                         grantId.GetValueOrDefault().ToInt(),
                         transaction.LASTMODUSERID.ToInt(),
                         newIsoDD);
-                    // TODO call above will not return new iso dd id because underlying sp does not expose it
                     break;
 
                 default:
@@ -4091,8 +4089,6 @@ namespace EM.Entities.Repositories
                 // TODO what to do??
                 return;
             }
-
-            // TODO update sale transaction record dd id. may not be possible due to iso dd sp limitations
         }
         #endregion
 

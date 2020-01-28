@@ -712,7 +712,6 @@ namespace EM.Tests.RepositoryTests
                     ACQUISITIONSOURCE = "OptionExercise",
                     COMPANYID = 2
                 },
-                DATETIMECREATED = new DateTime(2020, 1, 1),
                 FULFILLDATETIME = new DateTime(2020, 1, 1),
                 LASTMODUSERID = 1,
                 SALEPRICE = 100,
@@ -746,7 +745,7 @@ namespace EM.Tests.RepositoryTests
                 grantId,
                 transaction.LASTMODUSERID.GetValueOrDefault().ToInt(),
                 Arg.Is<ISODisqualifyingDisposition>(dd =>
-                    dd.DispositionDate == transaction.DATETIMECREATED &&
+                    dd.DispositionDate == transaction.FULFILLDATETIME.GetValueOrDefault() &&
                     dd.MarketPriceOnDispositionDate == transaction.SALEPRICE.GetValueOrDefault() &&
                     dd.SharesDisposed == transaction.SHARESFILLED.GetValueOrDefault() &&
                     dd.Source == DispositionSource.Sale
@@ -770,7 +769,6 @@ namespace EM.Tests.RepositoryTests
                     ACQUISITIONSOURCE = "OptionExercise",
                     COMPANYID = 2
                 },
-                DATETIMECREATED = new DateTime(2020, 1, 1),
                 FULFILLDATETIME = new DateTime(2020, 1, 1),
                 LASTMODUSERID = 1,
                 SALEPRICE = 100,
