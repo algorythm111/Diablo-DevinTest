@@ -13643,8 +13643,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
         var gridWidth = $('#jqxWidget').width() - 30;
         var colWidth = gridWidth / CustomJQX.getDisplayedColumns().length;
-        var gridHeight = $(window).height() - 225; // for integration
-        // var gridHeight = $(window).height() - 160; // for development
 
         var cellsrenderer = function (row, column, value, defaulthtml, columnproperties) {
             if (column != null && typeof column != 'object' && value != null) {
@@ -13761,7 +13759,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 statusbarheight: 70,
                 columns: columns,
                 ready: function () {
-                    $('#jqxWidget').height(gridHeight);
                 }
             });
         }
