@@ -20,12 +20,12 @@ var subModuleG = (function (jqxGrid, window) {
         },
         {
             id: "menuColumns", html: "<div class='sublevel'>Columns</div>", items: [
-                { html: "<div id='divShow'>Customize Columns</div>" },
-                { html: "<div id='divHide'>Hide Column</div>" },
-                { html: "<div id='divDeleteCol'>Delete Column</div>" },
-                { html: "<div id='divComputedColumn'>New Computed Column</div>" },
-                { html: "<div id='divEditComputedColumn'>Edit Computed Column</div>" },
-                { html: "<div id='divDNRV'>Do Not Repeat Values</div>" }
+                { id: "menuCustomizeColumns", html: "<div id='divShow'>Customize Columns</div>" },
+                { id: "menuHideColumn", html: "<div id='divHide'>Hide Column</div>" },
+                { id: "menuDeleteColumn", html: "<div id='divDeleteCol'>Delete Column</div>" },
+                { id: "menuComputedColumn", html: "<div id='divComputedColumn'>New Computed Column</div>" },
+                { id: "menuEditComputedColumn", html: "<div id='divEditComputedColumn'>Edit Computed Column</div>" },
+                { id: "menuDoNotRepeat", html: "<div id='divDNRV'>Do Not Repeat Values</div>" }
             ]
         },
         {
@@ -792,6 +792,7 @@ var subModuleG = (function (jqxGrid, window) {
                 checkShowHideState(CustomJQX.columnheadercell);
 
                 jqxGridMenu.jqxMenu('disable', 'menuAggregationGroup', CustomJQX.columnheaderindex === 1);
+                jqxGridMenu.jqxMenu('disable', 'menuHideColumn', CustomJQX.getDisplayedColumns().length < 2);
             }
             else {
                 if (headercontext !== undefined) {
@@ -826,6 +827,7 @@ var subModuleG = (function (jqxGrid, window) {
                     jqxGridMenu.jqxMenu('open', leftpos + scrollLeft, top);
 
                     jqxGridMenu.jqxMenu('disable', 'menuAggregationGroup', CustomJQX.columnheaderindex === 1);
+                    jqxGridMenu.jqxMenu('disable', 'menuHideColumn', CustomJQX.getDisplayedColumns().length < 2);
                 }
                 else {
                     jqxEmptyGridMenu.jqxMenu({ clickToOpen: true });
@@ -1155,6 +1157,8 @@ var subModuleG = (function (jqxGrid, window) {
             _initListBox(ctrls.dc_lbSelectedCols, displayedColumns, ctrls);
             ctrls.dc_lbHiddenCols.jqxListBox('clearFilter');
             ctrls.dc_lbSelectedCols.jqxListBox('clearFilter');
+            var items = ctrls.dc_lbSelectedCols.jqxListBox('getItems');
+            ctrls.dc_btnOk.jqxButton({ disabled: !items.length });
         });
 
         ctrls.dc_window.on('open', function (event) {
