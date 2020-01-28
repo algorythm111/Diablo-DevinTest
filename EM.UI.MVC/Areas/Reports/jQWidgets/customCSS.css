@@ -672,12 +672,13 @@ jqx-grid-cell span {
 }
 
 #jqxWidget {
-    width: 99%;
+    width: 100%;
     padding: 0px;
-    height: 100%;
     margin: 0px auto;
     overflow: auto;
     border: 1px solid;
+    height: calc(100vh - 85px);
+    max-height: 100%;
 }
 
 body {
