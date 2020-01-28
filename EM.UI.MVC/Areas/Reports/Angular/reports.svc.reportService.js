@@ -664,13 +664,14 @@
             // }     
         };
 
-        me.createInteractivePopupWindow = function (data, filtersObj) {
-            var windowOptions = "top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no,width=" + screen.availWidth + ",height=" + screen.availHeight;
+        me.createInteractivePopupWindow = function(data, filtersObj) {
+            var windowWidth = screen.availWidth - 20;
+            var windowHeight = screen.availHeight - 100;
+            var windowOptions = "left=20,top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no,width=" + windowWidth + ",height=" + windowHeight;
             var target = "_blank";
             var w = window.open(loaderUrl, target, windowOptions);
 
-            var ie = navigator.userAgent.indexOf("Trident") >= 0;
-            debugger
+            debugger; // eslint-disable-line
 
             data.reportTitle = me.report.name;
             window.constructObj = {
