@@ -1541,8 +1541,8 @@ namespace EM.Entities.Repositories
             List<int> partnerIds = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, companyId).PartnerIds;
 
             List<ActivationNoticeTypeTemplate> result = null;
-            //onoarding may not be activated to same company via multiple partners
-            if (partnerIds.Count() == 1)
+            //onoarding should not be activated to same company via multiple partners
+            if (partnerIds != null && partnerIds.Count() == 1)
             {
                 result = context.PARTINT_NOTIFICATIONS
                .Include(p => p.NOTIFICATION_TYPE_TEMPLATE)
@@ -1558,7 +1558,7 @@ namespace EM.Entities.Repositories
                    }).OrderBy(a => a.templatecode).ToList();
             }
 
-            return !result.Any() ? new List<ActivationNoticeTypeTemplate>() : result;
+            return result ?? new List<ActivationNoticeTypeTemplate>();
         }
 
         public List<ActivationNoticeRecipients> GetActivationNoticeRecipients(int companyId, int roleId, int typeTemplateId)
