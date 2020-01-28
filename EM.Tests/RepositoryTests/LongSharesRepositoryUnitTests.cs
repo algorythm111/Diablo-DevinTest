@@ -1,10 +1,12 @@
-﻿using EM.BusinessLogic.ESPP;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Orders;
 using EM.BusinessLogic.Transactions;
+using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.LongShares;
 using EM.Entities;
 using EM.Entities.Helpers;
@@ -482,7 +484,8 @@ namespace EM.Tests.RepositoryTests
              */
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
-                null, new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac, dispositionsRepository, awardRepository);
+                null, new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac,
+                dispositionsRepository, awardRepository, new ESPPEnumTranslator());
             return uut;
         }
 
@@ -514,7 +517,8 @@ namespace EM.Tests.RepositoryTests
              */
             var uut = Substitute.ForPartsOf<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
-                null, new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac, esppDispRepsitory, awardRepository);
+                null, new AwardEnumTranslator(), null, null, null, null, orderRepository,
+                lsUpdFac, esppDispRepsitory, awardRepository, new ESPPEnumTranslator());
             return uut;
         }
 
@@ -696,7 +700,7 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("Category", "Unit")]
-        public void ProcessLongShareSaleDispositions()
+        public void ProcessLongShareSaleDispositions_DD_ISO()
         {
             // arrange
             var transaction = new EMS_LONG_SHARES_TRANSACTION
@@ -715,6 +719,9 @@ namespace EM.Tests.RepositoryTests
                 SHARESFILLED = 1000,
                 SHARESREQUESTED = 2000
             };
+            int grantId = 1;
+            AwardType grantTypeCode = AwardType.ISO;
+            DateTime grantDate = new DateTime(2019, 12, 1);
 
             // sub
             var awardSub = Substitute.For<IAwardRepository>();
@@ -722,19 +729,80 @@ namespace EM.Tests.RepositoryTests
             var uut = CreateLongSharesRepoPartialMock(awardRepository: awardSub, esppDispRepsitory: esppDispSub);
 
             // act
-            uut.ProcessLongShareSaleDispositions(transaction);
+            uut.ProcessLongShareSaleDispositions(
+                transaction,
+                grantId,
+                grantTypeCode,
+                grantDate,
+                null,
+                null,
+                null,
+                null,
+                null);
 
             // assert
             awardSub.Received().CreateISODisqualifyingDisposition(
                 transaction.EMS_LONG_SHARES_LOT.COMPANYID.GetValueOrDefault().ToInt(),
-                Arg.Any<int>(),
+                grantId,
                 transaction.LASTMODUSERID.GetValueOrDefault().ToInt(),
                 Arg.Is<ISODisqualifyingDisposition>(dd =>
                     dd.DispositionDate == transaction.DATETIMECREATED &&
                     dd.MarketPriceOnDispositionDate == transaction.SALEPRICE.GetValueOrDefault() &&
                     dd.SharesDisposed == transaction.SHARESFILLED.GetValueOrDefault() &&
-                    dd.Source == BusinessLogic.Transactions.Enums.DispositionSource.Sale
+                    dd.Source == DispositionSource.Sale
                 ));
+            esppDispSub.DidNotReceive().SaveEsppDisposition(Arg.Any<int>(), Arg.Any<ESPPDisposition>());
+        }
+
+        [Theory]
+        [InlineData(AwardType.ISO, 2015, 1, 1)]
+        [InlineData(AwardType.NQSO, 2019, 12, 1)]
+        [Trait("Category", "Unit")]
+        public void ProcessLongShareSaleDispositions_QD_or_NonISO(AwardType grantTypeCode, int grantYear, int grantMonth, int grantDay)
+        {
+            // arrange
+            var transaction = new EMS_LONG_SHARES_TRANSACTION
+            {
+                STATUS = "Completed",
+                EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT
+                {
+                    LOTDATE = new DateTime(2018, 12, 31),
+                    ACQUISITIONSOURCE = "OptionExercise",
+                    COMPANYID = 2
+                },
+                DATETIMECREATED = new DateTime(2020, 1, 1),
+                FULFILLDATETIME = new DateTime(2020, 1, 1),
+                LASTMODUSERID = 1,
+                SALEPRICE = 100,
+                SHARESFILLED = 1000,
+                SHARESREQUESTED = 2000
+            };
+            int grantId = 1;
+            DateTime grantDate = new DateTime(grantYear, grantMonth, grantDay);
+
+            // sub
+            var awardSub = Substitute.For<IAwardRepository>();
+            var esppDispSub = Substitute.For<IESPPDispositionsRepository>();
+            var uut = CreateLongSharesRepoPartialMock(awardRepository: awardSub, esppDispRepsitory: esppDispSub);
+
+            // act
+            uut.ProcessLongShareSaleDispositions(
+                transaction,
+                grantId,
+                grantTypeCode,
+                grantDate,
+                null,
+                null,
+                null,
+                null,
+                null);
+
+            // assert
+            awardSub.DidNotReceive().CreateISODisqualifyingDisposition(
+                Arg.Any<int>(),
+                Arg.Any<int>(),
+                Arg.Any<int>(),
+                Arg.Any<ISODisqualifyingDisposition>());
             esppDispSub.DidNotReceive().SaveEsppDisposition(Arg.Any<int>(), Arg.Any<ESPPDisposition>());
         }
     }
