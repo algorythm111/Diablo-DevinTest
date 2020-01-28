@@ -545,6 +545,8 @@
             vm.promise;
             vm.computedColumnCtrls;
 
+            vm.sw = new StopWatch();
+
             function saveReportToDB(createNew) {
 
                 CustomJQX.setDefaultState()
@@ -765,10 +767,10 @@
             };
 
             vm.logTimeStart = function () {
-                console.log('Start report initialization : ' + new Date().toLocaleString());
+                vm.sw.start(function() { console.info('Report Initialization [Start]')});
             }
             vm.logTimeEnd = function () {
-                console.log('End report initialization : ' + new Date().toLocaleString());
+                vm.sw.stop(function() { console.info('Report Initialization [End]', vm.sw.toString())});
             }
 
             vm.clearData = function () {
