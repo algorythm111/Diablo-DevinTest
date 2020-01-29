@@ -924,24 +924,17 @@ var subModuleG = (function (jqxGrid, window) {
                 //  $('#divComputedColumn').parent().css('display', 'block');
             }
         }
-    }
+    };
 
     var _selectgridcell = function (col) {
-        // $('#grid').jqxGrid('clearselection'); // commented on 12 April 2019 for do not repeat issue.
         if (col) {
-            if (previousselectedcell == "") {
-                previousselectedcell = col;
-                $("div").find("[data-col^='" + col + "-']").css({ 'background-color': '#0077BE', 'color': '#fff' });
-                // $("#grid").jqxGrid('hideloadelement')
+            if (previousselectedcell && previousselectedcell !== "") {
+                $("div[data-col^='" + previousselectedcell + "-']").css({ 'background-color': '', 'color': '' });
             }
-            else {
-                $("div").find("[data-col^='" + previousselectedcell + "-']").css({ 'background-color': '', 'color': '' });
-                previousselectedcell = col;
-                $("div").find("[data-col^='" + col + "-']").css({ 'background-color': '#0077BE', 'color': '#fff' });
-                // $("#grid").jqxGrid('hideloadelement')
-            }
+            $("div[data-col^='" + col + "-']").css({ 'background-color': '#0077BE', 'color': '#fff' });
+            previousselectedcell = col;
         }
-    }
+    };
 
     ////////// Report header change event for text/////////////////////
     var _onChangeText = function (val, tid) {
