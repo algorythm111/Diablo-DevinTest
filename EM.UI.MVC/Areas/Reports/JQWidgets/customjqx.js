@@ -11203,17 +11203,18 @@ var subModuleJ = (function (jqxGrid, window) {
                 return tObj;
                 break;
         }
-    }
+    };
 
     var setSavedAggregation = function (ctrls, arr) {
-        var t0 = new Date();
+        console.time('setSavedAggregation');
+
         ctrls.grid.jqxGrid('beginupdate');
         $.each(arr, function (index, value) {
             _setAggregateGrid(ctrls, value);
         });
         ctrls.grid.jqxGrid('endupdate');
-        var t1 = new Date();
-        console.log('setSavedAggregation took ' + (t1 - t0) + ' milliseconds');
+
+        console.timeEnd('setSavedAggregation');
     };
 
     var openEditComputedColumn = function (ctrls) {
@@ -13145,6 +13146,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         var sortinggrouping = getCustomSaveStateObj().customJqxState.sortinggrouping || [];
         return sortinggrouping.filter(function (x) {
             return x.isgroup;
+        }).sort(function (a, b) {
+            return a.position - b.position;
         }).map(function (x) {
             return x.title;
         });
@@ -13629,13 +13632,12 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             };
         });
 
-        // initialize jqxGrid
-        if (isfirstload) {
-            _UIControls.grid.jqxGrid({
+        var gridOptions = isfirstload ?
+            {
                 width: '99%',
                 autowidth: true, //autowidth: false
-                rowsheight: 15,
-                columnsheight: 30,
+                rowsheight: 22,
+                columnsheight: 40,
                 columnsresize: true, // added for resizing columns width
                 autoheight: false,//autoheight: false
                 autoshowloadelement: true,
@@ -13668,43 +13670,59 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 groups: CustomJQX.getGroups(),
                 ready: function () {
                 }
-            });
-        }
-        else {
-            _UIControls.grid.jqxGrid({
+            } :
+            {
                 autorowheight: false,
                 autoheight: false,
                 source: dataAdapter,
                 columns: columns
-            });
-        }
+            };
+
+        // initialize jqxGrid
+        console.time('jqxGrid.ctor');
+        _UIControls.grid.jqxGrid(gridOptions);
+        console.timeEnd('jqxGrid.ctor');
+
         $("#grid div[title='previous']").jqxButton({ disabled: true });
+
         _UIControls.grid.jqxGrid('showloadelement');
-
         setTimeout(function () {
-            var sw = new StopWatch();
-            sw.start(function() { console.info('Report Сustomization [Start]')});
+            console.time('Report Customization');
 
+            console.time('  customFormatting');
             subModuleG.customFormatting(_UIControls);
-            console.info('- Custom Formatting', sw.toString());
+            console.timeEnd('  customFormatting');
+
+            console.time('  _applyPBbygroup');
             subModuleG._applyPBbygroup(_UIControls);
-            console.info('- Apply PageBreaks', sw.toString());
+            console.timeEnd('  _applyPBbygroup');
+
+            console.time('  autoheight');
             _UIControls.grid.jqxGrid({ autorowheight: true, autoheight: true });
-            console.info('- jqxGrid Initialization', sw.toString());
+            console.timeEnd('  autoheight');
+
+            console.time('  checkShowHideDetails');
             subModuleG.checkShowHideDetails(_UIControls);
-            console.info('- Check ShowHide Details', sw.toString());
+            console.timeEnd('  checkShowHideDetails');
+
+            console.time('  setWidthGroupTotal');
             subModuleJ.setWidthGroupTotal();
-            console.info('- Set Width Group Total', sw.toString());
+            console.timeEnd('  setWidthGroupTotal');
+
+            console.time('  initGrandTotalConfig');
             subModuleJ.initGrandTotalConfig();
-            console.info('- Init Grand Total Config', sw.toString());
+            console.timeEnd('  initGrandTotalConfig');
+
+            console.time('  Change columns width');
             $.each(CustomJQX.getCustomSaveStateObj().customJqxState.columnwidth, function (i, x) {
                 _UIControls.grid.jqxGrid('setcolumnproperty', x.id, 'width', x.width);
             });
-            console.info('- Change columns width', sw.toString());
+            console.timeEnd('  Change columns width');
+
             _UIControls.grid.jqxGrid('hideloadelement');
-            console.info('- Hide elements', sw.toString());
-            sw.stop(function() { console.info('Report Сustomization [End]', sw.toString())});
-        }, 10);
+
+            console.timeEnd('Report Customization');
+        });
 
         _UIControls.grid.on("columnresized", function (event) {
             // save column width

@@ -545,8 +545,6 @@
             vm.promise;
             vm.computedColumnCtrls;
 
-            vm.sw = new StopWatch();
-
             function saveReportToDB(createNew) {
 
                 CustomJQX.setDefaultState()
@@ -766,26 +764,13 @@
                     container.innerHTML = "";
             };
 
-            vm.logTimeStart = function () {
-                vm.sw.start(function() { console.info('Report Initialization [Start]')});
-            }
-            vm.logTimeEnd = function () {
-                vm.sw.stop(function() { console.info('Report Initialization [End]', vm.sw.toString())});
-            }
-
             vm.clearData = function () {
                 localStorage.removeItem("InteractiveReport-Construct");
-                if(window.opener && window.opener.constructObj)
+                if (window.opener && window.opener.constructObj)
                     delete window.opener.constructObj;
             }
 
             return {
-                logTimeStart: function () {
-                    return vm.logTimeStart();
-                },
-                logTimeEnd: function () {
-                    return vm.logTimeEnd();
-                },
                 clearAlerts: function () {
                     vm.clearAlerts();
                 },
@@ -896,7 +881,8 @@
                 init: function (data) {
                     vm.reportData = data;
                     vm.clearAlerts();
-                    vm.logTimeStart();
+
+                    console.time('Report Initialization');
 
                     try {
                         if (vm.reportData.ReportData == null || vm.reportData.ReportData == undefined) {
@@ -917,7 +903,7 @@
                         $('#errors').html('<h3 class="errorhandle">Something went wrong!! Please try again...</h3>');
                     }
 
-                    vm.logTimeEnd();
+                    console.timeEnd('Report Initialization');
                 },
                 generateComputedColumn: function (def, ctrls) {
                     generateComputedColumn(def, ctrls);
