@@ -1698,7 +1698,7 @@ var subModuleG = (function (jqxGrid, window) {
             var pagecount;
             for (var page in pbstructure) {
                 pagesize = pbstructure[page];
-                pagecount = parseInt(pagesize / pbsize)
+                pagecount = parseInt(pagesize / pbsize);
                 for (var i = 0; i < pagecount; i++) {
                     newPBStructure[newPageNumber++] = pbsize;
                 }
@@ -1707,7 +1707,7 @@ var subModuleG = (function (jqxGrid, window) {
             }
         }
         else {
-            for (var i = pbsize; i < rowscount; i += pbsize) {
+            for (var i = pbsize; i <= rowscount; i += pbsize) {
                 newPBStructure[newPageNumber++] = pbsize;
             }
             if (rowscount % pbsize > 0)
