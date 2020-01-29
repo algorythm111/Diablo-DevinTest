@@ -336,29 +336,18 @@
             );
         };
 
-        vm.dropDownSelectChange = function(filterName, selectedValue) {
-            var actionStandardClassic = _.find(vm.actionList, function (action) { return action.displayName === "RUN STANDARD CLASSIC"; });
-
-            if (actionStandardClassic) {
-                if (filterName === "Report Type:" && (selectedValue.id === "pdf" || selectedValue.id === "xlsx"))
-                {
-                    actionStandardClassic.disabled = true;
-                }
-                else
-                   actionStandardClassic.disabled = actionStandardClassic.origDisable;
-            }
-
+        vm.dropDownSelectChange = function (filterName, selectedValue) {
             if (filterName === "ESPP Offering Period:") {
-                $timeout(function() {
+                $timeout(function () {
                     $scope.esppOfferingPeriodValue = _.find(vm.reportService.reportFilterObj.filters,
-                        function(filter) { return filter.filterName === filterName }).selectedFilterItems;
+                        function (filter) { return filter.filterName === filterName }).selectedFilterItems;
                     $scope.ppFilter = _.find(vm.reportService.reportFilterObj.filters,
-                        function(filter) { return filter.filterName === "ESPP Purchase Period:" });
+                        function (filter) { return filter.filterName === "ESPP Purchase Period:" });
 
                     if ($scope.ppFilter.filterName === "ESPP Purchase Period:") {
                         var promise =
                             vm.reportService.getPurchasePeriodsForEsppReports($scope.esppOfferingPeriodValue.id);
-                        promise.then(function(result) {
+                        promise.then(function (result) {
                             if (result.data && result.data.length > 0) {
                                 $scope.ppFilter.reportFilterItems = [];
                                 for (var i = 0; i < result.data.length; i++) {
@@ -380,12 +369,11 @@
                 });
             }
 
-            if(filterName === "Report Type:") {
-                var reportTypeFilter = _.find(vm.reportService.reportFilterObj.filters, function (x) { return x.filterCode === "ReportType"; });
-                setTimeout(function() {
-                    var action = _.find(vm.actionList, function(action) { return action.displayName === "RUN STANDARD CLASSIC"});
-                    if(action) {
-                        action.disabled = reportTypeFilter && reportTypeFilter.selectedFilterItems.id === "custom";
+            if (filterName === "Report Type:") {
+                setTimeout(function () {
+                    var action = _.find(vm.actionList, function (action) { return action.displayName === "RUN STANDARD CLASSIC"; });
+                    if (action) {
+                        action.disabled = selectedValue.id === "custom" || selectedValue.id === "pdf" || selectedValue.id === "xlsx";
                     }
                 }, 100);
             }
