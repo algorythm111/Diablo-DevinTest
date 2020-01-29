@@ -1,5 +1,5 @@
 var StopWatch = (function () {
-    function Stopwatch(listener, resolution, countUp) {
+    function StopWatch(listener, resolution, countUp) {
         this.startTime = 0;
         this.stopTime = 0;
         this.totalElapsed = 0; // * elapsed number of ms in total
@@ -15,7 +15,7 @@ var StopWatch = (function () {
         this.onesec  = 1000;
     }
 
-    Stopwatch.prototype.start = function(callback) {
+    StopWatch.prototype.start = function(callback) {
         var delegate = function(that, method) { return function() { return method.call(that) } };
         if(!this.started) {
             this.startTime = new Date().getTime();
@@ -29,7 +29,7 @@ var StopWatch = (function () {
         }
     };
 
-    Stopwatch.prototype.stop = function(callback) {
+    StopWatch.prototype.stop = function(callback) {
         if(this.started) {
             this.stopTime = new Date().getTime();
             this.started = false;
@@ -45,7 +45,7 @@ var StopWatch = (function () {
         return this.getElapsed();
     };
 
-    Stopwatch.prototype.reset = function() {
+    StopWatch.prototype.reset = function() {
         this.totalElapsed = 0;
         // * if watch is running, reset it to current time
         this.startTime = new Date().getTime();
@@ -65,13 +65,13 @@ var StopWatch = (function () {
         }
     };
 
-    Stopwatch.prototype.restart = function() {
+    StopWatch.prototype.restart = function() {
         this.stop();
         this.reset();
         this.start();
     };
 
-    Stopwatch.prototype.getElapsed = function() {
+    StopWatch.prototype.getElapsed = function() {
         // * if watch is stopped, use that date, else use now
         var elapsed = 0;
         if(this.started)
@@ -97,7 +97,7 @@ var StopWatch = (function () {
         };
     };
 
-    Stopwatch.prototype.setElapsed = function(hours, mins, secs) {
+    StopWatch.prototype.setElapsed = function(hours, mins, secs) {
         this.totalElapsed = 0;
         this.startTime = new Date().getTime();
         this.stopTime = this.startTime;
@@ -118,7 +118,7 @@ var StopWatch = (function () {
         }
     };
 
-    Stopwatch.prototype.toString = function(milliseconds) {
+    StopWatch.prototype.toString = function(milliseconds) {
         var milliseconds = milliseconds || false;
         var zpad = function(no, digits) {
             no = no.toString();
@@ -130,11 +130,11 @@ var StopWatch = (function () {
         return zpad(e.hours,2) + ":" + zpad(e.minutes,2) + ":" + zpad(e.seconds,2) + (milliseconds ? '.' + zpad(e.milliseconds, 3) : '');
     };
 
-    Stopwatch.prototype.setListener = function(listener) {
+    StopWatch.prototype.setListener = function(listener) {
         this.listener = listener;
     };
 
-    Stopwatch.prototype.onTick = function() {
+    StopWatch.prototype.onTick = function() {
         if(this.listener != null) {
             this.listener(this);
         }

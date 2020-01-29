@@ -13705,21 +13705,28 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         _UIControls.grid.jqxGrid('showloadelement');
 
         setTimeout(function () {
-            var t0 = new Date();
+            var sw = new StopWatch();
+            sw.start(function() { console.info('Report Сustomization [Start]')});
 
-            // TODO customFormatting method is very slow
             subModuleG.customFormatting(_UIControls);
+            console.info('- Custom Formatting', sw.toString());
             subModuleG._applyPBbygroup(_UIControls);
+            console.info('- Apply PageBreaks', sw.toString());
             _UIControls.grid.jqxGrid({ autorowheight: true, autoheight: true });
+            console.info('- jqxGrid Initialization', sw.toString());
             subModuleG.checkShowHideDetails(_UIControls);
+            console.info('- Check ShowHide Details', sw.toString());
             subModuleJ.setWidthGroupTotal();
+            console.info('- Set Width Group Total', sw.toString());
             subModuleJ.initGrandTotalConfig();
+            console.info('- Init Grand Total Config', sw.toString());
             $.each(CustomJQX.getCustomSaveStateObj().customJqxState.columnwidth, function (i, x) {
                 _UIControls.grid.jqxGrid('setcolumnproperty', x.id, 'width', x.width);
             });
+            console.info('- Change columns width', sw.toString());
             _UIControls.grid.jqxGrid('hideloadelement');
-            console.log("Customization time-" + new Date().toLocaleString());
-            console.log("Customization took " + (new Date() - t0) + " milliseconds");
+            console.info('- Hide elements', sw.toString());
+            sw.stop(function() { console.info('Report Сustomization [End]', sw.toString())});
         }, 10);
 
         _UIControls.grid.on("columnresized", function (event) {
