@@ -676,8 +676,7 @@ jqx-grid-cell span {
     padding: 0px;
     margin: 0px auto;
     overflow: auto;
-    border: 1px solid;
-    height: calc(100vh - 85px);
+    height: calc(100vh - 79px);
     max-height: 100%;
 }
 
