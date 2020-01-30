@@ -931,7 +931,7 @@ var subModuleG = (function (jqxGrid, window) {
             if (previousselectedcell && previousselectedcell !== "") {
                 $("div[data-col^='" + previousselectedcell + "-']").css({ 'background-color': '', 'color': '' });
             }
-            $("div[data-col^='" + col + "-']").css({ 'background-color': '#0077BE', 'color': '#fff' });
+            $("div[data-col^='" + col + "-']").not(":has(.groupsheaderbar)").css({ 'background-color': '#0077BE', 'color': '#fff' });
             previousselectedcell = col;
         }
     };
