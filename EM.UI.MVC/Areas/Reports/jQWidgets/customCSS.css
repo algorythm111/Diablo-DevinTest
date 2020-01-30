@@ -933,14 +933,15 @@ a:hover {
     font-size:14px;
     font-family:calibri, Arial, sans-serif;
 }
-.groupsheaderbar{
-   font-family:calibri, Arial, sans-serif !important;
-   font-size:12px !important;
-   background-color:#fff !important; 
-   color:#000 !important;
-   font-style:normal !important;
-   text-decoration-line:none !important;
-   text-decoration:none !important;
+.groupsheaderbar {
+    font-family: calibri, Arial, sans-serif !important;
+    font-size: 12px !important;
+    background-color: #fff !important;
+    color: #000 !important;
+    font-style: normal !important;
+    text-decoration-line: none !important;
+    text-decoration: none !important;
+    font-weight: bold;
 }
 .advancedpopup-textarea{
    max-height:250px;
