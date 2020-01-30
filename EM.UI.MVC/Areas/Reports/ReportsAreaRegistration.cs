@@ -77,7 +77,6 @@ namespace EM.UI.MVC.Areas.Reports
                 .Include("~/Areas/Reports/JQWidgets/scripts/jqxgrid.grouping.js")
                 .Include("~/Areas/Reports/JQWidgets/gateway.js")
                 .Include("~/Areas/Reports/JQWidgets/scripts/bootstrap.js")
-                .Include("~/Areas/Reports/JQWidgets/scripts/stopwatch.js")
                 );
 
             bundles.Add(new StyleBundle("~/Areas/Reports/JQWidgets/styles/css")

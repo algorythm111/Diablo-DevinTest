@@ -1338,6 +1338,8 @@ var subModuleG = (function (jqxGrid, window) {
     };
 
     var _customFormatting = function (ctrls) {
+        console.time('_customFormatting');
+
         var customSaveState = JSON.parse(localStorage.getItem('customSaveState'));
         CustomJQX.setCustomSaveStateObj(customSaveState);
         ctrls.grid.jqxGrid('beginupdate');
@@ -1417,10 +1419,12 @@ var subModuleG = (function (jqxGrid, window) {
             _applyconditionformat(ctrls, true);
         }
 
+        //TODO set pagesize on jqxGrid init
         if (customSaveState.customJqxState.pageBreak !== '') {
             ctrls.grid.jqxGrid('pagesize', parseInt(customSaveState.customJqxState.pageBreak));
         }
 
+        // TODO no need to hide deleted columns, they should already be hidden on jqxGrid init
         if (customSaveState.customJqxState.deletecolumns.length !== 0) {
             _deletedcolumns = customSaveState.customJqxState.deletecolumns;
             ctrls.grid.jqxGrid('beginupdate');
@@ -1459,6 +1463,8 @@ var subModuleG = (function (jqxGrid, window) {
 
         subModuleJ.calcColWidth(); //TODO calcColWidth method is slow
         subModuleJ.setTableHeaderAggr();
+
+        console.timeEnd('_customFormatting');
     };
 
 
@@ -1724,9 +1730,11 @@ var subModuleG = (function (jqxGrid, window) {
             newNumberRows += pbstructure[pagenum];
         }
         return pagenum > 0 ? pagenum - 1 : 0;
-    }
+    };
 
     var _applyPBbygroup = function (ctrls) {
+        console.time('_applyPBbygroup');
+
         var _pbstructure = getPBstructure(ctrls.grid.jqxGrid('dataview').sortdata);
         if (_pbstructure) {
             var old_pbstructure = ctrls.grid.jqxGrid('pbstructure');
@@ -1747,7 +1755,9 @@ var subModuleG = (function (jqxGrid, window) {
             ctrls.grid.jqxGrid('pbstructure', null);
             ctrls.grid.jqxGrid('pagesize', pb ? parseInt(pb) : CustomJQX.getBasePageSize());
         }
-    }
+
+        console.timeEnd('_applyPBbygroup');
+    };
 
     var _applysortinggrouping = function (ctrls, chkcondforgroup) {
         if (chkcondforgroup !== undefined) {
@@ -2391,8 +2401,10 @@ var subModuleG = (function (jqxGrid, window) {
         });
         _tempcondtformat = [];
         $("#divcdfstatictimecontrols").html('');
-    }
+    };
+
     var _applyconditionformat = function (ctrls, chkfontstyle) {
+        console.time('_applyconditionformat');
         var _tempgetcondtformat = _getcondtformat;
         var _newgrparray = [];
         var chkfonttableexists = false;
@@ -2425,7 +2437,9 @@ var subModuleG = (function (jqxGrid, window) {
         });
         // $('#grid').jqxGrid('endupdate');
         _getcondtformat = _newgrparray;
-    }
+        console.timeEnd('_applyconditionformat');
+    };
+
     var _applycellclassnamebycondition = function (ctrls, cfdobject, i, chkfonttableexists) {
         var getcolumnvalues = [];
         var gettopbottomvalues = [];
@@ -3322,10 +3336,11 @@ var subModuleG = (function (jqxGrid, window) {
                 }
             }
         });
-        _setcustomfilter()
-    }
+        _setcustomfilter();
+    };
 
     var _applyfilterconditions = function (ctrls, target) {
+        console.time('_applyfilterconditions');
         var filter1 = "";
         var filtergroup = "";
         /// Clear groups
@@ -3650,7 +3665,10 @@ var subModuleG = (function (jqxGrid, window) {
         ctrls.grid.jqxGrid('hideloadelement');
 
         _applyPBbygroup(ctrls);
-    }
+
+        console.timeEnd('_applyfilterconditions');
+    };
+
     var _setfilterlistboxcondition = function (filteroradvance, ctrls) {
         if (filteroradvance == 0) {
             filtervalue = CustomJQX.columnheadercell;
@@ -5134,6 +5152,8 @@ var subModuleG = (function (jqxGrid, window) {
     };
 
     var checkShowHideDetails = function (ctrls) {
+        console.time('checkShowHideDetails');
+
         var customSaveState = CustomJQX.getCustomSaveStateObj();
 
         if (customSaveState.customJqxState.showhidedetails) {
@@ -5144,7 +5164,9 @@ var subModuleG = (function (jqxGrid, window) {
                 });
             }
         }
-    }
+
+        console.timeEnd('checkShowHideDetails');
+    };
 
     var setCustomColFormatting = function (customObj) {
         //customObj.customJqxState.format
@@ -10935,6 +10957,8 @@ var subModuleJ = (function (jqxGrid, window) {
     };
 
     var calcColWidth = function () {
+        console.time('calcColWidth');
+
         var collength;
         var _reportcolumnsLen = CustomJQX.getreportColumnsLength();
         var visibleCols = subModuleG.getVisibleobj();
@@ -10987,9 +11011,13 @@ var subModuleJ = (function (jqxGrid, window) {
         }
 
         CustomJQX.getNewColumnHeight();
+
+        console.timeEnd('calcColWidth');
     };
 
     var setTableHeaderAggr = function () {
+        console.time('setTableHeaderAggr');
+
         var currPage = $('#grid').jqxGrid('dataview').pagenum + 1;
         var lastPage = Math.ceil($('#grid').jqxGrid('dataview').totalrecords / $('#grid').jqxGrid('pagesize'));
         var sizePBStr = Object.size($('#grid').jqxGrid('pbstructure'));
@@ -11009,13 +11037,16 @@ var subModuleJ = (function (jqxGrid, window) {
             $('#grid').jqxGrid({ 'showstatusbar': false });
         }
         setWidthGroupTotal();
+
+        console.timeEnd('setTableHeaderAggr');
     };
 
     var setWidthGroupTotal = function () {
         $('.aggLabel').each(function () {
             this.parentElement.parentElement.style.width = 'auto';
         });
-    }
+    };
+
     var _calcAggr = function (ctrls, elem, col) {
         var _reportcolumns = CustomJQX.getreportColumns();
         var columnType = '';
@@ -11203,17 +11234,18 @@ var subModuleJ = (function (jqxGrid, window) {
                 return tObj;
                 break;
         }
-    }
+    };
 
     var setSavedAggregation = function (ctrls, arr) {
-        var t0 = new Date();
+        console.time('setSavedAggregation');
+
         ctrls.grid.jqxGrid('beginupdate');
         $.each(arr, function (index, value) {
             _setAggregateGrid(ctrls, value);
         });
         ctrls.grid.jqxGrid('endupdate');
-        var t1 = new Date();
-        console.log('setSavedAggregation took ' + (t1 - t0) + ' milliseconds');
+
+        console.timeEnd('setSavedAggregation');
     };
 
     var openEditComputedColumn = function (ctrls) {
@@ -12734,9 +12766,13 @@ var subModuleJ = (function (jqxGrid, window) {
     }
 
     function initGrandTotalConfig() {
+        console.time('initGrandTotalConfig');
+
         _setCurrentGrandTotalConfig();
         _applyToGrandTotalLabel(true);
-    }
+
+        console.timeEnd('initGrandTotalConfig');
+    };
 
     /* returns object */
     jQuery.fn.extend({
@@ -13145,6 +13181,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         var sortinggrouping = getCustomSaveStateObj().customJqxState.sortinggrouping || [];
         return sortinggrouping.filter(function (x) {
             return x.isgroup;
+        }).sort(function (a, b) {
+            return a.position - b.position;
         }).map(function (x) {
             return x.title;
         });
@@ -13603,7 +13641,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
         var groupsrenderer = function (text, group, expanded, data) {
             group = group === undefined ? data.group : group;
-            return "<div class='groupsheaderbar' style='font-weight: bold; height: 100%; padding: 3px; text-align:left;'>" + group + "</div>";
+            return "<div class='groupsheaderbar'>" + group + "</div>";
         };
 
         var columns = data.ColumnInformation.map(function (o) {
@@ -13629,13 +13667,12 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             };
         });
 
-        // initialize jqxGrid
-        if (isfirstload) {
-            _UIControls.grid.jqxGrid({
+        var gridOptions = isfirstload ?
+            {
                 width: '99%',
                 autowidth: true, //autowidth: false
-                rowsheight: 15,
-                columnsheight: 30,
+                rowsheight: 22,
+                columnsheight: 40,
                 columnsresize: true, // added for resizing columns width
                 autoheight: false,//autoheight: false
                 autoshowloadelement: true,
@@ -13668,43 +13705,46 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 groups: CustomJQX.getGroups(),
                 ready: function () {
                 }
-            });
-        }
-        else {
-            _UIControls.grid.jqxGrid({
+            } :
+            {
                 autorowheight: false,
                 autoheight: false,
                 source: dataAdapter,
                 columns: columns
-            });
-        }
-        $("#grid div[title='previous']").jqxButton({ disabled: true });
-        _UIControls.grid.jqxGrid('showloadelement');
+            };
 
+        // initialize jqxGrid
+        console.time('jqxGrid.ctor');
+        _UIControls.grid.jqxGrid(gridOptions);
+        console.timeEnd('jqxGrid.ctor');
+
+        $("#grid div[title='previous']").jqxButton({ disabled: true });
+
+        _UIControls.grid.jqxGrid('showloadelement');
         setTimeout(function () {
-            var sw = new StopWatch();
-            sw.start(function() { console.info('Report Сustomization [Start]')});
+            console.time('Total Report Customization');
 
             subModuleG.customFormatting(_UIControls);
-            console.info('- Custom Formatting', sw.toString());
             subModuleG._applyPBbygroup(_UIControls);
-            console.info('- Apply PageBreaks', sw.toString());
+
+            console.time('autoheight');
             _UIControls.grid.jqxGrid({ autorowheight: true, autoheight: true });
-            console.info('- jqxGrid Initialization', sw.toString());
+            console.timeEnd('autoheight');
+
             subModuleG.checkShowHideDetails(_UIControls);
-            console.info('- Check ShowHide Details', sw.toString());
             subModuleJ.setWidthGroupTotal();
-            console.info('- Set Width Group Total', sw.toString());
             subModuleJ.initGrandTotalConfig();
-            console.info('- Init Grand Total Config', sw.toString());
+
+            console.time('Set columns width');
             $.each(CustomJQX.getCustomSaveStateObj().customJqxState.columnwidth, function (i, x) {
                 _UIControls.grid.jqxGrid('setcolumnproperty', x.id, 'width', x.width);
             });
-            console.info('- Change columns width', sw.toString());
+            console.timeEnd('Set columns width');
+
             _UIControls.grid.jqxGrid('hideloadelement');
-            console.info('- Hide elements', sw.toString());
-            sw.stop(function() { console.info('Report Сustomization [End]', sw.toString())});
-        }, 10);
+
+            console.timeEnd('Total Report Customization');
+        });
 
         _UIControls.grid.on("columnresized", function (event) {
             // save column width
@@ -13836,8 +13876,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             gridtext = ColumnHeading;
         }
         return gridtext;
-    }
+    };
+
     var getNewColumnHeight = function () {
+        console.time('getNewColumnHeight');
+
         var oHeight = 40;
         $('#grid').jqxGrid({ columnsheight: oHeight });
         // var oWidthTemp = $('body').find("#gridheader-" + selectedCol).outerWidth();
@@ -13861,7 +13904,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         $("#grid").jqxGrid('endupdate');
         $('#grid').jqxGrid({ columnsheight: oHeight });
 
-    }
+        console.timeEnd('getNewColumnHeight');
+    };
+
     // Initialize the report
     var initReport = function (options) {
         //localStorage.removeItem('tempCustState');
