@@ -33,6 +33,9 @@ namespace EM.Entities.LongShares.Configurations
 
             Property(e => e.SALEAMOUNT)
             .HasPrecision(38, 0);
+
+            Property(e => e.TRANSACTIONID)
+            .HasPrecision(38, 0);
         }
     }
 }

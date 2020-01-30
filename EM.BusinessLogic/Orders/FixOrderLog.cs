@@ -11,12 +11,14 @@ namespace EM.BusinessLogic.Orders
     public class FixOrderLog
     {
         public string ACCOUNTNUMBER { get; set; }
+        public string ACTION { get; set; }
         public decimal? BROKERID { get; set; }
         public string BROKERNAME { get; set; }
         public decimal? COMPANYID { get; set; }
         public FixMessageType FIXMESSAGETYPE { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
+        public FixOrderType ORDERTYPE { get; set; }
         public decimal? ORIGINALFIXORDERID { get; set; }
         public decimal PARTIALFILLEDQUANTITY { get; set; }
         public decimal? PARTIALFILLFIRSTFIXORDERID { get; set; }
