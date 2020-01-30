@@ -548,6 +548,7 @@ namespace EM.Entities.Repositories
                 var newFixOrder = new FixOrder()
                 {
                     ACCOUNTNUMBER = existingFixOrder.ACCOUNTNUMBER,
+                    ACTION = existingFixOrder.ACTION,
                     BROKERID = existingFixOrder.BROKERID,
                     BROKERNAME = existingFixOrder.BROKERNAME,
                     COMPANYID = existingFixOrder.COMPANYID,
@@ -555,6 +556,7 @@ namespace EM.Entities.Repositories
                     LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = OrderServiceConstProvider.SystemCancelUserId,
                     ORDERID = existingFixOrder.ORDERID,
+                    ORDERTYPE = FixOrderType.Market,
                     ORIGINALFIXORDERID = existingFixOrder.FIXORDERID,
                     PARTIALFILLEDQUANTITY = 0,
                     PARTIALFILLFIRSTFIXORDERID = existingFixOrder.FIXORDERID,
@@ -573,12 +575,14 @@ namespace EM.Entities.Repositories
                 var newFixLogMsg = new FixOrderLog()
                 {
                     ACCOUNTNUMBER = newFixOrder.ACCOUNTNUMBER,
+                    ACTION = newFixOrder.ACTION,
                     BROKERID = newFixOrder.BROKERID,
                     BROKERNAME = newFixOrder.BROKERNAME,
                     COMPANYID = newFixOrder.COMPANYID,
                     FIXMESSAGETYPE = newFixOrder.FIXMESSAGETYPE,
                     LASTMODDATETIME = newFixOrder.LASTMODDATETIME,
                     LASTMODUSERID = newFixOrder.LASTMODUSERID,
+                    ORDERTYPE = newFixOrder.ORDERTYPE,
                     ORIGINALFIXORDERID = newFixOrder.ORIGINALFIXORDERID,
                     PARTIALFILLEDQUANTITY = newFixOrder.PARTIALFILLEDQUANTITY,
                     PARTIALFILLFIRSTFIXORDERID = newFixOrder.PARTIALFILLFIRSTFIXORDERID,
@@ -751,12 +755,14 @@ namespace EM.Entities.Repositories
                 FIXORDERID = entity.FIXORDERID,
 
                 ACCOUNTNUMBER = entity.ACCOUNTNUMBER,
+                ACTION = entity.ACTION,
                 BROKERID = entity.BROKERID,
                 BROKERNAME = entity.BROKERNAME,
                 COMPANYID = entity.COMPANYID,
                 FIXMESSAGETYPE = transactionEnumTranslator.TranslateFixMessageType(entity.FIXMESSAGETYPE),
                 LASTMODDATETIME = entity.LASTMODDATETIME,
                 LASTMODUSERID = entity.LASTMODUSERID,
+                ORDERTYPE = transactionEnumTranslator.TranslateFixOrderType(entity.ORDERTYPE),
                 ORIGINALFIXORDERID = entity.ORIGINALFIXORDERID,
                 PARTIALFILLEDQUANTITY = entity.PARTIALFILLEDQUANTITY,
                 PARTIALFILLFIRSTFIXORDERID = entity.PARTIALFILLFIRSTFIXORDERID,
@@ -806,6 +812,7 @@ namespace EM.Entities.Repositories
             return new EMS_FIX_ORDER()
             {
                 ACCOUNTNUMBER = model.ACCOUNTNUMBER,
+                ACTION = model.ACTION,
                 BROKERID = model.BROKERID,
                 BROKERNAME = model.BROKERNAME,
                 COMPANYID = model.COMPANYID,
@@ -813,6 +820,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = model.LASTMODDATETIME,
                 LASTMODUSERID = model.LASTMODUSERID,
                 ORDERID = model.ORDERID,
+                ORDERTYPE = transactionEnumTranslator.TranslateFixOrderType(model.ORDERTYPE),
                 ORIGINALFIXORDERID = model.ORIGINALFIXORDERID,
                 PARTIALFILLEDQUANTITY = model.PARTIALFILLEDQUANTITY,
                 PARTIALFILLFIRSTFIXORDERID = model.PARTIALFILLFIRSTFIXORDERID,
@@ -835,12 +843,14 @@ namespace EM.Entities.Repositories
             return new EMS_FIX_ORDER_LOG()
             {
                 ACCOUNTNUMBER = model.ACCOUNTNUMBER,
+                ACTION = model.ACTION,
                 BROKERID = model.BROKERID,
                 BROKERNAME = model.BROKERNAME,
                 COMPANYID = model.COMPANYID,
                 FIXMESSAGETYPE = transactionEnumTranslator.TranslateFixMessageType(model.FIXMESSAGETYPE),
                 LASTMODDATETIME = model.LASTMODDATETIME,
                 LASTMODUSERID = model.LASTMODUSERID.GetValueOrDefault(),
+                ORDERTYPE = transactionEnumTranslator.TranslateFixOrderType(model.ORDERTYPE),
                 ORIGINALFIXORDERID = model.ORIGINALFIXORDERID,
                 PARTIALFILLEDQUANTITY = model.PARTIALFILLEDQUANTITY,
                 PARTIALFILLFIRSTFIXORDERID = model.PARTIALFILLFIRSTFIXORDERID,
@@ -939,12 +949,14 @@ namespace EM.Entities.Repositories
                 .Find(model.FIXORDERID);
 
             entity.ACCOUNTNUMBER = model.ACCOUNTNUMBER;
+            entity.ACTION = model.ACTION;
             entity.BROKERID = model.BROKERID;
             entity.BROKERNAME = model.BROKERNAME;
             entity.COMPANYID = model.COMPANYID;
             entity.FIXMESSAGETYPE = transactionEnumTranslator.TranslateFixMessageType(model.FIXMESSAGETYPE);
             entity.LASTMODDATETIME = model.LASTMODDATETIME;
             entity.LASTMODUSERID = model.LASTMODUSERID;
+            entity.ORDERTYPE = transactionEnumTranslator.TranslateFixOrderType(model.ORDERTYPE);
             entity.ORIGINALFIXORDERID = model.ORIGINALFIXORDERID;
             entity.PARTIALFILLEDQUANTITY = model.PARTIALFILLEDQUANTITY;
             entity.PARTIALFILLFIRSTFIXORDERID = model.PARTIALFILLFIRSTFIXORDERID;
