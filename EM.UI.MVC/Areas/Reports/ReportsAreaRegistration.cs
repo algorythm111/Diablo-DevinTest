@@ -28,7 +28,7 @@ namespace EM.UI.MVC.Areas.Reports
             {
                 throw new ArgumentNullException(nameof(bundles));
             }
-
+            
             // Scripts needed for this Area
             bundles.Add(new ScriptBundle("~/bundles/js/Reports/")
                 .Include("~/Areas/Reports/Angular/reports.module.js")

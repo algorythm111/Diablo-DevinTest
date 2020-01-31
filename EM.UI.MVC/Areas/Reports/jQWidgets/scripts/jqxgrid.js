@@ -2127,7 +2127,7 @@ License: https://jqwidgets.com/license/
 
         // get paging information.
         getpaginginformation: function () {
-            return { pagenum: this.dataview.pagenum, pagesize: this.pagesize, pagescount: Object.size(this.dataview.pbstructure) };
+            return { pagenum: this.dataview.pagenum, pagesize: this.pagesize, pagescount: Math.ceil(this.dataview.totalrecords / this.pagesize) };
         },
 
         _updaterowsproperties: function () {

@@ -345,7 +345,7 @@ function getDemoTheme() {
         url = "../../jqwidgets/styles/jqx." + theme + '.css';
     }
     if (document.createStyleSheet != undefined) {
-        var hasStyle = true;
+        var hasStyle = false;
         $.each(document.styleSheets, function (index, value) {
             if (value.href != undefined && value.href.indexOf(theme) != -1) {
                 hasStyle = true;
@@ -357,7 +357,7 @@ function getDemoTheme() {
         }
     }
     else {
-        var hasStyle = true;
+        var hasStyle = false;
         if (document.styleSheets) {
             $.each(document.styleSheets, function (index, value) {
                 if (value.href != undefined && value.href.indexOf(theme) != -1) {
