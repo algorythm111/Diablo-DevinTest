@@ -6973,7 +6973,6 @@ License: https://jqwidgets.com/license/
                 }
                 else {
                     self._rendervisualrows();
-                    subModuleJ.setWidthGroupTotal();
                 }
 
                 if (self.virtualmode && self.showaggregates && self._updateaggregates) {
@@ -10517,7 +10516,6 @@ License: https://jqwidgets.com/license/
             me._updatescrollbarsafterrowsprerender();
             if (hasgroups) {
                 me._renderrows(me.virtualsizeinfo);
-                subModuleJ.setWidthGroupTotal();
             }
         },
 
