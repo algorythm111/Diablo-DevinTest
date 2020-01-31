@@ -11021,15 +11021,8 @@ var subModuleJ = (function (jqxGrid, window) {
         else {
             $('#grid').jqxGrid({ 'showstatusbar': false });
         }
-        setWidthGroupTotal();
 
         console.timeEnd('setTableHeaderAggr');
-    };
-
-    var setWidthGroupTotal = function () {
-        $('.aggLabel').each(function () {
-            this.parentElement.parentElement.style.width = 'auto';
-        });
     };
 
     var _calcAggr = function (ctrls, elem, col) {
@@ -12885,7 +12878,6 @@ var subModuleJ = (function (jqxGrid, window) {
         removeDNR: removeDNR,
         toggleTempDNR: toggleTempDNR,
         setTableHeaderAggr: setTableHeaderAggr,
-        setWidthGroupTotal: setWidthGroupTotal,
         applyAggregation: _applyAggregation,
         calcColWidth: calcColWidth,
         showhideLoader: showhideLoader,
@@ -13717,7 +13709,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             console.timeEnd('autoheight');
 
             subModuleG.checkShowHideDetails(_UIControls);
-            subModuleJ.setWidthGroupTotal();
             subModuleJ.initGrandTotalConfig();
 
             console.time('Set columns width');

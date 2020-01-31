@@ -2045,7 +2045,6 @@ License: https://jqwidgets.com/license/
                     content.css('margin-left', -width);
                 }
             }
-            subModuleJ.setWidthGroupTotal();
         }
     });
 })(jqxBaseFramework, subModuleJ);
