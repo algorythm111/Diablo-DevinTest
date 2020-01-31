@@ -1554,20 +1554,23 @@ var subModuleG = (function (jqxGrid, window) {
 
     ///////////////////// Sorting and Grouping/////////////////////////////////
     var callgroupingsortingBox = function (ctrls) {
-        _createElementsSortingpopup(ctrls);
-    }
-    var _createElementsSortingpopup = function (ctrls) {
         ctrls.sg_popup.jqxWindow({
             maxWidth: 620, minWidth: 250, height: 'auto', width: 620,
             resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
             initContent: function () {
-                ctrls.sg_btnok.jqxButton({
-                    width: '65px'
-                });
-                ctrls.sg_btncancel.jqxButton({
-                    width: '65px'
-                });
+                ctrls.sg_btnok.jqxButton({ width: '65px' });
+                ctrls.sg_btncancel.jqxButton({ width: '65px' });
                 ctrls.sg_btnok.focus();
+            }
+        });
+
+        ctrls.sg_popup.on('open', function (event) {
+            _createElementsSorting(ctrls);
+        });
+
+        ctrls.sg_popup.on('close', function (event) {
+            if (event.args.dialogResult.OK) {
+                // save
             }
         });
     };
@@ -1575,25 +1578,20 @@ var subModuleG = (function (jqxGrid, window) {
         return string.charAt(0).toUpperCase() + string.slice(1);
     }
     var _createElementsSorting = function (ctrls, chktemp) {
-        // var jqxWidget =  ctrls.sg_mainpopup;
         _gcountgroup = 0;
-        var offset = ctrls.sg_mainpopup.offset();
-        var divstaticcontrol = "divstatictimecontrols";
         var datasorting = [];
-        var headerNames = CustomJQX.getreportColumns();// ctrls.grid.jqxGrid('columns').records;
+        var headerNames = CustomJQX.getreportColumns();
         for (var i = 0; i < headerNames.length; i++) {
-            var obj = {
-            };
-            //if (headerNames[i].hidden == false && headerNames[i].datafield !== null) {
+            var obj = {};
             obj["id"] = headerNames[i].datafield;
             obj["title"] = headerNames[i].text;
             var dText = '';
             dText = headerNames[i].text.replace(/<br *\/?>/gi, ' ');
             dText = dText.replace(/(\r\n|\n|\r)/gm, " ");
             obj["displaytext"] = dText;
-            if (headerNames[i].datafield != null)
+            if (headerNames[i].datafield != null) {
                 datasorting.push(obj);
-            //}
+            }
         }
         var sourcesorting =
         {
@@ -1629,6 +1627,8 @@ var subModuleG = (function (jqxGrid, window) {
         if (chktemp === undefined) {
             ctrls.sg_popup.jqxWindow({ position: 'center' });
         }
+
+        $("#divstatictimecontrols").jqxSortable();
     };
 
     var getPBstrucrureByGroups = function (rows, groupsname) {
@@ -1970,42 +1970,42 @@ var subModuleG = (function (jqxGrid, window) {
         mainruntimediv.appendChild(wrapdiv);
         runtimediv.appendChild(sortbydiv);
 
-        if (displayelmentid == 0) {
-            ///Create Then By 
-            var isortbydiv = document.createElement("div");
-            isortbydiv.style.cssText = "float: left";
-            isortbydiv.textContent = "Sort By";
-            sortbydiv.appendChild(isortbydiv);
+        //if (displayelmentid == 0) {
+        //    ///Create Then By 
+        //    var isortbydiv = document.createElement("div");
+        //    isortbydiv.style.cssText = "float: left";
+        //    isortbydiv.textContent = "Sort By";
+        //    sortbydiv.appendChild(isortbydiv);
 
-            var pbdiv = document.createElement("div");
-            pbdiv.style.cssText = "float:right;margin-right: 45px;";
-            pbdiv.textContent = "Page Break";
-            sortbydiv.appendChild(pbdiv);
+        //    var pbdiv = document.createElement("div");
+        //    pbdiv.style.cssText = "float:right;margin-right: 45px;";
+        //    pbdiv.textContent = "Page Break";
+        //    sortbydiv.appendChild(pbdiv);
 
-            var gsortbydiv = document.createElement("div");
-            gsortbydiv.style.cssText = "float:right;margin-right: 20px;";
-            gsortbydiv.textContent = "Group By";
-            sortbydiv.appendChild(gsortbydiv);
-        }
-        else {
-            var thenbydiv = document.createElement("div");
-            thenbydiv.style.cssText = "float: left;width:100%;";
-            thenbydiv.textContent = "Then By";
-            sortbydiv.appendChild(thenbydiv);
-        }
+        //    var gsortbydiv = document.createElement("div");
+        //    gsortbydiv.style.cssText = "float:right;margin-right: 20px;";
+        //    gsortbydiv.textContent = "Group By";
+        //    sortbydiv.appendChild(gsortbydiv);
+        //}
+        //else {
+        //    var thenbydiv = document.createElement("div");
+        //    thenbydiv.style.cssText = "float: left;width:100%;";
+        //    thenbydiv.textContent = "Then By";
+        //    sortbydiv.appendChild(thenbydiv);
+        //}
         ///Create jqx dropdownlist
         var drpdiv = document.createElement("div");
         drpdiv.id = "jqxsortingdropdown" + id;
-        drpdiv.style.cssText = "float:left;width:350px;"
+        drpdiv.style.cssText = "float:left;width:350px;";
         runtimediv.appendChild(drpdiv);
         ///Create jqx radiolistlist
         var rdldiv = document.createElement("div");
         rdldiv.id = "jqxascending" + id;
-        rdldiv.style.cssText = "float:left;margin-top:-14px"
+        rdldiv.style.cssText = "float:left;margin-top:-14px";
         runtimediv.appendChild(rdldiv);
 
         var rdlinsidediv = document.createElement("div");
-        rdlinsidediv.style.cssText = "float:right;"
+        rdlinsidediv.style.cssText = "float:right;";
         rdldiv.appendChild(rdlinsidediv);
 
         var rdl1div = document.createElement("div");
@@ -5634,22 +5634,7 @@ var subModuleG = (function (jqxGrid, window) {
             ctrls.sg_popup.jqxWindow('close');
             $("#divstatictimecontrols").html('');
         });
-        ctrls.sg_popup.on('close', function (event) {
-            if (event.type === 'close') {
-                if (event.args.dialogResult.OK) {
-                } else if (event.args.dialogResult.Cancel) {
-                } else {
-                    if (chkcloseokpopup == false) {
-                        _gchkgroupheader = [];
-                        _gchkgroupheader = _sgtempgrouping;
-                        _tempgchkgroupheader = [];
-                        $("#divstatictimecontrols").html('');
-                        _setcustomsortinggrouping();
-                    }
 
-                }
-            }
-        });
         ///////////////////// Hide Details //////////////////////////////////
         ctrls.sg_menuhidedetails.off('click').on('click', function () {
             $('.modalbox').show();
