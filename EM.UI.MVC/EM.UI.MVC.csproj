@@ -926,7 +926,11 @@
     <Content Include="Content\assets\baml\icon-user-on.svg" />
     <Content Include="Content\assets\tda\core_icon.png" />
     <Content Include="Content\assets\tda\favicon.ico" />
+    <Content Include="Content\assets\tda\icon-alert.svg" />
+    <Content Include="Content\assets\tda\icon-help.svg" />
     <Content Include="Content\assets\tda\icon-search-on.svg" />
+    <Content Include="Content\assets\tda\icon-search.svg" />
+    <Content Include="Content\assets\tda\icon-user.svg" />
     <Content Include="Content\assets\tda\logo-black.svg" />
     <Content Include="Content\assets\tda\logo.svg" />
     <Content Include="Content\assets\tda\icon-alert-copy-white.svg" />
