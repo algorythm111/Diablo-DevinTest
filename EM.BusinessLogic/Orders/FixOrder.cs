@@ -19,6 +19,7 @@ namespace EM.BusinessLogic.Orders
 
         public FixOrderStatus STATUS { get; set; }
         public FixMessageType FIXMESSAGETYPE { get; set; }
+        public FixOrderType ORDERTYPE { get; set; }
         public FixSide SIDE { get; set; }
         public string TICKERSYMBOL { get; set; }
         public DateTime? TRANSACTIONDATETIME { get; set; }
@@ -30,6 +31,7 @@ namespace EM.BusinessLogic.Orders
 
         public decimal? PRICE { get; set; }
         public string ACCOUNTNUMBER { get; set; }
+        public string ACTION { get; set; }
         public string BROKERNAME { get; set; }
         public decimal? COMPANYID { get; set; }
         public decimal LASTMODUSERID { get; set; }

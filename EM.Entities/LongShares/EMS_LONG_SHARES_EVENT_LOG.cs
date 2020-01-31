@@ -38,6 +38,8 @@ namespace EM.Entities.LongShares
         public string PURCHASESOURCE { get; set; }
         public string SALEAMOUNTUNITS { get; set; }
         public decimal SALEAMOUNT { get; set; }
+        public decimal? TRANSACTIONID { get; set; }
         public virtual EMS_LONG_SHARES_LOT EMS_LONG_SHARES_LOT { get; set; }
+        public virtual EMS_LONG_SHARES_TRANSACTION EMS_LONG_SHARES_TRANSACTION { get; set; }
     }
 }
