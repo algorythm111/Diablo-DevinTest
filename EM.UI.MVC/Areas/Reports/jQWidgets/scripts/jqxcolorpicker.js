@@ -211,8 +211,7 @@ License: https://jqwidgets.com/license/
             var top = y * height / 100;
 
             if (this.colorMode == 'saturation') {
-                var saturation = self.color.hex === '000000' ? 100 : self.color.s;
-                var sliderValue = 100 - saturation;
+                var sliderValue = 100 - self.color.s;
                 sliderValue = sliderValue * height / 100;
 
                 self._saturation = 100 - self.color.s;
@@ -956,7 +955,10 @@ License: https://jqwidgets.com/license/
             },
 
             rgbToHsv: function (rgb) {
-
+                if (rgb.r === 0 && rgb.g === 0 && rgb.b === 0) {
+                    hsv = { h: 0, s: 100, v: 0 };
+                    return hsv;
+                }
                 var r = rgb.r / 255;
                 var g = rgb.g / 255;
                 var b = rgb.b / 255;

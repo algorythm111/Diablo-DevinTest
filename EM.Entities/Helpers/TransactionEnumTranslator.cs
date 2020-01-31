@@ -374,7 +374,6 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
         }
 
-
         /// <summary>
         /// Convert from FIX engine 1-based Side decimal value
         /// </summary>
@@ -398,6 +397,36 @@ namespace EM.Entities.Helpers
         public decimal TranslateFixSide(FixSide code)
         {
             var type = typeof(FixSide);
+            if (Enum.IsDefined(type, code))
+            {
+                return (decimal)code + 1;
+            }
+            throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
+        }
+
+        /// <summary>
+        /// Convert from FIX engine 1-based Order Type decimal value
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public FixOrderType TranslateFixOrderType(decimal value)
+        {
+            var sourceEnumValue = (FixOrderType)(value - 1);
+            if (Enum.IsDefined(typeof(FixOrderType), sourceEnumValue))
+            {
+                return sourceEnumValue;
+            }
+            throw new ArgumentException($"Unable to translate \"{value}\" to a {nameof(FixOrderType)} enumeration");
+        }
+
+        /// <summary>
+        /// Convert to FIX engine 1-based Order Type decimal value
+        /// </summary>
+        /// <param name="code"></param>
+        /// <returns></returns>
+        public decimal TranslateFixOrderType(FixOrderType code)
+        {
+            var type = typeof(FixOrderType);
             if (Enum.IsDefined(type, code))
             {
                 return (decimal)code + 1;

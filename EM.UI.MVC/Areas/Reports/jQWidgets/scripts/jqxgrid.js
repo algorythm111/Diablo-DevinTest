@@ -2127,7 +2127,7 @@ License: https://jqwidgets.com/license/
 
         // get paging information.
         getpaginginformation: function () {
-            return { pagenum: this.dataview.pagenum, pagesize: this.pagesize, pagescount: Object.size(this.dataview.pbstructure) };
+            return { pagenum: this.dataview.pagenum, pagesize: this.pagesize, pagescount: Math.ceil(this.dataview.totalrecords / this.pagesize) };
         },
 
         _updaterowsproperties: function () {
@@ -6973,7 +6973,6 @@ License: https://jqwidgets.com/license/
                 }
                 else {
                     self._rendervisualrows();
-                    subModuleJ.setWidthGroupTotal();
                 }
 
                 if (self.virtualmode && self.showaggregates && self._updateaggregates) {
@@ -10517,7 +10516,6 @@ License: https://jqwidgets.com/license/
             me._updatescrollbarsafterrowsprerender();
             if (hasgroups) {
                 me._renderrows(me.virtualsizeinfo);
-                subModuleJ.setWidthGroupTotal();
             }
         },
 

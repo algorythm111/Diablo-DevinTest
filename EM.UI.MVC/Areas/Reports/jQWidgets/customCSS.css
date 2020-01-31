@@ -635,8 +635,6 @@ jqx-grid-cell span {
 
 .jqx-grid-statusbar .foot, .jqx-grid-statusbar-top .head {
     display: block;
-    width: max-content;
-    min-width: 100%;
 }
 
 .jqx-grid-statusbar .head, .jqx-grid-statusbar-top .foot {
@@ -653,7 +651,7 @@ jqx-grid-cell span {
 
 #statusrowgrid:before {
     content: 'Grand Total';
-    /*position: absolute;*/
+    position: absolute;
     margin-bottom: 6px;
     padding-left: 2px;
     z-index: 999;
@@ -672,12 +670,13 @@ jqx-grid-cell span {
 }
 
 #jqxWidget {
-    width: 99%;
+    width: 100%;
     padding: 0px;
     margin: 0px auto;
     overflow: auto;
-    height: 495px;
-    border: 1px solid;
+    border-top: 1px solid #000;
+    height: calc(100vh - 79px);
+    max-height: 100%;
 }
 
 body {
@@ -714,14 +713,7 @@ body {
     background-color:#fff;
 }
 #statusrowgrid .jqx-grid-cell{
-   display:flex;
-   flex-direction:column;
-}
-.jqx-grid-cell span.lblaggr{
-    font-size:9px;
-    font-weight:normal;
-    display:inline;
-    height:auto;
+   display:block;
 }
 .jqx-grid-statusbar-top .jqx-grid-cell-pinned{
     background-color:transparent;
@@ -932,14 +924,15 @@ a:hover {
     font-size:14px;
     font-family:calibri, Arial, sans-serif;
 }
-.groupsheaderbar{
-   font-family:calibri, Arial, sans-serif !important;
-   font-size:12px !important;
-   background-color:#fff !important; 
-   color:#000 !important;
-   font-style:normal !important;
-   text-decoration-line:none !important;
-   text-decoration:none !important;
+.groupsheaderbar {
+    font-family: calibri, Arial, sans-serif !important;
+    font-size: 12px !important;
+    background-color: #fff !important;
+    color: #000 !important;
+    font-style: normal !important;
+    text-decoration-line: none !important;
+    text-decoration: none !important;
+    font-weight: bold;
 }
 .advancedpopup-textarea{
    max-height:250px;
@@ -1065,4 +1058,8 @@ input[type=number]::-webkit-outer-spin-button {
 
 .label_disabled{
     background-color: #efefef !important;
+}
+
+.null-aggrclass {
+    width: auto !important;
 }

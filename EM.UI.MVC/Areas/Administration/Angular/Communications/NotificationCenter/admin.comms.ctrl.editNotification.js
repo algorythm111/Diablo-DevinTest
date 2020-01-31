@@ -15,7 +15,7 @@
         var eventLookup = {};
         vm.purchaseNotificationId = 0;
         vm.defaultTemplates = [];
-
+        vm.showDaysInput = false;
         vm.lists = {
             notificationEvents: null,
             notificationRoles: []
@@ -45,6 +45,10 @@
             purchaseSelected: false,
             enableNotification: true
         };
+
+        vm.shouldShowDaysInput = function () {
+            vm.showDaysInput = eventLookup[vm.notification.workflowItem.id].itemCodeTypeId === 2;
+        }
         
         vm.initModal = function () {
             modalAlertService.clearAlerts();
@@ -238,6 +242,13 @@
 
             if (vm.notification.sendNotificationType === vm.sendToType.EMAIL.type && vm.notification.notificationEmailAddress && vm.notification.notificationEmailAddress.length > 250) {
                 alert.message = "Email address(es) cannot exceed 250 characters.";
+                modalAlertService.addNewAlert(alert);
+                validationService.setFormDirty($scope.notificationEditForm);
+                return;
+            }
+
+            if (eventLookup[vm.notification.workflowItem.id].itemCodeTypeId === 2 && (vm.notification.daysBeforeEvent > 180 || vm.notification.daysBeforeEvent < 1)) {
+                alert.message = "Days before event needs to be between 1 and 180 days.";
                 modalAlertService.addNewAlert(alert);
                 validationService.setFormDirty($scope.notificationEditForm);
                 return;
