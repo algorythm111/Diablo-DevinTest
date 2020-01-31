@@ -5,6 +5,7 @@
         CoverSent,
         Deposit,
         RSSale,
-        UpdateLot
+        UpdateLot,
+        AddLot
     }
 }

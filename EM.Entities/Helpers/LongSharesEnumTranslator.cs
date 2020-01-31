@@ -45,6 +45,7 @@ namespace EM.Entities.Helpers
                 case LotEventType.Deposit: return "Deposit";
                 case LotEventType.RSSale: return "RSSale";
                 case LotEventType.UpdateLot: return "UpdateLot";
+                case LotEventType.AddLot: return "AddLot";
                 default:
                     throw new ArgumentException("Unsupported value for " + code);
             }
@@ -82,6 +83,7 @@ namespace EM.Entities.Helpers
                 case "DEPOSIT": return LotEventType.Deposit;
                 case "RSSALE": return LotEventType.RSSale;
                 case "UPDATELOT": return LotEventType.UpdateLot;
+                case "ADDLOT": return LotEventType.AddLot;
                 default:
                      throw new ArgumentException("Cannot translate " + code + " to a LotEventType enum");
             }
@@ -131,6 +133,8 @@ namespace EM.Entities.Helpers
                 case LotStatus.Error: return "Error";
                 case LotStatus.RequestFailed: return "RequestFailed";
                 case LotStatus.DepositFailed: return "DepositFailed";
+                case LotStatus.Imported: return "Imported";
+                case LotStatus.AddLotFailed: return "AddLotFailed";
                 default:
                     throw new ArgumentException("Unsupported value for " + code);
             }
@@ -150,6 +154,8 @@ namespace EM.Entities.Helpers
                 case "ERROR": return LotStatus.Error;
                 case "REQUESTFAILED": return LotStatus.RequestFailed;
                 case "DEPOSITFAILED": return LotStatus.DepositFailed;
+                case "IMPORTED": return LotStatus.Imported;
+                case "ADDLOTFAILED": return LotStatus.AddLotFailed;
                 default:
                      throw new ArgumentException("Cannot translate " + code + " to a LotStatus enum");
             }
