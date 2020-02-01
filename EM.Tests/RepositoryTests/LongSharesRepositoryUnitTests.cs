@@ -24,6 +24,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 using static EM.Entities.Repositories.LongSharesRepository;
+using EM.BusinessLogic.ESPP.Enums;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -979,28 +980,39 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit")]
+        [Trait("Category", "Unit Test")]
         public void ProcessLongShareSaleDispositions_DD_ISO()
         {
             // arrange
-            var transaction = new EMS_LONG_SHARES_TRANSACTION
+            decimal fmvExercise = 100;
+            decimal grantPrice = 50;
+            decimal sharesSold = 1000;
+            var lsSaleInfo = new LSSaleDDInfo
             {
-                STATUS = "Completed",
-                EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT
+                Transaction = new EMS_LONG_SHARES_TRANSACTION
                 {
-                    LOTDATE = new DateTime(2019, 12, 31),
-                    ACQUISITIONSOURCE = "OptionExercise",
-                    COMPANYID = 2
+                    STATUS = "Completed",
+                    TRANSACTIONTYPE = "Sale",
+                    EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT
+                    {
+                        LOTDATE = new DateTime(2019, 12, 31),
+                        ACQUISITIONSOURCE = "OptionExercise",
+                        COMPANYID = 2
+                    },
+                    FULFILLDATETIME = new DateTime(2020, 1, 1),
+                    LASTMODUSERID = 1,
+                    SALEPRICE = 100,
+                    SHARESFILLED = sharesSold,
+                    SHARESREQUESTED = 2000
                 },
-                FULFILLDATETIME = new DateTime(2020, 1, 1),
-                LASTMODUSERID = 1,
-                SALEPRICE = 100,
-                SHARESFILLED = 1000,
-                SHARESREQUESTED = 2000
+                GrantId = 1,
+                GrantType = AwardType.ISO,
+                GrantDate = new DateTime(2019, 12, 1),
+                GrantPrice = grantPrice,
+                FmvExercise = fmvExercise
             };
-            int grantId = 1;
-            AwardType grantTypeCode = AwardType.ISO;
-            DateTime grantDate = new DateTime(2019, 12, 1);
+            // (fmvExercise - grantPrice) * sharesSold
+            decimal expectedIncome = 50000;
 
             // sub
             var awardSub = Substitute.For<IAwardRepository>();
@@ -1008,55 +1020,60 @@ namespace EM.Tests.RepositoryTests
             var uut = CreateLongSharesRepoPartialMock(awardRepository: awardSub, esppDispRepsitory: esppDispSub);
 
             // act
-            uut.ProcessLongShareSaleDispositions(
-                transaction,
-                grantId,
-                grantTypeCode,
-                grantDate,
-                null,
-                null,
-                null,
-                null,
-                null);
+            uut.ProcessLongShareSaleDispositions(lsSaleInfo);
 
             // assert
+            uut.Received().CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold);
             awardSub.Received().CreateISODisqualifyingDisposition(
-                transaction.EMS_LONG_SHARES_LOT.COMPANYID.GetValueOrDefault().ToInt(),
-                grantId,
-                transaction.LASTMODUSERID.GetValueOrDefault().ToInt(),
+                lsSaleInfo.Transaction.EMS_LONG_SHARES_LOT.COMPANYID.GetValueOrDefault().ToInt(),
+                lsSaleInfo.GrantId.GetValueOrDefault().ToInt(),
+                lsSaleInfo.Transaction.LASTMODUSERID.GetValueOrDefault().ToInt(),
                 Arg.Is<ISODisqualifyingDisposition>(dd =>
-                    dd.DispositionDate == transaction.FULFILLDATETIME.GetValueOrDefault() &&
-                    dd.MarketPriceOnDispositionDate == transaction.SALEPRICE.GetValueOrDefault() &&
-                    dd.SharesDisposed == transaction.SHARESFILLED.GetValueOrDefault() &&
-                    dd.Source == DispositionSource.Sale
+                    dd.DispositionDate == lsSaleInfo.Transaction.FULFILLDATETIME.GetValueOrDefault() &&
+                    dd.MarketPriceOnDispositionDate == lsSaleInfo.Transaction.SALEPRICE.GetValueOrDefault() &&
+                    dd.SharesDisposed == lsSaleInfo.Transaction.SHARESFILLED.GetValueOrDefault() &&
+                    dd.Source == DispositionSource.Sale &&
+                    dd.OrdinaryIncome == expectedIncome
                 ));
             esppDispSub.DidNotReceive().SaveEsppDisposition(Arg.Any<int>(), Arg.Any<ESPPDisposition>());
         }
 
         [Theory]
-        [InlineData(AwardType.ISO, 2015, 1, 1)]
-        [InlineData(AwardType.NQSO, 2019, 12, 1)]
-        [Trait("Category", "Unit")]
-        public void ProcessLongShareSaleDispositions_QD_or_NonISO(AwardType grantTypeCode, int grantYear, int grantMonth, int grantDay)
+        [InlineData(2015, 1, 1, -1, true)]
+        [InlineData(2018, 12, 1, 50000, false)]
+        [Trait("Category", "Unit Test")]
+        public void ProcessLongShareSaleDispositions_DD_QD_ESPP(int ppYear, int ppMonth, int ppDay, int expectedIncome, bool isQD)
         {
             // arrange
-            var transaction = new EMS_LONG_SHARES_TRANSACTION
+            decimal fmv = 100;
+            decimal purPrice = 50;
+            decimal sharesSold = 1000;
+            decimal salePrice = 200;
+            var sale = new LSSaleDDInfo
             {
-                STATUS = "Completed",
-                EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT
+                Transaction = new EMS_LONG_SHARES_TRANSACTION
                 {
-                    LOTDATE = new DateTime(2018, 12, 31),
-                    ACQUISITIONSOURCE = "OptionExercise",
-                    COMPANYID = 2
+                    STATUS = "Completed",
+                    TRANSACTIONTYPE = "Sale",
+                    EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT
+                    {
+                        LOTDATE = new DateTime(2018, 12, 31),
+                        ACQUISITIONSOURCE = "ESPP",
+                        COMPANYID = 2
+                    },
+                    FULFILLDATETIME = new DateTime(2020, 1, 1),
+                    LASTMODUSERID = 1,
+                    SALEPRICE = salePrice,
+                    SHARESFILLED = sharesSold,
+                    SHARESREQUESTED = 2000
                 },
-                FULFILLDATETIME = new DateTime(2020, 1, 1),
-                LASTMODUSERID = 1,
-                SALEPRICE = 100,
-                SHARESFILLED = 1000,
-                SHARESREQUESTED = 2000
+
+                Qualified423Plan = "Yes",
+                FmvOnPurchaseDate = fmv,
+                PurchasePrice = purPrice,
+                EsppGrantDefinition = ESPPPlanGrantDateDefinition.BeginningofPurchasePeriod,
+                PurchasePeriodBeginDate = new DateTime(ppYear, ppMonth, ppDay)
             };
-            int grantId = 1;
-            DateTime grantDate = new DateTime(grantYear, grantMonth, grantDay);
 
             // sub
             var awardSub = Substitute.For<IAwardRepository>();
@@ -1064,16 +1081,71 @@ namespace EM.Tests.RepositoryTests
             var uut = CreateLongSharesRepoPartialMock(awardRepository: awardSub, esppDispRepsitory: esppDispSub);
 
             // act
-            uut.ProcessLongShareSaleDispositions(
-                transaction,
-                grantId,
-                grantTypeCode,
-                grantDate,
-                null,
-                null,
-                null,
-                null,
-                null);
+            uut.ProcessLongShareSaleDispositions(sale);
+
+            // assert
+            uut.Received().CalculateEsppDispositionOrdinaryIncome(fmv, purPrice, sharesSold, isQD);
+            esppDispSub.Received().SaveEsppDispositionNoTransaction(
+                sale.Transaction.LASTMODUSERID.GetValueOrDefault().ToInt(),
+                Arg.Is<ESPPDisposition>(x =>
+                    x.DispositionDate == sale.Transaction.FULFILLDATETIME.GetValueOrDefault() &&
+                    x.DispositionPrice == sale.Transaction.SALEPRICE &&
+                    x.Shares == sale.Transaction.SHARESFILLED.GetValueOrDefault() &&
+                    x.DispositionType == ESPPDispositionType.Sale &&
+                    x.EquityHolder != null &&
+                    x.EquityHolder.EquityHolderId == sale.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt() &&
+                    x.DispositionPurchaseLots != null &&
+                    x.DispositionPurchaseLots.Count == 1 &&
+                    x.DispositionPurchaseLots[0].EmployeeTransactionid == sale.Transaction.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID &&
+                    x.DispositionPurchaseLots[0].OrdinaryIncome == expectedIncome &&
+                    x.TotalLotShares == sale.Transaction.SHARESFILLED.GetValueOrDefault() &&
+                    x.TotalOrdinaryIncome == expectedIncome
+                ));
+
+            awardSub.DidNotReceive().CreateISODisqualifyingDisposition(
+                Arg.Any<int>(),
+                Arg.Any<int>(),
+                Arg.Any<int>(),
+                Arg.Any<ISODisqualifyingDisposition>());
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(AwardType.ISO, 2015, 1, 1)]
+        [InlineData(AwardType.NQSO, 2019, 12, 1)]
+        public void ProcessLongShareSaleDispositions_QDISO_or_NonISO(AwardType grantTypeCode, int grantYear, int grantMonth, int grantDay)
+        {
+            // arrange
+            var lsSaleInfo = new LSSaleDDInfo
+            {
+                Transaction = new EMS_LONG_SHARES_TRANSACTION
+                {
+                    STATUS = "Completed",
+                    TRANSACTIONTYPE = "Sale",
+                    EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT
+                    {
+                        LOTDATE = new DateTime(2018, 12, 31),
+                        ACQUISITIONSOURCE = "OptionExercise",
+                        COMPANYID = 2
+                    },
+                    FULFILLDATETIME = new DateTime(2020, 1, 1),
+                    LASTMODUSERID = 1,
+                    SALEPRICE = 100,
+                    SHARESFILLED = 1000,
+                    SHARESREQUESTED = 2000
+                },
+                GrantId = 1,
+                GrantType = grantTypeCode,
+                GrantDate = new DateTime(grantYear, grantMonth, grantDay)
+            };
+
+            // sub
+            var awardSub = Substitute.For<IAwardRepository>();
+            var esppDispSub = Substitute.For<IESPPDispositionsRepository>();
+            var uut = CreateLongSharesRepoPartialMock(awardRepository: awardSub, esppDispRepsitory: esppDispSub);
+
+            // act
+            uut.ProcessLongShareSaleDispositions(lsSaleInfo);
 
             // assert
             awardSub.DidNotReceive().CreateISODisqualifyingDisposition(
@@ -1082,6 +1154,46 @@ namespace EM.Tests.RepositoryTests
                 Arg.Any<int>(),
                 Arg.Any<ISODisqualifyingDisposition>());
             esppDispSub.DidNotReceive().SaveEsppDisposition(Arg.Any<int>(), Arg.Any<ESPPDisposition>());
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData("Yes", true)]
+        [InlineData("Both", true)]
+        [InlineData("No", false)]
+        [InlineData(null, false)]
+        public void ParseIsQualified423Plan(string value, bool expected)
+        {
+            var uut = new LSSaleDDInfo
+            {
+                Qualified423Plan = value,
+            };
+            var actual = uut.IsQualified423Plan();
+            Assert.Equal(expected, actual);
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(10, 5, 1, 5)]
+        [InlineData(10, 0, 10, 100)]
+        [InlineData(0, 10, 10, 0)]
+        public void CalculateEsppDDOrdinaryIncome(decimal mktPrice, decimal purchPrice, decimal sharesSold, decimal expected)
+        {
+            var uut = CreateLongSharesRepoPartialMock();
+            var actual = uut.CalculateEsppDispositionOrdinaryIncome(mktPrice, purchPrice, sharesSold, false);
+            Assert.Equal(expected, actual);
+        }
+
+        [Theory]
+        [Trait("Category", "Unit Test")]
+        [InlineData(10, 5, 1, 5)]
+        [InlineData(10, 0, 10, 100)]
+        [InlineData(0, 10, 10, 0)]
+        public void CalculateIsoDDOrdinaryIncome(decimal fmvExercise, decimal grantPrice, decimal sharesSold, decimal expected)
+        {
+            var uut = CreateLongSharesRepoPartialMock();
+            var actual = uut.CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold);
+            Assert.Equal(expected, actual);
         }
     }
 }
