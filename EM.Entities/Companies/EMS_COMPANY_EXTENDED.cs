@@ -741,6 +741,8 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string ENABLEAUDITUI { get; set; }
+        [StringLength(1)]
+        public string CREATEZEROLIMITREACHED { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
