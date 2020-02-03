@@ -769,6 +769,10 @@ body {
     padding-top: 16px;
 }
 
+.sg-label {
+    color: #8a96a1;
+}
+
 .classruntimediv {
     margin-bottom: 8px;
     border: 1px solid #efefef;

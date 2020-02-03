@@ -1644,7 +1644,7 @@ var subModuleG = (function (jqxGrid, window) {
 
             var reorderbtn = document.createElement('div');
             reorderbtn.id = 'reorder-' + id;
-            reorderbtn.className = 'reorderbtn reorder';
+            reorderbtn.className = 'reorderbtn';
             reorderbtn.title = 'Reorder';
             reorderdiv.appendChild(reorderbtn);
 
@@ -1664,23 +1664,23 @@ var subModuleG = (function (jqxGrid, window) {
 
             // Create Sort By / Then By label
             var isortbydiv = document.createElement("div");
-            isortbydiv.classList.add('sort-by-label');
+            isortbydiv.classList.add('sg-label','sort-by-label');
             isortbydiv.style.cssText = "float: left";
             isortbydiv.textContent = id === 0 ? "Sort By" : "Then By";
             sortbydiv.appendChild(isortbydiv);
 
             // Page Break label
             var pbdiv = document.createElement("div");
-            pbdiv.classList.add('page-break-label');
+            pbdiv.classList.add('sg-label','page-break-label');
             pbdiv.style.cssText = "float:right;margin-right: 45px;";
             pbdiv.textContent = id === 0 ? "Page Break" : '';
             sortbydiv.appendChild(pbdiv);
 
             // Group By label
             var gsortbydiv = document.createElement("div");
+            gsortbydiv.classList.add('sg-label','group-by-label');
             gsortbydiv.style.cssText = "float:right;margin-right: 20px;";
             gsortbydiv.textContent = id === 0 ? "Group By" : '';
-            gsortbydiv.classList.add("group-by-label");
             sortbydiv.appendChild(gsortbydiv);
 
             // Create dropdownlist
