@@ -1639,18 +1639,14 @@ var subModuleG = (function (jqxGrid, window) {
             mainruntimediv.appendChild(runtimediv);
 
             var reorderdiv = document.createElement('div');
-            reorderdiv.id = 'reorderdiv_' + id;
+            reorderdiv.id = 'reorderdiv-' + id;
             reorderdiv.className = 'reorder-wrap';
 
-            var reorderdivup = document.createElement('div');
-            reorderdivup.className = 'reorderdiv';
-            var reorderbtnup = document.createElement('img');
-            reorderbtnup.id = 'reorder-' + id;
-            reorderbtnup.className = 'reorderbtn reorder';
-            reorderbtnup.title = 'Reorder';
-            reorderbtnup.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABmJLR0QA/wD/AP+gvaeTAAAAc0lEQVRIie2Vuw2AMAxEbVaKd4OO0MFsdztBA0hJlUiWwievc+F3ki3ZIr8CQCS51vRojVxV57PczGxyC8jkF8Uh7yYZEcndQ2pmt3fwEH6bvoP29B20p+hckxxFJHk0qhpDCItLQB5SKq8GQAQQ3cWP5gD71iud9al19QAAAABJRU5ErkJggg==';
-            reorderdivup.appendChild(reorderbtnup);
-            reorderdiv.appendChild(reorderdivup);
+            var reorderbtn = document.createElement('div');
+            reorderbtn.id = 'reorder-' + id;
+            reorderbtn.className = 'reorderbtn reorder';
+            reorderbtn.title = 'Reorder';
+            reorderdiv.appendChild(reorderbtn);
 
             var sortbydiv = document.createElement("div");
             sortbydiv.style.cssText = "height:20px;";
@@ -1696,7 +1692,7 @@ var subModuleG = (function (jqxGrid, window) {
             // Create radio buttons
             var rdldiv = document.createElement("div");
             rdldiv.id = "jqxascending" + id;
-            rdldiv.style.cssText = "float:left;margin-top:-14px";
+            rdldiv.style.cssText = "float:left;margin-top:-14px;margin-left: 10px";
             runtimediv.appendChild(rdldiv);
 
             var rdlinsidediv = document.createElement("div");
@@ -1750,7 +1746,12 @@ var subModuleG = (function (jqxGrid, window) {
             var pageBreakCheckBox = $("#" + pbchk1div.id);
 
             dropDownList.jqxDropDownList({
-                selectedIndex: 0, height: 32, source: dataAdapter, displayMember: "displaytext", valueMember: "id"
+                selectedIndex: 0,
+                width: 250,
+                height: 32,
+                source: dataAdapter,
+                displayMember: "displaytext",
+                valueMember: "id"
             });
 
             if (datafield && datafield !== '') {
