@@ -756,30 +756,30 @@ body {
 #divsortingpopup .jqx-window-content {
     height: auto !important;
 }
+
+.reorderbtn {
+    cursor: move;
+    width: 24px;
+    height: 24px;
+    background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABmJLR0QA/wD/AP+gvaeTAAAAc0lEQVRIie2Vuw2AMAxEbVaKd4OO0MFsdztBA0hJlUiWwievc+F3ki3ZIr8CQCS51vRojVxV57PczGxyC8jkF8Uh7yYZEcndQ2pmt3fwEH6bvoP29B20p+hckxxFJHk0qhpDCItLQB5SKq8GQAQQ3cWP5gD71iud9al19QAAAABJRU5ErkJggg==");
+}
+
 .reorder-wrap {
     float: left;
-    padding: 4px;
-    height: 52px;
-    padding-top: 20px;
+    padding: 2px;
+    padding-top: 16px;
 }
-.reorderdiv {
-    text-align: center;
-    font-size: 16px;
-    line-height: 10px;
+
+.sg-label {
+    color: #8a96a1;
 }
-.reorderdiv a {
-    color: #000;
-    text-decoration: none;
-}
-.reorderdiv a:hover {
-    color: #000;
-    text-decoration: none;
-}
+
 .classruntimediv {
-    margin-bottom:10px;
+    margin-bottom: 8px;
     border: 1px solid #efefef;
     padding: 10px;
     position: relative;
+    background-color: white;
 }
 .runtimediv {
     width: 550px;

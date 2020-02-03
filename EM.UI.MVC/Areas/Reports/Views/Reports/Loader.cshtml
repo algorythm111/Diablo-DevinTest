@@ -115,11 +115,9 @@
     @*Sorting and Grouping popup*@
     <div style="display: none;" id="jqxsortinggroupingpopup">
         <div id="divsortingpopup">
-            <div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /--> Sorting & Grouping </div>
+            <div>Sorting & Grouping</div>
             <div>
-                <div id="divruntimecontrols"></div>
-                <div id="sgerrormsg" class="customerrormsg">Selected fields cannot be duplicate.</div>
-                <div style="overflow:hidden;" id="divstatictimecontrols"></div>
+                <form style="overflow:hidden;" id="divstatictimecontrols"></form>
                 <div style="width:100%;">
                     <div style="padding:15px 0px; text-align:center">
                         <a href="#" style="font-weight:bold;" id="hrefAddsort">Add More</a>
@@ -492,6 +490,34 @@
         var saveCount = 0;
         var path;
 
+        var unsavedHandler = (function() {
+            var _state = null;
+            var _unsaved = function() {
+                var stateObj = CustomJQX.getCustomSaveStateObj();
+                var state = JSON.stringify(stateObj);
+                return _state !== state;
+            }
+            var _init = function () {
+                _reset();
+
+                function unloadPage() {
+                    if (_unsaved()) {
+                        return "You have unsaved changes on this page.";
+                    }
+                }
+                // window.onbeforeunload = unloadPage;
+                $(window).bind("beforeunload", unloadPage);
+            }
+
+            var _reset = function() {
+                var stateObj = CustomJQX.getCustomSaveStateObj();
+                 _state = JSON.stringify(stateObj);
+            }
+            return {
+                init: function() { _init() },
+                reset: function() { _reset() },
+            }
+        })();
 
         var interactiveReport = (function () {
             var vm = {};
@@ -586,6 +612,7 @@
                     if (createNew) {
                         vm.isChangeReportUserCode = true;
                     }
+                    unsavedHandler.reset();
                 }
                 function error() {
                     vm.clearAlerts();
