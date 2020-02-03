@@ -524,6 +524,10 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.CREATEZEROLIMITREACHED)
+                .IsFixedLength()
+                .IsUnicode(false);
+
         }
     }
 }

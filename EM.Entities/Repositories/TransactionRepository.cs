@@ -2930,11 +2930,6 @@ namespace EM.Entities.Repositories
                 {
                     // 83b Enum has underscore which needs to be removed before comparison.
                     evt.TaxItems = _taxRepo.GetTaxItemsForExercise(companyId, evt.Id, evt.OrdinaryIncome).Where(k => k.TransactionType.ToString().Replace("_", "")  == transCode).ToList();
-                    var taxItems = evt.TaxItems.Where(a => a.Rate == 0 && a.AdditionalTax == 0).ToList();
-                    taxItems.ForEach(taxItem =>
-                    {
-                        evt.TaxItems.Remove(taxItem);
-                    });
                 }
 
                 events.Add(evt);

@@ -39,6 +39,7 @@ namespace EM.BusinessLogic.Companies
         public decimal? StateOfIncorporation { get; set; }
         public bool UseBankingForIncremental { get; set; }
         public bool RevertSSOonTermination { get; set; }
+        public bool CreateZeroLimitReached { get; set; }
 
         public string TaxId { get; set; }
         public int BrokerId { get; set; }
