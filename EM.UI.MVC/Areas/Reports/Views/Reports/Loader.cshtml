@@ -492,6 +492,34 @@
         var saveCount = 0;
         var path;
 
+        var unsavedHandler = (function() {
+            var _state = null;
+            var _unsaved = function() {
+                var stateObj = CustomJQX.getCustomSaveStateObj();
+                var state = JSON.stringify(stateObj);
+                return _state !== state;
+            }
+            var _init = function () {
+                _reset();
+
+                function unloadPage() {
+                    if (_unsaved()) {
+                        return "You have unsaved changes on this page.";
+                    }
+                }
+                // window.onbeforeunload = unloadPage;
+                $(window).bind("beforeunload", unloadPage);
+            }
+
+            var _reset = function() {
+                var stateObj = CustomJQX.getCustomSaveStateObj();
+                 _state = JSON.stringify(stateObj);
+            }
+            return {
+                init: function() { _init() },
+                reset: function() { _reset() },
+            }
+        })();
 
         var interactiveReport = (function () {
             var vm = {};
@@ -586,6 +614,7 @@
                     if (createNew) {
                         vm.isChangeReportUserCode = true;
                     }
+                    unsavedHandler.reset();
                 }
                 function error() {
                     vm.clearAlerts();
