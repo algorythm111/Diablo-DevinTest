@@ -13734,6 +13734,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
             _UIControls.grid.jqxGrid('hideloadelement');
 
+            unsavedHandler.init();
+
             console.timeEnd('Total Report Customization');
         });
 
