@@ -758,6 +758,7 @@ body {
 }
 
 .reorderbtn {
+    cursor: move;
     width: 24px;
     height: 24px;
     background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABmJLR0QA/wD/AP+gvaeTAAAAc0lEQVRIie2Vuw2AMAxEbVaKd4OO0MFsdztBA0hJlUiWwievc+F3ki3ZIr8CQCS51vRojVxV57PczGxyC8jkF8Uh7yYZEcndQ2pmt3fwEH6bvoP29B20p+hckxxFJHk0qhpDCItLQB5SKq8GQAQQ3cWP5gD71iud9al19QAAAABJRU5ErkJggg==");
