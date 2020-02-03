@@ -573,6 +573,7 @@
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxpanel.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxradiobutton.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxscrollbar.js" />
+    <Content Include="Areas\Reports\JQWidgets\scripts\jqxsortable.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxtextarea.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxvalidator.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxwindow.js" />
