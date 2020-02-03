@@ -1580,9 +1580,10 @@ var subModuleG = (function (jqxGrid, window) {
             ctrls.sg_staticcontols.jqxValidator('hide');
         });
 
-        ctrls.sg_staticcontols.on('stop', function () {
+        ctrls.sg_staticcontols.on('stop', function (e) {
             ctrls.sg_staticcontols.jqxValidator('updatePosition');
             updateLabels();
+            updateCheckBoxes(e);
         });
 
         ctrls.sg_staticcontols.on('validationSuccess validationError', function (event) {
@@ -1836,6 +1837,38 @@ var subModuleG = (function (jqxGrid, window) {
                         $(x).jqxCheckBox({ checked: false });
                     }
                 });
+            });
+        };
+
+        var updateCheckBoxes = function (e) {
+            var groupByCheckBox = $(e.args.item).find('[id^="jqxcheckboxgroupBy"]');
+            var pageBreakCheckBox = $(e.args.item).find('[id^="jqxcheckboxpagebreak"]');
+            var groupByChecked = groupByCheckBox.jqxCheckBox('checked');
+            var pageBreakChecked = pageBreakCheckBox.jqxCheckBox('checked');
+
+            var groupByCheckBoxes = $('[id^="jqxcheckboxgroupBy"]');
+            var pageBreakCheckBoxes = $('[id^="jqxcheckboxpagebreak"]');
+
+            var groupByIndex = groupByCheckBoxes.index(groupByCheckBox);
+            var pageBreakIndex = pageBreakCheckBoxes.index(pageBreakCheckBox);
+
+            $.each(groupByCheckBoxes, function (i, x) {
+                if (groupByChecked && i <= groupByIndex)
+                    $(x).jqxCheckBox({ checked: true });
+                if (!groupByChecked && i >= groupByIndex) {
+                    $(x).jqxCheckBox({ checked: false });
+                    $(pageBreakCheckBoxes[i]).jqxCheckBox({ checked: false });
+                }
+            });
+
+            $.each(pageBreakCheckBoxes, function (i, x) {
+                if (pageBreakChecked && i <= pageBreakIndex) {
+                    $(x).jqxCheckBox({ checked: true });
+                    $(groupByCheckBoxes[i]).jqxCheckBox({ checked: true });
+                }
+                if (!pageBreakChecked && i > pageBreakIndex) {
+                    $(x).jqxCheckBox({ checked: false });
+                }
             });
         };
 
