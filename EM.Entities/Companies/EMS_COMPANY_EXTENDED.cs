@@ -741,6 +741,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string ENABLEAUDITUI { get; set; }
+        /// <summary>
+        /// allow the creation of 0 tax items when annual salary limit reached
+        /// </summary>
         [StringLength(1)]
         public string CREATEZEROLIMITREACHED { get; set; }
 
