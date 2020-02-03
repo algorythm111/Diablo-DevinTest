@@ -122,14 +122,10 @@ var subModuleG = (function (jqxGrid, window) {
     var _localstate;
     var _hidecolumnobj = [];
     var _temphiddencolumns = [];
-    var _selectcolumnobj = [];
     var _deletedcolumns = [];
     var _gcustomsorting = [];
     var _gchkgroupheader = [];
-    var _tempgchkgroupheader = [];
-    var _gcountsortingelements = 0;
     var _gcountgroup = 0;
-    var _gdataAdaptersorting
     var _getcondtformat = [];
     var _tempcondtformat = [];
     var _cdfcountelements = 0;
@@ -174,7 +170,6 @@ var subModuleG = (function (jqxGrid, window) {
     var previousselectedcell = "";
     var chkcloseokpopup = false;
     var _customreorder = [];
-    var _sgtempgrouping = [];
     var chkcdfvalidation = false;
     var chkfilterdatatype = "";
     //////////////Common methods//////////////////////////////////////
@@ -196,36 +191,6 @@ var subModuleG = (function (jqxGrid, window) {
         objcolumn.push(obj);
     };
 
-    var _pushTogroupAry = function (name, displayname, val, position, sorting, chkremoveoradd, isgroup, objcolumn, ispagebreak) {
-        var obj = {};
-        obj["id"] = name;
-        obj["title"] = val;
-        obj["displayname"] = displayname;
-        obj["position"] = position;
-        obj["sorting"] = sorting;
-        obj["chkremoveoradd"] = chkremoveoradd;
-        obj["isgroup"] = isgroup;
-        obj["ispagebreak"] = ispagebreak;
-        obj["isshowcol"] = true;
-
-        var objgridcellindex;
-        if (/*@cc_on!@*/false || !!document.documentMode) {
-            objgridcellindex = objcolumn.indexOf(objcolumn.filter(function (obj) { return obj.id === name })[0]);
-        } else {
-            objgridcellindex = objcolumn.findIndex(function (obj) { return obj.id === name });
-        }
-        if (objgridcellindex == -1) {
-            objcolumn.push(obj);
-        }
-        //for (var i = 0; i < objcolumn.length; i++) {
-        //    if (objcolumn[i]["id"] != name) {
-        //         objcolumn.push(obj);
-        //        break;
-        //    }
-        //}
-        //if (objcolumn.length == 0)
-        //    objcolumn.push(obj);
-    }
     var _updategroupingArybyID = function (id, chkremoveoradd, objcolumn) {
         for (var i = 0; i < objcolumn.length; i++) {
             if (objcolumn[i]["id"] === id) {
@@ -1498,7 +1463,7 @@ var subModuleG = (function (jqxGrid, window) {
         jqxGenMenu.jqxMenu('close');
     }
 
-    ///////////////////// Sorting and Grouping/////////////////////////////////
+    // Sorting and Grouping window
     var callgroupingsortingBox = function (ctrls) {
         var opened;
         var dataAdapter;
@@ -1517,6 +1482,7 @@ var subModuleG = (function (jqxGrid, window) {
         });
 
         ctrls.sg_popup.on('open', function (event) {
+            // Init data adapter on first open
             dataAdapter = dataAdapter || getColumnsDataAdapter();
 
             ctrls.sg_staticcontols.empty();
@@ -1576,14 +1542,14 @@ var subModuleG = (function (jqxGrid, window) {
             updateAddLinkVisibility();
         });
 
-        ctrls.sg_staticcontols.on('start', function () {
+        ctrls.sg_staticcontols.on('start', function (event) {
             ctrls.sg_staticcontols.jqxValidator('hide');
         });
 
-        ctrls.sg_staticcontols.on('stop', function (e) {
+        ctrls.sg_staticcontols.on('stop', function (event) {
             ctrls.sg_staticcontols.jqxValidator('updatePosition');
             updateLabels();
-            updateCheckBoxes(e);
+            updateCheckBoxes(event);
         });
 
         ctrls.sg_staticcontols.on('validationSuccess validationError', function (event) {
@@ -1613,7 +1579,7 @@ var subModuleG = (function (jqxGrid, window) {
                 return {
                     title: listBoxSelectedItem.value,
                     displayname: listBoxSelectedItem.label,
-                    chkremoveoradd: "Add",
+                    chkremoveoradd: "Add", // remove?
                     isshowcol: true,
                     isgroup: isGroup,
                     id: e.id, // remove?
@@ -1840,9 +1806,9 @@ var subModuleG = (function (jqxGrid, window) {
             });
         };
 
-        var updateCheckBoxes = function (e) {
-            var groupByCheckBox = $(e.args.item).find('[id^="jqxcheckboxgroupBy"]');
-            var pageBreakCheckBox = $(e.args.item).find('[id^="jqxcheckboxpagebreak"]');
+        var updateCheckBoxes = function (event) {
+            var groupByCheckBox = $(event.args.item).find('[id^="jqxcheckboxgroupBy"]');
+            var pageBreakCheckBox = $(event.args.item).find('[id^="jqxcheckboxpagebreak"]');
             var groupByChecked = groupByCheckBox.jqxCheckBox('checked');
             var pageBreakChecked = pageBreakCheckBox.jqxCheckBox('checked');
 
@@ -1917,7 +1883,8 @@ var subModuleG = (function (jqxGrid, window) {
                 $(x).text(i === 0 ? 'Page Break' : '');
             });
         };
-    };
+    }; // End Sorting and Grouping window
+
 
     var capitaliseFirstLetter = function (string) {
         return string.charAt(0).toUpperCase() + string.slice(1);
@@ -2206,13 +2173,6 @@ var subModuleG = (function (jqxGrid, window) {
         return _gcustomsorting;
     };
 
-    var _setcustomsortinggrouping = function () {
-        var _customState = CustomJQX.getCustomSaveStateObj();
-        _customState.customJqxState.sortinggrouping = _gchkgroupheader;
-        _customState.customJqxState.sortOrder = _gcustomsorting;
-        _customState.customJqxState.hiddencolumn = _hidecolumnobj;
-        CustomJQX.setCustomSaveStateObj(_customState);
-    }
     var _setcustomsorting = function () {
         var _customState = CustomJQX.getCustomSaveStateObj();
         _customState.customJqxState.sortOrder = _gcustomsorting;
