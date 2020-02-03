@@ -1526,7 +1526,7 @@ var subModuleG = (function (jqxGrid, window) {
                 createSortingGrouping(dataAdapter, x, i);
             });
 
-            ctrls.sg_staticcontols.jqxSortable({ cancel: '.jqx-dropdownlist,a.deleteSG' });
+            ctrls.sg_staticcontols.jqxSortable({ cancel: '.jqx-dropdownlist,a.deleteSG', cursor: 'move' });
 
             if (!opened) {
                 ctrls.sg_popup.jqxWindow({ position: 'center' });
@@ -1582,6 +1582,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         ctrls.sg_staticcontols.on('stop', function () {
             ctrls.sg_staticcontols.jqxValidator('updatePosition');
+            updateLabels();
         });
 
         ctrls.sg_staticcontols.on('validationSuccess validationError', function (event) {
@@ -1698,23 +1699,26 @@ var subModuleG = (function (jqxGrid, window) {
             mainruntimediv.appendChild(wrapdiv);
             runtimediv.appendChild(sortbydiv);
 
-            // Create Sort By / Then By 
+            // Create Sort By / Then By label
             var isortbydiv = document.createElement("div");
+            isortbydiv.classList.add('sort-by-label');
             isortbydiv.style.cssText = "float: left";
-            isortbydiv.textContent = (id === 0) ? "Sort By" : "Then By";
+            isortbydiv.textContent = id === 0 ? "Sort By" : "Then By";
             sortbydiv.appendChild(isortbydiv);
 
-            if (id === 0) {
-                var pbdiv = document.createElement("div");
-                pbdiv.style.cssText = "float:right;margin-right: 45px;";
-                pbdiv.textContent = "Page Break";
-                sortbydiv.appendChild(pbdiv);
+            // Page Break label
+            var pbdiv = document.createElement("div");
+            pbdiv.classList.add('page-break-label');
+            pbdiv.style.cssText = "float:right;margin-right: 45px;";
+            pbdiv.textContent = id === 0 ? "Page Break" : '';
+            sortbydiv.appendChild(pbdiv);
 
-                var gsortbydiv = document.createElement("div");
-                gsortbydiv.style.cssText = "float:right;margin-right: 20px;";
-                gsortbydiv.textContent = "Group By";
-                sortbydiv.appendChild(gsortbydiv);
-            }
+            // Group By label
+            var gsortbydiv = document.createElement("div");
+            gsortbydiv.style.cssText = "float:right;margin-right: 20px;";
+            gsortbydiv.textContent = id === 0 ? "Group By" : '';
+            gsortbydiv.classList.add("group-by-label");
+            sortbydiv.appendChild(gsortbydiv);
 
             // Create dropdownlist
             var drpdiv = document.createElement("div");
@@ -1792,15 +1796,46 @@ var subModuleG = (function (jqxGrid, window) {
             pageBreakCheckBox.jqxCheckBox({ width: 120, height: 25, checked: ispagebreak });
 
             ctrls.sg_staticcontols.jqxValidator('hide');
-            ctrls.sg_staticcontols.jqxValidator({ rules: getValidationRules(), position: 'left' });
+            ctrls.sg_staticcontols.jqxValidator({ rules: getValidationRules(), position: 'top' });
             ctrls.sg_staticcontols.jqxValidator('validate');
 
             $("#" + ahyperlinkelement.id).bind('click', function (event) {
                 document.getElementById(wrapdiv.id).remove();
                 ctrls.sg_staticcontols.jqxValidator('hide');
-                ctrls.sg_staticcontols.jqxValidator({ rules: getValidationRules(), position: 'left' });
+                ctrls.sg_staticcontols.jqxValidator({ rules: getValidationRules() });
                 ctrls.sg_staticcontols.jqxValidator('validate');
                 updateAddLinkVisibility();
+            });
+
+            groupCheckBox.on('click', function (e) {
+                var checked = $(this).jqxCheckBox('checked');
+                var groupByCheckBoxes = $('[id^="jqxcheckboxgroupBy"]');
+                var pageBreakCheckBoxes = $('[id^="jqxcheckboxpagebreak"]');
+                var index = groupByCheckBoxes.index($(this));
+                $.each(groupByCheckBoxes, function (i, x) {
+                    if (checked && i <= index)
+                        $(x).jqxCheckBox({ checked: true });
+                    if (!checked && i >= index) {
+                        $(x).jqxCheckBox({ checked: false });
+                        $(pageBreakCheckBoxes[i]).jqxCheckBox({ checked: false });
+                    }
+                });
+            });
+
+            pageBreakCheckBox.on('click', function (e) {
+                var checked = $(this).jqxCheckBox('checked');
+                var groupByCheckBoxes = $('[id^="jqxcheckboxgroupBy"]');
+                var pageBreakCheckBoxes = $('[id^="jqxcheckboxpagebreak"]');
+                var index = pageBreakCheckBoxes.index($(this));
+                $.each(pageBreakCheckBoxes, function (i, x) {
+                    if (checked && i <= index) {
+                        $(x).jqxCheckBox({ checked: true });
+                        $(groupByCheckBoxes[i]).jqxCheckBox({ checked: true });
+                    }
+                    if (!checked && i > index) {
+                        $(x).jqxCheckBox({ checked: false });
+                    }
+                });
             });
         };
 
@@ -1830,51 +1865,24 @@ var subModuleG = (function (jqxGrid, window) {
         };
 
         var updateAddLinkVisibility = function () {
-            var show = $('#divstatictimecontrols > div.classruntimediv').length < 6;
-            if (show) {
+            var controls = $('#divstatictimecontrols > div.classruntimediv');
+            if (controls.length < 6) {
                 ctrls.sg_linkaddsort.show();
             } else {
                 ctrls.sg_linkaddsort.hide();
             }
         };
 
-        // TODO
-        var _updategroupingAry = function () {
-            for (var i = 0; i < objcolumn1.length; i++) {
-                if (objcolumn1[i]["id"] == id) {
-                    objcolumn1[i]["ispagebreak"] = ispagebreak;
-                    if (chkall == true) {
-                        objcolumn1[i]["isgroup"] = isgroup;
-                        for (var j = 0; j < objcolumn1.length; j++) {
-                            if (j <= i === isgroup) {
-                                var checkbox = $("#jqxcheckboxgroupBy" + objcolumn1[j]["id"].replace("runtimediv", ""));
-                                if (checkbox.length) {
-                                    checkbox.jqxCheckBox({ checked: isgroup });
-                                }
-
-                            }
-                            else if (i == j && !isgroup) {
-                                var pbcheckbox = $("#jqxcheckboxpagebreak" + objcolumn1[j]["id"].replace("runtimediv", ""));
-                                if (pbcheckbox.length) {
-                                    pbcheckbox.jqxCheckBox({ checked: isgroup });
-                                }
-                            }
-
-                        }
-                    }
-                    if (chkallpb == true)
-                        for (var j = 0; j < objcolumn1.length; j++) {
-                            if (j <= i === ispagebreak) {
-                                var pbcheckbox = $("#jqxcheckboxpagebreak" + objcolumn1[j]["id"].replace("runtimediv", ""));
-                                if (pbcheckbox.length) {
-                                    pbcheckbox.jqxCheckBox({ checked: ispagebreak });
-                                }
-                            }
-                        }
-                    break;
-                }
-            }
-            return objcolumn1;
+        var updateLabels = function () {
+            $('.sort-by-label').each(function (i, x) {
+                $(x).text(i === 0 ? 'Sort By' : 'Then By');
+            });
+            $('.group-by-label').each(function (i, x) {
+                $(x).text(i === 0 ? 'Group By' : '');
+            });
+            $('.page-break-label').each(function (i, x) {
+                $(x).text(i === 0 ? 'Page Break' : '');
+            });
         };
     };
 
