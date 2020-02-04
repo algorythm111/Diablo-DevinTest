@@ -11,7 +11,8 @@
         var vm = this;
         vm.profileData = {};
         vm.initialized = false;
-        
+        currentContext.set("ADMINISTRATION_COMMUNICATION_NOTIFICATIONCENTER_PROFILE");
+
         // save the data
         vm.saveProfileData = function () {
             uiAlertsService.clearAlerts();
