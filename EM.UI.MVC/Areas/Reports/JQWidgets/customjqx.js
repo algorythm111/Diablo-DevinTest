@@ -10186,7 +10186,8 @@ var subModuleJ = (function (jqxGrid, window) {
             _createaghtml(0, ctrls);
         } else {
             $("#divagRuntimecontrols").html('');
-            $.each(aggrArr[aggIndex].aggregateBy, function (index, value) {
+            var aggregateBy = aggrArr[aggIndex].aggregateBy;
+            $.each(aggregateBy, function (index, value) {
                 _agcountelements.push(index);
                 _createaghtml(index, ctrls, value);
             });
@@ -10503,6 +10504,8 @@ var subModuleJ = (function (jqxGrid, window) {
                 CustomJQX.setCustomSaveStateObj(_customState);
                 _setAggregateGrid(ctrls, aggrObj);
             }
+
+            aggrArr.length = 0;
 
             ctrls.grid.jqxGrid('refreshdata');
             ctrls.grid.jqxGrid('renderaggregates');
