@@ -7,7 +7,6 @@
     var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
-    var isEmProd = string.IsNullOrEmpty(environment);
 
     var isTdaEnv = BrandingHelper.IsTdaBrand();
 
@@ -127,46 +126,20 @@
                            class="form-control"
                            tabindex="1"
                            typeahead-focus-first="false">
-                    @if (isEmProd)
-                    {
-                        <div class="input-group-addon search-box-input-btn">
-                            <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg" alt="search" class="search-icon"
-                                 onmouseover="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg'" />
-
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="input-group-addon search-box-input-btn">
-                            <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" alt="search" class="search-icon" />
-                        </div>
-                    }
-
+                    
+                    <div class="input-group-addon search-box-input-btn">
+                        <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
+                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" alt="search" class="search-icon" />
+                    </div>
                 </div>
 
             </li>
 
             <li ng-show="ctrl.isSmallWindow">
-
-                @if (isEmProd)
-                {
-                    <div class="nav-search-icon-no-input" ng-if="!ctrl.shouldShowInputBox">
-                        <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()"
-                             onmouseover="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg'" />
-
-                    </div>
-                }
-                else
-                {
                     <div class="nav-search-icon-no-input" ng-if="!ctrl.shouldShowInputBox">
                         <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
                         <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" ng-click="ctrl.clearSearchText()" alt="search" class="search-icon" />
                     </div>
-                }
-
                     <div class="search-box search-box-dropdown input-group" id="searchBox" ng-if="ctrl.shouldShowInputBox">
                         <input type="text"
                                ng-model="ctrl.searchText"
@@ -183,23 +156,10 @@
                                tabindex="1"
                                typeahead-focus-first="false">
 
-                    @if (isEmProd)
-                    {
-                        <div class="input-group-addon search-box-input-btn">
-                            <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                            <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()"
-                                 onmouseover="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg'" onmouseout="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search.svg'" />
-
-                        </div>
-                    }
-                    else
-                    {
                         <div class="input-group-addon search-box-input-btn">
                             <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
                             <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()" />
                         </div>
-                    }
-
                     </div>
 
             </li>
@@ -207,17 +167,8 @@
             @* Notifications *@
             <li class="dropdown">
                 <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
-                    @if (isEmProd)
-                    {
-                        <img ng-if="ctrl.pendingApprovals &gt; 0" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-copy-white.svg" alt="alert-on" />
-                        <img ng-if="ctrl.pendingApprovals === 0" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert.svg" alt="alert-normal"
-                             onmouseover="this.src='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-hover.svg'" onmouseout="this.src='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert.svg'" />
-                    }
-                    else
-                    {
-                        <img ng-if="ctrl.pendingApprovals &gt; 0" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-copy-white.svg" alt="alert-on" />
-                        <img ng-if="ctrl.pendingApprovals === 0" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-hover.svg" alt="alert-normal" />
-                    }
+                    <img ng-if="ctrl.pendingApprovals &gt; 0" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-copy-white.svg" alt="alert-on" />
+                    <img ng-if="ctrl.pendingApprovals === 0" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-hover.svg" alt="alert-normal" />
                 </a>
                 <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" ng-if="ctrl.pendingApprovals > 0">
                     <li>
@@ -231,15 +182,7 @@
             @* Help *@
             <li class="dropdown">
                 <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
-                    @if (isEmProd)
-                    {
-                        <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help.svg" alt="help"
-                             onmouseover="this.src='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help-on.svg' " onmouseout="this.src ='/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help.svg'" />
-                    }
-                    else
-                    {
-                        <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help-on.svg" alt="help" />
-                    }
+                    <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help-on.svg" alt="help" />
                 </a>
                 <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="simple-dropdown">
                     <li ng-if="[250].indexOf(ctrl.profileState.storage.roleId) <= -1">
@@ -281,15 +224,7 @@
             @* Account *@
             <li class="dropdown">
                 <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
-                    @if (isEmProd)
-                    {
-                        <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user.svg" alt="user"
-                             onmouseover="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user-on.svg'" onmouseout="this.src = '/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user.svg'" />
-                    }
-                    else
-                    {
-                        <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user-on.svg" alt="user" />
-                    }
+                    <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user-on.svg" alt="user" />
                 </a>
                 <ul class="dropdown-menu pull-right dropdown-menu-custom panel panel-default dropdown-menu-custom-rightarrow" aria-labelledby="simple-dropdown">
                     <li ng-if="false">
