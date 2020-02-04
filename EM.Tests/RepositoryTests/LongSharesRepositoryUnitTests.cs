@@ -987,6 +987,8 @@ namespace EM.Tests.RepositoryTests
             decimal fmvExercise = 100;
             decimal grantPrice = 50;
             decimal sharesSold = 1000;
+            decimal salePrice = 15;
+            decimal marketPriceAtGrant = 10;
             var lsSaleInfo = new LSSaleDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
@@ -1023,7 +1025,7 @@ namespace EM.Tests.RepositoryTests
             uut.ProcessLongShareSaleDispositions(lsSaleInfo);
 
             // assert
-            uut.Received().CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold);
+            uut.Received().CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold, salePrice, marketPriceAtGrant);
             awardSub.Received().CreateISODisqualifyingDisposition(
                 lsSaleInfo.Transaction.EMS_LONG_SHARES_LOT.COMPANYID.GetValueOrDefault().ToInt(),
                 lsSaleInfo.GrantId.GetValueOrDefault().ToInt(),
@@ -1049,6 +1051,7 @@ namespace EM.Tests.RepositoryTests
             decimal purPrice = 50;
             decimal sharesSold = 1000;
             decimal salePrice = 200;
+            decimal fmvAtGrant = 300;
             var sale = new LSSaleDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
@@ -1084,7 +1087,7 @@ namespace EM.Tests.RepositoryTests
             uut.ProcessLongShareSaleDispositions(sale);
 
             // assert
-            uut.Received().CalculateEsppDispositionOrdinaryIncome(fmv, purPrice, sharesSold, isQD);
+            uut.Received().CalculateEsppDispositionOrdinaryIncome(fmv, purPrice, sharesSold, salePrice, fmvAtGrant, isQD);
             esppDispSub.Received().SaveEsppDispositionNoTransaction(
                 sale.Transaction.LASTMODUSERID.GetValueOrDefault().ToInt(),
                 Arg.Is<ESPPDisposition>(x =>
@@ -1174,25 +1177,26 @@ namespace EM.Tests.RepositoryTests
 
         [Theory]
         [Trait("Category", "Unit Test")]
-        [InlineData(10, 5, 1, 5)]
-        [InlineData(10, 0, 10, 100)]
-        [InlineData(0, 10, 10, 0)]
-        public void CalculateEsppDDOrdinaryIncome(decimal mktPrice, decimal purchPrice, decimal sharesSold, decimal expected)
+        [InlineData(10, 5, 1, 10, 5, 5)]
+        [InlineData(10, 0, 10, 10, 5, 100)]
+        [InlineData(0, 10, 10, 10, 5, 0)]
+        public void CalculateEsppDDOrdinaryIncome(decimal mktPrice, decimal purchPrice, decimal sharesSold, decimal salePrice, decimal fmvAtGrant, decimal expected)
         {
             var uut = CreateLongSharesRepoPartialMock();
-            var actual = uut.CalculateEsppDispositionOrdinaryIncome(mktPrice, purchPrice, sharesSold, false);
+            var actual = uut.CalculateEsppDispositionOrdinaryIncome(mktPrice, purchPrice, sharesSold, salePrice, fmvAtGrant, false);
             Assert.Equal(expected, actual);
         }
 
         [Theory]
         [Trait("Category", "Unit Test")]
-        [InlineData(10, 5, 1, 5)]
-        [InlineData(10, 0, 10, 100)]
-        [InlineData(0, 10, 10, 0)]
-        public void CalculateIsoDDOrdinaryIncome(decimal fmvExercise, decimal grantPrice, decimal sharesSold, decimal expected)
+        [InlineData(10, 5, 1, 15, 5, -5)]
+        [InlineData(10, 0, 10, 15, 5, 100)]
+        [InlineData(0, 10, 10, 15, 5, 0)]
+        [InlineData(10, 5, 1, 15, 25, 0)]
+        public void CalculateIsoDDOrdinaryIncome(decimal fmvExercise, decimal grantPrice, decimal sharesSold, decimal salePrice, decimal marketPriceAtGrant, decimal expected)
         {
             var uut = CreateLongSharesRepoPartialMock();
-            var actual = uut.CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold);
+            var actual = uut.CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold, salePrice, marketPriceAtGrant);
             Assert.Equal(expected, actual);
         }
     }
