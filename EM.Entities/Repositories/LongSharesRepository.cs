@@ -1270,7 +1270,6 @@ namespace EM.Entities.Repositories
                         GrantDate = trx.GrantData.GRANTDATE,
                         FmvExercise = trx.GrantData.MARKETPRICE,
                         GrantPrice = trx.GrantData.GRANTPRICE,
-                        MarketPriceAtGrant = trx.GrantData.MARKETPRICEATAWARD,
                         GrantType = grantType,
                         FmvOnPurchaseDate = trx.EsppData.FMVONBEGINDATE,
                         PurchasePrice = trx.EsppData.PURCHASEPRICE,
@@ -4251,7 +4250,7 @@ namespace EM.Entities.Repositories
                     break;
 
                 case "iso":
-                    totalIncome = CalculateIsoDDOrdinaryIncome(sale.FmvExercise, sale.GrantPrice, sale.Transaction.SHARESFILLED, sale.Transaction.SALEPRICE, sale.MarketPriceAtGrant);
+                    totalIncome = CalculateIsoDDOrdinaryIncome(sale.FmvExercise, sale.GrantPrice, sale.Transaction.SHARESFILLED, sale.Transaction.SALEPRICE);
                     var newIsoDD = new ISODisqualifyingDisposition
                     {
                         DispositionDate = sale.Transaction.FULFILLDATETIME.GetValueOrDefault(),
@@ -4304,15 +4303,11 @@ namespace EM.Entities.Repositories
             return Math.Max(0, income);
         }
 
-        public virtual decimal CalculateIsoDDOrdinaryIncome(decimal? fmvExercise, decimal? grantPrice, decimal? sharesSold, decimal? salePrice, decimal? marketPriceAtGrant)
+        public virtual decimal CalculateIsoDDOrdinaryIncome(decimal? fmvExercise, decimal? grantPrice, decimal? sharesSold, decimal? salePrice)
         {
+            decimal income = Math.Min(((fmvExercise.GetValueOrDefault() - grantPrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()),
+                                      ((salePrice.GetValueOrDefault() - grantPrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()));
 
-            decimal income = Math.Min(((marketPriceAtGrant.GetValueOrDefault() - fmvExercise.GetValueOrDefault()) * sharesSold.GetValueOrDefault()),
-                                      ((salePrice.GetValueOrDefault() - marketPriceAtGrant.GetValueOrDefault()) * sharesSold.GetValueOrDefault()));
-            if (salePrice.GetValueOrDefault() < marketPriceAtGrant.GetValueOrDefault())
-            {
-                income = 0;
-            }
             return Math.Max(0, income);
         }
         #endregion
@@ -4385,7 +4380,6 @@ namespace EM.Entities.Repositories
             public DateTime? GrantDate { get; set; }
             public decimal? FmvExercise { get; set; }
             public decimal? GrantPrice { get; set; }
-            public decimal? MarketPriceAtGrant { get; set; }
 
             public string Qualified423Plan { get; set; }
             public decimal? FmvOnPurchaseDate { get; set; }

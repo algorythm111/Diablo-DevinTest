@@ -987,8 +987,7 @@ namespace EM.Tests.RepositoryTests
             decimal fmvExercise = 100;
             decimal grantPrice = 50;
             decimal sharesSold = 1000;
-            decimal salePrice = 15;
-            decimal marketPriceAtGrant = 10;
+            decimal salePrice = 150;
             var lsSaleInfo = new LSSaleDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
@@ -1003,7 +1002,7 @@ namespace EM.Tests.RepositoryTests
                     },
                     FULFILLDATETIME = new DateTime(2020, 1, 1),
                     LASTMODUSERID = 1,
-                    SALEPRICE = 100,
+                    SALEPRICE = 150,
                     SHARESFILLED = sharesSold,
                     SHARESREQUESTED = 2000
                 },
@@ -1025,7 +1024,7 @@ namespace EM.Tests.RepositoryTests
             uut.ProcessLongShareSaleDispositions(lsSaleInfo);
 
             // assert
-            uut.Received().CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold, salePrice, marketPriceAtGrant);
+            uut.Received().CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold, salePrice);
             awardSub.Received().CreateISODisqualifyingDisposition(
                 lsSaleInfo.Transaction.EMS_LONG_SHARES_LOT.COMPANYID.GetValueOrDefault().ToInt(),
                 lsSaleInfo.GrantId.GetValueOrDefault().ToInt(),
@@ -1189,14 +1188,13 @@ namespace EM.Tests.RepositoryTests
 
         [Theory]
         [Trait("Category", "Unit Test")]
-        [InlineData(10, 5, 1, 15, 5, -5)]
-        [InlineData(10, 0, 10, 15, 5, 100)]
-        [InlineData(0, 10, 10, 15, 5, 0)]
-        [InlineData(10, 5, 1, 15, 25, 0)]
-        public void CalculateIsoDDOrdinaryIncome(decimal fmvExercise, decimal grantPrice, decimal sharesSold, decimal salePrice, decimal marketPriceAtGrant, decimal expected)
+        [InlineData(10, 5, 1, 15, 5)]
+        [InlineData(10, 0, 10, 15, 100)]
+        [InlineData(0, 10, 10, 15, 0)]
+        public void CalculateIsoDDOrdinaryIncome(decimal fmvExercise, decimal grantPrice, decimal sharesSold, decimal salePrice, decimal expected)
         {
             var uut = CreateLongSharesRepoPartialMock();
-            var actual = uut.CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold, salePrice, marketPriceAtGrant);
+            var actual = uut.CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold, salePrice);
             Assert.Equal(expected, actual);
         }
     }
