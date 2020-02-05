@@ -2142,6 +2142,7 @@ var subModuleG = (function (jqxGrid, window) {
     };
 
     var _applysorting = function (ctrls, chkcondforgroup) {
+        _gchkgroupheader = CustomJQX.getSortingGrouping();
         for (var i = 0; i < _gchkgroupheader.length; i++) {
             ctrls.grid.jqxGrid('sortby', _gchkgroupheader[i]["title"], _gchkgroupheader[i]["sorting"]);
         }
