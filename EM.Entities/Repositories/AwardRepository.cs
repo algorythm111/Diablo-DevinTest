@@ -524,8 +524,6 @@ namespace EM.Entities.Repositories
                 else
                 {
                     var equityHolderId = existingEntity.EQUITYHOLDERID.ToInt();
-                    context.BS__EMS_OPTION_GRANTS.Remove(existingEntity);
-                    result.RecordsChanged = context.SaveChanges();
                     if (grantType == "I" || grantType == "N")
                     {
                         string msg = ISO422AutoAdjustment(awardId, companyId, userId, equityHolderId);
@@ -535,6 +533,8 @@ namespace EM.Entities.Repositories
                             result.CreatedIds.Add(0); // using 0 to differentiate if it is ISO or NQSO case
                         }
                     }
+                    context.BS__EMS_OPTION_GRANTS.Remove(existingEntity);
+                    result.RecordsChanged = context.SaveChanges();
                 }
             }
 

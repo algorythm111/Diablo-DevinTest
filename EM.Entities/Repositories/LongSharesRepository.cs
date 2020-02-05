@@ -2838,7 +2838,8 @@ namespace EM.Entities.Repositories
             return context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Where(lot => lot.EQUITYHOLDERID == equityHolderId && lot.LOTID == lotId)
                 .SelectMany(lot => lot.EMS_LONG_SHARES_TRANSACTION)
-                .Where(trx => trx.TRANSACTIONTYPE == saleTrx && processedSales.Contains(trx.STATUS))
+                .Where(trx => trx.TRANSACTIONTYPE == saleTrx && processedSales.Contains(trx.STATUS) &&
+                              trx.SHARESFILLED != null && trx.SHARESFILLED > 0)
                 .Select(trx => new LotTransactionDetails
                 {
                     SaleId = (int)trx.TRANSACTIONID,
