@@ -78,13 +78,9 @@ function getCellformat(_dtype) {
         case 'tim':
             return 'MM/dd/yyyy hh:mm:ss.s';
         case 'dec':
-            {
-                return 'd' + _dtype.substring(3, 4);
-            }
+            return 'd' + _dtype.substring(3, 4);
         case 'cur':
-            {
-                return 'c' + _dtype.substring(3, 4);
-            }
+            return 'c' + _dtype.substring(3, 4);
         case 'int':
             return 'n';
         case 'num':
