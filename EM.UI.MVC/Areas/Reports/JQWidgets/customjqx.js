@@ -1489,8 +1489,6 @@ var subModuleG = (function (jqxGrid, window) {
         });
 
         ctrls.sg_popup.on('open', function (event) {
-            console.time('sg_popup open');
-
             // Init data adapter on first open
             dataAdapter = dataAdapter || getColumnsDataAdapter();
 
@@ -1512,8 +1510,6 @@ var subModuleG = (function (jqxGrid, window) {
             }
 
             updateAddLinkVisibility();
-
-            console.timeEnd('sg_popup open');
         });
 
         ctrls.sg_popup.on('close', function (event) {
@@ -1637,7 +1633,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         var getNextId = function () {
             var ids = $('.runtimediv').map(function (i, e) {
-                var id = e.id.replace('runtimediv', "");
+                var id = e.id.replace('runtimediv', '');
                 return parseInt(id);
             });
 
