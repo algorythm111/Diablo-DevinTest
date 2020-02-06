@@ -13736,6 +13736,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         return gridtext;
     };
 
+    /**
+    * Auto adjust column header height and width based on its content
+    */
     var getNewColumnHeight = function () {
         console.time('getNewColumnHeight');
 
