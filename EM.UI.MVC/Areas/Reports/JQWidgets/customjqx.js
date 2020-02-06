@@ -1920,7 +1920,7 @@ var subModuleG = (function (jqxGrid, window) {
                 $(x).text(i === 0 ? 'Page Break' : '');
             });
         };
-    };
+    }; // End Sorting and Grouping window
 
 
     var capitaliseFirstLetter = function (string) {
