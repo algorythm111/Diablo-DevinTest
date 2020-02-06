@@ -9270,28 +9270,30 @@ var subModuleJ = (function (jqxGrid, window) {
             }
             return value;
         }
-    }
+    };
+
     var _getaggregateType = function (col, aggr_index) {
+        var aggr = _getAggregateByCol(col);
+        return aggr && aggr.aggregateBy && aggr.aggregateBy[aggr_index] ? aggr.aggregateBy[aggr_index].func : null;
+    };
+
+    var _isCustomAggregateColumn = function(col) {
+        var aggr = _getAggregateByCol(col);
+        return aggr ? aggr.mode === "custom" : null;
+    }
+
+    var _getAggregateState = function (col, aggr_index) {
+        var aggr = _getAggregateByCol(col);
+        return aggr && aggr.aggregateBy && aggr.aggregateBy[aggr_index] ? aggr.aggregateBy[aggr_index] : null;
+    };
+
+    var _getAggregateByCol = function(col) {
         var customState = CustomJQX.getCustomSaveStateObj();
         var aggArr = customState.customJqxState.aggregation;
-        var aggArrIndex;
-        if (/*@cc_on!@*/false || !!document.documentMode) {
-            aggArrIndex = aggArr.indexOf(aggArr.filter(function (newobj) {
-                return newobj.elName === col;
-            })[0]);
-        } else {
-            aggArrIndex = aggArr.findIndex(function (newobj) {
-                return newobj.elName === col;
-            });
-        }
-
-        if (aggArrIndex > -1) {
-            //console.log(aggArr[aggArrIndex].aggregateBy[aggr_index].func);
-            return aggArr[aggArrIndex].aggregateBy[aggr_index].func;
-        } else {
-            return null;
-        }
+        var aggArrIndex = aggArr.findIndex(function (newobj) { return newobj.elName === col;});
+        return aggArrIndex > -1 ? aggArr[aggArrIndex] : null;
     }
+
     var _getGroupAggStatus = function () {
         var retobj = {};
         var customState = CustomJQX.getCustomSaveStateObj();
@@ -9318,7 +9320,7 @@ var subModuleJ = (function (jqxGrid, window) {
             }
         });
         visibleAggArr.forEach(function (value) {
-            value.aggregateBy.forEach(function (currAggBy) {
+            value.aggregateBy.forEach(function (currAggBy, index) {
                 if (currAggBy.onGrp) {
                     retobj.onGrp = true;
                     if (currAggBy.onGrpFooterPos) {
@@ -9347,16 +9349,9 @@ var subModuleJ = (function (jqxGrid, window) {
         var retClass;
         var customState = CustomJQX.getCustomSaveStateObj();
         var aggArr = customState.customJqxState.aggregation;
-        var aggArrIndex;
-        if (/*@cc_on!@*/false || !!document.documentMode) {
-            aggArrIndex = aggArr.indexOf(aggArr.filter(function (newobj) {
-                return newobj.elName === col;
-            })[0]);
-        } else {
-            aggArrIndex = aggArr.findIndex(function (newobj) {
+        var aggArrIndex = aggArr.findIndex(function (newobj) {
                 return newobj.elName === col;
             });
-        }
         if (aggArrIndex > -1) {
             if (aggArr[aggArrIndex].aggregateBy[aggr_index].onGrp) {
                 if (aggArr[aggArrIndex].aggregateBy[aggr_index].onGrpFooterPos && !onGrpHeaderFlag) {
@@ -12722,6 +12717,8 @@ var subModuleJ = (function (jqxGrid, window) {
         setFormattedAggrData: _setFormattedAggrData,
         setStyleFormatAggr: _setStyleFormatAggr,
         getaggregateType: _getaggregateType,
+        getAggregateState: _getAggregateState,
+        isCustomAggregateColumn: _isCustomAggregateColumn,
         setClassAggr: _setClassAggr,
         getGroupAggStatus: _getGroupAggStatus,
         initGrandTotalConfig: initGrandTotalConfig
