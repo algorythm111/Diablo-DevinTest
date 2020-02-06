@@ -1467,7 +1467,10 @@ var subModuleG = (function (jqxGrid, window) {
         jqxGenMenu.jqxMenu('close');
     }
 
-    // Sorting and Grouping window
+    /**
+     * Create Sorting and Grouping window
+     * @param {any} ctrls Controls
+     */
     var callgroupingsortingBox = function (ctrls) {
         var opened;
         var dataAdapter;
@@ -12861,14 +12864,27 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var colWidth;
     var tempreportdata = [];
     var tempjsonreportdata = [];
+
+    /**
+     * Default page size
+     */
     var basepagesize = 86;
 
+    /**
+     * Returns default page size
+     * @deprecated use getPageSize() instead
+     * @returns {number} default page size
+     */
     var getBasePageSize = function () {
         return basepagesize;
-    }
+    };
 
+    /**
+     * Returns page size
+     * @returns {number} page size
+     */
     var getPageSize = function () {
-        return parseInt(getCustomSaveStateObj().customJqxState.pageBreak) || 86;
+        return parseInt(getCustomSaveStateObj().customJqxState.pageBreak) || basepagesize;
     };
 
     var getRptData = function () {
