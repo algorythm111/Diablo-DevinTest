@@ -13731,31 +13731,28 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var getNewColumnHeight = function () {
         console.time('getNewColumnHeight');
 
-        var grid = $("#grid");
-        var headers = $('div[role=columnheader]:visible');
-        var currentHeaderHeight = 40;
-
-        grid.jqxGrid('beginupdate');
-        headers.each(function () {
-            var gridheader = $(this).find(".gridheader-column");
-            var outerHeight = gridheader.outerHeight();
-            var outerWidth = gridheader.outerWidth();
-
-            if (outerHeight > currentHeaderHeight) {
-                currentHeaderHeight = outerHeight;
+        var oHeight = 40;
+        $('#grid').jqxGrid({ columnsheight: oHeight });
+        // var oWidthTemp = $('body').find("#gridheader-" + selectedCol).outerWidth();
+        //      console.log(oWidthTemp + ' -- ' + selectedCol);
+        //     $("#grid").jqxGrid('setcolumnproperty', selectedCol, 'width', oWidthTemp);
+        $("#grid").jqxGrid('beginupdate');
+        $('div[role=columnheader]').each(function () {
+            var oHeightTemp = $(this).find(".gridheader-column").outerHeight();
+            if (oHeightTemp > oHeight) {
+                oHeight = oHeightTemp;
             }
+            var oWidthTemp = $(this).find(".gridheader-column").outerWidth();
 
-            var id = gridheader.attr('id');
-            if (id !== undefined) {
-                var datafield = id.replace('gridheader-', '');
-                grid.jqxGrid('setcolumnproperty', datafield, 'width', outerWidth);
+            var tempID = $(this).find(".gridheader-column").attr('id');
+
+            if (tempID !== undefined) {
+                tempID = tempID.replace('gridheader-', '');
+                $("#grid").jqxGrid('setcolumnproperty', tempID, 'width', oWidthTemp);
             }
         });
-        grid.jqxGrid('endupdate');
-
-        if (grid.jqxGrid('columnsheight') !== currentHeaderHeight) {
-            grid.jqxGrid({ columnsheight: currentHeaderHeight });
-        }
+        $("#grid").jqxGrid('endupdate');
+        $('#grid').jqxGrid({ columnsheight: oHeight });
 
         console.timeEnd('getNewColumnHeight');
     };
