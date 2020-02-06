@@ -1545,7 +1545,7 @@ var subModuleG = (function (jqxGrid, window) {
             }
         });
 
-        ctrls.sg_popup.on('moving click', function (event) {
+        ctrls.sg_popup.on('moving', function (event) {
             sg_staticcontols.jqxValidator('hide');
         });
 
@@ -1588,7 +1588,7 @@ var subModuleG = (function (jqxGrid, window) {
             return sg_staticcontols.find('.jqx-dropdownlist').map(function (i, e) {
                 try {
                     return $(e).jqxDropDownList('getSelectedItem').value;
-                } catch {
+                } catch (e) {
                     return null;
                 }
             }).toArray().filter(function (x) {
@@ -1783,9 +1783,13 @@ var subModuleG = (function (jqxGrid, window) {
                 valueMember: "id"
             });
 
-            if (datafield && datafield !== '') {
+            if (datafield) {
                 dropDownList.jqxDropDownList('selectItem', datafield);
             }
+
+            dropDownList.on('open', function (event) {
+                sg_staticcontols.jqxValidator('hide');
+            });
 
             sortAsc.jqxRadioButton({ groupName: id, width: 120, height: 25, checked: sorting === 'asc' });
             sortDesc.jqxRadioButton({ groupName: id, width: 120, height: 25, checked: sorting === 'desc' });
