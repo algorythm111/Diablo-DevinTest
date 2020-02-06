@@ -428,7 +428,8 @@ namespace EM.Entities.Repositories
                 return OrderServiceConstProvider.NoFixResponse;
             }
 
-            if (order.STATUS != OrderStatus.PartialFill && order.STATUS != OrderStatus.Pending)
+            if (order.FIXORDER?.STATUS == FixOrderStatus.Pending ||
+                order.STATUS != OrderStatus.PartialFill && order.STATUS != OrderStatus.Pending)
             {
                 return OrderServiceConstProvider.OrderStatusLimitPriceChangeNotAllowed;
             }
