@@ -1036,6 +1036,10 @@ var subModuleG = (function (jqxGrid, window) {
         });
     };
 
+    /**
+     * Create Customize Columns window
+     * @param {any} ctrls Controls
+     */
     var callshowhidepopup = function (ctrls) {
         ctrls.dc_window.jqxWindow({
             animationType: 'none',
@@ -1916,7 +1920,7 @@ var subModuleG = (function (jqxGrid, window) {
                 $(x).text(i === 0 ? 'Page Break' : '');
             });
         };
-    }; // End Sorting and Grouping window
+    };
 
 
     var capitaliseFirstLetter = function (string) {
@@ -12863,6 +12867,10 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         return basepagesize;
     }
 
+    var getPageSize = function () {
+        return parseInt(getCustomSaveStateObj().customJqxState.pageBreak) || 86;
+    };
+
     var getRptData = function () {
         return _rptDefination;
     }
@@ -13850,6 +13858,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getreportColumnsType: getreportColumnsType,
         setreportColumns: setreportColumns,
         getBasePageSize: getBasePageSize,
+        getPageSize: getPageSize,
         getRptData: getRptData,
         setRptData: setRptData,
         setDefaultState: setDefaultState,
