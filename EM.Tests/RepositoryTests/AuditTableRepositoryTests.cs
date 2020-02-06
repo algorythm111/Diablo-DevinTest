@@ -46,7 +46,7 @@ namespace EM.Tests.RepositoryTests
         }
 
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetDeveloperOptionsAuditTableRecordsCountTest()
         {
@@ -98,7 +98,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(c);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetColumnsTest()
         {
@@ -106,7 +106,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(rec);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetAuditTableRecordsCountTest001()
         {
@@ -114,7 +114,7 @@ namespace EM.Tests.RepositoryTests
             Assert.True(rec > 0);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetAuditTableRecordsCountTest002()
         {
@@ -128,7 +128,7 @@ namespace EM.Tests.RepositoryTests
 
 
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetAuditTableRecordsTest001()
         {
@@ -139,7 +139,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetAuditTableRecordsFilterTest002()
         {
@@ -150,7 +150,7 @@ namespace EM.Tests.RepositoryTests
             Assert.True(rec.Count > 0);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetAuditTableRecordTest003()
         {
@@ -161,7 +161,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetAuditTableRecordsWithFilterTest004()
         {
@@ -176,7 +176,7 @@ namespace EM.Tests.RepositoryTests
         }
 
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetAuditTableRecordsJoinTest005()
         {
@@ -186,7 +186,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetAuditTableRecordsJoinTestFilter006()
         {
@@ -201,7 +201,7 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetOpenTabCountTestAwards007()
         {
@@ -209,7 +209,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(data);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetOpenTabCountGrantsTest008()
         {
@@ -217,7 +217,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(data);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetOpenTabCountAllTest009()
         {
@@ -225,7 +225,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(data);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("Category", "Integration Test")]
         public void GetOpenTabCountTestWithFilters010()
         {
