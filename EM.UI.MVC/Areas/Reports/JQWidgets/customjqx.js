@@ -1,4 +1,4 @@
-//SubModule 1 
+//SubModule 1
 var subModuleG = (function (jqxGrid, window) {
 
     var _generalMenuSource = [
@@ -1174,9 +1174,9 @@ var subModuleG = (function (jqxGrid, window) {
         };
 
         /**
-         * Initialize a list box with given columns
+         * Initialize JqxListBox with given columns
          * @param {any} jqxListBox A listbox to be initialized
-         * @param {any} columns Columns data
+         * @param {ReportColumn[]} columns Columns data
          * @param {any} ctrls Controls
          */
         var _initListBox = function (jqxListBox, columns, ctrls) {
@@ -1640,9 +1640,9 @@ var subModuleG = (function (jqxGrid, window) {
         };
 
         /**
-         * Builds a sortinggrouping object based on current content of Sorting & Grouping window
-         * @returns {{title:string, displayname:string, isgroup:Boolean, position:number, sorting:('asc'|'desc'), ispagebreak:Boolean}} sortinggrouping object
-         * */
+         * Builds a SortingGroupingItem object based on current content of Sorting & Grouping window
+         * @returns {SortingGroupingItem} sortinggrouping object
+         */
         var getSortingGroupingData = function () {
             return $('.runtimediv').map(function (i, e) {
                 var id = e.id.replace('runtimediv', "");
@@ -1690,8 +1690,8 @@ var subModuleG = (function (jqxGrid, window) {
         };
 
         /**
-         * Create an available numeric ID based on current content of Sorting & Grouping window
-         * @returns {number} Element ID
+         * Returns a next available numeric ID based on current content of Sorting & Grouping window
+         * @returns {number} numeric ID
          * */
         var getNextId = function () {
             var ids = $('.runtimediv').map(function (i, e) {
@@ -1706,7 +1706,7 @@ var subModuleG = (function (jqxGrid, window) {
         /**
          * Create a SortingGrouping element and attaches it to the DOM
          * @param {any} dataAdapter A DataADapter for columns doropdown list
-         * @param {any} data sortinggrouping data
+         * @param {SortingGroupingItem} data sortinggrouping data
          * @param {number} [index] element index (optional)
          */
         var createSortingGrouping = function (dataAdapter, data, index) {
@@ -1977,7 +1977,7 @@ var subModuleG = (function (jqxGrid, window) {
         };
 
         /**
-         * Makes the ADD MORE link visible or hidden based on current 
+         * Makes the ADD MORE link visible or hidden based on current
          * number of sortinggrouping items on the window
          * */
         var updateAddLinkVisibility = function () {
@@ -5120,6 +5120,9 @@ var subModuleG = (function (jqxGrid, window) {
         customFormatting(ctrls);
     };
 
+    /**
+     * @param {ReportResult} data ReportResult
+     */
     var setLoadState = function (data) {
         var customState;
         var tempState = localStorage.getItem('tempCustState');
@@ -12850,8 +12853,20 @@ var subModuleJ = (function (jqxGrid, window) {
 })(jqxGrid, window);
 
 var CustomJQX = (function ($, subModuleG, subModuleJ) {
+
+    /**
+     * @type {ReportResult} 
+     */
     var _rptDefination = {};
+
+    /**
+     * @type {ReportColumn[]}
+     */
     var _reportcolumns;
+
+    /**
+     * @type {String}
+     */
     var _reportdata;
     var _reportsource;
     var _UIControls;
@@ -12859,6 +12874,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
     /**
      * Custom Save State Object
+     * @type {CustomSaveState}
      */
     var _customSaveState = {
         reportHeader: {
@@ -12971,30 +12987,51 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         return parseInt(getCustomSaveStateObj().customJqxState.pageBreak) || basepagesize;
     };
 
+    /**
+     * @returns {ReportResult} ReportResult
+     */
     var getRptData = function () {
         return _rptDefination;
     };
 
+    /**
+     * @param {ReportResult} newdata ReportResult
+     */
     var setRptData = function (newdata) {
         _rptDefination = newdata;
     };
 
+    /**
+     * @returns {ReportColumn[]} An array of ReportColumns for this report
+     */
     var getreportColumns = function () {
         return _reportcolumns;
     };
 
+    /**
+     * @returns {number} Number of columns in this report
+     */
     var getreportColumnsLength = function () {
         return _reportcolumns.length;
     };
 
+    /**
+     * @returns {ReportColumn[]} An array of ReportColumns for this report
+     */
     var getallreportColumns = function () {
         return _reportallcolumns;
     };
 
+    /**
+     * @param {ReportColumn[]} newObj An array of ReportColumns
+     */
     var setreportColumns = function (newObj) {
         _reportcolumns = newObj;
     };
 
+    /**
+     * @param {string} tar datafield
+     */
     var removereportColumns = function (tar) {
         var colIndex;
         if (/*@cc_on!@*/false || !!document.documentMode) {
@@ -13007,6 +13044,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         }
     };
 
+    /**
+     * @param {string} tar datafield
+     */
     var removeallreportColumns = function (tar) {
         var colIndex;
         if (/*@cc_on!@*/false || !!document.documentMode) {
@@ -13059,6 +13099,10 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         }
     };
 
+    /**
+     * @param {string} colname datafield
+     * @returns {('string'|'date'|'number')} column type
+     */
     var getreportColumnsType = function (colname) {
         var columnType = '';
         $.each(_reportcolumns, function (i, l) {
@@ -13070,10 +13114,16 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         return columnType;
     };
 
+    /**
+     * @returns {CustomSaveState} CustomJqxState
+     */
     var getCustomSaveStateObj = function () {
         return _customSaveState;
     };
 
+    /**
+     * @param {CustomSaveState} newCustObj A CustomSaveState object
+     */
     var setCustomSaveStateObj = function (newCustObj) {
         _customSaveState = newCustObj;
     };
@@ -13098,7 +13148,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     /**
      * Returns the value indicating whether given column is hidden
      * @param {string} id Column ID aka datafield
-     * @returns {boolean} true if the column is hidden, false otherwise
+     * @returns {boolean} The value is true if the column is hidden, false otherwise
      */
     var isColumnHidden = function (id) {
         var hiddencolumn = getCustomSaveStateObj().customJqxState.hiddencolumn || [];
@@ -13110,7 +13160,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     /**
      * Returns the value indicating whether given column is deleted
      * @param {string} id Column ID aka datafield
-     * @returns {boolean} true if the column is deleted, false otherwise
+     * @returns {boolean} The value is true if the column is deleted, false otherwise
      */
     var isColumnDeleted = function (id) {
         var deletecolumns = getCustomSaveStateObj().customJqxState.deletecolumns || [];
@@ -13120,9 +13170,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     /**
-     * Returns the list of dispalyed columns saved for current report. 
+     * Returns the list of dispalyed columns saved for current report.
      * Column is displayed if it is not hidden and not deleted.
-     * @returns {any[]} An array of dispalyed columns data
+     * @returns {ReportColumn[]} An array of dispalyed report columns
      */
     var getDisplayedColumns = function () {
         var self = this;
@@ -13133,7 +13183,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
     /**
      * Returns the list of hidden columns saved for current report
-     * @returns {any[]} An array of hidden columns data
+     * @returns {ReportColumn[]} An array of hidden report columns
      */
     var getHiddenColumns = function () {
         var self = this;
@@ -13163,7 +13213,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
     /**
      * Returns the width of given column if it was previously saved, or undefined otherwise
-     * @param {any} id Column ID aka datafield
+     * @param {string} id Column ID aka datafield
      * @returns {number|undefined} Column width
      */
     var getColumnWidth = function (id) {
@@ -13175,7 +13225,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     /**
      * Returns the sorted list of groups saved for current report
      * @returns {string[]} sorted array of groups
-     * */
+     */
     var getGroups = function () {
         var sortinggrouping = getCustomSaveStateObj().customJqxState.sortinggrouping || [];
         return sortinggrouping.filter(function (x) {
@@ -13188,9 +13238,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     /**
-     * Returns the sorted list of sortinggrouping data saved for current report
-     * @returns {any[]} A sorted array of sortinggrouping data
-     * */
+     * Returns the list of sortinggrouping data saved for current report sorted by {position}
+     * @returns {SortingGroupingItem[]} A sorted array of sorting and grouping data
+     */
     var getSortingGrouping = function () {
         var sortinggrouping = getCustomSaveStateObj().customJqxState.sortinggrouping || [];
         return sortinggrouping.sort(function (a, b) {
@@ -13510,7 +13560,10 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         // setCustomSaveStateObj(_ccustomState);
     };
 
-    // Fill the grid data
+    /** 
+     * Fill the grid data
+     * @param {ReportResult} data ReportResult
+     */
     var _generateGridData = function (data) {
         _reportcolumns = (data.ColumnInformation).map(function (o) {
             return ({
@@ -13767,6 +13820,10 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         subModuleG.setDefaultState();
     };
 
+    /**
+     * @param {ReportResult} newData ReportResult
+     * @param {any} ctrls Controls
+     */
     var updateDataSource = function (newData, ctrls) {
 
         // for integration
@@ -13924,7 +13981,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
     /**
      * Initialize the report
-     * @param {{data:any}} options Interactive report data
+     * @param {{data:ReportResult}} options Interactive report data
      */
     var initReport = function (options) {
         //localStorage.removeItem('tempCustState');
