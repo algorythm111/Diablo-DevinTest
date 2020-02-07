@@ -1468,15 +1468,22 @@ var subModuleG = (function (jqxGrid, window) {
         var opened;
         var dataAdapter;
 
+        var sg_staticcontols = $('#divstatictimecontrols');
+        var sg_linkaddsort = $('#hrefAddsort');
+        var sg_btnok = $('#btngroupingOk');
+        var sg_btncancel = $('#btngroupingCancel');
+        var sg_btnClear = $('#btngroupingClear');
+
         ctrls.sg_popup.jqxWindow({
             animationType: 'none',
             maxWidth: 620, minWidth: 250, height: 'auto', width: 620,
             resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
-            okButton: ctrls.sg_btnok, cancelButton: ctrls.sg_btncancel,
+            okButton: sg_btnok, cancelButton: sg_btncancel,
             initContent: function () {
-                ctrls.sg_btnok.jqxButton({ width: '65px' });
-                ctrls.sg_btncancel.jqxButton({ width: '65px' });
-                ctrls.sg_btnok.focus();
+                sg_btnok.jqxButton({ width: '65px' });
+                sg_btncancel.jqxButton({ width: '65px' });
+                sg_btnClear.jqxButton({ width: '65px' });
+                sg_btnok.focus();
                 isInitialized = true;
             }
         });
@@ -1485,14 +1492,17 @@ var subModuleG = (function (jqxGrid, window) {
             // Init data adapter on first open
             dataAdapter = dataAdapter || getColumnsDataAdapter();
 
-            ctrls.sg_staticcontols.empty();
+            sg_staticcontols.empty();
             var sortinggrouping = CustomJQX.getSortingGrouping();
             $.each(sortinggrouping, function (i, x) {
                 x.isgrouporiginal = x.isgroup;
                 createSortingGrouping(dataAdapter, x, i);
             });
 
-            ctrls.sg_staticcontols.jqxSortable({ cancel: '.jqx-dropdownlist,a.deleteSG', cursor: 'move' });
+            sg_staticcontols.jqxSortable({
+                cancel: '.jqx-dropdownlist,a.deleteSG',
+                cursor: 'move'
+            });
 
             if (!opened) {
                 ctrls.sg_popup.jqxWindow({ position: 'center' });
@@ -1528,7 +1538,11 @@ var subModuleG = (function (jqxGrid, window) {
             }
         });
 
-        ctrls.sg_linkaddsort.on('click', function () {
+        ctrls.sg_popup.on('moving', function (event) {
+            sg_staticcontols.jqxValidator('hide');
+        });
+
+        sg_linkaddsort.on('click', function () {
             // Adjust window position
             var windowHeight = $(window).height();
             var top = windowHeight - ctrls.sg_popup.height() - 2;
@@ -1542,25 +1556,32 @@ var subModuleG = (function (jqxGrid, window) {
             updateAddLinkVisibility();
         });
 
-        ctrls.sg_staticcontols.on('start', function (event) {
-            ctrls.sg_staticcontols.jqxValidator('hide');
+        sg_btnClear.on('click', function () {
+            $('.classruntimediv').remove();
+            sg_staticcontols.jqxValidator('hide');
+            sg_staticcontols.jqxValidator('validate');
+            updateAddLinkVisibility();
         });
 
-        ctrls.sg_staticcontols.on('stop', function (event) {
-            ctrls.sg_staticcontols.jqxValidator('updatePosition');
+        sg_staticcontols.on('start', function (event) {
+            sg_staticcontols.jqxValidator('hide');
+        });
+
+        sg_staticcontols.on('stop', function (event) {
+            sg_staticcontols.jqxValidator('updatePosition');
             updateLabels();
             updateCheckBoxes(event);
         });
 
-        ctrls.sg_staticcontols.on('validationSuccess validationError', function (event) {
-            ctrls.sg_btnok.jqxButton({ disabled: !!event.args });
+        sg_staticcontols.on('validationSuccess validationError', function (event) {
+            sg_btnok.jqxButton({ disabled: !!event.args });
         });
 
         var getSortColumns = function () {
-            return ctrls.sg_staticcontols.find('.jqx-dropdownlist').map(function (i, e) {
+            return sg_staticcontols.find('.jqx-dropdownlist').map(function (i, e) {
                 try {
                     return $(e).jqxDropDownList('getSelectedItem').value;
-                } catch {
+                } catch (e) {
                     return null;
                 }
             }).toArray().filter(function (x) {
@@ -1611,8 +1632,9 @@ var subModuleG = (function (jqxGrid, window) {
         };
 
         var getNextId = function () {
-            var ids = getSortingGroupingData().map(function (x) {
-                return parseInt(x.id.replace('runtimediv', ''));
+            var ids = $('.runtimediv').map(function (i, e) {
+                var id = e.id.replace('runtimediv', '');
+                return parseInt(id);
             });
 
             var max = Math.max.apply(Math, ids);
@@ -1664,21 +1686,21 @@ var subModuleG = (function (jqxGrid, window) {
 
             // Create Sort By / Then By label
             var isortbydiv = document.createElement("div");
-            isortbydiv.classList.add('sg-label','sort-by-label');
+            isortbydiv.classList.add('sg-label', 'sort-by-label');
             isortbydiv.style.cssText = "float: left";
             isortbydiv.textContent = id === 0 ? "Sort By" : "Then By";
             sortbydiv.appendChild(isortbydiv);
 
             // Page Break label
             var pbdiv = document.createElement("div");
-            pbdiv.classList.add('sg-label','page-break-label');
+            pbdiv.classList.add('sg-label', 'page-break-label');
             pbdiv.style.cssText = "float:right;margin-right: 45px;";
             pbdiv.textContent = id === 0 ? "Page Break" : '';
             sortbydiv.appendChild(pbdiv);
 
             // Group By label
             var gsortbydiv = document.createElement("div");
-            gsortbydiv.classList.add('sg-label','group-by-label');
+            gsortbydiv.classList.add('sg-label', 'group-by-label');
             gsortbydiv.style.cssText = "float:right;margin-right: 20px;";
             gsortbydiv.textContent = id === 0 ? "Group By" : '';
             sortbydiv.appendChild(gsortbydiv);
@@ -1754,24 +1776,28 @@ var subModuleG = (function (jqxGrid, window) {
                 valueMember: "id"
             });
 
-            if (datafield && datafield !== '') {
+            if (datafield) {
                 dropDownList.jqxDropDownList('selectItem', datafield);
             }
+
+            dropDownList.on('open', function (event) {
+                sg_staticcontols.jqxValidator('hide');
+            });
 
             sortAsc.jqxRadioButton({ groupName: id, width: 120, height: 25, checked: sorting === 'asc' });
             sortDesc.jqxRadioButton({ groupName: id, width: 120, height: 25, checked: sorting === 'desc' });
             groupCheckBox.jqxCheckBox({ width: 120, height: 25, checked: isgroup });
             pageBreakCheckBox.jqxCheckBox({ width: 120, height: 25, checked: ispagebreak });
 
-            ctrls.sg_staticcontols.jqxValidator('hide');
-            ctrls.sg_staticcontols.jqxValidator({ rules: getValidationRules(), position: 'top' });
-            ctrls.sg_staticcontols.jqxValidator('validate');
+            sg_staticcontols.jqxValidator('hide');
+            sg_staticcontols.jqxValidator({ rules: getValidationRules(), position: 'top' });
+            sg_staticcontols.jqxValidator('validate');
 
             $("#" + ahyperlinkelement.id).bind('click', function (event) {
                 document.getElementById(wrapdiv.id).remove();
-                ctrls.sg_staticcontols.jqxValidator('hide');
-                ctrls.sg_staticcontols.jqxValidator({ rules: getValidationRules() });
-                ctrls.sg_staticcontols.jqxValidator('validate');
+                sg_staticcontols.jqxValidator('hide');
+                sg_staticcontols.jqxValidator({ rules: getValidationRules() });
+                sg_staticcontols.jqxValidator('validate');
                 updateAddLinkVisibility();
             });
 
@@ -1840,24 +1866,34 @@ var subModuleG = (function (jqxGrid, window) {
         };
 
         var getValidationRules = function () {
-            return ctrls.sg_staticcontols.find('.classruntimediv').map(function (i, element) {
+            return sg_staticcontols.find('.classruntimediv').map(function (i, element) {
                 var id = element.id.replace('runtime-div-', '');
                 var selector = '#jqxsortingdropdown' + id;
 
                 $(selector).on('change', function (event) {
-                    ctrls.sg_staticcontols.jqxValidator('validate');
+                    sg_staticcontols.jqxValidator('validate');
                 });
 
                 return {
                     input: selector,
                     message: 'Duplicate values are not allowed',
-                    action: 'click, mouseup, keyup, blur, valuechanged',
+                    action: 'valuechanged',
                     rule: (function (target) {
                         return function () {
-                            var selected = target.jqxDropDownList('getSelectedItem').value;
-                            return getSortColumns().filter(function (x) {
+                            var dropdown = target.jqxDropDownList('getSelectedItem');
+                            if (!dropdown) {
+                                return true;
+                            }
+                            var selected = dropdown.value;
+                            var duplicates = getSortColumns().filter(function (x) {
                                 return x === selected;
-                            }).length === 1;
+                            });
+                            var isValid = duplicates.length === 1;
+
+                            var border = isValid ? '' : '2px solid red';
+                            $(target).css('outline', border);
+
+                            return isValid;
                         };
                     })($(selector))
                 };
@@ -1867,9 +1903,9 @@ var subModuleG = (function (jqxGrid, window) {
         var updateAddLinkVisibility = function () {
             var controls = $('#divstatictimecontrols > div.classruntimediv');
             if (controls.length < 6) {
-                ctrls.sg_linkaddsort.show();
+                sg_linkaddsort.show();
             } else {
-                ctrls.sg_linkaddsort.hide();
+                sg_linkaddsort.hide();
             }
         };
 
@@ -2110,6 +2146,7 @@ var subModuleG = (function (jqxGrid, window) {
     };
 
     var _applysorting = function (ctrls, chkcondforgroup) {
+        _gchkgroupheader = CustomJQX.getSortingGrouping();
         for (var i = 0; i < _gchkgroupheader.length; i++) {
             ctrls.grid.jqxGrid('sortby', _gchkgroupheader[i]["title"], _gchkgroupheader[i]["sorting"]);
         }
@@ -13199,10 +13236,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
         // Sorting & Grouping window
         self.sg_popup = $('#divsortingpopup');
-        self.sg_staticcontols = $('#divstatictimecontrols');
-        self.sg_linkaddsort = $('#hrefAddsort');
-        self.sg_btnok = $('#btngroupingOk');
-        self.sg_btncancel = $('#btngroupingCancel');
 
         self.lnkFormatData = $('#lnk_FormatData');
         self.formatDataPopup = $('#formatDataPopup');
@@ -13562,7 +13595,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
             _UIControls.grid.jqxGrid('hideloadelement');
 
-            unsavedHandler.init();
+            // unsavedHandler.init();
 
             console.timeEnd('Total Report Customization');
         });
