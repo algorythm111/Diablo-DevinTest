@@ -28,7 +28,7 @@ using Syncfusion.DocIO.DLS;
 using Syncfusion.DocToPDFConverter;
 using Syncfusion.Pdf;
 using System.Data.Entity;
-
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -1509,7 +1509,7 @@ namespace EM.Entities.Repositories
             var options = new ActivationNoticeOptions
             {
                 ActivationNoticeTypes = GetActivationNoticeTypes(companyId),
-                ActivationNoticeTypeTemplates = GetActivationNoticeTypeTemplates()
+                ActivationNoticeTypeTemplates = GetActivationNoticeTypeTemplates(companyId)
             };
             return options;
         }
@@ -1536,22 +1536,29 @@ namespace EM.Entities.Repositories
             return activationNoticeTypes;
         }
 
-        private List<ActivationNoticeTypeTemplate> GetActivationNoticeTypeTemplates()
+        private List<ActivationNoticeTypeTemplate> GetActivationNoticeTypeTemplates(int companyId)
         {
-            var result =
-                context.NOTIFICATION_TYPE_TEMPLATES.Where(x => x.TEMPLATEID.HasValue && x.NOTIFICATION_TYPE.SYSTEMTYPE != "Y").Select(
-                        a =>
-                            new ActivationNoticeTypeTemplate
-                            {
-                                typetemplateid = (int)a.TYPETEMPLATEID,
-                                typeid = (int)a.TYPEID,
-                                templateid = (int)a.TEMPLATEID.Value,
-                                templatecode = a.NOTIFICATION_TEMPLATE.TEMPLATECODE
-                            }).OrderBy(a => a.templatecode).ToList();
+            List<int> partnerIds = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, companyId).PartnerIds;
 
+            List<ActivationNoticeTypeTemplate> result = null;
+            //onoarding should not be activated to same company via multiple partners
+            if (partnerIds != null && partnerIds.Count() == 1)
+            {
+                result = context.PARTINT_NOTIFICATIONS
+               .Include(p => p.NOTIFICATION_TYPE_TEMPLATE)
+               .Include(p => p.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE)
+               .Where(p => ((p.PARTNERID == partnerIds.FirstOrDefault()) && (p.NOTIFICATION_TYPE_TEMPLATE.TEMPLATEID.HasValue) && (p.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.SYSTEMTYPE != "Y"))).Select(
+                a =>
+                   new ActivationNoticeTypeTemplate
+                   {
+                       typetemplateid = (int)a.TYPETEMPLATEID,
+                       typeid = (int)a.NOTIFICATION_TYPE_TEMPLATE.TYPEID,
+                       templateid = (int)a.NOTIFICATION_TYPE_TEMPLATE.TEMPLATEID.Value,
+                       templatecode = a.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.TEMPLATECODE
+                   }).OrderBy(a => a.templatecode).ToList();
+            }
 
-            return !result.Any() ? new List<ActivationNoticeTypeTemplate>() : result;
-
+            return result ?? new List<ActivationNoticeTypeTemplate>();
         }
 
         public List<ActivationNoticeRecipients> GetActivationNoticeRecipients(int companyId, int roleId, int typeTemplateId)

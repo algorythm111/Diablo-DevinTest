@@ -955,7 +955,10 @@ License: https://jqwidgets.com/license/
             },
 
             rgbToHsv: function (rgb) {
-
+                if (rgb.r === 0 && rgb.g === 0 && rgb.b === 0) {
+                    hsv = { h: 0, s: 100, v: 0 };
+                    return hsv;
+                }
                 var r = rgb.r / 255;
                 var g = rgb.g / 255;
                 var b = rgb.b / 255;

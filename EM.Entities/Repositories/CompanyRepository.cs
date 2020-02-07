@@ -353,6 +353,7 @@ namespace EM.Entities.Repositories
                         x.EMS_COMPANY_EXTENDED,
                         UseBankingForIncremental = x.USEBANKINGFORINCREMENTAL,
                         RevertSSOonTerm = x.ONTERMINATIONDISABLESSO,
+                        CreateZeroLimitReached = x.EMS_COMPANY_EXTENDED.CREATEZEROLIMITREACHED,
                         StateOfIncorporation = x.BS__LOOKUP_VALUE.Where(lv => lv.COMPANYID == x.COMPANYID && lv.LOOKUPID == x.INCORPSTATELOOKUPID).Max(lv => (decimal?)lv.LOOKUPID),
                         TaxId = x.TAXID,
                         BrokerId = x.BROKERID,
@@ -425,6 +426,7 @@ namespace EM.Entities.Repositories
                         DeuPrecision = entity.DeuPrecision.ToInt(),
                         UseBankingForIncremental = entity.UseBankingForIncremental == "Y",
                         RevertSSOonTermination = entity.RevertSSOonTerm == "Y",
+                        CreateZeroLimitReached = entity.CreateZeroLimitReached == "Y",
                         StateOfIncorporation = entity.StateOfIncorporation,
                         TaxId = !string.IsNullOrEmpty(entity.TaxId) ? entity.TaxId.Trim().Length == 9 ? entity.TaxId.Insert(2, "-") : entity.TaxId.Trim() : "",
                         BrokerId = entity.BrokerId.ToInt(),
@@ -1630,6 +1632,7 @@ namespace EM.Entities.Repositories
                 entity.PASSWORDNEVEREXPIRES = "N";
                 entity.PASSWORDCANNOTCHANGE = "N";
                 entity.PASSWORDMUSTCHANGE = "N";
+                entity.CREATEZEROLIMITREACHED = "N";
                 context.EMS_COMPANY_EXTENDED.Add(entity);
             }
             else
@@ -1643,6 +1646,7 @@ namespace EM.Entities.Repositories
             }
             // company level
             entity.DTC = company.DTCIdentifier ?? "";
+            entity.CREATEZEROLIMITREACHED = company.CreateZeroLimitReached ? "Y" : "N";
 
             // accounting info
             entity.CUSIP = company.CUSIP ?? "";

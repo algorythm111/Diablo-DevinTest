@@ -468,12 +468,20 @@ namespace EM.Entities.Repositories
                             LogEmailProviderAcceptance(queueId);
                             return;
                         }
+                        else
+                        {
+                            log.Warn("sendgrid send mail method returned a failure response for queueid: " + queueId);
+                        }
                     }
+                }
+                else
+                {
+                    log.Warn("Required fields to send notification are empty for queue item: "+ queueId);
                 }
             }
             catch (Exception ex)
             {
-                log.Error("Unable to process notification queue item", ex);
+                log.Error("Unable to process notification queue item: " + queueId, ex);
             }
             //log failure to queue state 
             LogQueueItemProcessingFailure(queueId);
@@ -590,6 +598,14 @@ namespace EM.Entities.Repositories
                             //queue these notifications to be sent out
                             QueueNotifications(equityHolderIdsToQueue, entity.TYPETEMPLATEID.ToInt(), false, nextRunTimeForAutomation);
                         }
+                        else
+                        {
+                            log.Warn("feature is disabled for notification automationid: " + entity.NOTIFICATIONAUTOMATIONID);
+                        }
+                    }
+                    else
+                    {
+                        log.Warn("Brokerid is null for notification automationid: "+ entity.NOTIFICATIONAUTOMATIONID);
                     }
                 }
             }

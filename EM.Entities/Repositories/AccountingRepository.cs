@@ -1395,10 +1395,11 @@ namespace EM.Entities.Repositories
             if (entity != null)
             {
                 // delete ticker prices for date range
-                DeleteTickerPrices(entity.peerGroupVolCalcId, peerGroupVolatility.CompanyId);
+                // WI#41115 Removed deletes because of changes. Commented out for now may want to remove in future. 
+                // DeleteTickerPrices(entity.peerGroupVolCalcId, peerGroupVolatility.CompanyId);
 
                 // load ticker prices
-                var warningMessages = LoadTickerPrices(entity.beginDate, entity.endDate, peerGroupVolatility.CompanyId, sessionId);
+                var warningMessages = LoadTickerPrices(entity.beginDate, entity.endDate, peerGroupVolatility.CompanyId, sessionId, peerGroupVolatilityId);
 
                 //log warning messages if any
                 if (warningMessages.Any())
@@ -1492,7 +1493,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private List<string> LoadTickerPrices(DateTime beginDate, DateTime endDate, int companyId, int sessionId)
+        private List<string> LoadTickerPrices(DateTime beginDate, DateTime endDate, int companyId, int sessionId, int peerGroupVolatilityId)
         {
             var xigniteNoServiceErrorMessage = "XIgnite global historical service is not available.";
 
@@ -1548,7 +1549,7 @@ namespace EM.Entities.Repositories
 
                 try
                 {
-                    UpdateTickerPricesFromTempTable(combinedTickerSymbol, sessionId, priceDates, prices);
+                    UpdateTickerPricesFromTempTable(combinedTickerSymbol, sessionId, priceDates, prices, peerGroupVolatilityId);
                 }
                 catch (Exception ex)
                 {
@@ -1561,7 +1562,7 @@ namespace EM.Entities.Repositories
             return warningMessages;
         }
 
-        private void UpdateTickerPricesFromTempTable(string tickerSymbol, int sessionId, string priceDates, string prices)
+        private void UpdateTickerPricesFromTempTable(string tickerSymbol, int sessionId, string priceDates, string prices, int peerGroupVolatilityId)
         {
             using (var conn = new OracleConnection(context.Database.Connection.ConnectionString))
             {
@@ -1576,11 +1577,13 @@ namespace EM.Entities.Repositories
                 var tickerSymbolParam = new OracleParameter("tickerSymbol", tickerSymbol);
                 var priceDatesParam = new OracleParameter("priceDates", priceDates);
                 var pricesParam = new OracleParameter("prices", prices);
+                var peerGroupVolatilityParam = new OracleParameter("peerGroupVolatilityId", peerGroupVolatilityId);
                 command.Parameters.Add(tickerSymbolParam);
                 command.Parameters.Add(priceDatesParam);
                 command.Parameters.Add(pricesParam);
+                command.Parameters.Add(peerGroupVolatilityParam);
 
-                command.CommandText = "INSERT INTO ems_temp_peer_grp_prices VALUES(:sessionId, :tickerSymbol, :priceDates, :prices)";
+                command.CommandText = "INSERT INTO ems_temp_peer_grp_prices VALUES(:sessionId, :tickerSymbol, :priceDates, :prices, :peerGroupVolatilityId)";
                 command.ExecuteNonQuery();
 
                 var sessionIdParam = new OracleParameter("InSessionId", sessionId);
@@ -1671,16 +1674,27 @@ namespace EM.Entities.Repositories
             {
                 foreach (var ticker in entity.tickers.OrderBy(x => x.EMS_PEER_GROUP_TICKERS.TICKERSYMBOL))
                 {
-                    var pricesForTicker = ticker.EMS_PEER_GROUP_TICKERS.EMS_PEER_GROUP_TICKER_PRICES.Where(
-                        x => x.PRICEDATE >= entity.beginDate && x.PRICEDATE <= entity.endDate).Select( x => new
-                        {
-                            price = x.PRICE,
-                            date = x.PRICEDATE,
-                            symbol = x.EMS_PEER_GROUP_TICKERS.TICKERSYMBOL,
-                            name = x.EMS_PEER_GROUP_TICKERS.TICKERNAME
-                        }).OrderBy(x => x.price);
-                    foreach (var price in pricesForTicker)
+                    var pricesForTicker = ticker.EMS_PEER_GROUP_TICKERS.EMS_PEER_GROUP_TICKER_PRICES.Where(x => x.PEERGROUPVOLCALCID == peerGroupVolatilityCalculationId && x.PEERGROUPVOLCALCID != null);
+
+                    // New records should have a Peergroup id but old records will not be fixed. WI# 41115
+                    if (!pricesForTicker.Any())
                     {
+                        pricesForTicker = ticker.EMS_PEER_GROUP_TICKERS.EMS_PEER_GROUP_TICKER_PRICES.Where(x =>
+                            x.PRICEDATE >= entity.beginDate && x.PRICEDATE <= entity.endDate && x.PEERGROUPVOLCALCID == null);
+                    }
+
+                    var results = pricesForTicker.Select(x => new
+                    {
+                        price = x.PRICE,
+                        date = x.PRICEDATE,
+                        symbol = x.EMS_PEER_GROUP_TICKERS.TICKERSYMBOL,
+                        name = x.EMS_PEER_GROUP_TICKERS.TICKERNAME,
+                        peerGroupVCalcID = x.PEERGROUPVOLCALCID
+                    }).OrderBy(x => x.price);
+
+                    foreach (var price in results)
+                    {
+
                         var tickerPrice = new PeerGroupTickerPrice();
                         tickerPrice.TickerSymbol = price.symbol;
                         tickerPrice.TickerName = price.name;

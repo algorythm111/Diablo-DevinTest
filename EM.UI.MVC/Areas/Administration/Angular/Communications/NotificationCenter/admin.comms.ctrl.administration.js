@@ -7,7 +7,8 @@
     function headerControlFunction($scope, notificationService, $uibModal, $location, profileState, uiAlertsService, $state, deleteService) {
         
         var vm = this;
-        
+        currentContext.set("ADMINISTRATION_COMMUNICATION_NOTIFICATIONCENTER_ADMINISTRATION");
+
         // list page directives
         vm.pageName = "Administration";
         vm.datasource = { data: [] };

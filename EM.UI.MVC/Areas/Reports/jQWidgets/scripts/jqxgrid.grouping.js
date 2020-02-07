@@ -6,7 +6,7 @@ License: https://jqwidgets.com/license/
 /* eslint-disable */
 
 
-(function ($, subModuleJ) {
+(function ($) {
 
     $.jqx.dataview.grouping = function () {
         this.loadgrouprecords = function (startvisibleindex, startindex, endindex, filter, currentPageIndex, updated, rows, rl, diff, withTotalForLastGroupInPage) {
@@ -441,16 +441,26 @@ License: https://jqwidgets.com/license/
             var visualRows = 0;
 
 
-            if (!withTotalForLastGroupInPage) {
-                grouprecords[grouprecords.length - 1].isNotShowTotal = true;
+            if (withTotalForLastGroupInPage == false) {
+                if (typeof grouprecords[grouprecords.length - 1] != "undefined") {
+                    grouprecords[grouprecords.length - 1].isNotShowTotal = true;
+                }
 
                 for (var i = 0; i < self.groups.length; i++) {
                     if (data.length == endindex) {
                         grouprecords[grouprecords.length - 1].isNotShowTotal = false;
                         break;
-                    }
-                    if (data[endindex].value) {
-                        if (data[endindex].value[self.groups[i]] != data[endindex - 1].value[self.groups[i]]) {
+                    }                    
+                    if (data[endindex].value) { 
+                        var currEl = data[endindex].value[self.groups[i]];
+                        var prevEl = data[endindex - 1].value[self.groups[i]];
+                        if (Object.prototype.toString.call(prevEl) === '[object Date]') {
+                            if (currEl.valueOf() != prevEl.valueOf()) {
+                                grouprecords[grouprecords.length - 1].isNotShowTotal = false;
+                                break;
+                            }
+                        }
+                        else if (currEl != prevEl) {
                             grouprecords[grouprecords.length - 1].isNotShowTotal = false;
                             break;
                         }
@@ -2035,9 +2045,8 @@ License: https://jqwidgets.com/license/
                     content.css('margin-left', -width);
                 }
             }
-            subModuleJ.setWidthGroupTotal();
         }
     });
-})(jqxBaseFramework, subModuleJ);
+})(jqxBaseFramework);
 
 

@@ -859,7 +859,7 @@ namespace EM.Entities.Repositories
                             FixOrderStatus = kvp.Value
                                 .Select(t => t.EMS_ORDER?.EMS_FIX_ORDER?.STATUS)
                                 .FirstOrDefault(),
-                            LimitPrice = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.LIMITPRICE)
+                            LimitPrice = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.PRICE)
                                 .FirstOrDefault(),
                             TickerSymbol = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.TICKERSYMBOL)
                                 .FirstOrDefault()
@@ -1099,21 +1099,22 @@ namespace EM.Entities.Repositories
                 .Where(t => lotIds.Contains(t.LOTID) && t.STATUS == soldSaleStatus)
                 .ToList();
 
-            // TODO revisit after Oracle 18 upgrade
+            // TODO revisit after Oracle 19 upgrade
             // EF will generate unsupported OUTER APPLY in order to get LS Event LOG in a single query
             // To avoid doing that, we'll have to make additional DB call to get lot events and match things in the code
-            var soldLotIds = saleLots
+            var transactionIds = saleLots
                 .Where(sl => sl.EMS_ORDER != null)
-                .Select(sl => sl.LOTID)
+                .Select(sl => sl.TRANSACTIONID)
                 .ToArray();
             var eventStatusesToQuery = new[] { errorEventStatus, requestedEventStatus };
             var existingLotEvents = context.EMS_LONG_SHARES_EVENT_LOG
                 .Where(el =>
                     el.ORDERID != null &&
-                    soldLotIds.Contains(el.LOTID) &&
+                    el.TRANSACTIONID != null &&
+                    transactionIds.Contains(el.TRANSACTIONID.Value) &&
                     el.EVENTTYPE == updEventType &&
                     eventStatusesToQuery.Contains(el.EVENTSTATUS))
-                .GroupBy(el => new { el.LOTID, FIXORDERID = el.ORDERID ?? 0 })
+                .GroupBy(el => el.TRANSACTIONID.Value)
                 .Select(grp => new { grp.Key, grp })
                 .ToDictionary(
                     el => el.Key,
@@ -1128,7 +1129,7 @@ namespace EM.Entities.Repositories
             foreach (var saleLot in saleLots)
             {
                 decimal fixOrderId = saleLot.EMS_ORDER?.FIXORDERID ?? 0;
-                if (existingLotEvents.TryGetValue(new { saleLot.LOTID, FIXORDERID = fixOrderId }, out EMS_LONG_SHARES_EVENT_LOG lsEventLog))
+                if (existingLotEvents.TryGetValue(saleLot.TRANSACTIONID, out EMS_LONG_SHARES_EVENT_LOG lsEventLog))
                 {
                     // skip processing sale transaction if update event log is in Error state. See TODO above for ways to simplify this contraption
                     if (lsEventLog.EVENTSTATUS == errorEventStatus)
@@ -1149,6 +1150,7 @@ namespace EM.Entities.Repositories
                         TRANSFERDATETIME = null,
                         LASTMODUSERID = 0,
                         RETRYCOUNT = 0,
+                        TRANSACTIONID = saleLot.TRANSACTIONID
                     };
                     CreateLongSharesEventLog(saleLot.EMS_LONG_SHARES_LOT, lsEventLog);
                 }
@@ -1164,8 +1166,8 @@ namespace EM.Entities.Repositories
                 {
                     LotId = saleLot.LOTID.ToInt(),
                     Shares = lsEventLog.NUMBEROFSHARES.ToInt(),
-                    Lot = saleLot.EMS_LONG_SHARES_LOT,
-                    OrderId = saleLot.ORDERID.GetValueOrDefault().ToInt()
+                    OrderId = fixOrderId.ToInt(),
+                    Transaction = saleLot
                 };
                 updateLotRequests.Add(updLot);
             }
@@ -1181,11 +1183,6 @@ namespace EM.Entities.Repositories
             {
                 // Map order to sold lots on partner side (tda)
                 SendUpdateLotRequestsAndLogResponse(partnerAPIClient, updateLotRequests);
-
-                // Complete sales
-                List<decimal> saleIds = updateLotRequests.Select(ul => (decimal)ul.OrderId).Distinct().ToList();
-                UpdateSaleStatus(saleIds);
-                context.SaveChanges();
             }
             catch (Exception ex)
             {
@@ -2741,7 +2738,8 @@ namespace EM.Entities.Repositories
             return context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Where(lot => lot.EQUITYHOLDERID == equityHolderId && lot.LOTID == lotId)
                 .SelectMany(lot => lot.EMS_LONG_SHARES_TRANSACTION)
-                .Where(trx => trx.TRANSACTIONTYPE == saleTrx && processedSales.Contains(trx.STATUS))
+                .Where(trx => trx.TRANSACTIONTYPE == saleTrx && processedSales.Contains(trx.STATUS) &&
+                              trx.SHARESFILLED != null && trx.SHARESFILLED > 0)
                 .Select(trx => new LotTransactionDetails
                 {
                     SaleId = (int)trx.TRANSACTIONID,
@@ -3079,6 +3077,7 @@ namespace EM.Entities.Repositories
                 return;
             }
 
+            var saleStatusComplete = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
             // Create an entry in the ems_long_shares_event_log for the updateLot Response batch.
             foreach (var updateLot in updateLots)
             {
@@ -3087,44 +3086,18 @@ namespace EM.Entities.Repositories
                     ORDERID = updateLot.OrderId,
                     EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot),
                     EVENTSTATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed),
+                    NUMBEROFSHARES = updateLot.Shares,
                     TRANSFERDATETIME = null,
-                    LASTMODUSERID = 0
+                    LASTMODUSERID = 0,
+                    TRANSACTIONID = updateLot.Transaction.TRANSACTIONID
                 };
-                CreateLongSharesEventLog(updateLot.Lot, lsEventLog);
+                CreateLongSharesEventLog(updateLot.Transaction.EMS_LONG_SHARES_LOT, lsEventLog);
+                // Complete sale
+                updateLot.Transaction.STATUS = saleStatusComplete;
+                updateLot.Transaction.LASTMODDATETIME = DateTime.Now;
+                updateLot.Transaction.LASTMODUSERID = null;
             }
             context.SaveChanges();
-        }
-
-        private void UpdateSaleStatus(List<decimal> orderIds)
-        {
-            var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot);
-            var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed);
-            var saleTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
-            var updateLotEvents = context.EMS_LONG_SHARES_EVENT_LOG
-                .Where(el => el.EVENTTYPE == lotEventType && el.EVENTSTATUS == lotEventStatus);
-
-            var salesToUpdate = context.EMS_LONG_SHARES_TRANSACTIONS
-                .Where(t => t.TRANSACTIONTYPE == saleTrxType && orderIds.Contains(t.ORDERID ?? 0))
-                .LeftJoin(
-                    updateLotEvents,
-                    trx => trx.LOTID,
-                    el => el.LOTID,
-                    (trx, el) => new
-                    {
-                        trx,
-                        hasUpdateRecord = el != null
-                    })
-                .GroupBy(x => x.trx.ORDERID)
-                .Where(grp => grp.All(x => x.hasUpdateRecord))
-                .SelectMany(grp => grp.Select(x => x.trx))
-                .Distinct()
-                .ToList();
-
-            var saleStatusComplete = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
-            foreach (EMS_LONG_SHARES_TRANSACTION sale in salesToUpdate)
-            {
-                sale.STATUS = saleStatusComplete;
-            }
         }
 
         private SaveResult CreateLotForOptionExercise(int companyId, int equityHolderId, int sourceId, string sourceEvent)
@@ -4079,7 +4052,7 @@ namespace EM.Entities.Repositories
 
         private class UpdateLotDetails : UpdateLotTdaDto
         {
-            public EMS_LONG_SHARES_LOT Lot { get; set; }
+            public EMS_LONG_SHARES_TRANSACTION Transaction { get; set; }
             public UpdateLotTdaDto GetDto()
             {
                 return new UpdateLotTdaDto

@@ -41,6 +41,25 @@ namespace EM.UI.MVC.Areas.Reports
             // CSS needed for this area
             bundles.Add(new StyleBundle("~/Reports/css")
                 .IncludeDirectory("~/Areas/Reports/Content/", "*.css", true));
+
+            // Scripts needed for Customized reports
+            bundles.Add(new ScriptBundle("~/bundles/js/Reports/JQWidgets/")
+                .Include("~/Areas/Reports/JQWidgets/scripts/jqxcore.js")
+                .Include("~/Areas/Reports/JQWidgets/scripts/jqxgrid.js")
+                .IncludeDirectory("~/Areas/Reports/JQWidgets/scripts", "*.js", true)
+                .Include("~/Areas/Reports/JQWidgets/jqxinitilization.js")
+                .Include("~/Areas/Reports/JQWidgets/customjqx.js")
+                .Include("~/Areas/Reports/JQWidgets/gateway.js")
+                );
+
+            // CSS needed for Customized reports
+            // Note that the bundle name (virtualPath) respects the non-standard path of images
+            bundles.Add(new StyleBundle("~/Areas/Reports/JQWidgets/styles/css")
+                .Include("~/Areas/Reports/JQWidgets/styles/bootstrap.css")
+                .Include("~/Areas/Reports/JQWidgets/styles/jqx.base.css")
+                .Include("~/Areas/Reports/JQWidgets/styles/jqx.light.css")
+                .Include("~/Areas/Reports/JQWidgets/customCSS.css")
+                );
         }
     }
 }
