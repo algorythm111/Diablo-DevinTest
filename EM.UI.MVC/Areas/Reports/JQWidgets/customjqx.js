@@ -13895,7 +13895,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
         var grid = $("#grid");
         var headers = $('div[role=columnheader]:visible');
-        var currentHeaderHeight = 40;
+        var height = 40;
 
         grid.jqxGrid('beginupdate');
         headers.each(function () {
@@ -13903,8 +13903,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             var outerHeight = gridheader.outerHeight();
             var outerWidth = gridheader.outerWidth();
 
-            if (outerHeight > currentHeaderHeight) {
-                currentHeaderHeight = outerHeight;
+            if (outerHeight > height) {
+                height = outerHeight;
             }
 
             var id = gridheader.attr('id');
@@ -13915,8 +13915,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         });
         grid.jqxGrid('endupdate');
 
-        if (grid.jqxGrid('columnsheight') !== currentHeaderHeight) {
-            grid.jqxGrid({ columnsheight: currentHeaderHeight });
+        if (grid.jqxGrid('columnsheight') !== height) {
+            grid.jqxGrid({ columnsheight: height });
         }
 
         console.timeEnd('getNewColumnHeight');
