@@ -845,14 +845,34 @@ var subModuleG = (function (jqxGrid, window) {
         }
     };
 
+    /**
+     * Select a column and remove selection from reviously selected column
+     * @param {string} col Column ID
+     */
     var _selectgridcell = function (col) {
         if (col) {
-            if (previousselectedcell && previousselectedcell !== "") {
-                $("div[data-col^='" + previousselectedcell + "-']").css({ 'background-color': '', 'color': '' });
+            if (previousselectedcell) {
+                deselectColumn(previousselectedcell);
             }
-            $("div[data-col^='" + col + "-']").not(":has(.groupsheaderbar)").css({ 'background-color': '#0077BE', 'color': '#fff' });
+            selectColumn(col);
             previousselectedcell = col;
         }
+    };
+
+    /**
+     * Select the column by changing its color and backgroud-color
+     * @param {string} datafield Column ID
+     */
+    var selectColumn = function (datafield) {
+        $("div[data-col^='" + datafield + "-']").not(":has(.groupsheaderbar)").css({ 'background-color': '#0077BE', 'color': '#fff' });
+    };
+
+    /**
+     * Remove selection from the column by removing its color and backgroud-color
+     * @param {string} datafield Column ID
+     */
+    var deselectColumn = function (datafield) {
+        $("div[data-col^='" + datafield + "-']").css({ 'background-color': '', 'color': '' });
     };
 
     ////////// Report header change event for text/////////////////////
@@ -1134,6 +1154,12 @@ var subModuleG = (function (jqxGrid, window) {
             }
         });
 
+        /**
+         * Move the selected items of source ListBox to target ListBox
+         * @param {any} sourceListBox A list box whos item will be removed
+         * @param {any} targetListBox A list box that will receive the items
+         * @param {any} ctrls Controls
+         */
         var _moveListBoxItems = function (sourceListBox, targetListBox, ctrls) {
             var selectedItems = sourceListBox.jqxListBox('getSelectedItems');
             sourceListBox.jqxListBox('clearSelection');
@@ -1147,6 +1173,12 @@ var subModuleG = (function (jqxGrid, window) {
             ctrls.dc_btnOk.jqxButton({ disabled: !items.length });
         };
 
+        /**
+         * Initialize a list box with given columns
+         * @param {any} jqxListBox A listbox to be initialized
+         * @param {any} columns Columns data
+         * @param {any} ctrls Controls
+         */
         var _initListBox = function (jqxListBox, columns, ctrls) {
             var mappedColumns = columns.map(function (x) {
                 return { id: x.datafield, title: x.displaytext };
@@ -1199,6 +1231,10 @@ var subModuleG = (function (jqxGrid, window) {
             });
         };
 
+        /**
+         * Set placeholder text for filter bases on current number of items in this ListBox
+         * @param {any} jqxListBox A ListBox
+         */
         var _setFilterPlaceHolder = function (jqxListBox) {
             var len = jqxListBox.jqxListBox('getItems').length;
             var text = 'filter columns (' + len + ')';
@@ -1524,6 +1560,9 @@ var subModuleG = (function (jqxGrid, window) {
                 var sortinggrouping = getSortingGroupingData();
 
                 CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping = sortinggrouping;
+
+                // TODO: the assigment to _gchkgroupheader global object kept for compatibility only.
+                // This global object should be removed as well as the following line of code.
                 _gchkgroupheader = sortinggrouping;
 
                 // for standard report, remove do-not-repeat flag for sorted non-grouped columns
@@ -1584,6 +1623,10 @@ var subModuleG = (function (jqxGrid, window) {
             sg_btnok.jqxButton({ disabled: !!event.args });
         });
 
+        /**
+         * Returns the list of sort columns
+         * @returns {string[]} An array of selected sorting columns
+         * */
         var getSortColumns = function () {
             return sg_staticcontols.find('.jqx-dropdownlist').map(function (i, e) {
                 try {
@@ -1596,11 +1639,15 @@ var subModuleG = (function (jqxGrid, window) {
             });
         };
 
+        /**
+         * Builds a sortinggrouping object based on current content of Sorting & Grouping window
+         * @returns {{title:string, displayname:string, isgroup:Boolean, position:number, sorting:('asc'|'desc'), ispagebreak:Boolean}} sortinggrouping object
+         * */
         var getSortingGroupingData = function () {
             return $('.runtimediv').map(function (i, e) {
                 var id = e.id.replace('runtimediv', "");
                 var listBoxSelectedItem = $(e).find('.jqx-dropdownlist').jqxDropDownList('getSelectedItem');
-                var sortdirection = $($(e).find('.jqx-radiobutton')[0]).jqxRadioButton('checked') ? "asc" : "desc";
+                var sortdirection = $($(e).find('.jqx-radiobutton')[0]).jqxRadioButton('checked') ? 'asc' : 'desc';
                 var isGroup = $(e).find('#jqxcheckboxgroupBy' + id).jqxCheckBox('checked');
                 var isPageBreak = $(e).find('#jqxcheckboxpagebreak' + id).jqxCheckBox('checked');
 
@@ -1608,7 +1655,7 @@ var subModuleG = (function (jqxGrid, window) {
                     title: listBoxSelectedItem.value,
                     displayname: listBoxSelectedItem.label,
                     chkremoveoradd: "Add", // remove?
-                    isshowcol: true,
+                    isshowcol: true, // remove?
                     isgroup: isGroup,
                     id: e.id, // remove?
                     position: i,
@@ -1618,6 +1665,10 @@ var subModuleG = (function (jqxGrid, window) {
             }).toArray();
         };
 
+        /**
+         * Builds a DataAdapter for columns DropDownList based on current report columns
+         * @returns {any} DataAdapter
+         * */
         var getColumnsDataAdapter = function () {
             var columns = CustomJQX.getreportColumns();
             var mappedColumns = columns.filter(function (x) {
@@ -1638,6 +1689,10 @@ var subModuleG = (function (jqxGrid, window) {
             return new $.jqx.dataAdapter(columnsData);
         };
 
+        /**
+         * Create an available numeric ID based on current content of Sorting & Grouping window
+         * @returns {number} Element ID
+         * */
         var getNextId = function () {
             var ids = $('.runtimediv').map(function (i, e) {
                 var id = e.id.replace('runtimediv', '');
@@ -1648,6 +1703,12 @@ var subModuleG = (function (jqxGrid, window) {
             return ids.length ? max + 1 : 0;
         };
 
+        /**
+         * Create a SortingGrouping element and attaches it to the DOM
+         * @param {any} dataAdapter A DataADapter for columns doropdown list
+         * @param {any} data sortinggrouping data
+         * @param {number} [index] element index (optional)
+         */
         var createSortingGrouping = function (dataAdapter, data, index) {
             var sorting = data ? data.sorting : 'asc';
             var isgroup = data ? !!data.isgroup : false;
@@ -1840,6 +1901,10 @@ var subModuleG = (function (jqxGrid, window) {
             });
         };
 
+        /**
+         * Selects or deselects Group By and Page Break checkboes based on their position.
+         * @param {any} event JQuery event. TODO pass element instead of an event.
+         */
         var updateCheckBoxes = function (event) {
             var groupByCheckBox = $(event.args.item).find('[id^="jqxcheckboxgroupBy"]');
             var pageBreakCheckBox = $(event.args.item).find('[id^="jqxcheckboxpagebreak"]');
@@ -1872,6 +1937,10 @@ var subModuleG = (function (jqxGrid, window) {
             });
         };
 
+        /**
+         * Returns validation rules for columns DropDownLists
+         * @returns {{input:string, message:string, action:string, rule:(Function|string)}} validation rule object
+         * */
         var getValidationRules = function () {
             return sg_staticcontols.find('.classruntimediv').map(function (i, element) {
                 var id = element.id.replace('runtime-div-', '');
@@ -1907,6 +1976,10 @@ var subModuleG = (function (jqxGrid, window) {
             });
         };
 
+        /**
+         * Makes the ADD MORE link visible or hidden based on current 
+         * number of sortinggrouping items on the window
+         * */
         var updateAddLinkVisibility = function () {
             var controls = $('#divstatictimecontrols > div.classruntimediv');
             if (controls.length < 6) {
@@ -1916,6 +1989,9 @@ var subModuleG = (function (jqxGrid, window) {
             }
         };
 
+        /**
+         * Changes label's text of sortinggrouping items based on their position
+         * */
         var updateLabels = function () {
             $('.sort-by-label').each(function (i, x) {
                 $(x).text(i === 0 ? 'Sort By' : 'Then By');
@@ -12780,7 +12856,10 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var _reportsource;
     var _UIControls;
     var _iscolumngroup = "";
-    /* Custom Save State Object */
+
+    /**
+     * Custom Save State Object
+     */
     var _customSaveState = {
         reportHeader: {
             companyName: {
@@ -12871,12 +12950,13 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
     /**
      * Default page size
+     * @const {number}
      */
     var basepagesize = 86;
 
     /**
      * Returns default page size
-     * @deprecated use getPageSize() instead
+     * @deprecated getBasePageSize is deprecated. Use getPageSize() instead
      * @returns {number} default page size
      */
     var getBasePageSize = function () {
@@ -12884,8 +12964,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     /**
-     * Returns page size
-     * @returns {number} page size
+     * Returns the page size saved for this report, or a default page size value
+     * @returns {number} A numnber of rows per page
      */
     var getPageSize = function () {
         return parseInt(getCustomSaveStateObj().customJqxState.pageBreak) || basepagesize;
@@ -12893,25 +12973,28 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
     var getRptData = function () {
         return _rptDefination;
-    }
+    };
+
     var setRptData = function (newdata) {
         _rptDefination = newdata;
-    }
+    };
+
     var getreportColumns = function () {
         return _reportcolumns;
-    }
+    };
 
     var getreportColumnsLength = function () {
         return _reportcolumns.length;
-    }
+    };
 
     var getallreportColumns = function () {
         return _reportallcolumns;
-    }
+    };
 
     var setreportColumns = function (newObj) {
         _reportcolumns = newObj;
-    }
+    };
+
     var removereportColumns = function (tar) {
         var colIndex;
         if (/*@cc_on!@*/false || !!document.documentMode) {
@@ -12922,7 +13005,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         if (colIndex !== -1) {
             _reportcolumns.splice(colIndex, 1);
         }
-    }
+    };
+
     var removeallreportColumns = function (tar) {
         var colIndex;
         if (/*@cc_on!@*/false || !!document.documentMode) {
@@ -12933,7 +13017,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         if (colIndex !== -1) {
             _reportallcolumns.splice(colIndex, 1);
         }
-    }
+    };
+
     var renameColNames = function (arrObj) {
         var i;
         var arrLen = arrObj.length;
@@ -12949,9 +13034,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 _reportallcolumns[allColIndex].text = arrObj[i].textValue;
             }
         }
+    };
 
-
-    }
     var renameColName = function (arrObj) {
         var colIndex;
         if (/*@cc_on!@*/false || !!document.documentMode) {
@@ -12973,8 +13057,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             _reportallcolumns[allColIndex].displaytext = arrObj.textValue.replace(/(\r\n|\n|\r)/gm, " ");
             _reportallcolumns[allColIndex].text = arrObj.textValue;
         }
+    };
 
-    }
     var getreportColumnsType = function (colname) {
         var columnType = '';
         $.each(_reportcolumns, function (i, l) {
@@ -12984,15 +13068,21 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             }
         });
         return columnType;
-    }
+    };
+
     var getCustomSaveStateObj = function () {
         return _customSaveState;
-    }
+    };
 
     var setCustomSaveStateObj = function (newCustObj) {
         _customSaveState = newCustObj;
-    }
+    };
 
+    /**
+     * Saves given column as hidden
+     * @param {string} id Column ID aka datafield
+     * @param {string} title Column display text
+     */
     var hideColumn = function (id, title) {
         var state = getCustomSaveStateObj().customJqxState;
         if (!Array.isArray(state.hiddencolumn)) {
@@ -13005,6 +13095,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         }
     };
 
+    /**
+     * Returns the value indicating whether given column is hidden
+     * @param {string} id Column ID aka datafield
+     * @returns {boolean} true if the column is hidden, false otherwise
+     */
     var isColumnHidden = function (id) {
         var hiddencolumn = getCustomSaveStateObj().customJqxState.hiddencolumn || [];
         return hiddencolumn.some(function (x) {
@@ -13012,6 +13107,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         });
     };
 
+    /**
+     * Returns the value indicating whether given column is deleted
+     * @param {string} id Column ID aka datafield
+     * @returns {boolean} true if the column is deleted, false otherwise
+     */
     var isColumnDeleted = function (id) {
         var deletecolumns = getCustomSaveStateObj().customJqxState.deletecolumns || [];
         return deletecolumns.some(function (x) {
@@ -13019,6 +13119,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         });
     };
 
+    /**
+     * Returns the list of dispalyed columns saved for current report. 
+     * Column is displayed if it is not hidden and not deleted.
+     * @returns {any[]} An array of dispalyed columns data
+     */
     var getDisplayedColumns = function () {
         var self = this;
         return getreportColumns().filter(function (x) {
@@ -13026,6 +13131,10 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         });
     };
 
+    /**
+     * Returns the list of hidden columns saved for current report
+     * @returns {any[]} An array of hidden columns data
+     */
     var getHiddenColumns = function () {
         var self = this;
         return getreportColumns().filter(function (x) {
@@ -13033,6 +13142,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         });
     };
 
+    /**
+     * Saves column width
+     * @param {string} id Column ID aka datafield
+     * @param {number} width Column width in pixels
+     */
     var setColumnWidth = function (id, width) {
         var state = getCustomSaveStateObj().customJqxState;
         if (!Array.isArray(state.columnwidth)) {
@@ -13047,12 +13161,21 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         }
     };
 
+    /**
+     * Returns the width of given column if it was previously saved, or undefined otherwise
+     * @param {any} id Column ID aka datafield
+     * @returns {number|undefined} Column width
+     */
     var getColumnWidth = function (id) {
         var columnwidth = getCustomSaveStateObj().customJqxState.columnwidth || [];
         var column = columnwidth.filter(function (x) { return x.id === id; })[0];
         return column ? column.width : undefined;
     };
 
+    /**
+     * Returns the sorted list of groups saved for current report
+     * @returns {string[]} sorted array of groups
+     * */
     var getGroups = function () {
         var sortinggrouping = getCustomSaveStateObj().customJqxState.sortinggrouping || [];
         return sortinggrouping.filter(function (x) {
@@ -13064,6 +13187,10 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         });
     };
 
+    /**
+     * Returns the sorted list of sortinggrouping data saved for current report
+     * @returns {any[]} A sorted array of sortinggrouping data
+     * */
     var getSortingGrouping = function () {
         var sortinggrouping = getCustomSaveStateObj().customJqxState.sortinggrouping || [];
         return sortinggrouping.sort(function (a, b) {
@@ -13074,7 +13201,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     // Create the general report information block
     var createGeneralDOMElements = function () {
         var _appendHTML = '';
-        _appendHTML = "<div class='container-fluid generalbox'><div class='col-2'><h6 class='title-date report-table-header-inner-div' id='txtReportRunDate'>Report Run: 09/21/2018</h6></div><div class='col-8'><h3 class='modal-title company report-table-header-inner-div' id='companyName'></h3><h3 class='modal-title company report-table-header-inner-div' id='title'></h3><h6 class='modal-title title-parameters report-table-header-inner-div' id='dateRange'></h6></div><div class='col-2'><h6 class='modal-title title-report-code report-table-header-inner-div' id='reportCode'></h6></div></div>"
+        _appendHTML = "<div class='container-fluid generalbox'><div class='col-2'><h6 class='title-date report-table-header-inner-div' id='txtReportRunDate'>Report Run: 09/21/2018</h6></div><div class='col-8'><h3 class='modal-title company report-table-header-inner-div' id='companyName'></h3><h3 class='modal-title company report-table-header-inner-div' id='title'></h3><h6 class='modal-title title-parameters report-table-header-inner-div' id='dateRange'></h6></div><div class='col-2'><h6 class='modal-title title-report-code report-table-header-inner-div' id='reportCode'></h6></div></div>";
         $('#grid').before(_appendHTML);
     };
 
@@ -13082,76 +13209,78 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         var _appendHTML = '';
         _appendHTML = '<div style="display: none;" id="jqxstylepopup"><div id="divstylepopup"><div> <!--img width="14" height="14" src="./styles/images/help.png" alt="" /--> Font and Fill</div><div class="sty_popbox"><div id="div3"><div class="sty_font_size" id="div4"><div class="sty_font_label"><div>Font:</div><div><div id="jqxfontdropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontName" value="Default" /></div></div></div><div class="sty_font_ctrl"><div>Size:</div><div><div id="jqxsizedropdown" style="float:left;"></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontSize" value="Default" /></div></div></div></div><div class="sty_font_size" id="div1"><div class="sty_colorpicker"><div>Font Color:</div><div><div id="fontdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxfontcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoFontColor" value="Default" /></div></div></div><div class="sty_colorpicker side_r"><div>Background Color:</div><div><div id="backcdropDownButton" style="float:left;"><div style="padding: 3px;z-index:3500;"><div id="jqxbackgroundcolor"></div></div></div><div style="float:left;"> <input type="button" class="secButton rightButton" id="btnSetAutoBackColor" value="Default" /></div></div></div></div><div class="sty_font_size"><div class="sty_bold_box"><div> <input type="button" class="btnSquare" id="btnBold" value="B" /> <input type="button" class="btnSquare" id="btnItalic" value="I" /> <input type="button" class="btnSquare" id="btnunderline" value="U" /></div></div><div class="sty_applyto"><div><div class="sty_col" id="jqxrbntable"> Apply to Table</div><div class="sty_col" id="jqxrbncolumn"> Apply to Column</div><div class="sty_col" id="jqxrbnaggrtotal"> Apply to Aggregation total</div></div></div></div><div class="sty_font_size"><div class="sty_preview_box"><div><div id="divpreviewtext">Preview</div></div></div></div><div class="sty_font_size"><div style="float:right; margin-top:10px; margin-bottom:10px;"><div> <input type="button" id="btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="btncancelstyle" value="Cancel" /></div></div></div></div></div></div></div>';
         $('body').append(_appendHTML);
-    }
+    };
 
     var createdeleteconfirmpopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div id="jqxDeleteColumnconfirm" style="display:none"><div>Delete Column</div><div style="text-align:center; padding-top:10px;"><div id="deleteboxcontent"><h3 class="customh3">Are you sure?</h3><div style="margin-top: 30px; margin-bottom: 30px;"><input type="button" id="btndeleteok" value="Yes" style="margin-right: 10px" /><input type="button" id="btndeletecancel" value="No" /></div></div><div id="nodeletecontent"><p>This column is a referenced column. Kindly first delete this column from formulas.</p><div style="margin-top: 30px;"><input type="button" id="btnnodeleteok" value="OK" style="margin-right: 10px" /></div></div></div></div>';
         $('body').append(_appendHTML);
-    }
+    };
 
     var createcomputedcolumnpopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div style="display: none;" id="jqxComputedColumnpopup"><div id="newComputedColumn"><div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /-->New Computed Column</div><div><form id="frmCC_post"><div class="cc_form"><div class="row"> <label>Column Label</label><div class="control"> <input id="cc_txtColumnLabel" type="text" /></div></div><div class="row"><div class="inline"> <label>Select Category</label><div class="control"><div id="cc_drpCategory"></div></div></div><div class="inline"> <label>Select Functions</label><div class="control"><div id="cc_drpFunctions"></div> <span class="lbl_help"></span></div></div></div><div id="helptxtbox"></div><div class="customerrormsg" id="errtxtbox"></div><div class="frmComputeColumns" id="frmComputeColumns"></div></div></form><div><div style="float: right; margin-top: 15px; margin-bottom: 15px;"> <input type="button" id="cc_ok" value="OK" style="margin-right: 10px" /> <input type="button" id="cc_cancel" value="Cancel" /></div></div></div></div></div>';
         $('body').append(_appendHTML);
-    }
+    };
 
     var createformatdatapopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div style="display: none;" id="jqxFormatDataPopup"><div id="formatDataWindow"><div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /-->String Column Format</div><div><div class="inline-form"><div class="customerrormsg" id="errformattxt"></div><div class="row"> <label>Format <span class="fd_lbl_dataType"></span> As</label><div class="control"><div id="fd_drpFormat"></div></div></div><form id="frm_formattype"></form><div class="helptxt" id="fd_helphtml"></div></div><div><div style="float: right; margin-top: 15px; margin-bottom: 15px;"> <input type="button" id="fd_ok" value="OK" style="margin-right: 10px" /> <input type="button" id="fd_cancel" value="Cancel" /></div></div></div></div></div>';
         $('body').append(_appendHTML);
-    }
+    };
 
     var createcopyformatpopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div style="display: none;" id="jqxCopyFormatPopup"><div id="copyFormatDataWindow"><div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /-->Copy Number Format</div><div><div style="margin-top: 10px" class="inline-form"><label>Select target column to apply formatting</label><div style="margin-top: 5px" id="cf_listcolumns"></div></div><div><div style="float: right; margin: 10px 0px;"> <input type="button" id="cf_ok" value="OK" style="margin-right: 10px" /> <input type="button" id="cf_cancel" value="Cancel" /></div></div></div></div></div>';
         $('body').append(_appendHTML);
-    }
+    };
 
     var createconditionformatpopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div id=jqxconditformatpopup style=display:none><div id=divconditformatpopup style=z-index:1801!important><div>Conditional Formatting</div><div class=window-content><div id=divrcdfuntimecontrols><div id=cdfpopuperrormessage style=display:none></div><div id="cdferrormsg" class="customerrormsg">All Fields are mandatory.</div><div id=divcdfstatictimecontrols class=clearAll></div><div class=cdf_addrule><a href=# id=hrefcdfaddrule>Add Rule</a></div><div class=cdf_floatright><div><input id=btnconditformatOk type=button value=OK style=margin-right:10px> <input id=btnconditformatCancel type=button value=Cancel></div></div></div></div></div></div>';
         $('body').append(_appendHTML);
-    }
+    };
 
     var createselectvaluespopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div id=jqxSelectvaluetPopup style=display:none><div id=selectvaluetPopup><div>Select Values</div><div class=window-content><div><div><div class=cdfsv_specify id=jqxrblspecify>Specify literal value</div><div class=cdfsv_datafield id=jqxrbldatafield>Use value from data field</div></div></div><div class=clearAll style=margin-top:50px><div class=cdf_height id=divselectedvalues1><div class="ctrl-label lbl_controls">Value:</div><div class="ctrl-box cdfsv_input"style=margin-left:0><input id=jqxcdfinputselectvalue></div><div class=ctrl-misc style=padding-top:8px><a class=cdfsv_linkselectvalue href=javascript:void(0); id=hrefcdfselectValue style=margin-left:0>Select Values</a></div></div><div class="cdfsv_selectedvalues2 ctrl-long"id=divselectedvalues2><div id=jqxdrpselectedvalues></div></div><div id=divcdfselectvalues style=display:none><div class=cdf_height><div class=ctrl-label><label class=lbl_controls>Find Value:</label></div><div class=ctrl-box><input id=jqxcdffindinput> <input id=btncdffind type=button value=Find class=secButton><div class=clearAll><div id=jqxlistcondtformat style=margin-top:-5px></div></div></div></div></div></div><div class=clearAll><div class=cdfsv_button style="margin:15px 0"><input id=cfdsv_ok type=button value=OK> <input id=cfdsv_cancel type=button value=Cancel></div></div></div></div></div>';
         $('body').append(_appendHTML);
-    }
+    };
 
     var createfilterpopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div id=jqxfilterpopup style=display:none><div id=divfilterpopup><div>Filter</div><div class=window-content><div class=clearAll><div id="fberrormsg" class="customerrormsg">All Fields are mandatory.</div><div class=ctrl-label><label class=lbl_controls>Filter By:</label></div><div class=ctrl-box><div class=lbl_controls id=jqxfbfilterbyropdown></div></div></div><div class="clearAll cdf_height"><div class="lbl_controls ctrl-label">Condition:</div><div class=ctrl-box><div id=jqxfbconditionropdown></div></div></div><div class=clearAll><div class="clearAll cdf_height"id=divfbcond1><div class=ctrl-label><label class=lbl_controls>Value 1:</label></div><div class=ctrl-box id=divfbinputvalue><input id=jqxfbinputselectvalue></div><div class=ctrl-box id=jqxfblistIncondition></div><div class=ctrl-misc style=padding-top:10px><a href=javascript:void(0); id=hreffbselectvalue style=margin-left:5px>Select Values</a> &nbsp;<a style="margin-left:3px; display:block" href="javascript:void(0);" id="hreffbclearselectedvalues">Clear Selected Values</a></div><div class=ctrl-misc id=divfbclearvalues style=padding-top:10px><a href=javascript:void(0); id=hreffbINclearvalues style=margin-left:5px>Clear Values</a></div></div><div class="clearAll cdf_height"id=divfbcond2 style=display:none><div class=ctrl-label><label class=lbl_controls>Value 2:</label></div><div class=ctrl-box><input id=jqxfbinputselectvalue2></div><div style=padding-top:8px><a href=javascript:void(0); id=hreffbselectvalue2 style=margin-left:5px>Select Values</a></div></div></div><div class=clearAll id=divfilterselectedvalues style=display:block;margin-top:8px><div class=clearAll><div class=ctrl-label><label class=lbl_controls>Find Value:</label></div><div class=ctrl-box><input id=jqxfbfinputfindvalue> <input id=btnfbfind type=button value=Find class=secButton><div class=clearAll><div id=jqxfblistselectvalues></div></div></div></div></div><div class=clearAll style=margin-top:10px;text-align:center><a href=javascript:void(0); id=hrefadvancefilter class=poplink>Advance filter</a> <a href=javascript:void(0); id=hrefclearfilter class=poplink>Clear filter</a></div><div class="clearAll cdfsv_margin20"><div style=float:right;margin-top:15px><input id=btnfilterOk type=button value=OK style=margin-right:10px> <input id=btnfilterCancel type=button value=Cancel></div></div></div></div></div>';
 
         $('body').append(_appendHTML);
-    }
+    };
 
     var createadvancefilterpopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div id=jqxadvancefilterpopup style=display:none><div id=divadvancefilterpopup><div>Advance Filter</div><div class=window-content><div id="afberrormsg" class="customerrormsg">All Fields are mandatory.</div><div class=cdf_height><div class=ctrl-label><label class=lbl_controls>Filter By:</label></div><div class=ctrl-box id=jqxaffilterbyropdown></div></div><div class=cdf_height><div class=ctrl-label><label class=lbl_controls>Condition:</label></div><div class=ctrl-box><div id=jqxafconditionropdown></div></div></div><div id=divconditioncontrols><div class=clearAll id=divcond1 style=display:none><div class=ctrl-long id=divafselectcontrols style=margin-top:5px;margin-bottom:5px><div id=jqxafrblspecify1 style=float:left>Specify literal value</div><div id=jqxafrbldatafield1>Use value from data field</div></div><div id=divafselectcontrols2><div id=divafselectedvalues1><div class=ctrl-label><label class=lbl_controls>Value:</label></div><div class=ctrl-box id=divafselectinputvalue1><input id=jqxaffinputselectvalue1></div><div class=ctrl-box id=jqxafInCondition></div><div class=ctrl-misc style=padding-top:10px><a href=javascript:void(0); id=hrefafselectValue1 style=margin-left:5px>Select Values</a>&nbsp;<a style="margin-left:3px; display:block" href="javascript:void(0);" id="hrefafbclearselectedvalues">Clear Selected Values</a></div><div class=ctrl-misc id=divafclearvalues><a href=javascript:void(0); id=hrefafclearvalues style=margin-left:5px>Clear Values</a></div></div><div id=divafselectedvalues12><div class=ctrl-long id=jqxdrpafselectedvalues1></div></div></div></div><div class=clearAll id=divcond2 style=display:none><div class=ctrl-long style=margin-top:10px><div id=jqxafrblspecify2 style=float:left>Specify literal value</div><div id=jqxafrbldatafield2>Use value from data field</div></div><div id=divafselectedvalues2><div class=ctrl-label><label class=lbl_controls>Value:</label></div><div class=ctrl-box><input id=jqxaffinputselectvalue2></div><div class=ctrl-misc style=padding-top:10px><a href=javascript:void(0); id=hrefafselectValue2 style=margin-left:5px>Select Values</a></div></div><div id=divafselectedvalues22><div class=ctrl-long id=jqxdrpafselectedvalues2></div></div></div><div class=clearAll id=divaffilterselectedvalues style=display:none><div class=clearAll><div class=ctrl-label><label class=lbl_controls>Find Value:</label></div><div class=ctrl-box><input id=jqxaffinputfindvalue> <input id=btnaffind type=button value=Find class=secButton><div class=clearAll><div id=jqxaflistselectvalues></div></div></div></div></div></div><div id=divafaddcondition style=margin-top:50px;margin-left:100px><div style=float:left><a href=javascript:void(0); id=hrefaddcondition>Add Condition</a></div><div style=float:left;margin-left:20px><a href=javascript:void(0); id=hrefchangecondition>Change Condition</a></div></div><div class="clearAll cdfsv_margin50"id=divaffilterbox><div>Filter</div><div style="border:1px solid;border-color:#ffd0ba;height:125px;padding:5px"><div id=jqxconditiontextarea style="width:80%;float:left;border:1px solid;border-color:#ffd0ba"></div><div style=width:25%;float:right><input id=btnafand type=button value=and class=secButton-small style=margin-right:10px> <input id=btnafor type=button value=or class=secButton-small> <input id=btnafnot type=button value=not class=secButton-small style=margin-right:10px> <input id=btnafright type=button value=( class=secButton-small> <input id=btnafleft type=button value=) class=secButton-small style=margin-right:10px> <input id=btnafdelete type=button value=Delete class=secButton-small> <input id=btnvalidate type=button value=Validate.. class=secButton-small style=width:100%></div></div></div><div class=cdfsv_margin20><div style=float:right;margin-top:15px><input id=btnadvancefilterOk type=button value=OK style=margin-right:10px> <input id=btnadvancefilterCancel type=button value=Cancel></div></div></div></div></div>';
         $('body').append(_appendHTML);
-    }
+    };
 
     var createaggregatepopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div style="display: none;" id="jqxaggregatepopup"><div id="divaggregatepopup"><div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /--> Aggregation</div><div class="window-content"><div class="aggregationbox"><div style="display: none;" class="cdferrormessage" id="agpopuperrormessage"></div><div class="ag_controls"><div class="cdf_height"><div style="float: left;"> <label class="lbl_controls">Selected Column:<label></div><div style="float: left;margin-left: 10px;" class="lbl_controls" id="divagcloumnname"></div></div><div class="divagRuntimecontrols" id="divagRuntimecontrols"></div></div><div class="cdf_addrule"> <a id="hrefaddaggregate" href="javascript:void(0);">Add Aggregation</a></div><div><div class="cdf_floatright" style="margin-top:10px; margin-bottom:10px;"><div> <input type="button" id="btnagOk" value="OK" style="margin-right: 10px" /> <input type="button" id="btnagCancel" value="Cancel" /></div></div></div></div></div></div></div>';
         $('body').append(_appendHTML);
-    }
+    };
 
     var createpagebreakpopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div style="display: none;" id="jqxpagebreakpopup"> <div id="divpagebreakpopup"> <div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /-->Page Break </div> <div> <div class="customerrormsg" id="errmsg_pb"></div><div> <label>Interval</label> <input type="number" min="1" max="999" id="txtpagebreak" name="txtpagebreak" /> <div class="clearAll" style="margin:20px 0px;"><div class="cdf_floatright"> <div> <input type="button" id="btnPB_Ok" value="OK" style="margin-right: 10px" /> <input type="button" id="btnPB_Cancel" value="Cancel" /> </div> </div> </div> </div> </div> </div> </div>';
         $('body').append(_appendHTML);
-    }
+    };
 
     var createAdvTextareaBox = function () {
         var _appendHTML = '';
         _appendHTML = '<div class="advancedpopup-textarea"></div>';
         $('body').append(_appendHTML);
-    }
+    };
 
-    // Bind the DOM elements
+    /*
+     * Bind the DOM elements
+     */
     var bindUI = function () {
         var self = {};
         self.default = $('.defaultgrid');
@@ -13270,7 +13399,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         self.fd_cancel = $('#fd_cancel');
         self.fd_rowCustomCode = $('#row_customCode');
         self.fd_formatTypeParam = $("#frm_formattype");
-        self.lnkCopyFormat = $("#lnk_CopyFormat")
+        self.lnkCopyFormat = $("#lnk_CopyFormat");
         self.copyFormatPopup = $('#jqxCopyFormatPopup');
         self.createCopyFormat = $('#copyFormatDataWindow');
         self.cf_ok = $('#cf_ok');
@@ -13381,7 +13510,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         // setCustomSaveStateObj(_ccustomState);
     };
 
-
     // Fill the grid data
     var _generateGridData = function (data) {
         _reportcolumns = (data.ColumnInformation).map(function (o) {
@@ -13421,7 +13549,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 localdata: _reportdata,
                 totalrecords: tempreportdata.length
             };
-    }
+    };
+
     var callservice = function (url, requestType, successCallback, errorCallback, postdata) {
         $.support.cors = true;
         var self = this;
@@ -13455,9 +13584,13 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 }
             }
         });
-    }
+    };
 
-    // Initialize the JQXgrid plugin and configuration
+    /**
+     * Initialize the JQXgrid plugin and configuration
+     * @param {any} data Interactive report data
+     * @param {boolean} isfirstload a value indicating is this the first call to this method
+     */
     var _initJQXGrid = function (data, isfirstload) {
         var dataAdapter = new $.jqx.dataAdapter(_reportsource);
 
@@ -13703,12 +13836,10 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                     //  $('#grid').jqxGrid('hideloadelement');
                     $('.modalbox').hide();
                 }
-
-
             }
         }
+    };
 
-    }
     var callDeleteAction = function (ctrls, delStatus, isComputed) {
         ctrls.deleteConfirmpopup.jqxWindow('close');
         if (delStatus == 'success') {
@@ -13733,7 +13864,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         } else {
             $('.modalbox').hide();
         }
-    }
+    };
 
     var _getupdatecolumngeader = function (datafield, ColumnHeading) {
         var _customState = CustomJQX.getCustomSaveStateObj();
@@ -13791,7 +13922,10 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         console.timeEnd('getNewColumnHeight');
     };
 
-    // Initialize the report
+    /**
+     * Initialize the report
+     * @param {{data:any}} options Interactive report data
+     */
     var initReport = function (options) {
         //localStorage.removeItem('tempCustState');
         // for integration
@@ -13865,7 +13999,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         subModuleG.calladvancefilterBox(_UIControls);
         subModuleG.callaggregationBox(_UIControls);
         subModuleG.callDeleteBox(_UIControls);
-    }
+    };
 
     // return object
     return {
