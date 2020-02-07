@@ -1122,9 +1122,9 @@ namespace EM.Entities.Repositories
                     // Ordinary Income data
                     trx.ESPP_PURCHASE_PERIOD.FMVONBEGINDATE,
                     trx.PURCHASEPRICE,
-                    EnrollmentInfo = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
+                    EnrollmentDate = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
                         .Where(ee => ee.ENROLLMENTSTATUS == "Y")
-                        .Select(ee => new { ee.GRANTDATE, ee.FMVATGRANT })
+                        .Select(ee => ee.GRANTDATE)
                         .FirstOrDefault()
                 });
 
@@ -1277,8 +1277,7 @@ namespace EM.Entities.Repositories
                         EsppGrantDefinition = esppGrantDef,
                         OfferingPeriodBeginDate = trx.EsppData.OFFERINGBEGINDATE,
                         PurchasePeriodBeginDate = trx.EsppData.PERIODBEGINDATE,
-                        EnrollmentDate = trx.EsppData.EnrollmentInfo.GRANTDATE,
-                        FmvAtGrant = trx.EsppData.EnrollmentInfo.FMVATGRANT
+                        EnrollmentDate = trx.EsppData.EnrollmentDate
                     };
                     ProcessLongShareSaleDispositions(saleInfo);
                 }
