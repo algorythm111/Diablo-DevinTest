@@ -36,7 +36,7 @@
  * 
  * @typedef {Object} ReportColumnInformation
  * @property {String} AutoAdjustDecimalPlaces
- * @property {String} ColumnAlignmentCode
+ * @property {('L'|'R'|'C')} ColumnAlignmentCode
  * @property {String} ColumnHeading
  * @property {Number} ColumnOrder
  * @property {String} ColumnTypeCode
@@ -49,8 +49,8 @@
  * @property {Boolean} DisplayInHeader
  * @property {Boolean} DontPrintRepeatingValues
  * @property {number} DontPrintRepeatingValuesKey
- * @property {Null} Formula
- * @property {Null} FunctionName
+ * @property {string} Formula
+ * @property {string} FunctionName
  * @property {Number} Id
  * @property {Boolean} IsComputedColumn
  * @property {Boolean} IsSelected
@@ -65,7 +65,7 @@
  * @property {Boolean} ShowOnReport
  * @property {String} SortOrder
  * @property {String} SqlColumnName
- * @property {String} SubTotalFlag
+ * @property {('Y'|'N')} SubTotalFlag
  * @property {String} UseFractionalSharePrecision
  * @property {Number} UserId
  */
@@ -99,7 +99,7 @@
  * @property {string} backgroundcolor
  * @property {string} color
  * @property {string} fontsize
- * @property {string} applyToSrc
+ * @property {FormatAppliance} applyToSrc
  */ 
 
 /**
@@ -109,19 +109,51 @@
  * @property {AlligmentItem[]} alignment
  * @property {Array} columnreorder
  * @property {ColumnWidthItem[]} columnwidth
- * @property {Array} computedColumns
+ * @property {ComputedColumnItem[]} computedColumns
  * @property {Array} conditionalformatting
  * @property {DeletedColumnItem[]} deletecolumns
  * @property {DoNotRepeatItem[]} doNotRepeat
  * @property {Array} filtercondition
  * @property {Array} format
  * @property {FormatDataItem[]} formatData
- * @property {Array} headertext
- * @property {Array} headformat
+ * @property {HeaderTextItem[]} headertext
+ * @property {HeadFormatItem[]} headformat
  * @property {HiddenColumnItem[]} hiddencolumn
- * @property {String} pageBreak number of rows per page saved as a string (should refactor to change type to number?).
+ * @property {String} pageBreak Number of rows per page saved as a string (TODO should refactor and change type to number?).
  * @property {Array} sortOrder
  * @property {SortingGroupingItem[]} sortinggrouping
+ */
+
+/**
+ * 
+ * @typedef {Object} HeadFormatItem
+ * @property {string} elName datafield
+ * @property {string} className
+ * @property {FormatAppliance} applyToSrc
+ * @property {Style} style
+ */
+
+/**
+ * Custom column headers
+ * @typedef {Object} HeaderTextItem
+ * @property {string} elName datafield
+ * @property {string} textValue
+ * @property {string} refName A string starting with 'gridheader-' folowed by [textValue] without spaces
+ */
+
+/**
+ * Computed Column
+ * @typedef {Object} ComputedColumnItem
+ * @property {any} ColumnOrder
+ * @property {any} ColumnName
+ * @property {any} CategoryName
+ * @property {any} FunctionName
+ * @property {any} FunctionLabel
+ * @property {any} FormElem
+ * @property {any} Formula
+ * @property {string} SqlColumnName
+ * @property {number} posIndex
+ * @property {boolean} IsEdit
  */
 
 /**
@@ -164,7 +196,7 @@
  */
 
 /** 
- * AggregateByItem
+ * AggregateBy item
  * @typedef {Object} AggregateByItem
  * @property {('min'|'max'|'sum'|'count'|'countdistinct'|'mode'|'var'|'stdev'|'avg'|'first'|'last'|'median'|'quartile'|'weightedavg')} func
  * @property {boolean} sortDisabled
@@ -182,7 +214,7 @@
 /** 
  * @typedef {Object} AggregateByItemFormat
  * @property {Style} style
- * @property {('table'|'column'|'aggrtotal')} applyToSrc
+ * @property {FormatAppliance} applyToSrc
  */
 
 /** 
@@ -205,6 +237,10 @@
  */
 
 /**
+ * @typedef {('table'|'column'|'aggrtotal')} FormatAppliance
+ */
+
+/**
  * @typedef {('uppercase'|'lowercase'|'stringUnformatted'|'MMMM dd, YYYY'|'...')} FormatType
  */
 
@@ -215,7 +251,7 @@
 
 /** 
  * Sort order
- * @typedef {('asc'|'desc')} SortOrder
+ * @typedef {('asc'|'desc'|'none')} SortOrder
  */
 
 /**
@@ -224,7 +260,7 @@
  * @property {string} title Columns ID aka datafield aka SqlColumnName in lowercase.
  * @property {string} displayname Column display name.
  * @property {number} position Sort position.
- * @property {boolean} isgroup Indicates whether this is a group.
+ * @property {boolean} isgroup Indicates whether this sorting is a group.
  * @property {boolean} ispagebreak Indicates whether a page break should be inserted after this group.
  * @property {SortOrder} sorting Sorting direction.
  */

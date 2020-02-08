@@ -661,7 +661,8 @@ var subModuleG = (function (jqxGrid, window) {
         return $("." + className).jqxMenu({
             source: dataSrc, width: '128px', autoOpenPopup: false, mode: 'popup'
         });
-    }
+    };
+
     var generateMenu = function (target) {
         if (target == 'general') {
             jqxGenMenu = _createMenuElements('contextGeneralMenu', _generalMenuSource);
@@ -670,8 +671,14 @@ var subModuleG = (function (jqxGrid, window) {
         } else if (target == 'emptygrid') {
             jqxEmptyGridMenu = _createMenuElements('contextGridEmptyMenu', _gridMenuemptySource);
         }
-    }
-    /////////////////// Display Context Menu for Report heading section ////////////////
+    };
+
+    /**
+     * Display Context Menu for Report heading section 
+     * @param {any} event event
+     * @param {JQuery<HTMLElement>} controltext element
+     * @returns {boolean} false
+     */
     var _displayContextGenMenu = function (event, controltext) {
         _headercontrol = controltext;
         var scrollTop = $(window).scrollTop();
@@ -695,8 +702,14 @@ var subModuleG = (function (jqxGrid, window) {
         // jqxGenMenu.jqxMenu('open', parseInt(event.originalEvent.clientX) + 5 + scrollLeft, parseInt(event.originalEvent.clientY) + 5 + scrollTop);
         jqxGenMenu.jqxMenu('open', leftpos + 5 + scrollLeft, parseInt(event.originalEvent.clientY) + 5 + scrollTop);
         return false;
-    }
-    /////////////////// Display Context Menu for Grid ////////////////
+    };
+
+    /**
+     * Display Context Menu for Grid
+     * @param {any} event event
+     * @param {('headercontext')} [headercontext] unknown flag
+     * @returns {boolean} false
+     */
     var _displayContextGridMenu = function (event, headercontext) {
         if (event !== undefined) {
             var scrollTop = $(window).scrollTop();
@@ -876,21 +889,23 @@ var subModuleG = (function (jqxGrid, window) {
 
     /**
      * Select a column and remove selection from reviously selected column
-     * @param {string} col Column ID
+     * @param {string} col Column ID aka datafield
      */
     var _selectgridcell = function (col) {
         if (col) {
             if (previousselectedcell) {
                 deselectColumn(previousselectedcell);
             }
-            selectColumn(col);
+            if (previousselectedcell !== col) {
+                selectColumn(col);
+            }
             previousselectedcell = col;
         }
     };
 
     /**
      * Select the column by changing its color and backgroud-color
-     * @param {string} datafield Column ID
+     * @param {string} datafield Column ID aka datafield
      */
     var selectColumn = function (datafield) {
         $("div[data-col^='" + datafield + "-']").not(":has(.groupsheaderbar)").css({ 'background-color': '#0077BE', 'color': '#fff' });
@@ -898,7 +913,7 @@ var subModuleG = (function (jqxGrid, window) {
 
     /**
      * Remove selection from the column by removing its color and backgroud-color
-     * @param {string} datafield Column ID
+     * @param {string} datafield Column ID aka datafield
      */
     var deselectColumn = function (datafield) {
         $("div[data-col^='" + datafield + "-']").css({ 'background-color': '', 'color': '' });
@@ -1510,7 +1525,12 @@ var subModuleG = (function (jqxGrid, window) {
         //  _deletecustomState.customJqxState.filtercondition = _dfiltercondition;
         CustomJQX.setCustomSaveStateObj(_deletecustomState);
         // _customFormatting(ctrls);
-    }
+    };
+
+    /**
+     * @param {ReportHeaderDefinition} arr ReportHeaderDefinition
+     * @param {JQuery<HTMLElement>} _headercontrol element
+     */
     var _setReportTextChange = function (arr, _headercontrol) {
         if (arr.text != "") {
             $(_headercontrol)[0].textContent = arr.text;
@@ -5330,8 +5350,12 @@ var subModuleG = (function (jqxGrid, window) {
 
         return customObj;
 
-    }
+    };
 
+    /**
+     * @param {ReportResult} data ReportResult
+     * @returns {CustomSaveState} CustomSaveState
+     */
     var _runDefaultSaveState = function (data) {
 
         var customState = CustomJQX.getCustomSaveStateObj();
@@ -13248,6 +13272,40 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     /**
+     * Returns the value indicating whether given column is computed
+     * @param {string} datafield Column ID aka datafield
+     * @returns {boolean} The value is true if the column is computed, false otherwise
+     */
+    var isColumnComputed = function (datafield) {
+        var columns = getCustomSaveStateObj().customJqxState.computedColumns || [];
+        var id = datafield.toLowerCase();
+        return columns.some(function (x) {
+            return x.SqlColumnName.toLowerCase() === id;
+        });
+    };
+
+    /**
+     * Returns the value indicating whether do-not-repeat is enabled for given column
+     * @param {string} datafield Column ID aka datafield
+     * @returns {boolean} The value is true if do-not-repeat is enabled, false otherwise
+     */
+    var isColumnNotRepeat = function (datafield) {
+        var columns = getCustomSaveStateObj().customJqxState.doNotRepeat || [];
+        return columns.some(function (x) {
+            return x.elName === datafield && x.notRepeat;
+        });
+    };
+
+    /**
+    * Returns the value indicating whether given column is neither hidden nor deleted
+    * @param {string} datafield Column ID aka datafield
+    * @returns {boolean} The value is true if the column is displayed, false otherwise
+    */
+    var isColumnDisplayed = function (datafield) {
+        return !isColumnHidden(datafield) && !isColumnDeleted(datafield);
+    };
+
+    /**
      * Returns the list of dispalyed columns saved for current report.
      * Column is displayed if it is not hidden and not deleted.
      * @returns {ReportColumn[]} An array of dispalyed report columns
@@ -13406,8 +13464,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         $('body').append(_appendHTML);
     };
 
-    /*
+    /**
      * Bind the DOM elements
+     * @returns {Object.<any, JQuery<HTMLElement>>} Controls
      */
     var bindUI = function () {
         var self = {};
@@ -13617,7 +13676,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         return self;
     };
 
-    // Fill the general report information data
+    /** Fill the general report information data
+     * @param {ReportResult} data ReportResult
+     */ 
     var _fillGenericData = function (data) {
         //  var _ccustomState = getCustomSaveStateObj();
         _UIControls.genCompanyName.text(data.Report.CompanyName);
@@ -13682,6 +13743,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             };
     };
 
+    // TODO callservice not used anywhere, remove?
     var callservice = function (url, requestType, successCallback, errorCallback, postdata) {
         $.support.cors = true;
         var self = this;
@@ -13719,8 +13781,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
     /**
      * Initialize the JQXgrid plugin and configuration
-     * @param {any} data Interactive report data
-     * @param {boolean} isfirstload a value indicating is this the first call to this method
+     * @param {ReportResult} data ReportResult data
+     * @param {boolean} isfirstload A value indicating is this the first call to this method
      */
     var _initJQXGrid = function (data, isfirstload) {
         var dataAdapter = new $.jqx.dataAdapter(_reportsource);
@@ -13805,6 +13867,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 //cellsrenderer: function (row, columnfield, value, defaulthtml, columnproperties) { },
                 //aggregates: [],
                 //aggregatesrenderer: function (aggregates) { },
+                //filter: $.jqx.filter object
             };
         });
 
@@ -14001,6 +14064,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         }
     };
 
+    /**
+     * @param {string} datafield Column ID aka datafield
+     * @param {string} ColumnHeading column header text
+     * @returns {string} Custom column header text
+     */
     var _getupdatecolumngeader = function (datafield, ColumnHeading) {
         var _customState = CustomJQX.getCustomSaveStateObj();
         var headerTextArr = _customState.customJqxState.headertext;
@@ -14051,6 +14119,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         grid.jqxGrid('endupdate');
 
         if (grid.jqxGrid('columnsheight') !== height) {
+            // setting columnsheight inside the beginupdate/endupdate block rises an error as of jqxGrid v6.0.6
             grid.jqxGrid({ columnsheight: height });
         }
 
@@ -14154,17 +14223,20 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getRptData: getRptData,
         setRptData: setRptData,
         setDefaultState: setDefaultState,
-        callservice: callservice,
+        callservice: callservice, // TODO callservice is not used, remove?
         generateGridData: _generateGridData,
         initJQXGrid: _initJQXGrid,
         updateDataSource: updateDataSource,
-        colWidth: colWidth, // TODO remove?
+        colWidth: colWidth, // TODO colWidth not used anywhere, remove?
         getNewColumnHeight: getNewColumnHeight,
         callDeleteAction: callDeleteAction,
         removereportColumns: removereportColumns,
         removeallreportColumns: removeallreportColumns,
         renameColNames: renameColNames,
         renameColName: renameColName,
+        isColumnNotRepeat: isColumnNotRepeat,
+        isColumnComputed: isColumnComputed,
+        isColumnDisplayed: isColumnDisplayed,
         isColumnHidden: isColumnHidden,
         isColumnDeleted: isColumnDeleted,
         getDisplayedColumns: getDisplayedColumns,
