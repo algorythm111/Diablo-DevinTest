@@ -904,6 +904,7 @@
     <Content Include="Areas\Reports\JQWidgets\styles\jqx.base.css" />
     <Content Include="Areas\Reports\JQWidgets\styles\jqx.light.css" />
     <Content Include="Areas\Reports\JQWidgets\styles\Spinner-1s-82px.svg" />
+    <Content Include="Areas\Reports\JQWidgets\typedefs.js" />
     <Content Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.ctrl.esppForfeiturePercentage.js" />
     <Content Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.ctrl.esppForfeiturePercentageDetail.js" />
     <Content Include="Areas\Settings\Angular\Accounting\ESPPForfeiturePercentage\settings.accounting.tmpl.esppforfeitPercentage.html" />

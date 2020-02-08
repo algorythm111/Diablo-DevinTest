@@ -120,10 +120,20 @@ var subModuleG = (function (jqxGrid, window) {
     var jqxEmptyGridMenu;
     //var _columnheadercell;
     var _localstate;
+
+    /** @type {HiddenColumnItem[]} */
     var _hidecolumnobj = [];
+
+    /** @type {HiddenColumnItem[]} */
     var _temphiddencolumns = [];
+
+    /** @type {DeletedColumnItem[]} */
     var _deletedcolumns = [];
+
+    /** @type {{enName:string}[]} */
     var _gcustomsorting = [];
+
+    /** @type {SortingGroupingItem[]} */
     var _gchkgroupheader = [];
     var _gcountgroup = 0;
     var _getcondtformat = [];
@@ -167,6 +177,8 @@ var subModuleG = (function (jqxGrid, window) {
         "cellclassname": "",
         "chkcolumnstyleorconditionalstyle": ""
     }
+
+    /** @type {string} datafield */
     var previousselectedcell = "";
     var chkcloseokpopup = false;
     var _customreorder = [];
@@ -239,6 +251,13 @@ var subModuleG = (function (jqxGrid, window) {
         }
         return newArray;
     }
+
+    /**
+     * @param {SortingGroupingItem[]} originalArray a
+     * @param {('title')} prop a
+     * @param {('chkremoveoradd')} prop1 a
+     * @returns {SortingGroupingItem[]} filtered SortingGrouping data
+     */
     var _removeDuplicatesforgrouping = function (originalArray, prop, prop1) {
         var newArray = [];
         var lookupObject = {};
@@ -594,6 +613,16 @@ var subModuleG = (function (jqxGrid, window) {
         tempcellclass.push(objfontcellclass);
         return tempcellclass;
     }
+
+    /**
+     * 
+     * @param {string} id datafield
+     * @param {SortOrder} val sortBy
+     * @param {('add'|'remove')} chkaddremove ???
+     * @param {any} chksortbygrp sortByGroup
+     * @param {any} objcolumn ???
+     * @returns {{elName:any,sortBy:any,sortByGroup:any}} objcolumn ???
+     */
     var _updatesortingarray = function (id, val, chkaddremove, chksortbygrp, objcolumn) {
         var getsortIndex;
         if (/*@cc_on!@*/false || !!document.documentMode) {
@@ -1641,7 +1670,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         /**
          * Builds a SortingGroupingItem object based on current content of Sorting & Grouping window
-         * @returns {SortingGroupingItem} sortinggrouping object
+         * @returns {SortingGroupingItem[]} sortinggrouping array
          */
         var getSortingGroupingData = function () {
             return $('.runtimediv').map(function (i, e) {
@@ -2005,11 +2034,16 @@ var subModuleG = (function (jqxGrid, window) {
         };
     }; // End Sorting and Grouping window
 
-
     var capitaliseFirstLetter = function (string) {
         return string.charAt(0).toUpperCase() + string.slice(1);
     };
 
+    /**
+     * 
+     * @param {Array} rows sortdata array
+     * @param {string[]} groupsname groups with page breaks
+     * @returns {Object.<number, number>} page break structure
+     */
     var getPBstrucrureByGroups = function (rows, groupsname) {
         if (groupsname.length == 0 || !rows)
             return null;
@@ -2075,6 +2109,9 @@ var subModuleG = (function (jqxGrid, window) {
         return Object.size(newPBStructure) > 0 ? newPBStructure : null;
     };
 
+    /**
+     * @returns {string[]} An array of grouped datafiels with page breaks
+     */
     var getPBGroupsName = function () {
         var grp = CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping;
         var groupsName = [];
@@ -2138,6 +2175,11 @@ var subModuleG = (function (jqxGrid, window) {
         console.timeEnd('_applyPBbygroup');
     };
 
+    /**
+    *
+    * @param {any} ctrls Controls
+    * @param {boolean} chkcondforgroup unknown
+    */
     var _applysortinggrouping = function (ctrls, chkcondforgroup) {
         if (chkcondforgroup !== undefined) {
             ctrls.grid.jqxGrid({ autorowheight: false, autoheight: false });
@@ -2153,17 +2195,29 @@ var subModuleG = (function (jqxGrid, window) {
         subModuleJ.toggleTempDNR(ctrls, true);
     };
 
+    /**
+     * 
+     * @param {any} ctrls Controls
+     * @param {any} chkcondforgroup unknown
+     * @returns {SortingGroupingItem[]} Sorting Grouping data
+     */
     var _applygrouping = function (ctrls, chkcondforgroup) {
+        /**  @type {string[]} */
         var temprptcolumn = [];
+
+        /**  @type {SortingGroupingItem[]} */
         var tempgrparray = [];
+
+        /**  @type {SortingGroupingItem[]} */
         var newgrparray = [];
+
         $.extend(tempgrparray, _gchkgroupheader);
         tempgrparray = _removeDuplicatesforgrouping(tempgrparray, "title", "chkremoveoradd");
         tempgrparray = tempgrparray.sort(function (a, b) { return a.position - b.position });
 
         for (var i = 0; i < tempgrparray.length; i++) {
             if (chkcondforgroup !== undefined) {
-                ctrls.grid.jqxGrid('sortby', tempgrparray[i]["title"], null);
+                ctrls.grid.jqxGrid('sortby', tempgrparray[i]["title"], null); // removes sorting
             }
             ctrls.grid.jqxGrid('setcolumnproperty', tempgrparray[i]["title"], 'hidden', false);
             var hiddenindex;
@@ -10126,6 +10180,12 @@ var subModuleJ = (function (jqxGrid, window) {
         CustomJQX.setCustomSaveStateObj(customState);
     }
 
+    /**
+     * Enables or disables do-not-repeat for a column
+     * @param {any} ctrls Controls
+     * @param {string} col datafield
+     * @param {bool} flg true to enable do-not-releat, false to disable
+     */
     var _setUnsetDNRV = function (ctrls, col, flg) {
         var preValue = '';
         var custClass, existingClass = '';
@@ -12685,6 +12745,11 @@ var subModuleJ = (function (jqxGrid, window) {
         }
     }
 
+    /**
+     * Toggles do-not-repeat
+     * @param {any} ctrls Controls
+     * @param {boolean} repeatstate true to turn on do-not-repeat, false otherwize
+     */
     function toggleTempDNR(ctrls, repeatstate) {
         var customState = CustomJQX.getCustomSaveStateObj();
         var arr = customState.customJqxState.doNotRepeat;
@@ -12957,10 +13022,23 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var _isReloaded = window.localStorage["isReloaded"];
     var jqxGenMenu;
     var jqxGridMenu;
+
+    /** selected datafield
+     * @type {string}
+     * */
     var columnheadercell;
+
+    /** selected column header text
+     * @type {string}
+     */
     var columnheadertext;
+
+    /** selected column index
+    * @type {number}
+    */
     var columnheaderindex;
-    var colWidth;
+
+    var colWidth; // TODO remove?
     var tempreportdata = [];
     var tempjsonreportdata = [];
 
@@ -14080,7 +14158,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         generateGridData: _generateGridData,
         initJQXGrid: _initJQXGrid,
         updateDataSource: updateDataSource,
-        colWidth: colWidth,
+        colWidth: colWidth, // TODO remove?
         getNewColumnHeight: getNewColumnHeight,
         callDeleteAction: callDeleteAction,
         removereportColumns: removereportColumns,

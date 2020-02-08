@@ -72,8 +72,34 @@
 
 /**
  * @typedef {Object} CustomSaveState
- * @property {Object} reportHeader
+ * @property {ReportHeader} reportHeader
  * @property {CustomJqxState} customJqxState
+ */ 
+
+/**
+ * @typedef {Object} ReportHeader
+ * @property {ReportHeaderDefinition} companyName
+ * @property {ReportHeaderDefinition} title
+ * @property {ReportHeaderDefinition} dateRange
+ * @property {ReportHeaderDefinition} reportCode
+ */ 
+
+/**
+ * @typedef {Object} ReportHeaderDefinition
+ * @property {string} text
+ * @property {ReportHeaderStyle} style
+ */
+
+/**
+ * @typedef {Object} ReportHeaderStyle
+ * @property {string} fontfamily
+ * @property {string} fontweight
+ * @property {string} fontstyle
+ * @property {string} textdecorationline
+ * @property {string} backgroundcolor
+ * @property {string} color
+ * @property {string} fontsize
+ * @property {string} applyToSrc
  */ 
 
 /**
@@ -85,7 +111,7 @@
  * @property {ColumnWidthItem[]} columnwidth
  * @property {Array} computedColumns
  * @property {Array} conditionalformatting
- * @property {Array} deletecolumns
+ * @property {DeletedColumnItem[]} deletecolumns
  * @property {DoNotRepeatItem[]} doNotRepeat
  * @property {Array} filtercondition
  * @property {Array} format
@@ -93,7 +119,7 @@
  * @property {Array} headertext
  * @property {Array} headformat
  * @property {HiddenColumnItem[]} hiddencolumn
- * @property {String} pageBreak number of rows per page saved as a string for some reason
+ * @property {String} pageBreak number of rows per page saved as a string (should refactor to change type to number?)
  * @property {Array} sortOrder
  * @property {SortingGroupingItem[]} sortinggrouping
  */
@@ -117,6 +143,15 @@
  * @property {String} id datafield aka SqlColumnName in lowercase
  * @property {Boolean} isshowcol
  * @property {String} title
+ */
+
+/**
+ * Deleted column
+ * @typedef {Object} DeletedColumnItem
+ * @property {String} ReportCode
+ * @property {String} datafield
+ * @property {String} SqlColumnName
+ * @property {('yes')} status
  */
 
 /** 
