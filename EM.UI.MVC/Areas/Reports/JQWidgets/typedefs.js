@@ -19,7 +19,7 @@
  * @property {String} CompanyName
  * @property {String} CsvFileName
  * @property {string} Description
- * @property {string} InteractiveData A JSON object represending custom user report
+ * @property {string} InteractiveData A JSON object represending custom user report.
  * @property {String} Name
  * @property {string} PdfFileName
  * @property {String} ReportCode
@@ -87,11 +87,11 @@
 /**
  * @typedef {Object} ReportHeaderDefinition
  * @property {string} text
- * @property {ReportHeaderStyle} style
+ * @property {Style} style
  */
 
 /**
- * @typedef {Object} ReportHeaderStyle
+ * @typedef {Object} Style
  * @property {string} fontfamily
  * @property {string} fontweight
  * @property {string} fontstyle
@@ -119,7 +119,7 @@
  * @property {Array} headertext
  * @property {Array} headformat
  * @property {HiddenColumnItem[]} hiddencolumn
- * @property {String} pageBreak number of rows per page saved as a string (should refactor to change type to number?)
+ * @property {String} pageBreak number of rows per page saved as a string (should refactor to change type to number?).
  * @property {Array} sortOrder
  * @property {SortingGroupingItem[]} sortinggrouping
  */
@@ -127,20 +127,20 @@
 /**
  * Cell alligment
  * @typedef {Object} AlligmentItem
- * @property {Array} elName datafield aka SqlColumnName in lowercase
+ * @property {Array} elName datafield aka SqlColumnName in lowercase.
  * @property {('left'|'center'|'right')} cellsalign
  */ 
 
 /**
  * @typedef {Object} ColumnWidthItem
- * @property {string} id datafield aka SqlColumnName in lowercase
- * @property {number} width Column width in pixels
+ * @property {string} id datafield aka SqlColumnName in lowercase.
+ * @property {number} width Column width in pixels.
  */ 
 
 /**
  * Hidden column
  * @typedef {Object} HiddenColumnItem
- * @property {String} id datafield aka SqlColumnName in lowercase
+ * @property {String} id datafield aka SqlColumnName in lowercase.
  * @property {Boolean} isshowcol
  * @property {String} title
  */
@@ -157,10 +157,32 @@
 /** 
  * Aggregation 
  * @typedef {Object} AggregationItem
- * @property {Array} aggregateBy
- * @property {String} elName datafield aka SqlColumnName in lowercase
+ * @property {AggregateByItem[]} aggregateBy
+ * @property {String} elName datafield aka SqlColumnName in lowercase.
  * @property {String} mode
  * @property {SortOrder} sorting
+ */
+
+/** 
+ * AggregateByItem
+ * @typedef {Object} AggregateByItem
+ * @property {('min'|'max'|'sum'|'count'|'countdistinct'|'mode'|'var'|'stdev'|'avg'|'first'|'last'|'median'|'quartile'|'weightedavg')} func
+ * @property {boolean} sortDisabled
+ * @property {string} sorting
+ * @property {boolean} onTbl
+ * @property {boolean} onGrp
+ * @property {boolean} onTblFooterPos
+ * @property {boolean} onGrpFooterPos
+ * @property {string} label
+ * @property {AggregateByItemFormat} format
+ * @property {string} quartile
+ * @property {string} avgCompareColumn
+ */
+
+/** 
+ * @typedef {Object} AggregateByItemFormat
+ * @property {Style} style
+ * @property {('table'|'column'|'aggrtotal')} applyToSrc
  */
 
 /** 
@@ -178,7 +200,7 @@
 
 /**
  * @typedef {Object} FormValues
- * @property {String} fd_drpDecimal
+ * @property {number} fd_drpDecimal
  * @property {('withSign'|'withoutSign')} fd_drpNegative
  */
 
@@ -199,22 +221,22 @@
 /**
  * A Sorting-grouping Item
  * @typedef {Object} SortingGroupingItem
- * @property {string} title - Columns ID aka datafield aka SqlColumnName in lowercase.
- * @property {string} displayname - Column display name.
- * @property {number} position - Indicates whether this is a group.
- * @property {boolean} isgroup - Indicates whether this is a group.
- * @property {boolean} ispagebreak - Indicates whether this should insert a page break after this group.
- * @property {SortOrder} sorting - Indicates sorting order, ascendign or descending.
+ * @property {string} title Columns ID aka datafield aka SqlColumnName in lowercase.
+ * @property {string} displayname Column display name.
+ * @property {number} position Sort position.
+ * @property {boolean} isgroup Indicates whether this is a group.
+ * @property {boolean} ispagebreak Indicates whether a page break should be inserted after this group.
+ * @property {SortOrder} sorting Sorting direction.
  */
 
 /**
- * Report column mapped from ColumnInformation
+ * Report column mapped from ColumnInformation.
  * @typedef {Object} ReportColumn
- * @property {string} displaytext column heading, mapped from ColumnHeading and removed <br>
- * @property {string} text column heading, same as displaytext but may include <br>'s, mapped from ColumnHeading
- * @property {string} datafield - Column ID aka SqlColumnName in lowercase
- * @property {ColumnType} type Column data type
+ * @property {string} displaytext Column header text without line breaks (mapped from ColumnHeading removing <br>'s).
+ * @property {string} text Column header text, (mapped from ColumnHeading).
+ * @property {string} datafield Column ID aka datafield aka SqlColumnName in lowercase.
+ * @property {ColumnType} type Column data type.
  * @property {('Y'|'N')} displaycolumn
- * @property {Boolean} iscomputed mapped from IsComputedColumn
- * @property {Boolean} showonreport mapped from ShowOnReport
+ * @property {Boolean} iscomputed (mapped from IsComputedColumn).
+ * @property {Boolean} showonreport (mapped from ShowOnReport).
  */
