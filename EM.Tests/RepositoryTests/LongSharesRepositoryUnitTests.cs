@@ -1040,7 +1040,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [InlineData(2015, 1, 1, -1, true)]
+        [InlineData(2015, 1, 1, 150000, true)]
         [InlineData(2018, 12, 1, 50000, false)]
         [Trait("Category", "Unit Test")]
         public void ProcessLongShareSaleDispositions_DD_QD_ESPP(int ppYear, int ppMonth, int ppDay, int expectedIncome, bool isQD)
@@ -1070,11 +1070,15 @@ namespace EM.Tests.RepositoryTests
                     SHARESREQUESTED = 2000
                 },
 
-                Qualified423Plan = "Yes",
+                Qualified423Plan = "Y",
                 FmvOnPurchaseDate = fmv,
                 PurchasePrice = purPrice,
                 EsppGrantDefinition = ESPPPlanGrantDateDefinition.BeginningofPurchasePeriod,
-                PurchasePeriodBeginDate = new DateTime(ppYear, ppMonth, ppDay)
+                PurchasePeriodBeginDate = new DateTime(ppYear, ppMonth, ppDay),
+                EnrollmentDate = new DateTime(ppYear, ppMonth, ppDay),
+                FmvAtGrant = fmvAtGrant,
+                PurchaseDate = new DateTime(ppYear, ppMonth, ppDay),
+                DiscountRate = 10
             };
 
             // sub
@@ -1090,16 +1094,27 @@ namespace EM.Tests.RepositoryTests
             esppDispSub.Received().SaveEsppDispositionNoTransaction(
                 sale.Transaction.LASTMODUSERID.GetValueOrDefault().ToInt(),
                 Arg.Is<ESPPDisposition>(x =>
+                    x.Id == 0 && 
+                    x.DispositionNumber == sale.Transaction.TRANSACTIONID.ToString() && 
                     x.DispositionDate == sale.Transaction.FULFILLDATETIME.GetValueOrDefault() &&
                     x.DispositionPrice == sale.Transaction.SALEPRICE &&
                     x.Shares == sale.Transaction.SHARESFILLED.GetValueOrDefault() &&
                     x.DispositionType == ESPPDispositionType.Sale &&
                     x.EquityHolder != null &&
                     x.EquityHolder.EquityHolderId == sale.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt() &&
+                    x.EquityHolder.Id == sale.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt() &&
                     x.DispositionPurchaseLots != null &&
                     x.DispositionPurchaseLots.Count == 1 &&
                     x.DispositionPurchaseLots[0].EmployeeTransactionid == sale.Transaction.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID &&
                     x.DispositionPurchaseLots[0].OrdinaryIncome == expectedIncome &&
+                    x.DispositionPurchaseLots[0].LotShares == sale.Transaction.SHARESFILLED &&
+                    x.DispositionPurchaseLots[0].Qualified423Plan == sale.Qualified423Plan &&
+                    x.DispositionPurchaseLots[0].PurchasePrice == sale.PurchasePrice &&
+                    x.DispositionPurchaseLots[0].PurchaseDateFMV == sale.FmvOnPurchaseDate &&
+                    x.DispositionPurchaseLots[0].GrantDateFMV == sale.FmvAtGrant &&
+                    x.DispositionPurchaseLots[0].EnrollmentGrantDate == sale.EnrollmentDate &&
+                    x.DispositionPurchaseLots[0].PurchaseDate == sale.PurchaseDate.Value &&
+                    x.DispositionPurchaseLots[0].DiscountRate == sale.DiscountRate &&
                     x.TotalLotShares == sale.Transaction.SHARESFILLED.GetValueOrDefault() &&
                     x.TotalOrdinaryIncome == expectedIncome
                 ));
