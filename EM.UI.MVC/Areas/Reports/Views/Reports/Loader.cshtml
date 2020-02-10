@@ -15,10 +15,6 @@
     @Styles.Render("~/Areas/Reports/JQWidgets/styles/css")
 </head>
 <body class='defaultgrid'>
-    @*Notifications and alerts*@
-    <div id="snackbar">Some text some message..</div>
-
-
     <div class="modal fade" id="save-report-modal" tabindex="-1" role="dialog" aria-labelledby="save-report-modal-label">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -64,9 +60,7 @@
         </div>
     </div>
 
-    <div id="errors">
-        <div id="alertContainer" class="col-sm-10 col-sm-offset-1 top-buffer"></div>
-    </div>
+    <div id="errors"></div>
 
     <div id='jqxWidget' onclick="interactiveReport.keepAlive()">
         <div id="grid">
@@ -512,7 +506,6 @@
                         return "You have unsaved changes on this page.";
                     }
                 }
-                // window.onbeforeunload = unloadPage;
                 $(window).bind("beforeunload", unloadPage);
             }
 
@@ -528,7 +521,6 @@
 
         var interactiveReport = (function () {
             var vm = {};
-            //var alert = {};
             vm.reportData = null,
                 vm.retryCount = 0;
             vm.companyId;
@@ -589,7 +581,6 @@
                     var reportNbr = "Report Nbr: " + vm.reportUserCode;
                     CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = reportNbr;
                     $("#reportCode").text(reportNbr);
-                    //CustomJQX.getCustomSaveStateObj().reportHeader.title.text = vm.reportTitle;
                     vm.isChangeForSaving = true;
                 }
                 var customInteractiveReport = {
@@ -606,14 +597,9 @@
                     customInteractiveReport.reportTitle = vm.reportTitle;
                 }
                 function success() {
-                    //vm.clearAlerts();
-                    //alert.type = "success";
-                    //alert.message = "Custom report saved successfully";
-                    //vm.addAlert(alert);
                     Snackbar.success('Custom report saved successfully', 5000);
                     $('#btnSaveAs').show();
                     if (vm.isChangeForSaving) {
-                        //CustomJQX.getCustomSaveStateObj().reportHeader.title.text = $("#title")[0].textContent;//title
                         CustomJQX.getCustomSaveStateObj().reportHeader.reportCode.text = $("#reportCode")[0].textContent;//reportCode
                         vm.isChangeForSaving = false;
                     }
@@ -624,10 +610,6 @@
                     vm.clearData();
                 }
                 function error() {
-                    //vm.clearAlerts();
-                    //alert.type = "danger";
-                    //alert.message = "There was an error in saving the custom report.  Please try saving again";
-                    //vm.addAlert(alert);
                     Snackbar.danger('There was an error in saving the custom report.  Please try saving again');
                 }
                 vm.gw.CreateResource(vm.saveInteractiveUrl, vm.token);
@@ -640,26 +622,19 @@
                 defination.ReportCode = vm.reportCode;
 
                 function success(data) {
+                    $('.modalbox').hide();
                     var newCols = JSON.parse(data);
                     if (newCols != null && newCols.Successful == true) {
                         CustomJQX.updateDataSource(newCols, vm.computedColumnCtrls);
-                        //vm.clearAlerts();
                         Snackbar.hide();
                     }
                     else {
                         CustomJQX.updateDataSource('failed', vm.computedColumnCtrls);
-                        //vm.clearAlerts();
-                        //alert.type = "danger";
-                        //alert.message = newCols.Errors[0];
-                        //vm.addAlert(alert);
                         Snackbar.danger(newCols.Errors[0]);
                     }
                 }
                 function error(error) {
-                    //vm.clearAlerts();
-                    //alert.type = "danger";
-                    //alert.message = error;
-                    //vm.addAlert(alert);
+                    $('.modalbox').hide();
                     Snackbar.danger(error);
                 }
 
@@ -673,37 +648,15 @@
 
                 function success(data) {
                     $('.modalbox').hide();
-                    // CustomJQX.showhideLoader();
                     if (data.toLowerCase().indexOf('true') > -1) {
-
-                        //vm.clearAlerts();
-                        //alert.type = "success";
-                        //alert.message = "Valid expression.";
-                        //vm.addAlert(alert);
                         Snackbar.success('Valid expression.', 5000);
-
-                        //  setTimeout(function () {
-                        //vm.clearAlerts();
-                        //}, 5000);
                     }
                     else {
-                        //vm.clearAlerts();
-                        //alert.type = "danger";
-                        //alert.message = "Invalid expression.";
-                        //vm.addAlert(alert);
                         Snackbar.danger('Invalid expression.', 5000);
-                        // setTimeout(function () {
-                        //vm.clearAlerts();
-                        //}, 5000);
                     }
                 }
                 function error(error) {
                     $('.modalbox').hide();
-                    //  CustomJQX.showhideLoader();
-                    //vm.clearAlerts();
-                    //alert.type = "danger";
-                    //alert.message = error;
-                    //vm.addAlert(alert);
                     Snackbar.danger(error);
                 }
 
@@ -722,10 +675,6 @@
                 }
                 function error(error) {
                     CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
-                    //vm.clearAlerts();
-                    //alert.type = "danger";
-                    //alert.message = error;
-                    //vm.addAlert(alert);
                     Snackbar.danger(error);
                 }
 
@@ -742,11 +691,7 @@
                         console.log("Session time is updated");
                     }
                     function error(error) {
-                        //vm.clearAlerts();
                         vm.isKeepAlive = false;
-                        //alert.type = "danger";
-                        //alert.message = "Session timeout";
-                        //vm.addAlert(alert);
                         Snackbar.danger('Session timeout');
                     }
 
@@ -763,10 +708,6 @@
                 if (isDeleted) {
                     //me.reportService.deleteReport(me.reportCode)
                     function success(data) {
-                        //vm.clearAlerts();
-                        //alert.type = "danger";
-                        //alert.message = "Report Deleted.  Close After 5 Seconds";
-                        //vm.addAlert(alert);
                         Snackbar.info('Report deleted. Closing in 5 seconds...');
                         window.opener.location.href = location.protocol + "//" + location.host + "/EM/Reports/Index";
                         setTimeout(function () {
@@ -774,10 +715,6 @@
                         }, 5000);
                     }
                     function error(error) {
-                        //vm.clearAlerts();
-                        //alert.type = "danger";
-                        //alert.message = "Report no deleted";
-                        //vm.addAlert(alert);
                         Snackbar.danger('Report not deleted');
                     }
 
@@ -789,25 +726,6 @@
             function getNextUpdateTime() {
                 return new Date(vm.lastTimeUpdate.getTime() + vm.waitingTime)
             }
-
-            vm.addAlert = function (alert) {
-                var container = document.getElementById('alertContainer');
-                var alertDiv = document.createElement('div');
-                alertDiv.setAttribute('class', 'ng-cloak');
-
-                alertDiv.innerHTML = '<div class="alert alert-dismissible alert-' + alert.type + '">' +
-                    '<a class="close" data-dismiss="alert" aria-label="Close">&times;</a>' +
-                    '<i class="fa fa-' + alert.type + '" aria-hidden="true"></i>' + alert.message +
-                    '</div>';
-
-                container.appendChild(alertDiv);
-            };
-
-            //vm.clearAlerts = function () {
-            //    var container = document.getElementById('alertContainer');
-            //    if (container != null)
-            //        container.innerHTML = "";
-            //};
 
             vm.clearData = function () {
                 var json = localStorage.getItem("InteractiveReport-Construct");
@@ -822,9 +740,6 @@
             }
 
             return {
-                //clearAlerts: function () {
-                //    vm.clearAlerts();
-                //},
                 construct: function (inObj, token, saveInteractiveUrl, customColumnUrl, deleteCustomColumnUrl, formulaValidationUrl, subCategories) {
 
                     try {
@@ -903,19 +818,12 @@
                 saveReport: function (createNew) {
                     if (vm.isKeepAlive) {
                         window.scrollTo(0, 0);
-                        //alert.type = "info";
-                        //alert.message = "Saving...";
-                        //vm.addAlert(alert);
                         Snackbar.info('Saving...');
 
                         vm.reportTitle = document.getElementById("reportTitle").value;
                         vm.reportSubcategory = document.getElementById("reportSubcategory").value;
 
                         if (vm.reportTitle == null || vm.reportTitle == "") {
-                            //vm.clearAlerts();
-                            //alert.type = "danger";
-                            //alert.message = "Please enter a report title";
-                            //vm.addAlert(alert);
                             Snackbar.danger('Please enter a report title');
                             return false;
                         }
@@ -923,16 +831,11 @@
                         vm.saveCount = vm.saveCount + 1;
                     }
                     else {
-                        //vm.clearAlerts();
-                        //alert.type = "danger";
-                        //alert.message = "Session timeout";
-                        //vm.addAlert(alert);
                         Snackbar.danger('Session timeout');
                     }
                 },
                 init: function (data) {
                     vm.reportData = data;
-                    //vm.clearAlerts();
                     Snackbar.hide();
 
                     console.time('Report Initialization');

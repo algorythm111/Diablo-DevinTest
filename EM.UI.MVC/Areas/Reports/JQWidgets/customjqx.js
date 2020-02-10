@@ -8854,17 +8854,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
             if (t == 'Advanced' && $('#cc_txtadvancedTextArea').val() == '') {
                 ctrls.grid.jqxGrid('hideloadelement');
-                $('.modalbox').hide();
-                var container = document.getElementById('alertContainer');
-                var alertDiv = document.createElement('div');
-                alertDiv.setAttribute('class', 'ng-cloak');
-
-                alertDiv.innerHTML = '<div class="alert alert-danger">' +
-                    '<a class="close" data-dismiss="alert" aria-label="close" onclick="interactiveReport.clearAlerts();">&times;</a>' +
-                    '<i class="fa fa-danger" aria-hidden="true"></i> Invalid Expression.' +
-                    '</div>';
-
-                container.appendChild(alertDiv);
+                Snackbar.danger('Invalid Expression.');
                 return false;
             } else if (t == 'Advanced' && $('#cc_txtadvancedTextArea').val() !== '') {
                 //formula = $('#cc_txtadvancedTextArea').val();
@@ -8881,17 +8871,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 if (chkformula == false) {
                     ctrls.grid.jqxGrid('hideloadelement');
                     $('.modalbox').hide();
-                    var container = document.getElementById('alertContainer');
-                    $("#alertContainer").html("");
-                    var alertDiv = document.createElement('div');
-                    alertDiv.setAttribute('class', 'ng-cloak');
-
-                    alertDiv.innerHTML = '<div class="alert alert-danger">' +
-                        '<a class="close" data-dismiss="alert" aria-label="close" onclick="interactiveReport.clearAlerts();">&times;</a>' +
-                        '<i class="fa fa-danger" aria-hidden="true"></i> Invalid Expression.' +
-                        '</div>';
-
-                    container.appendChild(alertDiv);
+                    Snackbar.danger('Invalid Expression.');
                     return false;
                 }
                 formula = commonFunctions.sanitize(tempVal);
@@ -13961,7 +13941,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 autorowheight: false,
                 autoheight: false,
                 source: dataAdapter,
-                columns: columns
+                columns: columns,
+                groups: CustomJQX.getGroups()
             };
 
         // initialize jqxGrid
