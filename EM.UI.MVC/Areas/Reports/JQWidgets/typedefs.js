@@ -1,0 +1,278 @@
+/**
+ * Response from POST reports/interactive
+ * @typedef {Object} ReportResult
+ * @property {ReportColumnInformation[]} ColumnInformation
+ * @property {string[]} Errors
+ * @property {string[]} Messages
+ * @property {Report} Report
+ * @property {String} ReportData
+ * @property {String} StringData
+ * @property {Boolean} Successful
+ * @property {string[]} Warnings
+ */
+
+/**
+ * 
+ * @typedef {Object} Report
+ * @property {string} Category
+ * @property {String} CcsvFileName
+ * @property {String} CompanyName
+ * @property {String} CsvFileName
+ * @property {string} Description
+ * @property {string} InteractiveData A JSON object represending custom user report.
+ * @property {String} Name
+ * @property {string} PdfFileName
+ * @property {String} ReportCode
+ * @property {String} ReportFromDate
+ * @property {String} ReportToDate
+ * @property {Number} Role
+ * @property {Boolean} StandardReport
+ * @property {String} SubCategory
+ * @property {String} Title
+ * @property {String} TxtFileName
+ */
+
+/**
+ * 
+ * @typedef {Object} ReportColumnInformation
+ * @property {String} AutoAdjustDecimalPlaces
+ * @property {('L'|'R'|'C')} ColumnAlignmentCode
+ * @property {String} ColumnHeading
+ * @property {Number} ColumnOrder
+ * @property {String} ColumnTypeCode
+ * @property {Number} CompanyId
+ * @property {Null} ComputedColumnData
+ * @property {Number} Context
+ * @property {Number} ControlBreakLevel
+ * @property {String} CreateSubTotalOnChange
+ * @property {Number} DecimalPrecision
+ * @property {Boolean} DisplayInHeader
+ * @property {Boolean} DontPrintRepeatingValues
+ * @property {number} DontPrintRepeatingValuesKey
+ * @property {string} Formula
+ * @property {string} FunctionName
+ * @property {Number} Id
+ * @property {Boolean} IsComputedColumn
+ * @property {Boolean} IsSelected
+ * @property {String} LinkUrl
+ * @property {String} LinkUrlParam
+ * @property {String} LinkUrlXmlParam
+ * @property {Number} OrderIndex
+ * @property {String} PageBreak
+ * @property {String} PageBreakBeforeValue
+ * @property {String} ReportCode
+ * @property {Number} RoleId
+ * @property {Boolean} ShowOnReport
+ * @property {String} SortOrder
+ * @property {String} SqlColumnName
+ * @property {('Y'|'N')} SubTotalFlag
+ * @property {String} UseFractionalSharePrecision
+ * @property {Number} UserId
+ */
+
+/**
+ * @typedef {Object} CustomSaveState
+ * @property {ReportHeader} reportHeader
+ * @property {CustomJqxState} customJqxState
+ */ 
+
+/**
+ * @typedef {Object} ReportHeader
+ * @property {ReportHeaderDefinition} companyName
+ * @property {ReportHeaderDefinition} title
+ * @property {ReportHeaderDefinition} dateRange
+ * @property {ReportHeaderDefinition} reportCode
+ */ 
+
+/**
+ * @typedef {Object} ReportHeaderDefinition
+ * @property {string} text
+ * @property {Style} style
+ */
+
+/**
+ * @typedef {Object} Style
+ * @property {string} fontfamily
+ * @property {string} fontweight
+ * @property {string} fontstyle
+ * @property {string} textdecorationline
+ * @property {string} backgroundcolor
+ * @property {string} color
+ * @property {string} fontsize
+ * @property {FormatAppliance} applyToSrc
+ */ 
+
+/**
+ * Custom JQX State object
+ * @typedef {Object} CustomJqxState
+ * @property {AggregationItem[]} aggregation
+ * @property {AlligmentItem[]} alignment
+ * @property {Array} columnreorder
+ * @property {ColumnWidthItem[]} columnwidth
+ * @property {ComputedColumnItem[]} computedColumns
+ * @property {Array} conditionalformatting
+ * @property {DeletedColumnItem[]} deletecolumns
+ * @property {DoNotRepeatItem[]} doNotRepeat
+ * @property {Array} filtercondition
+ * @property {Array} format
+ * @property {FormatDataItem[]} formatData
+ * @property {HeaderTextItem[]} headertext
+ * @property {HeadFormatItem[]} headformat
+ * @property {HiddenColumnItem[]} hiddencolumn
+ * @property {String} pageBreak Number of rows per page saved as a string (TODO should refactor and change type to number?).
+ * @property {Array} sortOrder
+ * @property {SortingGroupingItem[]} sortinggrouping
+ */
+
+/**
+ * 
+ * @typedef {Object} HeadFormatItem
+ * @property {string} elName datafield
+ * @property {string} className
+ * @property {FormatAppliance} applyToSrc
+ * @property {Style} style
+ */
+
+/**
+ * Custom column headers
+ * @typedef {Object} HeaderTextItem
+ * @property {string} elName datafield
+ * @property {string} textValue
+ * @property {string} refName A string starting with 'gridheader-' folowed by [textValue] without spaces
+ */
+
+/**
+ * Computed Column
+ * @typedef {Object} ComputedColumnItem
+ * @property {any} ColumnOrder
+ * @property {any} ColumnName
+ * @property {any} CategoryName
+ * @property {any} FunctionName
+ * @property {any} FunctionLabel
+ * @property {any} FormElem
+ * @property {any} Formula
+ * @property {string} SqlColumnName
+ * @property {number} posIndex
+ * @property {boolean} IsEdit
+ */
+
+/**
+ * Cell alligment
+ * @typedef {Object} AlligmentItem
+ * @property {Array} elName datafield aka SqlColumnName in lowercase.
+ * @property {('left'|'center'|'right')} cellsalign
+ */ 
+
+/**
+ * @typedef {Object} ColumnWidthItem
+ * @property {string} id datafield aka SqlColumnName in lowercase.
+ * @property {number} width Column width in pixels.
+ */ 
+
+/**
+ * Hidden column
+ * @typedef {Object} HiddenColumnItem
+ * @property {String} id datafield aka SqlColumnName in lowercase.
+ * @property {Boolean} isshowcol
+ * @property {String} title
+ */
+
+/**
+ * Deleted column
+ * @typedef {Object} DeletedColumnItem
+ * @property {String} ReportCode
+ * @property {String} datafield
+ * @property {String} SqlColumnName
+ * @property {('yes')} status
+ */
+
+/** 
+ * Aggregation 
+ * @typedef {Object} AggregationItem
+ * @property {AggregateByItem[]} aggregateBy
+ * @property {String} elName datafield aka SqlColumnName in lowercase.
+ * @property {String} mode
+ * @property {SortOrder} sorting
+ */
+
+/** 
+ * AggregateBy item
+ * @typedef {Object} AggregateByItem
+ * @property {('min'|'max'|'sum'|'count'|'countdistinct'|'mode'|'var'|'stdev'|'avg'|'first'|'last'|'median'|'quartile'|'weightedavg')} func
+ * @property {boolean} sortDisabled
+ * @property {string} sorting
+ * @property {boolean} onTbl
+ * @property {boolean} onGrp
+ * @property {boolean} onTblFooterPos
+ * @property {boolean} onGrpFooterPos
+ * @property {string} label
+ * @property {AggregateByItemFormat} format
+ * @property {string} quartile
+ * @property {string} avgCompareColumn
+ */
+
+/** 
+ * @typedef {Object} AggregateByItemFormat
+ * @property {Style} style
+ * @property {FormatAppliance} applyToSrc
+ */
+
+/** 
+ * @typedef {Object} DoNotRepeatItem
+ * @property {String} elName
+ * @property {Boolean} notRepeat
+ */
+
+/**
+ * @typedef {Object} FormatDataItem
+ * @property {String} elName
+ * @property {FormValues} formValues
+ * @property {FormatType} formatType
+ */
+
+/**
+ * @typedef {Object} FormValues
+ * @property {number} fd_drpDecimal
+ * @property {('withSign'|'withoutSign')} fd_drpNegative
+ */
+
+/**
+ * @typedef {('table'|'column'|'aggrtotal')} FormatAppliance
+ */
+
+/**
+ * @typedef {('uppercase'|'lowercase'|'stringUnformatted'|'MMMM dd, YYYY'|'...')} FormatType
+ */
+
+
+/**
+ * @typedef {('string'|'date'|'number'|'float')} ColumnType
+ */
+
+/** 
+ * Sort order
+ * @typedef {('asc'|'desc'|'none')} SortOrder
+ */
+
+/**
+ * A Sorting-grouping Item
+ * @typedef {Object} SortingGroupingItem
+ * @property {string} title Columns ID aka datafield aka SqlColumnName in lowercase.
+ * @property {string} displayname Column display name.
+ * @property {number} position Sort position.
+ * @property {boolean} isgroup Indicates whether this sorting is a group.
+ * @property {boolean} ispagebreak Indicates whether a page break should be inserted after this group.
+ * @property {SortOrder} sorting Sorting direction.
+ */
+
+/**
+ * Report column mapped from ColumnInformation.
+ * @typedef {Object} ReportColumn
+ * @property {string} displaytext Column header text without line breaks (mapped from ColumnHeading removing <br>'s).
+ * @property {string} text Column header text, (mapped from ColumnHeading).
+ * @property {string} datafield Column ID aka datafield aka SqlColumnName in lowercase.
+ * @property {ColumnType} type Column data type.
+ * @property {('Y'|'N')} displaycolumn
+ * @property {Boolean} iscomputed (mapped from IsComputedColumn).
+ * @property {Boolean} showonreport (mapped from ShowOnReport).
+ */
