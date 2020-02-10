@@ -8854,6 +8854,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
             if (t == 'Advanced' && $('#cc_txtadvancedTextArea').val() == '') {
                 ctrls.grid.jqxGrid('hideloadelement');
+                $('.modalbox').hide();
                 Snackbar.danger('Invalid Expression.');
                 return false;
             } else if (t == 'Advanced' && $('#cc_txtadvancedTextArea').val() !== '') {
