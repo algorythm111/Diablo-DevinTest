@@ -1,14 +1,9 @@
 ﻿Snackbar = (function () {
-
-    /**@enum {number} */
-    var type = {
-        success: 0,
-        danger: 1,
-        warning: 2,
-        info: 3
-    };
-
+    /**@type {HTMLElement} */
     var element;
+
+    /**@type {number} */
+    var timeoutId;
 
     /**
      * Create singlton instance
@@ -16,7 +11,11 @@
     function create() {
         if (!element) {
             element = document.createElement('snackbar');
-            element.id = 'snackbar';
+
+            element.addEventListener("click", function () {
+                destroy();
+            });
+
             document.body.appendChild(element);
         }
     }
@@ -31,42 +30,76 @@
 
     /**
      * Show alert
-     * @param {any} text message
-     * @param {any} type type
-     * @param {any} timeout timeout in milliseconds
+     * @param {string} text message
+     * @param {('danger'|'success'|'warnnig'|'info')} type type
+     * @param {number} [timeout] timeout in milliseconds
      */
     function show(text, type, timeout) {
         create();
 
-        element.className = 'show';
+        element.className = 'snackbar-show snackbar-' + type;
         element.innerHTML = text;
 
+        if (timeoutId) {
+            clearTimeout(timeoutId);
+        }
+
         if (timeout) {
-            setTimeout(function () {
+            timeoutId = setTimeout(function () {
                 Snackbar.destroy();
             }, timeout);
         }
     }
 
     function hide() {
-        element.className = element.className.replace("show", "");
+        if (element) {
+            element.className = element.className.replace('snackbar-show', '');
+        }
     }
 
     /**
-     * Show error message
-     * @param {any} text error text
-     * @param {any} timeout timeout in milliseconds
+     * Show danger message
+     * @param {string} text message
+     * @param {number} [timeout] timeout in milliseconds
      */
-    function error(text, timeout) {
-        show(text, type.error, timeout);
+    function danger(text, timeout) {
+        show(text, 'danger', timeout);
+    }
+
+    /**
+     * Show warning message
+     * @param {string} text message
+     * @param {number} [timeout] timeout in milliseconds
+     */
+    function warning(text, timeout) {
+        show(text, 'warning', timeout);
+    }
+
+    /**
+     * Show info message
+     * @param {any} text message
+     * @param {number} [timeout] timeout in milliseconds
+     */
+    function info(text, timeout) {
+        show(text, 'info', timeout);
+    }
+
+    /**
+     * Show success message
+     * @param {string} text message
+     * @param {number} [timeout] timeout in milliseconds
+     */
+    function success(text, timeout) {
+        show(text, 'success', timeout);
     }
 
     return {
-        error: error,
+        show: show,
+        hide: hide,
+        success: success,
+        info: info,
+        warning: warning,
+        danger: danger,
         destroy: destroy
     };
 })();
-
-function myFunction() {
-    Snackbar.error('Session timeoutSession timeoutSession timeoutSession timeoutSession timeoutSession timeoutSession timeoutSession timeoutSession timeoutSession timeout');
-}

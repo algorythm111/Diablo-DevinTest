@@ -1,20 +1,40 @@
-﻿/* The snackbar - position it at the bottom and in the middle of the screen */
-snackbar {
-    visibility: hidden; /* Hidden by default. Visible on click */
+﻿snackbar {
+    visibility: hidden;
     width: 250px; /* Set a default minimum width */
     margin-left: -125px; /* Divide value of min-width by 2 */
-    background-color: #333; /* Black background color */
-    color: #fff; /* White text color */
-    text-align: center; /* Centered text */
-    border-radius: 2px; /* Rounded borders */
-    padding: .5rem; /* Padding */
-    position: fixed; /* Sit on top of the screen */
-    z-index: 1; /* Add a z-index if needed */
-    left: 50%; /* Center the snackbar */
-    top: 30px; /* 30px from the bottom */
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 2px;
+    padding: .5rem;
+    position: fixed;
+    z-index: 1;
+    left: 50%;
+    top: 1rem;
+    box-shadow: 2px 2px 4px 0px #ccc;
+    cursor: pointer;
 }
 
-    /* Show the snackbar when clicking on a button (class added with JavaScript) */
-    snackbar.show {
-        visibility: visible;
-    }
+.snackbar-show {
+    visibility: visible;
+}
+
+.snackbar-success {
+    color: #155724;
+    background-color: #d4edda;
+}
+
+.snackbar-danger {
+    color: #721c24;
+    background-color: #f8d7da;
+}
+
+.snackbar-warning {
+    color: #856404;
+    background-color: #fff3cd;
+}
+
+.snackbar-info {
+    color: #0c5460;
+    background-color: #d1ecf1;
+}
