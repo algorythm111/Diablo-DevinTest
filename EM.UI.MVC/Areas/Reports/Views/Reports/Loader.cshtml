@@ -616,6 +616,7 @@
                         vm.isChangeReportUserCode = true;
                     }
                     unsavedHandler.reset();
+                    vm.clearData();
                 }
                 function error() {
                     vm.clearAlerts();
@@ -792,7 +793,13 @@
             };
 
             vm.clearData = function () {
-                localStorage.removeItem("InteractiveReport-Construct");
+                var json = localStorage.getItem("InteractiveReport-Construct");
+                var cunstructData = json && JSON.parse(json);
+                if (cunstructData && cunstructData.data && cunstructData.data.Report) {
+                    var state = CustomJQX.getCustomSaveStateObj();
+                    cunstructData.data.Report.InteractiveData = JSON.stringify(state);
+                    localStorage.setItem("InteractiveReport-Construct", JSON.stringify(cunstructData));
+                }
                 if (window.opener && window.opener.constructObj)
                     delete window.opener.constructObj;
             }
@@ -895,7 +902,6 @@
                         }
                         saveReportToDB(createNew);
                         vm.saveCount = vm.saveCount + 1;
-                        vm.clearData();
                     }
                     else {
                         vm.clearAlerts();
