@@ -6108,7 +6108,8 @@ var subModuleG = (function (jqxGrid, window) {
 })(jqxGrid, window);
 
 var subModuleJ = (function (jqxGrid, window) {
-
+    /** @type {('hue'|'saturation')} */
+    var colorPickerColorMode = 'hue';
 
     var sourcefontfamily = [
         "Arial",
@@ -6124,7 +6125,7 @@ var subModuleJ = (function (jqxGrid, window) {
     ];
 
     var sourcefontsize = [
-        "12", "14", "16", "18", "20", "22", "24",
+        "12", "14", "16", "18", "20", "22", "24"
     ];
 
     var formatData = {
@@ -8040,14 +8041,14 @@ var subModuleJ = (function (jqxGrid, window) {
             $("#btnSetAutoFontName").removeClass('disabledcondfont');
             $("#btnSetAutoFontSize").removeClass('disabledcondfont');
         }
-        ctrls.ff_fontColor.jqxColorPicker({ colorMode: 'saturation', width: 180, height: 200 });
-        ctrls.ff_backColor.jqxColorPicker({ colorMode: 'saturation', width: 180, height: 200 });
+        ctrls.ff_fontColor.jqxColorPicker({ colorMode: colorPickerColorMode, width: 180, height: 200 });
+        ctrls.ff_backColor.jqxColorPicker({ colorMode: colorPickerColorMode, width: 180, height: 200 });
         ctrls.ff_drpFontBtn.jqxDropDownButton({ width: 150, height: 32 });
         ctrls.ff_drpFontBtn.jqxDropDownButton('setContent', _getTextElementByColor(_currentFontSetting['color'], 'f', ctrls));
         $('#dropDownButtonPopupfontdropDownButton').css('z-index', 5500);
         ctrls.ff_drpBackBtn.jqxDropDownButton({ width: 150, height: 32 });
         ctrls.ff_drpBackBtn.jqxDropDownButton('setContent', _getTextElementByColor(_currentFontSetting['backgroundcolor'], 'b', ctrls));
-        ctrls.ff_backColor.jqxColorPicker({ colorMode: 'saturation', width: 180, height: 200 });
+        ctrls.ff_backColor.jqxColorPicker({ colorMode: colorPickerColorMode, width: 180, height: 200 });
         $('#dropDownButtonPopupbackcdropDownButton').css('z-index', 5500);
         ctrls.ff_previewbox.css({
             "font-family": _currentFontSetting['fontfamily'],
@@ -10806,8 +10807,8 @@ var subModuleJ = (function (jqxGrid, window) {
         $("#gt_btnSetAutoFontName").removeClass('disabledcondfont');
         $("#gt_btnSetAutoFontSize").removeClass('disabledcondfont');
 
-        ctrls.gt_fontColor.jqxColorPicker({ colorMode: 'saturation', width: 180, height: 200 });
-        ctrls.gt_backColor.jqxColorPicker({ colorMode: 'saturation', width: 180, height: 200 });
+        ctrls.gt_fontColor.jqxColorPicker({ colorMode: colorPickerColorMode, width: 180, height: 200 });
+        ctrls.gt_backColor.jqxColorPicker({ colorMode: colorPickerColorMode, width: 180, height: 200 });
         setTimeout(function () {
             $('#dropDownButtonPopupgt_fontdropDownButton').css('z-index', 5500);
             $('#dropDownButtonPopupgt_backcdropDownButton').css('z-index', 5500);
