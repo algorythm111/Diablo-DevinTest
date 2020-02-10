@@ -28,7 +28,7 @@ namespace EM.UI.MVC.Areas.Reports
             {
                 throw new ArgumentNullException(nameof(bundles));
             }
-            
+
             // Scripts needed for this Area
             bundles.Add(new ScriptBundle("~/bundles/js/Reports/")
                 .Include("~/Areas/Reports/Angular/reports.module.js")
@@ -56,11 +56,8 @@ namespace EM.UI.MVC.Areas.Reports
             // Note that the bundle name (virtualPath) respects the non-standard path of images
             bundles.Add(new StyleBundle("~/Areas/Reports/JQWidgets/styles/css")
                 .IncludeDirectory("~/Areas/Reports/JQWidgets/styles/", "*.css")
-                //.Include("~/Areas/Reports/JQWidgets/styles/bootstrap.css")
-                //.Include("~/Areas/Reports/JQWidgets/styles/jqx.base.css")
-                //.Include("~/Areas/Reports/JQWidgets/styles/jqx.light.css")
                 .Include("~/Areas/Reports/JQWidgets/customCSS.css")
-                ); ;
+                );
         }
     }
 }
