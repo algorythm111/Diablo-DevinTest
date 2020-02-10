@@ -15,6 +15,10 @@
     @Styles.Render("~/Areas/Reports/JQWidgets/styles/css")
 </head>
 <body class='defaultgrid'>
+    @*Notifications and alerts*@
+    <div id="snackbar">Some text some message..</div>
+
+
     <div class="modal fade" id="save-report-modal" tabindex="-1" role="dialog" aria-labelledby="save-report-modal-label">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -89,10 +93,10 @@
                 </div>
                 <div style="float: left; margin-top: 150px;">
                     <div style="margin: 8px">
-                        <input type="button" id="dc_btnAdd" value="Add &rarr;" title="Show hidden columns"/>
+                        <input type="button" id="dc_btnAdd" value="Add &rarr;" title="Show hidden columns" />
                     </div>
                     <div style="margin: 8px">
-                        <input type="button" id="dc_btnRemove" value="&larr; Remove" title="Hide selected columns"/>
+                        <input type="button" id="dc_btnRemove" value="&larr; Remove" title="Hide selected columns" />
                     </div>
                 </div>
                 <div class="showColBox" style="float: left;">
@@ -493,9 +497,9 @@
         var saveCount = 0;
         var path;
 
-        var unsavedHandler = (function() {
+        var unsavedHandler = (function () {
             var _state = null;
-            var _unsaved = function() {
+            var _unsaved = function () {
                 var stateObj = CustomJQX.getCustomSaveStateObj();
                 var state = JSON.stringify(stateObj);
                 return _state !== state;
@@ -512,13 +516,13 @@
                 $(window).bind("beforeunload", unloadPage);
             }
 
-            var _reset = function() {
+            var _reset = function () {
                 var stateObj = CustomJQX.getCustomSaveStateObj();
-                 _state = JSON.stringify(stateObj);
+                _state = JSON.stringify(stateObj);
             }
             return {
-                init: function() { _init() },
-                reset: function() { _reset() },
+                init: function () { _init() },
+                reset: function () { _reset() },
             }
         })();
 
