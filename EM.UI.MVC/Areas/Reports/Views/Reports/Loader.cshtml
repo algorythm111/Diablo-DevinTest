@@ -633,6 +633,7 @@
                 defination.ReportCode = vm.reportCode;
 
                 function success(data) {
+                    $('.modalbox').hide();
                     var newCols = JSON.parse(data);
                     if (newCols != null && newCols.Successful == true) {
                         CustomJQX.updateDataSource(newCols, vm.computedColumnCtrls);
@@ -647,6 +648,7 @@
                     }
                 }
                 function error(error) {
+                    $('.modalbox').hide();
                     vm.clearAlerts();
                     alert.type = "danger";
                     alert.message = error;
