@@ -13563,7 +13563,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 autorowheight: false,
                 autoheight: false,
                 source: dataAdapter,
-                columns: columns
+                columns: columns,
+                groups: CustomJQX.getGroups()
             };
 
         // initialize jqxGrid
