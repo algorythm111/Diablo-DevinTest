@@ -80,6 +80,10 @@
             });
         };
 
+        vm.hideFormulasInExcelClick = function () {
+            vm.reportService.hideFormulasInExcel();
+        };
+
         vm.saveCategorization = function () {
             uiAlertsService.clearAlerts();
             uiAlertsService.addNew("saving", "Categorization");

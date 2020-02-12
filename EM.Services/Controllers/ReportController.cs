@@ -271,6 +271,23 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Updates a report's hide formulas in excel status
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("formulasinexcel")]
+        public HttpResponseMessage UpdateHideFormulasInExcel(ReportDTO report)
+        {
+            var bo = Mapper.Map<Report>(report);
+            var result = _reportRepository.UpdateHideFormulasInExcel(SessionVars.CompanyID, SessionVars.RoleID,
+                SessionVars.UserID, bo.ReportCode, bo.IsHideFormulasInExcel);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
         /// Gets a list of all available reports that have been run recently
         /// </summary>
         /// <returns></returns>
