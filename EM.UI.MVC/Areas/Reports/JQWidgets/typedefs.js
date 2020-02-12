@@ -255,14 +255,16 @@
  */
 
 /**
- * A Sorting-grouping Item
+ * Sorting and grouping information for a column
  * @typedef {Object} SortingGroupingItem
  * @property {string} title Columns ID aka datafield aka SqlColumnName in lowercase.
+ * @property {('Add'|'Remove')} chkremoveoradd deprecated flag
+ * @property {boolean} isshowcol deprecated flag
+ * @property {boolean} isgroup Indicates whether this sorting is a group.
  * @property {string} displayname Column display name.
  * @property {number} position Sort position.
- * @property {boolean} isgroup Indicates whether this sorting is a group.
- * @property {boolean} ispagebreak Indicates whether a page break should be inserted after this group.
  * @property {SortOrder} sorting Sorting direction.
+ * @property {boolean} ispagebreak Indicates whether a page break should be inserted after this group.
  */
 
 /**
