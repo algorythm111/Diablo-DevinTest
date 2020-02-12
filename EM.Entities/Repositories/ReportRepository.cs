@@ -2121,6 +2121,23 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+        public ISaveResult UpdateHideFormulasInExcel(int companyId, int roleId, int userId, string reportCode,
+           bool IsHideFormulasInExcel)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var emsReport = context.EMS_REPORTS.First(x => x.REPORTCODE == reportCode);
+                emsReport.HIDEFORMULASINEXCEL = IsHideFormulasInExcel ? "Y" : "N";
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Failure updating report Hide Formulas in Excel", ex);
+                result.AddError("Unable to update report Hide Formulas in Excel");
+            }
+            return result;
+        }
 
         public ReportFilterGraph GetFilters(int companyId, string reportCode, int roleId, int userId)
         {
@@ -2754,6 +2771,7 @@ namespace EM.Entities.Repositories
                 Frequency = x.EMS_REPORT_FREQUENCY.Where(y => y.COMPANYID == companyId),
                 IsCustomBirt = x.ISCUSTOMBIRT,
                 IsBirtReport = x.ISBIRTREPORT,
+                IsHideFormulasInExcel = x.HIDEFORMULASINEXCEL,
                 IsInteractive = x.INTERACTIVEDATA != null,
                 HasReportURL = x.REPORTURL !=null,
                 Customizable = x.CUSTOMIZABLE
@@ -2788,6 +2806,7 @@ namespace EM.Entities.Repositories
                 report.StandardReport = entity.StandardReport == "Y";
                 report.IsBirtReport = entity.IsBirtReport == "Y";
                 report.IsCustomBirt = entity.IsCustomBirt == "Y";
+                report.IsHideFormulasInExcel = entity.IsHideFormulasInExcel == "Y";
                 report.IsInteractive = entity.IsInteractive;
                 report.IsReportBatchable = isReportBatchable;
                 report.IsCustomizable = string.IsNullOrEmpty(entity.Customizable) ? !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive) || entity.HasReportURL) : entity.Customizable == "Y";

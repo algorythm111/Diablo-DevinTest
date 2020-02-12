@@ -1,0 +1,40 @@
+﻿snackbar {
+    visibility: hidden;
+    width: 250px; /* Set a default minimum width */
+    margin-left: -125px; /* Divide value of min-width by 2 */
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 2px;
+    padding: .5rem;
+    position: fixed;
+    z-index: 2147483647;
+    left: 50%;
+    top: 1rem;
+    box-shadow: 2px 2px 4px 0px #ccc;
+    cursor: pointer;
+}
+
+.snackbar-show {
+    visibility: visible;
+}
+
+.snackbar-success {
+    color: #155724;
+    background-color: #d4edda;
+}
+
+.snackbar-danger {
+    color: #721c24;
+    background-color: #f8d7da;
+}
+
+.snackbar-warning {
+    color: #856404;
+    background-color: #fff3cd;
+}
+
+.snackbar-info {
+    color: #0c5460;
+    background-color: #d1ecf1;
+}

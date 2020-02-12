@@ -11,11 +11,21 @@
         var controller = function ($scope, $element) {
             var vm = this;
             var storagePrefix = "ui-grid-" + $location.absUrl();
+            var pageSetting = 'listPageSettings';
+
+            // Session storage will maintain filters and Local Storage will keep custom column data so they persist when browser is closed. 
             if ($sessionStorage[storagePrefix] == null) {
                 $sessionStorage[storagePrefix] = {};
             }
+            if ($localStorage[pageSetting] == null) {
+                $localStorage[pageSetting] = {};
+            }
+            if ($localStorage[pageSetting][storagePrefix] == null) {
+                $localStorage[pageSetting][storagePrefix] = {};
+            }
 
-            vm.storage = $sessionStorage[storagePrefix];
+            vm.sessionStorage = $sessionStorage[storagePrefix];
+            vm.localStorage = $localStorage[pageSetting][storagePrefix];
 
             vm.gridSpinner = this.spinnerstatus;
             if(angular.isUndefined(vm.gridSpinner)) { 
@@ -913,9 +923,9 @@
                                 var filters = column.filters;
                                 if (filters[0].term > "") {
                                     nothingToBeFilteredFlag = false;
-                                    saveToStorage(columnName + "_filter", filters);
+                                    saveToSessionStorage(columnName + "_filter", filters);
                                 } else {
-                                    removeFromStorage(columnName + "_filter");
+                                    removeFromSessionStorage(columnName + "_filter");
                                 }
                             }
 
@@ -1269,22 +1279,34 @@
                 return '';
             }
 
-            function saveToStorage(key, value) {
-                vm.storage[key] = value;
+            function saveToSessionStorage(key, value) {
+                vm.sessionStorage[key] = value;
             }
 
-            function getFromStorage(key) {
-                return vm.storage[key];
+            function getFromSessionStorage(key) {
+                return vm.sessionStorage[key];
             }
 
-            function removeFromStorage(key) {
-                vm.storage[key] = null;
+            function removeFromSessionStorage(key) {
+                vm.sessionStorage[key] = null;
+            }
+
+            function saveToLocalStorage(key, value) {
+                vm.localStorage[key] = value;
+            }
+
+            function getFromLocalStorage(key) {
+                return vm.localStorage[key];
+            }
+
+            function removeFromLocalStorage(key) {
+                vm.localStorage[key] = null;
             }
 
             function getColumnDefs() {
                 var columnDefs = [];
                 var originalCols = vm.columnDefs;
-                var sessionCols = getFromStorage("columnDefs");
+                var sessionCols = getFromLocalStorage("columnDefs");
                 if (sessionCols && sessionCols.length > 0) {
                     for (var i = 0; i < sessionCols.length; i++) {
                         var sessionColumn = sessionCols[i];
@@ -1332,9 +1354,9 @@
                 vm.columnDefs = sortedDefs;
                 vm.gridOptions.columnDefs = sortedDefs;
                 //save columns changes to session.
-                saveToStorage("columnDefs", sortedDefs);
-                saveToStorage("selectedCols", selectedColumns);
-                saveToStorage("availableCols", availableColumns);
+                saveToLocalStorage("columnDefs", sortedDefs);
+                saveToLocalStorage("selectedCols", selectedColumns);
+                saveToLocalStorage("availableCols", availableColumns);
                 $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.COLUMN);
                 $scope.clearFiltersForInvisibleColumns();
             }
@@ -1419,14 +1441,14 @@
 
             function applySessionFilters(grid) {
                 var gridColumns = grid.columns;
-                for (var key in vm.storage) {
-                    if (vm.storage.hasOwnProperty(key)) {
+                for (var key in vm.sessionStorage) {
+                    if (vm.sessionStorage.hasOwnProperty(key)) {
                         if (key.endsWith("_filter")) {
                             var columnName = key.substring(0, key.length - "_filter".length);
                             //TODO: better not to use forEach() since we can't break it. The loop should break once displayName === columnName, use for loop instead (Charlie 2/23/17)
                             //TODO: Also, unnecessary number of checks when there is actually no filter item, should improve this 
                             gridColumns.forEach(function (col) {
-                                var sessionFilters = getFromStorage(key);
+                                var sessionFilters = getFromSessionStorage(key);
                                 
                                 if (col.displayName == columnName && sessionFilters) {
                                     if (!vm.gridOptions.enableFiltering) {
@@ -1447,10 +1469,10 @@
 
             function clearSessionFilters(grid) {
                 var gridColumns = grid.columns;
-                for (var key in vm.storage) {
-                    if (vm.storage.hasOwnProperty(key)) {
+                for (var key in vm.sessionStorage) {
+                    if (vm.sessionStorage.hasOwnProperty(key)) {
                         if (key.endsWith("_filter")) {
-                            removeFromStorage(key);
+                            removeFromSessionStorage(key);
                         }
                     }
                 }

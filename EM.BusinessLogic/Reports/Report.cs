@@ -99,6 +99,7 @@ namespace EM.BusinessLogic.Reports
         public bool EnableTsvFlag { get; set; }
 
         public bool IsFavorite { get; set; }
+        public bool IsHideFormulasInExcel { get; set; }
         public bool IsReportBatchable { get; set; }
 
         // Placeholder for order string when building up the sql
