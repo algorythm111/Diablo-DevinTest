@@ -1593,8 +1593,10 @@ var subModuleG = (function (jqxGrid, window) {
      * @param {any} ctrls Controls
      */
     var callgroupingsortingBox = function (ctrls) {
-        var opened;
         var dataAdapter;
+
+        /** @type {string[]} */
+        var groups;
 
         var sg_staticcontols = $('#divstatictimecontrols');
         var sg_linkaddsort = $('#hrefAddsort');
@@ -1616,13 +1618,19 @@ var subModuleG = (function (jqxGrid, window) {
         });
 
         ctrls.sg_popup.on('open', function (event) {
-            // Init data adapter on first open
-            dataAdapter = dataAdapter || getColumnsDataAdapter();
+            groups = CustomJQX.getGroups();
+
+            if (!dataAdapter) {
+                // Init data adapter on first open
+                dataAdapter = getColumnsDataAdapter();
+
+                // Center window if it was opened for the first time
+                ctrls.sg_popup.jqxWindow({ position: 'center' });
+            }
 
             sg_staticcontols.empty();
             var sortinggrouping = CustomJQX.getSortingGrouping();
             $.each(sortinggrouping, function (i, x) {
-                x.isgrouporiginal = x.isgroup;
                 createSortingGrouping(dataAdapter, x, i);
             });
 
@@ -1630,11 +1638,6 @@ var subModuleG = (function (jqxGrid, window) {
                 cancel: '.jqx-dropdownlist,a.deleteSG',
                 cursor: 'move'
             });
-
-            if (!opened) {
-                ctrls.sg_popup.jqxWindow({ position: 'center' });
-                opened = true;
-            }
 
             updateAddLinkVisibility();
 
@@ -1650,27 +1653,34 @@ var subModuleG = (function (jqxGrid, window) {
                 // This global object should be removed as well as the following line of code.
                 _gchkgroupheader = sortinggrouping;
 
-                // for standard report, remove do-not-repeat flag for sorted non-grouped columns
-                var rptData = CustomJQX.getRptData();
-                if (rptData && rptData.Report && rptData.Report.StandardReport) {
-                    $.each(CustomJQX.getCustomSaveStateObj().customJqxState.sortinggrouping, function (i, x) {
-                        if (!x.isgroup && x.isgrouporiginal) {
-                            subModuleJ.removeDNR(x.title, ctrls);
-                        }
-                    });
-                }
-
                 console.time('apply sorting/grouping/pagebreaks');
                 ctrls.grid.jqxGrid('showloadelement');
                 setTimeout(function () {
                     var autorowheight = ctrls.grid.jqxGrid('autorowheight');
                     var autoheight = ctrls.grid.jqxGrid('autoheight');
                     ctrls.grid.jqxGrid({ autorowheight: false, autoheight: false });
+
+                    // when this report is standard, 
+                    // and do-not-repeat is enabled for a column, 
+                    // and user removes grouping for this column,
+                    // disable do-not-repeat for this column
+                    if (CustomJQX.isStandardReport()) {
+                        $.each(sortinggrouping, function (i, x) {
+                            if (!x.isgroup && groups.indexOf(x.title) > -1) {
+                                subModuleJ.removeDNR(x.title, ctrls);
+                            }
+                        });
+                    }
+
+                    // apply sorting
                     ctrls.grid.jqxGrid('removesort');
                     $.each(sortinggrouping, function (i, x) {
                         ctrls.grid.jqxGrid('sortby', x.title, x.sorting);
                     });
+
+                    // apply grouping
                     ctrls.grid.jqxGrid({ groups: CustomJQX.getGroups() });
+
                     _applyPBbygroup(ctrls);
                     ctrls.grid.jqxGrid('expandallgroups');
                     ctrls.grid.jqxGrid({ autorowheight: autorowheight, autoheight: autoheight });
@@ -1750,12 +1760,12 @@ var subModuleG = (function (jqxGrid, window) {
 
                 return {
                     title: listBoxSelectedItem.value,
-                    displayname: listBoxSelectedItem.label,
                     chkremoveoradd: "Add", // remove?
                     isshowcol: true, // remove?
                     isgroup: isGroup,
-                    id: e.id, // remove?
-                    position: i,
+                    displayname: listBoxSelectedItem.label,
+                    //id: e.id, // remove?
+                    position: i + 1,
                     sorting: sortdirection,
                     ispagebreak: isPageBreak
                 };
@@ -5471,40 +5481,36 @@ var subModuleG = (function (jqxGrid, window) {
                 customState.customJqxState.aggregation.push(tempAggr);
             }
             if (el.SortOrder || el.ControlBreakLevel > 0) {
-                $.trim(el.SortOrder);
-                var tempGroup = {} //{id: "runtimediv0", title: "optiontype", position: 0, sorting: "asc", chkremoveoradd: "Add"}
+                /** @type {SortingGroupingItem} */
+                var tempGroup = {};
                 tempGroup.title = el.SqlColumnName.toLowerCase();
                 tempGroup.chkremoveoradd = 'Add';
                 tempGroup.isshowcol = true;
                 if (el.ControlBreakLevel > 0) {
                     tempGroup.isgroup = true;
-                    //if (el.ShowOnReport === true)
-                    //    _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj, false);
                 }
                 else {
                     tempGroup.isgroup = false;
                 }
                 tempGroup.displayname = el.ColumnHeading;
                 if (el.SortOrder !== null && el.SortOrder !== "0") {
-                    tempGroup.id = 'runtimediv' + el.SortOrder.trim();
-                    tempGroup.position = el.SortOrder.trim();
+                    tempGroup.position = parseInt(el.SortOrder);
                     tempGroup.sorting = 'asc';
+                    tempGroup.ispagebreak = false;
                     customState.customJqxState.sortinggrouping.push(tempGroup);
                     var sortedArr = [];
                     sortedArr = sortByKeyAsc(customState.customJqxState.sortinggrouping, "position");
                     customState.customJqxState.sortinggrouping = sortedArr;
-                    //console.log(_hidecolumnobj);
                     customState.customJqxState.hiddencolumn = _hidecolumnobj;
                 }
-
             }
             if (el.ShowOnReport === false) {
                 _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj);
             }
         });
-        //CustomJQX.setreportColumns(CustomJQX.getallreportColumns());
         return customState;
-    }
+    };
+
     var deleteColumnFunc = function (ctrls) {
         var chkStatus, chkexistscompute = false;
         var rData = CustomJQX.getRptData();
@@ -9513,7 +9519,7 @@ var subModuleJ = (function (jqxGrid, window) {
         return aggr && aggr.aggregateBy && aggr.aggregateBy[aggr_index] ? aggr.aggregateBy[aggr_index].func : null;
     };
 
-    var _isCustomAggregateColumn = function(col) {
+    var _isCustomAggregateColumn = function (col) {
         var aggr = _getAggregateByCol(col);
         return aggr ? aggr.mode === "custom" : null;
     }
@@ -9523,7 +9529,7 @@ var subModuleJ = (function (jqxGrid, window) {
         return aggr && aggr.aggregateBy && aggr.aggregateBy[aggr_index] ? aggr.aggregateBy[aggr_index] : null;
     };
 
-    var _getAggregateByCol = function(col) {
+    var _getAggregateByCol = function (col) {
         var customState = CustomJQX.getCustomSaveStateObj();
         var aggArr = customState.customJqxState.aggregation;
         var aggArrIndex;
@@ -13279,12 +13285,19 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     /**
+     * @returns {CustomJqxState} CustomJqxState
+     */
+    var getState = function () {
+        return getCustomSaveStateObj().customJqxState;
+    };
+
+    /**
      * Saves given column as hidden
      * @param {string} id Column ID aka datafield
      * @param {string} title Column display text
      */
     var hideColumn = function (id, title) {
-        var state = getCustomSaveStateObj().customJqxState;
+        var state = getState();
         if (!Array.isArray(state.hiddencolumn)) {
             state.hiddencolumn = [];
         }
@@ -13430,6 +13443,15 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         return sortinggrouping.sort(function (a, b) {
             return a.position - b.position;
         });
+    };
+
+    /**
+     * Return the value indicating whether this report is standard or user defined
+     * @returns {boolean} True when the report is standard, false otherwise
+     * */
+    var isStandardReport = function () {
+        var rptData = CustomJQX.getRptData();
+        return rptData && rptData.Report && rptData.Report.StandardReport;
     };
 
     // Create the general report information block
@@ -14287,7 +14309,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getColumnWidth: getColumnWidth,
         hideColumn: hideColumn,
         getGroups: getGroups,
-        getSortingGrouping: getSortingGrouping
+        getSortingGrouping: getSortingGrouping,
+        isStandardReport: isStandardReport,
+        getState: getState
     };
 
 
