@@ -10,7 +10,7 @@ namespace EM.Tests.ExtensionTests
     public class ComparisonTests
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "Unit Test")]
         public void DefaultValueTest()
         {
             var eqh = new EquityHolder();
@@ -19,7 +19,7 @@ namespace EM.Tests.ExtensionTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "Unit Test")]
         public void NotDefaultValueTest()
         {
             var eqh = new EquityHolder();
@@ -29,7 +29,7 @@ namespace EM.Tests.ExtensionTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void DefaultClassTest()
         {
             var eqh = new EquityHolder();
@@ -39,7 +39,7 @@ namespace EM.Tests.ExtensionTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void PublicInstancePropertiesEqualTest()
         {
             var class1 = new UserSessionDTO() { LoginId = "id1"};
@@ -51,7 +51,7 @@ namespace EM.Tests.ExtensionTests
 
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void NullKeySafeDictionaryTest()
         {
             var list = new[]
@@ -69,7 +69,7 @@ namespace EM.Tests.ExtensionTests
 
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void NullValueSafeDictionaryTest()
         {
             var list = new[]
@@ -86,7 +86,7 @@ namespace EM.Tests.ExtensionTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CorrectSafeDictionaryTest()
         {
             var list = new[]
