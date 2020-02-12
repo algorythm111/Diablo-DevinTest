@@ -140,14 +140,15 @@ namespace EM.Entities.Repositories
             DateTime limitOrderExpirationDate = DateTime.Now
                 .AddMonths(brokerSetup.MonthsUntilOrderExpire)
                 .AddDays(brokerSetup.DaysUntilOrderExpire);
-            (int fixOrderId, string fixError, FIXEngineReturnCode returnCode) = fixService.CancelReplaceOrder(
+            decimal shareQuantity = order.FIXORDER.SHAREQUANTITY - order.FIXORDER.PARTIALFILLEDQUANTITY;
+            (int _, string fixError, FIXEngineReturnCode returnCode) = fixService.CancelReplaceOrder(
                 webserviceHost,
                 SUID,
                 order.FIXORDER.FIXORDERID,
                 order.FIXORDER.BROKERID.GetValueOrDefault(),
                 order.FIXORDER.ACCOUNTNUMBER,
                 order.FIXORDER.TICKERSYMBOL,
-                order.FIXORDER.SHAREQUANTITY,
+                shareQuantity,
                 newLimitPrice,
                 limitOrderExpirationDate);
             if (!string.IsNullOrEmpty(fixError))
