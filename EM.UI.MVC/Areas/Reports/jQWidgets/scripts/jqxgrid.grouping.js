@@ -234,7 +234,6 @@ License: https://jqwidgets.com/license/
                             var addTotalValue = function (subItems, onGrpHeaderFlag) {
                                 for (var m = 0; m < columns.length; m++) {
                                     if (columns[m].aggregates) {
-                                        var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
                                         if (columns[m].aggregates[j]) {
                                             var metaObj, stateAggregation;
 
@@ -277,6 +276,7 @@ License: https://jqwidgets.com/license/
                                             if(metaObj || stateAggregation) {
                                                 var aggrType = subModuleJ.getaggregateType(columns[m].datafield, calcIndex);
                                                 if(aggrType) {
+                                                    var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, [columns[m].aggregates[isNeedCalculateIndex ? calcIndex : j]], true, subItems);
                                                     var taggr = obj[metaObj.name];
                                                     if (aggrType !== 'count' && aggrType !== 'countdistinct') {
                                                         if (aggrType === 'mode' && !taggr) {
