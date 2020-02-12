@@ -11545,7 +11545,7 @@ var subModuleJ = (function (jqxGrid, window) {
             var mean = commonFunctions.mean(array);
             return commonFunctions.mean(array.map(function (num) {
                 return Math.pow(num - mean, 2);
-            }));
+            })) * array.length / (array.length - 1);
         },
         stdDev: function (numbersArr) {
             //--CALCULATE AVAREGE--
