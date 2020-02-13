@@ -94,6 +94,8 @@ namespace EM.Entities.Repositories
                 role.StandardRole = entity.STANDARDROLE == "Y";
                 role.Name = entity.ROLENAME;
                 role.Active = entity.ACTIVE == "Y";
+                // TODO: add associated column in database
+                role.ProxyCompanyRequired = role.ProxyEquityHolderRequired || roleId == (int)RoleEnum.NewAdvisor;
             }
             return role;
         }
@@ -2445,6 +2447,8 @@ namespace EM.Entities.Repositories
                 role.StandardRole = entity.STANDARDROLE == "Y";
                 role.Name = entity.ROLENAME;
                 role.Active = entity.ACTIVE == "Y";
+                // TODO: add associated column in database
+                role.ProxyCompanyRequired = role.ProxyEquityHolderRequired || role.Id == (int)RoleEnum.NewAdvisor;
                 roles.Add(role);
             }
             return roles;

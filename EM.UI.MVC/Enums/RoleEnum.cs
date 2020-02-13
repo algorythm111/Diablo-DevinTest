@@ -59,6 +59,7 @@
         Payroll = 707,
         RAI_Employee = 708,
         RAI_LTIP = 709,
+        NewAdvisor = 800,
         EM_TEST_DRIVE = 30701,
         REPORT_BUILDER = 30721,
         DEVELOPER_OPERATIONS = 30722,

@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Text;
+using EM.BusinessLogic.Enums;
 
 namespace EM.BusinessLogic.Users
 {
@@ -12,6 +14,9 @@ namespace EM.BusinessLogic.Users
         {
             AccessiblePaths = new List<string>();
         }
+
+        public int ActualCompanyId { get; private set; }
+
         /// <summary>
         /// 
         /// </summary>
@@ -27,10 +32,23 @@ namespace EM.BusinessLogic.Users
         /// </summary>
         public string SUID { get; set; }
 
-        /// <summary>
-        /// 
-        /// </summary>
-        public int CompanyID { get; set; }
+        public int CompanyID
+        {
+            get => Role == RoleEnum.NewAdvisor ? ProxyCompanyID : ActualCompanyId;
+            set => ActualCompanyId = value;
+        }
+
+        public RoleEnum Role
+        {
+            get
+            {
+                try {
+                    return (RoleEnum)RoleID;
+                } catch (InvalidCastException) {
+                    return RoleEnum.Undefined;
+                }
+            }
+        }
 
         /// <summary>
         /// 
@@ -100,10 +118,10 @@ namespace EM.BusinessLogic.Users
             sb.Append("SUID=" + SUID + ",");
             sb.Append("SessionID=" + SessionID + ",");
             sb.Append("UserID=" + UserID + ",");
-            sb.Append("CompanyID=" + CompanyID + ",");
+            sb.Append($"CompanyID={ActualCompanyId},");
+            //sb.Append("CompanyID=" + CompanyID + ",");
             sb.Append("RoleID=" + RoleID + ",");
             sb.Append("IPAddress=" + IPAddress);
-
             return sb.ToString();
         }
     }

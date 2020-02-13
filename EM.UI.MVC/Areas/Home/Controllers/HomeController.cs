@@ -140,7 +140,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 }
             }
 
-            if (ui.Data.IsUXFlagSet)
+            if (ui.Data.IsUXFlagSet || UserSession.Role.Id == (int)RoleEnum.NewAdvisor)
             {
                 //log to ems_web_site_log
                 var request = new List<KeyValuePair<string, string>>()
