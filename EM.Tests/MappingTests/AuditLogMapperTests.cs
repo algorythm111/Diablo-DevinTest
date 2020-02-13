@@ -14,7 +14,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         private void AuditTabCountMappingTest()
         {
             var bo = new AuditTabCount {NodeId = 2, Count = 50};

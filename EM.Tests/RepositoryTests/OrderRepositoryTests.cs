@@ -21,7 +21,7 @@ namespace EM.Tests.RepositoryTests
     public class OrderRepositoryTests
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetValidBrokerSetupForOrders()
         {
             // arrange
@@ -71,7 +71,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetBrokerSetupForOrdersWithoutLimitOrderChange()
         {
             // arrange
@@ -95,7 +95,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetInvalidBrokerSetupForOrders()
         {
             // arrange
@@ -112,7 +112,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(OrderActionType.Market, OrderStatus.Pending, RoleEnum.Employee)]
         [InlineData(OrderActionType.DayLimit, OrderStatus.Pending, RoleEnum.Employee)]
         [InlineData(OrderActionType.GoodTillCancelled, OrderStatus.Pending, RoleEnum.Employee)]
@@ -150,7 +150,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CheckIfOrderCanBeCancelled_OrderNotFound()
         {
             // arrange
@@ -167,7 +167,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CheckIfOrderCanBeCancelled_InvalidRole()
         {
             // arrange
@@ -193,7 +193,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CheckIfOrderCanBeCancelled_NoFixResponse()
         {
             // arrange
@@ -217,7 +217,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CheckIfOrderCanBeCancelled_OrderStatusNotCancellable()
         {
             // arrange
@@ -243,7 +243,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CheckIfOrderCanBeCancelled_OrderExpired()
         {
             // arrange
@@ -270,7 +270,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(OrderActionType.None)]
         [InlineData(OrderActionType.NonMarketSale)]
         public void CheckIfOrderCanBeCancelled_InvalidOrderType(OrderActionType actionType)
@@ -299,7 +299,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CancelFixOrder_InvalidFIXOrder()
         {
             // arrange
@@ -317,7 +317,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(RoleEnum.Employee)]
         [InlineData(RoleEnum.Broker_CSR)]
         public void CancelOrder_UserCancelledOrder(RoleEnum role)
@@ -376,7 +376,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(RoleEnum.Employee)]
         [InlineData(RoleEnum.Broker_CSR)]
         public void CancelOrder_NoFixUserCancelledOrder(RoleEnum role)
@@ -431,7 +431,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CancelOrder_InternalJobOrderExpired()
         {
             // arrange
@@ -489,7 +489,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CancelOrder_InternalJobOtherReason()
         {
             // arrange
@@ -547,7 +547,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(RoleEnum.Employee)]
         [InlineData(RoleEnum.Broker_CSR)]
         public void CancelOrder_FixErrorUserCancelledOrder(RoleEnum role)
@@ -607,7 +607,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CancelOrder_NoOrder()
         {
             // arrange
@@ -626,7 +626,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CancelOrder_InvalidRoleUserCancelledOrder()
         {
             // arrange
@@ -681,7 +681,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ChangeLimitOrder()
         {
             // arrange
@@ -761,7 +761,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         // positive
         [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.Employee, false, true, true)]
         [InlineData(OrderStatus.PartialFill, FixOrderStatus.Pending, RoleEnum.Employee, false, true, true)]
@@ -828,7 +828,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         // positive
         [InlineData(10, 11.05, false, 0, true)]
         [InlineData(10, 11.05, true, 0.05, true)]
@@ -885,7 +885,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(null, OrderActionType.Market, false, false)]
         [InlineData(10, OrderActionType.GoodTillCancelled, false, true)]
         [InlineData(10, OrderActionType.DayLimit, true, false)]
@@ -907,7 +907,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(null, OrderActionType.DayLimit, true, true)]
         [InlineData(10, OrderActionType.Market, false, false)]
         [InlineData(10, OrderActionType.DayLimit, false, false)]
@@ -932,7 +932,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(true, 1000, 10, 0, 10)]
         [InlineData(true, 1000, 10, 10, 0)]
         [InlineData(true, 1000, 10, 10, 100)]
@@ -957,7 +957,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(true, 1000, 10, 0, 1000)]
         [InlineData(true, 1000, 10, 1000, 1000)]
         [InlineData(true, 1000, 10, 1000, 0)]
@@ -982,7 +982,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(true, 1000, 1000, 1000, 1000)]
         [InlineData(false, 1000, 1000, 0, 10)]
         [InlineData(false, 1000, 1000, 10, 0)]

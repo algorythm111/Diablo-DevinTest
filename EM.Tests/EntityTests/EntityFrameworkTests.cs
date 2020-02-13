@@ -8,7 +8,7 @@ namespace EM.Tests.EntityTests
     {
 
         [Fact]
-        [Trait("TestCategory", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidModelTest()
         {
             // tests to verify that the model is valid.
@@ -23,7 +23,7 @@ namespace EM.Tests.EntityTests
         }
 
         [Fact]
-        [Trait("TestCategory", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ViewConfigurationTest()
         {
             var context = new OracleContext();

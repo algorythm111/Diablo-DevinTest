@@ -24,7 +24,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void HomePageMessageTest()
         {
             var setup = SessionScaffolder;
@@ -41,7 +41,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetVersionInfoTest()
         {
             var setup = SessionScaffolder;
@@ -94,7 +94,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSiteConfigurationAnonTest()
         {
             AutomapperFixture.Initialize();
@@ -108,7 +108,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSiteConfigurationAnonVanityTest()
         {
             var context = new ContextGenerator();
@@ -127,7 +127,7 @@ namespace EM.Tests.APIControllerTests
         
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSiteConfigurationLoggedInTest()
         {
             var setup = SessionScaffolder;
@@ -149,7 +149,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSiteConfigurationLoggedInVanityTest()
         {
             var setup = SessionScaffolder;

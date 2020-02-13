@@ -12,7 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class SSARTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateSSARTest()
         {
             var gen = new AwardDataGenerator();
@@ -56,7 +56,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSARValidationTest()
         {
             var gen = new AwardDataGenerator();

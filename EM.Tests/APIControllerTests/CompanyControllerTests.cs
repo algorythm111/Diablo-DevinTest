@@ -21,7 +21,7 @@ namespace EM.Tests.APIControllerTests
         private int testRole = 22;
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyTest()
         {
             var setup = SessionScaffolder;

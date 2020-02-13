@@ -565,7 +565,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchAwards()
         {
             var controller = GetController();
@@ -582,7 +582,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchFinancialAccount()
         {
             var controller = GetController();
@@ -599,7 +599,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchGrantee()
         {
             var controller = GetController();
@@ -616,7 +616,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchNonExistingFilter()
         {
             var controller = GetController();
@@ -630,7 +630,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchWithEmptyValue()
         {
             var controller = GetController();
@@ -644,7 +644,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetQuickLookURL()
         {
             string reportCode = "ACCT_ENTRIES_RS_AWRD";

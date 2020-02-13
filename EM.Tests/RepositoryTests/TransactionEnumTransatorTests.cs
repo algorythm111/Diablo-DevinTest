@@ -13,7 +13,7 @@ namespace EM.Tests.RepositoryTests
     public class TransactionEnumTransatorTests
     {
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData("LongSharesSale", true, TransactionType.LongSharesSale)]
         public void GetLongShareSellTest(string code, bool useOracleCode, TransactionType expected){
             var transactionTranslator = new TransactionEnumTranslator();

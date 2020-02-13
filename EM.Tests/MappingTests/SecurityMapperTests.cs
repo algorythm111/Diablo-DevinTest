@@ -19,7 +19,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCreateSecurityBusinessObjectWithExpectedDefaultEnumValues()
         {
             // Arrange
@@ -37,7 +37,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanMapDividendsAccrualFrequencyPropertyFromSecurityDTOToSecuritySuccessfully()
         {
             // Arrange
@@ -87,7 +87,7 @@ namespace EM.Tests.MappingTests
         }
 
          [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanMapDividendsPaidConvertiblePropertyFromSecurityDTOToSecuritySuccessfully()
         {
             // Arrange
@@ -127,7 +127,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanMapDividendsAccrualFrequencyPropertyFromSecurityToSecurityDTOSuccessfully()
         {
             // Arrange
@@ -183,7 +183,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanMapDividendsPaidConvertiblePropertyFromSecurityToSecurityDTOSuccessfully()
         {
             // Arrange

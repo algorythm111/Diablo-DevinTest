@@ -11,7 +11,7 @@ namespace EM.Tests.BusinessObjectTests.CapControls
     {
 
         [Fact]
-        [Trait("Category", "Business Object Test")]
+        [Trait("TestCategory", "BusinessObjectTest")]
         public void NoErrorsAndNoSharesTest()
         {
             var actual = new TransferDataResult();
@@ -23,7 +23,7 @@ namespace EM.Tests.BusinessObjectTests.CapControls
         }
 
         [Fact]
-        [Trait("Category", "Business Object Test")]
+        [Trait("TestCategory", "BusinessObjectTest")]
         public void HasErrorsAndSharesNotSentTest()
         {
             var actual = new TransferDataResult();

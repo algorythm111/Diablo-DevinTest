@@ -18,7 +18,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginSignedResponseUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -49,7 +49,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginSignedResponseEncryptedUsingSubjectSuccessTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -78,7 +78,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginSignedResponseEncryptedUsingSubjectFailTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -107,7 +107,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginSignedAssertionUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -139,7 +139,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginSignedAssertionEncryptedUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -170,7 +170,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginEncryptOnlyUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -200,7 +200,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginSignEverythingUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -229,7 +229,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginSignNothingUsingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -258,7 +258,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginUsingMissingSubjectTest()
         {
             string issuerIdentifier = "QASSOISSUERFEDID";
@@ -287,7 +287,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginUsingAttributeSuccessTest()
         {
             string issuerIdentifier = "RAYMOND_JAMES";
@@ -331,7 +331,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginUsingAttributeMissingCompanyTest()
         {
             var setup = SessionScaffolder;
@@ -377,7 +377,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginUsingAttributeMissingRoleTest()
         {
             var setup = SessionScaffolder;
@@ -423,7 +423,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginUsingAttributeMissingUserTest()
         {
             var setup = SessionScaffolder;
@@ -468,7 +468,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginTDATest()
         {
             var setup = SessionScaffolder;
@@ -501,7 +501,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOSAMLLoginTDAFailTest()
         {
             var setup = SessionScaffolder;

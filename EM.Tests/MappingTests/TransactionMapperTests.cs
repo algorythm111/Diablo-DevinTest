@@ -17,7 +17,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void AwardToDTOMappingTest()
         {
 
@@ -72,7 +72,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void AwardTempTaxableEventDTOMappingTest()
         {
             var awardTaxableEvent = new AwardTempTaxableEvent
@@ -102,7 +102,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void AwardTempSecurityIssueDTOMappingTest()
         {
             var awardSecurity = new AwardTempSecurityIssue
@@ -125,7 +125,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void AwardTempRsuDeferralDTOMappingTest()
         {
             var awardRsuDeferral = new AwardTempRsuDeferral
@@ -153,7 +153,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void AwardTempDataDTOMappingTest()
         {
             var awardTaxableEvent = new AwardTempTaxableEvent
@@ -247,7 +247,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ProcessAwardDTOMappingWithMarkepPriceMessageTrueAndPlanWithoutFmvRecordMessageFalseTest()
         {
             var award = new InterimAward
@@ -430,7 +430,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ProcessAwardDTOMappingWithMarkepPriceMessageFalseAndPlanWithoutFmvRecordMessageTrueTest()
         {
             var award = new InterimAward

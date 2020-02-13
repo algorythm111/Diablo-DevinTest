@@ -10,7 +10,7 @@ namespace EM.Tests.ExtensionTests
     public class ComparisonTests
     {
         [Fact]
-        [Trait("TestCategory", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void DefaultValueTest()
         {
             var eqh = new EquityHolder();
@@ -19,7 +19,7 @@ namespace EM.Tests.ExtensionTests
         }
 
         [Fact]
-        [Trait("TestCategory", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void NotDefaultValueTest()
         {
             var eqh = new EquityHolder();

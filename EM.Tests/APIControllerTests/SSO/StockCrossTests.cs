@@ -18,7 +18,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOStockCrossLoginTest()
         {
             // loginid = CZACHARY, companyid = 152371 (D14) (alimera science), acct# = 79800159
@@ -38,7 +38,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOStockCrossLoginBadCompanyTest()
         {
             string issuerCert = "STOCKCRO$$";
@@ -57,7 +57,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOStockCrossLoginBadAccountTest()
         {
             string issuerCert = "STOCKCRO$$";
@@ -76,7 +76,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOStockCrossLoginBadHashTest()
         {
             // loginid = CZACHARY, companyid = 152371 (D14) (alimera science), acct# = 79800159
@@ -96,7 +96,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOStockCrossOldTokenTest()
         {
             // loginid = CZACHARY, companyid = 152371 (D14) (alimera science), acct# = 79800159

@@ -53,7 +53,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void LookupCategoryDTOTest()
         {
             var lookup = GetLookupCategoryDomain(1, "States / Provinces");

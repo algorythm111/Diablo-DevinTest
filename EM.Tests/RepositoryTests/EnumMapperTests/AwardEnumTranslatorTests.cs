@@ -9,7 +9,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
     public class AwardEnumTranslatorTests
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslatePerformanceAwardTypeToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -28,7 +28,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslatePerformanceAwardTypeFromEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -47,7 +47,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantActionStatusToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -74,7 +74,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantActionStatusFromEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -101,7 +101,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateAwardSuspensionTypeToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -120,7 +120,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateAwardSuspensionTypeFromEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -139,7 +139,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateSpecialInstructionsToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -162,7 +162,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateSpecialInstructionsFromEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -185,7 +185,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateAwardStatusToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -212,7 +212,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateAwardStatusFromEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -240,7 +240,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateAccountingMethodWhenEmployeeToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -255,7 +255,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateAccountingMethodWhenEmployeeFromEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -270,7 +270,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantStatusToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -305,7 +305,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantStatusFromEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -341,7 +341,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateISODispositionSourceToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -372,7 +372,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateISODispositionSourceFromEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -403,7 +403,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateVestFrequencyToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -418,7 +418,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateVestFrequencyFromEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -433,7 +433,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateCancellationReasonToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -456,7 +456,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateCancellationReasonFromEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -479,7 +479,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateElectionMethodFromEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -514,7 +514,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateElectionMethodToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -551,7 +551,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslatePerfOverrideAcctEffectiveDateTypeToEnumTest()
         {
             var translator = new AwardEnumTranslator();
@@ -570,7 +570,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslatePerfOverrideAcctEffectiveDateTypeFromEnumTest()
         {
             var translator = new AwardEnumTranslator();

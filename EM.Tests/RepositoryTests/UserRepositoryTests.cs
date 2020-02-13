@@ -29,7 +29,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetRoleAccessLevelTest()
         {
             string route = "/API/ACCOUNT/VALIDATION/ERRORCOMPANYACK";
@@ -46,7 +46,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAvailableRolesBySUIDTest()
         {
             var setup = SessionScaffolder;
@@ -62,7 +62,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAvailableRolesBySUIDFailTest()
         {
             var roles = UserRepository.GetAvailableRoles(-1);
@@ -72,7 +72,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAvailableRolesByLoginTest()
         {
             var roles = UserRepository.GetAvailableRolesByLogin("ENGR");
@@ -88,7 +88,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAvailableRolesByLoginFailTest()
         {
             var roles = UserRepository.GetAvailableRolesByLogin("renj9g4enj9i4t09845s");
@@ -96,7 +96,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetWebsiteSessionTimeoutTest()
         {
             var suid = DateTime.Now.ToString();
@@ -140,7 +140,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSSOCompanyIDTest()
         {
             string uid = "STOCKCROSS";
@@ -153,7 +153,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSSOProviderTest()
         {
             int companyId = 150737;
@@ -168,7 +168,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ClearSessionEntriesTest()
         {
             var setup = SessionScaffolder;
@@ -185,7 +185,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetRoleByIdTest()
         {
             var roleId = (int)RoleEnum.Stock_Option_Admin;
@@ -197,7 +197,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetRoleByIdFailTest()
         {
             var roleId = -5;
@@ -208,7 +208,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetRoleBySUIDTest()
         {
             var setup = SessionScaffolder;
@@ -225,7 +225,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetParentRoleBySUIDTest()
         {
             var setup = SessionScaffolder;
@@ -245,7 +245,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyBySUIDTest()
         {
             var setup = SessionScaffolder;
@@ -263,7 +263,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetProxyCompanyBySUIDTest()
         {
             var setup = SessionScaffolder;
@@ -284,7 +284,7 @@ namespace EM.Tests.RepositoryTests
 
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetProxyEquityHolderBySUIDTest()
         {
             var setup = SessionScaffolder;
@@ -308,7 +308,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetProxyEquityHolderBySUIDFailTest()
         {
             var proxy = UserRepository.GetProxyEquityHolderBySUID("garbage");
@@ -320,7 +320,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveRefreshTokenTest()
         {
             string dummyToken = "test";
@@ -338,7 +338,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveRefreshTokenMultipleTest()
         {
             string dummyToken = DateTime.Now.ToString(CultureInfo.InvariantCulture);
@@ -363,7 +363,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RetrieveRefreshTokenTest()
         {
             string dummyToken = "test";
@@ -382,7 +382,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RetrieveRefreshTokenFailTest()
         {
             string dummyToken = "test";
@@ -402,7 +402,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ResetUserRoleTest()
         {
             var setup = SessionScaffolder;
@@ -425,7 +425,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ResetUserRoleFailTest()
         {
             var success = UserRepository.ResetUserRole("garbage");
@@ -433,7 +433,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void AssignRoleToUserTest()
         {
             var setup = SessionScaffolder;
@@ -447,7 +447,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void AssignRoleToUserFailTest()
         {
             var success = UserRepository.AssignRoleToUser("garbagesuid",3);
@@ -455,7 +455,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FindUserSessionBySUIDTest()
         {
             var setup = SessionScaffolder;
@@ -472,7 +472,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAvailableProxyEquityHolderIdsTest()
         {
             int proxyCompanyId = 152507; // airbnb
@@ -484,7 +484,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAvailableProxyEquityHolderIdsByBrokerTest()
         {
             var setup = SessionScaffolder;
@@ -500,7 +500,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void AssignCompanyToUserTest()
         {
             var setup = SessionScaffolder;
@@ -519,7 +519,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void AssignCompanyToUserFailTest()
         {
             bool success = UserRepository.AssignCompanyToUser("garbagesuid", 106371);
@@ -527,7 +527,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAvailableProxyEquityHoldersTest()
         {
             int proxyCompanyId = 152507; // airbnb
@@ -539,7 +539,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CheckSSOTest()
         {
             string loginId = "TSINGLETON2";
@@ -555,7 +555,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CheckNotSSOTest()
         {
             string loginId = "TSINGLETON2";
@@ -576,7 +576,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAvailableCompaniesTest()
         {
             var setup = SessionScaffolder;
@@ -594,7 +594,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAvailableCompaniesFailTest()
         {
             var companies = UserRepository.GetAvailableCompanies(0, 22);
@@ -602,7 +602,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAvailableProxyCompanies()
         {
             var setup = SessionScaffolder;
@@ -621,7 +621,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CheckEmployeeRoleTest()
         {
             var setup = SessionScaffolder;
@@ -633,7 +633,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CheckEmployeeRoleNotTrueTest()
         {
             var setup = SessionScaffolder;
@@ -645,7 +645,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CheckEmployeeRoleFalseTest()
         {
             var setup = SessionScaffolder;
@@ -657,7 +657,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ShouldUseLegacyPortalTest()
         {
             var setup = SessionScaffolder;
@@ -669,7 +669,7 @@ namespace EM.Tests.RepositoryTests
         }
           
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ShouldUseLegacyPortalFalseTest()
         {
             var setup = SessionScaffolder;
@@ -681,7 +681,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ShouldUseLegacyPortalFirstLoginTest()
         {
             var setup = SessionScaffolder;
@@ -693,7 +693,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ShouldUseLegacyPortalFalseFirstLoginTest()
         {
             var setup = SessionScaffolder;
@@ -705,7 +705,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetParticipantCompanyIdTest()
         {
             string loginId = "JDOE155";
@@ -715,7 +715,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetParticipantCompanyIdWithMultipleCompaniesTest()
         {
             string loginId = "ENGR";
@@ -726,7 +726,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPrivateCertificateTest()
         {
             // stage the DB
@@ -763,7 +763,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void HasSAMLTokenBeenUsedTest()
         {
             string token = "testToken";
@@ -773,7 +773,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void HasSAMLTokenBeenUsedTrueTest()
         {
             string token = "testToken";
@@ -792,7 +792,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveSAMLTokenTest()
         {
             //TODO - revisit this
@@ -813,7 +813,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void LookupFederatedLoginIdTest()
         {
             // stage federated data
@@ -827,7 +827,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void MapFederatedCompanyIdTest()
         {
             string federatedCompanyId = "ABCC1234";
@@ -836,7 +836,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void MapFederatedCompanyIdFailTest()
         {
             string federatedCompanyId = "garbagemcgarbagey";
@@ -845,7 +845,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void MapFederatedLoginIdTest()
         {
             string federatedUser = "DM6842";
@@ -857,7 +857,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void MapFederatedLoginInByBrokerTest()
         {
             string accountNumber = "J57015307";
@@ -868,7 +868,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void VerifySSOCompanyRelationTest()
         {
             int providerId = 103871;
@@ -880,7 +880,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void VerifySSOCompanyRelationFailTest()
         {
             int providerId = 103871;
@@ -893,7 +893,7 @@ namespace EM.Tests.RepositoryTests
 
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void VerifySSOUserRelationTest()
         {
             string loginId = "SSCHWARTZ130";
@@ -905,7 +905,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void VerifySSOUserRelationFailTest()
         {
             string loginId = "LLOVE-BENNETT20";
@@ -917,7 +917,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPasswordTest()
         {
             string user = "TAUTOMATION";
@@ -929,7 +929,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSsoUserCompanyRelationsTest()
         {
             string loginId = "SSCHWARTZ130";
@@ -946,7 +946,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RegisterSSOSessionTest()
         {
             var setup = SessionScaffolder;
@@ -980,7 +980,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RegisterSSOSessionFailTest()
         {
             string suid = "badsuid";
@@ -992,7 +992,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RegisterManualSessionTest()
         { 
             var setup = new SessionScaffolder();
@@ -1015,7 +1015,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RegisterManualSessionFailTest()
         {
             string loginId = "garbageygarbage"; // userid of 139135 on engspl4
@@ -1031,7 +1031,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateFailedManualSessionTest()
         {
             string loginId = "ENGR"; // userid of 139135 on engspl4
@@ -1049,7 +1049,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateFailedManualSessionFailTest()
         {
             string loginId = "garbage"; 
@@ -1061,7 +1061,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void LogoutStaleSSOSessionsTest()
         {
             var setup = SessionScaffolder;
@@ -1091,7 +1091,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetLoginIdByAccountTest()
         {
             string accountNumber = "J57015307";
@@ -1102,7 +1102,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCommunityEncryptionKeyTest()
         {
             string key = UserRepository.GetCommunityEncryptionKey();
@@ -1114,7 +1114,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RegisterCommunityUserTest()
         {
             // setup someone who isn't registered with the community already
@@ -1134,7 +1134,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetNetSuiteMappingTest()
         {
             int userId = 2386149; // APETTYJOHN
@@ -1148,7 +1148,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetNetSuiteMappingFailTest()
         {
             // garbage data
@@ -1162,7 +1162,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SetNetSuiteMappingTest()
         {
             var setup = SessionScaffolder;
@@ -1202,7 +1202,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void MakeUserMessageAsReadTest()
         {
             var setup = SessionScaffolder;
@@ -1248,7 +1248,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SetSecurityLevelTest()
         {
             var setup = SessionScaffolder;
@@ -1266,7 +1266,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSecurityLevelTest()
         {
             var setup = SessionScaffolder;
@@ -1279,7 +1279,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetUserAccountDetailsWithoutUserIdListTest()
         {
             var userAccounts = UserRepository.GetUserAccounts(153774, 1, 1);
@@ -1306,7 +1306,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SetUserAccountUnlockTest()
         {
 
@@ -1340,7 +1340,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SetLockAccountlockTest()
         {
 
@@ -1391,7 +1391,7 @@ namespace EM.Tests.RepositoryTests
 
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SetAccountResetTest()
         {
 
@@ -1428,7 +1428,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SendNotificationNewAccountTest()
         {
             //user with id 3581122 - logingid = CANDREWS69
@@ -1493,7 +1493,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SendNotificationResetAccountTest()
         {
             //user with id 3581122 - logingid = CANDREWS69
@@ -1557,7 +1557,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SendNotificationBothResetAndNewAccountTest()
         {
             //user with id 3581122 - logingid = CANDREWS69
@@ -1620,7 +1620,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void isUserSA()
         {
             int saUser = 3963998;  //3963998 is SOA and SA
