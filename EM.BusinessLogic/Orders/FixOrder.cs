@@ -27,6 +27,7 @@ namespace EM.BusinessLogic.Orders
         public string TRANSACTIONTYPEID { get; set; }
         public decimal SHAREQUANTITY { get; set; }
         public decimal PARTIALFILLEDQUANTITY { get; set; }
+        public decimal FILLEDQUANTITY { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
 
         public decimal? PRICE { get; set; }

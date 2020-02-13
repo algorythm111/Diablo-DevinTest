@@ -869,7 +869,7 @@ namespace EM.Entities.Repositories
                             FixOrderStatus = kvp.Value
                                 .Select(t => t.EMS_ORDER?.EMS_FIX_ORDER?.STATUS)
                                 .FirstOrDefault(),
-                            LimitPrice = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.PRICE)
+                            LimitPrice = kvp.Value.Select(t => t.EMS_ORDER.REQUESTEDLIMITPRICE)
                                 .FirstOrDefault(),
                             TickerSymbol = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.TICKERSYMBOL)
                                 .FirstOrDefault()
