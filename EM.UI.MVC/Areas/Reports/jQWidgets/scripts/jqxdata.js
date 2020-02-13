@@ -1938,11 +1938,12 @@ License: https://jqwidgets.com/license/
                 for (var j = 0; j < aggregates.length; j++) {                    
                     var aggregate = aggregates[j];
                     var value = record[aggregate.name];
-                    if (value !== undefined) {
+                    if (value !== undefined && value !== "") {
                         outputArr.push(value);
                         recordArr.push(record); // added by intelliswift for weighted average aggregation
                     }
-                    
+                    else
+                        continue;                    
                     
         //            if (value === null) continue;
                     if (aggregate.aggregates) {
