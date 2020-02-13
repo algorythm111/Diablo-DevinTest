@@ -763,10 +763,10 @@ namespace EM.Tests.RepositoryTests
         [Theory]
         [Trait("TestCategory", "UnitTest")]
         // positive
-        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.Employee, false, true, true)]
-        [InlineData(OrderStatus.PartialFill, FixOrderStatus.Pending, RoleEnum.Employee, false, true, true)]
-        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.Broker_CSR, false, true, true)]
-        [InlineData(OrderStatus.PartialFill, FixOrderStatus.Pending, RoleEnum.Broker_CSR, false, true, true)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Report, RoleEnum.Employee, false, true, true)]
+        [InlineData(OrderStatus.PartialFill, FixOrderStatus.Report, RoleEnum.Employee, false, true, true)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Report, RoleEnum.Broker_CSR, false, true, true)]
+        [InlineData(OrderStatus.PartialFill, FixOrderStatus.Report, RoleEnum.Broker_CSR, false, true, true)]
         // negative
         [InlineData(OrderStatus.Filled, FixOrderStatus.Pending, RoleEnum.Employee, false, true, false)]
         [InlineData(OrderStatus.Pending, null, RoleEnum.Employee, false, true, false)]
