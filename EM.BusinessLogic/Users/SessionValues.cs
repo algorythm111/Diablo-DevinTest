@@ -15,7 +15,11 @@ namespace EM.BusinessLogic.Users
             AccessiblePaths = new List<string>();
         }
 
-        public int ActualCompanyId { get; private set; }
+        /// <summary>
+        /// Gets or sets the unique ID of the advisor company.
+        /// </summary>
+        /// <remarks>Used only for the <see cref="RoleEnum.NewAdvisor"/> role (<see cref="RoleID"/> equals <c>800</c>).</remarks>
+        public int AdvisorCompanyId { get; set; }
 
         /// <summary>
         /// 
@@ -32,23 +36,10 @@ namespace EM.BusinessLogic.Users
         /// </summary>
         public string SUID { get; set; }
 
-        public int CompanyID
-        {
-            get => Role == RoleEnum.NewAdvisor ? ProxyCompanyID : ActualCompanyId;
-            set => ActualCompanyId = value;
-        }
-
-        public RoleEnum Role
-        {
-            get
-            {
-                try {
-                    return (RoleEnum)RoleID;
-                } catch (InvalidCastException) {
-                    return RoleEnum.Undefined;
-                }
-            }
-        }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int CompanyID { get; set; }
 
         /// <summary>
         /// 
@@ -118,8 +109,7 @@ namespace EM.BusinessLogic.Users
             sb.Append("SUID=" + SUID + ",");
             sb.Append("SessionID=" + SessionID + ",");
             sb.Append("UserID=" + UserID + ",");
-            sb.Append($"CompanyID={ActualCompanyId},");
-            //sb.Append("CompanyID=" + CompanyID + ",");
+            sb.Append($"CompanyID={(AdvisorCompanyId > 0 ? AdvisorCompanyId : CompanyID)},");
             sb.Append("RoleID=" + RoleID + ",");
             sb.Append("IPAddress=" + IPAddress);
             return sb.ToString();
