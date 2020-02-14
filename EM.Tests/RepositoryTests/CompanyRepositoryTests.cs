@@ -22,7 +22,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyStatusTest()
         {
             int companyId = 106371; // abcc
@@ -31,7 +31,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyById()
         {
             int companyId = 153560;
@@ -40,7 +40,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyStatusNoCompanyTest()
         {
             int companyId = 0; // garbage should default to A
@@ -49,7 +49,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyByClientCompanyIDTest()
         {
             string clientCompanyId = "ABCC1234";
@@ -58,7 +58,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyByClientCompanyIDFailTest()
         {
             string clientCompanyId = "dontexistlalalala";
@@ -67,7 +67,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyByIdTest()
         {
             int companyId = 106371; // abcc
@@ -77,7 +77,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyByIdFailTest()
         {
             int companyId = 106371; // abcc
@@ -86,7 +86,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyIdByURLTest()
         {
             // stage the data
@@ -101,7 +101,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyIdByURFailLTest()
         {
             string vanityUrl = "garbage";
@@ -110,7 +110,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCompanyOptions()
         {
             int companyId = 106371;
@@ -123,7 +123,7 @@ namespace EM.Tests.RepositoryTests
 
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateCompany()
         {
             var userId = SessionScaffolder.GetUserId("ENGR");
@@ -142,7 +142,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateCompany()
         {
             var userId = SessionScaffolder.GetUserId("ENGR");
@@ -165,7 +165,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAccessCountTest()
         {
             var userId = SessionScaffolder.GetUserId("ENGR");

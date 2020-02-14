@@ -14,7 +14,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetMenuItemsTest()
         {
             int companyId = 106371; // ABCC sample
@@ -33,7 +33,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchForLinksTest()
         {
             int companyId = 106371; // ABCC sample
@@ -55,7 +55,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetChannelPartnerIdNoVanityTest()
         {
             var id = SiteRepository.GetChannelPartnerId("www");
@@ -63,7 +63,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetChannelPartnerIdWithVanityTest()
         {
             var id = SiteRepository.GetChannelPartnerId("comp1");
@@ -72,7 +72,7 @@ namespace EM.Tests.RepositoryTests
 
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void IsNameReservedTest()
         {
             var reserved = SiteRepository.IsNameReserved("www");
@@ -80,7 +80,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void IsNameReservedFalseTest()
         {
             var reserved = SiteRepository.IsNameReserved("blahblahblah");

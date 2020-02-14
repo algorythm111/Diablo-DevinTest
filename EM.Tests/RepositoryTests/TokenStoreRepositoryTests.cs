@@ -9,7 +9,7 @@ namespace EM.Tests.RepositoryTests
     public class TokenStoreRepositoryTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateGUIDTokenTest()
         {
             for (int i = 0; i < 999999; i++)

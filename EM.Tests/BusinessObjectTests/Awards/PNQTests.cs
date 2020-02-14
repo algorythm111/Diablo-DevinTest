@@ -17,7 +17,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class PNQTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreatePNQTest()
         {
             var gen = new AwardDataGenerator();
@@ -224,7 +224,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdatePNQTest()
         {
             var gen = new AwardDataGenerator();
@@ -531,7 +531,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void PNQValidationTest()
         {
             var gen = new AwardDataGenerator();

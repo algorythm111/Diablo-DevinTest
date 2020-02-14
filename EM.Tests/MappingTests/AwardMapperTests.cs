@@ -23,8 +23,8 @@ namespace EM.Tests.MappingTests
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void AwardInheritenceMappingTest()
         {
             var iso = new ISO();
@@ -41,8 +41,8 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleToDTOMappingTest()
         {
             var schedule = new VestingSchedule
@@ -94,8 +94,8 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleToDTOMappingLockAllIsTrueBecauseAwardIsLockedTest()
         {
             var schedule = new VestingSchedule
@@ -147,8 +147,8 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleToDTOMappingLockAllIsTrueBecauseAllProcessIsTrueTest()
         {
             var schedule = new VestingSchedule
@@ -200,8 +200,8 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleFromDTOMappingTest()
         {
             var schedule = new VestingScheduleDTO
@@ -253,8 +253,8 @@ namespace EM.Tests.MappingTests
             Assert.Equal(VestGrantType.StockOptions, bo.GrantType);
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleFromDTOMappingLockAllIsTrueBecauseAwardIsLockedTest()
         {
             var schedule = new VestingScheduleDTO
@@ -306,8 +306,8 @@ namespace EM.Tests.MappingTests
             Assert.Equal(VestGrantType.StockOptions, bo.GrantType);
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleFromDTOMappingLockAllIsTrueBecauseAllProcessIsTrueTest()
         {
             var schedule = new VestingScheduleDTO
@@ -359,8 +359,8 @@ namespace EM.Tests.MappingTests
             Assert.Equal(VestGrantType.PerformanceRestrictedAwards, bo.GrantType);
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void VestingSegmentToDTOMappingTest()
         {
             var segment = new VestingScheduleSegment
@@ -384,8 +384,8 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void VestingSegmentFromDTOMappingTest()
         {
             var scheduleSegmentDTO = new VestingScheduleSegmentDTO
@@ -410,8 +410,8 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void VestingTemplateSegmentDTOMapping()
         {
 
@@ -451,8 +451,8 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void VestingTemplateSegmenFromDTOMapping()
         {
 
@@ -495,8 +495,8 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void AwardProcessingDefaultsToMappingTest()
         {
             var bo = new AwardProcessingDefault()
@@ -517,8 +517,8 @@ namespace EM.Tests.MappingTests
         }
 
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void AwardProcessingDefaultsFromMappingTest()
         {
             var dto = new AwardProcessingDefaultDTO()

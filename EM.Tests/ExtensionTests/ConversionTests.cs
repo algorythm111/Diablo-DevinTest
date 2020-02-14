@@ -7,7 +7,7 @@ namespace EM.Tests.ExtensionTests
     public class ConversionTests
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ToUnixEpochTimeSecondsTest()
         {
             DateTime testTime = new DateTime(2015,11,5,1,30,30);
@@ -18,7 +18,7 @@ namespace EM.Tests.ExtensionTests
 
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ToUnixEpochTimeMilliSecondsTest()
         {
             DateTime testTime = new DateTime(2015, 11, 5, 1, 30, 30);

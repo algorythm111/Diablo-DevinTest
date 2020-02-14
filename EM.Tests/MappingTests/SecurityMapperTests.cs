@@ -18,8 +18,8 @@ namespace EM.Tests.MappingTests
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCreateSecurityBusinessObjectWithExpectedDefaultEnumValues()
         {
             // Arrange
@@ -36,8 +36,8 @@ namespace EM.Tests.MappingTests
             Assert.Equal(expectedDividendsPaidUponTypeValue, security.DividendsPaidConvertible);
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanMapDividendsAccrualFrequencyPropertyFromSecurityDTOToSecuritySuccessfully()
         {
             // Arrange
@@ -86,8 +86,8 @@ namespace EM.Tests.MappingTests
             Assert.Equal(semiAnnually, semiAnnuallySecurity.DividendsAccrualFrequency);
         }
 
-         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanMapDividendsPaidConvertiblePropertyFromSecurityDTOToSecuritySuccessfully()
         {
             // Arrange
@@ -126,8 +126,8 @@ namespace EM.Tests.MappingTests
             Assert.Equal(neither, neitherSecurity.DividendsPaidConvertible);
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanMapDividendsAccrualFrequencyPropertyFromSecurityToSecurityDTOSuccessfully()
         {
             // Arrange
@@ -182,8 +182,8 @@ namespace EM.Tests.MappingTests
             Assert.Equal(semiAnnually.GetDescription(), semiAnnuallySecurity.DividendsAccrualFrequency);
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanMapDividendsPaidConvertiblePropertyFromSecurityToSecurityDTOSuccessfully()
         {
             // Arrange

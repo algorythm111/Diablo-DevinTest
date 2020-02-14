@@ -14,7 +14,7 @@ namespace EM.Tests.SecurityTests
     public class TokenTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CopiedTokenTest()
         {
             var helper = new TokenGenerator(Database);
@@ -40,7 +40,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void LoginTest()
         {
             var loginData = new TokenGenerator(Database).GenerateAll();
@@ -50,7 +50,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RefreshTokenTest()
         {
             var helper = new TokenGenerator(Database);

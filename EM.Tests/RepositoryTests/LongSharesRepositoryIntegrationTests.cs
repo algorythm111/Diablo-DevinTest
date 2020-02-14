@@ -11,8 +11,8 @@ namespace EM.Tests.RepositoryTests
 {
     public class LongSharesRepositoryIntegrationTests : BaseTest
     {
-        [Fact(Skip = "Dev Test")]
-        [Trait("Category", "Dev Test")]
+        [Fact(Skip = "DevTest")]
+        [Trait("TestCategory", "DevTest")]
         public void CancelOrderLiveDbDevTest()
         {
             decimal orderId = 1072457;
@@ -25,8 +25,8 @@ namespace EM.Tests.RepositoryTests
             Assert.True(result.Successful);
         }
 
-        [Fact(Skip = "Dev Test")]
-        [Trait("Category", "Dev Test")]
+        [Fact(Skip = "DevTest")]
+        [Trait("TestCategory", "DevTest")]
         public void ChangeLimitOrderLiveDbDevTest()
         {
             decimal orderId = 1072458;

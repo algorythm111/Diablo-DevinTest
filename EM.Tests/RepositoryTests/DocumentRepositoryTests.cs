@@ -15,14 +15,14 @@ namespace EM.Tests.RepositoryTests
 
         #region document queries
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
 		public void GetDocumentList()
         {
             var documents = DocumentRepository.GetAllDocuments(companyId);
             Assert.NotEmpty(documents);
         }
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
 		public void SearchDocumentListByTypeGrant()
         {
             var documents = DocumentRepository.GetDocumentList(companyId, linkedTo: "grant");
@@ -30,7 +30,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchDocumentListByTypeExercise()
         {
             var documents = DocumentRepository.GetDocumentList(companyId, linkedTo: "exercise");
@@ -38,7 +38,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchDocumentListByLinkDescription()
         {
             var documents = DocumentRepository.GetDocumentList(companyId, linkDescription: "ant");
@@ -46,7 +46,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchDocumentListByLinkDescription2()
         {
             var documents = DocumentRepository.GetDocumentList(companyId, linkDescription: "award");
@@ -54,7 +54,7 @@ namespace EM.Tests.RepositoryTests
         }
 		
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchDocumentListByDocumentName()
         {
             var documents = DocumentRepository.GetDocumentList(companyId, documentName: "test");
@@ -63,7 +63,7 @@ namespace EM.Tests.RepositoryTests
 
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchDocumentListByTypeAndDocumentName()
         {
             var documents = DocumentRepository.GetDocumentList(companyId, linkedTo: "grant", documentName: "test");
@@ -71,7 +71,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
 		public void GetDocumentById()
         {
             var docId = DocumentRepository.GetAllDocuments(companyId).First().Id;
@@ -83,7 +83,7 @@ namespace EM.Tests.RepositoryTests
 
         #region DOCUMENT LINKS
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
 		public void GetDocumentParticipants()
         {
             int docId = 0;
@@ -104,7 +104,7 @@ namespace EM.Tests.RepositoryTests
         }
 
 		[Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
 		public void GetDocumentGrants()
         {
             int docId = 0;
@@ -126,7 +126,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetDocumentAwards()
         {
             int docId = 0;
@@ -148,7 +148,7 @@ namespace EM.Tests.RepositoryTests
         }
 
 		[Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
 		public void GetDocumentExercises()
         {
             int docId = 0;
@@ -170,7 +170,7 @@ namespace EM.Tests.RepositoryTests
         }
 		
 		[Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
 		public void GetDocumentSecurityIssues()
         {
             var docId = 63262;
@@ -179,7 +179,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetDocumentSecurities()
         {
             var docId = 63262;
@@ -190,7 +190,7 @@ namespace EM.Tests.RepositoryTests
 
         #region document options (categories, plans, grant pkg, etc)
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
 		public void GetCategories()
         {
             var categories = DocumentRepository.GetAvailableCategories();
@@ -198,7 +198,7 @@ namespace EM.Tests.RepositoryTests
         }
 
 		[Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetGrantPackageCodes()
         {
             var pkgCodes = DocumentRepository.GetAvailableGrantPackageCodes(companyId);
@@ -206,7 +206,7 @@ namespace EM.Tests.RepositoryTests
         }
 		
 		[Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
 		public void GetExercisePackageCodes()
         {
             var pkgcodes = DocumentRepository.GetAvailableExercisePackageCodes(companyId);
@@ -215,7 +215,7 @@ namespace EM.Tests.RepositoryTests
 
         
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetDocumentListABCC()
         {
             companyId = 106371;
@@ -224,7 +224,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEmpty(documents);
         }
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SearchDocumentListByTypeGrantABCC()
         {
             companyId = 106371;
@@ -233,7 +233,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPlans()
         {
             var plans = DocumentRepository.GetAvailablePlans(companyId);
@@ -241,7 +241,7 @@ namespace EM.Tests.RepositoryTests
         }
 
 		[Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
 		public void GetAvailableOptions()
         {
             var options = DocumentRepository.GetAvailableOptions(companyId);

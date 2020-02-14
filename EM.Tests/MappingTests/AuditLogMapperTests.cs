@@ -13,8 +13,8 @@ namespace EM.Tests.MappingTests
             AutoMapperConfiguration.Configure();
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         private void AuditTabCountMappingTest()
         {
             var bo = new AuditTabCount {NodeId = 2, Count = 50};

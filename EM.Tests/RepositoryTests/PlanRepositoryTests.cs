@@ -16,7 +16,7 @@ namespace EM.Tests.RepositoryTests
     public class PlanRepositoryTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPlanListTest()
         {
             int companyId = 106371; // abcc
@@ -33,8 +33,8 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-        [Fact]
-        [Trait("Category", "Integration Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPlanTest()
         {
             int companyId = 106371; // abcc sample
@@ -62,7 +62,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPlanGrantNamingRulesTest()
         {
             int companyId = 153774; // QA-Diablo Unit Test Only
@@ -79,7 +79,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPlanProvisionsTest()
         {
             int companyId = 153774; // QA-Diablo Unit Test Only
@@ -98,7 +98,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetFairMarketValueDefinitionsTest()
         {
             int companyId = 106371; // abcc sample
@@ -112,7 +112,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetRoundingRuleDefinitionsTest()
         {
             int companyId = 106371; // abcc sample
@@ -125,7 +125,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPlanTaxPaymentConfigurationsTest()
         {
             //int companyId = 100943; // abc sample
@@ -155,7 +155,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPlanDividendEquivalentConfigurationsTest()
         {
             //TODO - stage data for testing 
@@ -173,7 +173,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPlanTerminationConfigurationsTest()
         {
             //TODO - stage data for testing 
@@ -192,7 +192,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPlanExercisePaymentShareElectionConfigurationsTest()
         {
             //TODO - stage data for testing 
@@ -208,7 +208,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPlanReserveShareParametersTest()
         {
             //TODO - stage data for testing 
@@ -225,7 +225,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPlanReserveSharesTest()
         {
             //TODO - stage data for testing 
@@ -239,7 +239,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdatePlanDontBreakAnythingTest()
         {
             // using an existing plan that SHOULD NOT BE CHANGED BY OTHER TESTS
@@ -406,7 +406,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreatePlanTest()
         {
             var setup = new SessionScaffolder();
@@ -541,7 +541,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetFactoredSharesTest()
         {
             //int companyId = 106371; // abcc sample

@@ -61,8 +61,8 @@ namespace EM.Tests.APIControllerTests
 
         #region unit tests
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public async Task CanCreateSeedCapitalIssuancePaymentResource()
         {
             // Arrange
@@ -90,7 +90,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public async Task CanCreateSeedCapitalResource()
         {
             // Arrange
@@ -125,7 +125,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [Description("Verifies that we can get a calculated accrued interest amount from the " +
                      "SeedCapitalController.CalculateAccruedInterest action method (not that the result is" +
                      "necessarily correct; use ConversionCalculatorTests for that)")]
@@ -184,7 +184,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public async Task CanGetSeedCapitalResourcesByCompany()
         {
             // Arrange
@@ -217,7 +217,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public async Task CanGetSeedCapitalOptions()
         {
             // Arrange
@@ -250,7 +250,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public async Task CanGetSeedCapitalTransactionsList()
         {
             // Arrange
@@ -288,7 +288,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public async Task CanGetSingleSeedCapitalResource()
         {
             // Arrange
@@ -314,7 +314,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public async Task CannotCreateSeedCapitalPaymentResourceWhenInvalid()
         {
             // Arrange
@@ -347,8 +347,8 @@ namespace EM.Tests.APIControllerTests
             Assert.False(result.CreatedIds.Any());
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public async Task CannotCreateSeedCapitalResourceWhenInvalid()
         {
             // Arrange
@@ -384,7 +384,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public async Task NotFoundResultIsReturnedForNonExistentResource()
         {
             // Arrange

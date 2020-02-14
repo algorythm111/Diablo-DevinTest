@@ -12,7 +12,7 @@ namespace EM.Tests.RepositoryTests
     public class TaxRepositoryTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetTaxWithholdingsTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -27,7 +27,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetTaxItemsTest()
         {
             int companyId = 106371; // ABCC
@@ -38,7 +38,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetTaxEventsByAwardTest()
         {
             int companyId = 106371; // abcc
@@ -75,7 +75,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetTaxItemTransactionTypesTest()
         {
             var taxItemTransactionTypes = TaxRepository.GetTaxItemTransactionTypes();
@@ -83,7 +83,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetTaxItemDetailsTest()
         {
             var companyId = 106371;
@@ -98,7 +98,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateTaxItemTest()
         {
             var taxItem = new TaxItem();
@@ -145,7 +145,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteTaxItemTest()
         {
             var taxItem = new TaxItem();
@@ -176,8 +176,8 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact]
-        [Trait("Category", "Integration Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetTaxItemTransactionsTest()
         {
             var transactions = TaxRepository.GetTaxItemTransactions(106371);
@@ -202,7 +202,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void SaveTaxItemTransactionTest()
         {
             var taxItem = new TaxItem();

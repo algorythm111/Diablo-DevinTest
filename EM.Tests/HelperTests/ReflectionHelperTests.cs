@@ -9,7 +9,7 @@ namespace EM.Tests.HelperTests
     public class ReflectionHelperTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetPropertyValueTest()
         {
             var award = new AwardAndOption()

@@ -11,7 +11,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
     {
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestDisplayName()
         {
             int companyId = 106371; // ABCC
@@ -22,7 +22,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestEqhCode()
         {
             int companyId = 106371; // ABCC
@@ -33,7 +33,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestCertificateNumber()
         {
             int companyId = 106371; // ABCC
@@ -44,7 +44,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestIssueType()
         {
             int companyId = 106371; // ABCC
@@ -55,7 +55,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestIssueDate()
         {
             int companyId = 106371; // ABCC
@@ -66,7 +66,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestSharePrice()
         {
             int companyId = 106371; // ABCC
@@ -77,7 +77,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestSharesIssued()
         {
             int companyId = 106371; // ABCC
@@ -88,7 +88,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestSecurityName()
         {
             int companyId = 106371; // ABCC
@@ -99,7 +99,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestIssueStatus()
         {
             int companyId = 106371; // ABCC
