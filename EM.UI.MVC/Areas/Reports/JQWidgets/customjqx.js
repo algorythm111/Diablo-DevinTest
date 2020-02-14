@@ -11773,7 +11773,7 @@ var subModuleJ = (function (jqxGrid, window) {
                     v = parseFloat(value, 10);
                     edVal = v.toExponential(newObj.fd_drpDecimal);
                 } else {
-                    v = value ? parseFloat(value.replace(/,/g, '')) : '';
+                    v = value ? parseFloat(value.replace(/,/g, '')) : 0;
                     edVal = v.toExponential(newObj.fd_drpDecimal);
                 }
             } else {
