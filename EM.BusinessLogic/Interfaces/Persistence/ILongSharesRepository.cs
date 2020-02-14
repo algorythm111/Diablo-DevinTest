@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId);
         List<LongSharesLot> GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId);
         LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId);
-        bool UpdateLots(decimal companyId, List<decimal> lotIds);
+        bool CompleteSoldLongShareSales(decimal companyId, List<decimal> lotIds);
         ISaveResult CreateSharesDepositRequest(int companyId, List<int> lotIds);
         IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId);
         void CheckOrderAndUpdateSaleStatus();

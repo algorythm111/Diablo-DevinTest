@@ -48,7 +48,7 @@ namespace EM.Entities.Repositories.Infrastructure
         {
             foreach (var keyValue in CompanyLots)
             {
-                BackgroundJob.Enqueue<ILongSharesRepository>(r => r.UpdateLots(keyValue.Key, keyValue.Value));
+                BackgroundJob.Enqueue<ILongSharesRepository>(r => r.CompleteSoldLongShareSales(keyValue.Key, keyValue.Value));
             }
         }
     }
