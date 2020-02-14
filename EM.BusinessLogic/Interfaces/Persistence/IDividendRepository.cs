@@ -33,6 +33,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteDividendEquivalentTransaction(int dividendEquivId);
         ISaveResult DeleteDividendTransaction(int divTransactionId);
 
-        List<DeuCancellation> GetDeuDetailsForCancellations(int awardId, DateTime asOfDate);
+        List<DeuCancellation> GetDeuDetailsForCancellations(int awardId, DateTime asOfDate, int companyId);
     }
 }
