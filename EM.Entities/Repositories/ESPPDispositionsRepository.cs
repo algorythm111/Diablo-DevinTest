@@ -474,86 +474,98 @@ namespace EM.Entities.Repositories
 
         public ISaveResult SaveEsppDisposition(int userId, ESPPDisposition disposition)
         {
-            return PersistDisposition(userId, disposition, disposition.Id == 0);
-        }
-
-        public ISaveResult PersistDisposition(int userId, ESPPDisposition disp, bool createNew)
-        {
-            var result = new SaveResult();
+            ISaveResult result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
             {
-                ESPP_DISPOSITIONS entity;
-                var translator = new ESPPEnumTranslator();
-
-                if (createNew)
+                result = PersistDispositionNoTransaction(userId, disposition, disposition.Id == 0);
+                if (result == null || !result.Successful)
                 {
-                    entity = new ESPP_DISPOSITIONS();
-                    context.ESPP_DISPOSITIONS.Add(entity);
-                    var key = context.Database.SqlQuery<int>("SELECT SEQ_ESPP_DISPOSITION.NEXTVAL FROM DUAL").FirstOrDefault();
-                    var seqNr = context.Database.SqlQuery<int>("SELECT SEQ_ESPP_DISPO_SEQNR.NEXTVAL FROM DUAL").FirstOrDefault();
-                    entity.DISPOSITIONID = key;
-                    disp.Id = key;
-                    entity.SEQUENCENR = seqNr;
-                    result.CreatedIds.Add(key);
+                    trans.Rollback();
                 }
                 else
                 {
-                    entity = context.ESPP_DISPOSITIONS.FirstOrDefault(x => x.DISPOSITIONID == disp.DispositionId);
+                    trans.Commit();
                 }
+            }
+            return result;
+        }
 
-                if (entity == null)
-                {
-                    result.Errors.Add("Unable to find the disposition to update");
-                    return result;
-                }
-                entity.LASTMODDATETIME = DateTime.Now;
-                entity.LASTMODUSERID = userId;
-                entity.DISPOSITIONNUMBER = disp.DispositionNumber;
-                entity.DISPOSITIONTYPE = translator.TranslateEsppDispositionType(disp.DispositionType);
-                entity.DISPOSITIONDATE = disp.DispositionDate;
-                entity.NRSHARES = disp.Shares;
-                entity.SALEPRICE = disp.DispositionPrice;
-                entity.SHIPPINGANDHANDLING = disp.ShippingAndHandling;
-                entity.BROKERFEES = disp.BrokerFees;
-                entity.TRANSACTIONFEES = disp.TransactionFees;
-                entity.SECFEE = disp.SecFee;
-                entity.FEESPAID = disp.FeesPaid;
-                entity.COMMISSION = disp.Commission;
-                entity.EQUITYHOLDERID = disp.EquityHolder.Id;
+        public ISaveResult SaveEsppDispositionNoTransaction(int userId, ESPPDisposition disposition)
+        {
+            return PersistDispositionNoTransaction(userId, disposition, disposition.Id == 0);
+        }
 
-                if (createNew)
-                {
-                    try
-                    {
-                        result.RecordsChanged += context.SaveChanges();
-                    }
-                    catch (Exception ex)
-                    {
-                        trans.Rollback();
-                        result.Errors.Add("There was an issue saving the ESPP Disposition.");
-                        Log.Error("There was an error saving the ESPP Disposition", ex);
-                        return result;
-                    }
-                }
+        public ISaveResult PersistDispositionNoTransaction(int userId, ESPPDisposition disp, bool createNew)
+        {
+            var result = new SaveResult();
 
+            ESPP_DISPOSITIONS entity;
+            var translator = new ESPPEnumTranslator();
+
+            if (createNew)
+            {
+                entity = new ESPP_DISPOSITIONS();
+                context.ESPP_DISPOSITIONS.Add(entity);
+                var key = context.Database.SqlQuery<int>("SELECT SEQ_ESPP_DISPOSITION.NEXTVAL FROM DUAL").FirstOrDefault();
+                var seqNr = context.Database.SqlQuery<int>("SELECT SEQ_ESPP_DISPO_SEQNR.NEXTVAL FROM DUAL").FirstOrDefault();
+                entity.DISPOSITIONID = key;
+                disp.Id = key;
+                entity.SEQUENCENR = seqNr;
+                result.CreatedIds.Add(key);
+            }
+            else
+            {
+                entity = context.ESPP_DISPOSITIONS.FirstOrDefault(x => x.DISPOSITIONID == disp.DispositionId);
+            }
+
+            if (entity == null)
+            {
+                result.Errors.Add("Unable to find the disposition to update");
+                return result;
+            }
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.LASTMODUSERID = userId;
+            entity.DISPOSITIONNUMBER = disp.DispositionNumber;
+            entity.DISPOSITIONTYPE = translator.TranslateEsppDispositionType(disp.DispositionType);
+            entity.DISPOSITIONDATE = disp.DispositionDate;
+            entity.NRSHARES = disp.Shares;
+            entity.SALEPRICE = disp.DispositionPrice;
+            entity.SHIPPINGANDHANDLING = disp.ShippingAndHandling;
+            entity.BROKERFEES = disp.BrokerFees;
+            entity.TRANSACTIONFEES = disp.TransactionFees;
+            entity.SECFEE = disp.SecFee;
+            entity.FEESPAID = disp.FeesPaid;
+            entity.COMMISSION = disp.Commission;
+            entity.EQUITYHOLDERID = disp.EquityHolder.Id;
+
+            if (createNew)
+            {
                 try
                 {
-                    UpdateDispositionPurchaseLot(disp.Id, disp.DispositionPurchaseLots, disp.DispositionPrice, disp.DispositionDate, translator.TranslateEsppDispositionType(disp.DispositionType), userId);
                     result.RecordsChanged += context.SaveChanges();
-                    trans.Commit();
-                    result.CreatedIds.Add(entity.DISPOSITIONID.ToInt());
                 }
                 catch (Exception ex)
                 {
-                    trans.Rollback();
-                    result.Errors.Add("Database error while saving ESPP disposition purchase lots.");
-                    Log.Error("There was an error saving the ESPP disposition purchase lots", ex);
+                    result.Errors.Add("There was an issue saving the ESPP Disposition.");
+                    Log.Error("There was an error saving the ESPP Disposition", ex);
                     return result;
                 }
+            }
 
+            try
+            {
+                UpdateDispositionPurchaseLot(disp.Id, disp.DispositionPurchaseLots, disp.DispositionPrice, disp.DispositionDate, translator.TranslateEsppDispositionType(disp.DispositionType), userId);
+                result.RecordsChanged += context.SaveChanges();
+                result.CreatedIds.Add(entity.DISPOSITIONID.ToInt());
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add("Database error while saving ESPP disposition purchase lots.");
+                Log.Error("There was an error saving the ESPP disposition purchase lots", ex);
                 return result;
             }
-         
+
+            return result;
         }
 
         public ISaveResult UpdateDispositionPurchaseLot(int userId, ESPPDispositionPurchaseLot dispPurchLot)

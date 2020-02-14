@@ -13,6 +13,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ESPPDispositionShallow> GetEsppDispositionsByEquityHolderIdShallow(int companyId, int equityHolderId);
         ESPPDisposition GetEsppDisposition(int companyId, int dispositionId);
         ISaveResult SaveEsppDisposition(int userId, ESPPDisposition disposition);
+        ISaveResult SaveEsppDispositionNoTransaction(int userId, ESPPDisposition disposition);
         ISaveResult DeleteEsppDisposition(int esppDispositionId);
         ISaveResult ExportAllDispositions(int companyId);
         List<ESPPDispositionPurchaseLot> GetPurchaseLots(int companyId, decimal eqhId, DateTime dispositionDt, int? dispositionId);
