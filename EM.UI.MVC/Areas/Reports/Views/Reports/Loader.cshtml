@@ -1,160 +1,20 @@
-﻿
+﻿@using System.Configuration
+@using System.Web.Optimization
+@using EM.UI.MVC.Helpers
+@{
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
+}
 <!DOCTYPE html>
 
 <html>
 <head>
     <meta name="viewport" content="width=device-width" />
     <meta charset="utf-8" />
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
     <title></title>
-    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="icon" type="image/ico" href="@Url.Content("~/content/favicon.ico")" />
-    <link rel="icon" href="@Url.Content("~/content/favicon.ico")" />
-    <link href="~/Areas/Reports/jQWidgets/styles/jqx.base.css?823" rel="stylesheet" />
-    <link href="~/Areas/Reports/jQWidgets/styles/jqx.light.css?823" rel="stylesheet" />
-    <style type="text/css">
-        .report-table {
-            font-size: 12px;
-        }
-
-        .printable {
-            display: none;
-        }
-
-        h6.title-date {
-            font-size: 12px;
-            margin-left: 0px;
-        }
-
-        h6.title-report-code {
-            font-size: 12px;
-            margin-right: 0px;
-            padding: 2px 15px 2px 15px;
-        }
-
-        h6.title-error {
-            font-size: 10px;
-            font-weight: bold;
-            text-align: center;
-        }
-
-        h6.title-parameters {
-            font-size: 12px;
-            text-align: center;
-            padding: 0px 15px 0px 15px;
-        }
-
-        h3.company {
-            font-size: 16px;
-            font-weight: bold;
-            text-align: center;
-            padding: 0px 15px 0px 15px;
-        }
-
-
-
-        .modal-title {
-            line-height: 1.0;
-        }
-
-        body {
-            width: 100%;
-        }
-
-            body .report-table table.table-condensed table.table-condensed {
-                white-space: normal;
-                line-height: normal;
-                text-align: start;
-            }
-
-
-            body .report-table table.table-condensed > tbody > tr > td,
-            body .report-table table.table-condensed > tbody > tr > th,
-            body .report-table table.table-condensed > thead > tr > td,
-            body .report-table table.table-condensed > thead > tr > th {
-                padding: 2px;
-                line-height: normal;
-            }
-
-        .table-striped > tbody > tr:nth-of-type(even) {
-            background-color: #eee;
-        }
-
-        body .report-table table tbody tr.is-summary {
-            background-color: white;
-            font-weight: bold;
-            border-bottom: 13px solid white;
-        }
-
-        body .report-table table.table-condensed > tbody > tr > td {
-            border-top: none;
-            font-size: 10px;
-        }
-
-        body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
-            border-top: 1px solid black;
-        }
-
-        body .report-table table.table-condensed > thead > tr > th {
-            background-color: #ccc;
-            color: black;
-            border-top: 1px solid black !important;
-            border-bottom: 1px solid black;
-            vertical-align: middle;
-            font-size: 10px;
-        }
-
-        body .report-table table.table-condensed > tbody > tr.is-summary > td {
-            border-top: 1px solid black;
-        }
-
-            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
-                border: none;
-            }
-
-        body #errorMsgs {
-            display: none;
-        }
-
-        .report-table-header {
-            font-size: 12px;
-        }
-
-        .btn-primary,
-        .btn-primary:focus,
-        .btn-primary:visited {
-            color: #fff;
-            background-color: #FF7130 !important;
-            border-color: #ff6017 !important;
-        }
-
-            .btn-primary:hover, .btn-primary:active {
-                color: #fff;
-                background-color: #fc4f00 !important;
-                border-color: #d84400 !important;
-            }
-
-        div#soaControls .form-control, div#soaControls .btn {
-            font: 12px/16px 'Source Sans Pro', tahoma, verdana, arial, sans-serif;
-        }
-
-        .jqx-grid-column-header {
-            font-weight: bold !important;
-        }
-
-            .jqx-grid-column-header a:link, .jqx-grid-column-header a:visited {
-                line-height: 12px !important;
-                white-space: pre-wrap !important;
-            }
-    </style>
-
-    <link href="~/Areas/Reports/jQWidgets/customCSS.css?823" rel="stylesheet" />
-
+    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
+    @Styles.Render("~/Areas/Reports/JQWidgets/styles/css")
 </head>
 <body class='defaultgrid'>
-    <!-- Modal -->
     <div class="modal fade" id="save-report-modal" tabindex="-1" role="dialog" aria-labelledby="save-report-modal-label">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -218,43 +78,137 @@
         </div>
     </div>
 
+    @*Customize Columns popup*@
+    <div style="visibility: hidden;" id="jqxWidgetpopup">
+        <div id="dc_window">
+            <div>Customize Columns</div>
+            <div class="window-content">
+                <div class="showColBox" style="float: left;">
+                    <label class="lbl_controls">Hidden Columns</label>
+                    <div style="margin-top: 0px" id="dc_lbHiddenCols"></div>
+                </div>
+                <div style="float: left; margin-top: 150px;">
+                    <div style="margin: 8px">
+                        <input type="button" id="dc_btnAdd" value="Add &rarr;" />
+                    </div>
+                    <div style="margin: 8px">
+                        <input type="button" id="dc_btnRemove" value="&larr; Remove" />
+                    </div>
+                </div>
+                <div class="showColBox" style="float: left;">
+                    <label class="lbl_controls">Selected Columns</label>
+                    <div style="margin-top: 0px" id="dc_lbSelectedCols"></div>
+                </div>
+                <div>
+                    <div style="float: left; margin-top: 15px; margin-bottom: 15px;">
+                        <input type="button" id="dc_btnReset" value="Reset" />
+                    </div>
+                    <div style="float: right; margin-top: 15px; margin-bottom: 15px;">
+                        <input type="button" id="dc_btnOk" value="OK" style="margin-right: 10px" />
+                        <input type="button" id="dc_btnCancel" value="Cancel" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @*Sorting and Grouping popup*@
+    <div style="display: none;" id="jqxsortinggroupingpopup">
+        <div id="divsortingpopup">
+            <div>Sorting & Grouping</div>
+            <div>
+                <form style="overflow:hidden;" id="divstatictimecontrols"></form>
+                <div style="width:100%;">
+                    <div style="padding:15px 0px; text-align:center">
+                        <a href="#" style="font-weight:bold;" id="hrefAddsort">Add More</a>
+                    </div>
+                    <div style="float:left; margin-top:10px; margin-bottom:10px;">
+                        <input type="button" id="btngroupingClear" value="Clear" style="margin-right: 10px" />
+                    </div>
+                    <div style="float:right; margin-top:10px; margin-bottom:10px;">
+                        <input type="button" id="btngroupingOk" value="OK" style="margin-right: 10px" />
+                        <input type="button" id="btngroupingCancel" value="Cancel" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @*Edit Grand Total popup*@
+    <div style="display: none;" id="gt_jqxgrandtotalpopup">
+        <div id="gt_divstylepopup">
+            <div>
+                <!--img width="14" height="14" src="./styles/images/help.png" alt="" /--> Grand Total
+            </div>
+            <div class="sty_popbox">
+                <div id="gt_div3">
+                    <div class="sty_font_size" id="gt_div0">
+                        <div class="sty_font_label"><input type="text" class="" id="gt_name_input" /></div>
+                    </div>
+                    <div class="sty_font_size" id="gt_div4">
+                        <div class="sty_font_label">
+                            <div>Font:</div>
+                            <div>
+                                <div id="gt_jqxfontdropdown" style="float:left;"></div>
+                                <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontName" value="Default" /></div>
+                            </div>
+                        </div>
+                        <div class="sty_font_ctrl">
+                            <div>Size:</div>
+                            <div>
+                                <div id="gt_jqxsizedropdown" style="float:left;"></div>
+                                <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontSize" value="Default" /></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sty_font_size" id="gt_div1">
+                        <div class="sty_colorpicker">
+                            <div>Font Color:</div>
+                            <div>
+                                <div id="gt_fontdropDownButton" style="float:left;">
+                                    <div style="padding: 3px;z-index:3500;">
+                                        <div id="gt_jqxfontcolor"></div>
+                                    </div>
+                                </div>
+                                <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoFontColor" value="Default" /></div>
+                            </div>
+                        </div>
+                        <div class="sty_colorpicker side_r">
+                            <div>Background Color:</div>
+                            <div>
+                                <div id="gt_backcdropDownButton" style="float:left;">
+                                    <div style="padding: 3px;z-index:3500;">
+                                        <div id="gt_jqxbackgroundcolor"></div>
+                                    </div>
+                                </div>
+                                <div style="float:left;"> <input type="button" class="secButton rightButton" id="gt_btnSetAutoBackColor" value="Default" /></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sty_font_size">
+                        <div class="sty_bold_box">
+                            <div> <input type="button" class="btnSquare" id="gt_btnBold" value="B" /> <input type="button" class="btnSquare" id="gt_btnItalic" value="I" /> <input type="button" class="btnSquare" id="gt_btnunderline" value="U" /></div>
+                        </div>
+                    </div>
+                    <div class="sty_font_size">
+                        <div class="sty_preview_box">
+                            <div>
+                                <div id="gt_divpreviewtext">Preview</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sty_font_size">
+                        <div style="float:right; margin-top:10px; margin-bottom:10px;">
+                            <div> <input type="button" id="gt_btnokstyle" value="OK" style="margin-right: 10px" /> <input type="button" id="gt_btncancelstyle" value="Cancel" /></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     @*Javascript files reference for interactive report*@
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jquery-3.3.1.min.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcore.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdata.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxbuttons.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxscrollbar.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxmenu.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxpanel.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcheckbox.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxlistbox.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdropdownlist.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxradiobutton.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxeditor.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.js??823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.columnsresize.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.columnsreorder.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.sort.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.pager.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.selection.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.edit.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.filter.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.storage.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxcolorpicker.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxwindow.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxdropdownbutton.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxvalidator.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxwindow.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxinput.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxtextarea.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jquery.dform-1.1.0.min.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.aggregates.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/jqxinitilization.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/customjqx.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/jqxgrid.grouping.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/moment.min.js"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/gateway.js?823"></script>
-    <script type="text/javascript" src="~/Areas/Reports/jQWidgets/scripts/bootstrap.min.js"></script>
+    @Scripts.Render("~/bundles/js/Reports/JQWidgets/")
 
     <script type="text/javascript">
         function linkReport(reportCodeLinked, value, valueId, rowIndex) {
@@ -539,6 +493,34 @@
         var saveCount = 0;
         var path;
 
+        var unsavedHandler = (function() {
+            var _state = null;
+            var _unsaved = function() {
+                var stateObj = CustomJQX.getCustomSaveStateObj();
+                var state = JSON.stringify(stateObj);
+                return _state !== state;
+            }
+            var _init = function () {
+                _reset();
+
+                function unloadPage() {
+                    if (_unsaved()) {
+                        return "You have unsaved changes on this page.";
+                    }
+                }
+                // window.onbeforeunload = unloadPage;
+                $(window).bind("beforeunload", unloadPage);
+            }
+
+            var _reset = function() {
+                var stateObj = CustomJQX.getCustomSaveStateObj();
+                 _state = JSON.stringify(stateObj);
+            }
+            return {
+                init: function() { _init() },
+                reset: function() { _reset() },
+            }
+        })();
 
         var interactiveReport = (function () {
             var vm = {};
@@ -619,8 +601,7 @@
                     customInteractiveReport.reportCode = vm.reportUserCode;
                     customInteractiveReport.reportTitle = vm.reportTitle;
                 }
-                function success()
-                {
+                function success() {
                     vm.clearAlerts();
                     alert.type = "success";
                     alert.message = "Custom report saved successfully";
@@ -634,9 +615,9 @@
                     if (createNew) {
                         vm.isChangeReportUserCode = true;
                     }
+                    unsavedHandler.reset();
                 }
-                function error()
-                {
+                function error() {
                     vm.clearAlerts();
                     alert.type = "danger";
                     alert.message = "There was an error in saving the custom report.  Please try saving again";
@@ -651,8 +632,8 @@
                 vm.computedColumnCtrls = ctrls;
                 defination.ReportCode = vm.reportCode;
 
-                function success(data)
-                {
+                function success(data) {
+                    $('.modalbox').hide();
                     var newCols = JSON.parse(data);
                     if (newCols != null && newCols.Successful == true) {
                         CustomJQX.updateDataSource(newCols, vm.computedColumnCtrls);
@@ -666,8 +647,8 @@
                         vm.addAlert(alert);
                     }
                 }
-                function error(error)
-                {
+                function error(error) {
+                    $('.modalbox').hide();
                     vm.clearAlerts();
                     alert.type = "danger";
                     alert.message = error;
@@ -682,8 +663,7 @@
 
                 defination.ReportCode = vm.reportCode;
 
-                function success(data)
-                {
+                function success(data) {
                     $('.modalbox').hide();
                     // CustomJQX.showhideLoader();
                     if (data.toLowerCase().indexOf('true') > -1) {
@@ -706,8 +686,7 @@
                         //}, 5000);
                     }
                 }
-                function error(error)
-                {
+                function error(error) {
                     $('.modalbox').hide();
                     //  CustomJQX.showhideLoader();
                     vm.clearAlerts();
@@ -725,13 +704,11 @@
                 var sendbackctrl = ctrl;
                 defination.ReportCode = vm.reportCode;
 
-                function success(data)
-                {
+                function success(data) {
                     var retStatus = JSON.parse(data);
                     CustomJQX.callDeleteAction(sendbackctrl, retStatus, true);
                 }
-                function error(error)
-                {
+                function error(error) {
                     CustomJQX.callDeleteAction(sendbackctrl, 'failed', true);
                     vm.clearAlerts();
                     alert.type = "danger";
@@ -747,13 +724,11 @@
                 var currTime = new Date();
                 if (getNextUpdateTime() <= currTime) {
 
-                    function success(data)
-                    {
+                    function success(data) {
                         vm.lastTimeUpdate = currTime;
                         console.log("Session time is updated");
                     }
-                    function error(error)
-                    {
+                    function error(error) {
                         vm.clearAlerts();
                         vm.isKeepAlive = false;
                         alert.type = "danger";
@@ -773,8 +748,7 @@
 
                 if (isDeleted) {
                     //me.reportService.deleteReport(me.reportCode)
-                    function success(data)
-                    {
+                    function success(data) {
                         vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = "Report Deleted.  Close After 5 Seconds";
@@ -784,8 +758,7 @@
                             window.close();
                         }, 5000);
                     }
-                    function error(error)
-                    {
+                    function error(error) {
                         vm.clearAlerts();
                         alert.type = "danger";
                         alert.message = "Report no deleted";
@@ -820,20 +793,13 @@
                     container.innerHTML = "";
             };
 
-            vm.logTimeStart = function () {
-                console.log('Start report intiization : ' + new Date().toLocaleString());
-            }
-            vm.logTimeEnd = function () {
-                console.log('End report intiization : ' + new Date().toLocaleString());
+            vm.clearData = function () {
+                localStorage.removeItem("InteractiveReport-Construct");
+                if (window.opener && window.opener.constructObj)
+                    delete window.opener.constructObj;
             }
 
             return {
-                logTimeStart: function () {
-                    return vm.logTimeStart();
-                },
-                logTimeEnd: function () {
-                    return vm.logTimeEnd();
-                },
                 clearAlerts: function () {
                     vm.clearAlerts();
                 },
@@ -931,6 +897,7 @@
                         }
                         saveReportToDB(createNew);
                         vm.saveCount = vm.saveCount + 1;
+                        vm.clearData();
                     }
                     else {
                         vm.clearAlerts();
@@ -940,13 +907,14 @@
                     }
 
                 },
-                init: function () {
-                    vm.reportData = rptDefination;
+                init: function (data) {
+                    vm.reportData = data;
                     vm.clearAlerts();
-                    vm.logTimeStart();
+
+                    console.time('Report Initialization');
 
                     try {
-                        if (rptDefination.ReportData == null || rptDefination.ReportData == undefined) {
+                        if (vm.reportData.ReportData == null || vm.reportData.ReportData == undefined) {
                             $('.modalbox').hide();
                             $('#jqxWidget').remove();
                             $('#rptFooter').remove();
@@ -954,16 +922,17 @@
                             $('#errors').html('<h3 class="errorhandle">This report has no data.</h3>');
                         }
                         else
-                            CustomJQX.initReport({ data: rptDefination });
+                            CustomJQX.initReport({ data: vm.reportData });
                     }
                     catch (e) {
+                        console.log(e);
                         $('.modalbox').hide();
                         $('#jqxWidget').remove();
                         $('img').remove();
                         $('#errors').html('<h3 class="errorhandle">Something went wrong!! Please try again...</h3>');
                     }
 
-                    vm.logTimeEnd();
+                    console.timeEnd('Report Initialization');
                 },
                 generateComputedColumn: function (def, ctrls) {
                     generateComputedColumn(def, ctrls);
@@ -1093,8 +1062,24 @@
 
         })();
 
-                                                                // interactiveReport.checkReportAvailability();
+        // interactiveReport.checkReportAvailability();
 
+    </script>
+    <script type="text/javascript">
+        (function () {
+            var lsConstructObj = localStorage.getItem("InteractiveReport-Construct");
+            if (lsConstructObj) {
+                lsConstructObj = JSON.parse(lsConstructObj);
+            }
+            var constructObj = window.opener && window.opener.constructObj ? window.opener.constructObj : undefined;
+            if (constructObj) {
+                localStorage.setItem("InteractiveReport-Construct", JSON.stringify(constructObj));
+            }
+            var currentConstructObj = !!constructObj ? constructObj : !!lsConstructObj ? lsConstructObj : {};
+
+            interactiveReport.construct(currentConstructObj.data, currentConstructObj.token, currentConstructObj.url, currentConstructObj.computedColumnUrl, currentConstructObj.deleteCustomColumnUrl, currentConstructObj.validationUrl, currentConstructObj.subcategories);
+            interactiveReport.init(currentConstructObj.data);
+        })();
     </script>
 </body>
 </html>

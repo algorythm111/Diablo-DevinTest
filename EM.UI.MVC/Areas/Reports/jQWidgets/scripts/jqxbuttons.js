@@ -527,29 +527,29 @@ License: https://jqwidgets.com/license/
 
             that.addHandler(document, 'mouseup.button' + that.element.id, that.mouseupfunc);
 
-            try {
-                if (document.referrer != "" || window.frameElement) {
-                    if (window.top != null && window.top != window.that) {
-                        var parentLocation = '';
-                        if (window.parent && document.referrer) {
-                            parentLocation = document.referrer;
-                        }
+            //try {
+            //    if (document.referrer != "" || window.frameElement) {
+            //        if (window.top != null && window.top != window.that) {
+            //            var parentLocation = '';
+            //            if (window.parent && document.referrer) {
+            //                parentLocation = document.referrer;
+            //            }
 
-                        if (parentLocation.indexOf(document.location.host) != -1) {
-                            var eventHandle = function (event) {
-                                that.isPressed = false;
-                                that.refresh();
-                            };
+            //            if (parentLocation.indexOf(document.location.host) != -1) {
+            //                var eventHandle = function (event) {
+            //                    that.isPressed = false;
+            //                    that.refresh();
+            //                };
 
-                            if (window.top.document) {
-                                that.addHandler($(window.top.document), 'mouseup', eventHandle);
-                            }
-                        }
-                    }
-                }
-            }
-            catch (error) {
-            }
+            //                if (window.top.document) {
+            //                    that.addHandler($(window.top.document), 'mouseup', eventHandle);
+            //                }
+            //            }
+            //        }
+            //    }
+            //}
+            //catch (error) {
+            //}
             
             that.propertyChangeMap['roundedCorners'] = function (instance, key, oldVal, value) {
                 instance.buttonObj.removeClass(instance.toThemeProperty($.jqx.cssroundedcorners(oldVal)));

@@ -7,7 +7,8 @@
     function headerControlFunction($scope, notificationService) {
 
         var vm = this;
-        
+        currentContext.set("ADMINISTRATION_COMMUNICATION_NOTIFICATIONCENTER_HISTORY");
+
         // list page directives
         vm.pageName = "History";
         

@@ -2,6 +2,8 @@
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.ESPP;
+using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
@@ -12,9 +14,9 @@ using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Orders;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.LongShares;
-using EM.DTO.Orders;
 using EM.Entities.Exercises;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
@@ -49,8 +51,12 @@ namespace EM.Entities.Repositories
         private readonly ExerciseEnumTranslator _exerciseEnumTranslator;
         private readonly FeatureCodeEnumTranslator _featureCodeEnumTranslator;
         private readonly TransactionEnumTranslator _transactionEnumTranslator;
+        private readonly ESPPEnumTranslator _esppEnumTranslator;
         private readonly IOrderRepository _orderRepository;
         private readonly ILongSharesLotUpdateManagerFactory _lsLotUpdateFactory;
+        private readonly IESPPDispositionsRepository _esppDDRepo;
+        private readonly IAwardRepository _awardRepo;
+
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
         public const string LOT_SALE_INVALID_DTO_ERR = "LotSaleInvalidDtoError";
@@ -62,14 +68,15 @@ namespace EM.Entities.Repositories
         public const string LOT_SALE_CANNOT_UPDATE = "LSSaleOrderCannotBeUpdated";
         public const string LOT_SALE_ORDER_UPDATE_INVALID_REQUEST = "LSSaleOrderUpdateInvalidRequest";
 
-
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
             ITransactionRepository transactionRepository, LongSharesEnumTranslator longSharesEnumTranslator,
             IXignite xignite, AwardEnumTranslator awardEnumTranslator,
             ExerciseEnumTranslator exerciseEnumTranslator, FeatureCodeEnumTranslator featureCodeEnumTranslator,
             TaxEnumTranslator taxEnumTranslator, TransactionEnumTranslator transactionEnumTranslator,
-            IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac) : base(databaseContext)
+            IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac,
+            IESPPDispositionsRepository esppDDRepo, IAwardRepository awardRepo,
+            ESPPEnumTranslator esppTrans) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -84,6 +91,9 @@ namespace EM.Entities.Repositories
             _transactionEnumTranslator = transactionEnumTranslator;
             _orderRepository = orderRepository;
             _lsLotUpdateFactory = lsUpdFac;
+            _esppDDRepo = esppDDRepo;
+            _awardRepo = awardRepo;
+            _esppEnumTranslator = esppTrans;
         }
 
         /// <summary>
@@ -859,7 +869,7 @@ namespace EM.Entities.Repositories
                             FixOrderStatus = kvp.Value
                                 .Select(t => t.EMS_ORDER?.EMS_FIX_ORDER?.STATUS)
                                 .FirstOrDefault(),
-                            LimitPrice = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.LIMITPRICE)
+                            LimitPrice = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.PRICE)
                                 .FirstOrDefault(),
                             TickerSymbol = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.TICKERSYMBOL)
                                 .FirstOrDefault()
@@ -1072,7 +1082,15 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public bool UpdateLots(decimal companyId, List<decimal> lotIds)
+        /// <summary>
+        /// Finalizes long share sale transaction that is in "Sold" state by
+        /// 1. Notify partner about a completed LS sale. Partner will handle lot depletion.
+        /// 2. Complete the sale and create Disqualifying Disposition record where applicable
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="lotIds"></param>
+        /// <returns></returns>
+        public bool CompleteSoldLongShareSales(decimal companyId, List<decimal> lotIds)
         {
             var result = true;
             var updateLotRequests = new List<UpdateLotDetails>();
@@ -1093,27 +1111,85 @@ namespace EM.Entities.Repositories
                     null;
             }
 
+            var esppQry = context.ESPP_EMPLOYEE_TRANSACTIONS
+                .Select(trx => new
+                {
+                    trx.EMPLOYEETRANSACTIONID,
+                    trx.ESPP_PURCHASE.PURCHASEDATE,
+                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.DISCOUNTRATE,
+                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.QUALIFIED423PLAN,
+                    trx.ESPP_PURCHASE_PERIOD.PERIODBEGINDATE,
+                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE,
+                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.GRANTDATEDEF,
+                    // Ordinary Income data
+                    trx.ESPP_PURCHASE_PERIOD.FMVONBEGINDATE,
+                    trx.PURCHASEPRICE,
+                    EnrollmentDate = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
+                        .Where(ee => ee.ENROLLMENTSTATUS == "Y" && ee.EQUITYHOLDERID == trx.EQUITYHOLDERID)
+                        .Select(ee => ee.GRANTDATE)
+                        .FirstOrDefault(),
+                    FmvAtGrant = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
+                        .Where(ee => ee.ENROLLMENTSTATUS == "Y" && ee.EQUITYHOLDERID == trx.EQUITYHOLDERID)
+                        .Select(ee => ee.FMVATGRANT)
+                        .FirstOrDefault()
+                });
+
+            var grantQry = context.BS__EMS_STOCK_OPTION_EXERCISES
+                .Select(e => new
+                {
+                    e.EXERCISEID,
+                    e.GRANTID,
+                    e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
+                    e.BS__EMS_OPTION_GRANT.GRANTDATE,
+                    // Ordinary Income data
+                    e.BS__EMS_OPTION_GRANT.GRANTPRICE,
+                    e.MARKETPRICE,
+                    e.BS__EMS_OPTION_GRANT.MARKETPRICEATAWARD
+                });
+
             var saleLots = context.EMS_LONG_SHARES_TRANSACTIONS
                 .Include(t => t.EMS_ORDER)
                 .Include(l => l.EMS_LONG_SHARES_LOT)
                 .Where(t => lotIds.Contains(t.LOTID) && t.STATUS == soldSaleStatus)
+                .LeftJoin(
+                    esppQry,
+                    trx => trx.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID,
+                    espp => espp.EMPLOYEETRANSACTIONID,
+                    (trx, espp) => new
+                    {
+                        SaleTransaction = trx,
+                        EsppData = espp
+                    }
+                )
+                .LeftJoin(
+                    grantQry,
+                    trx => trx.SaleTransaction.EMS_LONG_SHARES_LOT.EXERCISEID,
+                    grant => grant.EXERCISEID,
+                    (trx, GrantData) => new
+                    {
+                        trx.SaleTransaction,
+                        trx.EsppData,
+                        GrantData
+                    }
+                )
                 .ToList();
 
-            // TODO revisit after Oracle 18 upgrade
+            // TODO revisit after Oracle 19 upgrade
             // EF will generate unsupported OUTER APPLY in order to get LS Event LOG in a single query
             // To avoid doing that, we'll have to make additional DB call to get lot events and match things in the code
-            var soldLotIds = saleLots
-                .Where(sl => sl.EMS_ORDER != null)
-                .Select(sl => sl.LOTID)
+            var transactionIds = saleLots
+                .Where(sl => sl.SaleTransaction.EMS_ORDER != null)
+                .Select(sl => sl.SaleTransaction.TRANSACTIONID)
                 .ToArray();
             var eventStatusesToQuery = new[] { errorEventStatus, requestedEventStatus };
             var existingLotEvents = context.EMS_LONG_SHARES_EVENT_LOG
                 .Where(el =>
                     el.ORDERID != null &&
-                    soldLotIds.Contains(el.LOTID) &&
+                    el.TRANSACTIONID != null &&
+                    transactionIds.Contains(el.TRANSACTIONID.Value) &&
                     el.EVENTTYPE == updEventType &&
                     eventStatusesToQuery.Contains(el.EVENTSTATUS))
-                .GroupBy(el => new { el.LOTID, FIXORDERID = el.ORDERID ?? 0 })
+                .GroupBy(el => el.TRANSACTIONID.Value)
                 .Select(grp => new { grp.Key, grp })
                 .ToDictionary(
                     el => el.Key,
@@ -1127,8 +1203,8 @@ namespace EM.Entities.Repositories
 
             foreach (var saleLot in saleLots)
             {
-                decimal fixOrderId = saleLot.EMS_ORDER?.FIXORDERID ?? 0;
-                if (existingLotEvents.TryGetValue(new { saleLot.LOTID, FIXORDERID = fixOrderId }, out EMS_LONG_SHARES_EVENT_LOG lsEventLog))
+                decimal fixOrderId = saleLot.SaleTransaction.EMS_ORDER?.FIXORDERID ?? 0;
+                if (existingLotEvents.TryGetValue(saleLot.SaleTransaction.TRANSACTIONID, out EMS_LONG_SHARES_EVENT_LOG lsEventLog))
                 {
                     // skip processing sale transaction if update event log is in Error state. See TODO above for ways to simplify this contraption
                     if (lsEventLog.EVENTSTATUS == errorEventStatus)
@@ -1144,28 +1220,29 @@ namespace EM.Entities.Repositories
                     {
                         EVENTTYPE = updEventType,
                         EVENTSTATUS = requestedEventStatus,
-                        NUMBEROFSHARES = saleLot.SHARESFILLED.GetValueOrDefault(0),
+                        NUMBEROFSHARES = saleLot.SaleTransaction.SHARESFILLED.GetValueOrDefault(0),
                         ORDERID = fixOrderId,
                         TRANSFERDATETIME = null,
                         LASTMODUSERID = 0,
                         RETRYCOUNT = 0,
+                        TRANSACTIONID = saleLot.SaleTransaction.TRANSACTIONID
                     };
-                    CreateLongSharesEventLog(saleLot.EMS_LONG_SHARES_LOT, lsEventLog);
+                    CreateLongSharesEventLog(saleLot.SaleTransaction.EMS_LONG_SHARES_LOT, lsEventLog);
                 }
 
                 if (lsEventLog.RETRYCOUNT > maxRetries)
                 {
-                    Log.Warn($"Cannot update Lot {lsEventLog.LOTID} trxId {saleLot.TRANSACTIONID} after {maxRetries} retries.");
+                    Log.Warn($"Cannot update Lot {lsEventLog.LOTID} trxId {saleLot.SaleTransaction.TRANSACTIONID} after {maxRetries} retries.");
                     lsEventLog.EVENTSTATUS = errorEventStatus;
                     continue;
                 }
 
                 var updLot = new UpdateLotDetails
                 {
-                    LotId = saleLot.LOTID.ToInt(),
+                    LotId = saleLot.SaleTransaction.LOTID.ToInt(),
                     Shares = lsEventLog.NUMBEROFSHARES.ToInt(),
-                    Lot = saleLot.EMS_LONG_SHARES_LOT,
-                    OrderId = saleLot.ORDERID.GetValueOrDefault().ToInt()
+                    OrderId = fixOrderId.ToInt(),
+                    Transaction = saleLot.SaleTransaction
                 };
                 updateLotRequests.Add(updLot);
             }
@@ -1176,15 +1253,44 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            // TODO separate concerns!
             try
             {
-                // Map order to sold lots on partner side (tda)
-                SendUpdateLotRequestsAndLogResponse(partnerAPIClient, updateLotRequests);
+                // Map order to sold lots on partner side (tda) and complete sale
+                SendUpdateLotRequestsCompleteSaleAndLogResponse(partnerAPIClient, updateLotRequests);
 
-                // Complete sales
-                List<decimal> saleIds = updateLotRequests.Select(ul => (decimal)ul.OrderId).Distinct().ToList();
-                UpdateSaleStatus(saleIds);
+                // handle Q/DD
+                foreach (var trx in saleLots)
+                {
+                    var grantType = !string.IsNullOrEmpty(trx.GrantData?.OPTIONTYPECODE) ?
+                        _awardEnumTranslator.TranslateAwardType(trx.GrantData?.OPTIONTYPECODE) :
+                        (AwardType?)null;
+
+                    var esppGrantDef = (trx.EsppData != null) ? (trx.EsppData.GRANTDATEDEF.HasValue ?
+                        _esppEnumTranslator.TranslatePlanGrantDateDefinition(trx.EsppData?.GRANTDATEDEF.Value.ToString()) :
+                        (ESPPPlanGrantDateDefinition?)null) : (ESPPPlanGrantDateDefinition?)null;
+
+                    var saleInfo = new LSSaleDDInfo
+                    {
+                        Transaction = trx.SaleTransaction,
+                        GrantId = trx.GrantData?.GRANTID,
+                        ExerciseId = trx.GrantData?.EXERCISEID,
+                        GrantDate = trx.GrantData?.GRANTDATE,
+                        FmvExercise = trx.GrantData?.MARKETPRICE,
+                        GrantPrice = trx.GrantData?.GRANTPRICE,
+                        GrantType = grantType,
+                        FmvOnPurchaseDate = trx.EsppData?.FMVONBEGINDATE,
+                        PurchasePrice = trx.EsppData?.PURCHASEPRICE,
+                        Qualified423Plan = trx.EsppData?.QUALIFIED423PLAN,
+                        EsppGrantDefinition = esppGrantDef,
+                        OfferingPeriodBeginDate = trx.EsppData?.OFFERINGBEGINDATE,
+                        PurchasePeriodBeginDate = trx.EsppData?.PERIODBEGINDATE,
+                        EnrollmentDate = trx.EsppData?.EnrollmentDate,
+                        FmvAtGrant = trx.EsppData?.FmvAtGrant,
+                        PurchaseDate = trx.EsppData?.PURCHASEDATE,
+                        DiscountRate = trx.EsppData?.DISCOUNTRATE
+                    };
+                    ProcessLongShareSaleDispositions(saleInfo);
+                }
                 context.SaveChanges();
             }
             catch (Exception ex)
@@ -2741,7 +2847,8 @@ namespace EM.Entities.Repositories
             return context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .Where(lot => lot.EQUITYHOLDERID == equityHolderId && lot.LOTID == lotId)
                 .SelectMany(lot => lot.EMS_LONG_SHARES_TRANSACTION)
-                .Where(trx => trx.TRANSACTIONTYPE == saleTrx && processedSales.Contains(trx.STATUS))
+                .Where(trx => trx.TRANSACTIONTYPE == saleTrx && processedSales.Contains(trx.STATUS) &&
+                              trx.SHARESFILLED != null && trx.SHARESFILLED > 0)
                 .Select(trx => new LotTransactionDetails
                 {
                     SaleId = (int)trx.TRANSACTIONID,
@@ -3043,7 +3150,7 @@ namespace EM.Entities.Repositories
             if (depositLotIds.Count > 0)
             {
                 //Update TDA Lots
-                UpdateLots(companyId, depositLotIds);
+                CompleteSoldLongShareSales(companyId, depositLotIds);
             }
         }
 
@@ -3063,7 +3170,7 @@ namespace EM.Entities.Repositories
             context.EMS_LONG_SHARES_EVENT_ERRORS.Add(lseventerror);
         }
 
-        private void SendUpdateLotRequestsAndLogResponse(PartnerAPIClient partnerApiClient, List<UpdateLotDetails> updateLots)
+        private void SendUpdateLotRequestsCompleteSaleAndLogResponse(PartnerAPIClient partnerApiClient, List<UpdateLotDetails> updateLots)
         {
             var updateLotRequests = new UpdateLotsRequests
             {
@@ -3079,6 +3186,7 @@ namespace EM.Entities.Repositories
                 return;
             }
 
+            var saleStatusComplete = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
             // Create an entry in the ems_long_shares_event_log for the updateLot Response batch.
             foreach (var updateLot in updateLots)
             {
@@ -3087,44 +3195,18 @@ namespace EM.Entities.Repositories
                     ORDERID = updateLot.OrderId,
                     EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot),
                     EVENTSTATUS = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed),
+                    NUMBEROFSHARES = updateLot.Shares,
                     TRANSFERDATETIME = null,
-                    LASTMODUSERID = 0
+                    LASTMODUSERID = 0,
+                    TRANSACTIONID = updateLot.Transaction.TRANSACTIONID
                 };
-                CreateLongSharesEventLog(updateLot.Lot, lsEventLog);
+                CreateLongSharesEventLog(updateLot.Transaction.EMS_LONG_SHARES_LOT, lsEventLog);
+                // Complete sale
+                updateLot.Transaction.STATUS = saleStatusComplete;
+                updateLot.Transaction.LASTMODDATETIME = DateTime.Now;
+                updateLot.Transaction.LASTMODUSERID = null;
             }
             context.SaveChanges();
-        }
-
-        private void UpdateSaleStatus(List<decimal> orderIds)
-        {
-            var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot);
-            var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed);
-            var saleTrxType = _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
-            var updateLotEvents = context.EMS_LONG_SHARES_EVENT_LOG
-                .Where(el => el.EVENTTYPE == lotEventType && el.EVENTSTATUS == lotEventStatus);
-
-            var salesToUpdate = context.EMS_LONG_SHARES_TRANSACTIONS
-                .Where(t => t.TRANSACTIONTYPE == saleTrxType && orderIds.Contains(t.ORDERID ?? 0))
-                .LeftJoin(
-                    updateLotEvents,
-                    trx => trx.LOTID,
-                    el => el.LOTID,
-                    (trx, el) => new
-                    {
-                        trx,
-                        hasUpdateRecord = el != null
-                    })
-                .GroupBy(x => x.trx.ORDERID)
-                .Where(grp => grp.All(x => x.hasUpdateRecord))
-                .SelectMany(grp => grp.Select(x => x.trx))
-                .Distinct()
-                .ToList();
-
-            var saleStatusComplete = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
-            foreach (EMS_LONG_SHARES_TRANSACTION sale in salesToUpdate)
-            {
-                sale.STATUS = saleStatusComplete;
-            }
         }
 
         private SaveResult CreateLotForOptionExercise(int companyId, int equityHolderId, int sourceId, string sourceEvent)
@@ -4069,6 +4151,185 @@ namespace EM.Entities.Repositories
 
             return totalFees;
         }
+
+        public const int QDLotSaleFromPurchaseYears = 1;
+        public const int QDLotSaleFromOfferingPeriodYears = 2;
+        public virtual void ProcessLongShareSaleDispositions(LSSaleDDInfo sale)
+        {   
+            if (sale == null ||
+                sale.Transaction == null ||
+                sale.Transaction.EMS_LONG_SHARES_LOT == null ||
+                sale.Transaction.STATUS != _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed) ||
+                sale.Transaction.TRANSACTIONTYPE != _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale))
+            {
+                // ls sale is not completed or invalid, do not create Q/DD
+                return;
+            }
+
+            if (!sale.Transaction.EMS_LONG_SHARES_LOT.LOTDATE.HasValue ||
+                !sale.Transaction.FULFILLDATETIME.HasValue)
+            {
+                // we cannot calculate disposition date, do not create Q/DD
+                return;
+            }
+
+            DateTime? grantDate = null;
+            string qualifiedLotSourceType = null;
+
+            // check if disposition record should be created for ESPP
+            var esppSrc = _lsEnumTranslator.TranslateLotSource(LotSource.ESPP);
+            if (sale.Transaction.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == esppSrc && sale.IsQualified423Plan())
+            {
+                // calculate offering date for ESPP
+                qualifiedLotSourceType = "espp";
+
+                switch (sale.EsppGrantDefinition)
+                {
+                    case ESPPPlanGrantDateDefinition.BeginningofOfferingPeriod:
+                        grantDate = sale.OfferingPeriodBeginDate;
+                        break;
+                    case ESPPPlanGrantDateDefinition.BeginningofPurchasePeriod:
+                        grantDate = sale.PurchasePeriodBeginDate;
+                        break;
+                    case ESPPPlanGrantDateDefinition.EnrollmentDate:
+                        grantDate = sale.EnrollmentDate;
+                        break;
+                    default:
+                        qualifiedLotSourceType = null;
+                        break;
+                }
+            }
+
+            // check if disposition record should be created for ISO
+            var exerSrc = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
+            if (sale.Transaction.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == exerSrc &&
+                sale.GrantType.GetValueOrDefault(AwardType.ALL) == AwardType.ISO)
+            {
+                grantDate = sale.GrantDate;
+                qualifiedLotSourceType = "iso";
+            }
+
+            // non-ISO or non-ESPP lot sale. do not create DD records
+            if (string.IsNullOrEmpty(qualifiedLotSourceType))
+            {
+                return;
+            }
+
+            var qdFromOfferingDate = grantDate.GetValueOrDefault().AddYears(QDLotSaleFromOfferingPeriodYears);
+            var qdFromPurchaseDate = sale.Transaction.EMS_LONG_SHARES_LOT.LOTDATE.GetValueOrDefault().AddYears(QDLotSaleFromPurchaseYears);
+            bool isQualifiedDisposition = sale.Transaction.FULFILLDATETIME.Value >= qdFromOfferingDate &&
+                sale.Transaction.FULFILLDATETIME.Value >= qdFromPurchaseDate;
+            // QD ISO. do not create DD records
+            if (isQualifiedDisposition && qualifiedLotSourceType == "iso")
+            {
+                return;
+            }
+
+
+            ISaveResult ddSaveResult = null;
+            decimal totalIncome;
+            switch (qualifiedLotSourceType)
+            {
+                case "espp":
+                    totalIncome = CalculateEsppDispositionOrdinaryIncome(sale.FmvOnPurchaseDate, sale.PurchasePrice, sale.Transaction.SHARESFILLED, sale.Transaction.SALEPRICE, sale.FmvAtGrant, isQualifiedDisposition);
+                    var newEsppDD = new ESPPDisposition
+                    {
+                        Id = 0,
+                        DispositionNumber = sale.Transaction.TRANSACTIONID.ToString(),
+                        DispositionDate = sale.Transaction.FULFILLDATETIME.GetValueOrDefault().Date,
+                        DispositionPrice = sale.Transaction.SALEPRICE,
+                        Shares = sale.Transaction.SHARESFILLED.GetValueOrDefault(),
+                        DispositionType = ESPPDispositionType.Sale,
+                        EquityHolder = new BusinessLogic.Equityholders.EquityHolder
+                        {
+                            EquityHolderId = sale.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt(),
+                            Id = sale.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt()
+                        },
+                        DispositionPurchaseLots = new List<ESPPDispositionPurchaseLot>()
+                        {
+                            new ESPPDispositionPurchaseLot
+                            {
+                                EmployeeTransactionid = sale.Transaction.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID,
+                                OrdinaryIncome = totalIncome,
+                                LotShares = sale.Transaction.SHARESFILLED,
+                                Qualified423Plan = sale.Qualified423Plan,
+                                PurchasePrice = sale.PurchasePrice,
+                                PurchaseDateFMV = sale.FmvOnPurchaseDate,
+                                GrantDateFMV = sale.FmvAtGrant,
+                                EnrollmentGrantDate = sale.EnrollmentDate,
+                                PurchaseDate = sale.PurchaseDate.Value,
+                                DiscountRate = sale.DiscountRate                                
+                            }
+                        },
+                        TotalLotShares = sale.Transaction.SHARESFILLED.GetValueOrDefault(),
+                        TotalOrdinaryIncome = totalIncome
+                    };
+
+                    ddSaveResult = this._esppDDRepo.SaveEsppDispositionNoTransaction(sale.Transaction.LASTMODUSERID.ToInt(), newEsppDD);
+                    break;
+
+                case "iso":
+                    totalIncome = CalculateIsoDDOrdinaryIncome(sale.FmvExercise, sale.GrantPrice, sale.Transaction.SHARESFILLED, sale.Transaction.SALEPRICE);
+                    var newIsoDD = new ISODisqualifyingDisposition
+                    {
+                        DispositionNumber = sale.Transaction.TRANSACTIONID.ToInt(),
+                        DispositionDate = sale.Transaction.FULFILLDATETIME.GetValueOrDefault().Date,
+                        MarketPriceOnDispositionDate = sale.Transaction.SALEPRICE.GetValueOrDefault(),
+                        SharesDisposed = sale.Transaction.SHARESFILLED.GetValueOrDefault(),
+                        Source = DispositionSource.Sale,
+                        OrdinaryIncome = totalIncome,
+                        ExerciseId = sale.ExerciseId.ToInt()
+                    };
+                    ddSaveResult = this._awardRepo.CreateISODisqualifyingDisposition(
+                        sale.Transaction.EMS_LONG_SHARES_LOT.COMPANYID.ToInt(),
+                        sale.GrantId.GetValueOrDefault().ToInt(),
+                        sale.Transaction.LASTMODUSERID.ToInt(),
+                        newIsoDD);
+                    break;
+
+                default:
+                    // noop
+                    break;
+            }
+
+            if (ddSaveResult == null || !ddSaveResult.Successful)
+            {
+                // failed to save DD record,
+                // TODO what to do??
+                return;
+            }
+        }
+
+        /// <summary>
+        /// (market price on purchase date - actual price paid) * shares sold
+        /// </summary>
+        /// <param name="mktPriceOnPurchaseDate"></param>
+        /// <param name="purchasePrice"></param>
+        /// <param name="sharesSold"></param>
+        /// <returns></returns>
+        public virtual decimal CalculateEsppDispositionOrdinaryIncome(decimal? mktPriceOnPurchaseDate, decimal? purchasePrice, decimal? sharesSold, decimal? salePrice, decimal? fmvAtGrant, bool isQualifiedDisposition)
+        {
+            decimal income;
+            if (isQualifiedDisposition)
+            {
+                income = Math.Min(((fmvAtGrant.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()),
+                                  ((salePrice.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()));
+            }
+            else
+            {
+                income = (mktPriceOnPurchaseDate.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault();
+            }
+
+            return Math.Max(0, income);
+        }
+
+        public virtual decimal CalculateIsoDDOrdinaryIncome(decimal? fmvExercise, decimal? grantPrice, decimal? sharesSold, decimal? salePrice)
+        {
+            decimal income = Math.Min(((fmvExercise.GetValueOrDefault() - grantPrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()),
+                                      ((salePrice.GetValueOrDefault() - grantPrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()));
+
+            return Math.Max(0, income);
+        }
         #endregion
 
         public class CompanyLotToUpdate
@@ -4079,7 +4340,7 @@ namespace EM.Entities.Repositories
 
         private class UpdateLotDetails : UpdateLotTdaDto
         {
-            public EMS_LONG_SHARES_LOT Lot { get; set; }
+            public EMS_LONG_SHARES_TRANSACTION Transaction { get; set; }
             public UpdateLotTdaDto GetDto()
             {
                 return new UpdateLotTdaDto
@@ -4128,6 +4389,35 @@ namespace EM.Entities.Repositories
             public List<EMS_LONG_SHARES_TRANSACTION> SaleRecords { get; set; }
             public LotTransactionSummary LotTransactionSummary { get; set; }
             public decimal UnreconciledShares { get; set; }
+        }
+
+        public class LSSaleDDInfo
+        {
+            public EMS_LONG_SHARES_TRANSACTION Transaction { get; set; }
+            
+            public decimal? GrantId { get; set; }
+            public decimal? ExerciseId { get; set; }
+            public AwardType? GrantType { get; set; }
+            public DateTime? GrantDate { get; set; }
+            public decimal? FmvExercise { get; set; }
+            public decimal? GrantPrice { get; set; }
+
+            public string Qualified423Plan { get; set; }
+            public decimal? FmvOnPurchaseDate { get; set; }
+            public decimal? PurchasePrice { get; set; }
+            public DateTime? PurchasePeriodBeginDate { get; set; }
+            public DateTime? OfferingPeriodBeginDate { get; set; }
+            public DateTime? EnrollmentDate { get; set; }
+            public decimal? FmvAtGrant { get; set; }
+            public DateTime? PurchaseDate { get; set; }
+            public decimal? DiscountRate { get; set; }
+            public ESPPPlanGrantDateDefinition? EsppGrantDefinition { get; set; }
+
+            public bool IsQualified423Plan()
+            {
+                return !string.IsNullOrEmpty(Qualified423Plan) &&
+                    !Qualified423Plan.StartsWith("n", StringComparison.OrdinalIgnoreCase);
+            }
         }
 
         private enum CancelCreateContext

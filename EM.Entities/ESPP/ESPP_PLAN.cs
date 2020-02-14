@@ -192,6 +192,9 @@ namespace EM.Entities.ESPP
         [Required]
         [StringLength(1)]
         public string RESTRICTTOSINGLEOFFERINGPERIOD { get; set; }
+        [StringLength(1)]
+        public string ALLOW_FRACTIONAL_PENNY_TRANS { get; set; }
+
 
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
 

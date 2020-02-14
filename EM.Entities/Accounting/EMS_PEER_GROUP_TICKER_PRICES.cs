@@ -20,6 +20,8 @@ namespace EM.Entities.Accounting
 
         public decimal PRICE { get; set; }
 
+        public decimal? PEERGROUPVOLCALCID { get; set; }
+
         public virtual EMS_PEER_GROUP_TICKERS EMS_PEER_GROUP_TICKERS { get; set; }
     }
 }

@@ -6,7 +6,7 @@
                 <label class="control-label" for="dateFormat">DATE FORMAT</label>
                 <select name="dateFormat" id="dateFormat" class="input-sm form-control" element-modifier="inputValModifier"
                         ng-model="ctrl.companySvc.company.dateFormat"
-                        ng-options="item.value as item.value for item in ctrl.companySvc.options.dateformats | orderBy: 'value'" required ></select>
+                        ng-options="item.value as item.value for item in ctrl.companySvc.options.dateformats | orderBy: 'value'" required></select>
             </div>
         </div>
         <div class="col-sm-3">
@@ -14,7 +14,7 @@
                 <label class="control-label" for="currency">CURRENCY</label>
                 <select name="currency" id="currency" class="input-sm form-control" element-modifier="inputValModifier"
                         ng-model="ctrl.companySvc.company.currency"
-                        ng-options="item.id.toUpperCase() as item.value for item in ctrl.companySvc.options.currencies | orderBy:'value'" required >
+                        ng-options="item.id.toUpperCase() as item.value for item in ctrl.companySvc.options.currencies | orderBy:'value'" required>
                 </select>
             </div>
         </div>
@@ -22,22 +22,22 @@
             <div class="form form-group">
                 <label class="control-label" for="transferAgentId">TRANSFER AGENT</label>
                 <select name="transferAgent" id="transferAgentId" class="input-sm form-control" element-modifier="inputValModifier"
-                            ng-model="ctrl.companySvc.company.transferAgentId"
-                            ng-options="item.id*1 as item.value for item in ctrl.companySvc.options.transferagents | orderBy: 'value'"></select>
+                        ng-model="ctrl.companySvc.company.transferAgentId"
+                        ng-options="item.id*1 as item.value for item in ctrl.companySvc.options.transferagents | orderBy: 'value'"></select>
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form form-group">
                 <label class="control-label" for="dtcIdentifier">DTC IDENTIFIER</label>
                 <input type="text" class="form-control input-sm" name="dtcIdentifier" id="dtcIdentifier" element-modifier="inputValModifier"
-                       ng-model="ctrl.companySvc.company.dtcIdentifier"/>
+                       ng-model="ctrl.companySvc.company.dtcIdentifier" />
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form form-group">
                 <label class="control-label" for="cusip">CUSIP</label>
                 <input type="text" class="form-control input-sm" name="cusip" id="cusip" element-modifier="inputValModifier"
-                       ng-model="ctrl.companySvc.company.cusip"/>
+                       ng-model="ctrl.companySvc.company.cusip" />
             </div>
         </div>
         <div class="col-sm-3">
@@ -60,7 +60,7 @@
             <div class="form form-group">
                 <label class="control-label" for="taxId">TAX ID</label>
                 <input type="tel" class="form-control input-sm" name="taxId" id="taxId" element-modifier="inputValModifier" pattern="[0-9]{2}-[0-9]{7}"
-                           ng-model="ctrl.companySvc.company.taxId"/>
+                       ng-model="ctrl.companySvc.company.taxId" />
             </div>
         </div>
         <div class="col-sm-3">
@@ -99,15 +99,24 @@
             <div class="form form-group">
                 <label class="control-label" for="cusip">DECIMAL PRECISION FOR FRACTIONAL DEs</label>
                 <input class="form-control input-sm" name="deuPrecision" id="deuPrecision" min="0" max="6" step="1"
-                       ng-model="ctrl.companySvc.company.deuPrecision" ng-pattern="/^[0-6]?$/" element-modifier="inputValModifier" custom-error="Input must be a whole number between 0 and 6" required/>
+                       ng-model="ctrl.companySvc.company.deuPrecision" ng-pattern="/^[0-6]?$/" element-modifier="inputValModifier" custom-error="Input must be a whole number between 0 and 6" required />
             </div>
         </div>
         <div class="col-sm-6">
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" id="revertSSOonTermination"
-                           ng-model="ctrl.companySvc.company.revertSSOonTermination"/>
+                           ng-model="ctrl.companySvc.company.revertSSOonTermination" />
                     <label class="control-label" for="revertSSOonTermination"> UPON TERMINATION REVERT SSO TO STANDARD LOGIN </label>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="createZeroLimitReached"
+                           ng-model="ctrl.companySvc.company.createZeroLimitReached" />
+                    <label class="control-label" for="createZeroLimitReached"> ALLOW CREATION OF ZERO TAX ITEMS </label>
                 </div>
             </div>
         </div>
