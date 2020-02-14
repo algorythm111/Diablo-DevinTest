@@ -269,7 +269,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ISOValidationNonEmployeeTest()
         {
             var gen = new AwardDataGenerator();

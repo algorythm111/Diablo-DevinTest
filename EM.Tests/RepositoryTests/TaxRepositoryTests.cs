@@ -202,7 +202,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveTaxItemTransactionTest()
         {
             var taxItem = new TaxItem();
