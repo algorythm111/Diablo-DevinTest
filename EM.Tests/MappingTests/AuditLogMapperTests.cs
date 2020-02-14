@@ -13,7 +13,7 @@ namespace EM.Tests.MappingTests
             AutoMapperConfiguration.Configure();
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         private void AuditTabCountMappingTest()
         {

@@ -16,7 +16,7 @@ namespace EM.Tests.MappingTests
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void AwardToDTOMappingTest()
         {
@@ -71,7 +71,7 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void AwardTempTaxableEventDTOMappingTest()
         {
@@ -101,7 +101,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(awardTaxableEvent.DeSharesTaxed, dto.DeSharesTaxed);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void AwardTempSecurityIssueDTOMappingTest()
         {
@@ -124,7 +124,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(awardSecurity.SecurityIssueId, dto.SecurityIssueId);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void AwardTempRsuDeferralDTOMappingTest()
         {
@@ -152,7 +152,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(awardRsuDeferral.DesharesDeferred, dto.DesharesDeferred);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void AwardTempDataDTOMappingTest()
         {
