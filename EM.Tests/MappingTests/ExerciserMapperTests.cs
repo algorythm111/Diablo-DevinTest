@@ -15,7 +15,7 @@ namespace EM.Tests.MappingTests
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void FixOrderFromDtoMappingTest()
         {

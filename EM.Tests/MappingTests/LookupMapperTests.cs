@@ -52,7 +52,7 @@ namespace EM.Tests.MappingTests
             return lookupCategory;
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void LookupCategoryDTOTest()
         {

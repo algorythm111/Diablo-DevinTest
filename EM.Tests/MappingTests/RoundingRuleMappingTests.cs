@@ -7,7 +7,7 @@ namespace EM.Tests.MappingTests
 {
     public class RoundingRuleMappingTests
     {
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void MapRoundingRuleFromDTOTest()
         {
@@ -21,7 +21,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(RoundingRule.Down,rule);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void MapRoundingRuleFromDTONoDisplayNameTest()
         {
@@ -35,7 +35,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(RoundingRule.Down, rule);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void MapRoundingResidualFromDTOTest()
         {
@@ -49,7 +49,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(RoundingResidualTreatment.PayOut, residual);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void MapRoundingResidualFromDTONoDisplayNameTest()
         {

@@ -18,7 +18,7 @@ namespace EM.Tests.MappingTests
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void CanCreateSecurityBusinessObjectWithExpectedDefaultEnumValues()
         {
@@ -182,7 +182,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(semiAnnually.GetDescription(), semiAnnuallySecurity.DividendsAccrualFrequency);
         }
 
-        [Fact]
+        [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
         public void CanMapDividendsPaidConvertiblePropertyFromSecurityToSecurityDTOSuccessfully()
         {
