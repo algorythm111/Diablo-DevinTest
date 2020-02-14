@@ -780,13 +780,15 @@ namespace EM.Entities.Repositories
         /// <param name="awardId"></param>
         /// <param name="asOfDate"></param>
         /// <returns></returns>
-        public List<DeuCancellation> GetDeuDetailsForCancellations(int awardId, DateTime asOfDate)
+        public List<DeuCancellation> GetDeuDetailsForCancellations(int awardId, DateTime asOfDate, int companyId)
         {
             var deus = new List<DeuCancellation>();
 
             var entities = context.EMS_DIV_EQUIVALENTS
-                .Where(a => a.RSAWARDID == awardId && 
-                            (a.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV == "S" || a.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV == "A")).Select(a => new
+                .Where(a => a.RSAWARDID == awardId  &&
+                            a.EMS_RS_AWARD.COMPANYID == companyId &&
+                            (a.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV == "S" || a.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV == "A"))
+                .Select(a => new
                 {
                     Id = a.DIVEQUIVALENTSID,
                     RecordDate = a.DIVDATE,
