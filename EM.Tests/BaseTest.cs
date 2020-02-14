@@ -122,6 +122,8 @@ namespace EM.Tests
 
             // connection
             container.Register<IOracleContext, OracleContext>(Lifestyle.Scoped);
+            // replace line above with nsub registration to decouple tests from live db connection and have pure unit tests
+            //container.Register(() => NSubstitute.Substitute.For<IOracleContext>(), Lifestyle.Scoped);
 
             //session providers
             container.Register<ISessionProvider, SessionProvider>(Lifestyle.Scoped);
