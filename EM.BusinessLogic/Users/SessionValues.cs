@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Text;
+using EM.BusinessLogic.Enums;
 
 namespace EM.BusinessLogic.Users
 {
@@ -12,6 +14,13 @@ namespace EM.BusinessLogic.Users
         {
             AccessiblePaths = new List<string>();
         }
+
+        /// <summary>
+        /// Gets or sets the unique ID of the advisor company.
+        /// </summary>
+        /// <remarks>Used only for the <see cref="RoleEnum.NewAdvisor"/> role (<see cref="RoleID"/> equals <c>800</c>).</remarks>
+        public int AdvisorCompanyId { get; set; }
+
         /// <summary>
         /// 
         /// </summary>
@@ -100,10 +109,9 @@ namespace EM.BusinessLogic.Users
             sb.Append("SUID=" + SUID + ",");
             sb.Append("SessionID=" + SessionID + ",");
             sb.Append("UserID=" + UserID + ",");
-            sb.Append("CompanyID=" + CompanyID + ",");
+            sb.Append($"CompanyID={(AdvisorCompanyId > 0 ? AdvisorCompanyId : CompanyID)},");
             sb.Append("RoleID=" + RoleID + ",");
             sb.Append("IPAddress=" + IPAddress);
-
             return sb.ToString();
         }
     }
