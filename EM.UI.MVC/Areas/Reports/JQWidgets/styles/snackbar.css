@@ -11,7 +11,7 @@
     z-index: 2147483647;
     left: 50%;
     top: 1rem;
-    box-shadow: 2px 2px 4px 0px #ccc;
+    box-shadow: 2px 2px 4px 0px rgba(0, 0, 0, 0.15);
     cursor: pointer;
 }
 

@@ -212,15 +212,6 @@ var subModuleG = (function (jqxGrid, window) {
         }
         return objcolumn;
     }
-    var _updatehiddengroupSortingAry = function (val, isshowcolumn, objcolumn) {
-        for (var i = 0; i < objcolumn.length; i++) {
-            if (objcolumn[i]["title"] == val) {
-                objcolumn[i]["isshowcol"] = isshowcolumn;
-                break;
-            }
-        }
-        return objcolumn;
-    }
     var _updateAry = function (id, val, objcolumn, displayname) {
         for (var i = 0; i < objcolumn.length; i++) {
             if (objcolumn[i]["id"] == id) {
@@ -1181,7 +1172,6 @@ var subModuleG = (function (jqxGrid, window) {
 
                     // Hide columns
                     $.each(hiddenItems, function (i, val) {
-                        _updatehiddengroupSortingAry(val.value, false, _gchkgroupheader);
                         if (ctrls.grid.jqxGrid('iscolumnvisible', val.value)) {
                             ctrls.grid.jqxGrid('hidecolumn', val.value);
                         }
@@ -1189,18 +1179,14 @@ var subModuleG = (function (jqxGrid, window) {
 
                     // Show columns
                     $.each(selectedItems, function (i, val) {
-                        _updatehiddengroupSortingAry(val.value, true, _gchkgroupheader);
                         if (!ctrls.grid.jqxGrid('iscolumnvisible', val.value)) {
                             ctrls.grid.jqxGrid('showcolumn', val.value);
                         }
                     });
 
                     ctrls.grid.jqxGrid('endupdate');
-
-                    subModuleJ.calcColWidth();
-                    subModuleJ.setTableHeaderAggr();
                     ctrls.grid.jqxGrid('hideloadelement');
-                }, 300);
+                });
             }
         });
 
