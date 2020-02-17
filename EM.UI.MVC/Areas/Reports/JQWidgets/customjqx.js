@@ -11009,43 +11009,46 @@ var subModuleJ = (function (jqxGrid, window) {
             var aggrposition = '';
 
             $.each(aggregates, function (key, value) {
-                var name = obj.aggregateBy[i].label !== '' ? obj.aggregateBy[i].label + ': ' : '';
-                if (obj.mode) {
-                    if (obj.mode == 'default') {
-                        name = '';
+                if(obj && obj.aggregateBy && obj.aggregateBy.length > 0 && obj.aggregateBy[i]) {
+
+                    var name = obj.aggregateBy[i].label !== '' ? obj.aggregateBy[i].label + ': ' : '';
+                    if (obj.mode) {
+                        if (obj.mode == 'default') {
+                            name = '';
+                        }
                     }
-                }
-                var f = obj.aggregateBy[i].format;
-                if (obj.aggregateBy[i].onTbl) {
-                    if (obj.aggregateBy[i].onTblFooterPos) {
-                        aggrposition = 'foot';
+                    var f = obj.aggregateBy[i].format;
+                    if (obj.aggregateBy[i].onTbl) {
+                        if (obj.aggregateBy[i].onTblFooterPos) {
+                            aggrposition = 'foot';
+                        } else {
+                            // aggrposition = 'head'; /// For footer agg total only
+                            aggrposition = 'foot';
+                        }
+                    }
+                    else {
+                        aggrposition = 'none';
+                    }
+                    if (f) {
+                        var StyleClass = 'style="font-family:' + f.style["fontfamily"] + '; font-size:' + f.style["fontsize"] + 'px ; font-style:' + f.style["fontstyle"] + '; font-weight:' + f.style["fontweight"] + '; color:#' + f.style["color"] + '; background-color:#' + f.style["backgroundcolor"] + '; text-decoration-line:' + f.style["textdecorationline"] + '; position: relative; height:auto; padding:1px; margin: 2px; overflow: hidden;"';
                     } else {
-                        // aggrposition = 'head'; /// For footer agg total only
-                        aggrposition = 'foot';
+                        StyleClass = 'style="position: relative; height:auto; font-weight:bold; padding:1px; margin: 2px; overflow: hidden;"'
                     }
-                }
-                else {
-                    aggrposition = 'none';
-                }
-                if (f) {
-                    var StyleClass = 'style="font-family:' + f.style["fontfamily"] + '; font-size:' + f.style["fontsize"] + 'px ; font-style:' + f.style["fontstyle"] + '; font-weight:' + f.style["fontweight"] + '; color:#' + f.style["color"] + '; background-color:#' + f.style["backgroundcolor"] + '; text-decoration-line:' + f.style["textdecorationline"] + '; position: relative; height:auto; padding:1px; margin: 2px; overflow: hidden;"';
-                } else {
-                    StyleClass = 'style="position: relative; height:auto; font-weight:bold; padding:1px; margin: 2px; overflow: hidden;"'
-                }
-                if (obj.aggregateBy[i].func == 'sum') {
-                    if (value != null && value != undefined && !(typeof (value) === 'number' && isNaN(value))) {
-                        value = _setFormattedAggrData(ctrls, obj.elName, value, currColType);
-                    }
-                    renderstring = '<div data-func="sum" class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + value + '</div>' + renderstring;
-                } else if (obj.aggregateBy[i].func == 'count' || obj.aggregateBy[i].func == 'countdistinct') {
-                    renderstring = renderstring + '<div class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + parseInt(value) + '</div>';
-                } else {
-                    if (obj.aggregateBy[i].func == 'mode' && !value) {
-                        value = 'N/A';
+                    if (obj.aggregateBy[i].func == 'sum') {
+                        if (value != null && value != undefined && !(typeof (value) === 'number' && isNaN(value))) {
+                            value = _setFormattedAggrData(ctrls, obj.elName, value, currColType);
+                        }
+                        renderstring = '<div data-func="sum" class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + value + '</div>' + renderstring;
+                    } else if (obj.aggregateBy[i].func == 'count' || obj.aggregateBy[i].func == 'countdistinct') {
+                        renderstring = renderstring + '<div class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + parseInt(value) + '</div>';
                     } else {
-                        value = _setFormattedAggrData(ctrls, obj.elName, value, currColType);
+                        if (obj.aggregateBy[i].func == 'mode' && !value) {
+                            value = 'N/A';
+                        } else {
+                            value = _setFormattedAggrData(ctrls, obj.elName, value, currColType);
+                        }
+                        renderstring = renderstring + '<div class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + value + '</div>';
                     }
-                    renderstring = renderstring + '<div class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + value + '</div>';
                 }
 
                 i++;
