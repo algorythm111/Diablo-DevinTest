@@ -7738,6 +7738,7 @@ var subModuleJ = (function (jqxGrid, window) {
         "applyToSrc": ''
     };
     var _currentFontSetting = $.extend({}, _defaultFontSetting);
+    var _currentAggrFontSetting = $.extend({}, _defaultFontSetting);
     var _currentDefaultFontSetting = $.extend({}, _defaultFontSetting);
     var _currentGrandTotalFontSetting = $.extend({}, _defaultAggFontSetting);
     var _currentGrandTotalText = 'Grand Total';
@@ -7925,7 +7926,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
             var storedArr = _customState.reportHeader[targetRow].style;
             // var h = storedArr.find(function (newobj) { return newobj.targetRow === CustomJQX.columnheadercell; });
-            _currentFontSetting = {
+            _currentAggrFontSetting = _currentFontSetting = {
                 "fontfamily": storedArr['fontfamily'],
                 "fontsize": storedArr['fontsize'],
                 "color": storedArr['color'],
@@ -7947,10 +7948,10 @@ var subModuleJ = (function (jqxGrid, window) {
             }
             _currentDefaultFontSetting = $.extend({}, _defaultHeaderFontSetting);
             if (h === null || h === undefined) {
-                _currentFontSetting = $.extend({}, _defaultHeaderFontSetting);
+                _currentAggrFontSetting = _currentFontSetting = $.extend({}, _defaultHeaderFontSetting);
             }
             else {
-                _currentFontSetting = {
+                _currentAggrFontSetting = _currentFontSetting = {
                     "fontfamily": h.style['fontfamily'],
                     "fontsize": h.style['fontsize'],
                     "color": h.style['color'],
@@ -7973,10 +7974,10 @@ var subModuleJ = (function (jqxGrid, window) {
                 h = storedArr.find(function (newobj) { return newobj.elName === CustomJQX.columnheadercell; });
             }
             if (h === null || h === undefined) {
-                _currentFontSetting = $.extend({}, _defaultFontSetting);
+                _currentAggrFontSetting = _currentFontSetting = $.extend({}, _defaultFontSetting);
             }
             else {
-                _currentFontSetting = {
+                _currentAggrFontSetting = _currentFontSetting = {
                     "fontfamily": h.style['fontfamily'],
                     "fontsize": h.style['fontsize'],
                     "color": h.style['color'],
@@ -7991,11 +7992,11 @@ var subModuleJ = (function (jqxGrid, window) {
         else if (srcId == 'ff_conditionformatpreview') {
             _srcId = srcId
             if (param1 == '') {
-                _currentFontSetting = $.extend({}, _defaultFontSetting);
+                _currentAggrFontSetting = _currentFontSetting = $.extend({}, _defaultFontSetting);
             }
             else {
                 if (param1 !== undefined) {
-                    _currentFontSetting = {
+                    _currentAggrFontSetting = _currentFontSetting = {
                         "fontfamily": param1["fontfamily"],
                         "fontweight": param1["fontweight"],
                         "fontstyle": param1["fontstyle"],
@@ -8012,11 +8013,11 @@ var subModuleJ = (function (jqxGrid, window) {
             _srcId = srcId;
             _currentDefaultFontSetting = $.extend({}, _defaultAggFontSetting);
             if (param1 == '' || param1 == undefined) {
-                _currentFontSetting = $.extend({}, _defaultAggFontSetting);
+                _currentAggrFontSetting = _currentFontSetting = $.extend({}, _defaultAggFontSetting);
             }
             else {
                 var h = param1;
-                _currentFontSetting = {
+                _currentAggrFontSetting = _currentFontSetting = {
                     "fontfamily": h.style['fontfamily'],
                     "fontweight": h.style['fontweight'],
                     "fontstyle": h.style['fontstyle'],
@@ -8478,7 +8479,6 @@ var subModuleJ = (function (jqxGrid, window) {
             ctrls.ff_drpsize.jqxDropDownList('selectItem', _defaultFontSetting['fontsize']);
             _currentFontSetting['fontsize'] = _defaultFontSetting['fontsize'];
             ctrls.ff_previewbox.css("font-size", _defaultFontSetting['fontsize']);
-
         } else if (target == 'fontname') {
             ctrls.ff_drpFont.jqxDropDownList('selectItem', _defaultFontSetting['fontfamily']);
             _currentFontSetting['fontfamily'] = _defaultFontSetting['fontfamily'];
@@ -8655,7 +8655,7 @@ var subModuleJ = (function (jqxGrid, window) {
         });
     }
 
-    var _setCustomFontAndFillStyle = function (ctrls, selectedFormat) {
+    var _setCustomFontAndFillStyle = function (ctrls, selectedFormat, applyToSrc) {
         ctrls.ff_drpFont.jqxDropDownList('selectItem', selectedFormat.style.fontfamily);
         ctrls.ff_drpsize.jqxDropDownList('selectItem', selectedFormat.style.fontsize);
         ctrls.ff_fontColor.jqxColorPicker('setColor', selectedFormat.style.color);
@@ -8701,6 +8701,25 @@ var subModuleJ = (function (jqxGrid, window) {
             "font-style": selectedFormat.style['fontstyle'],
             "text-decoration-line": selectedFormat.style['textdecorationline']
         });
+        if(applyToSrc === 'aggrtotal') {
+            _currentAggrFontSetting['fontfamily'] = selectedFormat.style['fontfamily'];
+            _currentAggrFontSetting['fontsize'] = selectedFormat.style['fontsize'];
+            _currentAggrFontSetting['fontfamily'] = selectedFormat.style['fontfamily'];
+            _currentAggrFontSetting['fontstyle'] = selectedFormat.style['fontstyle'];
+            _currentAggrFontSetting['fontweight'] = selectedFormat.style['fontweight'];
+            _currentAggrFontSetting['color'] = selectedFormat.style['color'];
+            _currentAggrFontSetting['backgroundcolor'] = selectedFormat.style['backgroundcolor'] == "White/Gray" ? "white" : selectedFormat.style['backgroundcolor'];
+            _currentAggrFontSetting['textdecorationline'] = selectedFormat.style['textdecorationline'];
+        } else {
+            _currentFontSetting['fontfamily'] = selectedFormat.style['fontfamily'];
+            _currentFontSetting['fontsize'] = selectedFormat.style['fontsize'];
+            _currentFontSetting['fontfamily'] = selectedFormat.style['fontfamily'];
+            _currentFontSetting['fontstyle'] = selectedFormat.style['fontstyle'];
+            _currentFontSetting['fontweight'] = selectedFormat.style['fontweight'];
+            _currentFontSetting['color'] = selectedFormat.style['color'];
+            _currentFontSetting['backgroundcolor'] = selectedFormat.style['backgroundcolor'] == "White/Gray" ? "white" : selectedFormat.style['backgroundcolor'];
+            _currentFontSetting['textdecorationline'] = selectedFormat.style['textdecorationline'];
+        }
     }
 
     /***** Computed Column Context Menu *****/
@@ -12217,7 +12236,7 @@ var subModuleJ = (function (jqxGrid, window) {
             findex = arr.findIndex(function (t) { return t.elName === 'aggr-cell'; });
         }
         if (findex != -1) {
-            _setCustomFontAndFillStyle(ctrls, arr[findex]);
+            _setCustomFontAndFillStyle(ctrls, arr[findex], applyToSrc);
         }
         else {
             _setDefaultFontAndFillStyle(ctrls);
@@ -12376,17 +12395,18 @@ var subModuleJ = (function (jqxGrid, window) {
         var _reportcolumns = CustomJQX.getreportColumns();
         var classname = '';
         var preValue = '';
+        var currentFontSetting = _currentFontSetting.applyToSrc === "aggrtotal" ? _currentAggrFontSetting : _currentFontSetting;
         var tempFormat_table = {
             'elName': '',
             'className': '',
             'style': {
-                'fontfamily': _currentFontSetting['fontfamily'],
-                'fontweight': _currentFontSetting['fontweight'],
-                'fontstyle': _currentFontSetting['fontstyle'],
-                'textdecorationline': _currentFontSetting['textdecorationline'],
-                'color': _currentFontSetting['color'],
-                'backgroundcolor': _currentFontSetting['backgroundcolor'],
-                'fontsize': _currentFontSetting['fontsize']
+                'fontfamily': currentFontSetting['fontfamily'],
+                'fontweight': currentFontSetting['fontweight'],
+                'fontstyle': currentFontSetting['fontstyle'],
+                'textdecorationline': currentFontSetting['textdecorationline'],
+                'color': currentFontSetting['color'],
+                'backgroundcolor': currentFontSetting['backgroundcolor'],
+                'fontsize': currentFontSetting['fontsize']
             },
             'applyToSrc': ''
         }
