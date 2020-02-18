@@ -1215,7 +1215,7 @@ var subModuleG = (function (jqxGrid, window) {
 
             var renderer = function (index, label, value) {
                 var showonreport = CustomJQX.getreportColumns().some(function (x) {
-                    return x.datafield === value && !x.showonreport;
+                    return x.datafield === value && x.showonreport;
                 });
 
                 return showonreport ? label : '<i>' + label + '</i>';
@@ -1412,11 +1412,6 @@ var subModuleG = (function (jqxGrid, window) {
             ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.headformat[i].elName, 'classname', 'jqx-grid-column-header-' + customSaveState.customJqxState.headformat[i].elName);
         }
 
-        for (var i = 0; i < customSaveState.customJqxState.alignment.length; i++) {
-            ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.alignment[i].elName, 'align', customSaveState.customJqxState.alignment[i].align);
-            ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.alignment[i].elName, 'cellsalign', customSaveState.customJqxState.alignment[i].cellsalign);
-        }
-
         ctrls.grid.jqxGrid('endupdate');
         ////////////////////For Report Header text change///////////////////////////////////////////////
         _setReportTextChange(customSaveState.reportHeader.companyName, ctrls.genCompanyName);
@@ -1443,23 +1438,6 @@ var subModuleG = (function (jqxGrid, window) {
             _applyconditionformat(ctrls, true);
         }
 
-        //TODO set pagesize on jqxGrid init
-        if (customSaveState.customJqxState.pageBreak !== '') {
-            ctrls.grid.jqxGrid('pagesize', parseInt(customSaveState.customJqxState.pageBreak));
-        }
-
-        // TODO no need to hide deleted columns, they should already be hidden on jqxGrid init
-        if (customSaveState.customJqxState.deletecolumns.length !== 0) {
-            _deletedcolumns = customSaveState.customJqxState.deletecolumns;
-            ctrls.grid.jqxGrid('beginupdate');
-            $.each(_deletedcolumns, function (i, el) {
-                CustomJQX.removereportColumns(_deletedcolumns[i]["datafield"]);
-                ctrls.grid.jqxGrid('setcolumnproperty', _deletedcolumns[i]["datafield"], 'hidden', true);
-            });
-            ctrls.grid.jqxGrid('endupdate');
-        }
-
-
         if (customSaveState.customJqxState.sortOrder.length !== 0) {
             _gcustomsorting = customSaveState.customJqxState.sortOrder;
         }
@@ -1470,19 +1448,7 @@ var subModuleG = (function (jqxGrid, window) {
             _applyfilterconditions(ctrls, "temp");
         }
         else {
-            _applysorting(ctrls);
             subModuleJ.toggleTempDNR(ctrls, true);
-        }
-
-        // TODO remove hide, columns are already hidden!
-        if (customSaveState.customJqxState.hiddencolumn.length !== 0) {
-            var hiddenColumns = customSaveState.customJqxState.hiddencolumn;
-            _hidecolumnobj = hiddenColumns;
-            ctrls.grid.jqxGrid('beginupdate');
-            $.each(hiddenColumns, function (i, el) {
-                ctrls.grid.jqxGrid('setcolumnproperty', hiddenColumns[i]["id"], 'hidden', true);
-            });
-            ctrls.grid.jqxGrid('endupdate');
         }
 
         subModuleJ.calcColWidth(); //TODO calcColWidth method is slow
@@ -1490,7 +1456,6 @@ var subModuleG = (function (jqxGrid, window) {
 
         console.timeEnd('_customFormatting');
     };
-
 
     var removeobjectformatting = function (array, fieldname, chkparam) {
         var clmnvalue = CustomJQX.columnheadercell;
@@ -2357,6 +2322,7 @@ var subModuleG = (function (jqxGrid, window) {
     };
 
     var _applysorting = function (ctrls, chkcondforgroup) {
+        console.time('_applysorting');
         _gchkgroupheader = CustomJQX.getSortingGrouping();
         for (var i = 0; i < _gchkgroupheader.length; i++) {
             ctrls.grid.jqxGrid('sortby', _gchkgroupheader[i]["title"], _gchkgroupheader[i]["sorting"]);
@@ -2389,6 +2355,7 @@ var subModuleG = (function (jqxGrid, window) {
             subModuleJ.calcColWidth();
             subModuleJ.setTableHeaderAggr();
         }
+        console.timeEnd('_applysorting');
     };
 
     var _applysortingbyIndividuals = function (ctrls, sorttype) {
@@ -13356,6 +13323,17 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     /**
+     * Gets cell aligment
+     * @param {any} datafield datafield
+     * @returns {'left'|'center'|'right'} cell alignment
+     */
+    var getAlignment = function (datafield) {
+        var state = getState();
+        var item = state.alignment.filter(function (x) { return x.elName === datafield; })[0];
+        return item ? item.cellsalign : null;
+    };
+
+    /**
      * Saves given column as hidden
      * @param {string} id Column ID aka datafield
      * @param {string} title Column display text
@@ -13975,18 +13953,19 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         };
 
         var columns = data.ColumnInformation.map(function (o) {
-            var columnId = o.SqlColumnName.toLowerCase();
+            var datafield = o.SqlColumnName.toLowerCase();
+            var align = CustomJQX.getAlignment(datafield) || getAlignment(o);
             return {
-                text: _getupdatecolumngeader(columnId, o.ColumnHeading),
+                text: _getupdatecolumngeader(datafield, o.ColumnHeading),
                 datafield: o.SqlColumnName.toLowerCase(),
                 cellsrenderer: cellsrenderer,
                 rendered: rendered,
                 cellsformat: getCellformat(o.ColumnTypeCode),
-                cellsalign: getAlignment(o),
-                align: getAlignment(o),
-                width: CustomJQX.getColumnWidth(columnId) || colWidth,
+                cellsalign: align,
+                align: align,
+                width: CustomJQX.getColumnWidth(datafield) || colWidth,
                 menu: false,
-                hidden: CustomJQX.isColumnHidden(columnId) || CustomJQX.isColumnDeleted(columnId),
+                hidden: !CustomJQX.isColumnDisplayed(datafield),
 
                 // TODO for performance reason, custom cell formatting, aggregates and filters
                 // must be set here, at grid initialization
@@ -13997,6 +13976,30 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 //filter: $.jqx.filter object
             };
         });
+
+        var ready = function () {
+            var sortinggrouping = CustomJQX.getSortingGrouping();
+            $.each(sortinggrouping, function (i, x) {
+                _UIControls.grid.jqxGrid('sortby', x.title, x.sorting);
+            });
+
+            subModuleG.customFormatting(_UIControls);
+
+            console.time('autoheight');
+            _UIControls.grid.jqxGrid({ autorowheight: true, autoheight: true });
+            console.timeEnd('autoheight');
+
+            subModuleG.checkShowHideDetails(_UIControls);
+            subModuleJ.initGrandTotalConfig();
+
+            console.time('Set columns width');
+            $.each(CustomJQX.getCustomSaveStateObj().customJqxState.columnwidth, function (i, x) {
+                _UIControls.grid.jqxGrid('setcolumnproperty', x.id, 'width', x.width);
+            });
+            console.timeEnd('Set columns width');
+
+            unsavedHandler.init();
+        };
 
         var gridOptions = isfirstload ?
             {
@@ -14010,7 +14013,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 altrows: true,
                 source: dataAdapter,
                 pageable: true,
-                pagesize: getBasePageSize(),
+                pagesize: getPageSize(),
                 enablehover: false,
                 keyboardnavigation: false,
                 groupable: true,
@@ -14034,8 +14037,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 statusbarheight: 70,
                 columns: columns,
                 groups: CustomJQX.getGroups(),
-                ready: function () {
-                }
+                ready: ready
             } :
             {
                 autorowheight: false,
@@ -14050,33 +14052,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         _UIControls.grid.jqxGrid(gridOptions);
         console.timeEnd('jqxGrid.ctor');
 
-        $("#grid div[title='previous']").jqxButton({ disabled: true });
-
-        _UIControls.grid.jqxGrid('showloadelement');
         setTimeout(function () {
-            console.time('Total Report Customization');
-
-            subModuleG.customFormatting(_UIControls);
+            $("#grid div[title='previous']").jqxButton({ disabled: true });
             subModuleG._applyPBbygroup(_UIControls);
-
-            console.time('autoheight');
-            _UIControls.grid.jqxGrid({ autorowheight: true, autoheight: true });
-            console.timeEnd('autoheight');
-
-            subModuleG.checkShowHideDetails(_UIControls);
-            subModuleJ.initGrandTotalConfig();
-
-            console.time('Set columns width');
-            $.each(CustomJQX.getCustomSaveStateObj().customJqxState.columnwidth, function (i, x) {
-                _UIControls.grid.jqxGrid('setcolumnproperty', x.id, 'width', x.width);
-            });
-            console.timeEnd('Set columns width');
-
-            _UIControls.grid.jqxGrid('hideloadelement');
-
-            unsavedHandler.init();
-
-            console.timeEnd('Total Report Customization');
         });
 
         _UIControls.grid.on("columnresized", function (event) {
@@ -14375,7 +14353,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getGroups: getGroups,
         getSortingGrouping: getSortingGrouping,
         isStandardReport: isStandardReport,
-        getState: getState
+        getState: getState,
+        getAlignment: getAlignment
     };
 
 
