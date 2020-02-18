@@ -15,7 +15,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class RestrictedAwardTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeletePerformanceRSTest()
         {
             var gen = new AwardDataGenerator();
@@ -46,7 +46,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationAwardStatusTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -84,7 +84,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationHighPriceTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -122,7 +122,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationLowPriceTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -160,7 +160,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationReserveSharesTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -198,7 +198,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationReleaseDateTest()
         {
             int equityHolderId = 2485865; // hank aaron

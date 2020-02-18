@@ -13,7 +13,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class PSUMTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreatePSUMTest()
         {
             var gen = new AwardDataGenerator();
@@ -60,7 +60,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void PSUMValidationTest()
         {
             var gen = new AwardDataGenerator();

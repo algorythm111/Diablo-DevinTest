@@ -22,7 +22,7 @@ namespace EM.Tests.RepositoryTests
         private readonly CancellationTokenSource _tokenSource = new CancellationTokenSource();
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CanQuerySeedCapitalRepository()
         {
             // Arrange
@@ -44,7 +44,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CanSaveValidSeedCapitalToRepository()
         {
             // Arrange

@@ -5,7 +5,7 @@ namespace EM.Tests.RepositoryTests
     public class PartnerItegrationRepositoryTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPartnerIdByUserIdTest()
         {
             int userId = 4053563; //LOGINID: PARTNERAPI_TDA

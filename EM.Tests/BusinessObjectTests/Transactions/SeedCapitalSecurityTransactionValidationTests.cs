@@ -8,7 +8,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
     public class SeedCapitalSecurityTransactionValidationTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DistinctCertNumberTest()
         {
             var companyId = 154526; // CapCo test company
@@ -35,7 +35,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void NoCertNumberTest()
         {
             var companyId = 106371; // abcc

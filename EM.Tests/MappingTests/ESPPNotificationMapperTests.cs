@@ -18,7 +18,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ToESPPNotificationPreferenceDTOMappingTest()
         {
             var pref = new ESPPNotificationPreference
@@ -45,7 +45,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void FromESPPNotificationPreferenceDTOMappingTest()
         {
             var dto = new ESPPNotificationPreferenceDTO
@@ -72,7 +72,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ToWorkflowEmailDTOMappingTest()
         {
             var pref = new WorkflowEmail
@@ -97,7 +97,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void FromWorkflowEmailDTOMappingTest()
         {
             var dto = new WorkflowEmailDTO

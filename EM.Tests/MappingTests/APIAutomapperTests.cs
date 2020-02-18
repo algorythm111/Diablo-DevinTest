@@ -23,7 +23,7 @@ namespace EM.Tests.MappingTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidAutomapConfigTest()
         {
             bool success = true;
@@ -89,8 +89,8 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void ToMenuDTOMapTest()
         {
 

@@ -11,7 +11,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
     public class PlanEnumTranslatorTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslatePricingModelToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -22,7 +22,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslatePricingModelFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -31,7 +31,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslatePricingModelBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -45,7 +45,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateExpenseAllocationToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -56,7 +56,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateExpenseAllocationFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -65,7 +65,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateExpenseAllocationBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -79,7 +79,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantLifeModelToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -90,7 +90,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantLifeModelFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -99,7 +99,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantLifeModelBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -113,7 +113,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateStraightLineExpensingMethodToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -126,7 +126,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateStraightLineExpensingMethodFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -136,7 +136,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateStraightLineExpensingMethodBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -150,7 +150,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantNumberLevelToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -161,7 +161,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantNumberLevelFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -170,7 +170,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantNumberLevelBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -184,7 +184,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateExpenseStartTypeToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -195,7 +195,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateExpenseStartTypeFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -204,7 +204,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateExpenseStartTypeBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -218,7 +218,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantDateMarketPriceTypeToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -229,7 +229,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantDateMarketPriceTypeFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -238,7 +238,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantDateMarketPriceTypeBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -252,7 +252,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantActionSetupToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -263,7 +263,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantActionSetupFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -274,7 +274,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGrantActionSetupBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -288,7 +288,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateRSTaxPaymentMethodTimingToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -299,7 +299,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateRSTaxPaymentMethodTimingFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -308,7 +308,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateRSTaxPaymentMethodTimingBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -322,7 +322,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateFairMarketValueCategoryToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -339,7 +339,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateFairMarketValueCategoryFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -351,7 +351,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateFairMarketValueCategoryBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -365,7 +365,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateFMVBasisToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -378,7 +378,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateFMVBasisFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -388,7 +388,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateFMVBasisBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -402,7 +402,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateExchangeClosedRuleToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -413,7 +413,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateExchangeClosedRuleFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -422,7 +422,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateExchangeClosedRuleBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -436,7 +436,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslatePriceDayToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -447,7 +447,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslatePriceDayFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -456,7 +456,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslatePriceDayBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -470,7 +470,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateRoundingCategoryToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -481,7 +481,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateRoundingCategoryFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -490,7 +490,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateRoundingCategoryBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -504,7 +504,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateRoundingRuleToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -519,7 +519,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateRoundingRuleBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -534,7 +534,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateRoundingResidualTreatmentToEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -545,7 +545,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateRoundingResidualTreatmentBadDataTest()
         {
             var translator = new PlanEnumTranslator();
@@ -574,7 +574,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
 
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateReleaseTermTypeTest()
         {
             var translator = new PlanEnumTranslator();
@@ -595,7 +595,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateReleaseTermTypeFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
@@ -605,7 +605,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateReleaseTermTypeBadDataTest()
         {
             var translator = new PlanEnumTranslator();

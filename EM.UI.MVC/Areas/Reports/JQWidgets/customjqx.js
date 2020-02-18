@@ -212,15 +212,6 @@ var subModuleG = (function (jqxGrid, window) {
         }
         return objcolumn;
     }
-    var _updatehiddengroupSortingAry = function (val, isshowcolumn, objcolumn) {
-        for (var i = 0; i < objcolumn.length; i++) {
-            if (objcolumn[i]["title"] == val) {
-                objcolumn[i]["isshowcol"] = isshowcolumn;
-                break;
-            }
-        }
-        return objcolumn;
-    }
     var _updateAry = function (id, val, objcolumn, displayname) {
         for (var i = 0; i < objcolumn.length; i++) {
             if (objcolumn[i]["id"] == id) {
@@ -1099,6 +1090,7 @@ var subModuleG = (function (jqxGrid, window) {
      * @param {any} ctrls Controls
      */
     var callshowhidepopup = function (ctrls) {
+        /**@type {('none'|'contains'|'containsignorecase'|'equals'|'equalsignorecase'|'startswithignorecase'|'startswith'|'endswithignorecase'|'endswith')} */
         var searchMode = 'containsignorecase';
 
         var dc_btnAdd = $("#dc_btnAdd");
@@ -1126,21 +1118,19 @@ var subModuleG = (function (jqxGrid, window) {
         });
 
         dc_btnAdd.on('click', function (event) {
-            moveListBoxItems(dc_lbHiddenCols, dc_lbSelectedCols, ctrls);
+            moveListBoxItems(dc_lbHiddenCols, dc_lbSelectedCols);
         });
 
         dc_btnRemove.on('click', function (event) {
-            moveListBoxItems(dc_lbSelectedCols, dc_lbHiddenCols, ctrls);
+            moveListBoxItems(dc_lbSelectedCols, dc_lbHiddenCols);
         });
 
         dc_btnReset.on('click', function (event) {
             var columns = CustomJQX.getreportColumns();
             var hiddenColumns = columns.filter(function (x) { return !x.showonreport; });
             var displayedColumns = columns.filter(function (x) { return x.showonreport; });
-            initListBox(dc_lbHiddenCols, hiddenColumns, ctrls);
-            initListBox(dc_lbSelectedCols, displayedColumns, ctrls);
-            dc_lbHiddenCols.jqxListBox('clearFilter');
-            dc_lbSelectedCols.jqxListBox('clearFilter');
+            initListBox(dc_lbHiddenCols, hiddenColumns);
+            initListBox(dc_lbSelectedCols, displayedColumns);
             var items = dc_lbSelectedCols.jqxListBox('getItems');
             dc_btnOk.jqxButton({ disabled: !items.length });
         });
@@ -1149,11 +1139,8 @@ var subModuleG = (function (jqxGrid, window) {
             var hiddenColumns = CustomJQX.getHiddenColumns();
             var displayedColumns = CustomJQX.getDisplayedColumns();
 
-            initListBox(dc_lbHiddenCols, hiddenColumns, ctrls);
-            initListBox(dc_lbSelectedCols, displayedColumns, ctrls);
-
-            dc_lbHiddenCols.jqxListBox('clearFilter');
-            dc_lbSelectedCols.jqxListBox('clearFilter');
+            initListBox(dc_lbHiddenCols, hiddenColumns);
+            initListBox(dc_lbSelectedCols, displayedColumns);
 
             setTimeout(function () { dc_btnOk.jqxButton('focus'); }, 500);
         });
@@ -1181,7 +1168,6 @@ var subModuleG = (function (jqxGrid, window) {
 
                     // Hide columns
                     $.each(hiddenItems, function (i, val) {
-                        _updatehiddengroupSortingAry(val.value, false, _gchkgroupheader);
                         if (ctrls.grid.jqxGrid('iscolumnvisible', val.value)) {
                             ctrls.grid.jqxGrid('hidecolumn', val.value);
                         }
@@ -1189,28 +1175,24 @@ var subModuleG = (function (jqxGrid, window) {
 
                     // Show columns
                     $.each(selectedItems, function (i, val) {
-                        _updatehiddengroupSortingAry(val.value, true, _gchkgroupheader);
                         if (!ctrls.grid.jqxGrid('iscolumnvisible', val.value)) {
                             ctrls.grid.jqxGrid('showcolumn', val.value);
                         }
                     });
 
                     ctrls.grid.jqxGrid('endupdate');
-
-                    subModuleJ.calcColWidth();
-                    subModuleJ.setTableHeaderAggr();
                     ctrls.grid.jqxGrid('hideloadelement');
-                }, 300);
+                });
             }
         });
 
         /**
          * Move the selected items of source ListBox to target ListBox
-         * @param {any} sourceListBox A list box whos item will be removed
-         * @param {any} targetListBox A list box that will receive the items
+         * @param {JQuery<HTMLElement>} sourceListBox A list box whos item will be removed
+         * @param {JQuery<HTMLElement>} targetListBox A list box that will receive the items
          * @param {any} ctrls Controls
          */
-        var moveListBoxItems = function (sourceListBox, targetListBox, ctrls) {
+        var moveListBoxItems = function (sourceListBox, targetListBox) {
             var selectedItems = sourceListBox.jqxListBox('getSelectedItems');
             sourceListBox.jqxListBox('clearSelection');
             $.each(selectedItems, function (i, val) {
@@ -1225,28 +1207,24 @@ var subModuleG = (function (jqxGrid, window) {
 
         /**
          * Initialize JqxListBox with given columns
-         * @param {any} jqxListBox A listbox to be initialized
+         * @param {JQuery<HTMLElement>} jqxListBox A listbox to be initialized
          * @param {ReportColumn[]} columns Columns data
          * @param {any} ctrls Controls
          */
-        var initListBox = function (jqxListBox, columns, ctrls) {
-            var mappedColumns = columns.map(function (x) {
-                return { id: x.datafield, title: x.displaytext };
-            });
+        var initListBox = function (jqxListBox, columns) {
 
             var renderer = function (index, label, value) {
-                if (CustomJQX.getreportColumns().some(function (x) {
-                    return x.datafield === value && !x.showonreport;
-                })) {
-                    return '<i>' + label + '</i>';
-                }
-                return label;
+                var showonreport = CustomJQX.getreportColumns().some(function (x) {
+                    return x.datafield === value && x.showonreport;
+                });
+
+                return showonreport ? label : '<i>' + label + '</i>';
             };
 
             var columnsData = {
-                localdata: mappedColumns,
+                localdata: columns,
                 datatype: "array",
-                datafields: [{ name: 'id' }, { name: 'title' }]
+                datafields: [{ name: 'datafield' }, { name: 'displaytext' }]
             };
 
             var source = new $.jqx.dataAdapter(columnsData);
@@ -1254,8 +1232,8 @@ var subModuleG = (function (jqxGrid, window) {
             jqxListBox.jqxListBox({
                 source: source,
                 multipleextended: true,
-                displayMember: "title",
-                valueMember: "id",
+                displayMember: 'displaytext',
+                valueMember: 'datafield',
                 width: '270px',
                 height: '300px',
                 filterable: true,
@@ -1265,7 +1243,9 @@ var subModuleG = (function (jqxGrid, window) {
             });
 
             setFilterPlaceHolder(jqxListBox);
+            clearFilter(jqxListBox);
 
+            // Add or remove items on double click
             jqxListBox.dblclick(function (event) {
                 if ($('.jqx-listitem-element').has(event.target).length) {
                     var source = $(event.currentTarget);
@@ -1276,10 +1256,11 @@ var subModuleG = (function (jqxGrid, window) {
                     else if (dc_lbSelectedCols.is(source)) {
                         target = dc_lbHiddenCols;
                     }
-                    moveListBoxItems(source, target, ctrls);
+                    moveListBoxItems(source, target);
                 }
             });
 
+            // Select all on Ctrl + A
             jqxListBox.keydown(function (event) {
                 if (event.ctrlKey) {
                     var source = $(event.currentTarget);
@@ -1299,6 +1280,7 @@ var subModuleG = (function (jqxGrid, window) {
                 }
             });
 
+            // Clear filter on Esc
             jqxListBox.find('[id^=filter]').keydown(function (event) {
                 if (event.keyCode === 27) {
                     var filter = $(event.currentTarget);
@@ -1313,12 +1295,23 @@ var subModuleG = (function (jqxGrid, window) {
 
         /**
          * Set placeholder text for filter bases on current number of items in this ListBox
-         * @param {any} jqxListBox A ListBox
+         * @param {JQuery<HTMLElement>} jqxListBox A jqxListBox
          */
         var setFilterPlaceHolder = function (jqxListBox) {
             var len = jqxListBox.jqxListBox('getItems').length;
             var text = 'filter columns (' + len + ')';
             jqxListBox.jqxListBox({ filterPlaceHolder: text });
+        };
+
+        /**
+         * Clear jqxListBox filter if it is not empty
+         * @param {JQuery<HTMLElement>} jqxListBox A jqxListBox
+         */
+        var clearFilter = function (jqxListBox) {
+            var input = jqxListBox.find('input');
+            if (input.length && input.val()) {
+                jqxListBox.jqxListBox('clearFilter');
+            }
         };
     };
 
@@ -1419,11 +1412,6 @@ var subModuleG = (function (jqxGrid, window) {
             ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.headformat[i].elName, 'classname', 'jqx-grid-column-header-' + customSaveState.customJqxState.headformat[i].elName);
         }
 
-        for (var i = 0; i < customSaveState.customJqxState.alignment.length; i++) {
-            ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.alignment[i].elName, 'align', customSaveState.customJqxState.alignment[i].align);
-            ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.alignment[i].elName, 'cellsalign', customSaveState.customJqxState.alignment[i].cellsalign);
-        }
-
         ctrls.grid.jqxGrid('endupdate');
         ////////////////////For Report Header text change///////////////////////////////////////////////
         _setReportTextChange(customSaveState.reportHeader.companyName, ctrls.genCompanyName);
@@ -1450,23 +1438,6 @@ var subModuleG = (function (jqxGrid, window) {
             _applyconditionformat(ctrls, true);
         }
 
-        //TODO set pagesize on jqxGrid init
-        if (customSaveState.customJqxState.pageBreak !== '') {
-            ctrls.grid.jqxGrid('pagesize', parseInt(customSaveState.customJqxState.pageBreak));
-        }
-
-        // TODO no need to hide deleted columns, they should already be hidden on jqxGrid init
-        if (customSaveState.customJqxState.deletecolumns.length !== 0) {
-            _deletedcolumns = customSaveState.customJqxState.deletecolumns;
-            ctrls.grid.jqxGrid('beginupdate');
-            $.each(_deletedcolumns, function (i, el) {
-                CustomJQX.removereportColumns(_deletedcolumns[i]["datafield"]);
-                ctrls.grid.jqxGrid('setcolumnproperty', _deletedcolumns[i]["datafield"], 'hidden', true);
-            });
-            ctrls.grid.jqxGrid('endupdate');
-        }
-
-
         if (customSaveState.customJqxState.sortOrder.length !== 0) {
             _gcustomsorting = customSaveState.customJqxState.sortOrder;
         }
@@ -1477,19 +1448,7 @@ var subModuleG = (function (jqxGrid, window) {
             _applyfilterconditions(ctrls, "temp");
         }
         else {
-            _applysorting(ctrls);
             subModuleJ.toggleTempDNR(ctrls, true);
-        }
-
-        // TODO remove hide, columns are already hidden!
-        if (customSaveState.customJqxState.hiddencolumn.length !== 0) {
-            var hiddenColumns = customSaveState.customJqxState.hiddencolumn;
-            _hidecolumnobj = hiddenColumns;
-            ctrls.grid.jqxGrid('beginupdate');
-            $.each(hiddenColumns, function (i, el) {
-                ctrls.grid.jqxGrid('setcolumnproperty', hiddenColumns[i]["id"], 'hidden', true);
-            });
-            ctrls.grid.jqxGrid('endupdate');
         }
 
         subModuleJ.calcColWidth(); //TODO calcColWidth method is slow
@@ -1497,7 +1456,6 @@ var subModuleG = (function (jqxGrid, window) {
 
         console.timeEnd('_customFormatting');
     };
-
 
     var removeobjectformatting = function (array, fieldname, chkparam) {
         var clmnvalue = CustomJQX.columnheadercell;
@@ -2364,6 +2322,7 @@ var subModuleG = (function (jqxGrid, window) {
     };
 
     var _applysorting = function (ctrls, chkcondforgroup) {
+        console.time('_applysorting');
         _gchkgroupheader = CustomJQX.getSortingGrouping();
         for (var i = 0; i < _gchkgroupheader.length; i++) {
             ctrls.grid.jqxGrid('sortby', _gchkgroupheader[i]["title"], _gchkgroupheader[i]["sorting"]);
@@ -2396,6 +2355,7 @@ var subModuleG = (function (jqxGrid, window) {
             subModuleJ.calcColWidth();
             subModuleJ.setTableHeaderAggr();
         }
+        console.timeEnd('_applysorting');
     };
 
     var _applysortingbyIndividuals = function (ctrls, sorttype) {
@@ -7541,7 +7501,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 },
                 {
                     funcName: 'BETWEEN',
-                    helptext: '<h4>BETWEEN, BETWEEN( value, upperBound, lowerBound )</h4><p>Tests if a value is between two specified values (Including upper bound & lower bound).</p>',
+                    helptext: '<h4>BETWEEN, BETWEEN( value, lowerBound, upperBound )</h4><p>Tests if a value is between two specified values (Including lower bound & upper bound).</p>',
                     formElements: [
                         {
                             "name": "cc_com_between_drpColumn",
@@ -7738,6 +7698,7 @@ var subModuleJ = (function (jqxGrid, window) {
         "applyToSrc": ''
     };
     var _currentFontSetting = $.extend({}, _defaultFontSetting);
+    var _currentAggrFontSetting = $.extend({}, _defaultFontSetting);
     var _currentDefaultFontSetting = $.extend({}, _defaultFontSetting);
     var _currentGrandTotalFontSetting = $.extend({}, _defaultAggFontSetting);
     var _currentGrandTotalText = 'Grand Total';
@@ -7925,7 +7886,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
             var storedArr = _customState.reportHeader[targetRow].style;
             // var h = storedArr.find(function (newobj) { return newobj.targetRow === CustomJQX.columnheadercell; });
-            _currentFontSetting = {
+            _currentAggrFontSetting = _currentFontSetting = {
                 "fontfamily": storedArr['fontfamily'],
                 "fontsize": storedArr['fontsize'],
                 "color": storedArr['color'],
@@ -7947,10 +7908,10 @@ var subModuleJ = (function (jqxGrid, window) {
             }
             _currentDefaultFontSetting = $.extend({}, _defaultHeaderFontSetting);
             if (h === null || h === undefined) {
-                _currentFontSetting = $.extend({}, _defaultHeaderFontSetting);
+                _currentAggrFontSetting = _currentFontSetting = $.extend({}, _defaultHeaderFontSetting);
             }
             else {
-                _currentFontSetting = {
+                _currentAggrFontSetting = _currentFontSetting = {
                     "fontfamily": h.style['fontfamily'],
                     "fontsize": h.style['fontsize'],
                     "color": h.style['color'],
@@ -7973,10 +7934,10 @@ var subModuleJ = (function (jqxGrid, window) {
                 h = storedArr.find(function (newobj) { return newobj.elName === CustomJQX.columnheadercell; });
             }
             if (h === null || h === undefined) {
-                _currentFontSetting = $.extend({}, _defaultFontSetting);
+                _currentAggrFontSetting = _currentFontSetting = $.extend({}, _defaultFontSetting);
             }
             else {
-                _currentFontSetting = {
+                _currentAggrFontSetting = _currentFontSetting = {
                     "fontfamily": h.style['fontfamily'],
                     "fontsize": h.style['fontsize'],
                     "color": h.style['color'],
@@ -7991,11 +7952,11 @@ var subModuleJ = (function (jqxGrid, window) {
         else if (srcId == 'ff_conditionformatpreview') {
             _srcId = srcId
             if (param1 == '') {
-                _currentFontSetting = $.extend({}, _defaultFontSetting);
+                _currentAggrFontSetting = _currentFontSetting = $.extend({}, _defaultFontSetting);
             }
             else {
                 if (param1 !== undefined) {
-                    _currentFontSetting = {
+                    _currentAggrFontSetting = _currentFontSetting = {
                         "fontfamily": param1["fontfamily"],
                         "fontweight": param1["fontweight"],
                         "fontstyle": param1["fontstyle"],
@@ -8012,11 +7973,11 @@ var subModuleJ = (function (jqxGrid, window) {
             _srcId = srcId;
             _currentDefaultFontSetting = $.extend({}, _defaultAggFontSetting);
             if (param1 == '' || param1 == undefined) {
-                _currentFontSetting = $.extend({}, _defaultAggFontSetting);
+                _currentAggrFontSetting = _currentFontSetting = $.extend({}, _defaultAggFontSetting);
             }
             else {
                 var h = param1;
-                _currentFontSetting = {
+                _currentAggrFontSetting = _currentFontSetting = {
                     "fontfamily": h.style['fontfamily'],
                     "fontweight": h.style['fontweight'],
                     "fontstyle": h.style['fontstyle'],
@@ -8478,7 +8439,6 @@ var subModuleJ = (function (jqxGrid, window) {
             ctrls.ff_drpsize.jqxDropDownList('selectItem', _defaultFontSetting['fontsize']);
             _currentFontSetting['fontsize'] = _defaultFontSetting['fontsize'];
             ctrls.ff_previewbox.css("font-size", _defaultFontSetting['fontsize']);
-
         } else if (target == 'fontname') {
             ctrls.ff_drpFont.jqxDropDownList('selectItem', _defaultFontSetting['fontfamily']);
             _currentFontSetting['fontfamily'] = _defaultFontSetting['fontfamily'];
@@ -8655,7 +8615,7 @@ var subModuleJ = (function (jqxGrid, window) {
         });
     }
 
-    var _setCustomFontAndFillStyle = function (ctrls, selectedFormat) {
+    var _setCustomFontAndFillStyle = function (ctrls, selectedFormat, applyToSrc) {
         ctrls.ff_drpFont.jqxDropDownList('selectItem', selectedFormat.style.fontfamily);
         ctrls.ff_drpsize.jqxDropDownList('selectItem', selectedFormat.style.fontsize);
         ctrls.ff_fontColor.jqxColorPicker('setColor', selectedFormat.style.color);
@@ -8701,6 +8661,25 @@ var subModuleJ = (function (jqxGrid, window) {
             "font-style": selectedFormat.style['fontstyle'],
             "text-decoration-line": selectedFormat.style['textdecorationline']
         });
+        if (applyToSrc === 'aggrtotal') {
+            _currentAggrFontSetting['fontfamily'] = selectedFormat.style['fontfamily'];
+            _currentAggrFontSetting['fontsize'] = selectedFormat.style['fontsize'];
+            _currentAggrFontSetting['fontfamily'] = selectedFormat.style['fontfamily'];
+            _currentAggrFontSetting['fontstyle'] = selectedFormat.style['fontstyle'];
+            _currentAggrFontSetting['fontweight'] = selectedFormat.style['fontweight'];
+            _currentAggrFontSetting['color'] = selectedFormat.style['color'];
+            _currentAggrFontSetting['backgroundcolor'] = selectedFormat.style['backgroundcolor'] == "White/Gray" ? "white" : selectedFormat.style['backgroundcolor'];
+            _currentAggrFontSetting['textdecorationline'] = selectedFormat.style['textdecorationline'];
+        } else {
+            _currentFontSetting['fontfamily'] = selectedFormat.style['fontfamily'];
+            _currentFontSetting['fontsize'] = selectedFormat.style['fontsize'];
+            _currentFontSetting['fontfamily'] = selectedFormat.style['fontfamily'];
+            _currentFontSetting['fontstyle'] = selectedFormat.style['fontstyle'];
+            _currentFontSetting['fontweight'] = selectedFormat.style['fontweight'];
+            _currentFontSetting['color'] = selectedFormat.style['color'];
+            _currentFontSetting['backgroundcolor'] = selectedFormat.style['backgroundcolor'] == "White/Gray" ? "white" : selectedFormat.style['backgroundcolor'];
+            _currentFontSetting['textdecorationline'] = selectedFormat.style['textdecorationline'];
+        }
     }
 
     /***** Computed Column Context Menu *****/
@@ -9116,7 +9095,55 @@ var subModuleJ = (function (jqxGrid, window) {
 
 
         });
+        if (temp.length >= 3 && temp[1].id === 'cc_com_between_txtlower' && temp[2].id === 'cc_com_between_txtupper') {
 
+            $('#frmCC_post').jqxValidator({
+                rules: [
+                    {
+                        input: '#cc_com_between_txtupper',
+                        message: 'Upper bound should be higher than lower bound.',
+                        action: 'change',
+                        rule: function (input, commit) {
+                            $('#frmCC_post').jqxValidator('hide');
+                            if ($('#cc_com_between_txtupper').val() === '')
+                                return true;
+                            if (input[0].type === 'number')
+                                return Number($('#cc_com_between_txtupper').val()) >= Number($('#cc_com_between_txtlower').val());
+                            if (input[0].type === 'date')
+                                return new Date($('#cc_com_between_txtupper').val()) >= new Date($('#cc_com_between_txtlower').val());
+                            if (input[0].type === 'text')
+                                return $('#cc_com_between_txtupper').val() >= $('#cc_com_between_txtlower').val();
+                        }
+                    },
+                    {
+                        input: '#cc_com_between_txtlower',
+                        message: 'Lower bound should be lower than higher bound.',
+                        action: 'change',
+                        rule: function (input, commit) {
+                            $('#frmCC_post').jqxValidator('hide');
+                            if ($('#cc_com_between_txtupper').val() === '')
+                                return true;
+                            if (input[0].type === 'number')
+                                return Number($('#cc_com_between_txtupper').val()) >= Number($('#cc_com_between_txtlower').val());
+                            if (input[0].type === 'date')
+                                return new Date($('#cc_com_between_txtupper').val()) >= new Date($('#cc_com_between_txtlower').val());
+                            if (input[0].type === 'text')
+                                return $('#cc_com_between_txtupper').val() >= $('#cc_com_between_txtlower').val();
+                        }
+                    },
+                    {
+                        input: '#cc_com_between_drpColumn',
+                        action: 'change',
+                        rule: function (input, commit) {
+                            if ($('#cc_com_between_txtupper').val() === '' && $('#cc_com_between_txtlower').val() === '')
+                                $('#frmCC_post').jqxValidator('hide');
+                            return true;
+                        }
+                    }
+                ]
+            });
+        }
+            
 
 
 
@@ -10990,43 +11017,46 @@ var subModuleJ = (function (jqxGrid, window) {
             var aggrposition = '';
 
             $.each(aggregates, function (key, value) {
-                var name = obj.aggregateBy[i].label !== '' ? obj.aggregateBy[i].label + ': ' : '';
-                if (obj.mode) {
-                    if (obj.mode == 'default') {
-                        name = '';
+                if (obj && obj.aggregateBy && obj.aggregateBy.length > 0 && obj.aggregateBy[i]) {
+
+                    var name = obj.aggregateBy[i].label !== '' ? obj.aggregateBy[i].label + ': ' : '';
+                    if (obj.mode) {
+                        if (obj.mode == 'default') {
+                            name = '';
+                        }
                     }
-                }
-                var f = obj.aggregateBy[i].format;
-                if (obj.aggregateBy[i].onTbl) {
-                    if (obj.aggregateBy[i].onTblFooterPos) {
-                        aggrposition = 'foot';
+                    var f = obj.aggregateBy[i].format;
+                    if (obj.aggregateBy[i].onTbl) {
+                        if (obj.aggregateBy[i].onTblFooterPos) {
+                            aggrposition = 'foot';
+                        } else {
+                            // aggrposition = 'head'; /// For footer agg total only
+                            aggrposition = 'foot';
+                        }
+                    }
+                    else {
+                        aggrposition = 'none';
+                    }
+                    if (f) {
+                        var StyleClass = 'style="font-family:' + f.style["fontfamily"] + '; font-size:' + f.style["fontsize"] + 'px ; font-style:' + f.style["fontstyle"] + '; font-weight:' + f.style["fontweight"] + '; color:#' + f.style["color"] + '; background-color:#' + f.style["backgroundcolor"] + '; text-decoration-line:' + f.style["textdecorationline"] + '; position: relative; height:auto; padding:1px; margin: 2px; overflow: hidden;"';
                     } else {
-                        // aggrposition = 'head'; /// For footer agg total only
-                        aggrposition = 'foot';
+                        StyleClass = 'style="position: relative; height:auto; font-weight:bold; padding:1px; margin: 2px; overflow: hidden;"'
                     }
-                }
-                else {
-                    aggrposition = 'none';
-                }
-                if (f) {
-                    var StyleClass = 'style="font-family:' + f.style["fontfamily"] + '; font-size:' + f.style["fontsize"] + 'px ; font-style:' + f.style["fontstyle"] + '; font-weight:' + f.style["fontweight"] + '; color:#' + f.style["color"] + '; background-color:#' + f.style["backgroundcolor"] + '; text-decoration-line:' + f.style["textdecorationline"] + '; position: relative; height:auto; padding:1px; margin: 2px; overflow: hidden;"';
-                } else {
-                    StyleClass = 'style="position: relative; height:auto; font-weight:bold; padding:1px; margin: 2px; overflow: hidden;"'
-                }
-                if (obj.aggregateBy[i].func == 'sum') {
-                    if (value != null && value != undefined && !(typeof (value) === 'number' && isNaN(value))) {
-                        value = _setFormattedAggrData(ctrls, obj.elName, value, currColType);
-                    }
-                    renderstring = '<div data-func="sum" class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + value + '</div>' + renderstring;
-                } else if (obj.aggregateBy[i].func == 'count' || obj.aggregateBy[i].func == 'countdistinct') {
-                    renderstring = renderstring + '<div class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + parseInt(value) + '</div>';
-                } else {
-                    if (obj.aggregateBy[i].func == 'mode' && !value) {
-                        value = 'N/A';
+                    if (obj.aggregateBy[i].func == 'sum') {
+                        if (value != null && value != undefined && !(typeof (value) === 'number' && isNaN(value))) {
+                            value = _setFormattedAggrData(ctrls, obj.elName, value, currColType);
+                        }
+                        renderstring = '<div data-func="sum" class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + value + '</div>' + renderstring;
+                    } else if (obj.aggregateBy[i].func == 'count' || obj.aggregateBy[i].func == 'countdistinct') {
+                        renderstring = renderstring + '<div class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + parseInt(value) + '</div>';
                     } else {
-                        value = _setFormattedAggrData(ctrls, obj.elName, value, currColType);
+                        if (obj.aggregateBy[i].func == 'mode' && !value) {
+                            value = 'N/A';
+                        } else {
+                            value = _setFormattedAggrData(ctrls, obj.elName, value, currColType);
+                        }
+                        renderstring = renderstring + '<div class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + value + '</div>';
                     }
-                    renderstring = renderstring + '<div class="' + aggrposition + '" ' + StyleClass + ' ><span class="lblaggr">' + name + '</span> ' + value + '</div>';
                 }
 
                 i++;
@@ -12217,7 +12247,7 @@ var subModuleJ = (function (jqxGrid, window) {
             findex = arr.findIndex(function (t) { return t.elName === 'aggr-cell'; });
         }
         if (findex != -1) {
-            _setCustomFontAndFillStyle(ctrls, arr[findex]);
+            _setCustomFontAndFillStyle(ctrls, arr[findex], applyToSrc);
         }
         else {
             _setDefaultFontAndFillStyle(ctrls);
@@ -12376,17 +12406,18 @@ var subModuleJ = (function (jqxGrid, window) {
         var _reportcolumns = CustomJQX.getreportColumns();
         var classname = '';
         var preValue = '';
+        var currentFontSetting = _currentFontSetting.applyToSrc === "aggrtotal" ? _currentAggrFontSetting : _currentFontSetting;
         var tempFormat_table = {
             'elName': '',
             'className': '',
             'style': {
-                'fontfamily': _currentFontSetting['fontfamily'],
-                'fontweight': _currentFontSetting['fontweight'],
-                'fontstyle': _currentFontSetting['fontstyle'],
-                'textdecorationline': _currentFontSetting['textdecorationline'],
-                'color': _currentFontSetting['color'],
-                'backgroundcolor': _currentFontSetting['backgroundcolor'],
-                'fontsize': _currentFontSetting['fontsize']
+                'fontfamily': currentFontSetting['fontfamily'],
+                'fontweight': currentFontSetting['fontweight'],
+                'fontstyle': currentFontSetting['fontstyle'],
+                'textdecorationline': currentFontSetting['textdecorationline'],
+                'color': currentFontSetting['color'],
+                'backgroundcolor': currentFontSetting['backgroundcolor'],
+                'fontsize': currentFontSetting['fontsize']
             },
             'applyToSrc': ''
         }
@@ -13292,6 +13323,17 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     /**
+     * Gets cell aligment
+     * @param {any} datafield datafield
+     * @returns {'left'|'center'|'right'} cell alignment
+     */
+    var getAlignment = function (datafield) {
+        var state = getState();
+        var item = state.alignment.filter(function (x) { return x.elName === datafield; })[0];
+        return item ? item.cellsalign : null;
+    };
+
+    /**
      * Saves given column as hidden
      * @param {string} id Column ID aka datafield
      * @param {string} title Column display text
@@ -13911,18 +13953,19 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         };
 
         var columns = data.ColumnInformation.map(function (o) {
-            var columnId = o.SqlColumnName.toLowerCase();
+            var datafield = o.SqlColumnName.toLowerCase();
+            var align = CustomJQX.getAlignment(datafield) || getAlignment(o);
             return {
-                text: _getupdatecolumngeader(columnId, o.ColumnHeading),
+                text: _getupdatecolumngeader(datafield, o.ColumnHeading),
                 datafield: o.SqlColumnName.toLowerCase(),
                 cellsrenderer: cellsrenderer,
                 rendered: rendered,
                 cellsformat: getCellformat(o.ColumnTypeCode),
-                cellsalign: getAlignment(o),
-                align: getAlignment(o),
-                width: CustomJQX.getColumnWidth(columnId) || colWidth,
+                cellsalign: align,
+                align: align,
+                width: CustomJQX.getColumnWidth(datafield) || colWidth,
                 menu: false,
-                hidden: CustomJQX.isColumnHidden(columnId) || CustomJQX.isColumnDeleted(columnId),
+                hidden: !CustomJQX.isColumnDisplayed(datafield),
 
                 // TODO for performance reason, custom cell formatting, aggregates and filters
                 // must be set here, at grid initialization
@@ -13933,6 +13976,30 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 //filter: $.jqx.filter object
             };
         });
+
+        var ready = function () {
+            var sortinggrouping = CustomJQX.getSortingGrouping();
+            $.each(sortinggrouping, function (i, x) {
+                _UIControls.grid.jqxGrid('sortby', x.title, x.sorting);
+            });
+
+            subModuleG.customFormatting(_UIControls);
+
+            console.time('autoheight');
+            _UIControls.grid.jqxGrid({ autorowheight: true, autoheight: true });
+            console.timeEnd('autoheight');
+
+            subModuleG.checkShowHideDetails(_UIControls);
+            subModuleJ.initGrandTotalConfig();
+
+            console.time('Set columns width');
+            $.each(CustomJQX.getCustomSaveStateObj().customJqxState.columnwidth, function (i, x) {
+                _UIControls.grid.jqxGrid('setcolumnproperty', x.id, 'width', x.width);
+            });
+            console.timeEnd('Set columns width');
+
+            unsavedHandler.init();
+        };
 
         var gridOptions = isfirstload ?
             {
@@ -13946,7 +14013,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 altrows: true,
                 source: dataAdapter,
                 pageable: true,
-                pagesize: getBasePageSize(),
+                pagesize: getPageSize(),
                 enablehover: false,
                 keyboardnavigation: false,
                 groupable: true,
@@ -13970,8 +14037,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 statusbarheight: 70,
                 columns: columns,
                 groups: CustomJQX.getGroups(),
-                ready: function () {
-                }
+                ready: ready
             } :
             {
                 autorowheight: false,
@@ -13986,33 +14052,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         _UIControls.grid.jqxGrid(gridOptions);
         console.timeEnd('jqxGrid.ctor');
 
-        $("#grid div[title='previous']").jqxButton({ disabled: true });
-
-        _UIControls.grid.jqxGrid('showloadelement');
         setTimeout(function () {
-            console.time('Total Report Customization');
-
-            subModuleG.customFormatting(_UIControls);
+            $("#grid div[title='previous']").jqxButton({ disabled: true });
             subModuleG._applyPBbygroup(_UIControls);
-
-            console.time('autoheight');
-            _UIControls.grid.jqxGrid({ autorowheight: true, autoheight: true });
-            console.timeEnd('autoheight');
-
-            subModuleG.checkShowHideDetails(_UIControls);
-            subModuleJ.initGrandTotalConfig();
-
-            console.time('Set columns width');
-            $.each(CustomJQX.getCustomSaveStateObj().customJqxState.columnwidth, function (i, x) {
-                _UIControls.grid.jqxGrid('setcolumnproperty', x.id, 'width', x.width);
-            });
-            console.timeEnd('Set columns width');
-
-            _UIControls.grid.jqxGrid('hideloadelement');
-
-            unsavedHandler.init();
-
-            console.timeEnd('Total Report Customization');
         });
 
         _UIControls.grid.on("columnresized", function (event) {
@@ -14311,7 +14353,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getGroups: getGroups,
         getSortingGrouping: getSortingGrouping,
         isStandardReport: isStandardReport,
-        getState: getState
+        getState: getState,
+        getAlignment: getAlignment
     };
 
 

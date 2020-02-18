@@ -11,7 +11,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
     {
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GrantExpiredTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -49,7 +49,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ExercisableSharesExceededTest()
         {
             var awardDataGenerator = new AwardDataGenerator();

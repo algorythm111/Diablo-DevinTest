@@ -36,7 +36,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         #region unit tests
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CalculatingInterestWithEndDateLessThanStartDateThrowsArgumentException()
         {
             // Arrange
@@ -59,7 +59,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CalculatingInterestWithInterestRateLessThanZeroThrowsArgumentException()
         {
             // Arrange
@@ -82,7 +82,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CalculatingInterestWithPrincipalLessThanZeroThrowsArgumentException()
         {
             // Arrange
@@ -105,7 +105,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CalculatingInterestWithUnknownAccrualDaysValuesThrowsArgumentException()
         {
             // Arrange
@@ -128,7 +128,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CalculatingInterestWithUnknownInterestCalculationFrequencyValueThrowsArgumentException()
         {
             // Arrange
@@ -151,7 +151,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [Description("Verifies that we can correctly calculate compounding interest accrued to a date that is " +
                      "less than the debt's actual maturity date.")]
         public void CanCalculateCompoundingInterestToDateForImmatureDebtsAndGetExpectedResult()
@@ -209,7 +209,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [Description("Verifies that we can calculate compounding interest correctly for a debt whose interest " +
                      "start date and maturity date occur in the past")]
         public void CanCalculateCompoundingInterestToDateForMatureDebtsAndGetExpectedResult()
@@ -267,7 +267,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCalculateCompoundingInterestToDateAndGetExpectedResult()
         {
             // Arrange
@@ -312,7 +312,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCalculateNonCompoundingInterestToDateAndGetExpectedResult_Annually_ThreeSixty()
         {
             // Arrange
@@ -356,7 +356,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCalculateNonCompoundingInterestToDateAndGetExpectedResult_Annually_ThreeSixtyFive()
         {
             // Arrange
@@ -400,7 +400,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCalculateNonCompoundingInterestToDateAndGetExpectedResult_Monthly_ThreeSixty()
         {
             // Arrange
@@ -445,7 +445,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCalculateNonCompoundingInterestToDateAndGetExpectedResult_Monthly_ThreeSixtyFive()
         {
             // Arrange
@@ -496,7 +496,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCalculateCompoundingInterestToDateAndGetExpectedResult_Monthly_ThreeSixtyFive()
         {
             // Arrange
@@ -547,7 +547,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCalculateNonCompoundingInterestToDateAndGetExpectedResult_Quarterly_ThreeSixty()
         {
             // Arrange
@@ -590,7 +590,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCalculateNonCompoundingInterestToDateAndGetExpectedResult_Quarterly_ThreeSixtyFive()
         {
             // Arrange
@@ -633,7 +633,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCalculateNonCompoundingInterestToDateAndGetExpectedResult_SemiAnnually_ThreeSixty()
         {
             // Arrange
@@ -676,7 +676,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanCalculateNonCompoundingInterestToDateAndGetExpectedResult_SemiAnnually_ThreeSixtyFive()
         {
             // Arrange

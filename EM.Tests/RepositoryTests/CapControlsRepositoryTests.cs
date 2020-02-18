@@ -10,7 +10,7 @@ namespace EM.Tests.RepositoryTests
         private int companyId = 106371;
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetInvestorObjects()
         {
             int companyId = 106371; // ABCC
@@ -19,7 +19,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCommonSeries()
         {
             int companyId = 106371; // ABCC
@@ -28,7 +28,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         // 2 canceldate columns returned, need to find where used downstream and if SP can be changed to rename one of the columns
         public void GetCommonOwnership()
         {
@@ -38,7 +38,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetWarrantSeries()
         {
             int companyId = 106371; // ABCC
@@ -47,7 +47,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetWarrantOwnership()
         {
             int companyId = 106371; // ABCC
@@ -56,7 +56,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetWarrantExercise()
         {
             int companyId = 106371; // ABCC
@@ -65,7 +65,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetOptionPlanSeries()
         {
             int companyId = 106371; // ABCC
@@ -74,7 +74,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetOptionPlanOwnership()
         {
             int companyId = 106371; // ABCC
@@ -83,7 +83,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetOptionPlanExercises()
         {
             int companyId = 106371; // ABCC
@@ -92,7 +92,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPreferredConvertibleSeries()
         {
             int companyId = 106371; // ABCC
@@ -101,7 +101,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPreferredNonConvertibleSeries()
         {
             int companyId = 106371; // ABCC
@@ -110,7 +110,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         //[Fact]
-        //[Trait("Category", "Integration Test")]
+        //[Trait("TestCategory", "IntegrationTest")]
         //// 2 canceldate columns returned, need to find where used downstream and if SP can be changed to rename one of the columns
         //public void GetPreferredOwnership()
         //{
@@ -120,7 +120,7 @@ namespace EM.Tests.RepositoryTests
         //}
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetVestingScheduleObjects()
         {
             int companyId = 106371; // ABCC
@@ -129,7 +129,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetLastUpdateInfo()
         {
             int companyId = 154526;
@@ -141,7 +141,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateCapAnalyticsRunDateTime()
         {
             int companyId = 154526; // CapCo- Test Company  154526,  1st Source Corporation  139979

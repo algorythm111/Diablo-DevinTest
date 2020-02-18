@@ -17,7 +17,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOCommunityLoggedInTest()
         {
             var setup = SessionScaffolder;
@@ -44,7 +44,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOCommunityNotLoggedInTest()
         {
             var context = new ContextGenerator().GenerateEmptyControllerContext();
@@ -56,7 +56,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOCommunityNoEncryptedPayloadTest()
         {
             var setup = SessionScaffolder;
@@ -79,7 +79,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOCommunityWrongRoleTest()
         {
             var setup = SessionScaffolder;
@@ -104,7 +104,7 @@ namespace EM.Tests.APIControllerTests.SSO
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOCommunityReturnURLNoURLTest()
         {
             var setup = SessionScaffolder;
@@ -128,7 +128,7 @@ namespace EM.Tests.APIControllerTests.SSO
 
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SSOCommunityReturnURLTest()
         {
             var setup = SessionScaffolder;

@@ -7,7 +7,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
     public class ExerciseFilterTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestId()
         {
             int companyId = 106371; // ABCC
@@ -19,7 +19,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestDisplayName()
         {
             int companyId = 106371; // ABCC
@@ -30,7 +30,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestEquityHolderCode()
         {
             int companyId = 106371; // ABCC
@@ -41,7 +41,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestAwardNumber()
         {
             int companyId = 106371; // ABCC
@@ -52,7 +52,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestAwardType()
         {
             int companyId = 106371; // ABCC
@@ -63,7 +63,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestGrantDate()
         {
             int companyId = 106371; // ABCC
@@ -74,7 +74,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestGrantPrice()
         {
             int companyId = 106371; // ABCC
@@ -85,7 +85,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestSharesGranted()
         {
             int companyId = 106371; // ABCC
@@ -96,7 +96,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestTransactionType()
         {
             int companyId = 106371; // ABCC
@@ -107,7 +107,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestExerciseDate()
         {
             int companyId = 106371; // ABCC
@@ -118,7 +118,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestSharesExercised()
         {
             int companyId = 106371; // ABCC
@@ -129,7 +129,7 @@ namespace EM.Tests.RepositoryTests.FilterTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void FilterTestSharesDistributed()
         {
             int companyId = 106371; // ABCC

@@ -8,7 +8,7 @@ namespace EM.Tests.UtilityTests
     public class FileSystemTests
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void SynchronizeCompanyFilesTest()
         {
             decimal companyId = 109671; // this has images. healthcare reit

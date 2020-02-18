@@ -18,7 +18,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SecuritiesWithoutDefaultMarketPriceExistTest()
         {
             int companyId = 106371; // abcc
@@ -51,7 +51,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SecuritiesWithoutDefaultMarketPriceDontExistTest()
         {
             int testRole = 22;
