@@ -390,7 +390,6 @@
     <Compile Include="BusinessObjectTests\Transactions\SecurityTransactionValidationTests.cs" />
     <Compile Include="BusinessObjectTests\Transactions\SecurityTransferValidationTests.cs" />
     <Compile Include="BusinessObjectTests\Users\CommunitySessionTests.cs" />
-    <Compile Include="BusinessObjectTests\Users\RoleTests.cs" />
     <Compile Include="BusinessObjectTests\Users\SSOSessionTests.cs" />
     <Compile Include="BusinessObjectTests\Users\UserSessionTests.cs" />
     <Compile Include="DataGeneration\AwardGenerator.cs" />
