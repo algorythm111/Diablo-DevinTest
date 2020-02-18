@@ -635,10 +635,7 @@
                 }
                 function error(error) {
                     $('.modalbox').hide();
-                    vm.clearAlerts();
-                    alert.type = "danger";
-                    alert.message = error;
-                    vm.addAlert(alert);
+                    Snackbar.danger(error);
                 }
 
                 vm.gw.CreateResource(vm.computedColumnUrl, vm.token);
