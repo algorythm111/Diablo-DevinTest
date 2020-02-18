@@ -31,8 +31,8 @@
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwUnvestedExercisable" id="pcwUnvestedExercisable"
-                                element-modifier="inputValModifier"
-                                ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwUnvestedExercisable" />
+                                   element-modifier="inputValModifier"
+                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwUnvestedExercisable" />
                             <label class="control-label" for="pcwUnvestedExercisable"></label>
                         </div>
                     </td>
@@ -177,6 +177,32 @@
                                    element-modifier="inputValModifier"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwWarrants" />
                             <label class="control-label" for="pcwWarrants"></label>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Net Shares</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.netShares" /></td>
+                    <td>Net Shares</td>
+                    <td>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="pcwNetShares" id="pcwNetShares"
+                                   element-modifier="inputValModifier"
+                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwNetShares" />
+                            <label class="control-label" for="pcwNetShares"></label>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Shares Withheld For Taxes</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.sharesWithheldForTaxes" /></td>
+                    <td>Shares Withheld For Taxes</td>
+                    <td>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="pcwSharesWithheldForTaxes" id="pcwSharesWithheldForTaxes"
+                                   element-modifier="inputValModifier"
+                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwSharesWithheldForTaxes" />
+                            <label class="control-label" for="pcwSharesWithheldForTaxes"></label>
                         </div>
                     </td>
                 </tr>

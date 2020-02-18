@@ -1709,6 +1709,8 @@ namespace EM.Entities.Repositories
             entity.PPT_PCW_RESTRICTEDSHAREAWARDS = npo.PCWRestrictedShareAwards ? "Y" : "N";
             entity.PPT_PCW_SHARESOWNED = npo.PCWSharesOwned ? "Y" : "N";
             entity.PPT_PCW_WARRANTS = npo.PCWWarrants ? "Y" : "N";
+            entity.PPT_PCW_NET_SHARES = npo.PCWNetShares ? "Y" : "N";
+            entity.PPT_PCW_SHARESWTHELDFTAXES = npo.PCWRestrictedShareAwards ? "Y" : "N";
 
             // Other Settings 
             var os = company.ParticipantPortalConfiguration.OtherSettings;
@@ -1963,7 +1965,9 @@ namespace EM.Entities.Repositories
                 PCWPerfGrantsExercisable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PERFGRANTSEXERCISABLE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWRestrictedShareAwards = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_RESTRICTEDSHAREAWARDS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWSharesOwned = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESOWNED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PCWWarrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_WARRANTS, "Y", StringComparison.InvariantCultureIgnoreCase)
+                PCWWarrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_WARRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWNetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_NET_SHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase)
                 //ShowTerminationDetailsOnGrantDetails = String.Equals(entity.N_ShowTerminationDetailsOnGrantDetails, "Y", StringComparison.InvariantCultureIgnoreCase)
             };
         }
