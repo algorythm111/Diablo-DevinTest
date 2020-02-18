@@ -20,7 +20,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanSaveValidSeedCapitalConversionBusinessObject()
         {
             // Arrange

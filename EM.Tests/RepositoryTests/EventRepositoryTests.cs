@@ -50,7 +50,7 @@ namespace EM.Tests.RepositoryTests
         //}
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetRestrictedAwardsDeferredRelease001Test()
         {
             var companyId = 106371; //ABCC Sample Compnay
@@ -146,7 +146,7 @@ namespace EM.Tests.RepositoryTests
         //}
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPerformanceAwardsOptionsTest()
         {
             var companyId = 153535; //diablo demo company
@@ -160,7 +160,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPerformanceAwardsOrOptionsForBankingTest()
         {
             var companyId = 153535; //diablo demo company
@@ -178,7 +178,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPerformanceAwardsForMultiplierVestWithReleaseTest()
         {
 
@@ -197,7 +197,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPerformanceAwardsForBankingVestWithReleaseTest()
         {
 
@@ -216,7 +216,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPerformanceAwardsForMultiplierCpsuPayoutWithReleaseTest()
         {
             var companyId = 153535; //diablo demo company
@@ -233,7 +233,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPerformanceAwardsForPerformanceNqVestOptionTest()
         {
             var companyId = 106371; //ABCC company

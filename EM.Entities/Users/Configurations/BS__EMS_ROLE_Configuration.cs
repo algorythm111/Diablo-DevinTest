@@ -30,6 +30,12 @@ namespace EM.Entities.Users.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.PROXYCOMPANYREQUIRED)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsRequired()
+                .IsUnicode(false);
+
             Property(e => e.UDBIDATAENABLED)
                 .IsFixedLength()
                 .IsUnicode(false);

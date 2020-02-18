@@ -7,7 +7,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
     public class ExerciseEnumTranslatorTests
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateExerciseStatusToEnumTest()
         {
             var translator = new ExerciseEnumTranslator();
@@ -34,7 +34,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateExerciseStatusFromEnumTest()
         {
             var translator = new ExerciseEnumTranslator();
@@ -61,7 +61,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateCommissionBasisToEnumTest()
         {
             var translator = new ExerciseEnumTranslator();
@@ -76,7 +76,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateCommissionBasisFromEnumTest()
         {
             var translator = new ExerciseEnumTranslator();

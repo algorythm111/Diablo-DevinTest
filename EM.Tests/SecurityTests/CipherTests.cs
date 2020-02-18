@@ -8,7 +8,7 @@ namespace EM.Tests.SecurityTests
     public class CipherTests
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void BlowfishTest()
         {
             string key = "STOCKCRO$$";
@@ -22,7 +22,7 @@ namespace EM.Tests.SecurityTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void AESTest()
         {
             string testString = @"http://foo.com/bar/baz?returnurl=http://dubdubdub.certent.com/somesite";

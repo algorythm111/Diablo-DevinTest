@@ -10,7 +10,7 @@ namespace EM.Tests.LegacyBridgeTests
     {
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RegisterSessionVarTest()
         {
             var setup = SessionScaffolder;
@@ -33,7 +33,7 @@ namespace EM.Tests.LegacyBridgeTests
 
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ReadSessionVarTest()
         {
             var setup = SessionScaffolder;

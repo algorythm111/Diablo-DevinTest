@@ -16,7 +16,7 @@ namespace EM.Tests.RepositoryTests
         private const int _userId = 3957238;    // wizard
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetESPPNotificationPreferenceTest()
         {
             // This call exercises both the Get & Save methods  -  if no preference exists, saves a brand new one.

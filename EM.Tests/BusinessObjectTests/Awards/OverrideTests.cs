@@ -16,7 +16,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class OverrideTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveOptionOverridesTest()
         {
             var gen = new AwardDataGenerator();

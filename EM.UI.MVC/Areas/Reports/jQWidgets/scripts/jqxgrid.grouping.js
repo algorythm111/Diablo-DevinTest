@@ -6,7 +6,7 @@ License: https://jqwidgets.com/license/
 /* eslint-disable */
 
 
-(function ($, subModuleJ) {
+(function ($) {
 
     $.jqx.dataview.grouping = function () {
         this.loadgrouprecords = function (startvisibleindex, startindex, endindex, filter, currentPageIndex, updated, rows, rl, diff, withTotalForLastGroupInPage) {
@@ -218,56 +218,92 @@ License: https://jqwidgets.com/license/
                     }
                 }
                 var totals = function (group, onGrpHeaderFlag) {
-                    //   console.log(self)
                     if (self.aggregates == true) {
                         var addTotalRows = function (j) {
                             var olditem = group;
                             var item = {};
+                            var getAggregationMetaObj = function(columns, i, j) {
+                                if(!columns[i].aggregates[j]) return null;
+                                var metaObj = {
+                                    aggregate: columns[i].aggregates[j],
+                                };
+                                metaObj.name = self.grid._getaggregatename(metaObj.aggregate);
+                                metaObj.isCustom = subModuleJ.isCustomAggregateColumn(columns[i].datafield);
+                                return metaObj;
+                            };
                             var addTotalValue = function (subItems, onGrpHeaderFlag) {
                                 for (var m = 0; m < columns.length; m++) {
                                     if (columns[m].aggregates) {
-                                        var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
-                                        for (var i = 0; i < columns[m].aggregates.length; i++) {
-                                            if (columns[m].aggregates[j]) {
-                                                var column = columns[m];
-                                                var aggregate = columns[m].aggregates[j];
-                                                var name = aggregate;
-                                                name = self.grid._getaggregatename(name);
-                                                var field = name + ': ' + obj[aggregate];
-                                                if (obj[aggregate]) {
-                                                    item[column.datafield] = field;
-                                                }
-                                                else {
+                                        if (columns[m].aggregates[j]) {
+                                            var metaObj, stateAggregation;
 
-                                                    // added by intelliswift
-                                                    var taggr = obj[name];
-                                                    var aggrType = subModuleJ.getaggregateType(column.datafield, j);
+                                            // Count onGrp aggregations for current iteration
+                                            var onGrpCount = 0;
+                                            for(var k = 0; k <= j; k++) {
+                                                metaObj = getAggregationMetaObj(columns, m, k);
+                                                stateAggregation = subModuleJ.getAggregateState(columns[m].datafield, k);
+                                                if(stateAggregation && stateAggregation.onGrp && metaObj && metaObj.isCustom){
+                                                    onGrpCount++;
+                                                }
+                                            }
+
+                                            var nonGrpCount = (j + 1) - onGrpCount;
+
+                                            var isNeedCalculateIndex = nonGrpCount > 0;
+
+                                            // Calculate start index
+                                            var startIndex = isNeedCalculateIndex ? (j + nonGrpCount) : 0;
+                                            var calcIndex = startIndex;
+                                            if(isNeedCalculateIndex) {
+                                                // Calculate aggregation row index, including skipped onGrp flags and find current metaObj and stateAggregation
+                                                metaObj = stateAggregation = undefined;
+                                                while (startIndex < columns[m].aggregates.length) {
+                                                    metaObj = getAggregationMetaObj(columns, m, calcIndex);
+                                                    stateAggregation = subModuleJ.getAggregateState(columns[m].datafield, calcIndex);
+                                                    if(stateAggregation && stateAggregation.onGrp && metaObj && metaObj.isCustom){
+                                                        break;
+                                                    }
+
+                                                    //Check no aggregate
+                                                    if(!stateAggregation || !metaObj || !metaObj.isCustom)
+                                                        break;
+
+                                                    ++calcIndex;
+                                                }
+                                            }
+
+                                            // added by intelliswift
+                                            if(metaObj || stateAggregation) {
+                                                var aggrType = subModuleJ.getaggregateType(columns[m].datafield, calcIndex);
+                                                if(aggrType) {
+                                                    var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, [columns[m].aggregates[isNeedCalculateIndex ? calcIndex : j]], true, subItems);
+                                                    var taggr = obj[metaObj.name];
                                                     if (aggrType !== 'count' && aggrType !== 'countdistinct') {
                                                         if (aggrType === 'mode' && !taggr) {
                                                             taggr = 'N/A';
                                                         } else {
                                                             if ($.jqx.dataFormat.isDate(taggr)) {
                                                                 //  taggr = $.jqx.dataFormat.formatdate(taggr, column.cellsformat, this.gridlocalization);
-                                                                taggr = subModuleJ.setFormattedAggrData('ctrls', column.datafield, taggr, 'date');
+                                                                taggr = subModuleJ.setFormattedAggrData('ctrls', columns[m].datafield, taggr, 'date');
                                                             } else if ($.jqx.dataFormat.isNumber(taggr)) {
                                                                 // if ((taggr - Math.floor(taggr)) !== 0) {
                                                                 //     taggr = taggr.toFixed('2');
                                                                 // }
-                                                                taggr = subModuleJ.setFormattedAggrData('ctrls', column.datafield, taggr, 'number');
+                                                                taggr = subModuleJ.setFormattedAggrData('ctrls', columns[m].datafield, taggr, 'number');
 
                                                             } else {
-                                                                taggr = subModuleJ.setFormattedAggrData('ctrls', column.datafield, taggr, 'number');
+                                                                taggr = subModuleJ.setFormattedAggrData('ctrls', columns[m].datafield, taggr, 'number');
                                                             }
                                                         }
 
                                                     }
-                                                    var styleFormatAggr = subModuleJ.setStyleFormatAggr('ctrls', column.datafield, j); // added by intelliswift for styling sub group aggregation
-                                                    var classAggr = subModuleJ.setClassAggr(column.datafield, j, onGrpHeaderFlag);
+                                                    var styleFormatAggr = subModuleJ.setStyleFormatAggr('ctrls', columns[m].datafield, calcIndex); // added by intelliswift for styling sub group aggregation
+                                                    var classAggr = subModuleJ.setClassAggr(columns[m].datafield, calcIndex, onGrpHeaderFlag);
 
-                                                    if (name !== '' && taggr !== '') {
-                                                        item[column.datafield] = '<span class ="' + classAggr + '" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + name + ': ' + taggr + '</span>';
+                                                    if (metaObj.name !== '' && taggr !== '') {
+                                                        item[columns[m].datafield] = '<span class ="' + classAggr + '" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + metaObj.name + ': ' + taggr + '</span>';
                                                     } else {
-                                                        item[column.datafield] = '<span class ="' + classAggr + '" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + taggr + '</span>';
+                                                        item[columns[m].datafield] = '<span class ="' + classAggr + '" style="' + styleFormatAggr.stylecontent + '" data-id="' + j + '">' + taggr + '</span>';
                                                     }
                                                 }
                                             }
@@ -653,151 +689,6 @@ License: https://jqwidgets.com/license/
                         return true;
                     }
                     return hasitems;
-                }
-
-                var loopGroups = function (self, group, visualrows) {
-                    var totalRows = 1;
-                    var columns = self.grid.columns.records ? self.grid.columns.records : self.grid.columns;
-                    if (self.aggregates == true) {
-                        for (var i = 0; i < columns.length; i++) {
-                            if (columns[i].aggregates) {
-                                totalRows = Math.max(totalRows, columns[i].aggregates.length);
-                            }
-                        }
-                        //console.log(totalRows);
-                    }
-                    var totals = function (group) {
-                        if (self.aggregates == true) {
-                            var addTotalRows = function (j) {
-                                var olditem = group;
-                                var item = {};
-                                var addTotalValue = function (subItems) {
-                                    for (var m = 0; m < columns.length; m++) {
-                                        if (columns[m].aggregates) {
-                                            var obj = self.grid.getcolumnaggregateddata(columns[m].datafield, columns[m].aggregates, true, subItems);
-                                            for (var i = 0; i < columns[m].aggregates.length; i++) {
-                                                console.log('IN Down')
-                                                if (columns[m].aggregates[j]) {
-                                                    var column = columns[m];
-                                                    var aggregate = columns[m].aggregates[j];
-                                                    var name = aggregate;
-                                                    name = self.grid._getaggregatename(name);
-                                                    //console.log(name)
-                                                    // code added by Intelliswift
-                                                    var field;
-                                                    if (name == '') {
-                                                        field = obj[aggregate];
-                                                    } else {
-                                                        field = name + ': ' + obj[aggregate];
-                                                    }
-
-                                                    //  item[column.datafield] = field;          // code commented by Intelliswift
-                                                    item[newlevel] = j; // added by intelliswift 31may2019
-
-                                                    // code added by Intelliswift
-                                                    if (obj[aggregate]) {
-                                                        item[column.datafield] = field;
-                                                    }
-                                                    else {
-                                                        //    console.log(name)
-                                                        if (name == '') {
-                                                            item[column.datafield] = obj[name];
-                                                        } else {
-                                                            item[column.datafield] = name + ': ' + obj[name];
-                                                        }
-
-                                                    }
-
-
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                if (olditem != null) {
-                                    item.level = olditem.level;
-                                    item.visibleindex = visualrows;
-                                    item.uniqueid = self.generatekey();
-                                    rows[visualrows] = item;
-                                    self.loadedrecords[visualrows++] = item;
-                                    item.totalsrow = true;
-
-                                    if (group.subItems.length > 0) {
-                                        olditem = group.subItems[group.subItems.length - 1];
-                                        item.parentItem = olditem.parentItem;
-                                        if (item.parentItem.subItems) {
-                                            item.parentItem.subItems[item.parentItem.subItems.length] = item;
-                                        }
-
-                                        var subItems = [];
-                                        var getSubItems = function () {
-                                            for (var q = 0; q < group.subItems.length; q++) {
-                                                if (group.subItems[q].totalsrow) {
-                                                    continue;
-                                                }
-                                                subItems[subItems.length] = group.subItems[q];
-                                            }
-                                        }
-                                        getSubItems(group);
-                                        addTotalValue(subItems);
-                                    }
-                                    else if (group.subGroups.length > 0) {
-                                        olditem = group.subGroups[group.subGroups.length - 1];
-                                        item.level = olditem.level;
-                                        item.parentItem = group;
-                                        group.subGroups[group.subGroups.length] = item;
-                                        var subItems = [];
-                                        var getSubItems = function (group) {
-                                            if (group.totalsrow)
-                                                return;
-
-                                            for (var q = 0; q < group.subItems.length; q++) {
-                                                if (group.subItems[q].totalsrow) {
-                                                    continue;
-                                                }
-                                                subItems[subItems.length] = group.subItems[q];
-                                            }
-                                            for (var q = 0; q < group.subGroups.length; q++) {
-                                                getSubItems(group.subGroups[q]);
-                                            }
-                                        }
-                                        getSubItems(group);
-                                        addTotalValue(subItems);
-                                    }
-                                }
-                            }
-
-                            for (var j = 0; j < totalRows; j++) {
-                                addTotalRows(j);
-                            }
-                        }
-                    }
-
-                    for (subGroup in group.subGroups) {
-                        var currentGroup = group.subGroups[subGroup];
-
-                        if (currentGroup.subGroups) {
-                            if (anysubitems(currentGroup)) {
-                                rows[visualrows] = currentGroup;
-                                visualrows++;
-                                if (currentGroup.subGroups.length > 0) {
-                                    visualrows = loopGroups(self, currentGroup, visualrows);
-                                }
-                                else if (currentGroup.subItems.length > 0) {
-                                    visualrows = loopitems(self, currentGroup, visualrows);
-                                }
-                                totals(currentGroup);
-                            }
-                        }
-                    }
-                    totals(group);
-                    if (group.subItems.length > 0) {
-                        visualrows = loopitems(self, group, visualrows);
-                    }
-
-                    //  console.log(visualrows)
-                    return visualrows;
                 }
 
                 var parentgroup = 0;
@@ -2047,6 +1938,6 @@ License: https://jqwidgets.com/license/
             }
         }
     });
-})(jqxBaseFramework, subModuleJ);
+})(jqxBaseFramework);
 
 

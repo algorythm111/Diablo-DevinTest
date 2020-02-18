@@ -15,7 +15,7 @@
         vm.transactionSvc.isInitialized.initialized = false;
 
         vm.columnDefs = [
-            { field: "id",                      displayName: "LSID",                 visible: false },
+            { field: "id",                      displayName: "LOT ID",                 visible: false },
             { field: "equityholdercode",        displayName: "PARTICIPANT ID",       visible: true },
             { field: "name",                    displayName: "NAME",                 visible: true },
             { field: "numberofshares",          displayName: "SHARES HELD",          visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },

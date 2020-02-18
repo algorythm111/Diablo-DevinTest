@@ -53,7 +53,7 @@ namespace EM.Tests.RepositoryTests
         //}
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCertentTrackingIdForOutboundEmailReturnsDictionary()
         {
             //Act
@@ -64,14 +64,14 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ProcessNotificationQueueItemAsyncTest()
         {
             NotificationRepository.ProcessNotificationQueueItemAsync(1);
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void AttemptNotificationTokenTest()
         {
             var invalid = new NotificationToken()
@@ -97,7 +97,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         [InlineData(0, 0, null, false)]
         [InlineData(0, 0, 0, false)]
         [InlineData(-1, -1, -1, false)]

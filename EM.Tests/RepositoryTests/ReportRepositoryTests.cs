@@ -283,7 +283,7 @@ namespace EM.Tests.RepositoryTests
         #endregion
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetBatchReportJobsTest()
         {
             // first create a batch job, then check if exists.
@@ -299,7 +299,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetBatchReportList()
         {
             var companyId = 104131;
@@ -311,7 +311,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetBatchReportQueueEntryTestasSOA()
         {
             var companyId = 104131;
@@ -324,7 +324,7 @@ namespace EM.Tests.RepositoryTests
 
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetBatchReportQueueEntryTestAsAdmin()
         {
             var companyId = 104131;
@@ -336,7 +336,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetBatchReportDetail()
         {
             var companyId = 104131;
@@ -350,7 +350,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetBatchReportEntryDetails()
         {
             var companyId = 104131;
@@ -365,7 +365,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetBatchReportSchedule()
         {
             var companyId = 104131;
@@ -377,7 +377,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetScheduleBatchOptions()
         {
             var companyId = 104131;
@@ -390,7 +390,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAllAvailableReportsTest()
         {
             var setup = new SessionScaffolder();
@@ -409,7 +409,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetFavoriteReportsTest()
         {
             var setup = new SessionScaffolder();
@@ -438,7 +438,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateFavoriteReportTest()
         {
             var setup = new SessionScaffolder();
@@ -466,7 +466,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetFiltersTest()
         {
             var companyId = 106371; // abcc
@@ -482,7 +482,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetReportTest()
         {
             var setup = new SessionScaffolder();
@@ -496,7 +496,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetCategorizationOptionsTest()
         {
             var companyId = 106371; // abcc
@@ -517,7 +517,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RunStandardReportAsHtml()
         {
             var setup = new SessionScaffolder();
@@ -531,7 +531,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RunStandardReportAsCsv()
         {
             var setup = new SessionScaffolder();
@@ -545,7 +545,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RunStandardReportAsTxt()
         {
             var setup = new SessionScaffolder();
@@ -559,7 +559,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateCategorizationOptionsTest()
         {
             var companyId = 106371; // abcc

@@ -11,7 +11,7 @@ namespace EM.Tests.RepositoryTests
     public class ESPPDispositionsRepositoryTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetEsppDispositionsListforSeqNumber()
         {
             int companyid = 106371;
@@ -26,7 +26,7 @@ namespace EM.Tests.RepositoryTests
 
         
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetEsppDisposition()
         {
             int companyId = 106371;
@@ -38,7 +38,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPurchaseLots1()
         {
             int companyId = 106371;
@@ -52,7 +52,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPurchaseLots2()
         {
             int companyId = 106371;
@@ -66,7 +66,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveDisposition()
         {
             int companyId = 106371;
@@ -86,7 +86,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetEsppDispositionsByEquityHolderIdTest()
         {
             int companyid = 117012;

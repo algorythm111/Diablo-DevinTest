@@ -9,7 +9,7 @@ namespace EM.Tests.RepositoryTests
     public class EsppTransactionsMoneyAmountRepositoryTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetTransactionsAmountsTest()
         {
             int companyid = 106371;

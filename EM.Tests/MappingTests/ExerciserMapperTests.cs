@@ -15,8 +15,8 @@ namespace EM.Tests.MappingTests
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void FixOrderFromDtoMappingTest()
         {
             var dto = new FixOrderDTO
@@ -32,8 +32,8 @@ namespace EM.Tests.MappingTests
             Assert.Equal(bo.OrderType, OrderType.NewOrder);
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void FixOrderToDtoMappingTest()
         {
             var bo = new FixOrder

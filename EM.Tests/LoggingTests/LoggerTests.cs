@@ -9,7 +9,7 @@ namespace EM.Tests.LoggingTests
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void DebugLogTest()
         {
             // this normally lives in global.asax
@@ -21,7 +21,7 @@ namespace EM.Tests.LoggingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InfoLogTest()
         {
             // this normally lives in global.asax
@@ -32,7 +32,7 @@ namespace EM.Tests.LoggingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void WarnLogNoExceptionTest()
         {
             // this normally lives in global.asax
@@ -43,7 +43,7 @@ namespace EM.Tests.LoggingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void WarnLogWithExceptionTest()
         {
             // this normally lives in global.asax
@@ -62,7 +62,7 @@ namespace EM.Tests.LoggingTests
 
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ErrorLogTest()
         {
             // this normally lives in global.asax
@@ -81,7 +81,7 @@ namespace EM.Tests.LoggingTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void FatalLogTest()
         {
             // this normally lives in global.asax

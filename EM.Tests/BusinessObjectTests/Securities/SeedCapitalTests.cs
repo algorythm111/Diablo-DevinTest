@@ -16,7 +16,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
     public sealed class SeedCapitalTests
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CannotSaveInvalidSeedCapitalBusinessObject()
         {
             // Arrange
@@ -36,7 +36,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CannotSaveValidSeedCapitalBusinessObjectsWithIdenticalSeedCapitalStartingIds()
         {
             // Arrange
@@ -66,7 +66,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CanSaveValidSeedCapitalBusinessObject()
         {
             // Arrange

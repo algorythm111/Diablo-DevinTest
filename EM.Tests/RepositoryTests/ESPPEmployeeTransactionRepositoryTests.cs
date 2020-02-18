@@ -11,7 +11,7 @@ namespace EM.Tests.RepositoryTests
     public class ESPPEmployeeTransactionRepositoryTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetESPPContributionsByEquityHolderIdTest()
         {
             int companyid = 151898;
@@ -29,7 +29,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetESPPPurchasesByEquityHolderIdTest()
         {
             int companyid = 151898;

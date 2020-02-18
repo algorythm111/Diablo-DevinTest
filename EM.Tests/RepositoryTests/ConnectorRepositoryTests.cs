@@ -11,7 +11,7 @@ namespace EM.Tests.RepositoryTests
     {
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetTransferJobsTest()
         {
             var companyId = 101025; // Invacare Corporation
@@ -24,7 +24,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetBrokerConnectorProfileTest()
         {
             var companyId = 101025; // Invacare Corporation
@@ -36,7 +36,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ExportDataTest()
         {
             var companyId = 101025; // Invacare Corporation
@@ -57,7 +57,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SetTransferApprovalTest()
         {
             var companyId = 101025; // Invacare Corporation
@@ -72,7 +72,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetImportFileTypesTest()
         {
             var companyId = 101025; // Invacare Corporation
@@ -86,7 +86,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ImportFileTest()
         {
             var companyId = 101025; // Invacare Corporation
@@ -104,7 +104,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateBrokerConnectorProfileTest()
         {
             var companyId = 101025; // Invacare Corporation
@@ -156,7 +156,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetTransferErrorsTest()
         {
             var companyId = 101025; // Invacare Corporation

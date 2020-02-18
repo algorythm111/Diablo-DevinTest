@@ -15,7 +15,7 @@ namespace EM.Tests.RepositoryTests
     public class ESPPEquityholderPayrollDataRepositoryTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetEsppPayrollDataList()
         {
             int companyid = 106371;
@@ -23,7 +23,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteEsppForfeitureExpPercent()
         {
             int payrollDataId = 62866;
@@ -32,7 +32,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveEsppForfeiturePct()
         {
             int payrollDataId = 62874;
@@ -43,14 +43,14 @@ namespace EM.Tests.RepositoryTests
             EsppEquityholderPayrollDataRepository.SaveEsppEquityholderPayrollData(0, pd);
         }
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetEqutiyholderList()
         {
             int companyid = 106371;
             var esppPlans = EsppEquityholderPayrollDataRepository.GetEquityholderList(companyid,"");
         }
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void TestSp()
         {
             
@@ -62,7 +62,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetEsppEquityholderPayrollDataByEquityHolderIdTest()
         {
             int companyId = 151859;

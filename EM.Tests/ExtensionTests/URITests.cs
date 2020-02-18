@@ -7,7 +7,7 @@ namespace EM.Tests.ExtensionTests
     public class URITests
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetAPIPathLocalTest()
         {
             var url = new Uri(@"http://localhost/EM/API/ACCOUNT/ROLE");
@@ -17,7 +17,7 @@ namespace EM.Tests.ExtensionTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetAPIPathRemoteTest()
         {
             var url = new Uri(@"https://engspl4.easiadmin.com/em/api/home");
@@ -27,7 +27,7 @@ namespace EM.Tests.ExtensionTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void StripIDsTest()
         {
             var url = new Uri(@"https://engspl4.easiadmin.com/em/api/equityholder/541953");
@@ -37,7 +37,7 @@ namespace EM.Tests.ExtensionTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void DontStripIDsTest()
         {
             var url = new Uri(@"https://engspl4.easiadmin.com/em/api/equityholder/541953");
@@ -47,7 +47,7 @@ namespace EM.Tests.ExtensionTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetSubdomainTest()
         {
             var uri = new Uri(@"http://somecompany.easiadmin.com/someroute/12345");
@@ -56,7 +56,7 @@ namespace EM.Tests.ExtensionTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetComplexSubdomainTest()
         {
             var uri = new Uri(@"http://abc.efg.hik.easiadmin.com/someroute/12345");

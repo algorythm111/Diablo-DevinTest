@@ -14,7 +14,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class PerformanceCycleParameterTest : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidatePerformanceCycleParameterPassTest()
         {
             // setup
@@ -81,7 +81,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidatePerformanceCycleParameterFailTest()
         {
             // setup

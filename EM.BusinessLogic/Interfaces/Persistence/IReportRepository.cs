@@ -63,6 +63,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ReportCriteria GetReportCriteriaByName(int companyId, string criteriaName);
         List<ReportCriteria> GetReportCriteria(int companyId, string reportCode);
         ISaveResult UpdateFavoriteReport(int companyId, int roleId, int userId, string reportCode, bool isFavorite);
+        ISaveResult UpdateHideFormulasInExcel(int companyId, int roleId, int userId, string reportCode, bool IsHideFormulasInExcel);
         ISaveResult SaveReportCriteria(int companyId, string reportCode, string criteriaName, ReportFilterGraph filterGraph, bool useCamelcase = false);
         ISaveResult UpdateCategorizationOptions(int companyId, string reportCode, ReportOptions options);
         ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId, int roleID);
