@@ -752,6 +752,12 @@ namespace EM.Entities.Companies
         public string PPT_PCW_WARRANTS { get; set; }
 
         [StringLength(1)]
+        public string PPT_PCW_NET_SHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_SHARESWTHELDFTAXES { get; set; }
+
+        [StringLength(1)]
         public string ENABLEAUDITUI { get; set; }
         /// <summary>
         /// allow the creation of 0 tax items when annual salary limit reached
