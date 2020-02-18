@@ -1,0 +1,157 @@
+﻿<div class="card-body">
+    <div class="row row-bottom-padding">
+        <div class="col-sm-3">
+            <label class="control-label" for="minCommissionAmountSchedules">MINIMUM COMMISSION AMOUNT</label>
+            <input type="text" class="form-control input-sm" name="minCommissionAmountSchedules" id="minCommissionAmountSchedules" element-modifier="inputValModifier"
+                   ng-model="ctrl.companySvc.selectedBroker.minimumCommissionAmount" />
+        </div>
+        <div class="col-sm-3">
+            <label class="control-label" for="maxCommissionAmountSchedules">MAX COMMISSION AMOUNT</label>
+            <input type="text" class="form-control input-sm" name="maxCommissionAmountSchedules" id="maxCommissionAmountSchedules" element-modifier="inputValModifier"
+                   ng-model="ctrl.companySvc.selectedBroker.maximumCommissionAmount" />
+        </div>
+    </div>
+    <div class="row row-bottom-padding">
+        <div class="col-sm-4">
+            Prorate commission for partially filled orders when exercise spans multiple days.
+            (Partial fill handling must be enabled)
+        </div>
+        <div class="col-sm-2" style="padding-top:5px;">
+            <div class="radio radio-primary">
+                <input type="radio"
+                       name="prorateCommissionOnPartialFill"
+                       id="prorateCommissionOnPartialFill"
+                       ng-model="ctrl.companySvc.selectedBroker.prorateCommissionOnPartialFill"
+                       ng-value="true" />
+                <label class="control-label" for="prorateCommissionOnPartialFill">Enabled</label>
+            </div>
+        </div>
+        <div class="col-sm-4" style="padding-top:5px;">
+            <div class="radio radio-primary">
+                <input type="radio"
+                       name="prorateCommissionOnPartialFill"
+                       id="prorateCommissionOnPartialFill"
+                       ng-model="ctrl.companySvc.selectedBroker.prorateCommissionOnPartialFill"
+                       ng-value="false" />
+                <label class="control-label" for="prorateCommissionOnPartialFill">Disabled - Charged first day only</label>
+            </div>
+        </div>
+    </div>
+    <div class="row row-bottom-padding">
+        <div class="col-sm-4">
+            Commission Basis
+            (Commission Rate is based on this unit of measurement):
+        </div>
+        <div class="col-sm-2" style="padding-top:5px;">
+            <div class="radio radio-primary">
+                <input type="radio"
+                       name="shareOrDollarAmountCode"
+                       id="shareOrDollarAmountCode"
+                       ng-model="ctrl.companySvc.selectedBroker.shareOrDollarAmountCode"
+                       value="D" />
+                <label class="control-label" for="shareOrDollarAmountCode"># of Shares</label>
+            </div>
+        </div>
+        <div class="col-sm-4" style="padding-top:5px;">
+            <div class="radio radio-primary">
+                <input type="radio"
+                       name="shareOrDollarAmountCode"
+                       id="shareOrDollarAmountCode"
+                       ng-model="ctrl.companySvc.selectedBroker.shareOrDollarAmountCode"
+                       value="S" />
+                <label class="control-label" for="shareOrDollarAmountCode">Gross Sale Amount</label>
+            </div>
+        </div>
+    </div>
+    <!--Tier Schedules-->
+    <!--<uib-accordion-group class="card card-default" is-open="true">
+        <uib-accordion-heading>
+            <span class="card-heading  no-border">Manage Commission Tier Schedules</span>
+        </uib-accordion-heading>
+        <div class="card-body">
+
+            <div class="row">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label pull-right" for="commissionTierMin">Tier Min</label>
+                        <input type="text" class="form-control input-sm text-right" id="commissionTierMin" ng-model="ctrl.commissionTierMin" min="0"
+                               element-modifier="inputValModifier" name="commissionTierMin" valuetype="shares" format-numbers />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label pull-right" for="commissionTierMax">Tier Max</label>
+                        <input type="text" class="form-control input-sm text-right" id="commissionTierMax" ng-model="ctrl.commissionTierMax" min="0"
+                               element-modifier="inputValModifier" name="commissionTierMax" valuetype="shares" format-numbers />
+                    </div>
+                </div>
+                <div class="col-sm-5">
+                    <div class="form form-group">
+                        <label class="control-label" for="ratePerUnit">Rate per Unit</label>
+                        <input type="text" class="form-control input-sm" id="ratePerUnit" element-modifier="inputValModifier"
+                               name="ratePerUnit" ng-maxlength="250" ng-model="ctrl.ratePerUnit" />
+                    </div>
+                </div>
+                <div class="col-sm-1">
+                    <div class="form form-group">
+                        <label></label>
+                        <button type="button" class="form-control input-sm btn btn-primary-inverse" id="addReserveShareButton"
+                                ng-disabled="ctrl.rsAsOfDateDuplicate(ctrl.rshareAsOfDate) || ctrl.isReserveShareCommentInvalid()"
+                                ng-click="ctrl.addReserveShare()">
+                            ADD
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+
+            <div ng-repeat="(i,reserveShare) in ctrl.planService.planReserveShares track by $index">
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <label class="control-label pull-right" for="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}">
+                                TIER MIN
+                            </label>
+                            <input type="text" class="form-control input-sm text-right" id="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
+                                   name="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
+                                   ng-model="ctrl.planService.planReserveShares[i].shares" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <label class="control-label pull-right" for="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}">
+                                TIER MAX
+                            </label>
+                            <input type="text" class="form-control input-sm text-right" id="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
+                                   name="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
+                                   ng-model="ctrl.planService.planReserveShares[i].shares" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-5">
+                        <div class="form form-group">
+                            <label class="control-label" for="reserveShareComment{{ctrl.planService.planReserveShares[i].comment}}">
+                                RATE PER UNIT
+                            </label>
+                            <input type="text" class="form-control input-sm" id="reserveShareComment{{ctrl.planService.planReserveShares[i].comment}}"
+                                   ng-model="ctrl.planService.planReserveShares[i].comment" />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-1">
+                        <div class="form form-group">
+                            <label></label>
+                            <button type="button" class="form-control input-sm btn btn-primary" id="deleteRsButton{{reserveShare.asOfDate}}"
+                                    ng-click="ctrl.deleteReserveShare($index)">
+                                DELETE
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </uib-accordion-group>-->
+</div>

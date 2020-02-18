@@ -912,6 +912,7 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupprofile.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peerGroupProfileDetails.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.modal.peergroupprofile.html" />
+    <Content Include="Areas\Settings\Angular\Company\broker.partials\settings.company.tmpl.commissionschedules.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.esppColumnsSection.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.participantPortalSettingsSection.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.statementSettings.html" />

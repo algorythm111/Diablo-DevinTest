@@ -23,6 +23,8 @@
         me.fixExerciseSettingsSection.open = true;
         me.companyTransactionDetailsSection = {};
         me.companyTransactionDetailsSection.open = true;
+        me.companyCommissionSchedulesSection = {};
+        me.companyCommissionSchedulesSection.open = true;
         me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
         me.toggleAllText = "Collapse All";
@@ -32,12 +34,14 @@
                 //me.fixSettingsSection.open = false;
                 me.fixExerciseSettingsSection.open = false;
                 me.companyTransactionDetailsSection.open = false;
+                me.companyCommissionSchedulesSection.open = false; 
                 me.toggleAllText = "Expand All";
             } else {
                 me.brokerListSection.open = true;
                 //me.fixSettingsSection.open = true;
                 me.fixExerciseSettingsSection.open = true;
                 me.companyTransactionDetailsSection.open = true;
+                me.companyCommissionSchedulesSection.open = true; 
                 me.toggleAllText = "Collapse All";
             }
         }
