@@ -985,14 +985,8 @@ var subModuleG = (function (jqxGrid, window) {
             //$('#grid').jqxGrid('endupdate');
             //$('#grid').jqxGrid('updatebounddata');
         } else {
-            var _errorTxt = '<div id="errorRenameHeader" style="position: absolute; z-index: 9999999; background: rgba(0,0,0,0.3); top:0%; left:0%; width: 100%; height: 100%;"><div class="jqx-notification-error" style="transform: translateX(-50%); left: 50%; top: 60px; border-radius:4px; width:50%; line-height: 100%; min-height:40px; text-align:center; position: relative;padding: 5px; padding-top: 10px;">Duplicate column names not allowed</div></div>'
-            $('body').append(_errorTxt);
-            setTimeout(function () {
-                $('#errorRenameHeader').remove();
-            }, 2000);
+            Snackbar.danger('Duplicate column names not allowed', 8000);
             $('.txtcontent').val(oldtext);
-            // $("#grid").jqxGrid('setcolumnproperty', selectedCol, 'text', oldtext);
-            //return false;
         }
 
         $("#grid").jqxGrid({ columnsreorder: true });
