@@ -1061,6 +1061,9 @@ var subModuleG = (function (jqxGrid, window) {
         var dc_lbHiddenCols = $("#dc_lbHiddenCols");
         var dc_lbSelectedCols = $("#dc_lbSelectedCols");
 
+        /**@type {string[]} */
+        var extraDatafields;
+
         ctrls.dc_window.jqxWindow({
             animationType: 'none',
             maxHeight: 450, minHeight: 450, height: 450,
@@ -1098,6 +1101,15 @@ var subModuleG = (function (jqxGrid, window) {
         ctrls.dc_window.on('open', function (event) {
             var hiddenColumns = CustomJQX.getHiddenColumns();
             var displayedColumns = CustomJQX.getDisplayedColumns();
+
+            if (!Array.isArray(extraDatafields)) {
+                extraDatafields = [];
+                CustomJQX.getreportColumns().forEach(function (x) {
+                    if (!x.showonreport) {
+                        extraDatafields.push(x.datafield);
+                    }
+                });
+            }
 
             initListBox(dc_lbHiddenCols, hiddenColumns);
             initListBox(dc_lbSelectedCols, displayedColumns);
@@ -1172,25 +1184,12 @@ var subModuleG = (function (jqxGrid, window) {
          * @param {any} ctrls Controls
          */
         var initListBox = function (jqxListBox, columns) {
-
             var renderer = function (index, label, value) {
-                var showonreport = CustomJQX.getreportColumns().some(function (x) {
-                    return x.datafield === value && x.showonreport;
-                });
-
-                return showonreport ? label : '<i>' + label + '</i>';
+                return extraDatafields.indexOf(value) < 0 ? label : '<i>' + label + '</i>';
             };
-
-            var columnsData = {
-                localdata: columns,
-                datatype: "array",
-                datafields: [{ name: 'datafield' }, { name: 'displaytext' }]
-            };
-
-            var source = new $.jqx.dataAdapter(columnsData);
 
             jqxListBox.jqxListBox({
-                source: source,
+                source: columns,
                 multipleextended: true,
                 displayMember: 'displaytext',
                 valueMember: 'datafield',
