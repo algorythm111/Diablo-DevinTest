@@ -30,9 +30,6 @@ var subModuleG = (function (jqxGrid, window) {
         },
         {
             id: "menuSort", html: "<div class='sublevel'>Sort</div>", items: [
-                /*{ html: "<div id='divAsc'>Ascending</div>" },
-                { html: "<div id='divDesc'>Descending</div>" },
-                { html: "<div id='divRemoveSort'>Remove Sort</div>" },*/
                 { html: "<div id='divSortGroup'>Sorting & Grouping</div>" },
                 { html: "<div id='divPageBreak'>Page Break</div>" },
                 { html: "<div id='divShowDetails'>Show Details</div>" },
@@ -135,11 +132,9 @@ var subModuleG = (function (jqxGrid, window) {
 
     /** @type {SortingGroupingItem[]} */
     var _gchkgroupheader = [];
-    var _gcountgroup = 0;
     var _getcondtformat = [];
     var _tempcondtformat = [];
     var _cdfcountelements = 0;
-    var _cdfdataAdaptersorting;
     var _currentformatdivelement;
     var _setchangevaluetext;
     var _filtercondition = [];
@@ -150,7 +145,6 @@ var subModuleG = (function (jqxGrid, window) {
     var _afaddcondition = "";
     var chkINcondition = 0;
     var getcdfchangevalueid = 0;
-    //  var _agcountelements = [];
     var _setafcondition = "";
     var _hasdatafield1 = 0;
     var _hasdatafield2 = 0;
@@ -181,7 +175,6 @@ var subModuleG = (function (jqxGrid, window) {
     /** @type {string} datafield */
     var previousselectedcell = "";
     var chkcloseokpopup = false;
-    var _customreorder = [];
     var chkcdfvalidation = false;
     var chkfilterdatatype = "";
     //////////////Common methods//////////////////////////////////////
@@ -834,23 +827,12 @@ var subModuleG = (function (jqxGrid, window) {
             h = _gchkgroupheader.find(function (newobj) { return newobj.title === col; });
         }
         if (h !== undefined && h.chkremoveoradd == 'Add' && h.isgroup == true) {
-            // $('#divDNRV').parent().css('display', 'none');
             $('#menuFilter').hide();
-            //jqxGridMenu.jqxMenu('disable', 'menuFilter', true);
-            jqxGridMenu.jqxMenu('disable', 'divAsc', true);
-            $('#divAsc').parent().css('display', 'none');
-            $('#divDesc').parent().css('display', 'none');
-            $('#divRemoveSort').parent().css('display', 'none');
             $('#divShowDetails').parent().css('display', 'none');
             $('#divHideDetails').parent().css('display', 'block');
         }
         else {
-            //   $('#divDNRV').parent().css('display', 'block'); 
             $('#menuFilter').show();
-            //jqxGridMenu.jqxMenu('disable', 'menuFilter', false);
-            $('#divAsc').parent().css('display', 'block');
-            $('#divDesc').parent().css('display', 'block');
-            $('#divRemoveSort').parent().css('display', 'block');
             $('#divShowDetails').parent().css('display', 'none');
             $('#divHideDetails').parent().css('display', 'none');
         }
@@ -2336,42 +2318,6 @@ var subModuleG = (function (jqxGrid, window) {
         console.timeEnd('_applysorting');
     };
 
-    var _applysortingbyIndividuals = function (ctrls, sorttype) {
-        var gSort = [];
-        if (_gcustomsorting.length !== 0) {
-            for (var i = 0; i < _gcustomsorting.length; i++) {
-                if (_gcustomsorting !== undefined) {
-                    var csortindex;
-                    if (/*@cc_on!@*/false || !!document.documentMode) {
-                        csortindex = _gchkgroupheader.indexOf(_gchkgroupheader.filter(function (newobj) {
-                            return newobj.title === _gcustomsorting[i]["elName"] && newobj.chkremoveoradd == "Add";
-                        })[0]);
-                    } else {
-                        csortindex = _gchkgroupheader.findIndex(function (newobj) {
-                            return newobj.title === _gcustomsorting[i]["elName"] && newobj.chkremoveoradd == "Add";
-                        });
-                    }
-                    if (csortindex == -1) {
-                        $("#grid").jqxGrid('sortby', _gcustomsorting[i]["elName"], null);
-                        //  _gcustomsorting.splice(i, 1);
-                    }
-                    else {
-                        gSort.push(_gcustomsorting[i]);
-                    }
-                }
-            }
-        }
-        _gcustomsorting = gSort;
-        _gcustomsorting = _updatesortingarray(CustomJQX.columnheadercell, sorttype, 'add', false, _gcustomsorting);
-
-        return _gcustomsorting;
-    };
-
-    var _setcustomsorting = function () {
-        var _customState = CustomJQX.getCustomSaveStateObj();
-        _customState.customJqxState.sortOrder = _gcustomsorting;
-        CustomJQX.setCustomSaveStateObj(_customState);
-    }
     //////////////////////// show / hide details ////////////////////////////
     var showhideGroupDetails = function (ctrls, collapseGroup, columnname, updateState) {
         var groupsCount = ctrls.grid.jqxGrid('groups');
@@ -2949,10 +2895,6 @@ var subModuleG = (function (jqxGrid, window) {
         return chkcondition;
     }
     var _createElementscondtformat = function (ctrls) {
-        // _gcountgroup = 0;
-        var divstaticcontrol = "divcdfstatictimecontrols";
-        var _cdfdataAdaptersorting = CustomJQX.getreportColumns();
-
         if (_getcondtformat.length == 0) {
             createcondtformatHtml(0, 0, '', _cdfconditionelements, 1, ctrls);
             _cdfcountelements = 0;
@@ -2963,7 +2905,6 @@ var subModuleG = (function (jqxGrid, window) {
             for (var i = 0; i < _getcondtformat.length; i++) {
                 if (_getcondtformat[i]['datafield'] === CustomJQX.columnheadercell) {
                     temp_getcondtformat.push(_getcondtformat[i]);
-                    //self.cdf_addrule
                 }
             }
 
@@ -2973,21 +2914,12 @@ var subModuleG = (function (jqxGrid, window) {
             }
             else {
                 $.each(temp_getcondtformat, function (i, el) {
-                    //displayelmentid = i;
-                    //if (temp_getcondtformat[i]["chkremoveoradd"] == "Remove") {
-                    //    displayelmentid = displayelmentid - 1;
-                    //}
-                    //else {
-                    //    createcondtformatHtml(displayelmentid, displayelmentid, temp_getcondtformat[i], _cdfconditionelements, 0, ctrls);
-                    //}
                     displayelmentid = temp_getcondtformat[i]["elementid"];
                     createcondtformatHtml(displayelmentid, displayelmentid, temp_getcondtformat[i], _cdfconditionelements, 0, ctrls);
 
                 });
-                //_cdfcountelements = displayelmentid;
             }
         }
-
     }
     function _checkChangevaluecontrols(divname, value, id, _headertextvalue, _cdfarrayelements, ctrls) {
         chkINcondition = 0;
@@ -5136,8 +5068,6 @@ var subModuleG = (function (jqxGrid, window) {
         var _reportcolumns = CustomJQX.getreportColumns();
         var reOrder = [];
         var hiddenCols = _customState.customJqxState.hiddencolumn;
-        //_customState.customJqxState['columnreorder'] = _customreorder;        
-        //CustomJQX.setCustomSaveStateObj(_customState);
 
         $.each(_reportcolumns, function (i, l) {
             var reorderobj = {};
@@ -5634,36 +5564,6 @@ var subModuleG = (function (jqxGrid, window) {
             setTimeout(function () {
                 deleteColumnFunc(ctrls);
             }, 50);
-        });
-
-        ctrls.sortAsc.off('click').on('click', function () {
-            ctrls.grid.jqxGrid('showloadelement');
-            _gcustomsorting = _applysortingbyIndividuals(ctrls, 'asc');
-
-            _setcustomsorting();
-            $("#grid").jqxGrid('sortby', CustomJQX.columnheadercell, 'asc');
-            subModuleJ.checkDNRStatus(CustomJQX.columnheadercell, ctrls);
-            setTimeout(function () {
-                ctrls.grid.jqxGrid('hideloadelement');
-            }, 20);
-
-        });
-        ctrls.sortDesc.off('click').on('click', function () {
-            ctrls.grid.jqxGrid('showloadelement');
-            _gcustomsorting = _applysortingbyIndividuals(ctrls, 'desc');
-            _setcustomsorting();
-            $("#grid").jqxGrid('sortby', CustomJQX.columnheadercell, 'desc');
-            subModuleJ.checkDNRStatus(CustomJQX.columnheadercell, ctrls);
-            setTimeout(function () {
-                ctrls.grid.jqxGrid('hideloadelement');
-            }, 20);
-        });
-        ctrls.sortRemove.off('click').on('click', function () {
-            _gcustomsorting = _updatesortingarray(CustomJQX.columnheadercell, 'asc', 'remove', false, _gcustomsorting);
-            _setcustomsorting();
-            $("#grid").jqxGrid('sortby', CustomJQX.columnheadercell, null);
-            subModuleJ.checkDNRStatus(CustomJQX.columnheadercell, ctrls);
-            _selectgridcell(CustomJQX.columnheadercell);
         });
         ctrls.sg_menusortgroup.off('click').on('click', function () {
             ctrls.sg_popup.jqxWindow('open');
@@ -13564,9 +13464,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         self.menuFilter = $('#menuFilter');
         self.deleteConfirmpopup = $('#jqxDeleteColumnconfirm');
         self.deleteConfirmOk = $('#btndeleteok');
-        self.sortAsc = $('#divAsc');
-        self.sortDesc = $('#divDesc');
-        self.sortRemove = $('#divRemoveSort');
         self.alignLeft = $("#leftbutton");
         self.alignRight = $("#rightbutton");
         self.alignCenter = $("#centerbutton");
