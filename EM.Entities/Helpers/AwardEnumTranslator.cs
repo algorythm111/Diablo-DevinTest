@@ -454,11 +454,12 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        public CancellationReason TranslateCancellationReason(string code)
+        public CancellationReason TranslateCancellationReason(string code, string comment = null)
         {
             if (code.ToUpper().Trim() == "CANT") return CancellationReason.Termination;
             if (code.ToUpper().Trim() == "CANP") return CancellationReason.Performance;
-            if (code.ToUpper().Trim() == "EXP") return CancellationReason.Cancellation;
+            if (code.ToUpper().Trim() == "EXP" && comment.ToLower().Equals("manual cancellation")) return CancellationReason.Cancellation;
+            if (code.ToUpper().Trim() == "EXP" && !comment.ToLower().Equals("manual cancellation")) return CancellationReason.Expiration;
             if (code.ToUpper().Trim() == "MOD") return CancellationReason.Modification;
             if (code.ToUpper().Trim() == "CANA" || code.ToUpper().Trim() == "CANC") return CancellationReason.Cancellation;
             throw new ArgumentException("Cannot translate " + code + " to a CancellationReason enum");
@@ -467,16 +468,6 @@ namespace EM.Entities.Helpers
         public ExpenseTreatment? TranslateExpenseTreatment(string code)
         {
             if (code.ToUpper().Trim() == "CANT" || code.ToUpper().Trim() == "CANP" || code.ToUpper().Trim() == "EXP" || code.ToUpper().Trim() == "MOD") return null;
-            if (code.ToUpper().Trim() == "CANA") return ExpenseTreatment.Acceleration;
-            if (code.ToUpper().Trim() == "CANC") return ExpenseTreatment.Reverse;
-            throw new ArgumentException("Cannot translate " + code + " to a ExpenseTreatment enum");
-        }
-
-        public ExpenseTreatment? TranslateExpenseTreatment(string code, string comment)
-        {
-            if (code.ToUpper().Trim() == "CANT" || code.ToUpper().Trim() == "CANP" || code.ToUpper().Trim() == "MOD") return null;
-            if (code.ToUpper().Trim() == "EXP" && comment.ToLower().Equals("manual cancellation")) return null;
-            if (code.ToUpper().Trim() == "EXP" && !comment.ToLower().Equals("manual cancellation")) return ExpenseTreatment.Expiration;
             if (code.ToUpper().Trim() == "CANA") return ExpenseTreatment.Acceleration;
             if (code.ToUpper().Trim() == "CANC") return ExpenseTreatment.Reverse;
             throw new ArgumentException("Cannot translate " + code + " to a ExpenseTreatment enum");

@@ -448,8 +448,15 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
 
             
             code = "EXP";
-            result = translator.TranslateCancellationReason(code);
+            var comment = "Manual Cancellation";
+            result = translator.TranslateCancellationReason(code, comment);
             Assert.Equal(CancellationReason.Cancellation, result);
+
+            
+            code = "EXP";
+            comment = "System Generated Expiration";
+            result = translator.TranslateCancellationReason(code, comment);
+            Assert.Equal(CancellationReason.Expiration, result);
 
             code = "MOD";
             result = translator.TranslateCancellationReason(code);
@@ -493,66 +500,6 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             code = "CANC";
             result = translator.TranslateExpenseTreatment(code);
             Assert.Equal(ExpenseTreatment.Reverse, result);
-        }
-
-        [Fact]
-        [Trait("TestCategory", "UnitTest")]
-        public void TranslateExpenseTreatmentToEnumWithCommentsTest()
-        {
-            var translator = new AwardEnumTranslator();
-
-            var code = "CANT";
-            var result = translator.TranslateExpenseTreatment(code);
-            Assert.Null(result);
-
-            code = "CANP";
-            result = translator.TranslateExpenseTreatment(code);
-            Assert.Null(result);
-
-            code = "EXP";
-            var comment = "Manual Cancellation";
-            result = translator.TranslateExpenseTreatment(code, comment);
-            Assert.Null(result);
-
-            code = "EXP";
-            comment = "This is system generated expiration";
-            result = translator.TranslateExpenseTreatment(code, comment);
-            Assert.Equal(ExpenseTreatment.Expiration, result);
-
-            code = "MOD";
-            result = translator.TranslateExpenseTreatment(code);
-            Assert.Null(result);
-
-            code = "CANA";
-            result = translator.TranslateExpenseTreatment(code);
-            Assert.Equal(ExpenseTreatment.Acceleration, result);
-
-            code = "CANC";
-            result = translator.TranslateExpenseTreatment(code);
-            Assert.Equal(ExpenseTreatment.Reverse, result);
-        }
-
-        [Fact]
-        [Trait("TestCategory", "UnitTest")]
-        public void TranslateCancellationReasonFromEnumTest()
-        {
-            var translator = new AwardEnumTranslator();
-
-            var code = CancellationReason.Termination;
-            var result = translator.TranslateCancellationReason(code);
-            Assert.Equal("CANT", result);
-
-            code = CancellationReason.Performance;
-            result = translator.TranslateCancellationReason(code);
-            Assert.Equal("CANP", result);
-
-            code = CancellationReason.Expiration;
-            result = translator.TranslateCancellationReason(code);
-            Assert.Equal("EXP", result);
-
-            code = CancellationReason.Modification;
-            result = translator.TranslateCancellationReason(code);
-            Assert.Equal("MOD", result);
         }
 
         [Fact]

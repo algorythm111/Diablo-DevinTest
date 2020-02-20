@@ -712,8 +712,8 @@ namespace EM.Entities.Repositories
                 cancel.TransanctionNumber = entity.CANCTRANSACTIONNUMBER ?? 0;
                 cancel.VestDateAsOfDateForCancelledShares = entity.VESTASOFDATE;
                 cancel.VestDateForCancelledShares = entity.VESTDATE;
-                cancel.CancellationReason = trans.TranslateCancellationReason(entity.TRANSACTIONCODE);
-                cancel.ExpenseTreatment = trans.TranslateExpenseTreatment(entity.TRANSACTIONCODE, entity.CANCELLATIONCOMMENT);
+                cancel.CancellationReason = trans.TranslateCancellationReason(entity.TRANSACTIONCODE, entity.CANCELLATIONCOMMENT);
+                cancel.ExpenseTreatment = trans.TranslateExpenseTreatment(entity.TRANSACTIONCODE);
                 cancellations.Add(cancel);
             });
             return cancellations;
