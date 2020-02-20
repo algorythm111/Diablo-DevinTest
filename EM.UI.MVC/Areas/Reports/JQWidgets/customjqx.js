@@ -1374,7 +1374,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         var customSaveState = JSON.parse(localStorage.getItem('customSaveState'));
         CustomJQX.setCustomSaveStateObj(customSaveState);
-        ctrls.grid.jqxGrid('beginupdate');
+        //ctrls.grid.jqxGrid('beginupdate');
         for (var i = 0; i < customSaveState.customJqxState.format.length; i++) {
             var style = document.createElement('style');
             style.type = 'text/css';
@@ -1391,7 +1391,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         for (var i = 0; i < customSaveState.customJqxState.format.length; i++) {
             if (customSaveState.customJqxState.format[i].elName != 'aggr-cell') {
-                ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.format[i].elName, 'cellclassname', 'jqx-grid-column-' + customSaveState.customJqxState.format[i].elName);
+                //ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.format[i].elName, 'cellclassname', 'jqx-grid-column-' + customSaveState.customJqxState.format[i].elName);
                 subModuleG.objfontcellclass = {};
                 subModuleG.objfontcellclass["datafield"] = customSaveState.customJqxState.format[i].elName;
                 subModuleG.objfontcellclass["title"] = customSaveState.customJqxState.format[i].elName;
@@ -1409,10 +1409,10 @@ var subModuleG = (function (jqxGrid, window) {
             headstyle.innerHTML += ".jqx-grid-column-header-" + customSaveState.customJqxState.headformat[i].elName + '{ font-family:' + customSaveState.customJqxState.headformat[i].style['fontfamily'] + ';font-weight: ' + customSaveState.customJqxState.headformat[i].style['fontweight'] + ';font-style:' + customSaveState.customJqxState.headformat[i].style['fontstyle'] + ';text-decoration-line:' + customSaveState.customJqxState.headformat[i].style['textdecorationline'] + ';background-color:#' + customSaveState.customJqxState.headformat[i].style['backgroundcolor'] + ';color:#' + customSaveState.customJqxState.headformat[i].style['color'] + ';font-size:' + customSaveState.customJqxState.headformat[i].style['fontsize'] + 'px;} ';
 
             document.getElementsByTagName('head')[0].appendChild(headstyle);
-            ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.headformat[i].elName, 'classname', 'jqx-grid-column-header-' + customSaveState.customJqxState.headformat[i].elName);
+            //ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.headformat[i].elName, 'classname', 'jqx-grid-column-header-' + customSaveState.customJqxState.headformat[i].elName);
         }
 
-        ctrls.grid.jqxGrid('endupdate');
+        //ctrls.grid.jqxGrid('endupdate');
         ////////////////////For Report Header text change///////////////////////////////////////////////
         _setReportTextChange(customSaveState.reportHeader.companyName, ctrls.genCompanyName);
         _setReportTextChange(customSaveState.reportHeader.reportCode, ctrls.genReportCode);
@@ -13966,6 +13966,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 width: CustomJQX.getColumnWidth(datafield) || colWidth,
                 menu: false,
                 hidden: !CustomJQX.isColumnDisplayed(datafield),
+                classname: 'jqx-grid-column-' + datafield,
+                cellclassname: 'jqx-grid-column-header-' + datafield
 
                 // TODO for performance reason, custom cell formatting, aggregates and filters
                 // must be set here, at grid initialization
