@@ -1333,7 +1333,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         var customSaveState = JSON.parse(localStorage.getItem('customSaveState'));
         CustomJQX.setCustomSaveStateObj(customSaveState);
-        ctrls.grid.jqxGrid('beginupdate');
+
         for (var i = 0; i < customSaveState.customJqxState.format.length; i++) {
             var style = document.createElement('style');
             style.type = 'text/css';
@@ -1350,7 +1350,6 @@ var subModuleG = (function (jqxGrid, window) {
 
         for (var i = 0; i < customSaveState.customJqxState.format.length; i++) {
             if (customSaveState.customJqxState.format[i].elName != 'aggr-cell') {
-                ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.format[i].elName, 'cellclassname', 'jqx-grid-column-' + customSaveState.customJqxState.format[i].elName);
                 subModuleG.objfontcellclass = {};
                 subModuleG.objfontcellclass["datafield"] = customSaveState.customJqxState.format[i].elName;
                 subModuleG.objfontcellclass["title"] = customSaveState.customJqxState.format[i].elName;
@@ -1368,10 +1367,8 @@ var subModuleG = (function (jqxGrid, window) {
             headstyle.innerHTML += ".jqx-grid-column-header-" + customSaveState.customJqxState.headformat[i].elName + '{ font-family:' + customSaveState.customJqxState.headformat[i].style['fontfamily'] + ';font-weight: ' + customSaveState.customJqxState.headformat[i].style['fontweight'] + ';font-style:' + customSaveState.customJqxState.headformat[i].style['fontstyle'] + ';text-decoration-line:' + customSaveState.customJqxState.headformat[i].style['textdecorationline'] + ';background-color:#' + customSaveState.customJqxState.headformat[i].style['backgroundcolor'] + ';color:#' + customSaveState.customJqxState.headformat[i].style['color'] + ';font-size:' + customSaveState.customJqxState.headformat[i].style['fontsize'] + 'px;} ';
 
             document.getElementsByTagName('head')[0].appendChild(headstyle);
-            ctrls.grid.jqxGrid('setcolumnproperty', customSaveState.customJqxState.headformat[i].elName, 'classname', 'jqx-grid-column-header-' + customSaveState.customJqxState.headformat[i].elName);
         }
 
-        ctrls.grid.jqxGrid('endupdate');
         ////////////////////For Report Header text change///////////////////////////////////////////////
         _setReportTextChange(customSaveState.reportHeader.companyName, ctrls.genCompanyName);
         _setReportTextChange(customSaveState.reportHeader.reportCode, ctrls.genReportCode);
@@ -2209,7 +2206,7 @@ var subModuleG = (function (jqxGrid, window) {
         /**  @type {SortingGroupingItem[]} */
         var newgrparray = [];
 
-        $.extend(tempgrparray, _gchkgroupheader);
+        $.extend(tempgrparray, CustomJQX.getSortingGrouping());
         tempgrparray = _removeDuplicatesforgrouping(tempgrparray, "title", "chkremoveoradd");
         tempgrparray = tempgrparray.sort(function (a, b) { return a.position - b.position });
 
@@ -5511,9 +5508,7 @@ var subModuleG = (function (jqxGrid, window) {
             }
         });
         ctrls.grid.on("pagechanged", function (event) {
-            if (_gchkgroupheader.length > 0) {
-                ctrls.grid.jqxGrid('expandallgroups');
-            }
+            ctrls.grid.jqxGrid('expandallgroups');
             var paginginformation = ctrls.grid.jqxGrid('getpaginginformation');
             var pagescount = paginginformation.pagescount;
             var currentPage = event.args.pagenum;
@@ -10945,38 +10940,53 @@ var subModuleJ = (function (jqxGrid, window) {
         });
     };
 
+    /** Adjust column width. This method is very slow and ineffective. */
     var calcColWidth = function () {
         console.time('calcColWidth');
 
         var grid = $('#grid');
-        var reportColumnsNum = CustomJQX.getreportColumns().length;
-        var hiddenColumnsNum = CustomJQX.getHiddenColumns().length;
-        var collength = reportColumnsNum - hiddenColumnsNum;
-        var groups = grid.jqxGrid('groups');
-        var gridWidth = $(window).width() - 30 - 15 * groups.length;
-        var colWidth = parseInt(gridWidth / parseInt(collength));
+        var collength = CustomJQX.getDisplayedColumns().length;
+        var totalWidth = CustomJQX.getState().columnwidth.reduce(function (total, x) {
+            return total + x.width;
+        }, 0);
 
-        //grid.jqxGrid('refresh');
+        var groups = grid.jqxGrid('groups');
+        var gridWidth = $(window).width() - 1 - 15 * groups.length - totalWidth;
+        var colWidth = gridWidth / collength;
+
+        var maxwidth = {};
+        /** @type {Array}*/
+        var data = grid.jqxGrid('getboundrows');
+        data.forEach(function (v, i) {
+            for (var x in v) {
+                var length = v[x].length; // TODO does not work for Dates
+                if (length && !maxwidth[x] || (maxwidth[x] && maxwidth[x] < length)) {
+                    maxwidth[x] = length;
+                }
+            }
+        });
+
         var rData = CustomJQX.getRptData();
         if (rData && rData.ColumnInformation) {
             grid.jqxGrid('beginupdate');
             $.each(rData.ColumnInformation, function (i, l) {
                 var datafield = l.SqlColumnName.toLowerCase();
+                var ColumnWidth = maxwidth[datafield];
                 var nextwidth = colWidth;
                 var cLen = parseInt(collength);
                 if (cLen >= 20) {
                     nextwidth = parseInt(colWidth) + 20;
                 }
                 else if (cLen < 20 && cLen > 10) {
-                    if ((l.ColumnWidth * 4) > colWidth) {
-                        nextwidth = l.ColumnWidth * 2.5;
+                    if (ColumnWidth * 4 > colWidth) {
+                        nextwidth = ColumnWidth * 2.5;
                     } else {
                         nextwidth = parseInt(colWidth) - 1;
                     }
                 }
                 else if (cLen <= 10) {
-                    if (l.ColumnWidth * 4 > colWidth) {
-                        nextwidth = l.ColumnWidth * 4;
+                    if (ColumnWidth * 4 > colWidth) {
+                        nextwidth = ColumnWidth * 4;
                     } else {
                         nextwidth = parseInt(colWidth) - 3;
                     }
@@ -13020,7 +13030,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
      * Default page size
      * @const {number}
      */
-    var basepagesize = 86;
+    var basepagesize = 20;
 
     /**
      * Returns default page size
@@ -13309,14 +13319,14 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     /**
-     * Returns the width of given column if it was previously saved, or undefined otherwise
+     * Returns the width of given column if it was previously saved, or null otherwise
      * @param {string} id Column ID aka datafield
      * @returns {number|undefined} Column width
      */
     var getColumnWidth = function (id) {
         var columnwidth = getCustomSaveStateObj().customJqxState.columnwidth || [];
         var column = columnwidth.filter(function (x) { return x.id === id; })[0];
-        return column ? column.width : undefined;
+        return column ? column.width : null;
     };
 
     /**
@@ -13749,29 +13759,14 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
         subModuleG.setLoadState(data);
 
-        var gridWidth = $('#jqxWidget').width() - 30;
-        var colWidth = gridWidth / CustomJQX.getDisplayedColumns().length;
-
-        var cellsrenderer = function (row, column, value, defaulthtml, columnproperties) {
-            if (column != null && typeof column != 'object' && value != null) {
-                var _targetCol;
-
-                if (/*@cc_on!@*/false || !!document.documentMode) {
-                    _targetCol = data.ColumnInformation.filter(function (o) { return o.SqlColumnName.toUpperCase() === column.toUpperCase(); })[0];
-                } else {
-                    _targetCol = data.ColumnInformation.find(function (o) { return o.SqlColumnName.toUpperCase() === column.toUpperCase(); });
-                }
-
-                if (_targetCol.ColumnWidth == undefined) {
-                    _targetCol.ColumnWidth = value.length;
-                }
-                else {
-                    if (_targetCol.ColumnWidth < value.length)
-                        _targetCol.ColumnWidth = value.length;
-                }
-            }
-        };
-
+        /**
+         * Callback function which is called when the jqxGrid's render function is called either internally or not.
+         * @param {JQuery<HTMLElement>} header column header element
+         * @param {('left'|'right'|'center')} headeralign Header aligment
+         * @param {bymber} headerheight header height
+         * @param {string} column datafield
+         * @param {number} columnindex column index
+         */
         var rendered = function (header, headeralign, headerheight, column, columnindex) {
             var _customState = CustomJQX.getCustomSaveStateObj();
             var headerTextArr = _customState.customJqxState.headertext;
@@ -13807,13 +13802,15 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             return "<div class='groupsheaderbar'>" + group + "</div>";
         };
 
+        var gridWidth = $('#jqxWidget').width() - 30;
+        var colWidth = gridWidth / CustomJQX.getDisplayedColumns().length;
+
         var columns = data.ColumnInformation.map(function (o) {
             var datafield = o.SqlColumnName.toLowerCase();
             var align = CustomJQX.getAlignment(datafield) || getAlignment(o);
             return {
                 text: _getupdatecolumngeader(datafield, o.ColumnHeading),
-                datafield: o.SqlColumnName.toLowerCase(),
-                cellsrenderer: cellsrenderer,
+                datafield: datafield,
                 rendered: rendered,
                 cellsformat: getCellformat(o.ColumnTypeCode),
                 cellsalign: align,
@@ -13821,6 +13818,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 width: CustomJQX.getColumnWidth(datafield) || colWidth,
                 menu: false,
                 hidden: !CustomJQX.isColumnDisplayed(datafield),
+                classname: 'jqx-grid-column-header-' + datafield,
+                cellclassname: 'jqx-grid-column-' + datafield
 
                 // TODO for performance reason, custom cell formatting, aggregates and filters
                 // must be set here, at grid initialization
