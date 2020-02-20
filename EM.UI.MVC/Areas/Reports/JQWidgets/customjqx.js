@@ -5508,9 +5508,7 @@ var subModuleG = (function (jqxGrid, window) {
             }
         });
         ctrls.grid.on("pagechanged", function (event) {
-            if (_gchkgroupheader.length > 0) {
-                ctrls.grid.jqxGrid('expandallgroups');
-            }
+            ctrls.grid.jqxGrid('expandallgroups');
             var paginginformation = ctrls.grid.jqxGrid('getpaginginformation');
             var pagescount = paginginformation.pagescount;
             var currentPage = event.args.pagenum;
@@ -13032,7 +13030,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
      * Default page size
      * @const {number}
      */
-    var basepagesize = 86;
+    var basepagesize = 20;
 
     /**
      * Returns default page size
