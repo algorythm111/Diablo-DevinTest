@@ -2206,7 +2206,7 @@ var subModuleG = (function (jqxGrid, window) {
         /**  @type {SortingGroupingItem[]} */
         var newgrparray = [];
 
-        $.extend(tempgrparray, _gchkgroupheader);
+        $.extend(tempgrparray, CustomJQX.getSortingGrouping());
         tempgrparray = _removeDuplicatesforgrouping(tempgrparray, "title", "chkremoveoradd");
         tempgrparray = tempgrparray.sort(function (a, b) { return a.position - b.position });
 
@@ -13032,7 +13032,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
      * Default page size
      * @const {number}
      */
-    var basepagesize = 20;
+    var basepagesize = 86;
 
     /**
      * Returns default page size
