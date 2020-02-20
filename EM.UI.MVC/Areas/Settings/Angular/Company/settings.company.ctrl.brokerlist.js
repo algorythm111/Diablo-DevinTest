@@ -70,6 +70,14 @@
 
         }
 
+        //TODO(Dheeraj): Remove hardcoding
+        me.isCommissionScheduleVisible = function () {
+            if ($localStorage.userProfileLocal.roleId === 800 || $localStorage.userProfileLocal.roleId === 22) {
+                return true;
+            }
+            return false;
+        }
+
         // validation
         $scope.$watch('brokerForm.$valid', function (value) {
             if (!angular.isUndefined(value)) {

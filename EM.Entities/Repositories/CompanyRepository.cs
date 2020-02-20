@@ -681,7 +681,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup)
+        public CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup, int? brokerId)
         {
             var options = new CompanyOptions();
             options.DateFormats = GetDateFormats();
@@ -695,7 +695,7 @@ namespace EM.Entities.Repositories
             options.ExchangeClosedRules = GetExchangeClosedRules();
             options.FixTickers = GetFixTickers(companyId);
             options.ParticipantTaxLocations = GetParticipantTaxLocations();
-            options.CompanyBrokers = _brokerRepository.GetAvailableBrokerSettings(companyId);
+            options.CompanyBrokers = _brokerRepository.GetAvailableBrokerSettings(companyId, brokerId);
             options.PossibleBrokers = GetPossibleBrokers(companyId);
             options.ExerciseRule = GetExerciseRules();
             options.HasSeedCapital = IsSeedCapitalEnabled(companyId, hasSeedCapitalSetup);

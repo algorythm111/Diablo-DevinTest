@@ -38,7 +38,7 @@
                     </uib-accordion-heading>
                     <ng-include src="'../../Areas/Settings/Angular/Company/broker.partials/settings.company.tmpl.companyTransactionDetailsSection.html'"></ng-include>
                 </uib-accordion-group>
-                <uib-accordion-group class="card card-default card-section" is-open="ctrl.companyCommissionSchedulesSection.open">
+                <uib-accordion-group class="card card-default card-section" is-open="ctrl.companyCommissionSchedulesSection.open" ng-if="ctrl.isCommissionScheduleVisible()">
                     <uib-accordion-heading>
                         <span class="card-heading no-border">Commission Schedules</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.companyCommissionSchedulesSection.open, 'glyphicon-chevron-right': !ctrl.companyCommissionSchedulesSection.open}"></i>

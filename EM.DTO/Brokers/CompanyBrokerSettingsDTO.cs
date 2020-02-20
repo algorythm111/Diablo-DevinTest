@@ -66,5 +66,6 @@ namespace EM.DTO.Brokers
 
         public Dictionary<bool, string> LimitPriceChange { get; set; }
         public List<CompanyBrokerFeesDTO> BrokerFees { get; set; }
+        public List<CompanyBrokerTierScheduleDTO> CompanyBrokerTierSchedules { get; set; }
     }
 }

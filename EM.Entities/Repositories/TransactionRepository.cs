@@ -1699,7 +1699,7 @@ namespace EM.Entities.Repositories
 
            
             int brokerId = 0;
-            List <CompanyBrokerSettings> lstCompanyBrokerSettings = _brokerRepo.GetAvailableBrokerSettings(companyId);
+            List <CompanyBrokerSettings> lstCompanyBrokerSettings = _brokerRepo.GetAvailableBrokerSettings(companyId, null);
             if (lstCompanyBrokerSettings != null && lstCompanyBrokerSettings.Count > 0)
             {
                 var obj = lstCompanyBrokerSettings.OrderByDescending(x => x.BrokerId).FirstOrDefault();

@@ -81,7 +81,14 @@ namespace EM.Services.Controllers
             if (SessionVars.CompanyID != companyId)
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             bool hasSeedCapitalSetup = _seedCapitalRepository.GetSeedCapital(companyId).Count > 0;
-            return GetResponse<CompanyOptionsDTO>(() => { return _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup); });
+            int? brokerId = null;
+            //TODO(Dheeraj): Remove hardcoding
+            if(SessionVars.RoleID == 22)
+            {
+                //TODO(Dheeraj): To populate with correct session var
+                brokerId = SessionVars.BrokerID;
+            }
+            return GetResponse<CompanyOptionsDTO>(() => { return _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup,brokerId); });
         }
 
         /// <summary>

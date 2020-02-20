@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult Update(Company company, int userId);
 
         ISaveResult Delete(int companyId);
-        CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup);
+        CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup, int? brokerId);
         bool IsPublicCompany(int companyId);
         int GetAccessCount(int userId);
         BrokerPartner GetBrokerPartnerByCompanyId(int companyId);

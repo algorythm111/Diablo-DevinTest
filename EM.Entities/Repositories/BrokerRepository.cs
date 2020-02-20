@@ -26,9 +26,9 @@ namespace EM.Entities.Repositories
             return QueryBrokers();
         }
 
-        public List<CompanyBrokerSettings> GetAvailableBrokerSettings(int companyId)
+        public List<CompanyBrokerSettings> GetAvailableBrokerSettings(int companyId, int? brokerId)
         {
-            return QueryCompanyBrokers(null, companyId);
+            return QueryCompanyBrokers(brokerId, companyId);
         }
 
         public Advisor GetAdvisorById(int advisorId)
@@ -313,7 +313,27 @@ namespace EM.Entities.Repositories
 
                     //
                     LimitPriceChange = GetLimitPriceChange(entity.Id.ToInt()),
-                    BrokerFees = GetTransactionFees(entity.Id.ToDecimal())
+                    BrokerFees = GetTransactionFees(entity.Id.ToDecimal()),
+                    //TODO(Dheeraj): Remove hardcoding
+                    CompanyBrokerTierSchedules = new List<CompanyBrokerTierSchedule>()
+                    {
+                        new CompanyBrokerTierSchedule()
+                        {
+                            CompanyBrokerId = 12,
+                            Cost = 1,
+                            TierLBound = 1,
+                            TierScheduleId = 44,
+                            TierTypeId = 1
+                        },
+                        new CompanyBrokerTierSchedule()
+                        {
+                            CompanyBrokerId = 15,
+                            Cost = 2,
+                            TierLBound = 18,
+                            TierScheduleId = 414,
+                            TierTypeId = 1
+                        }
+                    }
                 };
                 brokers.Add(broker);
             }
