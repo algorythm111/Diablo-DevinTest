@@ -47,18 +47,14 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             //var redirectUrl = Request.Url.Scheme + "://" + host + "/sys/reports/ems_report_builder.aspx?suid=" + UserSession.SUID;
             //return new RedirectResult(redirectUrl, false);
 
-            HttpStatusCode code = new HttpStatusCode();
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-            var userProfile = api.GetData<UserProfileDTO>("account/profile", null, out code);
-            var companyId = userProfile.Company.Id;
-
             var request = new List<KeyValuePair<string, string>>
             {
-                    new KeyValuePair<string, string>("Url", HttpContext.Request.Url.ToString()),
-                    new KeyValuePair<string, string>("UserAgent", HttpContext.Request.UserAgent),
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
                     new KeyValuePair<string, string>("ReportCode", null)
                 };
-            var log = api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
             return View();
         }
     }
