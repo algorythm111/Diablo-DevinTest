@@ -5192,10 +5192,10 @@ var subModuleG = (function (jqxGrid, window) {
         var reorderedCols = setcustomreorder();
         _localstate = $("#grid").jqxGrid('savestate');
         var customState = CustomJQX.getCustomSaveStateObj();
-        customState.reportHeader.companyName.text = $("#companyName")[0].textContent;//companyName
-        customState.reportHeader.title.text = $("#title")[0].textContent;//title
-        customState.reportHeader.dateRange.text = $("#dateRange")[0].textContent;//dateRange
-        customState.reportHeader.reportCode.text = $("#reportCode")[0].textContent;//reportCode
+        customState.reportHeader.companyName.text = $('h3#companyName').text();//companyName
+        customState.reportHeader.title.text = $('h3#title').text();//title
+        customState.reportHeader.dateRange.text = $("h6#dateRange").text();//dateRange
+        customState.reportHeader.reportCode.text = $("h6#reportCode").text();//reportCode
         CustomJQX.setCustomSaveStateObj(customState);
         customState.customJqxState.columnreorder = reorderedCols;
         customState.defaultJqxState = _localstate;
