@@ -1929,7 +1929,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         /**
          * Selects or deselects Group By and Page Break checkboes based on their position.
-         * @param {JQuery<HTMLElement>} element element of sorting/grouping list.
+         * @param {JQuery<HTMLElement>} element An element of sorting/grouping list.
          */
         var updateCheckBoxes = function (element) {
             var groupByCheckBox = $(element).find('[id^="jqxcheckboxgroupBy"]');
