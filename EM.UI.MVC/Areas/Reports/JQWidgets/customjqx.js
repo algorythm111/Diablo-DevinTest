@@ -819,7 +819,7 @@ var subModuleG = (function (jqxGrid, window) {
     }
 
     var checkGroupingState = function (col) {
-        //var _customState = CustomJQX.getCustomSaveStateObj();
+        var _gchkgroupheader = CustomJQX.getSortingGrouping();
         var h;
         if (/*@cc_on!@*/false || !!document.documentMode) {
             h = _gchkgroupheader.filter(function (newobj) { return newobj.title === col; })[0];
@@ -1386,7 +1386,7 @@ var subModuleG = (function (jqxGrid, window) {
         }
 
         if (customSaveState.customJqxState.doNotRepeat.length !== 0) {
-            subModuleJ.setDoNotRepeat(ctrls, customSaveState.customJqxState.doNotRepeat, _gchkgroupheader);
+            subModuleJ.setDoNotRepeat(ctrls, customSaveState.customJqxState.doNotRepeat, CustomJQX.getSortingGrouping());
         }
 
         if (customSaveState.customJqxState.conditionalformatting.length !== 0) {
@@ -13760,7 +13760,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     /**
      * Initialize the JQXgrid plugin and configuration
      * @param {ReportResult} data ReportResult data
-     * @param {boolean} isfirstload A value indicating is this the first call to this method
      */
     var _initJQXGrid = function (data) {
         var dataAdapter = new $.jqx.dataAdapter(_reportsource);
@@ -13776,8 +13775,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
          * @param {number} columnindex column index
          */
         var rendered = function (header, headeralign, headerheight, column, columnindex) {
-            console.time('rendered ' + column);
-
             if (header[0] !== undefined) {
                 var customHeaderText = CustomJQX.getHeaderText(column);
                 if (customHeaderText) {
@@ -13794,7 +13791,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                     subModuleG._displayContextGridMenu(event, "headercontext");
                 };
             }
-            console.timeEnd('rendered ' + column);
         };
 
         var groupsrenderer = function (text, group, expanded, data) {
@@ -13832,14 +13828,16 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         });
 
         var ready = function () {
+            subModuleG.customFormatting(_UIControls);
+            subModuleG.checkShowHideDetails(_UIControls);
+            subModuleJ.initGrandTotalConfig();
+
+            console.time('sortby');
             var sortinggrouping = CustomJQX.getSortingGrouping();
             $.each(sortinggrouping, function (i, x) {
                 _UIControls.grid.jqxGrid('sortby', x.title, x.sorting);
             });
-
-            subModuleG.customFormatting(_UIControls);
-            subModuleG.checkShowHideDetails(_UIControls);
-            subModuleJ.initGrandTotalConfig();
+            console.timeEnd('sortby');
 
             console.time('autoheight');
             _UIControls.grid.jqxGrid({ autorowheight: true, autoheight: true });
