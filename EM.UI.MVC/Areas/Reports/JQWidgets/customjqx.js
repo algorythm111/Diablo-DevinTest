@@ -10926,7 +10926,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
         var grid = $('#grid');
         var collength = CustomJQX.getDisplayedColumns().length;
-        var totalWidth = CustomJQX.getState().columnwidth.reduce(function (total, x) {
+        var totalWidth = CustomJQX.getColumnWidthArray().reduce(function (total, x) {
             return total + x.width;
         }, 0);
 
@@ -10940,7 +10940,7 @@ var subModuleJ = (function (jqxGrid, window) {
         data.forEach(function (v, i) {
             for (var x in v) {
                 var length = v[x].length; // TODO does not work for Dates
-                if (length && !maxwidth[x] || (maxwidth[x] && maxwidth[x] < length)) {
+                if (length && !maxwidth[x] || maxwidth[x] && maxwidth[x] < length) {
                     maxwidth[x] = length;
                 }
             }
@@ -13094,21 +13094,28 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         }
     };
 
-    var renameColNames = function (arrObj) {
-        var i;
-        var arrLen = arrObj.length;
-        for (i = 0; i < arrLen; i++) {
-            const colIndex = _reportcolumns.findIndex(function (obj) { return obj.datafield === arrObj[i].elName; });
-            if (colIndex !== -1) {
-                _reportcolumns[colIndex].displaytext = arrObj[i].textValue.replace(/(\r\n|\n|\r)/gm, " ");
-                _reportcolumns[colIndex].text = arrObj[i].textValue;
-            }
-            const allColIndex = _reportallcolumns.findIndex(function (obj) { return obj.datafield === arrObj[i].elName; });
-            if (allColIndex !== -1) {
-                _reportallcolumns[allColIndex].displaytext = arrObj[i].textValue.replace(/(\r\n|\n|\r)/gm, " ");
-                _reportallcolumns[allColIndex].text = arrObj[i].textValue;
-            }
+    /**
+     * @param {ReportColumn[]} reportColumns reportColumns
+     * @param {HeaderTextItem} headerTextItem headerTextItem
+     */
+    function renameColumn(reportColumns, headerTextItem) {
+        var column = reportColumns.filter(function (c) {
+            return c.datafield === headerTextItem.elName;
+        })[0];
+        if (column) {
+            column.displaytext = headerTextItem.textValue.replace(/(\r\n|\n|\r)/gm, " ");
+            column.text = headerTextItem.textValue;
         }
+    }
+
+    /**
+     * @param {HeaderTextItem[]} arrObj custom header text array
+     */
+    var renameColNames = function (arrObj) {
+        arrObj.forEach(function (x) {
+            renameColumn(getreportColumns(), x);
+            renameColumn(getallreportColumns(), x);
+        });
     };
 
     var renameColName = function (arrObj) {
@@ -13172,13 +13179,24 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
     /**
      * Gets cell aligment
-     * @param {any} datafield datafield
+     * @param {string} datafield datafield
      * @returns {'left'|'center'|'right'} cell alignment
      */
     var getAlignment = function (datafield) {
         var state = getState();
         var item = state.alignment.filter(function (x) { return x.elName === datafield; })[0];
         return item ? item.cellsalign : null;
+    };
+
+    /**
+     * Gets cell aligment
+     * @param {string} datafield datafield
+     * @returns {string} Custom header text if it was set, or null otherwise
+     */
+    var getHeaderText = function (datafield) {
+        var state = getState();
+        var item = state.headertext.filter(function (x) { return x.elName === datafield; })[0];
+        return item ? item.textValue : null;
     };
 
     /**
@@ -13304,9 +13322,19 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
      * @returns {number|undefined} Column width
      */
     var getColumnWidth = function (id) {
-        var columnwidth = getCustomSaveStateObj().customJqxState.columnwidth || [];
-        var column = columnwidth.filter(function (x) { return x.id === id; })[0];
+        var column = getColumnWidthArray().filter(function (x) {
+            return x.id === id;
+        })[0];
         return column ? column.width : null;
+    };
+
+    /**
+     * Returns the array of width for all columns. Returns an empty array when column width was not saved.
+     * @param {string} id Datafield AKA Column ID
+     * @returns {ColumnWidthItem[]} Column width array
+     */
+    var getColumnWidthArray = function (id) {
+        return getCustomSaveStateObj().customJqxState.columnwidth || [];
     };
 
     /**
@@ -13748,15 +13776,16 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
          * @param {number} columnindex column index
          */
         var rendered = function (header, headeralign, headerheight, column, columnindex) {
-            var _customState = CustomJQX.getCustomSaveStateObj();
-            var headerTextArr = _customState.customJqxState.headertext;
+            console.time('rendered ' + column);
 
             if (header[0] !== undefined) {
-                var textchangeid = "gridheader-" + column;
+                var customHeaderText = CustomJQX.getHeaderText(column);
+                if (customHeaderText) {
+                    $(header).text(customHeaderText);
+                }
+
                 header[0].className = 'gridheader-column';
-                header[0].id = textchangeid;
-                header[0].style.fontWeight = "bold";
-                header[0].style.zIndex = "99999";
+                header[0].id = "gridheader-" + column;
                 header[0].oncontextmenu = function (event) {
                     CustomJQX.columnheadercell = column;
                     CustomJQX.columnheadertext = header[0].innerHTML;
@@ -13764,17 +13793,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                     subModuleG._selectgridcell(column);
                     subModuleG._displayContextGridMenu(event, "headercontext");
                 };
-                var h;
-                if (/*@cc_on!@*/false || !!document.documentMode) {
-                    h = headerTextArr.filter(function (newobj) { return newobj.refName === textchangeid; })[0];
-                } else {
-                    h = headerTextArr.find(function (newobj) { return newobj.refName === textchangeid; });
-                }
-                if (h !== undefined) {
-                    header[0].textContent = h.textValue;
-                }
-
             }
+            console.timeEnd('rendered ' + column);
         };
 
         var groupsrenderer = function (text, group, expanded, data) {
@@ -14175,7 +14195,9 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getSortingGrouping: getSortingGrouping,
         isStandardReport: isStandardReport,
         getState: getState,
-        getAlignment: getAlignment
+        getAlignment: getAlignment,
+        getHeaderText: getHeaderText,
+        getColumnWidthArray: getColumnWidthArray
     };
 
 
