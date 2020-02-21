@@ -1642,7 +1642,7 @@ var subModuleG = (function (jqxGrid, window) {
         sg_staticcontols.on('stop', function (event) {
             sg_staticcontols.jqxValidator('updatePosition');
             updateLabels();
-            updateCheckBoxes(event);
+            updateCheckBoxes(event.args.item);
         });
 
         sg_staticcontols.on('validationSuccess validationError', function (event) {
@@ -1887,8 +1887,8 @@ var subModuleG = (function (jqxGrid, window) {
             sg_staticcontols.jqxValidator({ rules: getValidationRules(), position: 'top' });
             sg_staticcontols.jqxValidator('validate');
 
-            $("#" + ahyperlinkelement.id).bind('click', function (event) {
-                document.getElementById(wrapdiv.id).remove();
+            $(ahyperlinkelement).bind('click', function (event) {
+                $(wrapdiv).remove();
                 sg_staticcontols.jqxValidator('hide');
                 sg_staticcontols.jqxValidator({ rules: getValidationRules() });
                 sg_staticcontols.jqxValidator('validate');
@@ -1929,11 +1929,11 @@ var subModuleG = (function (jqxGrid, window) {
 
         /**
          * Selects or deselects Group By and Page Break checkboes based on their position.
-         * @param {any} event JQuery event. TODO pass element instead of an event.
+         * @param {JQuery<HTMLElement>} element element of sorting/grouping list.
          */
-        var updateCheckBoxes = function (event) {
-            var groupByCheckBox = $(event.args.item).find('[id^="jqxcheckboxgroupBy"]');
-            var pageBreakCheckBox = $(event.args.item).find('[id^="jqxcheckboxpagebreak"]');
+        var updateCheckBoxes = function (element) {
+            var groupByCheckBox = $(element).find('[id^="jqxcheckboxgroupBy"]');
+            var pageBreakCheckBox = $(element).find('[id^="jqxcheckboxpagebreak"]');
             var groupByChecked = groupByCheckBox.jqxCheckBox('checked');
             var pageBreakChecked = pageBreakCheckBox.jqxCheckBox('checked');
 
