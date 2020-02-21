@@ -1507,27 +1507,29 @@ var subModuleG = (function (jqxGrid, window) {
      * @param {any} ctrls Controls
      */
     var callgroupingsortingBox = function (ctrls) {
-        var dataAdapter;
+        /** @type {boolean} */
+        var open = false;
 
         /** @type {string[]} */
         var groups;
 
+        var dataAdapter;
+
         var sg_staticcontols = $('#divstatictimecontrols');
         var sg_linkaddsort = $('#hrefAddsort');
-        var sg_btnok = $('#btngroupingOk');
-        var sg_btncancel = $('#btngroupingCancel');
+        var sg_btnOk = $('#btngroupingOk');
+        var sg_btnCancel = $('#btngroupingCancel');
         var sg_btnClear = $('#btngroupingClear');
 
         ctrls.sg_popup.jqxWindow({
             animationType: 'none',
             maxWidth: 620, minWidth: 250, height: 'auto', width: 620,
             resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
-            okButton: sg_btnok, cancelButton: sg_btncancel,
+            okButton: sg_btnOk, cancelButton: sg_btnCancel,
             initContent: function () {
-                sg_btnok.jqxButton({ width: '65px' });
-                sg_btncancel.jqxButton({ width: '65px' });
+                sg_btnOk.jqxButton({ width: '65px' });
+                sg_btnCancel.jqxButton({ width: '65px' });
                 sg_btnClear.jqxButton({ width: '65px' });
-                isInitialized = true;
             }
         });
 
@@ -1537,9 +1539,6 @@ var subModuleG = (function (jqxGrid, window) {
             if (!dataAdapter) {
                 // Init data adapter on first open
                 dataAdapter = getColumnsDataAdapter();
-
-                // Center window if it was opened for the first time
-                ctrls.sg_popup.jqxWindow({ position: 'center' });
             }
 
             sg_staticcontols.empty();
@@ -1555,7 +1554,13 @@ var subModuleG = (function (jqxGrid, window) {
 
             updateAddLinkVisibility();
 
-            setTimeout(function () { sg_btnok.jqxButton('focus'); }, 500);
+            if (!open) {
+                // Center window if it was opened for the first time
+                ctrls.sg_popup.jqxWindow({ position: 'center' });
+                open = true;
+            }
+
+            setTimeout(function () { sg_btnOk.jqxButton('focus'); }, 500);
         });
 
         ctrls.sg_popup.on('close', function (event) {
@@ -1641,7 +1646,7 @@ var subModuleG = (function (jqxGrid, window) {
         });
 
         sg_staticcontols.on('validationSuccess validationError', function (event) {
-            sg_btnok.jqxButton({ disabled: !!event.args });
+            sg_btnOk.jqxButton({ disabled: !!event.args });
         });
 
         /**
@@ -1726,7 +1731,7 @@ var subModuleG = (function (jqxGrid, window) {
 
         /**
          * Create a SortingGrouping element and attaches it to the DOM
-         * @param {any} dataAdapter A DataADapter for columns doropdown list
+         * @param {any} dataAdapter A DataAdapter for columns doropdown list
          * @param {SortingGroupingItem} data sortinggrouping data
          * @param {number} [index] element index (optional)
          */
@@ -4109,18 +4114,20 @@ var subModuleG = (function (jqxGrid, window) {
             $("#hreffbclearselectedvalues").css("display", "none");
 
         }
-    }
+    };
+
     var _setcustomfilter = function () {
         var _customState = CustomJQX.getCustomSaveStateObj();
         _tempfiltercondition = _filtercondition;
         _customState.customJqxState.filtercondition = _filtercondition;
         CustomJQX.setCustomSaveStateObj(_customState);
-    }
-    /////////////////////Advance filter//////////////////////////////////////////
+    };
+
+    /**
+     * Advance filter
+     * @param {any} ctrls Controls
+     */
     var calladvancefilterBox = function (ctrls) {
-        _createadvancefilterpopup(ctrls);
-    }
-    var _createadvancefilterpopup = function (ctrls) {
         $("#divadvancefilterpopup").jqxWindow({
             maxWidth: 500, minWidth: 250, height: 'auto', width: 450,
             resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
@@ -4136,6 +4143,7 @@ var subModuleG = (function (jqxGrid, window) {
             }
         });
     };
+
     var customEventadvancefilter = function (ctrls) {
         if (_validateconditions(ctrls)) {
             $("#grid").jqxGrid('clearfilters');
@@ -4164,7 +4172,8 @@ var subModuleG = (function (jqxGrid, window) {
         else {
             ctrls.af_popup.jqxWindow('open');
         }
-    }
+    };
+
     var _displayadvancevaluecontrols = function (value, rbl1, rbl2, divselect1, divselect2, drp, txt, chkvaluefromdb, datafieldcontrols) {
         var sethasfieldvalue = 0;
 
@@ -5032,16 +5041,13 @@ var subModuleG = (function (jqxGrid, window) {
                 return true;
             }
         }
-    }
+    };
 
-    //////////Aggregation/////////////////////////
+    /**
+     * Aggregation
+     * @param {any} ctrls Controls
+     */
     var callaggregationBox = function (ctrls) {
-        //var _customState = CustomJQX.getCustomSaveStateObj();
-        //_aggregatecondition = _customState.customJqxState.aggregatecondition;
-        _createaggregationpopup(ctrls);
-        // _addEventListenersaggregation(ctrls);
-    }
-    var _createaggregationpopup = function (ctrls) {
         ctrls.ag_popup.jqxWindow({
             animationType: 'none',
             maxWidth: 650, minHeight: 30, minWidth: 450, height: 'auto', width: 600,
@@ -5058,7 +5064,11 @@ var subModuleG = (function (jqxGrid, window) {
             }
         });
     };
-    /////////////////Column Reorder ////////////////////////////
+
+    /**
+     * Column Reorder
+     * @returns {ColumnReorderItem[]} Reorder items
+     * */
     var setcustomreorder = function () {
         var _customState = CustomJQX.getCustomSaveStateObj();
         var _reportcolumns = CustomJQX.getreportColumns();
@@ -5082,11 +5092,10 @@ var subModuleG = (function (jqxGrid, window) {
             reorderobj.elIndex = $('#grid').jqxGrid('getcolumnindex', l.datafield);
             reOrder.push(reorderobj);
         });
-        //CustomJQX.setCustomSaveStateObj(_customState);
+
         return reOrder;
+    };
 
-
-    }
     ///////////local    save object/////////////////////////
     var setDefaultState = function () {
         _saveSettings();
@@ -10297,36 +10306,7 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.grid.jqxGrid('updatepagerdetails');
         subModuleJ.setTableHeaderAggr();
         ctrls.grid.jqxGrid('hideloadelement');
-    }
-
-    ///// Aggregation ///////
-    var _addEventListenersaggregation = function (ctrls) {
-        //Close event
-        ctrls.ag_popup.on('close', function (event) {
-            displayEventaggregate(event, ctrls);
-        });
-        //Dragstarted event
-        ctrls.ag_popup.on('moved', function (event) {
-            displayEventaggregate(event, ctrls);
-        });
-        //Open event
-        ctrls.ag_popup.on('open', function (event) {
-            displayEventaggregate(event, ctrls);
-        });
-    }
-
-    var displayEventaggregate = function (event, ctrls) {
-
-        if (event.type === 'moved') {
-        }
-        if (event.type === 'close') {
-            if (event.args.dialogResult.OK) {
-
-            } else if (event.args.dialogResult.Cancel) {
-            } else {
-            }
-        }
-    }
+    };
 
     var _createaggregationelements = function (ctrls) {
         var _customState = CustomJQX.getCustomSaveStateObj();
