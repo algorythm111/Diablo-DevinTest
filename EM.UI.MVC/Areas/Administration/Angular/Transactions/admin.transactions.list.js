@@ -189,7 +189,6 @@
             window.location.href = "/em/Administration/Grants/ViewProcessEvents#/Performance";
         }
 
-
         vm.viewRelatedParticipant = function () {
             window.location.href = '/em/Administration/Participants/Detail/' + vm.selectedTransactions[0].equityHolder.id;
         }
