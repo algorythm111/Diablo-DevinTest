@@ -13,9 +13,9 @@ namespace EM.Services.Mappings.ToDTO.LongShares
         {
             Mapper.CreateMap<LongShareOrder, LongShareOrderDto>()
                 .ForMember(dto => dto.OrderStatus,
-                    config => config.ResolveUsing(order => _transactionEnumTranslator.TranslateOrderStatus(order.OrderStatus)))
+                    config => config.ResolveUsing(order => order.GetOrderStatusForDisplay()))
                 .ForMember(dto => dto.OrderType,
-                    config => config.ResolveUsing(order => _transactionEnumTranslator.TranslateOrderActionType(order.OrderType)));
+                    config => config.ResolveUsing(order => order.GetOrderTypeForDisplay()));
         }
     }
 }
