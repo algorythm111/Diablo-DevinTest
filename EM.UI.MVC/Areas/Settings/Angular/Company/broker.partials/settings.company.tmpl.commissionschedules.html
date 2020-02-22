@@ -63,41 +63,39 @@
             </div>
         </div>
     </div>
-    <!--Tier Schedules-->
-    <!--<uib-accordion-group class="card card-default" is-open="true">
+    <uib-accordion-group class="card card-default" is-open="true">
         <uib-accordion-heading>
             <span class="card-heading  no-border">Manage Commission Tier Schedules</span>
         </uib-accordion-heading>
-        <div class="card-body">
+        <div class="card-body" ng-form="tiersForm">
 
             <div class="row">
                 <div class="col-sm-2">
                     <div class="form form-group">
-                        <label class="control-label pull-right" for="commissionTierMin">Tier Min</label>
-                        <input type="text" class="form-control input-sm text-right" id="commissionTierMin" ng-model="ctrl.commissionTierMin" min="0"
-                               element-modifier="inputValModifier" name="commissionTierMin" valuetype="shares" format-numbers />
+                        <label class="control-label pull-right" for="tierLBound">Tier Min</label>
+                        <input type="text" class="form-control input-sm text-right" id="commissionTierMin" ng-model="ctrl.tierLBound" min="0"
+                               element-modifier="inputValModifier" name="tierLBound" valuetype="shares" format-numbers />
                     </div>
                 </div>
                 <div class="col-sm-2">
                     <div class="form form-group">
-                        <label class="control-label pull-right" for="commissionTierMax">Tier Max</label>
-                        <input type="text" class="form-control input-sm text-right" id="commissionTierMax" ng-model="ctrl.commissionTierMax" min="0"
-                               element-modifier="inputValModifier" name="commissionTierMax" valuetype="shares" format-numbers />
+                        <label class="control-label pull-right" for="tierUBound">Tier Max</label>
+                        <input type="text" class="form-control input-sm text-right" id="commissionTierMax" ng-model="ctrl.tierUBound" min="0"
+                               element-modifier="inputValModifier" name="tierUBound" valuetype="shares" format-numbers />
                     </div>
                 </div>
                 <div class="col-sm-5">
                     <div class="form form-group">
-                        <label class="control-label" for="ratePerUnit">Rate per Unit</label>
-                        <input type="text" class="form-control input-sm" id="ratePerUnit" element-modifier="inputValModifier"
-                               name="ratePerUnit" ng-maxlength="250" ng-model="ctrl.ratePerUnit" />
+                        <label class="control-label" for="cost">Rate per Unit</label>
+                        <input type="text" class="form-control input-sm" id="cost" element-modifier="inputValModifier"
+                               name="cost" ng-maxlength="250" ng-model="ctrl.cost" />
                     </div>
                 </div>
                 <div class="col-sm-1">
                     <div class="form form-group">
                         <label></label>
-                        <button type="button" class="form-control input-sm btn btn-primary-inverse" id="addReserveShareButton"
-                                ng-disabled="ctrl.rsAsOfDateDuplicate(ctrl.rshareAsOfDate) || ctrl.isReserveShareCommentInvalid()"
-                                ng-click="ctrl.addReserveShare()">
+                        <button type="button" class="form-control input-sm btn btn-primary-inverse" id="addCommissionTier"
+                                ng-click="ctrl.addCommissionTier()">
                             ADD
                         </button>
                     </div>
@@ -106,37 +104,37 @@
 
             <hr />
 
-            <div ng-repeat="(i,reserveShare) in ctrl.planService.planReserveShares track by $index">
+            <div ng-repeat="(i,companyBrokerTierSchedules) in ctrl.companySvc.selectedBroker.companyBrokerTierSchedules track by $index">
                 <div class="row">
                     <div class="col-sm-2">
                         <div class="form form-group">
-                            <label class="control-label pull-right" for="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}">
+                            <label class="control-label pull-right" for="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierLBound}}">
                                 TIER MIN
                             </label>
-                            <input type="text" class="form-control input-sm text-right" id="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
-                                   name="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
-                                   ng-model="ctrl.planService.planReserveShares[i].shares" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers />
+                            <input type="text" class="form-control input-sm text-right" id="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierLBound}}"
+                                   name="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierLBound}}"
+                                   ng-model="ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierLBound" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers />
                         </div>
                     </div>
 
                     <div class="col-sm-2">
                         <div class="form form-group">
-                            <label class="control-label pull-right" for="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}">
+                            <label class="control-label pull-right" for="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierUBound}}">
                                 TIER MAX
                             </label>
-                            <input type="text" class="form-control input-sm text-right" id="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
-                                   name="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
-                                   ng-model="ctrl.planService.planReserveShares[i].shares" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers />
+                            <input type="text" class="form-control input-sm text-right" id="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierUBound}}"
+                                   name="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierUBound}}"
+                                   ng-model="ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierUBound" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers />
                         </div>
                     </div>
 
                     <div class="col-sm-5">
                         <div class="form form-group">
-                            <label class="control-label" for="reserveShareComment{{ctrl.planService.planReserveShares[i].comment}}">
+                            <label class="control-label" for="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].cost}}">
                                 RATE PER UNIT
                             </label>
-                            <input type="text" class="form-control input-sm" id="reserveShareComment{{ctrl.planService.planReserveShares[i].comment}}"
-                                   ng-model="ctrl.planService.planReserveShares[i].comment" />
+                            <input type="text" class="form-control input-sm" id="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].cost}}"
+                                   ng-model="ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].cost" />
                         </div>
                     </div>
 
@@ -153,5 +151,5 @@
             </div>
 
         </div>
-    </uib-accordion-group>-->
+    </uib-accordion-group>
 </div>

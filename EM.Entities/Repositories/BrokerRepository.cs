@@ -315,29 +315,43 @@ namespace EM.Entities.Repositories
                     LimitPriceChange = GetLimitPriceChange(entity.Id.ToInt()),
                     BrokerFees = GetTransactionFees(entity.Id.ToDecimal()),
                     //TODO(Dheeraj): Remove hardcoding
-                    CompanyBrokerTierSchedules = new List<CompanyBrokerTierSchedule>()
-                    {
-                        new CompanyBrokerTierSchedule()
-                        {
-                            CompanyBrokerId = 12,
-                            Cost = 1,
-                            TierLBound = 1,
-                            TierScheduleId = 44,
-                            TierTypeId = 1
-                        },
-                        new CompanyBrokerTierSchedule()
-                        {
-                            CompanyBrokerId = 15,
-                            Cost = 2,
-                            TierLBound = 18,
-                            TierScheduleId = 414,
-                            TierTypeId = 1
-                        }
-                    }
+                    CompanyBrokerTierSchedules = GetCompanyBrokerTierSchedules(1033196,1)
                 };
                 brokers.Add(broker);
             }
             return brokers;
+        }
+
+        private List<CompanyBrokerTierSchedule> GetCompanyBrokerTierSchedules(int companyBrokerId, int tierTypeId)
+        {
+
+            //List<CompanyBrokerTierSchedule> companyBrokerTierSchedules = context.Database.SqlQuery<CompanyBrokerTierSchedule>(
+            //    @"begin pkg_ems_broker.get_broker_tier_schedule(p_companybrokerid => :companyBrokerId, p_tiertypeid => :tierTypeId); end;",
+            //    new object[] {
+            //        new OracleParameter("p_companybrokerid", companyBrokerId),
+            //        new OracleParameter("p_tiertypeid", tierTypeId),
+            //        new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.ReturnValue)}).ToList();
+
+            return new List<CompanyBrokerTierSchedule>(){
+                new CompanyBrokerTierSchedule()
+                {
+                    CompanyBrokerId = 2,
+                    Cost = 2,
+                    TierLBound = 3,
+                    TierUBound = 6,
+                    TierScheduleId = 222,
+                    TierTypeId = 1
+                },
+                new CompanyBrokerTierSchedule()
+                {
+                    CompanyBrokerId = 2,
+                    Cost = 2,
+                    TierLBound = 3,
+                    TierUBound = 6,
+                    TierScheduleId = 222,
+                    TierTypeId = 1
+                }
+            };
         }
 
         private List<CompanyBrokerFees> GetTransactionFees(decimal? companyBrokerId = null)

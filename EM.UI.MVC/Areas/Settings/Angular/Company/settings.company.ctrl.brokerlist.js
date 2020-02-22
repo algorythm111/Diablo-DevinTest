@@ -78,6 +78,28 @@
             return false;
         }
 
+        me.setCommissionTierToDefault = function () {
+            me.tierLBound = 0;
+            me.tierUBound = 0;
+            me.cost = 0;
+        }
+
+        me.addCommissionTier = function () {
+            var commissionTier = {
+                tierLBound: me.tierLBound,
+                tierUBound: me.tierUBound,
+                cost: me.cost
+            };
+
+            me.companySvc.selectedBroker.companyBrokerTierSchedules.push(commissionTier);
+
+            me.setCommissionTierToDefault();
+
+            $scope.tiersForm.tierLBound.$setPristine();
+            $scope.tiersForm.tierLBound.$setPristine();
+            $scope.tiersForm.tierLBound.$setPristine();
+        }
+
         // validation
         $scope.$watch('brokerForm.$valid', function (value) {
             if (!angular.isUndefined(value)) {

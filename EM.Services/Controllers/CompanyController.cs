@@ -150,6 +150,16 @@ namespace EM.Services.Controllers
                 var errors = new List<string> { "Company ID mismatch" };
                     return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
+
+            if(SessionVars.RoleID == 22)
+            {
+
+            }
+            else
+            {
+
+            }
+
             var company = Mapper.Map<Company>(companyDTO);
             var validationResult = company.Validate();
             if (!validationResult.IsValid)
