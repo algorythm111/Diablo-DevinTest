@@ -160,8 +160,8 @@
         };
 
         // isAdvisorRole is a boolean flag that will only be true if the current user's role is
-        // 'Advisor'. the flag is used to make the 'Save as Transacted' and 'Save as Settled'
-        // actions "safe for readonly"
+        // 'Advisor'. the flag is used to make the 'Save', 'Save and Exit', 'Save as Transacted'
+        // and 'Save as Settled' actions for exercises "safe for readonly"
         var isAdvisorRole = !isNaN(+$localStorage.userProfileLocal.roleId) &&
             +$localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor;
 
@@ -230,12 +230,12 @@
                 {
                     displayName: 'SAVE',
                     action: vm.save,
-                    safeForReadOnly: false
+                    safeForReadOnly: isAdvisorRole
                 },
                 {
                     displayName: 'SAVE AND EXIT',
                     action: vm.saveAndExit,
-                    safeForReadOnly: false
+                    safeForReadOnly: isAdvisorRole
                 },
                 {
                     displayName: 'EXIT WITHOUT SAVING',
@@ -252,8 +252,8 @@
                 {
                     displayName: 'RECALCULATE AND SAVE',
                     action: vm.recalculateAndSave,
-                    safeForReadOnly: false,
-                    disabled: true
+                    safeForReadOnly: isAdvisorRole,
+                    disabled: !isAdvisorRole
                 },
                 {
                     displayName: 'SAVE AS TRANSACTED',
