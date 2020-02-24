@@ -833,8 +833,8 @@ namespace EM.Entities.Repositories
 
                         var companyBrokerTierEntity = new EMS_COMPANY_BROKER_TIER()
                         {
-                            TIERSCHEDULEID = companyBrokerTierSchedule.TierScheduleId,
-                            COMPANYBROKERID = companyBrokerTierSchedule.CompanyBrokerId,
+                            TIERSCHEDULEID = EmsTierScheduleEntity.TIERSCHEDULEID,
+                            COMPANYBROKERID = entity.COMPANYBROKERID,
                             //TODO(Dheeraj): Remove hardcoding later
                             TIERTYPEID = 1,
                             LASTMODDATETIME = DateTime.Now,
