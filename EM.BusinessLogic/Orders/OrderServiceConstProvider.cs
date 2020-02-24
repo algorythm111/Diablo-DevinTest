@@ -24,6 +24,7 @@ namespace EM.BusinessLogic.Orders
         public const string InvalidFixRequest = "InvalidFixRequest";
         public const string FixError = "FixError";
         public const string OrderTypeNotSupported = "OrderTypeNotSupported";
+        public const string PartiallyFilledOrder = "PartiallyFilledOrder";
 
         public const string OrderStatusNotCancellable = "OrderStatusNotCancellable";
         public const string LimitPriceChangeNotAllowed = "LimitPriceChangeNotAllowed";

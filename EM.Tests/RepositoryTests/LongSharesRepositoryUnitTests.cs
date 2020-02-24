@@ -1212,5 +1212,22 @@ namespace EM.Tests.RepositoryTests
             var actual = uut.CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold, salePrice);
             Assert.Equal(expected, actual);
         }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(OrderStatus.Filled, 0, "FILLED")]
+        [InlineData(OrderStatus.Cancelled, 0, "CANCELLED")]
+        [InlineData(OrderStatus.Filled, 10, "FILLED")]
+        [InlineData(OrderStatus.Cancelled, 10, "PARTIALLYCANCELLED")]
+        public void GetOrderStatusForDisplay(OrderStatus status, int sharesFilled, string expected)
+        {
+            var lsOrder = new LongShareOrder()
+            {
+                OrderStatus = status,
+                SharesFilled = sharesFilled
+            };
+            var actual = lsOrder.GetOrderStatusForDisplay();
+            Assert.Equal(expected, actual);
+        }
     }
 }
