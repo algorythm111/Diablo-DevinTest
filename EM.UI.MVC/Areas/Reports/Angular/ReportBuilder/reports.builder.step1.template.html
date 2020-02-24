@@ -1,0 +1,28 @@
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 col-md-offset-3">
+            <div class="form form-group text-left">
+                <label for="reportTitle">TITLE</label>
+                <input type="text" id="reportTitle" class="form-control input-sm" ng-model="ctrl.model.title">
+            </div>
+            <div class="form form-group text-left">
+                <label for="reportCategory">CATEGORY</label>
+                <select id="reportCategory" class="form-control input-sm"
+                        element-modifier="inputValModifier"
+                        ng-model="ctrl.model.categoryId"
+                        ng-options="item.id as item.name for item in ctrl.categories"
+                        disabled required>
+                </select>
+            </div>
+            <div class="form form-group text-left">
+                <label for="reportSubcategory">SUBCATEGORY</label>
+                <select id="reportSubcategory" class="form-control input-sm" element-modifier="inputValModifier"
+                        ng-model="ctrl.model.subCategoryId"
+                        ng-options="item.id as item.name for item in ctrl.subCategories"
+                        required>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>

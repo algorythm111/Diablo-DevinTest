@@ -1,0 +1,28 @@
+<div class="wizard">
+    <div class="wizard__container">
+        <div class="wizard__header">
+            <div class="wizard__header-title">{{ vm.title }}</div>
+            <div class="wizard__header-steps">
+                <button type="button"
+                        class="wizard__header-step"
+                        ng-class="{ 'active': vm.isActiveStep(i), 'disabled': step.isDisabled }"
+                        ng-disabled="step.isDisabled"
+                        ng-click="vm.goToStep(i)"
+                        ng-repeat="(i, step) in vm.steps">
+                    {{ step.name }}
+                </button>
+            </div>
+        </div>
+        <div class="wizard__step" ng-if="vm.activeStep">
+            <ng-transclude></ng-transclude>
+        </div>
+        <div class="wizard__footer">
+            <div class="wizard__actions align-right">
+                <button type="button" class="btn btn-default wizard__actions-prev"
+                        ng-disabled="!vm.isEnabledBack()" ng-click="vm.goBack()">BACK</button>
+                <button type="button" class="btn btn-primary wizard__actions-next"
+                        ng-disabled="!vm.isEnabledNext()" ng-click="vm.goNext()">NEXT</button>
+            </div>
+        </div>
+    </div>
+</div>
