@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.DomainServices
             var client = new SendGridClient(options);
             var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
             var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
-            if (!string.IsNullOrEmpty(emailSenderBccAddress) && emailSenderBccAddress != "OFF")
+            if (!string.IsNullOrWhiteSpace(emailSenderBccAddress))
             {
                 msg.AddBcc(new EmailAddress(emailSenderBccAddress));
             }
@@ -40,15 +40,15 @@ namespace EM.BusinessLogic.DomainServices
             msg.AddCustomArgs(certentCustomArgsDictionary);
 
             //Adding the email details to database log . No reference to EM.Entites in EM.Business Logic, so logging the information in the caller
-                Response response = client.SendEmailAsync(msg).Result;
-                if (response.StatusCode == HttpStatusCode.OK)
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
+            Response response = client.SendEmailAsync(msg).Result;
+            if (response.StatusCode == HttpStatusCode.OK)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
         }
     }
 }
