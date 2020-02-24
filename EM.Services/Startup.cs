@@ -99,18 +99,18 @@ namespace EM.Services
             WebApiConfig.Register(config, resolver);
 
             string hangfireProcessing = ConfigurationManager.AppSettings["hangfireProcessing"];
-            if (hangfireProcessing!= null && hangfireProcessing.ToBoolean() == true)
+
+            try
             {
-                try
+                log.Info("Setting up hangfire");
+                var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
+                Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
+                Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(container));
+                GlobalJobFilters.Filters.Add(new AutomaticRetryAttribute { Attempts = 5 });
+
+                if (hangfireProcessing != null && hangfireProcessing.ToBoolean() == true)
                 {
-                    log.Info("Hangfire starting up");
-                    var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
-                    Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
-
-                    Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(container));
-
-                    GlobalJobFilters.Filters.Add(new AutomaticRetryAttribute { Attempts = 5 });
-
+                    log.Info("Setting up hangfire server mode for this instance");
                     app.UseHangfireDashboard();
                     app.UseHangfireServer();
 
@@ -131,14 +131,14 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 14 * * *");
                     RecurringJob.AddOrUpdate<LongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *");  // every 10 minutes per Brad 01/22/2020
                 }
-                catch (Exception e)
+                else
                 {
-                    log.Error("This is a hangfire startup execption", e);
+                    log.Info("Hangfire server mode is turned off for this instance");
                 }
             }
-            else
+            catch (Exception e)
             {
-                log.Info("Hangfire is turned off for this instance");
+                log.Error("This is a hangfire startup execption", e);
             }
 
             // Configure the db context, user manager and signin manager to use a single instance per request
