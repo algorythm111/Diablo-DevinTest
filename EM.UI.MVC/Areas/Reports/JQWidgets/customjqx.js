@@ -13892,10 +13892,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         setTimeout(function () {
             $("#grid div[title='previous']").jqxButton({ disabled: true });
             subModuleG._applyPBbygroup(_UIControls);
-
-            console.time('autoheight');
-            _UIControls.grid.jqxGrid({ autorowheight: true, autoheight: true });
-            console.timeEnd('autoheight');
         });
 
         _UIControls.grid.on('columnresized', function (event) {
@@ -13960,7 +13956,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                     localStorage.setItem("tempCustState", JSON.stringify(tempState));
                     CustomJQX.generateGridData(newData);
                     CustomJQX.initJQXGrid(newData);
-
+                    ctrls.grid.jqxGrid('ready');
                 }
                 else {
                     var delIndex;
