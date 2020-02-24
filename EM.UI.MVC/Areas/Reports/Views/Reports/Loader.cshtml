@@ -770,7 +770,12 @@
                         //deleteReport
                         vm.deleteReportUrl = '/EM/api/reports/DeleteReport/';
 
-                        vm.reportSubcategories = subCategories;
+                        vm.reportSubcategories = (subCategories || []).sort(function(a, b) {
+                            if (a && a.name && b && b.name) {
+                                return a.name.localeCompare(b.name)
+                            }
+                            return 0;
+                        });;
                         vm.token = token;
                         vm.saveInteractiveUrl = saveInteractiveUrl;
                         vm.computedColumnUrl = customColumnUrl;
