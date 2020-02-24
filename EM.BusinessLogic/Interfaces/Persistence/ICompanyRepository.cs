@@ -28,6 +28,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsPublicCompany(int companyId);
         int GetAccessCount(int userId);
         BrokerPartner GetBrokerPartnerByCompanyId(int companyId);
+        ISaveResult UpdateCompanyBroker(CompanyBrokerSettings companyBrokerSettings, int userId);
         int GetMaxPlanSharePrecision(int companyId);
         
         ISaveResult UploadLogo(int companyId, int userId, string fileName, byte[] imageAsByteArray);

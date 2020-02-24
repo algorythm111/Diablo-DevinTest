@@ -339,7 +339,7 @@ namespace EM.Entities.Repositories
                     Cost = 2,
                     TierLBound = 3,
                     TierUBound = 6,
-                    TierScheduleId = 222,
+                    //TierScheduleId = 222,
                     TierTypeId = 1
                 },
                 new CompanyBrokerTierSchedule()
@@ -348,7 +348,7 @@ namespace EM.Entities.Repositories
                     Cost = 2,
                     TierLBound = 3,
                     TierUBound = 6,
-                    TierScheduleId = 222,
+                    //TierScheduleId = 222,
                     TierTypeId = 1
                 }
             };

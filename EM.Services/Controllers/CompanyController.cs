@@ -26,6 +26,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Identity;
 using System.Web;
 using System.Configuration;
+using EM.BusinessLogic.Brokers;
 
 namespace EM.Services.Controllers
 {
@@ -145,6 +146,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage UpdateCompany(CompanyDTO companyDTO)
         {
+            ISaveResult result = null;
             if (SessionVars.CompanyID != companyDTO.Id)
             {
                 var errors = new List<string> { "Company ID mismatch" };
@@ -153,32 +155,37 @@ namespace EM.Services.Controllers
 
             if(SessionVars.RoleID == 22)
             {
-
+                if(companyDTO.CompanyBrokers.Count() == 1)
+                {
+                    var companyBrokerSettings = Mapper.Map<CompanyBrokerSettings>(companyDTO.CompanyBrokers.FirstOrDefault());
+                    var res = _companyRepository.UpdateCompanyBroker(companyBrokerSettings, SessionVars.UserID);
+                }
+                var response = Request.CreateResponse(result);
+                //var response = Request.CreateResponseMessage(result);
+                return response;
             }
             else
             {
+                var company = Mapper.Map<Company>(companyDTO);
+                var validationResult = company.Validate();
+                if (!validationResult.IsValid)
+                {
+                    var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
+                    return CreateErrorResponse(errors);
+                }
 
+                result = _companyRepository.Update(company, SessionVars.UserID);
+                if (!result.Successful)
+                {
+                    var errors = result.Errors.ToList();
+                    return CreateErrorResponse(errors);
+                }
+                var response = Request.CreateResponse(result);
+                //var response = Request.CreateResponseMessage(result);
+                return response;
+
+                //return PersistBO<Company>(_companyRepository.Update, companyDTO);
             }
-
-            var company = Mapper.Map<Company>(companyDTO);
-            var validationResult = company.Validate();
-            if (!validationResult.IsValid)
-            {
-                var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
-                return CreateErrorResponse(errors);
-            }
-
-            var result = _companyRepository.Update(company, SessionVars.UserID);
-            if (!result.Successful)
-            {
-                var errors = result.Errors.ToList();
-                return CreateErrorResponse(errors);
-            }
-            var response = Request.CreateResponse(result);
-            //var response = Request.CreateResponseMessage(result);
-            return response;
-
-            //return PersistBO<Company>(_companyRepository.Update, companyDTO);
         }
 
         /// <summary>

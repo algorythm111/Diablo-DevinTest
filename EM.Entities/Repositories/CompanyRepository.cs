@@ -762,6 +762,128 @@ namespace EM.Entities.Repositories
                     } : null).FirstOrDefault();
         }
 
+        public ISaveResult UpdateCompanyBroker(CompanyBrokerSettings companyBrokerSettings, int userId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                result = UpdateCompanyBrokerSetting(companyBrokerSettings, userId);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Failed to update company broker settings for brokerid: " + companyBrokerSettings.BrokerId + ", companyId:" + companyBrokerSettings.CompanyId, ex);
+                result.Errors.Add("Database error during update operation");
+
+                throw;
+            }
+            return result;
+        }
+
+    private SaveResult UpdateCompanyBrokerSetting(CompanyBrokerSettings companyBrokerSettings, int userId)
+    {
+        var result = new SaveResult();
+        using (var trans = context.Database.BeginTransaction())
+        {
+            EMS_COMPANY_BROKER entity;
+
+            entity = context.EMS_COMPANY_BROKERS.FirstOrDefault(
+                x => x.BROKERID == companyBrokerSettings.BrokerId && x.COMPANYID == companyBrokerSettings.CompanyId);
+
+            if (entity == null)
+            {
+                Log.Error("No company Broker Found for companyId:" + companyBrokerSettings.CompanyId + " brokerId: " + companyBrokerSettings.BrokerId);
+                throw new Exception();
+            }
+
+            entity.DWACELIGIBLEFLAG = companyBrokerSettings.DWACEligible ? "Y" : "N";
+            entity.DWACNUMBER = companyBrokerSettings.DWACNumber.ToString();
+            entity.DWACREQUESTTIMING = companyBrokerSettings.DWACRequestTiming.ToString();
+            entity.MAXVALUEFIXTRANSACTION = companyBrokerSettings.MaxValueFixTransaction;
+            entity.SHAREORDOLLARAMOUNTCODE = String.IsNullOrEmpty(companyBrokerSettings.ShareOrDollarAmountCode) ? "D" : companyBrokerSettings.ShareOrDollarAmountCode;
+
+            entity.MINIMUMCOMMISSIONAMOUNT = companyBrokerSettings.MinimumCommissionAmount;
+            entity.MAXIMUMCOMMISSIONAMOUNT = companyBrokerSettings.MaximumCommissionAmount;
+            entity.SECFEEFLAG = companyBrokerSettings.CalculateSECSection31Fee ? "Y" : "N";
+            entity.GTCLIMITORDERSUPPORTEDFLAG = companyBrokerSettings.GTCLimitOrderSupported ? "Y" : "N";
+            entity.DAYLIMITORDERSUPPORTEDFLAG = companyBrokerSettings.DayLimitOrdersSupported ? "Y" : "N";
+            entity.GTCMONTHSUNTILEXPIRE = companyBrokerSettings.GTCMonthsToExpire;
+            entity.GTCDAYSUNTILEXPIRE = companyBrokerSettings.GTCDaysToExpire;
+            entity.CHGMARGININTERESTSALEFLAG = companyBrokerSettings.ChgMarginInterestSale ? "Y" : "N";
+            entity.CHGMARGININTERESTNONSALEFLAG = companyBrokerSettings.ChgMarginInterestNonSale ? "Y" : "N";
+            entity.STOPFIXEXPIRELIMITCANCELORDMSG = companyBrokerSettings.StopFixExpireLimitCancelOrdMsg ? "Y" : "N";
+            entity.SUPPORTFIXSELLALLFLAG = companyBrokerSettings.SupportFixSellAll ? "Y" : "N";
+            entity.SUPPORTFIXSELLREMAININGFLAG = companyBrokerSettings.SupportFixSellRemaining ? "Y" : "N";
+            entity.SUPPORTFIXSELLTOCOVERFLAG = companyBrokerSettings.SupportFixSellToCover ? "Y" : "N";
+
+            foreach (CompanyBrokerTierSchedule companyBrokerTierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules)
+            {
+                    //if new
+                    if(companyBrokerTierSchedule.TierScheduleId == 0)
+                    {
+                        var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_TIER_SCHEDULE.NEXTVAL FROM DUAL").First();
+                        var EmsTierScheduleEntity = new EMS_TIER_SCHEDULE()
+                        {
+                            TIERSCHEDULEID = key,
+                            TIERLBOUND = companyBrokerTierSchedule.TierLBound,
+                            COST = companyBrokerTierSchedule.Cost,
+                            LASTMODUSERID = userId,
+                            LASTMODDATETIME = DateTime.Now
+                        };
+                        context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
+
+                        var companyBrokerTierEntity = new EMS_COMPANY_BROKER_TIER()
+                        {
+                            TIERSCHEDULEID = companyBrokerTierSchedule.TierScheduleId,
+                            COMPANYBROKERID = companyBrokerTierSchedule.CompanyBrokerId,
+                            //TODO(Dheeraj): Remove hardcoding later
+                            TIERTYPEID = 1,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = userId
+                        };
+                        context.EMS_COMPANY_BROKER_TIERS.Add(companyBrokerTierEntity);
+
+                    }
+                    else
+                    {
+                        var tierSchedule = context.EMS_TIER_SCHEDULES.FirstOrDefault(ets => ets.TIERSCHEDULEID == companyBrokerTierSchedule.TierScheduleId);
+                        
+                        if(tierSchedule != null)
+                        {
+                            tierSchedule.TIERLBOUND = companyBrokerTierSchedule.TierLBound;
+                            tierSchedule.COST = companyBrokerTierSchedule.Cost;
+                            if (EntityAddedOrHasChanges(tierSchedule))
+                            {
+                                tierSchedule.LASTMODDATETIME = DateTime.Now;
+                                tierSchedule.LASTMODUSERID = userId;
+                            }
+                        }
+                    }
+            }
+
+                //if (EntityAddedOrHasChanges(entity))
+                //{
+                //    entity.LASTMODDATETIME = DateTime.Now;
+                //    entity.LASTMODUSERID = userId;
+                //}
+
+                try
+            {
+                // saves for methods called, those with lastmoddatetime updated in method
+                context.SaveChanges();
+                trans.Commit();
+                //result.CreatedIds.Add(entity.COMPANYID.ToInt());
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Failed to save company", ex);
+                result.Errors.Add("Database error during save operation");
+
+                trans.Rollback();
+            }
+        }
+         return result;
+        }
+
         private SaveResult PersistCompany(Company company, int userId, bool createNew)
         {
             var result = new SaveResult();
@@ -1306,6 +1428,8 @@ namespace EM.Entities.Repositories
             context.EMS_COMPANY_BROKERS.RemoveRange(
                 context.EMS_COMPANY_BROKERS.Where(x => x.COMPANYID == company.Id && !companyIds.Contains(x.COMPANYBROKERID)));
         }
+
+        
 
         /// <summary>
         /// 
