@@ -11,7 +11,6 @@
     function ctrlFn(grantService, validationService, $scope, $state, uiAlertsService, $confirm, $timeout, $uibModal, grantConstants) {
         var vm = this;
 
-
         vm.grantService = grantService;
         vm.constants = grantConstants;
 
@@ -31,31 +30,14 @@
 
         //set cancellation Reason
         var setCancellationReason = function (item) {
-            if (item.cancelShares > 0) {
-                switch (vm.baseType()) {
-                    case vm.constants.baseGrantType.option:
-                        item.cancellationReason =
-                            vm.cancellation.cancellationDate >= item.vestDate ? vm.constants.cancellationReason.expiration
-                            : vm.constants.cancellationReason.termination;
-                        break;
-                    case vm.constants.baseGrantType.perfAward:
-                        item.cancellationReason = item.cancellationReason ? item.cancellationReason : vm.constants.cancellationReason.termination;
-                        break;
-                    case vm.constants.baseGrantType.perfOption:
-                        item.cancellationReason = vm.cancellation.cancellationDate >= item.vestDate
-                            ? vm.constants.cancellationReason.expiration
-                            : !item.cancellationReason
-                                ? vm.constants.cancellationReason.termination
-                                : item.cancellationReason !== vm.constants.cancellationReason.expiration
-                                    ? item.cancellationReason
-                                    : vm.constants.cancellationReason.termination;
-                        break;
-                    default:
-                        item.cancellationReason = item.cancellationReason ? item.cancellationReason : vm.constants.cancellationReason.termination;
-                        break;
+            if (item.cancelShares > 0 && [vm.constants.baseGrantType.option, vm.constants.baseGrantType.perfOption].indexOf(vm.baseType()) >= 0) {
+                if (vm.cancellation.cancellationDate >= item.vestDate) {
+                    item.cancellationReason = vm.constants.cancellationReason.cancellation;
+                    item.expenseTreatment = null;
+                } else if (item.cancellationReason === vm.constants.cancellationReason.termination) {
+                    item.expenseTreatment = null;
                 }
-            } else {
-                item.cancellationReason = null;
+
             }
         };
 
@@ -267,26 +249,34 @@
             vm.enteredCancellationPercentage = 0;
             vm.cancellation = {};
             vm.originalCancellations = [];
-            vm.reasonOptions = [];
+            vm.reasonOptions = [];  
+            vm.expenseTreatments = [];
 
-            //get cancellation reason
-            vm.reasonOptions.push(vm.constants.cancellationReason.termination);
+            //get cancellation Reasons
             switch (vm.baseType()) {
-                case vm.constants.baseGrantType.option:
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.expiration);
-                    break;
-                case vm.constants.baseGrantType.perfAward:
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
-                    break;
-                case vm.constants.baseGrantType.perfOption:
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.expiration);
-                    break;
+            case vm.constants.baseGrantType.option:
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                break;
+            case vm.constants.baseGrantType.perfAward:
+                vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
+                vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                break;
+            case vm.constants.baseGrantType.perfOption:
+                vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
+                vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                break;
                 default:
-                    break;
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                    vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                break;
             }
 
-            //get today's date   
+            vm.expenseTreatments = vm.constants.expenseTreatments;
+
+            //get today's date
             var d = new Date();
             var today = new Date(d.getFullYear(), d.getMonth(), d.getDate());
             vm.cancellation.cancellationDate = vm.cancellation.effectiveDate = today;
@@ -367,8 +357,8 @@
                 vm.cancellation.vestingSegments.forEach(function (item) {
                     item.vestDate = new Date(item.vestDate);
                     var shares = item.shares || 0;
-                    var cancelled = item.cancelled || 0;
-                    var available = shares - cancelled;
+                    var optionCancelled = item.cancelled || 0;
+                    var available = shares - optionCancelled;
                     item.exercised = available <= exercised ? available : exercised;
                     exercised = exercised - item.exercised;
                 });
@@ -408,8 +398,23 @@
 
         //on change of cancellation data when focus out
         vm.onChangeCancellationDate = function () {
-            $timeout(function () {
+            $timeout(function() {
                 vm.cancellation.effectiveDate = angular.copy(vm.cancellation.cancellationDate);
+
+                var segments = vm.cancellation.vestingSegments.filter(function(item) {
+                    return item.vestDate <= vm.cancellation.cancellationDate &&
+                    (item.cancellationReason &&
+                        item.cancellationReason !== vm.constants.cancellationReason.cancellation ||
+                        item.expenseTreatment);
+                });
+
+                segments.forEach(function (segment) {
+                    if (segment.cancelShares > 0) {
+                        segment.cancellationReason = vm.constants.cancellationReason.cancellation;
+                        segment.expenseTreatment = null;
+                    }
+                });
+
                 cancellationDateValidation(false, true);
             }, 0);
         };
@@ -441,10 +446,29 @@
         vm.onCancellationChange = function (index) {
             var segment = vm.cancellation.vestingSegments[index];
             segment.continueToVest = (segment.unvested || segment.shares) - (segment.cancelShares || 0);
+
+            if (segment && (segment.cancelShares || 0) === 0) {
+                segment.cancellationReason = null;
+                segment.expenseTreatment = null;
+            }
+
             setCancellationReason(segment);
+            
             segment.calculatedPercentage = vm.calculateCancellationPercentage(segment.cancelShares, segment.unvested);
             if (vm.cancellation.deuCancellations && vm.cancellation.deuCancellations.length > 0) {
                 vm.cancelDeuBasedOnPercentage(index, segment.calculatedPercentage);
+            }
+        };
+
+        vm.onCancellationReasonChange = function (index) {
+            var segment = vm.cancellation.vestingSegments[index];
+            if (segment &&
+                [
+                    vm.constants.cancellationReason.expiration, vm.constants.cancellationReason.performance,
+                    vm.constants.cancellationReason.termination
+                ].indexOf(segment.cancellationReason) >=
+                0) {
+                segment.expenseTreatment = null;
             }
         };
 
@@ -500,19 +524,19 @@
             }
         };
 
-        vm.calculateCancellationPercentage = function (amountToCancel, totalAmount) {
+        vm.calculateCancellationPercentage = function(amountToCancel, totalAmount) {
             if (totalAmount === 0) {
                 return 0;
             } else {
                 return (amountToCancel || 0) / totalAmount;
             }
-        }
-        
-        vm.calculateInterestToCancel = function (interestAmount, percentage) {
+        };
+
+        vm.calculateInterestToCancel = function(interestAmount, percentage) {
             // round to 2 decimals using 5/4 rule
             return Math.round((interestAmount * percentage) * 100) / 100 || 0;
-            
-        }
+
+        };
 
         //save change and exit
         vm.ProcessCancellationsAndExit = function () {
@@ -522,7 +546,6 @@
 
         //persist logic and validation
         vm.persistCancellation = function () {
-
             uiAlertsService.clearAndSaving();
             var cancellationDate = new Date(vm.cancellation.cancellationDate);
             var effectiveDate = new Date(vm.cancellation.effectiveDate);
@@ -559,6 +582,24 @@
                     };
                     errorMessages.push(errorMessage);
                     cancelSegmentValid = false;
+                }
+                if (segment && !segment.disabled && segment.cancelShares > 0 && segment.cancellationReason === vm.constants.cancellationReason.cancellation && !segment.expenseTreatment) {
+                    if ([vm.constants.baseGrantType.award, vm.constants.baseGrantType.perfAward]
+                        .indexOf(vm.baseType()) >=
+                        0 ||
+                        [vm.constants.baseGrantType.option, vm.constants.baseGrantType.perfOption]
+                        .indexOf(vm.baseType()) >=
+                        0 &&
+                        segment.vestDate > vm.cancellation.cancellationDate) {
+                        errorMessage = {
+                            title: 'Cancellation Vesting segment',
+                            msg: 'Expense Treatment is required when Reason is Cancellation for the vest date - ' +
+                                segment.vestDate.toLocaleDateString() +
+                                '.'
+                        };
+                        errorMessages.push(errorMessage);
+                        cancelSegmentValid = false;
+                    }
                 }
             });
 
@@ -623,7 +664,6 @@
                 uiAlertsService.clearAndError('Cancellation', 'Fix all the issues on the webpage before continuing.');
                 $scope.$broadcast('createNewCancellationValidation', true);
             } else {
-
                 //if valid then start saving
                 vm.grantService.isInitialized.initialized = false;
 

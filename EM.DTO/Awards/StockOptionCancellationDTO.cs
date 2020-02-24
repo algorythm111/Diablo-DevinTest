@@ -9,6 +9,7 @@ namespace EM.DTO.Awards
         public DateTime CancellationDate { get; set; }
         public decimal SharesCancelled { get; set; }
         public string CancellationReason { get; set; } // enum
+        public string ExpenseTreatment { get; set; } // enum
         public DateTime? EffectiveDate { get; set; }
         public DateTime SystemEntryDate { get; set; }
         public decimal TransanctionNumber { get; set; }

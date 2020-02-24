@@ -141,90 +141,96 @@
 
                             <div class="row">
                                 <div class="col-sm-12">
-                                    <div class="col-sm-1 no-padding-left">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-10-10': ctrl.baseType() === 'option'}">
                                         <label class="form-label">VEST DATE</label>
                                     </div>
-                                    <div class="col-sm-1" ng-if="ctrl.baseType() ==='option'">
+                                    <div class="grant-col-10-10" ng-if="ctrl.baseType() ==='option'">
                                         <label class="form-label">TRANSACTION NUMBER</label>
                                     </div>
-                                    <div class="col-sm-1" ng-if="ctrl.baseType() ==='option'">
+                                    <div class="grant-col-10-10" ng-if="ctrl.baseType() ==='option'">
                                         <label class="form-label">CLIENT SEQ. NUMBER</label>
                                     </div>
-                                    <div class="col-sm-2">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-10-10': ctrl.baseType() === 'option'}">
                                         <label class="form-label">CANCELLATION DATE</label>
                                     </div>
-                                    <div class="col-sm-1 no-padding-right no-padding-left" ng-class="{'col-sm-2': ctrl.baseType() !== 'option'}">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-10-10': ctrl.baseType() === 'option'}">
                                         <label class="form-label">SHARES CANCELLED</label>
                                     </div>
-                                    <div class="col-sm-2" ng-if="ctrl.baseType() !== 'option' && ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable">
-                                        <label class="form-label">DE SHARES CANCELLED</label>
+                                    <div class="grant-col-8-8" ng-if="ctrl.baseType() !== 'option'">
+                                        <label class="form-label" ng-if="ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable">DE SHARES CANCELLED</label>
+                                        <label class="form-label" ng-if="!ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable">DE CASH CANCELLED</label>
                                     </div>
-                                    <div class="col-sm-2" ng-if="ctrl.baseType() !== 'option' && !ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable">
-                                        <label class="form-label">DE CASH CANCELLED</label>
-                                    </div>
-                                    <div class="col-sm-2">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-10-10': ctrl.baseType() === 'option'}">
                                         <label class="form-label">REASON</label>
                                     </div>
-                                    <div class="col-sm-1 no-padding-left no-padding-right" ng-if="ctrl.baseType() ==='option'">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-10-10': ctrl.baseType() === 'option'}">
+                                        <label class="form-label">EXPENSE TREATMENT</label>
+                                    </div>
+                                    <div class="grant-col-10-10" ng-if="ctrl.baseType() ==='option'">
                                         <label class="form-label">SYSTEM ENTRY DATE</label>
                                     </div>
-                                    <div class="col-sm-2 no-padding-right">
+                                    <div class="col-sm-2 grant-col-8-8" ng-class="{'col-sm-2 grant-col-2-10': ctrl.baseType() === 'option'}">
                                         <label class="form-label">EFFECTIVE DATE</label>
                                     </div>
-                                    <div class="col-sm-1">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-1-10': ctrl.baseType() === 'option'}">
                                         <label></label>
                                     </div>
                                 </div>
                             </div>
                             <div class="row" ng-repeat="cancellation in ctrl.grantService.grant.cancellations">
-                                <div class="col-sm-12">
-                                    <div class="col-sm-1 no-padding-right no-padding-left">
+                                <div class="col-lg-12">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-10-10': ctrl.baseType() === 'option'}">
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm" ng-value="cancellation.vestDateForCancelledShares | date: 'MM/dd/yyyy'" disabled />
                                         </div>
                                     </div>
-                                    <div class="col-sm-1 no-padding-right" ng-if="ctrl.baseType() ==='option'">
+                                    <div class="grant-col-10-10" ng-if="ctrl.baseType() ==='option'">
                                         <div class="form form-group">
                                             <input type="number" class="form-control input-sm" ng-value="cancellation.transanctionNumber" disabled="disabled" />
                                         </div>
                                     </div>
-                                    <div class="col-sm-1 no-padding-right" ng-if="ctrl.baseType() ==='option'">
+                                    <div class="grant-col-10-10" ng-if="ctrl.baseType() ==='option'">
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm" ng-model="cancellation.clientSequenceNumber" maxlength="30" />
                                         </div>
                                     </div>
-                                    <div class="col-sm-2">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-10-10': ctrl.baseType() === 'option'}">
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm" ng-value="cancellation.cancellationDate | date: 'MM/dd/yyyy'" disabled />
                                         </div>
                                     </div>
-                                    <div class="col-sm-1  no-padding-left" ng-class="{'col-sm-2': ctrl.baseType() !== 'option'}">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-10-10': ctrl.baseType() === 'option'}">
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm  text-right" ng-value="cancellation.sharesCancelled | number:ctrl.grantService.sharePrecision" disabled />
                                         </div>
                                     </div>
-                                    <div class="col-sm-2" ng-if="ctrl.baseType() !== 'option'">
+                                    <div class="grant-col-8-8" ng-if="ctrl.baseType() !== 'option'">
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm text-right" ng-if="ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable" ng-value="cancellation.deUsCancelled | formatNumberLocale:ctrl.precision " disabled />
                                             <input type="text" class="form-control input-sm text-right" ng-if="!ctrl.grantService.grant.dividenEquivalentIsStockDeuAvailable" ng-value="cancellation.deUsCashCancelled | formatNumberLocale:ctrl.deuCashPrecision " disabled />
                                         </div>
                                     </div>
-                                    <div class="col-sm-2">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-10-10': ctrl.baseType() === 'option'}">
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm" ng-value="cancellation.cancellationReason" disabled />
                                         </div>
                                     </div>
-                                    <div class="col-sm-1 no-padding-left no-padding-right" ng-if="ctrl.baseType() ==='option'">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-10-10': ctrl.baseType() === 'option'}">
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm" ng-value="cancellation.expenseTreatment" disabled />
+                                        </div>
+                                    </div>
+                                    <div class="grant-col-10-10" ng-if="ctrl.baseType() ==='option'">
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm" ng-value="cancellation.systemEntryDate | date: 'MM/dd/yyyy'" disabled />
                                         </div>
                                     </div>
-                                    <div class="col-sm-2 no-padding-right">
+                                    <div class="col-sm-2 grant-col-8-8" ng-class="{'col-sm-2 grant-col-2-10': ctrl.baseType() === 'option'}">
                                         <div class="form form-group">
                                             <date-picker-input input-name="effectiveDate" date-model="cancellation.effectiveDate"></date-picker-input>
                                         </div>
                                     </div>
-                                    <div class="col-sm-1">
+                                    <div class="grant-col-8-8" ng-class="{'grant-col-1-10': ctrl.baseType() === 'option'}">
                                         <div class="form form-group">
                                             <button type="button" class="btn btn-primary" ng-disabled="cancellation.isEventTrue" ng-click="ctrl.deleteCancellation($index)">DELETE</button>
                                         </div>
