@@ -2,9 +2,9 @@
     'use strict';
     angular.module("admin.transactions").controller("adminTransactionsEquityTransactionsHeaderCtrl", ctrlFn);
 
-    ctrlFn.$inject = ["transactionSvc", "$stateParams", "$state", "uiAlertsService", "$scope", "$uibModal", "exerciseStatusEnum", "$localStorage", "$confirm"];
+    ctrlFn.$inject = ["transactionSvc", "$stateParams", "$state", "uiAlertsService", "$scope", "$uibModal", "exerciseStatusEnum", "$localStorage", "$confirm", "roleEnum"];
 
-    function ctrlFn(transactionSvc, $stateParams, $state, uiAlertsService, $scope, $uibModal, exerciseStatusEnum, $localStorage, $confirm) {
+    function ctrlFn(transactionSvc, $stateParams, $state, uiAlertsService, $scope, $uibModal, exerciseStatusEnum, $localStorage, $confirm, roleEnum) {
 
         var vm = this;
         vm.transactionSvc = transactionSvc;
@@ -159,6 +159,12 @@
             });
         };
 
+        // isAdvisorRole is a boolean flag that will only be true if the current user's role is
+        // 'Advisor'. the flag is used to make the 'Save as Transacted' and 'Save as Settled'
+        // actions "safe for readonly"
+        var isAdvisorRole = !isNaN(+$localStorage.userProfileLocal.roleId) &&
+            +$localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor;
+
         if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent') {
             // init rs event detail
             vm.transactionSvc.transactionType = "RS Event";
@@ -248,18 +254,17 @@
                     action: vm.recalculateAndSave,
                     safeForReadOnly: false,
                     disabled: true
-
                 },
                 {
                     displayName: 'SAVE AS TRANSACTED',
                     action: vm.revertToTransacted,
-                    safeForReadOnly: false,
+                    safeForReadOnly: isAdvisorRole,
                     disabled: true
                 },
                 {
                     displayName: 'SAVE AS SETTLED',
                     action: vm.saveAsSettled,
-                    safeForReadOnly: false,
+                    safeForReadOnly: isAdvisorRole,
                     disabled: true
                 },
                 {
