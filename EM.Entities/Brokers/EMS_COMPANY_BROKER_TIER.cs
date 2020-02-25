@@ -9,8 +9,12 @@ namespace EM.Entities.Brokers
     [Table("EMS_COMPANY_BROKER_TIER")]
     public partial class EMS_COMPANY_BROKER_TIER
     {
+        [Key]
+        [Column(Order = 0)]
         public decimal COMPANYBROKERID { get; set; }
         public decimal TIERTYPEID { get; set; }
+        [Key]
+        [Column(Order = 1)]
         public decimal TIERSCHEDULEID { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         public decimal LASTMODUSERID { get; set; }

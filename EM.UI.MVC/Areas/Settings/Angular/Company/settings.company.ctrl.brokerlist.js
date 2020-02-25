@@ -3,8 +3,8 @@
 
     angular.module('settings.company').controller('settingsCompanyBrokerListController', controllerFn);
 
-    controllerFn.$inject = ["companySvc", "$scope", "validationService", "$localStorage", "uiAlertsService"];
-    function controllerFn(companySvc, $scope, validationService, $localStorage, uiAlertsService) {
+    controllerFn.$inject = ["companySvc", "$scope", "validationService", "$localStorage", "uiAlertsService", "roleEnum"];
+    function controllerFn(companySvc, $scope, validationService, $localStorage, uiAlertsService, roleEnum) {
         var me = this;
 
         me.showBrokerTable = false;
@@ -70,9 +70,8 @@
 
         }
 
-        //TODO(Dheeraj): Remove hardcoding
         me.isCommissionScheduleVisible = function () {
-            if ($localStorage.userProfileLocal.roleId === 800 || $localStorage.userProfileLocal.roleId === 22) {
+            if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
                 return true;
             }
             return false;
@@ -98,6 +97,10 @@
             $scope.tiersForm.tierLBound.$setPristine();
             $scope.tiersForm.tierLBound.$setPristine();
             $scope.tiersForm.tierLBound.$setPristine();
+        }
+
+        me.deleteCommissionTier = function (index) {
+            me.companySvc.selectedBroker.companyBrokerTierSchedules.splice(index, 1);
         }
 
         // validation

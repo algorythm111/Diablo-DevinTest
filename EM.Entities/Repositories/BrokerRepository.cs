@@ -315,7 +315,7 @@ namespace EM.Entities.Repositories
                     LimitPriceChange = GetLimitPriceChange(entity.Id.ToInt()),
                     BrokerFees = GetTransactionFees(entity.Id.ToDecimal()),
                     //TODO(Dheeraj): Remove hardcoding
-                    CompanyBrokerTierSchedules = GetCompanyBrokerTierSchedules(1033196,1)
+                    CompanyBrokerTierSchedules = GetCompanyBrokerTierSchedules(entity.Id.ToInt(),1)
                 };
                 brokers.Add(broker);
             }
@@ -332,26 +332,20 @@ namespace EM.Entities.Repositories
             //        new OracleParameter("p_tiertypeid", tierTypeId),
             //        new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.ReturnValue)}).ToList();
 
-            return new List<CompanyBrokerTierSchedule>(){
-                new CompanyBrokerTierSchedule()
+
+            IQueryable<CompanyBrokerTierSchedule> tierSchedules = context.EMS_COMPANY_BROKER_TIERS
+                .Where(c => c.COMPANYBROKERID == companyBrokerId && c.TIERTYPEID == tierTypeId)
+                .Select(c => new CompanyBrokerTierSchedule
                 {
-                    CompanyBrokerId = 2,
-                    Cost = 2,
-                    TierLBound = 3,
-                    TierUBound = 6,
-                    //TierScheduleId = 222,
-                    TierTypeId = 1
-                },
-                new CompanyBrokerTierSchedule()
-                {
-                    CompanyBrokerId = 2,
-                    Cost = 2,
-                    TierLBound = 3,
-                    TierUBound = 6,
-                    //TierScheduleId = 222,
-                    TierTypeId = 1
-                }
-            };
+                    CompanyBrokerId = companyBrokerId,
+                    Cost = c.EMS_TIER_SCHEDULE.COST,
+                    TierLBound = c.EMS_TIER_SCHEDULE.TIERLBOUND,
+                    TierScheduleId = (int)c.EMS_TIER_SCHEDULE.TIERSCHEDULEID,
+                    TierTypeId = (int)c.TIERTYPEID,
+                    TierUBound = 5
+                });
+
+            return tierSchedules.ToList();
         }
 
         private List<CompanyBrokerFees> GetTransactionFees(decimal? companyBrokerId = null)

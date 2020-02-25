@@ -27,6 +27,7 @@ using EM.Identity;
 using System.Web;
 using System.Configuration;
 using EM.BusinessLogic.Brokers;
+using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -83,11 +84,9 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             bool hasSeedCapitalSetup = _seedCapitalRepository.GetSeedCapital(companyId).Count > 0;
             int? brokerId = null;
-            //TODO(Dheeraj): Remove hardcoding
-            if(SessionVars.RoleID == 22)
+            if(SessionVars.RoleID == (int)RoleEnum.NewAdvisor)
             {
-                //TODO(Dheeraj): To populate with correct session var
-                brokerId = SessionVars.BrokerID;
+                brokerId = SessionVars.AdvisorCompanyId;
             }
             return GetResponse<CompanyOptionsDTO>(() => { return _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup,brokerId); });
         }
@@ -153,16 +152,14 @@ namespace EM.Services.Controllers
                     return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
 
-            if(SessionVars.RoleID == 22)
+            if(SessionVars.RoleID == (int)RoleEnum.NewAdvisor)
             {
+                //should have access to only one company broker which is self
                 if(companyDTO.CompanyBrokers.Count() == 1)
                 {
                     var companyBrokerSettings = Mapper.Map<CompanyBrokerSettings>(companyDTO.CompanyBrokers.FirstOrDefault());
-                    var res = _companyRepository.UpdateCompanyBroker(companyBrokerSettings, SessionVars.UserID);
+                    result = _companyRepository.UpdateCompanyBroker(companyBrokerSettings, SessionVars.UserID);
                 }
-                var response = Request.CreateResponse(result);
-                //var response = Request.CreateResponseMessage(result);
-                return response;
             }
             else
             {
@@ -175,17 +172,19 @@ namespace EM.Services.Controllers
                 }
 
                 result = _companyRepository.Update(company, SessionVars.UserID);
-                if (!result.Successful)
-                {
-                    var errors = result.Errors.ToList();
-                    return CreateErrorResponse(errors);
-                }
-                var response = Request.CreateResponse(result);
-                //var response = Request.CreateResponseMessage(result);
-                return response;
+
 
                 //return PersistBO<Company>(_companyRepository.Update, companyDTO);
             }
+
+            if (!result.Successful)
+            {
+                var errors = result.Errors.ToList();
+                return CreateErrorResponse(errors);
+            }
+            var response = Request.CreateResponse(result);
+            //var response = Request.CreateResponseMessage(result);
+            return response;
         }
 
         /// <summary>
