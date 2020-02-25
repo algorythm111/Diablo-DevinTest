@@ -68,3 +68,12 @@ body .report-table table.table-condensed > thead > tr > th {
 .part-error-field {
     background-color: #FEB0AE;
 }
+
+.part-participantid-input-group .input-group-addon {
+    background-color: white !important;
+    border: 0px !important;
+}
+
+.part-participantid-input {
+    color: red !important;
+}

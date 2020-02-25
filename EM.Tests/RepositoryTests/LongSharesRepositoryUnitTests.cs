@@ -581,12 +581,12 @@ namespace EM.Tests.RepositoryTests
             var expected = DateTime.Today.ToString("yyyy'-'MM'-'dd");
             var depostRequest = new DepositRequest()
             {
-                DateAcquired = DateTime.Now
+                AcquisitionDate = DateTime.Now
             };
             var json = JsonConvert.SerializeObject(depostRequest);
             if (!string.IsNullOrWhiteSpace(json))
             {
-                var index = json.IndexOf("DateAcquired");
+                var index = json.IndexOf("AcquisitionDate");
                 if (index >= 0)
                 {
                     var split = json.Substring(index).Split(new char[] { '"', ':', ',' }, StringSplitOptions.RemoveEmptyEntries);
@@ -1210,6 +1210,23 @@ namespace EM.Tests.RepositoryTests
         {
             var uut = CreateLongSharesRepoPartialMock();
             var actual = uut.CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold, salePrice);
+            Assert.Equal(expected, actual);
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(OrderStatus.Filled, 0, "FILLED")]
+        [InlineData(OrderStatus.Cancelled, 0, "CANCELLED")]
+        [InlineData(OrderStatus.Filled, 10, "FILLED")]
+        [InlineData(OrderStatus.Cancelled, 10, "PARTIALLYCANCELLED")]
+        public void GetOrderStatusForDisplay(OrderStatus status, int sharesFilled, string expected)
+        {
+            var lsOrder = new LongShareOrder()
+            {
+                OrderStatus = status,
+                SharesFilled = sharesFilled
+            };
+            var actual = lsOrder.GetOrderStatusForDisplay();
             Assert.Equal(expected, actual);
         }
     }
