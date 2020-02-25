@@ -18,6 +18,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             //    .WithMessage("Hire date must be less or equal to the lowest 'As Of' date");
 
             RuleFor(x => x.EquityHolderCode).NotEmpty();
+            RuleFor(x => x.EquityHolderCode).Length(1, 25).WithMessage("Participant ID cannot exceed 25 characters.");
             RuleFor(x => x)
                 .Must(x => IsUniqueEquityholderCode(repo, x.EquityHolderCode, x.CompanyId, x.Id))
                 .WithMessage("Participant ID must be unique per participant.");

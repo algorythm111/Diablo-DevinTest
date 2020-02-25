@@ -54,14 +54,15 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label">PARTICIPANT ID</label>
-                                <div class="input-group">
-                                    <input id="participantId" type="text" class="input-sm form-control z-index-default" element-modifier="inputValModifier" 
-                                           ng-model="ctrl.latestEqhCodeBuffer" ng-required="true"  ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible"/>
-                                        <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealEqhCode()" ng-if="ctrl.showIcon">
-                                            <span ng-class="{'glyphicon glyphicon-eye-open': ctrl.eqhCodeVisible, 'glyphicon glyphicon-eye-close': !ctrl.eqhCodeVisible}"
-                                                  aria-hidden="true"></span>
-                                        </div>
-                                   
+                                <div class="input-group part-participantid-input-group">
+                                    <input id="participantId" type="text" class="input-sm form-control z-index-default" element-modifier="inputValModifier"
+                                           ng-model="ctrl.latestEqhCodeBuffer" ng-required="true" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible" />
+                                    <span class="input-group-addon input-sm" ng-class="ctrl.latestEqhCodeBuffer.length > 25 ? 'part-participantid-input' : ''">{{ctrl.latestEqhCodeBuffer.length}}/25</span>
+                                    <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealEqhCode()" ng-if="ctrl.showIcon">
+                                        <span ng-class="{'glyphicon glyphicon-eye-open': ctrl.eqhCodeVisible, 'glyphicon glyphicon-eye-close': !ctrl.eqhCodeVisible}"
+                                              aria-hidden="true"></span>
+                                    </div>
+
                                 </div>
                             </div>
                         </div>
