@@ -763,19 +763,20 @@ namespace EM.Tests.RepositoryTests
         [Theory]
         [Trait("TestCategory", "UnitTest")]
         // positive
-        [InlineData(OrderStatus.Pending, FixOrderStatus.Report, RoleEnum.Employee, false, true, true)]
-        [InlineData(OrderStatus.PartialFill, FixOrderStatus.Report, RoleEnum.Employee, false, true, true)]
-        [InlineData(OrderStatus.Pending, FixOrderStatus.Report, RoleEnum.Broker_CSR, false, true, true)]
-        [InlineData(OrderStatus.PartialFill, FixOrderStatus.Report, RoleEnum.Broker_CSR, false, true, true)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Report, RoleEnum.Employee, false, true, 0, true)]
+        [InlineData(OrderStatus.PartialFill, FixOrderStatus.Report, RoleEnum.Employee, false, true, 0, true)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Report, RoleEnum.Broker_CSR, false, true, 0, true)]
+        [InlineData(OrderStatus.PartialFill, FixOrderStatus.Report, RoleEnum.Broker_CSR, false, true, 0, true)]
         // negative
-        [InlineData(OrderStatus.Filled, FixOrderStatus.Pending, RoleEnum.Employee, false, true, false)]
-        [InlineData(OrderStatus.Pending, null, RoleEnum.Employee, false, true, false)]
-        [InlineData(OrderStatus.Pending, FixOrderStatus.Submitted, RoleEnum.Employee, false, true, false)]
-        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.AAA, false, true, false)]
-        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.Employee, true, true, false)]
-        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.Employee, false, false, false)]
+        [InlineData(OrderStatus.PartialFill, FixOrderStatus.Report, RoleEnum.Broker_CSR, false, true, 1, false)]
+        [InlineData(OrderStatus.Filled, FixOrderStatus.Pending, RoleEnum.Employee, false, true, 0, false)]
+        [InlineData(OrderStatus.Pending, null, RoleEnum.Employee, false, true, 0, false)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Submitted, RoleEnum.Employee, false, true, 0, false)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.AAA, false, true, 0, false)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.Employee, true, true, 0, false)]
+        [InlineData(OrderStatus.Pending, FixOrderStatus.Pending, RoleEnum.Employee, false, false, 0, false)]
         public void CheckIfLimitPriceCanBeChanged(
-            OrderStatus orderStatus, FixOrderStatus? fixOrderStatus, RoleEnum role, bool expired, bool canChangeLimitPrice, bool expected)
+            OrderStatus orderStatus, FixOrderStatus? fixOrderStatus, RoleEnum role, bool expired, bool canChangeLimitPrice, decimal filledShares, bool expected)
         {
             // arrange
             var fixOrder = fixOrderStatus.HasValue ?
@@ -787,7 +788,9 @@ namespace EM.Tests.RepositoryTests
                     BROKERID = 10,
                     ACCOUNTNUMBER = "account number",
                     TICKERSYMBOL = "ticker symbol",
-                    SHAREQUANTITY = 20
+                    SHAREQUANTITY = 20,
+                    FILLEDQUANTITY = filledShares,
+                    PARTIALFILLEDQUANTITY = filledShares
                 } : null;
             var orderExpiration = expired ?
                 DateTime.Now.AddDays(-1000) :

@@ -99,7 +99,7 @@
  * @property {string} backgroundcolor
  * @property {string} color
  * @property {string} fontsize
- * @property {FormatAppliance} applyToSrc
+ * @property {FormatAppliance} applyToSrc this property should be removed from here
  */ 
 
 /**
@@ -107,17 +107,17 @@
  * @typedef {Object} CustomJqxState
  * @property {AggregationItem[]} aggregation
  * @property {AlligmentItem[]} alignment
- * @property {Array} columnreorder
+ * @property {ColumnReorderItem[]} columnreorder
  * @property {ColumnWidthItem[]} columnwidth
  * @property {ComputedColumnItem[]} computedColumns
- * @property {Array} conditionalformatting
+ * @property {ConditionalFormattingItem[]} conditionalformatting
  * @property {DeletedColumnItem[]} deletecolumns
  * @property {DoNotRepeatItem[]} doNotRepeat
- * @property {Array} filtercondition
- * @property {Array} format
+ * @property {FilterConditionItem[]} filtercondition
+ * @property {FormatItem[]} format Column cell format
  * @property {FormatDataItem[]} formatData
  * @property {HeaderTextItem[]} headertext
- * @property {HeadFormatItem[]} headformat
+ * @property {FormatItem[]} headformat Column header format
  * @property {HiddenColumnItem[]} hiddencolumn
  * @property {String} pageBreak Number of rows per page saved as a string (TODO should refactor and change type to number?).
  * @property {Array} sortOrder
@@ -125,12 +125,56 @@
  */
 
 /**
- * 
- * @typedef {Object} HeadFormatItem
+ * Format
+ * @typedef {Object} FormatItem
  * @property {string} elName datafield
  * @property {string} className
- * @property {FormatAppliance} applyToSrc
  * @property {Style} style
+ * @property {FormatAppliance} applyToSrc
+ */
+
+/**
+ * Conditional Formatting
+ * @typedef {Object} ConditionalFormattingItem
+ * @property {number} elementid
+ * @property {string} id
+ * @property {string} title
+ * @property {string} datafield
+ * @property {string} columnname
+ * @property {ColumnType} columntype
+ * @property {Condition} condition
+ * @property {string} changevalue1
+ * @property {string} changevalue2
+ * @property {('Add'|'Remove')} chkremoveoradd
+ * @property {string} css
+ * @property {Style} style
+ */
+
+/**
+ * Conditional Formatting
+ * @typedef {Object} FilterConditionItem
+ * @property {string} datafield
+ * @property {string} datatype
+ * @property {string} filtervalue1
+ * @property {string} filtervalue2
+ * @property {Condition} filtercondition
+ * @property {number} filter_or_operator
+ * @property {('Add'|'Remove')} chkremoveoradd
+ * @property {number} advancefiltercondition
+ * @property {string} notcond
+ * @property {string} rightcond
+ * @property {string} leftcond
+ * @property {string} afcondition
+ * @property {number} chkdatafield1
+ * @property {number} chkdatafield2
+ */
+
+/**
+ * 
+ * @typedef {Object} ColumnReorderItem
+ * @property {bool} isHidden Value indicating whether the column is hidden or not
+ * @property {string} elName datafield
+ * @property {number} elIndex order index
  */
 
 /**
@@ -159,7 +203,7 @@
 /**
  * Cell alligment
  * @typedef {Object} AlligmentItem
- * @property {Array} elName datafield aka SqlColumnName in lowercase.
+ * @property {string} elName datafield aka SqlColumnName in lowercase.
  * @property {('left'|'center'|'right')} cellsalign
  */ 
 
@@ -247,6 +291,10 @@
 
 /**
  * @typedef {('string'|'date'|'number'|'float')} ColumnType
+ */
+
+/**
+ * @typedef {('equal'|'not_equal'|'less_than'|'less_than_or_equal'|'greater_than'|'greater_than_or_equal'|'between'|'not between'|'null'|'not_null'|'In'|'Not In'|'Is True'|'Is False'|'No_Condition')} Condition
  */
 
 /** 

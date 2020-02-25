@@ -122,12 +122,12 @@
                             });
                             election.electionType = election.electionType.slice(0, -2);
                         if (election.electionType != "Payroll Change") {
-                            if (angular.isUndefined(withdrawDate) || (angular.isDefined(withdrawDate) && electiondate <= withdrawDate)) {
+                            if (vm.enrollment.withdrawDate == '1/1/0001' || (vm.enrollment.withdrawDate != '1/1/0001' && electiondate <= withdrawDate)) {
                                 status = election.electionType.replace("Payroll Change, ", "");
                             }
                         }
                         else {
-                            if (angular.isUndefined(withdrawDate) || (angular.isDefined(withdrawDate) && electiondate <= withdrawDate)) {
+                            if (vm.enrollment.withdrawDate == '1/1/0001' || (vm.enrollment.withdrawDate != '1/1/0001' && electiondate <= withdrawDate)) {
                                 status = vm.enrollment.status;
                             }
                         }
