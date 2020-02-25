@@ -52,7 +52,6 @@ namespace EM.DTO.Equityholders
         public Dictionary<int, string> AddressDistricts { get; set; }
         public Dictionary<int, string> AddressCountries { get; set; }
         public Dictionary<int, string> UserCodes { get; set; }
-
         public Dictionary<string, string> AccountAssociation { get; set; }
         public Dictionary<string, string> AccountType { get; set; }
     }

@@ -719,15 +719,13 @@
         vm.isBrokerageInformationEnabled = function () {
             vm.particiantInfoVisible = false;
             return true;
-            //if ($localStorage.userProfileLocal.roleId === roleEnum.NEW_ADVISOR) {
-            //    //vm.particiantInfoVisible = false;
-            //    vm.particiantInfoVisible = true;
-            //    //return true;
-            //    return false;
-            //}
-            //else {
-            //    return false;
-            //}
+            if ($localStorage.userProfileLocal.roleId === roleEnum.NEW_ADVISOR) {
+                vm.particiantInfoVisible = false;
+                return true;
+            }
+            else {
+                return false;
+            }
         }
         vm.actionList = [
             {

@@ -7359,10 +7359,10 @@ namespace EM.Entities.Repositories
                                 : entity.W8ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
                             W9OnFile = string.IsNullOrWhiteSpace(entity.W9ONFILEFLAG) ? false
                                 : entity.W9ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                            dateOpened = entity.DATEOPENED.ToDateTime(),
-                            dateClosed = entity.DATECLOSED.ToDateTime(),
-                            wireRoutingNumber = entity.WIREROUTINGNUMBER?.ToString(),
-                            defaultFixBroker = defFixBroker
+                            DateOpened = entity.DATEOPENED.ToDateTime(),
+                            DateClosed = entity.DATECLOSED.ToDateTime(),
+                            WireRoutingNumber = entity.WIREROUTINGNUMBER?.ToString(),
+                            DefaultFixBroker = defFixBroker
                         };
                     }
                 }
@@ -7459,9 +7459,9 @@ namespace EM.Entities.Repositories
                 entity.SLOAONFILEFLAG = participantAdvisor.SloaOnFile ? "Y" : "N";
                 entity.W8ONFILEFLAG = participantAdvisor.W8OnFile ? "Y" : "N";
                 entity.W9ONFILEFLAG = participantAdvisor.W9OnFile ? "Y" : "N";
-                entity.DATECLOSED = participantAdvisor.dateClosed;
-                entity.DATEOPENED = participantAdvisor.dateOpened;
-                entity.WIREROUTINGNUMBER = participantAdvisor.wireRoutingNumber;
+                entity.DATECLOSED = participantAdvisor.DateClosed;
+                entity.DATEOPENED = participantAdvisor.DateOpened;
+                entity.WIREROUTINGNUMBER = participantAdvisor.WireRoutingNumber;
                 if (createNew)
                 {
                     // save the initial record so we have an ID to work with
