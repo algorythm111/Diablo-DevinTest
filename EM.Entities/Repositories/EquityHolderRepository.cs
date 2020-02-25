@@ -546,6 +546,8 @@ namespace EM.Entities.Repositories
             options.TaxEntities = GetTaxEntityCodes(companyId);
             options.TerminationTypes = GetTerminationTypes();
             options.Titles = GetTitles(companyId);
+            options.AccountAssociation = GetAccountAssociationCode();
+            options.AccountType = GetAccountTypeCode();
             return options;
         }
 
@@ -594,6 +596,8 @@ namespace EM.Entities.Repositories
             options.UserCodes = GetUserCodes(companyId);
             options.Statuses = GetStatus(); //add after calls
             options.Relationships = GetRelationships();  // add after calls
+            options.AccountAssociation = GetAccountAssociationCode();
+            options.AccountType = GetAccountTypeCode();
             return options;
         }
 
@@ -3933,7 +3937,7 @@ namespace EM.Entities.Repositories
             return addresses;
         }
 
-        private EMS_EQUITYHOLDER_LOCATION CreateAddressEntity(Address model, int equityHolderId, int companyId)
+            private EMS_EQUITYHOLDER_LOCATION CreateAddressEntity(Address model, int equityHolderId, int companyId)
         {
             if (model == null) return null;
             string addressCode = "";
@@ -6233,6 +6237,25 @@ namespace EM.Entities.Repositories
             return data;
         }
 
+        
+        private Dictionary<string,string> GetAccountTypeCode()
+        {
+            var data = new Dictionary<string, string>();
+            data.Add("X", "-- Not Designated --");
+            data.Add("S", "Special Purpose");
+            data.Add("F", "Full Service");
+            return data;
+        }
+
+        private Dictionary<string, string> GetAccountAssociationCode()
+        {
+            var data = new Dictionary<string, string>();
+            data.Add("X", "-- Not Designated --");
+            data.Add("Brokerage", "Brokerage");
+            data.Add("Bank", "Bank");
+            return data;
+        }
+
         private Dictionary<int, string> GetAddressStates(int companyId)
         {
             var lookup = (int)LookupCategory.State;
@@ -7313,6 +7336,10 @@ namespace EM.Entities.Repositories
                         var accountNumber = context.Database.SqlQuery<string>(
                                 "select decrypt(accountnumber) from ems_participant_advisor where participantadvisorid = :PARTICIPANTADVISORID",
                                 entity.PARTICIPANTADVISORID).FirstOrDefault();
+                        var defFixBroker = context.Database.SqlQuery<string>(
+                            "select nvl(case when c.companydedicatedfixbroker=brokerId then 'Yes' else 'No' end,'No') DedFIXBroker from bs__ems_company c where c.companyid = companyId"
+                            ).FirstOrDefault();
+
                         participantAdvisor = new ParticipantAdvisor()
                         {
                             AccountActive = string.IsNullOrWhiteSpace(entity.ACCOUNTACTIVEFLAG) ? false
@@ -7331,7 +7358,11 @@ namespace EM.Entities.Repositories
                             W8OnFile = string.IsNullOrWhiteSpace(entity.W8ONFILEFLAG) ? false
                                 : entity.W8ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
                             W9OnFile = string.IsNullOrWhiteSpace(entity.W9ONFILEFLAG) ? false
-                                : entity.W9ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase)
+                                : entity.W9ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
+                            dateOpened = entity.DATEOPENED.ToDateTime(),
+                            dateClosed = entity.DATECLOSED.ToDateTime(),
+                            wireRoutingNumber = entity.WIREROUTINGNUMBER?.ToString(),
+                            defaultFixBroker = defFixBroker
                         };
                     }
                 }
@@ -7412,7 +7443,7 @@ namespace EM.Entities.Repositories
                 }
 
                 participantAdvisor.Id = entity.PARTICIPANTADVISORID.ToInt();
-
+                entity.ACCOUNTNUMBER = System.Text.Encoding.UTF8.GetBytes(participantAdvisor.AccountNumber);
                 entity.ACCOUNTACTIVEFLAG = participantAdvisor.AccountActive ? "Y" : "N";
                 entity.ACCOUNTASSOCIATIONCODE = participantAdvisor.AccountAssociationCode;
                 entity.ACCOUNTTYPECODE = participantAdvisor.AccountTypeCode;
@@ -7428,7 +7459,9 @@ namespace EM.Entities.Repositories
                 entity.SLOAONFILEFLAG = participantAdvisor.SloaOnFile ? "Y" : "N";
                 entity.W8ONFILEFLAG = participantAdvisor.W8OnFile ? "Y" : "N";
                 entity.W9ONFILEFLAG = participantAdvisor.W9OnFile ? "Y" : "N";
-
+                entity.DATECLOSED = participantAdvisor.dateClosed;
+                entity.DATEOPENED = participantAdvisor.dateOpened;
+                entity.WIREROUTINGNUMBER = participantAdvisor.wireRoutingNumber;
                 if (createNew)
                 {
                     // save the initial record so we have an ID to work with

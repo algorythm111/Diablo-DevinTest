@@ -16,6 +16,7 @@
         vm.latestEqhCodeBuffer = "";
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
+        vm.particiantInfoVisible = true;
         uiAlertsService.clearAlerts();
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
@@ -715,6 +716,19 @@
                 $localStorage.userProfileLocal.enableLongShares;
         };
 
+        vm.isBrokerageInformationEnabled = function () {
+            vm.particiantInfoVisible = false;
+            return true;
+            //if ($localStorage.userProfileLocal.roleId === roleEnum.NEW_ADVISOR) {
+            //    //vm.particiantInfoVisible = false;
+            //    vm.particiantInfoVisible = true;
+            //    //return true;
+            //    return false;
+            //}
+            //else {
+            //    return false;
+            //}
+        }
         vm.actionList = [
             {
                 displayName: "View Grants",

@@ -16,6 +16,7 @@
             <label>&nbsp;</label>
             <div class="checkbox checkbox-primary">
                 <input type="checkbox" id="isBlackoutInsider" ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isBlackoutInsider"
+                       ng-disabled="!ctrl.particiantInfoVisible"
                        ng-change="ctrl.ctSvc.register('isBlackoutInsider')">
                 <label class="control-label" for="isBlackoutInsider">Blackout Insider</label>
             </div>
@@ -26,6 +27,7 @@
             <label class="control-label" for="isBlackoutInsiderAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="isBlackoutInsiderHistory" ng-click="ctrl.isBlackoutInsiderHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="isBlackoutInsiderAsOf" input-name="isBlackoutInsiderAsOf" is-required="ctrl.ctSvc.isBlackoutInsiderChanged" 
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isBlackoutInsiderAsOf"></date-picker-input>
         </div>
     </div>
@@ -36,6 +38,7 @@
             <label>&nbsp;</label>
             <div class="checkbox checkbox-primary">
                 <input type="checkbox" id="isOfficer" ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isOfficer"
+                       ng-disabled="!ctrl.particiantInfoVisible"
                         ng-change="ctrl.ctSvc.register('isOfficer')">
                 <label class="control-label" for="isOfficer">Officer</label>
             </div>
@@ -46,6 +49,7 @@
             <label class="control-label" for="isOfficerAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="isOfficerHistory" ng-click="ctrl.isOfficerHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="isOfficerAsOf" input-name="isOfficerAsOf" is-required="ctrl.ctSvc.isOfficerChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isOfficerAsOf"></date-picker-input>
         </div>
     </div>
@@ -58,6 +62,7 @@
             <label>&nbsp;</label>
             <div class="checkbox checkbox-primary">
                 <input type="checkbox" id="isSection16Insider" ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isSection16Insider"
+                       ng-disabled="!ctrl.particiantInfoVisible"
                         ng-change="ctrl.ctSvc.register('isSection16Insider')">
                 <label class="control-label" for="isSection16Insider">Section 16 Insider</label>
             </div>
@@ -68,6 +73,7 @@
             <label class="control-label" for="isSection16InsiderAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="isSection16InsiderHistory" ng-click="ctrl.isSection16InsiderHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="isSection16InsiderAsOf" input-name="isSection16InsiderAsOf" is-required="ctrl.ctSvc.isSection16InsiderChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isSection16InsiderAsOf"></date-picker-input>
         </div>
     </div>
@@ -78,6 +84,7 @@
             <label>&nbsp;</label>
             <div class="checkbox checkbox-primary">
                 <input type="checkbox" id="isNamedExecutive" ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isNamedExecutive"
+                       ng-disabled="!ctrl.particiantInfoVisible"
                         ng-change="ctrl.ctSvc.register('isNamedExecutive')">
                 <label class="control-label" for="isNamedExecutive">Named Executive</label>
             </div>
@@ -88,6 +95,7 @@
             <label class="control-label" for="isNamedExecutiveAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="isNamedExecutiveHistory" ng-click="ctrl.isNamedExecutiveHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="isNamedExecutiveAsOf" input-name="isNamedExecutiveAsOf" is-required="ctrl.ctSvc.isNamedExecutiveChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isNamedExecutiveAsOf"></date-picker-input>
         </div>
     </div>
@@ -100,6 +108,7 @@
             <label>&nbsp;</label>
             <div class="checkbox checkbox-primary">
                 <input type="checkbox" id="isOver10PercentOwner" ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isOver10PercentOwner"
+                       ng-disabled="!ctrl.particiantInfoVisible"
                         ng-change="ctrl.ctSvc.register('isOver10PercentOwner')">
                 <label class="control-label" for="isOver10PercentOwner">> 10% Shareholder</label>
             </div>
@@ -110,6 +119,7 @@
             <label class="control-label" for="isOver10PercentOwnerAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="isOver10PercentOwnerHistory" ng-click="ctrl.isOver10PercentOwnerHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="isOver10PercentOwnerAsOf" input-name="isOver10PercentOwnerAsOf" is-required="ctrl.ctSvc.isOver10PercentOwnerChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isOver10PercentOwnerAsOf"></date-picker-input>
         </div>
     </div>
@@ -120,6 +130,7 @@
             <label>&nbsp;</label>
             <div class="checkbox checkbox-primary">
                 <input type="checkbox" id="isDirector" ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isDirector"
+                       ng-disabled="!ctrl.particiantInfoVisible"
                         ng-change="ctrl.ctSvc.register('isDirector')">
                 <label class="control-label" for="isDirector">Director</label>
             </div>
@@ -130,6 +141,7 @@
             <label class="control-label" for="isDirectorAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="isDirectorHistory" ng-click="ctrl.isDirectorHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="isDirectorAsOf" input-name="isDirectorAsOf" is-required="ctrl.ctSvc.isDirectorChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.isDirectorAsOf"></date-picker-input>
         </div>
     </div>
@@ -140,7 +152,7 @@
     <div class="col-sm-6">
         <div class="form form-group">
             <div class="checkbox checkbox-primary">
-                <input type="checkbox" id="suspendAwardVestUponTerm" ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.suspendAwardVestUponTerm">
+                <input type="checkbox" id="suspendAwardVestUponTerm" ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.suspendAwardVestUponTerm" ng-disabled="!ctrl.particiantInfoVisible">
                 <label class="control-label" for="suspendAwardVestUponTerm">Suspend vest processing of restricted awards upon termination</label>
             </div>
         </div>
@@ -154,6 +166,7 @@
             <label class="control-label" for="title">TITLE</label>
             <select name="title" id="title" class="form-control input-sm" element-modifier="inputValModifier"
                     ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.title"  ng-change="ctrl.ctSvc.register('title')"
+                    ng-disabled="!ctrl.particiantInfoVisible"
                     ng-options="item.value as item.value for item in ctrl.participantService.options.titles | orderBy: 'value'"></select>
         </div>
     </div>
@@ -162,6 +175,7 @@
             <label class="control-label" for="titleAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="titleHistory" ng-click="ctrl.titleHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="titleAsOf" input-name="titleAsOf" is-required="ctrl.ctSvc.titleChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.titleAsOf"></date-picker-input>
         </div>
     </div>
@@ -174,6 +188,7 @@
             <label class="control-label" for="department">DEPARTMENT</label>
             <select name="department" id="department" class="form-control input-sm" element-modifier="inputValModifier"
                     ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.department" ng-change="ctrl.ctSvc.register('department')"
+                    ng-disabled="!ctrl.particiantInfoVisible"
                     ng-options="item.value as item.value for item in ctrl.participantService.options.departments | orderBy: 'value'"></select>
         </div>
     </div>
@@ -182,6 +197,7 @@
             <label class="control-label" for="departmentAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="departmentHistory" ng-click="ctrl.departmentHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="departmentAsOf" input-name="departmentAsOf" is-required="ctrl.ctSvc.departmentChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.departmentAsOf"></date-picker-input>
         </div>
     </div>
@@ -194,6 +210,7 @@
             <label class="control-label" for="branch">BRANCH/LOCATION</label>
             <select name="branch" id="branch" class="form-control input-sm" element-modifier="inputValModifier"
                     ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.branch" ng-change="ctrl.ctSvc.register('branch')"
+                    ng-disabled="!ctrl.particiantInfoVisible"
                     ng-options="item.value as item.value for item in ctrl.participantService.options.branches | orderBy: 'value'"></select>
         </div>
     </div>
@@ -202,6 +219,7 @@
             <label class="control-label" for="branchAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="branchHistory" ng-click="ctrl.branchHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="branchAsOf" input-name="branchAsOf" is-required="ctrl.ctSvc.branchChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.branchAsOf"></date-picker-input>
         </div>
     </div>
@@ -214,6 +232,7 @@
             <label class="control-label" for="section">SECTION</label>
             <select name="section" id="section" class="form-control input-sm" element-modifier="inputValModifier"
                     ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.section" ng-change="ctrl.ctSvc.register('section')"
+                    ng-disabled="!ctrl.particiantInfoVisible"
                     ng-options="item.value as item.value for item in ctrl.participantService.options.sections | orderBy: 'value'"></select>
         </div>
     </div>
@@ -222,6 +241,7 @@
             <label class="control-label" for="sectionAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="sectionHistory" ng-click="ctrl.sectionHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="sectionAsOf" input-name="sectionAsOf" is-required="ctrl.ctSvc.sectionChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.sectionAsOf"></date-picker-input>
         </div>
     </div>
@@ -234,6 +254,7 @@
             <label class="control-label" for="subsidiary">SUBSIDIARY</label>
             <select name="subsidiary" id="subsidiary" class="form-control input-sm" element-modifier="inputValModifier"
                     ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.subsidiary" ng-change="ctrl.ctSvc.register('subsidiary')"
+                    ng-disabled="!ctrl.particiantInfoVisible"
                     ng-options="item.value as item.value for item in ctrl.participantService.options.subsidiaries | orderBy: 'value'"></select>
         </div>
     </div>
@@ -242,6 +263,7 @@
             <label class="control-label" for="subsidiaryAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="subsidiaryHistory" ng-click="ctrl.subsidiaryHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="subsidiaryAsOf" input-name="subsidiaryAsOf" is-required="ctrl.ctSvc.subsidiaryChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.subsidiaryAsOf"></date-picker-input>
         </div>
     </div>
@@ -256,6 +278,7 @@
             <label class="control-label" for="taxEntityID">TAX ENTITY CODE</label>
             <select name="taxEntityID" id="taxEntityID" class="form-control input-sm" element-modifier="inputValModifier"
                     ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.taxEntityID" ng-change="ctrl.ctSvc.register('taxEntityCode')"
+                    ng-disabled="!ctrl.particiantInfoVisible"
                     ng-options="item.id * 1 as item.value for item in ctrl.participantService.options.taxEntities | orderBy: 'value'"></select>
         </div>
     </div>
@@ -264,6 +287,7 @@
             <label class="control-label" for="taxEntityIDAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="taxEntityCodeHistory" ng-click="ctrl.taxEntityCodeHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="taxEntityIDAsOf" input-name="taxEntityIDAsOf" is-required="ctrl.ctSvc.taxEntityCodeChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.taxEntityIDAsOf"></date-picker-input>
         </div>
     </div>
@@ -276,6 +300,7 @@
             <label class="control-label" for="experienceGroup">EXPERIENCE GROUP</label>
             <select name="experienceGroup" id="experienceGroup" class="form-control input-sm" element-modifier="inputValModifier"
                     ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.experienceGroup" ng-change="ctrl.ctSvc.register('experienceGroup')"
+                    ng-disabled="!ctrl.particiantInfoVisible"
                     ng-options="item.value as item.value for item in ctrl.participantService.options.experienceGroups | orderBy: 'value'"></select>
         </div>
     </div>
@@ -284,6 +309,7 @@
             <label class="control-label" for="experienceGroupAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="experienceGroupHistory" ng-click="ctrl.experienceGroupHistory()" title="View History" tooltip></span>
             <date-picker-input input-id="experienceGroupAsOf" input-name="experienceGroupAsOf" is-required="ctrl.ctSvc.experienceGroupChanged"
+                               is-disabled="!ctrl.particiantInfoVisible"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.experienceGroupAsOf"></date-picker-input>
         </div>
     </div>

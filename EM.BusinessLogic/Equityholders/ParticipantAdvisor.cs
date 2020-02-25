@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
+using System;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -22,6 +23,13 @@ namespace EM.BusinessLogic.Equityholders
         public bool W8OnFile { get; set; }
         public bool W9OnFile { get; set; }
 
+        public DateTime dateOpened { get; set; }
+
+        public DateTime dateClosed { get; set; }
+
+        public string wireRoutingNumber { get; set; }
+        public string defaultFixBroker { get; set; }
+                                                                                                                                                             
         public ParticipantAdvisor()
         {
             AccountAssociationCode = "Brokerage";

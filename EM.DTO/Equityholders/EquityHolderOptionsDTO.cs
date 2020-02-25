@@ -28,6 +28,8 @@ namespace EM.DTO.Equityholders
             AddressDistricts = new Dictionary<int, string>();
             AddressCountries = new Dictionary<int, string>();
             UserCodes = new Dictionary<int, string>();
+            AccountAssociation = new Dictionary<string, string>();
+            AccountType = new Dictionary<string, string>();
         }
         public Dictionary<int, string> Citizenship { get; set; }
         public Dictionary<int, string> ExpatriateTaxStatuses { get; set; }
@@ -50,5 +52,8 @@ namespace EM.DTO.Equityholders
         public Dictionary<int, string> AddressDistricts { get; set; }
         public Dictionary<int, string> AddressCountries { get; set; }
         public Dictionary<int, string> UserCodes { get; set; }
+
+        public Dictionary<string, string> AccountAssociation { get; set; }
+        public Dictionary<string, string> AccountType { get; set; }
     }
 }
