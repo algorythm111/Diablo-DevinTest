@@ -15,7 +15,6 @@ namespace EM.UI.MVC
 
             // Adds Cors header to the response.
             filters.Add( new CorsFilter() );
-            filters.Add(new CookiesFilter());
             // log (but not handle) unhandled exceptions
             filters.Add(new ExceptionLoggingFilter());
         }
