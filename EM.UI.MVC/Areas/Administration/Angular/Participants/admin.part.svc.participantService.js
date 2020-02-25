@@ -355,7 +355,7 @@
         }
 
         var tempParticipantAdvisor = [];
-        var initializeParticipantAdvisor = function () {
+        var initializeBrokerageInformation = function () {
 
             var ParticipantAdvisorPromise = me.getParticipantAdvisor(me.equityHolderId);
             ParticipantAdvisorPromise.then(function (result3) {
@@ -479,7 +479,7 @@
 
             var deferredValue = $q.defer();
             var promise1 = initializeEquityHolder();
-            var promise2 = initializeParticipantAdvisor();
+            var promise2 = initializeBrokerageInformation();
             var promise3 = initializeOptions();
             var promise4 = initializeTaxItemOptions();
             var promise5 = initializeCompensation();

@@ -148,7 +148,7 @@
             var combinedParticipant = {};
             combinedParticipant = vm.participantService.equityHolder;
 
-            if ($localStorage.userProfileLocal.roleId === roleEnum.NEW_ADVISOR) {
+            if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
                 var promise = vm.participantService.saveBrokerageInformation(combinedParticipant.participantAdvisor)
                 promise.then(function result(resp) {
                     if (!resp.successful) {

@@ -16,7 +16,7 @@
         vm.latestEqhCodeBuffer = "";
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
-        vm.particiantInfoVisible = true;
+        vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
         uiAlertsService.clearAlerts();
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
@@ -717,10 +717,8 @@
         };
 
         vm.isBrokerageInformationEnabled = function () {
-            vm.particiantInfoVisible = false;
-            return true;
-            if ($localStorage.userProfileLocal.roleId === roleEnum.NEW_ADVISOR) {
-                vm.particiantInfoVisible = false;
+            if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
+                vm.particiantInfoDisabled = true;
                 return true;
             }
             else {

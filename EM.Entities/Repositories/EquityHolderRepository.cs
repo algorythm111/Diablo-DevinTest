@@ -7321,56 +7321,66 @@ namespace EM.Entities.Repositories
             SaveReportParameters(filterGraph);
         }
 
-        public ParticipantAdvisor GetParticipantAdvisor(int equityHolderId, int companyId)
+        public ParticipantAdvisor GetParticipantAdvisor(int equityHolderId, int companyId, int roleId)
         {
             ParticipantAdvisor participantAdvisor = null;
-            if (Exists(equityHolderId, companyId))
-            {
-                var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
-                var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
-                if (brokerId.HasValue)
-                {
-                    var entity = context.EMS_PARTICIPANT_ADVISORS.SingleOrDefault(x => x.BROKERID == brokerId.Value && x.EQUITYHOLDERID == equityHolderId);
-                    if (entity != null)
-                    {
-                        var accountNumber = context.Database.SqlQuery<string>(
-                                "select decrypt(accountnumber) from ems_participant_advisor where participantadvisorid = :PARTICIPANTADVISORID",
-                                entity.PARTICIPANTADVISORID).FirstOrDefault();
-                        var defFixBroker = context.Database.SqlQuery<string>(
-                            "select nvl(case when c.companydedicatedfixbroker=brokerId then 'Yes' else 'No' end,'No') DedFIXBroker from bs__ems_company c where c.companyid = companyId"
-                            ).FirstOrDefault();
 
-                        participantAdvisor = new ParticipantAdvisor()
+            if (roleId == (int)RoleEnum.NewAdvisor)
+            {
+                if (Exists(equityHolderId, companyId))
+                {
+                    var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
+                    var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
+                    if (brokerId.HasValue)
+                    {
+                        var entity = context.EMS_PARTICIPANT_ADVISORS.SingleOrDefault(x => x.BROKERID == brokerId.Value && x.EQUITYHOLDERID == equityHolderId);
+                        if (entity != null)
                         {
-                            AccountActive = string.IsNullOrWhiteSpace(entity.ACCOUNTACTIVEFLAG) ? false
-                                : entity.ACCOUNTACTIVEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                            AccountAssociationCode = entity.ACCOUNTASSOCIATIONCODE,
-                            AccountNumber = accountNumber,
-                            AccountTypeCode = entity.ACCOUNTTYPECODE,
-                            AdvisorId = entity.ADVISORID?.ToInt(),
-                            BrokerId = entity.BROKERID.ToInt(),
-                            EquityHolderId = entity.EQUITYHOLDERID.ToInt(),
-                            Id = entity.PARTICIPANTADVISORID.ToInt(),
-                            OnlineTradingAgreementOnFile = string.IsNullOrWhiteSpace(entity.ONLINETRADINGAGREEMENTONFILE) ? false
-                                : entity.ONLINETRADINGAGREEMENTONFILE.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                            SloaOnFile = string.IsNullOrWhiteSpace(entity.SLOAONFILEFLAG) ? false
-                                : entity.SLOAONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                            W8OnFile = string.IsNullOrWhiteSpace(entity.W8ONFILEFLAG) ? false
-                                : entity.W8ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                            W9OnFile = string.IsNullOrWhiteSpace(entity.W9ONFILEFLAG) ? false
-                                : entity.W9ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                            DateOpened = entity.DATEOPENED.ToDateTime(),
-                            DateClosed = entity.DATECLOSED.ToDateTime(),
-                            WireRoutingNumber = entity.WIREROUTINGNUMBER?.ToString(),
-                            DefaultFixBroker = defFixBroker
-                        };
+                            var accountNumber = context.Database.SqlQuery<string>(
+                                    "select decrypt(accountnumber) from ems_participant_advisor where participantadvisorid = :PARTICIPANTADVISORID",
+                                    entity.PARTICIPANTADVISORID).FirstOrDefault();
+                            var defFixBroker = context.Database.SqlQuery<string>(
+                                "select nvl(case when c.companydedicatedfixbroker=brokerId then 'Yes' else 'No' end,'No') DedFIXBroker from bs__ems_company c where c.companyid = companyId"
+                                ).FirstOrDefault();
+
+                            participantAdvisor = new ParticipantAdvisor()
+                            {
+                                AccountActive = string.IsNullOrWhiteSpace(entity.ACCOUNTACTIVEFLAG) ? false
+                                    : entity.ACCOUNTACTIVEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
+                                AccountAssociationCode = entity.ACCOUNTASSOCIATIONCODE,
+                                AccountNumber = accountNumber,
+                                AccountTypeCode = entity.ACCOUNTTYPECODE,
+                                AdvisorId = entity.ADVISORID?.ToInt(),
+                                BrokerId = entity.BROKERID.ToInt(),
+                                EquityHolderId = entity.EQUITYHOLDERID.ToInt(),
+                                Id = entity.PARTICIPANTADVISORID.ToInt(),
+                                OnlineTradingAgreementOnFile = string.IsNullOrWhiteSpace(entity.ONLINETRADINGAGREEMENTONFILE) ? false
+                                    : entity.ONLINETRADINGAGREEMENTONFILE.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
+                                SloaOnFile = string.IsNullOrWhiteSpace(entity.SLOAONFILEFLAG) ? false
+                                    : entity.SLOAONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
+                                W8OnFile = string.IsNullOrWhiteSpace(entity.W8ONFILEFLAG) ? false
+                                    : entity.W8ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
+                                W9OnFile = string.IsNullOrWhiteSpace(entity.W9ONFILEFLAG) ? false
+                                    : entity.W9ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
+                                DateOpened = entity.DATEOPENED.ToDateTime(),
+                                DateClosed = entity.DATECLOSED.ToDateTime(),
+                                WireRoutingNumber = entity.WIREROUTINGNUMBER?.ToString(),
+                                DefaultFixBroker = defFixBroker
+                            };
+                        }
                     }
                 }
+
             }
+            else
+            {
+                throw new System.InvalidOperationException("New Advisor can only query Brokerage Information");
+            }
+
             return participantAdvisor;
         }
 
-        public ISaveResult CreateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId)
+        public ISaveResult CreateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId, int roleId)
         {
             if (participantAdvisor == null)
             {
@@ -7379,7 +7389,14 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                result = PersistParticipantAdvisor(participantAdvisor, userId, true);
+                if (roleId == (int)RoleEnum.NewAdvisor)
+                {
+                    result = PersistParticipantAdvisor(participantAdvisor, userId, true);
+                }
+                else
+                {
+                    throw new System.InvalidOperationException("New Advisor can only create/update Brokerage Information");
+                }
             }
             catch (Exception ex)
             {
@@ -7389,7 +7406,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public ISaveResult UpdateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId)
+        public ISaveResult UpdateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId, int roleId)
         {
             if (participantAdvisor == null)
             {
@@ -7398,7 +7415,14 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                result = PersistParticipantAdvisor(participantAdvisor, userId, false);
+                if (roleId == (int)RoleEnum.NewAdvisor)
+                {
+                    result = PersistParticipantAdvisor(participantAdvisor, userId, false);
+                }
+                else
+                {
+                    throw new System.InvalidOperationException("New Advisor can only create/update Brokerage Information");
+                }
             }
             catch (Exception ex)
             {

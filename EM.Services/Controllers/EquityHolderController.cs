@@ -1908,7 +1908,7 @@ namespace EM.Services.Controllers
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Invalid equity holder ID.");
             }
-            var participantAdvisor = _equityHolderRepository.GetParticipantAdvisor(equityHolderId, SessionVars.CompanyID);
+            var participantAdvisor = _equityHolderRepository.GetParticipantAdvisor(equityHolderId, SessionVars.CompanyID,SessionVars.RoleID);
             if (participantAdvisor == null)
             {
                 return Request.CreateResponse(HttpStatusCode.NotFound);
@@ -1978,7 +1978,7 @@ namespace EM.Services.Controllers
                 errorResult.Errors.AddRange(errorMessages);
                 return Request.CreateResponse(errorResult);
             }
-            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); // id of 0 will trigger a create
+            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID,SessionVars.RoleID); // id of 0 will trigger a create
             return Request.CreateResponse(result);
         }
 
@@ -2004,7 +2004,7 @@ namespace EM.Services.Controllers
                 errorResult.Errors.AddRange(errorMessages);
                 return Request.CreateResponse(errorResult);
             }
-            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); ;
+            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID, roleId : SessionVars.RoleID); ;
             var response = Request.CreateResponse(result);
             return response;
         }
