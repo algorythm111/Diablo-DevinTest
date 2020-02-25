@@ -84,7 +84,11 @@
 
                 validationService.setFormDirty(activeForm);
                 uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
+                if (vm.dividendRate.rate == undefined) {
+	                uiAlertsService.createErrorAlert("Rate cannot be less than zero.");
+                } else {
+	                uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
+                }
                 vm.isInitialized = true;
             }
             else {
