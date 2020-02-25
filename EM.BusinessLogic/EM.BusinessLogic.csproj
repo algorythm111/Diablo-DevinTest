@@ -201,6 +201,7 @@
     <Compile Include="Brokers\BrokerPartner.cs" />
     <Compile Include="Brokers\BrokerRelation.cs" />
     <Compile Include="Brokers\CompanyBrokerTierSchedule.cs" />
+    <Compile Include="Brokers\Enums\TierScheduleType.cs" />
     <Compile Include="Brokers\Schedule.cs" />
     <Compile Include="Brokers\CompanyBrokerSettings.cs" />
     <Compile Include="CapControls\CapTableInfo.cs" />

@@ -60,6 +60,7 @@ using System.Data;
 using System.Data.Entity;
 using EM.BusinessLogic.Plans.Enums;
 using EM.DTO.Companies;
+using EM.BusinessLogic.Brokers.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -781,6 +782,11 @@ namespace EM.Entities.Repositories
 
     private SaveResult UpdateCompanyBrokerSetting(CompanyBrokerSettings companyBrokerSettings, int userId)
     {
+            //setup translator 
+            var translator = new TierScheduleTypeEnumTranslator();
+            string commisssionTierTypeString = translator.TranslateTierScheduleType(TierScheduleType.Commission);
+            int tierTypeId = context.EMS_TIER_SCHEDULE_TYPES.Where(t => t.TIERTYPECODE == commisssionTierTypeString).FirstOrDefault().TIERTYPEID.ToInt();
+
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
             {
@@ -840,8 +846,7 @@ namespace EM.Entities.Repositories
                         {
                             TIERSCHEDULEID = EmsTierScheduleEntity.TIERSCHEDULEID,
                             COMPANYBROKERID = entity.COMPANYBROKERID,
-                            //TODO(Dheeraj): Remove hardcoding later
-                            TIERTYPEID = 1,
+                            TIERTYPEID = tierTypeId,
                             LASTMODDATETIME = DateTime.Now,
                             LASTMODUSERID = userId
                         };
@@ -854,7 +859,7 @@ namespace EM.Entities.Repositories
 
                         if (tierSchedule != null)
                         {
-                            tierSchedule.TIERLBOUND = companyBrokerTierSchedule.TierLBound;
+                            tierSchedule.TIERLBOUND = companyBrokerTierSchedule.TierLBound.ToDecimal();
                             tierSchedule.COST = companyBrokerTierSchedule.Cost;
                             if (EntityAddedOrHasChanges(tierSchedule))
                             {

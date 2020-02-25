@@ -1,7 +1,9 @@
 ﻿using EM.BusinessLogic.Brokers;
+using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Brokers;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
@@ -9,6 +11,8 @@ using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Data;
+using System.Data.Entity;
 
 namespace EM.Entities.Repositories
 {
@@ -220,6 +224,11 @@ namespace EM.Entities.Repositories
       
         private List<CompanyBrokerSettings> QueryCompanyBrokers(int? brokerId = null, int? companyId = null)
         {
+            //setup translator 
+            var translator = new TierScheduleTypeEnumTranslator();
+            string commisssionTierTypeString = translator.TranslateTierScheduleType(TierScheduleType.Commission);
+            EMS_TIER_SCHEDULE_TYPE tierType = context.EMS_TIER_SCHEDULE_TYPES.Where(t => t.TIERTYPECODE == commisssionTierTypeString).FirstOrDefault();
+
             var predicate = PredicateBuilder.True<EMS_COMPANY_BROKER>();
             if (brokerId.HasValue) predicate = predicate.And(x => x.BROKERID == brokerId.Value);
             if (companyId.HasValue) predicate = predicate.And(x => x.COMPANYID == companyId.Value);
@@ -310,12 +319,9 @@ namespace EM.Entities.Repositories
                     Section16BrokerSDS = entity.Section16BrokerSDS == "Y",
                     Section16BrokerNonSDS = entity.Section16BrokerNonSDS == "Y",
 
-
-                    //
                     LimitPriceChange = GetLimitPriceChange(entity.Id.ToInt()),
                     BrokerFees = GetTransactionFees(entity.Id.ToDecimal()),
-                    //TODO(Dheeraj): Remove hardcoding
-                    CompanyBrokerTierSchedules = GetCompanyBrokerTierSchedules(entity.Id.ToInt(),1)
+                    CompanyBrokerTierSchedules = GetCompanyBrokerTierSchedules(entity.Id.ToInt(), tierType.TIERTYPEID.ToInt())
                 };
                 brokers.Add(broker);
             }
@@ -324,28 +330,60 @@ namespace EM.Entities.Repositories
 
         private List<CompanyBrokerTierSchedule> GetCompanyBrokerTierSchedules(int companyBrokerId, int tierTypeId)
         {
-
-            //List<CompanyBrokerTierSchedule> companyBrokerTierSchedules = context.Database.SqlQuery<CompanyBrokerTierSchedule>(
-            //    @"begin pkg_ems_broker.get_broker_tier_schedule(p_companybrokerid => :companyBrokerId, p_tiertypeid => :tierTypeId); end;",
-            //    new object[] {
-            //        new OracleParameter("p_companybrokerid", companyBrokerId),
-            //        new OracleParameter("p_tiertypeid", tierTypeId),
-            //        new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.ReturnValue)}).ToList();
-
-
-            IQueryable<CompanyBrokerTierSchedule> tierSchedules = context.EMS_COMPANY_BROKER_TIERS
+            //DEVNOTE: Logic translated from pkg_ems_broker.get_broker_tier_schedule into diablo
+            List<EMS_COMPANY_BROKER_TIER> tierSchedules = context.EMS_COMPANY_BROKER_TIERS
+                .Include(c => c.EMS_TIER_SCHEDULE)
                 .Where(c => c.COMPANYBROKERID == companyBrokerId && c.TIERTYPEID == tierTypeId)
-                .Select(c => new CompanyBrokerTierSchedule
+                .OrderBy(c => c.TIERSCHEDULEID)
+                .Select(c => c).ToList();
+
+            List<CompanyBrokerTierSchedule> tierSchedulesToReturn = new List<CompanyBrokerTierSchedule>();
+
+            for (int i = 0; i < tierSchedules.Count()-1; i++)
+            {
+                var tierToAdd = new CompanyBrokerTierSchedule
                 {
                     CompanyBrokerId = companyBrokerId,
-                    Cost = c.EMS_TIER_SCHEDULE.COST,
-                    TierLBound = c.EMS_TIER_SCHEDULE.TIERLBOUND,
-                    TierScheduleId = (int)c.EMS_TIER_SCHEDULE.TIERSCHEDULEID,
-                    TierTypeId = (int)c.TIERTYPEID,
-                    TierUBound = 5
-                });
+                    Cost = tierSchedules[i].EMS_TIER_SCHEDULE.COST,
+                    TierLBound = tierSchedules[i].EMS_TIER_SCHEDULE.TIERLBOUND,
+                    TierScheduleId = (int)tierSchedules[i].EMS_TIER_SCHEDULE.TIERSCHEDULEID,
+                    TierTypeId = (int)tierSchedules[i].TIERTYPEID,
+                    //TODO(Dheeraj): Remove hardcoding
+                    TierUBound = Decimal.Subtract(tierSchedules[i + 1].EMS_TIER_SCHEDULE.TIERLBOUND,GetBrokerTierIncrementCounter(tierSchedules[i].COMPANYBROKERID))
+                };
+                tierSchedulesToReturn.Add(tierToAdd);
+            }
 
-            return tierSchedules.ToList();
+            //last one wouldn't have the upper bound value
+            var tier = new CompanyBrokerTierSchedule
+            {
+                CompanyBrokerId = companyBrokerId,
+                Cost = tierSchedules.Last().EMS_TIER_SCHEDULE.COST,
+                TierLBound = tierSchedules.Last().EMS_TIER_SCHEDULE.TIERLBOUND,
+                TierScheduleId = (int)tierSchedules.Last().EMS_TIER_SCHEDULE.TIERSCHEDULEID,
+                TierTypeId = (int)tierSchedules.Last().TIERTYPEID
+            };
+            tierSchedulesToReturn.Add(tier);
+
+            return tierSchedulesToReturn;
+        }
+
+        private decimal GetBrokerTierIncrementCounter(decimal companyBrokerId)
+        {
+            //setup translator 
+            ExerciseEnumTranslator translator = new ExerciseEnumTranslator();
+
+            //DEVNOTE: Logic translated from pkg_ems_broker.get_broker_tier_incr_counter into diablo
+            //For percentage
+            decimal incrCounter = (decimal)0.01;
+            string commissionBasisPerShareString = translator.TranslateCommissionBasis(CommissionBasis.PerShare);
+            var companyBroker = context.EMS_COMPANY_BROKERS.FirstOrDefault(c => c.COMPANYBROKERID == companyBrokerId);
+            if(companyBroker.COMMISSIONBASIS == commissionBasisPerShareString)
+            {
+                //for shares
+                return 1; 
+            }
+            return incrCounter;
         }
 
         private List<CompanyBrokerFees> GetTransactionFees(decimal? companyBrokerId = null)
