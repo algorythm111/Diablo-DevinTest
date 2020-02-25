@@ -5384,44 +5384,28 @@ var subModuleG = (function (jqxGrid, window) {
         return customState;
     };
 
-    var deleteColumnFunc = function (ctrls) {
-        var chkStatus, chkexistscompute = false;
-        var rData = CustomJQX.getRptData();
-        var _customState = CustomJQX.getCustomSaveStateObj();
-        var objd = {};
-        objd["ReportCode"] = rData.Report.ReportCode;
-        objd["datafield"] = CustomJQX.columnheadercell;
-        objd["SqlColumnName"] = CustomJQX.columnheadercell;
-        objd["status"] = "yes";
+    /**
+     * 
+     * @param {any} datafield datafield to delete
+     * @param {any} ctrls Controls
+     */
+    var deleteColumnFunc = function (datafield, ctrls) {
+        var reportCode = CustomJQX.getRptData().Report.ReportCode;
+        var objd = {
+            ReportCode: reportCode,
+            datafield: datafield,
+            SqlColumnName: datafield,
+            status: 'yes'
+        };
 
-
-        // check if deleted column is computed column
-        var _computedclm = _customState.customJqxState.computedColumns;
-        if (_computedclm !== 0) {
-            for (var i = 0; i < _computedclm.length; i++) {
-                if (_computedclm[i].SqlColumnName == CustomJQX.columnheadercell) {
-                    chkexistscompute = true;
-                    break;
-                }
-            }
-        }
-
-        if (chkexistscompute) {
-            // for integration
+        if (CustomJQX.isColumnComputed(datafield)) {
             interactiveReport.deleteComputedColumn(ctrls, objd);
-
-            //for development
-            // chkStatus = 'fail';
-            // CustomJQX.callDeleteAction(ctrls, chkStatus);
-        }
-        else {
-            _deletedcolumns.push(objd);
-            //_customState.customJqxState.deletecolumns = _deletedcolumns;
-            $.extend(_customState.customJqxState.deletecolumns, _deletedcolumns);
+        } else {
+            CustomJQX.deleteColumn(datafield, reportCode);
             CustomJQX.callDeleteAction(ctrls, 'success', false);
         }
-        CustomJQX.setCustomSaveStateObj(_customState);
-    }
+    };
+
     var checkDeleteColumnState = function (ctrls) {
         var customState = CustomJQX.getCustomSaveStateObj();
         var _computedclm = customState.customJqxState.computedColumns;
@@ -5563,9 +5547,10 @@ var subModuleG = (function (jqxGrid, window) {
             checkDeleteColumnState(ctrls);
         });
         ctrls.deleteConfirmOk.on('click', function () {
+            ctrls.deleteConfirmpopup.jqxWindow('close');
             $('.modalbox').show();
             setTimeout(function () {
-                deleteColumnFunc(ctrls);
+                deleteColumnFunc(CustomJQX.columnheadercell, ctrls);
             }, 50);
         });
         ctrls.sg_menusortgroup.off('click').on('click', function () {
@@ -13217,6 +13202,50 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     /**
+     * Saves given column as deleted and removes it from computed columns if it is there
+     * @param {string} datafield datafield AKA SqlColumnName in lowercase
+     * @param {string} reportCode Report code
+     * @returns {DeletedColumnItem} deleted column
+     */
+    var deleteColumn = function (datafield, reportCode) {
+        var state = getState();
+        if (!Array.isArray(state.deletecolumns)) {
+            state.deletecolumns = [];
+        }
+
+        var column = state.deletecolumns.filter(function (x) {
+            return x.datafield === datafield;
+        })[0];
+
+        if (!column) {
+            column = {
+                ReportCode: reportCode,
+                datafield: datafield,
+                SqlColumnName: datafield,
+                status: 'yes'
+            };
+            state.deletecolumns.push(column);
+        }
+
+        deleteComputedColumn(datafield);
+
+        return column;
+    };
+
+    /**
+     * Remove given column from computed columns array if it's there
+     * @param {string} datafield datafield AKA SqlColumnName in lowercase
+     */
+    var deleteComputedColumn = function (datafield) {
+        var state = getState();
+        if (state && Array.isArray(state.computedColumns)) {
+            state.computedColumns = state.computedColumns.filter(function (x) {
+                return x.SqlColumnName.toLowerCase() !== datafield.toLowerCase();
+            });
+        }
+    };
+
+    /**
      * Returns the value indicating whether given column is hidden
      * @param {string} id Column ID aka datafield
      * @returns {boolean} The value is true if the column is hidden, false otherwise
@@ -13246,11 +13275,14 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
      * @returns {boolean} The value is true if the column is computed, false otherwise
      */
     var isColumnComputed = function (datafield) {
-        var columns = getCustomSaveStateObj().customJqxState.computedColumns || [];
         var id = datafield.toLowerCase();
-        return columns.some(function (x) {
+
+        var computedColumns = getCustomSaveStateObj().customJqxState.computedColumns || [];
+        var reportColumn = getreportColumns().filter(function (x) { return x.datafield === id; })[0];
+
+        return computedColumns.some(function (x) {
             return x.SqlColumnName.toLowerCase() === id;
-        });
+        }) || reportColumn && reportColumn.iscomputed;
     };
 
     /**
@@ -13981,7 +14013,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     var callDeleteAction = function (ctrls, delStatus, isComputed) {
-        ctrls.deleteConfirmpopup.jqxWindow('close');
         if (delStatus == 'success') {
             subModuleG.deleteFormatting(ctrls);
             ctrls.grid.jqxGrid('setcolumnproperty', CustomJQX.columnheadercell, 'hidden', true);
@@ -13989,21 +14020,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             subModuleJ.calcColWidth();
             subModuleJ.setTableHeaderAggr();
             if (isComputed === true) {
-                var _customState = CustomJQX.getCustomSaveStateObj();
-                var _computedclm = _customState.customJqxState.computedColumns;
-                for (var i = 0; i < _computedclm.length; i++) {
-                    if (_computedclm[i].SqlColumnName == CustomJQX.columnheadercell) {
-                        _computedclm.splice(i, 1);
-                        break;
-                    }
-                }
-                CustomJQX.setCustomSaveStateObj(_customState);
+                CustomJQX.deleteColumn(CustomJQX.columnheadercell);
                 CustomJQX.removeallreportColumns(CustomJQX.columnheadercell);
             }
-            $('.modalbox').hide();
-        } else {
-            $('.modalbox').hide();
         }
+        $('.modalbox').hide();
     };
 
     /**
@@ -14185,6 +14206,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         setColumnWidth: setColumnWidth,
         getColumnWidth: getColumnWidth,
         hideColumn: hideColumn,
+        deleteColumn: deleteColumn,
         getGroups: getGroups,
         getSortingGrouping: getSortingGrouping,
         isStandardReport: isStandardReport,
