@@ -478,17 +478,17 @@
         var initializeData = function () {
 
             var deferredValue = $q.defer();
-            var promise1 = initializeEquityHolder();
-            var promise2 = initializeBrokerageInformation();
-            var promise3 = initializeOptions();
-            var promise4 = initializeTaxItemOptions();
-            var promise5 = initializeCompensation();
-            var promise6 = initializeWithholdings();
-            var promise7 = initializeContactOptions();
+            var equityholderpromise = initializeEquityHolder();
+            var brokerinformationpromise = initializeBrokerageInformation();
+            var optionspromise = initializeOptions();
+            var taxitemoptionspromise = initializeTaxItemOptions();
+            var compensationpromise = initializeCompensation();
+            var withholdingpromise = initializeWithholdings();
+            var contactoptionspromise = initializeContactOptions();
             
 
             // everything in here will run after all data loads have finished
-            $q.all([promise1, promise2, promise3, promise4, promise5, promise6, promise7]).then(function () {
+            $q.all([equityholderpromise, brokerinformationpromise, optionspromise, taxitemoptionspromise, compensationpromise, withholdingpromise, contactoptionspromise]).then(function () {
                 // done!
 
                 me.equityHolder.taxWithholdings = tempTaxWithholdings;
