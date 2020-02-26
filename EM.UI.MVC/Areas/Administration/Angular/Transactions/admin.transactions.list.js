@@ -198,6 +198,10 @@
         // i.e. allow users in the Advisor role to create new option exercises. 
         var isAdvisorRole = !isNaN(+$localStorage.userProfileLocal.roleId) &&
             +$localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor;
+        // isReadWriteSecurityLevel considers the current security level of the user & role
+        // if true, the security level of the user and role combo is 2 or greater
+        var isReadWriteSecurityLevel = !isNaN(+$localStorage.userProfileLocal.securityLevel) &&
+            +$localStorage.userProfileLocal.securityLevel > 1;
 
         vm.actionList = [
             {
@@ -209,7 +213,7 @@
             {
                 displayName: 'New Option Exercise',
                 action: vm.newTransaction,
-                safeForReadOnly: isAdvisorRole
+                safeForReadOnly: isAdvisorRole && isReadWriteSecurityLevel
             },
             {
                 displayName: "New RS Event",

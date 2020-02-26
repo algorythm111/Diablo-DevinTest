@@ -581,12 +581,12 @@ namespace EM.Tests.RepositoryTests
             var expected = DateTime.Today.ToString("yyyy'-'MM'-'dd");
             var depostRequest = new DepositRequest()
             {
-                DateAcquired = DateTime.Now
+                AcquisitionDate = DateTime.Now
             };
             var json = JsonConvert.SerializeObject(depostRequest);
             if (!string.IsNullOrWhiteSpace(json))
             {
-                var index = json.IndexOf("DateAcquired");
+                var index = json.IndexOf("AcquisitionDate");
                 if (index >= 0)
                 {
                     var split = json.Substring(index).Split(new char[] { '"', ':', ',' }, StringSplitOptions.RemoveEmptyEntries);
