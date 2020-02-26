@@ -63,6 +63,7 @@ namespace EM.BusinessLogic.Equityholders
         public List<TaxWithholding> TaxWithholdings { get; set; }
         public List<CompensationEntry> CompensationHistory { get; set; }
 
+        public ParticipantAdvisor ParticipantAdvisor { get; set; }
         public DateTime AsOfDate { get; set; }
 
         public EquityHolderBrokerData EquityHolderBrokerData { get; set; }
@@ -75,6 +76,7 @@ namespace EM.BusinessLogic.Equityholders
             EquityHolderInfo = new EquityHolderInfo();
             TaxWithholdings = new List<TaxWithholding>();
             CompensationHistory = new List<CompensationEntry>();
+            ParticipantAdvisor = new ParticipantAdvisor();
         }
 
 

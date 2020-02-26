@@ -30,6 +30,8 @@
         me.experienceGroupChanged = false;
         me.residentialAddressChanged = false;
         me.businessAddressChanged = false;
+        me.accountTypeCodeChanged = false;
+        me.accountAssociationCodeChanged = false;
 
         me.register = function(fieldName,fieldValue) {
             if (fieldName === 'compensationSource') {
@@ -106,6 +108,12 @@
             }
             if (fieldName === 'businessAddress') {
                 me.businessAddressChanged = true;
+            }
+            if (fieldName === 'accountTypeCode') {
+                me.accountTypeCodeChanged = true;
+            }
+            if (fieldName === 'accountAssociationCode') {
+                me.accountAssociationCodeChanged = true;
             }
         }
 
@@ -184,6 +192,12 @@
             }
             if (fieldName === 'businessAddress') {
                 me.businessAddressChanged = false;
+            }
+            if (fieldName === 'accountTypeCode') {
+                me.accountTypeCodeChanged = false;
+            }
+            if (fieldName === 'accountAssociationCode') {
+                me.accountAssociationCodeChanged = false;
             }
         }
 
