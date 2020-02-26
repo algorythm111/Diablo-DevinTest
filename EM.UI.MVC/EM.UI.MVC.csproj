@@ -1031,6 +1031,7 @@
     <Content Include="Areas\Administration\Content\transactions.css" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppMilestones.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppUploadStatus.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.pricechart.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.filter.trustedHtml.ts" />
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.milestones.html" />
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.esppMilestones.html" />

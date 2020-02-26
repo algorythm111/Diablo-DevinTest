@@ -49,7 +49,7 @@
     "@types/angular-ui-bootstrap": "^1.0.0",
     "@types/angular-ui-router": "^1.1.40",
     "@types/angular-ui-sortable": "^0.13.35",
-    "@types/d3": "^5.7.2",
+    "@types/d3": "^3.5.43",
     "@types/karma": "^4.4.0",
     "@types/karma-jasmine": "^3.1.0",
     "@types/log4js": "^2.3.5",
