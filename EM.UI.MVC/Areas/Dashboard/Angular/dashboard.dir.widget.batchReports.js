@@ -1,19 +1,17 @@
-﻿(function() {
+"use strict";
+(function () {
     angular.module('dashboard').directive('widgetBatchReports', dirFn);
-
     function dirFn() {
-        var widgetTemplateLoc =  "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.batchReports.html";
-        var baseReportUrl = "/em/Reports/Batch/Index"; 
-
+        var widgetTemplateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.batchReports.html";
+        var baseReportUrl = "/em/Reports/Batch/Index";
         function controller() {
             // bindings
             var vm = this;
             vm.isLoading = true;
             vm.data = [];
-
             vm.dataPromise = this.datasourcepromise;
             vm.dataPromise.then(function (result) {
-                result.forEach(function(item) {
+                result.forEach(function (item) {
                     item.url = baseReportUrl;
                 });
                 vm.data = result;
@@ -25,13 +23,10 @@
             vm.dataPromise.finally(function () {
                 vm.isLoading = false;
             });
-            
         }
-
         return {
             restrict: 'EA',
-            scope:
-            {
+            scope: {
                 // array of data that will be displayed in the grid
                 datasourcepromise: '=datasourcepromise'
             },
@@ -39,9 +34,7 @@
             controllerAs: 'vm',
             bindToController: true,
             templateUrl: widgetTemplateLoc
-        }
-
+        };
     }
-
-
 })();
+//# sourceMappingURL=dashboard.dir.widget.batchReports.js.map

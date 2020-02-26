@@ -1,0 +1,22 @@
+{
+  "compileOnSave": true,
+  "compilerOptions": {
+    "allowSyntheticDefaultImports": true,
+    "noEmitOnError": true,
+    "alwaysStrict": true,
+    "lib": [
+      "DOM",
+      "ES2015",
+      "ES2015.Promise"
+    ],
+    "typeRoots": [ "node_modules/@types" ],
+    "module": "None",
+    "moduleResolution": "Node",
+    "sourceMap": true,
+    "target": "es5"
+  },
+  "include": [
+    "../Areas/**/*",
+    "../Scripts/**/*"
+  ]
+}

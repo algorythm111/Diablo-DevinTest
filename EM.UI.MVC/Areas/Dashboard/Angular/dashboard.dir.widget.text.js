@@ -1,9 +1,8 @@
-﻿(function() {
+"use strict";
+(function () {
     angular.module('dashboard').directive('widgetText', dirFn);
-
     function dirFn() {
         var widgetTemplateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.text.html";
-        
         function controller() {
             // bindings
             var vm = this;
@@ -11,16 +10,14 @@
             vm.templateName = this.templateName;
             vm.iconClass = this.iconClass;
             vm.messages = this.messages;
-            vm.getTemplate = function() {
+            vm.getTemplate = function () {
                 var templateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl." + vm.templateName + ".html";
                 return templateLoc;
-            }
+            };
         }
-
         return {
             restrict: 'EA',
-            scope:
-            {
+            scope: {
                 // name to display on the top of the widget
                 header: '@',
                 // type of chart
@@ -32,9 +29,7 @@
             controllerAs: 'vm',
             bindToController: true,
             templateUrl: widgetTemplateLoc
-        }
-
+        };
     }
-
-
 })();
+//# sourceMappingURL=dashboard.dir.widget.text.js.map

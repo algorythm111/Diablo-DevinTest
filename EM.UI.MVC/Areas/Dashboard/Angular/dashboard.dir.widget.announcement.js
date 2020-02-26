@@ -1,9 +1,8 @@
-﻿(function () {
+"use strict";
+(function () {
     angular.module('dashboard').directive('widgetAnnouncement', dirFn);
-
     function dirFn() {
         var widgetTemplateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.announcement.html";
-
         function controller($scope) {
             // bindings
             var vm = this;
@@ -12,21 +11,20 @@
             vm.widgetImageAnnBaml = this.image;
             if (!vm.widgetImageAnn) {
                 vm.widgetImageAnn = "../Content/Certent/vector_409_11_64.png";
-            } else {
+            }
+            else {
                 vm.widgetImageAnn = "data:image/png;base64," + vm.widgetImageAnn;
             }
-
             if (!vm.widgetImageAnnBaml) {
                 vm.widgetImageAnnBaml = "../Content/assets/baml/core_icon.png";
-            } else {
+            }
+            else {
                 vm.widgetImageAnnBaml = "data:image/png;base64," + vm.widgetImageAnnBaml;
             }
         }
-
         return {
             restrict: 'EA',
-            scope:
-            {
+            scope: {
                 messages: "=",
                 image: "="
             },
@@ -34,9 +32,7 @@
             controllerAs: 'vm',
             bindToController: true,
             templateUrl: widgetTemplateLoc
-        }
-
+        };
     }
-
-
 })();
+//# sourceMappingURL=dashboard.dir.widget.announcement.js.map

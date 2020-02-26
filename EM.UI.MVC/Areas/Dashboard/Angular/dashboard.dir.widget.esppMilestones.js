@@ -1,19 +1,16 @@
-﻿(function () {
+"use strict";
+(function () {
     angular.module('dashboard').directive('widgetEsppMilestones', dirFn);
-
     function dirFn() {
         var widgetTemplateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.esppMilestones.html";
         var OPUrl = "/em/Administration/ESPPOfferingPeriods/Detail/";
-
         function controller() {
             // bindings
             var vm = this;
             vm.isLoading = true;
             vm.data = [];
-
             vm.dataPromise = this.datasourcepromise;
             vm.dataPromise.then(function (result) {
-
                 result.data.forEach(function (item) {
                     var d = new Date(item.milestoneDate);
                     item.day = d.getDate();
@@ -34,13 +31,10 @@
             vm.dataPromise.finally(function () {
                 vm.isLoading = false;
             });
-
         }
-
         return {
             restrict: 'EA',
-            scope:
-            {
+            scope: {
                 // array of data that will be displayed in the grid
                 datasourcepromise: '=datasourcepromise'
             },
@@ -48,9 +42,7 @@
             controllerAs: 'vm',
             bindToController: true,
             templateUrl: widgetTemplateLoc
-        }
-
+        };
     }
-
-
 })();
+//# sourceMappingURL=dashboard.dir.widget.esppMilestones.js.map
