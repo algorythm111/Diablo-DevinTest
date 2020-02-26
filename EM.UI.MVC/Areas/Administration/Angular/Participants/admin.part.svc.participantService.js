@@ -3,9 +3,9 @@
         .service("participantSvc", svcFn);
 
     //Injection notation needed for proper minification
-    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q"];
+    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum"];
 
-    function svcFn(participantGatewaySvc, gatewaySvc, $q) {
+    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum ) {
         var me = this;
         me.participantGateway = participantGatewaySvc;
 
@@ -356,16 +356,17 @@
 
         var tempParticipantAdvisor = [];
         var initializeBrokerageInformation = function () {
-
-            var ParticipantAdvisorPromise = me.getParticipantAdvisor(me.equityHolderId);
-            ParticipantAdvisorPromise.then(function (result3) {
-                var dateOpenedasOf = new Date(result3.dateOpened);
-                var dateClosedasof = new Date(result3.dateClosed);
-                tempParticipantAdvisor = result3;
-                tempParticipantAdvisor.dateOpened = dateOpenedasOf;
-                tempParticipantAdvisor.dateClosed = dateClosedasof;
-            });
-            return ParticipantAdvisorPromise;
+            if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
+                var ParticipantAdvisorPromise = me.getParticipantAdvisor(me.equityHolderId);
+                ParticipantAdvisorPromise.then(function (result3) {
+                    var dateOpenedasOf = new Date(result3.dateOpened);
+                    var dateClosedasof = new Date(result3.dateClosed);
+                    tempParticipantAdvisor = result3;
+                    tempParticipantAdvisor.dateOpened = dateOpenedasOf;
+                    tempParticipantAdvisor.dateClosed = dateClosedasof;
+                });
+                return ParticipantAdvisorPromise;
+            }
         }
 
         var tempTaxWithholdings = [];
