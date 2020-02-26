@@ -9,10 +9,13 @@ namespace EM.Entities.Brokers
     public partial class EMS_TIER_SCHEDULE
     {
         [Key]
+        [Column(Order = 0)]
         public decimal TIERSCHEDULEID { get; set; }
+        [Key]
+        [Column(Order = 1)]
         public decimal TIERLBOUND { get; set; }
-        public decimal COST { get; set; }
-        public DateTime LASTMODDATETIME { get; set; }
-        public decimal LASTMODUSERID { get; set; }
+        public decimal? COST { get; set; }
+        public DateTime? LASTMODDATETIME { get; set; }
+        public decimal? LASTMODUSERID { get; set; }
     }
 }

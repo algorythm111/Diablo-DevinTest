@@ -820,63 +820,73 @@ namespace EM.Entities.Repositories
                 entity.SUPPORTFIXSELLALLFLAG = companyBrokerSettings.SupportFixSellAll ? "Y" : "N";
                 entity.SUPPORTFIXSELLREMAININGFLAG = companyBrokerSettings.SupportFixSellRemaining ? "Y" : "N";
                 entity.SUPPORTFIXSELLTOCOVERFLAG = companyBrokerSettings.SupportFixSellToCover ? "Y" : "N";
- 
-                var existingTiers = context.EMS_COMPANY_BROKER_TIERS.Where(t => t.COMPANYBROKERID == entity.COMPANYBROKERID);
-                var tierScheduleIds = companyBrokerSettings.CompanyBrokerTierSchedules.Select(t => (decimal)t.TierScheduleId);
-                var removalItems = existingTiers.Where(t => !tierScheduleIds.Contains(t.TIERSCHEDULEID));
-                context.EMS_TIER_SCHEDULES.RemoveRange(removalItems.Select(t => t.EMS_TIER_SCHEDULE));
 
-                foreach (CompanyBrokerTierSchedule companyBrokerTierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules)
+                var existingTier = context.EMS_COMPANY_BROKER_TIERS.FirstOrDefault(t => t.COMPANYBROKERID == entity.COMPANYBROKERID);
+
+                //Remove all tiers first
+                if(existingTier!= null)
                 {
-                    //if new
-                    if (companyBrokerTierSchedule.TierScheduleId == 0)
+                   var existingTierSchedules = context.EMS_TIER_SCHEDULES.Where(t => t.TIERSCHEDULEID == existingTier.TIERSCHEDULEID);
+                    context.EMS_TIER_SCHEDULES.RemoveRange(existingTierSchedules);
+
+                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules)
                     {
-                        var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_TIER_SCHEDULE.NEXTVAL FROM DUAL").First();
                         var EmsTierScheduleEntity = new EMS_TIER_SCHEDULE()
                         {
-                            TIERSCHEDULEID = key,
-                            TIERLBOUND = companyBrokerTierSchedule.TierLBound,
-                            COST = companyBrokerTierSchedule.Cost,
+                            TIERSCHEDULEID = existingTier.TIERSCHEDULEID,
+                            TIERLBOUND = tierSchedule.TierLBound,
+                            COST = tierSchedule.Cost,
                             LASTMODUSERID = userId,
                             LASTMODDATETIME = DateTime.Now
                         };
                         context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
-
-                        var companyBrokerTierEntity = new EMS_COMPANY_BROKER_TIER()
-                        {
-                            TIERSCHEDULEID = EmsTierScheduleEntity.TIERSCHEDULEID,
-                            COMPANYBROKERID = entity.COMPANYBROKERID,
-                            TIERTYPEID = tierTypeId,
-                            LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = userId
-                        };
-                        context.EMS_COMPANY_BROKER_TIERS.Add(companyBrokerTierEntity);
-
                     }
-                    else
+
+                    if (companyBrokerSettings.CompanyBrokerTierSchedules.Any())
                     {
-                        var tierSchedule = context.EMS_TIER_SCHEDULES.FirstOrDefault(ets => ets.TIERSCHEDULEID == companyBrokerTierSchedule.TierScheduleId);
-
-                        if (tierSchedule != null)
+                        var EmsTierScheduleLastEntity = new EMS_TIER_SCHEDULE()
                         {
-                            tierSchedule.TIERLBOUND = companyBrokerTierSchedule.TierLBound.ToDecimal();
-                            tierSchedule.COST = companyBrokerTierSchedule.Cost;
-                            if (EntityAddedOrHasChanges(tierSchedule))
-                            {
-                                tierSchedule.LASTMODDATETIME = DateTime.Now;
-                                tierSchedule.LASTMODUSERID = userId;
-                            }
-                        }
+                            TIERSCHEDULEID = existingTier.TIERSCHEDULEID,
+                            TIERLBOUND = companyBrokerSettings.CompanyBrokerTierSchedules.Last().TierUBound,
+                            COST = null,
+                            LASTMODUSERID = userId,
+                            LASTMODDATETIME = DateTime.Now
+                        };
+                        context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleLastEntity);
+                    }
+
+                    if (EntityAddedOrHasChanges(existingTier))
+                    {
+                        entity.LASTMODDATETIME = DateTime.Now;
+                        entity.LASTMODUSERID = userId;
+                    }                    
+                }
+                else if(existingTier == null && companyBrokerSettings.CompanyBrokerTierSchedules.Any())
+                {
+                    var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_TIER_SCHEDULE.NEXTVAL FROM DUAL").First();
+                    var companyBrokerTierEntity = new EMS_COMPANY_BROKER_TIER()
+                    {
+                        TIERSCHEDULEID = key,
+                        COMPANYBROKERID = entity.COMPANYBROKERID,
+                        TIERTYPEID = tierTypeId,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId
+                    };
+                    context.EMS_COMPANY_BROKER_TIERS.Add(companyBrokerTierEntity);
+
+                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules)
+                    {
+                        var EmsTierScheduleEntity = new EMS_TIER_SCHEDULE()
+                        {
+                            TIERSCHEDULEID = key,
+                            TIERLBOUND = tierSchedule.TierLBound,
+                            COST = tierSchedule.Cost,
+                            LASTMODUSERID = userId,
+                            LASTMODDATETIME = DateTime.Now
+                        };
+                        context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
                     }
                 }
-
-                if (EntityAddedOrHasChanges(entity))
-                {
-                    entity.LASTMODDATETIME = DateTime.Now;
-                    entity.LASTMODUSERID = userId;
-                }
-
-
                 try
                 {
                     // saves for methods called, those with lastmoddatetime updated in method

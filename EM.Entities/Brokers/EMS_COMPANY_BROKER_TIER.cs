@@ -19,6 +19,6 @@ namespace EM.Entities.Brokers
         public DateTime LASTMODDATETIME { get; set; }
         public decimal LASTMODUSERID { get; set; }
         public virtual EMS_TIER_SCHEDULE_TYPE EMS_TIER_SCHEDULE_TYPE { get; set; }
-        public virtual EMS_TIER_SCHEDULE EMS_TIER_SCHEDULE { get; set; }
+       // public virtual ICollection<EMS_TIER_SCHEDULE> EMS_TIER_SCHEDULES { get; set; }
     }
 }

@@ -331,40 +331,47 @@ namespace EM.Entities.Repositories
         private List<CompanyBrokerTierSchedule> GetCompanyBrokerTierSchedules(int companyBrokerId, int tierTypeId)
         {
             //DEVNOTE: Logic translated from pkg_ems_broker.get_broker_tier_schedule into diablo
-            List<EMS_COMPANY_BROKER_TIER> tierSchedules = context.EMS_COMPANY_BROKER_TIERS
-                .Include(c => c.EMS_TIER_SCHEDULE)
-                .Where(c => c.COMPANYBROKERID == companyBrokerId && c.TIERTYPEID == tierTypeId)
-                .OrderBy(c => c.TIERSCHEDULEID)
-                .Select(c => c).ToList();
+            EMS_COMPANY_BROKER_TIER companyBrokerTier = context.EMS_COMPANY_BROKER_TIERS
+                .Where(c => c.COMPANYBROKERID == companyBrokerId && c.TIERTYPEID == tierTypeId).FirstOrDefault();
 
             List<CompanyBrokerTierSchedule> tierSchedulesToReturn = new List<CompanyBrokerTierSchedule>();
 
-            for (int i = 0; i < tierSchedules.Count()-1; i++)
+            if (companyBrokerTier != null)
             {
-                var tierToAdd = new CompanyBrokerTierSchedule
+                List<EMS_TIER_SCHEDULE> tierSchedules = context.EMS_TIER_SCHEDULES
+                    .Where(c => c.TIERSCHEDULEID == companyBrokerTier.TIERSCHEDULEID).ToList();
+
+                for (int i = 0; i < tierSchedules.Count() - 1; i++)
                 {
-                    CompanyBrokerId = companyBrokerId,
-                    Cost = tierSchedules[i].EMS_TIER_SCHEDULE.COST,
-                    TierLBound = tierSchedules[i].EMS_TIER_SCHEDULE.TIERLBOUND,
-                    TierScheduleId = (int)tierSchedules[i].EMS_TIER_SCHEDULE.TIERSCHEDULEID,
-                    TierTypeId = (int)tierSchedules[i].TIERTYPEID,
-                    //TODO(Dheeraj): Remove hardcoding
-                    TierUBound = Decimal.Subtract(tierSchedules[i + 1].EMS_TIER_SCHEDULE.TIERLBOUND,GetBrokerTierIncrementCounter(tierSchedules[i].COMPANYBROKERID))
-                };
-                tierSchedulesToReturn.Add(tierToAdd);
+
+                    if(i != tierSchedules.Count() - 2)
+                    {
+                        var tierToAdd = new CompanyBrokerTierSchedule
+                        {
+                            CompanyBrokerId = companyBrokerId,
+                            Cost = tierSchedules[i].COST,
+                            TierLBound = tierSchedules[i].TIERLBOUND,
+                            TierScheduleId = (int)tierSchedules[i].TIERSCHEDULEID,
+                            TierTypeId = (int)companyBrokerTier.TIERTYPEID,
+                            TierUBound = Decimal.Subtract(tierSchedules[i + 1].TIERLBOUND, GetBrokerTierIncrementCounter(companyBrokerTier.COMPANYBROKERID))
+                        };
+                        tierSchedulesToReturn.Add(tierToAdd);
+                    }
+                    else
+                    {
+                        var lastTier = new CompanyBrokerTierSchedule
+                        {
+                            CompanyBrokerId = companyBrokerId,
+                            Cost = tierSchedules[i].COST,
+                            TierLBound = tierSchedules[i].TIERLBOUND,
+                            TierScheduleId = (int)tierSchedules[i].TIERSCHEDULEID,
+                            TierTypeId = (int)companyBrokerTier.TIERTYPEID,
+                            TierUBound = tierSchedules[i + 1].TIERLBOUND
+                        };
+                        tierSchedulesToReturn.Add(lastTier);
+                    }
+                }
             }
-
-            //last one wouldn't have the upper bound value
-            var tier = new CompanyBrokerTierSchedule
-            {
-                CompanyBrokerId = companyBrokerId,
-                Cost = tierSchedules.Last().EMS_TIER_SCHEDULE.COST,
-                TierLBound = tierSchedules.Last().EMS_TIER_SCHEDULE.TIERLBOUND,
-                TierScheduleId = (int)tierSchedules.Last().EMS_TIER_SCHEDULE.TIERSCHEDULEID,
-                TierTypeId = (int)tierSchedules.Last().TIERTYPEID
-            };
-            tierSchedulesToReturn.Add(tier);
-
             return tierSchedulesToReturn;
         }
 

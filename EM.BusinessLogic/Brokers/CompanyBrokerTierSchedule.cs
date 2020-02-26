@@ -13,6 +13,6 @@ namespace EM.BusinessLogic.Brokers
         public int TierScheduleId { get; set; }
         public decimal TierLBound { get; set; }
         public decimal TierUBound { get; set; }
-        public decimal Cost { get; set; }
+        public decimal? Cost { get; set; }
     }
 }
