@@ -1911,7 +1911,8 @@ namespace EM.Services.Controllers
             var participantAdvisor = _equityHolderRepository.GetParticipantAdvisor(equityHolderId, SessionVars.CompanyID,SessionVars.RoleID);
             if (participantAdvisor == null)
             {
-                return Request.CreateResponse(HttpStatusCode.NotFound);
+                participantAdvisor = new ParticipantAdvisor();
+                return Request.CreateResponse(Mapper.Map<ParticipantAdvisorDTO>(participantAdvisor));
             }
             return Request.CreateResponse(Mapper.Map<ParticipantAdvisorDTO>(participantAdvisor));
         }
