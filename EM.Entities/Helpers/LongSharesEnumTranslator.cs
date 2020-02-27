@@ -98,7 +98,7 @@ namespace EM.Entities.Helpers
                 case LotSource.OptionExercise: return "OptionExercise";
                 case LotSource.RSRelease: return "RSRelease";
                 case LotSource.TransferIntoPartnerAccount: return "TransferIntoPartnerAccount";
-                case LotSource.Unknown: return "Unknown";
+                case LotSource.Other: return "Other";
                 default:
                      throw new ArgumentException("Unsupported value for " + code);
             }
@@ -113,7 +113,7 @@ namespace EM.Entities.Helpers
                 case "OPTIONEXERCISE": return LotSource.OptionExercise;
                 case "RSRELEASE": return LotSource.RSRelease;
                 case "TRANSFERINTOPARTNERACCOUNT": return LotSource.TransferIntoPartnerAccount;
-                case "UNKNOWN": return LotSource.Unknown;
+                case "OTHER": return LotSource.Other;
                 default:
                      throw new ArgumentException("Cannot translate " + code + " to a LotSource enum");
             }
