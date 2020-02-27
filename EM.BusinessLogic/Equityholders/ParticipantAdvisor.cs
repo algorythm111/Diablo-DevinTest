@@ -30,8 +30,8 @@ namespace EM.BusinessLogic.Equityholders
                                                                                                                                                              
         public ParticipantAdvisor()
         {
-            AccountAssociationCode = "Brokerage";
-            AccountTypeCode = "S";
+            AccountAssociationCode = "X";
+            AccountTypeCode = "X";
         }
 
         public ISaveResult Save(IEquityHolderRepository equityHolderRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId, int roleId)
