@@ -61,6 +61,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.isBlackoutInsider = result.currentItem.isChecked;
                 me.participantService.equityHolder.equityHolderCompanyInfo.isBlackoutInsiderAsOf = result.currentItem.asOfDate;
                 me.ctSvc.deRegister('isBlackoutInsider');
+
+                window.location.reload(true);
             });
         };
         me.isOfficerHistory = function () {
@@ -103,6 +105,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.isOfficer = result.currentItem.isChecked;
                 me.participantService.equityHolder.equityHolderCompanyInfo.isOfficerAsOf = result.currentItem.asOfDate;
                 me.ctSvc.deRegister('isOfficer');
+
+                window.location.reload(true);
             });
         };
         me.isSection16InsiderHistory = function () {
@@ -145,6 +149,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.isSection16Insider = result.currentItem.isChecked;
                 me.participantService.equityHolder.equityHolderCompanyInfo.isSection16InsiderAsOf = result.currentItem.asOfDate;
                 me.ctSvc.deRegister('isSection16Insider');
+
+                window.location.reload(true);
             });
         };
         me.isNamedExecutiveHistory = function () {
@@ -187,6 +193,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.isNamedExecutive = result.currentItem.isChecked;
                 me.participantService.equityHolder.equityHolderCompanyInfo.isNamedExecutiveAsOf = result.currentItem.asOfDate;
                 me.ctSvc.deRegister('isNamedExecutive');
+
+                window.location.reload(true);
             });
         };
         me.isOver10PercentOwnerHistory = function () {
@@ -229,6 +237,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.isOver10PercentOwner = result.currentItem.isChecked;
                 me.participantService.equityHolder.equityHolderCompanyInfo.isOver10PercentOwnerAsOf = result.currentItem.asOfDate;
                 me.ctSvc.deRegister('isOver10PercentOwner');
+
+                window.location.reload(true);
             });
         };
         me.isDirectorHistory = function () {
@@ -271,6 +281,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.isDirector = result.currentItem.isChecked;
                 me.participantService.equityHolder.equityHolderCompanyInfo.isDirectorAsOf = result.currentItem.asOfDate;
                 me.ctSvc.deRegister('isDirector');
+
+                window.location.reload(true);
             });
         };
         me.titleHistory = function () {
@@ -313,6 +325,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.title = result.currentItem ? result.currentItem.value : "";
                 me.participantService.equityHolder.equityHolderCompanyInfo.titleAsOf = result.currentItem ? result.currentItem.asOfDate : null;
                 me.ctSvc.deRegister('title');
+
+                window.location.reload(true);
             });
         };
         me.departmentHistory = function () {
@@ -355,6 +369,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.department = result.currentItem ? result.currentItem.value : "";
                 me.participantService.equityHolder.equityHolderCompanyInfo.departmentAsOf = result.currentItem ? result.currentItem.asOfDate : null;
                 me.ctSvc.deRegister('department');
+
+                window.location.reload(true);
             });
         };
         me.branchHistory = function () {
@@ -397,6 +413,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.branch = result.currentItem ? result.currentItem.value : "";
                 me.participantService.equityHolder.equityHolderCompanyInfo.branchAsOf = result.currentItem ? result.currentItem.asOfDate : null;
                 me.ctSvc.deRegister('branch');
+
+                window.location.reload(true);
             });
         };
         me.sectionHistory = function () {
@@ -439,6 +457,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.section = result.currentItem ? result.currentItem.value : "";
                 me.participantService.equityHolder.equityHolderCompanyInfo.sectionAsOf = result.currentItem ? result.currentItem.asOfDate : null;
                 me.ctSvc.deRegister('section');
+
+                window.location.reload(true);
             });
         };
         me.subsidiaryHistory = function () {
@@ -481,6 +501,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.subsidiary = result.currentItem ? result.currentItem.value : "";
                 me.participantService.equityHolder.equityHolderCompanyInfo.subsidiaryAsOf = result.currentItem ? result.currentItem.asOfDate : null;
                 me.ctSvc.deRegister('subsidiary');
+
+                window.location.reload(true);
             });
         };
      
@@ -524,6 +546,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.taxEntityID = result.currentItem ? result.currentItem.identifier * 1 : 0;
                 me.participantService.equityHolder.equityHolderCompanyInfo.taxEntityIDAsOf = result.currentItem ? result.currentItem.asOfDate : null;
                 me.ctSvc.deRegister('taxEntityCode');
+
+                window.location.reload(true);
             });
         };
         me.experienceGroupHistory = function () {
@@ -566,6 +590,8 @@
                 me.participantService.equityHolder.equityHolderCompanyInfo.experienceGroup = result.currentItem ? result.currentItem.value : "";
                 me.participantService.equityHolder.equityHolderCompanyInfo.experienceGroupAsOf = result.currentItem ? result.currentItem.asOfDate : null;
                 me.ctSvc.deRegister('experienceGroup');
+
+                window.location.reload(true);
             });
         };
 

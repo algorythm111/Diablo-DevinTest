@@ -115,7 +115,7 @@
                 uibModalObj.result.then(function (result) {
                     if (result && value === "save") {
                         $uibModalInstance.close(result1);
-                    }   
+                    } 
                 });
             }
         }
@@ -226,11 +226,13 @@
                 var allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
                 result.currentItem = _.last(allItemsSorted);
                 result.onlyOneDateLeft = vm.historicalItems.length === 1;
+                result.isoCount = 0;
 
                 if (vm.label === "RELATIONSHIP" && result.currentItem.value === "Non-Employee" && vm.isoCount > 0) {
-                    $scope.showEmploymentChangeAlert("save", result);
+	                result.isoCount = vm.isoCount;
+	                $scope.showEmploymentChangeAlert("save", result);
                 }
-
+                
                 $uibModalInstance.close(result);
             });
         }

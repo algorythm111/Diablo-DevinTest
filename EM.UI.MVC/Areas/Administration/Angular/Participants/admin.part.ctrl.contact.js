@@ -50,7 +50,9 @@
 		        });
 
 		        me.participantService.equityHolder.residentialAddress = result.currentItem;
-		        me.participantService.equityHolder.residentialAddress.addressType = 'residential';
+				me.participantService.equityHolder.residentialAddress.addressType = 'residential';
+
+				window.location.reload(true);
 		    });
 		}
 
@@ -87,7 +89,9 @@
 		        });
 
 		        me.participantService.equityHolder.businessAddress = result.currentItem;
-		        me.participantService.equityHolder.businessAddress.addressType = 'work';
+				me.participantService.equityHolder.businessAddress.addressType = 'work';
+
+				window.location.reload(true);
 		    });
 		}
 

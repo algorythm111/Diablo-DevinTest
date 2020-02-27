@@ -12,10 +12,12 @@
 
         vm.ok = function () {
             $uibModalInstance.close(true);
+            window.location.reload(true);
         };
 
         vm.cancel = function () {
             $uibModalInstance.dismiss();
+            window.location.reload(true);
         };
 
         vm.okAndRedirect = function () {

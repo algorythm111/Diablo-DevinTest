@@ -200,6 +200,11 @@
                 vm.participantService.equityHolder.equityHolderCompanyInfo.relationship = result.currentItem.value;
                 vm.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf = result.currentItem.asOfDate;
                 vm.ctSvc.deRegister('relationship');
+
+                // if isoCount > 0, will reload from the employment relation confirm modal
+                if (result.isoCount === 0) {
+	                window.location.reload(true);
+                }
             });
         };
 
@@ -244,7 +249,9 @@
 		        });
 
 		        vm.participantService.equityHolder.equityHolderCompanyInfo.hireDate = result.currentItem.value;
-		        vm.participantService.equityHolder.equityHolderCompanyInfo.hireDateAsOf = null;
+                vm.participantService.equityHolder.equityHolderCompanyInfo.hireDateAsOf = null;
+
+                window.location.reload(true);
 		    });
 		};
 
@@ -289,7 +296,9 @@
 		        });
 
 		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationDate = result.currentItem.value;
-		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationDateAsOf = null;
+                vm.participantService.equityHolder.equityHolderCompanyInfo.terminationDateAsOf = null;
+
+                window.location.reload(true);
 		    });
 		};
 
@@ -338,7 +347,9 @@
 
 		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationType = result.currentItem.value;
 		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeAsOf = null;
-		        vm.ctSvc.deRegister('terminationType');
+                vm.ctSvc.deRegister('terminationType');
+
+                window.location.reload(true);
 		    });
         };
 
@@ -405,8 +416,10 @@
 		        vm.participantService.latestStatusAsOf = new Date(result.currentItem.asOfDate);
 
 		        // disable the date field if there is only a hire date left
-		        vm.participantService.neverBeTerminated = result.onlyOneDateLeft;
-		    });
+                vm.participantService.neverBeTerminated = result.onlyOneDateLeft;
+
+                window.location.reload(true);
+            });
 		};
 
 		vm.annualSalaryHistory = function () {
@@ -448,7 +461,9 @@
 		        });
 		        vm.participantService.equityHolder.equityHolderInfo.annualSalary = result.currentItem.value;
 		        vm.participantService.equityHolder.equityHolderInfo.annualSalaryAsOf = result.currentItem.asOfDate;
-		        vm.ctSvc.deRegister('annualSalary');
+                vm.ctSvc.deRegister('annualSalary');
+
+                window.location.reload(true);
 		    });
 		};
 
@@ -492,6 +507,8 @@
                 vm.participantService.equityHolder.equityHolderInfo.compensationSource = result.currentItem.value;
                 vm.participantService.equityHolder.equityHolderInfo.compensationSourceAsOf = result.currentItem.asOfDate;
                 vm.ctSvc.deRegister('compensationSource');
+
+                window.location.reload(true);
             });
         };
 
@@ -535,6 +552,8 @@
                 vm.participantService.equityHolder.equityHolderInfo.citizenship = result.currentItem.value;
                 vm.participantService.equityHolder.equityHolderInfo.citizenshipAsOf = result.currentItem.asOfDate;
                 vm.ctSvc.deRegister('citizenship');
+
+                window.location.reload(true);
             });
         };
 
@@ -578,6 +597,8 @@
                 vm.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatment = result.currentItem.value;
                 vm.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatmentAsOf = result.currentItem.asOfDate;
                 vm.ctSvc.deRegister('exerciseTaxTreatment');
+
+                window.location.reload(true);
             });
         };
 
@@ -621,6 +642,8 @@
                 vm.participantService.equityHolder.equityHolderInfo.homeCountry = result.currentItem.value;
                 vm.participantService.equityHolder.equityHolderInfo.homeCountryAsOf = result.currentItem.asOfDate;
                 vm.ctSvc.deRegister('homeCountry');
+
+                window.location.reload(true);
             });
         };
 
@@ -664,6 +687,8 @@
                 vm.participantService.equityHolder.equityHolderInfo.hostCountry = result.currentItem.value;
                 vm.participantService.equityHolder.equityHolderInfo.hostCountryAsOf = result.currentItem.asOfDate;
                 vm.ctSvc.deRegister('hostCountry');
+
+                window.location.reload(true);
             });
         };
 
@@ -707,6 +732,8 @@
                 vm.participantService.equityHolder.equityHolderInfo.expatriateTaxStatus = result.currentItem.value;
                 vm.participantService.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf = result.currentItem.asOfDate;
                 vm.ctSvc.deRegister('expatriateTaxStatus');
+
+                window.location.reload(true);
 
             });
         };
