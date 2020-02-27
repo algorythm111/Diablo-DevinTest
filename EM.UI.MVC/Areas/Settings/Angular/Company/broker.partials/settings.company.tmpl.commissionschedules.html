@@ -45,21 +45,21 @@
         <div class="col-sm-2" style="padding-top:5px;">
             <div class="radio radio-primary">
                 <input type="radio"
-                       name="shareOrDollarAmountCode"
-                       id="shareOrDollarAmountCode"
-                       ng-model="ctrl.companySvc.selectedBroker.shareOrDollarAmountCode"
-                       value="D" />
-                <label class="control-label" for="shareOrDollarAmountCode"># of Shares</label>
+                       name="CommissionBasisForShares"
+                       id="CommissionBasisForShares"
+                       ng-model="ctrl.companySvc.selectedBroker.commissionBasis"
+                       value="S" />
+                <label class="control-label" for="CommissionBasisForShares"># of Shares</label>
             </div>
         </div>
         <div class="col-sm-4" style="padding-top:5px;">
             <div class="radio radio-primary">
                 <input type="radio"
-                       name="shareOrDollarAmountCode"
-                       id="shareOrDollarAmountCode"
-                       ng-model="ctrl.companySvc.selectedBroker.shareOrDollarAmountCode"
-                       value="S" />
-                <label class="control-label" for="shareOrDollarAmountCode">Gross Sale Amount</label>
+                       name="CommissionBasisForAmount"
+                       id="CommissionBasisForAmount"
+                       ng-model="ctrl.companySvc.selectedBroker.commissionBasis"
+                       value="A" />
+                <label class="control-label" for="CommissionBasisForAmount">Gross Sale Amount</label>
             </div>
         </div>
     </div>
@@ -113,7 +113,7 @@
                             </label>
                             <input type="text" class="form-control input-sm text-right" id="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierLBound}}"
                                    name="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierLBound}}"
-                                   ng-model="ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierLBound" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers />
+                                   ng-model="ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierLBound" min="0" element-modifier="inputValModifier" required valuetype="shares" format-numbers />
                         </div>
                     </div>
 
@@ -124,7 +124,7 @@
                             </label>
                             <input type="text" class="form-control input-sm text-right" id="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierUBound}}"
                                    name="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierUBound}}"
-                                   ng-model="ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierUBound" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers />
+                                   ng-model="ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].tierUBound" min="0" required element-modifier="inputValModifier" valuetype="shares" format-numbers />
                         </div>
                     </div>
 
@@ -133,7 +133,7 @@
                             <label class="control-label" for="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].cost}}">
                                 RATE PER UNIT
                             </label>
-                            <input type="text" class="form-control input-sm" id="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].cost}}"
+                            <input type="text" class="form-control input-sm" id="companyBrokerTierSchedules{{ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].cost}}" min="0" required
                                    ng-model="ctrl.companySvc.selectedBroker.companyBrokerTierSchedules[i].cost" />
                         </div>
                     </div>

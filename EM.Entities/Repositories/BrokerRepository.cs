@@ -244,6 +244,8 @@ namespace EM.Entities.Repositories
                 DWACRequestTiming = b.DWACREQUESTTIMING,
                 MaxValueAllowedForFix = b.MAXVALUEFIXTRANSACTION,
                 ShareOrDollarAmountCode = b.SHAREORDOLLARAMOUNTCODE,
+                CommissionBasis = b.COMMISSIONBASIS,
+                ProrateCommissionOnPartialFill = b.PRORATECOMMISSIONONPARTIALFILL,
                 MinimumCommissionAmount = b.MINIMUMCOMMISSIONAMOUNT,
                 MaximumCommissionAmount = b.MAXIMUMCOMMISSIONAMOUNT,
                 CalculateSECSection31Fee = b.SECFEEFLAG,
@@ -289,6 +291,8 @@ namespace EM.Entities.Repositories
                     DWACRequestTiming = entity.DWACRequestTiming.ToDecimal(),
                     MaxValueFixTransaction = entity.MaxValueAllowedForFix,
                     ShareOrDollarAmountCode = entity.ShareOrDollarAmountCode,
+                    CommissionBasis = entity.CommissionBasis,
+                    ProrateCommissionOnPartialFill = (entity.ProrateCommissionOnPartialFill == "N")? false : true,
                     MinimumCommissionAmount = entity.MinimumCommissionAmount,
                     MaximumCommissionAmount = entity.MaximumCommissionAmount ?? 0,
                     CalculateSECSection31Fee = entity.CalculateSECSection31Fee == "Y",
@@ -344,7 +348,7 @@ namespace EM.Entities.Repositories
                 for (int i = 0; i < tierSchedules.Count() - 1; i++)
                 {
 
-                    if(i != tierSchedules.Count() - 2)
+                    if (i != tierSchedules.Count() - 1)
                     {
                         var tierToAdd = new CompanyBrokerTierSchedule
                         {

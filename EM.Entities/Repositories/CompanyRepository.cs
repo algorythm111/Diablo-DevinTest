@@ -61,6 +61,7 @@ using System.Data.Entity;
 using EM.BusinessLogic.Plans.Enums;
 using EM.DTO.Companies;
 using EM.BusinessLogic.Brokers.Enums;
+using EM.BusinessLogic.Transactions.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -765,9 +766,59 @@ namespace EM.Entities.Repositories
 
         public ISaveResult UpdateCompanyBroker(CompanyBrokerSettings companyBrokerSettings, int userId)
         {
+            //setup translator 
+            ExerciseEnumTranslator translator = new ExerciseEnumTranslator();
+            string commissionBasisPerShareString = translator.TranslateCommissionBasis(CommissionBasis.PerShare);
+
             var result = new SaveResult();
             try
             {
+                //TODO(Dheeraj): Add validations
+                if (companyBrokerSettings.CompanyBrokerTierSchedules.Any())
+                {             
+                    decimal PreviousTierUbound = (decimal)0; 
+                    foreach (CompanyBrokerTierSchedule tier in companyBrokerSettings.CompanyBrokerTierSchedules)
+                    {
+                        if (companyBrokerSettings.CommissionBasis == commissionBasisPerShareString && !(tier.TierLBound % 1 == 0) || !(tier.TierUBound % 1 == 0) )
+                        {
+                            result.Errors.Add("Please correct the tier range. Range values should be whole numbers only for shared based tiers.");
+                        }
+                        if (tier.Cost == null)
+                        {
+                            result.Errors.Add("Cost Cannot be empty");
+                        }
+
+                        if(tier.TierLBound < 0 || tier.TierUBound <= 0 || tier.Cost <= 0)
+                        {
+                            result.Errors.Add("Tier ranges or the tier amount cannot be zero or a negative number.");
+                        }
+
+                        if(!(tier.TierLBound < tier.TierUBound)){
+                            result.Errors.Add("Tier Upper bound should be greater than lower bound.");
+                        }
+
+                        if(tier.TierLBound != PreviousTierUbound + GetBrokerTierIncrementCounter(companyBrokerSettings.CommissionBasis))
+                        {
+                            result.Errors.Add("Tier ranges are invalid. They should be sequential.");
+                            if(companyBrokerSettings.CommissionBasis == commissionBasisPerShareString)
+                            {
+                                result.Errors.Add("Tiers are share based so the tier incrementer should be 1.");
+                            }
+                            else
+                            {
+                                result.Errors.Add("Tiers are currency based so the tier incrementer should be 0.01.");
+                            }
+                        }
+                        PreviousTierUbound = tier.TierUBound;
+                    }
+                    if(result.Errors.Count > 0)
+                    {
+                        return result;
+                    }
+                }
+
+
+
                 result = UpdateCompanyBrokerSetting(companyBrokerSettings, userId);
             }
             catch (Exception ex)
@@ -780,7 +831,24 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-    private SaveResult UpdateCompanyBrokerSetting(CompanyBrokerSettings companyBrokerSettings, int userId)
+        private decimal GetBrokerTierIncrementCounter(string commissionBasis)
+        {
+            //setup translator 
+            ExerciseEnumTranslator translator = new ExerciseEnumTranslator();
+
+            //DEVNOTE: Logic translated from pkg_ems_broker.get_broker_tier_incr_counter into diablo
+            //For percentage
+            decimal incrCounter = (decimal)0.01;
+            string commissionBasisPerShareString = translator.TranslateCommissionBasis(CommissionBasis.PerShare);
+            if (commissionBasis == commissionBasisPerShareString)
+            {
+                //for shares
+                return 1;
+            }
+            return incrCounter;
+        }
+
+        private SaveResult UpdateCompanyBrokerSetting(CompanyBrokerSettings companyBrokerSettings, int userId)
     {
             //setup translator 
             var translator = new TierScheduleTypeEnumTranslator();
@@ -801,25 +869,13 @@ namespace EM.Entities.Repositories
                     throw new Exception();
                 }
 
-                entity.DWACELIGIBLEFLAG = companyBrokerSettings.DWACEligible ? "Y" : "N";
-                entity.DWACNUMBER = companyBrokerSettings.DWACNumber.ToString();
-                entity.DWACREQUESTTIMING = companyBrokerSettings.DWACRequestTiming.ToString();
-                entity.MAXVALUEFIXTRANSACTION = companyBrokerSettings.MaxValueFixTransaction;
-                entity.SHAREORDOLLARAMOUNTCODE = String.IsNullOrEmpty(companyBrokerSettings.ShareOrDollarAmountCode) ? "D" : companyBrokerSettings.ShareOrDollarAmountCode;
+                entity.COMMISSIONBASIS = String.IsNullOrEmpty(companyBrokerSettings.CommissionBasis) ? "A" : companyBrokerSettings.CommissionBasis;
 
                 entity.MINIMUMCOMMISSIONAMOUNT = companyBrokerSettings.MinimumCommissionAmount;
                 entity.MAXIMUMCOMMISSIONAMOUNT = companyBrokerSettings.MaximumCommissionAmount;
-                entity.SECFEEFLAG = companyBrokerSettings.CalculateSECSection31Fee ? "Y" : "N";
-                entity.GTCLIMITORDERSUPPORTEDFLAG = companyBrokerSettings.GTCLimitOrderSupported ? "Y" : "N";
-                entity.DAYLIMITORDERSUPPORTEDFLAG = companyBrokerSettings.DayLimitOrdersSupported ? "Y" : "N";
-                entity.GTCMONTHSUNTILEXPIRE = companyBrokerSettings.GTCMonthsToExpire;
-                entity.GTCDAYSUNTILEXPIRE = companyBrokerSettings.GTCDaysToExpire;
-                entity.CHGMARGININTERESTSALEFLAG = companyBrokerSettings.ChgMarginInterestSale ? "Y" : "N";
-                entity.CHGMARGININTERESTNONSALEFLAG = companyBrokerSettings.ChgMarginInterestNonSale ? "Y" : "N";
-                entity.STOPFIXEXPIRELIMITCANCELORDMSG = companyBrokerSettings.StopFixExpireLimitCancelOrdMsg ? "Y" : "N";
-                entity.SUPPORTFIXSELLALLFLAG = companyBrokerSettings.SupportFixSellAll ? "Y" : "N";
-                entity.SUPPORTFIXSELLREMAININGFLAG = companyBrokerSettings.SupportFixSellRemaining ? "Y" : "N";
-                entity.SUPPORTFIXSELLTOCOVERFLAG = companyBrokerSettings.SupportFixSellToCover ? "Y" : "N";
+                entity.PRORATECOMMISSIONONPARTIALFILL = (companyBrokerSettings.ProrateCommissionOnPartialFill == false) ? "N" : "Y";
+
+
 
                 var existingTier = context.EMS_COMPANY_BROKER_TIERS.FirstOrDefault(t => t.COMPANYBROKERID == entity.COMPANYBROKERID);
 
