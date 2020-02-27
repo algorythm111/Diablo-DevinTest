@@ -46,18 +46,7 @@ namespace EM.UI.MVC.Filters
                     ctx.Response.Headers.Add("Access-Control-Allow-Method", "*");
                     ctx.Response.Headers.Add("Access-Control-Allow-Credentials", "true");
                 }
-
-                var pattern = "\\.certent.com$|\\.tdameritrade.com$";
-                var regExp = new Regex(pattern);
-                if (regExp.IsMatch(requestHost))
-                {
-                    foreach (var key in ctx.Response.Cookies.AllKeys)
-                    {
-                        var cookie = ctx.Response.Cookies[key];
-                        cookie.Domain = "certent.com";
-                    }
-                }
-
+ 
             }
             else
             {

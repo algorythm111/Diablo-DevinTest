@@ -7,8 +7,8 @@
                 <div class="card-heading">
                     Personal Info
                     <!--<div class="col-sm-3 pull-right text-right">
-                        <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS"></actions-dropdown>
-                    </div>-->
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS"></actions-dropdown>
+            </div>-->
                 </div>
                 <div class="card-body">
 
@@ -17,6 +17,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="firstName">FIRST NAME</label>
                                 <input type="text" class="form-control input-sm" name="firstName" id="firstName" element-modifier="inputValModifier"
+                                       ng-disabled="ctrl.particiantInfoDisabled"
                                        ng-model="ctrl.participantService.equityHolder.firstName"
                                        ng-required="!ctrl.participantService.equityHolder.ownerName" />
                                 <!--<form-input model="ctrl.participantService.equityHolder.firstName" labeltext="FIRST NAME" name="firstName" type="text" isrequired="ctrl.participantService.equityHolder.ownerName === ''"></form-input>-->
@@ -24,13 +25,14 @@
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <form-input model="ctrl.participantService.equityHolder.middleName" labeltext="MIDDLE NAME" name="middleName" type="text"></form-input>
+                                <form-input model="ctrl.participantService.equityHolder.middleName" labeltext="MIDDLE NAME" name="middleName" type="text" disabled="ctrl.particiantInfoDisabled"></form-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="lastName">LAST NAME</label>
                                 <input type="text" class="form-control input-sm" name="lastName" id="lastName" element-modifier="inputValModifier"
+                                       ng-disabled="ctrl.particiantInfoDisabled"
                                        ng-model="ctrl.participantService.equityHolder.lastName"
                                        ng-required="!ctrl.participantService.equityHolder.ownerName" />
                                 <!--<form-input model="ctrl.participantService.equityHolder.lastName" labeltext="LAST NAME" name="lastName" type="text" isrequired="ctrl.participantService.equityHolder.ownerName === ''"></form-input>-->
@@ -43,6 +45,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="ownerName">OWNER NAME (Enter Owner Name only for non-individual entities)</label>
                                 <input type="text" class="form-control input-sm" name="ownerName" id="ownerName" element-modifier="inputValModifier"
+                                       ng-disabled="ctrl.particiantInfoDisabled"
                                        ng-model="ctrl.participantService.equityHolder.ownerName"
                                        ng-required="!ctrl.participantService.equityHolder.firstName || !ctrl.participantService.equityHolder.lastName" />
                                 <!--<form-input model="ctrl.participantService.equityHolder.ownerName" labeltext="OWNER NAME (Enter Owner Name only for non-individual entities)" name="ownerName" type="text"></form-input>-->
@@ -54,34 +57,35 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label">PARTICIPANT ID</label>
-                                <div class="input-group">
-                                    <input id="participantId" type="text" class="input-sm form-control z-index-default" element-modifier="inputValModifier" 
-                                           ng-model="ctrl.latestEqhCodeBuffer" ng-required="true"  ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible"/>
-                                        <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealEqhCode()" ng-if="ctrl.showIcon">
-                                            <span ng-class="{'glyphicon glyphicon-eye-open': ctrl.eqhCodeVisible, 'glyphicon glyphicon-eye-close': !ctrl.eqhCodeVisible}"
-                                                  aria-hidden="true"></span>
-                                        </div>
-                                   
+                                <div class="input-group part-participantid-input-group">
+                                    <input id="participantId" type="text" class="input-sm form-control z-index-default" element-modifier="inputValModifier"
+                                           ng-model="ctrl.latestEqhCodeBuffer" ng-trim="false" ng-required="true" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible || ctrl.particiantInfoDisabled" />
+                                    <span class="input-group-addon input-sm" ng-class="ctrl.latestEqhCodeBuffer.length > 25 ? 'part-participantid-input' : ''">{{ctrl.latestEqhCodeBuffer.length}}/25</span>
+                                    <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealEqhCode()" ng-if="ctrl.showIcon">
+                                        <span ng-class="{'glyphicon glyphicon-eye-open': ctrl.eqhCodeVisible, 'glyphicon glyphicon-eye-close': !ctrl.eqhCodeVisible}"
+                                              aria-hidden="true"></span>
+                                    </div>
+
                                 </div>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="birthDate">BIRTH DATE</label>
-                                <date-picker-input input-id="birthDate" input-name="birthDate" is-required="false"
+                                <date-picker-input input-id="birthDate" input-name="birthDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.dateOfBirth"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="retirementDate">RETIREMENT DATE</label>
-                                <date-picker-input input-id="retirementDate" input-name="retirementDate" is-required="false"
+                                <date-picker-input input-id="retirementDate" input-name="retirementDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.retirementEligibilityDate"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <form-input model="ctrl.participantService.equityHolder.nickName" labeltext="NICKNAME" name="nickName" type="text"></form-input>
+                                <form-input model="ctrl.participantService.equityHolder.nickName" labeltext="NICKNAME" name="nickName" type="text" disabled="ctrl.particiantInfoDisabled"></form-input>
                             </div>
                         </div>
                     </div>
@@ -93,7 +97,7 @@
                                 <label class="control-label">TAX ID</label>
                                 <div class="input-group">
                                     <input id="taxID" type="text" class="input-sm form-control z-index-default"
-                                           ng-model="ctrl.latestTaxIdBuffer" ng-keyup="ctrl.concealPassword()" ng-disabled="ctrl.taxIdVisible"/>
+                                           ng-model="ctrl.latestTaxIdBuffer" ng-keyup="ctrl.concealPassword()" ng-disabled="ctrl.taxIdVisible || ctrl.particiantInfoDisabled" />
                                     <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealPassword()">
                                         <span ng-class="{'glyphicon glyphicon-eye-open': !ctrl.taxIdVisible, 'glyphicon glyphicon-eye-close': ctrl.taxIdVisible}"
                                               aria-hidden="true"></span>
@@ -103,347 +107,464 @@
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <form-input model="ctrl.participantService.equityHolder.transferAgentAccountNumber" labeltext="TRANSFER AGENT ACCOUNT #" name="transferAgentAccountNum" type="text"></form-input>
+                                <form-input model="ctrl.participantService.equityHolder.transferAgentAccountNumber" labeltext="TRANSFER AGENT ACCOUNT #" name="transferAgentAccountNum" type="text" disabled="ctrl.particiantInfoDisabled"></form-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="securityHolderCategory">SECURITY OWNER CATEGORY</label>
                                 <select name="securityHolderCategory" id="securityHolderCategory" class="form-control input-sm" element-modifier="inputValModifier"
+                                        ng-disabled="ctrl.particiantInfoDisabled"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.securityHolderCategory"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.securityHolderCategories | orderBy: 'value'"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <form-input model="ctrl.participantService.equityHolder.equityHolderInfo.securityHolderGroup" labeltext="SECURITY OWNER GROUP" name="securityHolderGroup" type="text"></form-input>
+                                <form-input model="ctrl.participantService.equityHolder.equityHolderInfo.securityHolderGroup" labeltext="SECURITY OWNER GROUP" name="securityHolderGroup" type="text"
+                                            disabled="ctrl.particiantInfoDisabled"
+                                            ></form-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="referenceField">REFERENCE FIELD</label>
                                 <input type="text" class="form-control input-sm" name="referenceField" id="referenceField" element-modifier="inputValModifier"
+                                       ng-disabled="ctrl.particiantInfoDisabled"
                                        ng-model="ctrl.participantService.equityHolder.referenceField" />
                                 <!--<form-input model="ctrl.participantService.equityHolder.firstName" labeltext="FIRST NAME" name="firstName" type="text" isrequired="ctrl.participantService.equityHolder.ownerName === ''"></form-input>-->
                             </div>
                         </div>
                     </div>
 
-                  <div class="row" ng-if="ctrl.isLongSharesEnabled()">
-                    <div class="col-sm-3 col-xs-6">
-                      <div class="form-group">
-                        <label class="control-label" for="isValidBrokerageAccount">VALID BROKERAGE ACCT</label>
-                        <input class="disabled form-control input-sm" disabled id="isValidBrokerageAccount"
-                               ng-value="ctrl.participantService.equityHolder.validBrokerageAccount | yesNo" type="text" />
-                      </div>
+                    <div class="row" ng-if="ctrl.isLongSharesEnabled()">
+                        <div class="col-sm-3 col-xs-6">
+                            <div class="form-group">
+                                <label class="control-label" for="isValidBrokerageAccount">VALID BROKERAGE ACCT</label>
+                                <input class="disabled form-control input-sm" disabled id="isValidBrokerageAccount"
+                                       ng-value="ctrl.participantService.equityHolder.validBrokerageAccount | yesNo" type="text" />
+                            </div>
+                        </div>
                     </div>
-                  </div>
 
+                </div>
+            </div>
+
+            <!-- Brokerage Information card -->
+            <div class="card card-default" ng-if="ctrl.isBrokerageInformationEnabled()">
+                <div class="card-heading">
+                    Brokerage Information
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <input id="prohibitOptionLongShares" ng-model="ctrl.participantService.equityHolder.participantAdvisor.accountActive" type="checkbox" />
+                                <label class="control-label" for="accountActive">Account Active</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="accountNumber">Account Number</label>
+                                <input type="text" class="form-control input-sm" name="accountNumber" id="accountNumber" ng-maxlength="50" ng-required="true" element-modifier="inputValModifier"
+                                       ng-model="ctrl.participantService.equityHolder.participantAdvisor.accountNumber" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="accountType">Account Type</label>
+                                <select name="accountType" id="accountType" class="form-control input-sm" element-modifier="inputValModifier"
+                                        ng-model="ctrl.participantService.equityHolder.participantAdvisor.accountTypeCode" ng-change="ctrl.ctSvc.register('accountTypeCode')"
+                                        ng-options="item.id as item.value for item in ctrl.participantService.options.accountType | orderBy: 'value'"></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="accountAssociation">Account Association</label>
+                                <select name="accountAssociation" id="accountAssociation" class="form-control input-sm" element-modifier="inputValModifier"
+                                        ng-model="ctrl.participantService.equityHolder.participantAdvisor.accountAssociationCode" ng-change="ctrl.ctSvc.register('accountAssociationCode')"
+                                        ng-options="item.id as item.value for item in ctrl.participantService.options.accountAssociation | orderBy: 'value'"></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <input id="w8OnFile" ng-model="ctrl.participantService.equityHolder.participantAdvisor.w8OnFile" type="checkbox" />
+                                <label class="control-label" for="w8OnFile">W-8 On File</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <input id="w9OnFile" ng-model="ctrl.participantService.equityHolder.participantAdvisor.w9OnFile" type="checkbox" />
+                                <label class="control-label" for="w9OnFile">W-9 On File</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <input id="sloaOnFile" ng-model="ctrl.participantService.equityHolder.participantAdvisor.sloaOnFile" type="checkbox" />
+                                <label class="control-label" for="sloaOnFile">SLOA On File</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <input id="onlineTradingAgreementOnFile" ng-model="ctrl.participantService.equityHolder.participantAdvisor.onlineTradingAgreementOnFile" type="checkbox" />
+                                <label class="control-label" for="onlineTradingAgreementOnFile">Online Trading Agreement On File</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="dateOpened">Date Opened</label>
+                                <date-picker-input input-id="dateOpened" input-name="dateOpened"
+                                                   date-model="ctrl.participantService.equityHolder.participantAdvisor.dateOpened"></date-picker-input>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="dateclosed">Date Closed</label>
+                                <date-picker-input input-id="dateClosed" input-name="dateClosed"
+                                                   date-model="ctrl.participantService.equityHolder.participantAdvisor.dateClosed"></date-picker-input>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="wireRoutingNumber">Wire Routing Number</label>
+                                <input type="text" class="form-control input-sm" name="wireRoutingNumber" id="wireRoutingNumber" ng-maxlength="25" element-modifier="inputValModifier"
+                                       ng-model="ctrl.participantService.equityHolder.participantAdvisor.wireRoutingNumber" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="defaultFixBroker">Default FIX Broker</label>
+                                <input type="text" class="form-control input-sm" name="defaultFixBroker" id="defaultFixBroker" element-modifier="inputValModifier" disabled
+                                       ng-model="ctrl.participantService.equityHolder.participantAdvisor.defaultFixBroker" />
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- employment status card -->
             <div class="card card-default">
-                <div class="card-heading">
-                    Status
-                    <div class="col-sm-3 pull-right text-right" ng-if="!ctrl.participantService.isnewppt">
-                        <button class="btn btn-primary" ng-click="ctrl.runTerminationPreview(ctrl.participantService.equityHolder.equityHolderCompanyInfo.status !== 'Terminated')">
-                            {{ctrl.participantService.statusReportButtonLabel}}
-                        </button>
+                    <div class="card-heading">
+                        Status
+                        <div class="col-sm-3 pull-right text-right" ng-if="!ctrl.participantService.isnewppt">
+                            <button class="btn btn-primary" ng-click="ctrl.runTerminationPreview(ctrl.participantService.equityHolder.equityHolderCompanyInfo.status !== 'Terminated')" ng-disabled="ctrl.particiantInfoDisabled">
+                                {{ctrl.participantService.statusReportButtonLabel}}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <!-- COMPENSATION SOURCE -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="compensationSource">COMPENSATION SOURCE</label>
+                                    <select name="compensationSource" id="compensationSource" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-disabled="ctrl.particiantInfoDisabled"
+                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.compensationSource" ng-change="ctrl.ctSvc.register('compensationSource')"
+                                            ng-options="item.value as item.value for item in ctrl.participantService.options.compensationSources | orderBy: 'value'"></select>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
+                                    <label class="control-label" for="compensationSourceAsOf">SAVE AS OF</label>
+                                    <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="compensationSourceHistory" ng-click="ctrl.compensationSourceHistory()" title="View History" tooltip></span>
+                                    <date-picker-input input-id="compensationSourceAsOf" input-name="compensationSourceAsOf" is-required="ctrl.ctSvc.compensationSourceChanged"
+                                                       is-disabled="ctrl.particiantInfoDisabled"
+                                                       date-model="ctrl.participantService.equityHolder.equityHolderInfo.compensationSourceAsOf"></date-picker-input>
+                                </div>
+                            </div>
+
+                            <!-- STATUS -->
+                            <div class="col-sm-3" ng-if="!ctrl.participantService.isnewppt">
+                                <div class="form form-group">
+                                    <label class="control-label" for="status">STATUS</label>
+                                    <select name="status" id="status" class="form-control input-sm" element-modifier="inputValModifier" ng-change="ctrl.updateTermDates();ctrl.ctSvc.register('status')"
+                                            ng-disabled="ctrl.particiantInfoDisabled"
+                                            ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status"
+                                            ng-options="item.value as item.value for item in ctrl.participantService.options.statuses | orderBy: 'value'"></select>
+
+                                </div>
+                            </div>
+                            <div class="col-sm-3" ng-if="!ctrl.participantService.isnewppt && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status !== 'Terminated'">
+                                <div class="form form-group">
+                                    <label class="control-label" for="statusAsOf">HIRE DATE</label>
+                                    <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-click="ctrl.statusHistory()" title="View History" tooltip></span>
+                                    <date-picker-input input-id="statusAsOf" input-name="statusAsOf" is-required="true"
+                                                       is-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && ctrl.participantService.neverBeTerminated || ctrl.particiantInfoDisabled"
+                                                       date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf"></date-picker-input>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3" ng-if="!ctrl.participantService.isnewppt && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status === 'Terminated'">
+                                <div class="form form-group">
+                                    <label class="control-label" for="statusAsOf">TERMINATION DATE</label>
+                                    <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-click="ctrl.statusHistory()" title="View History" tooltip></span>
+                                    <date-picker-input input-id="statusAsOf" input-name="statusAsOf" is-required="true"
+                                                       is-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && ctrl.participantService.neverBeTerminated || ctrl.particiantInfoDisabled"
+                                                       date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf"></date-picker-input>
+                                </div>
+                            </div>
+
+
+
+
+                            <!-- HIRED ON -->
+                            <div class="col-sm-3" ng-show="ctrl.participantService.isnewppt">
+                                <div class="form form-group">
+                                    <label class="control-label" for="hireDate">HIRED ON</label>
+                                    <date-picker-input input-id="hireDate" input-name="hireDate" is-required="ctrl.participantService.isnewppt"
+                                                        is-disabled="ctrl.particiantInfoDisabled"
+                                                       date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.hireDate"></date-picker-input>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <!-- CITIZENSHIP -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="citizenship">CITIZENSHIP</label>
+                                    <select name="citizenship" id="citizenship" class="form-control input-sm" element-modifier="inputValModifier"
+                                             ng-disabled="ctrl.particiantInfoDisabled"
+                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.citizenship" ng-change="ctrl.ctSvc.register('citizenship')"
+                                            ng-options="item.value as item.value for item in ctrl.participantService.options.citizenship | orderBy: 'value'"></select>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
+                                    <label class="control-label" for="citizenshipAsOf">SAVE AS OF</label>
+                                    <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="citizenshipHistory" ng-click="ctrl.citizenshipHistory()" title="View History" tooltip></span>
+                                    <date-picker-input input-id="citizenshipAsOf" input-name="citizenshipAsOf" is-required="ctrl.ctSvc.citizenshipChanged"
+                                                       is-disabled="ctrl.particiantInfoDisabled"
+                                                       date-model="ctrl.participantService.equityHolder.equityHolderInfo.citizenshipAsOf"></date-picker-input>
+                                </div>
+                            </div>
+                            <!-- TERMINATION TYPE -->
+                            <div class="col-sm-3">
+                                <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
+                                    <label class="control-label" for="terminationType">TERMINATION REASON</label>
+                                    <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="terminationTypeHistory" ng-click="ctrl.terminationTypeHistory()" title="View History" tooltip></span>
+                                    <select name="terminationType" id="terminationType" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.terminationType" ng-change="ctrl.ctSvc.register('terminationType')"
+                                            ng-options="item.value as item.value for item in ctrl.participantService.options.terminationTypes | orderBy: 'value'"
+                                            ng-required="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status == 'Terminated'"
+                                            ng-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status != 'Terminated'" || ctrl.particiantInfoDisabled"></select>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <!-- EXERCISE TAX TREATMENT -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="exerciseTaxTreatment">EXERCISE TAX TREATMENT</label>
+                                    <select name="exerciseTaxTreatment" id="exerciseTaxTreatment" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatment" ng-change="ctrl.ctSvc.register('exerciseTaxTreatment')"
+                                            ng-disabled="ctrl.particiantInfoDisabled"
+                                            ng-options="item.value as item.value for item in ctrl.participantService.options.exerciseTaxTreatments | orderBy: 'value'"></select>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
+                                    <label class="control-label" for="exerciseTaxTreatmentAsOf">SAVE AS OF</label>
+                                    <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="exerciseTaxTreatmentHistory" ng-click="ctrl.exerciseTaxTreatmentHistory()" title="View History" tooltip></span>
+                                    <date-picker-input input-id="exerciseTaxTreatmentAsOf" input-name="exerciseTaxTreatmentAsOf" is-required="ctrl.ctSvc.exerciseTaxTreatmentChanged"
+                                                       is-disabled="ctrl.particiantInfoDisabled"
+                                                       date-model="ctrl.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatmentAsOf"></date-picker-input>
+                                </div>
+                            </div>
+                            <!-- RELATIONSHIP -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="relationship">RELATIONSHIP</label>
+                                    <select name="relationship" id="relationship" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-disabled="ctrl.particiantInfoDisabled"
+                                            ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationship" ng-change="ctrl.ctSvc.register('relationship')"
+                                            ng-options="item.value as item.value for item in ctrl.participantService.options.relationships | orderBy: 'value'"></select>
+
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
+                                    <label class="control-label" for="relationshipAsOf">SAVE AS OF</label>
+                                    <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="relationshipHistory" ng-click="ctrl.relationshipHistory()" title="View History" tooltip></span>
+                                    <date-picker-input input-id="relationshipAsOf" input-name="relationshipAsOf" is-required="ctrl.ctSvc.relationshipChanged"
+                                                        is-disabled="ctrl.particiantInfoDisabled"
+                                                       date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf"></date-picker-input>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <!-- HOME COUNTRY -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="homeCountry">HOME COUNTRY</label>
+                                    <select name="homeCountry" id="homeCountry" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-disabled="ctrl.particiantInfoDisabled"
+                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.homeCountry" ng-change="ctrl.ctSvc.register('homeCountry')"
+                                            ng-options="item.value as item.value for item in ctrl.participantService.options.homeCountries | orderBy: 'value'"></select>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
+                                    <label class="control-label" for="homeCountryAsOf">SAVE AS OF</label>
+                                    <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="homeCountryHistory" ng-click="ctrl.homeCountryHistory()" title="View History" tooltip></span>
+                                    <date-picker-input input-id="homeCountryAsOf" input-name="homeCountryAsOf" is-required="ctrl.ctSvc.homeCountryChanged"
+                                                       is-disabled="ctrl.particiantInfoDisabled"
+                                                       date-model="ctrl.participantService.equityHolder.equityHolderInfo.homeCountryAsOf"></date-picker-input>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <!-- HOST COUNTRY -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="hostCountry">HOST COUNTRY</label>
+                                    <select name="hostCountry" id="hostCountry" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-disabled="ctrl.particiantInfoDisabled"
+                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.hostCountry" ng-change="ctrl.ctSvc.register('hostCountry')"
+                                            ng-options="item.value as item.value for item in ctrl.participantService.options.hostCountries | orderBy: 'value'"></select>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
+                                    <label class="control-label" for="hostCountryAsOf">SAVE AS OF</label>
+                                    <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="hostCountryHistory" ng-click="ctrl.hostCountryHistory()" title="View History" tooltip></span>
+                                    <date-picker-input input-id="hostCountryAsOf" input-name="hostCountryAsOf" is-required="ctrl.ctSvc.hostCountryChanged"
+                                                       is-disabled="ctrl.particiantInfoDisabled"
+                                                       date-model="ctrl.participantService.equityHolder.equityHolderInfo.hostCountryAsOf"></date-picker-input>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- EXPATRIATE TAX STATUS -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="expatriateTaxStatus">EXPATRIATE TAX STATUS</label>
+                                    <select name="expatriateTaxStatus" id="expatriateTaxStatus" class="form-control input-sm" element-modifier="inputValModifier"
+                                             ng-disabled="ctrl.particiantInfoDisabled"
+                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatus" ng-change="ctrl.ctSvc.register('expatriateTaxStatus')"
+                                            ng-options="item.value as item.value for item in ctrl.participantService.options.expatriateTaxStatuses | orderBy: 'value'"></select>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
+                                    <label class="control-label" for="expatriateTaxStatusAsOf">SAVE AS OF</label>
+                                    <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="expatriateTaxStatusHistory" ng-click="ctrl.expatriateTaxStatusHistory()" title="View History" tooltip></span>
+                                    <date-picker-input input-id="expatriateTaxStatusAsOf" input-name="expatriateTaxStatusAsOf" is-required="ctrl.ctSvc.expatriateTaxStatusChanged"
+                                                        is-disabled="ctrl.particiantInfoDisabled"
+                                                       date-model="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf"></date-picker-input>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- ANNUAL SALARY -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="annualSalaryAsOf">ANNUAL SALARY</label>
+                                    <input type="text" class="form-control input-sm" name="annualSalary" element-modifier="inputValModifier" ng-change="ctrl.ctSvc.register('annualSalary')"
+                                           ng-disabled="ctrl.particiantInfoDisabled"
+                                           ng-model="ctrl.participantService.equityHolder.equityHolderInfo.annualSalary" id="annualSalary" format-numbers />
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
+                                    <label class="control-label" for="annualSalaryAsOf">SAVE AS OF</label>
+                                    <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="annualSalaryHistory" ng-click="ctrl.annualSalaryHistory()" title="View History" tooltip></span>
+                                    <date-picker-input input-id="annualSalaryAsOf" input-name="annualSalaryAsOf" is-required="ctrl.ctSvc.annualSalaryChanged"
+                                                       is-disabled="ctrl.particiantInfoDisabled"
+                                                       date-model="ctrl.participantService.equityHolder.equityHolderInfo.annualSalaryAsOf"></date-picker-input>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="row">
+                            <label></label>
+                        </div>
+
+                        <div class="row">
+                            <label></label>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-11">
+                                <div class="form form-group">
+                                    <label class="control-label" for="comments">COMMENTS</label>
+                                    <textarea class="form-control" id="comments" ng-model="ctrl.participantService.equityHolder.comments" rows="10"
+                                              ng-disabled="ctrl.particiantInfoDisabled"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
-                <div class="card-body">
-
-                    <div class="row">
-                        <!-- COMPENSATION SOURCE -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="compensationSource">COMPENSATION SOURCE</label>
-                                <select name="compensationSource" id="compensationSource" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-model="ctrl.participantService.equityHolder.equityHolderInfo.compensationSource" ng-change="ctrl.ctSvc.register('compensationSource')"
-                                        ng-options="item.value as item.value for item in ctrl.participantService.options.compensationSources | orderBy: 'value'"></select>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
-                                <label class="control-label" for="compensationSourceAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="compensationSourceHistory" ng-click="ctrl.compensationSourceHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="compensationSourceAsOf" input-name="compensationSourceAsOf" is-required="ctrl.ctSvc.compensationSourceChanged"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderInfo.compensationSourceAsOf"></date-picker-input>
-                            </div>
-                        </div>
-
-                        <!-- STATUS -->
-                        <div class="col-sm-3" ng-if="!ctrl.participantService.isnewppt">
-                            <div class="form form-group">
-                                <label class="control-label" for="status">STATUS</label>
-                                <select name="status" id="status" class="form-control input-sm" element-modifier="inputValModifier" ng-change="ctrl.updateTermDates();ctrl.ctSvc.register('status')"
-                                        ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status"
-                                        ng-options="item.value as item.value for item in ctrl.participantService.options.statuses | orderBy: 'value'"></select>
-
-                            </div>
-                        </div>
-                        <div class="col-sm-3" ng-if="!ctrl.participantService.isnewppt && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status !== 'Terminated'">
-                            <div class="form form-group">
-                                <label class="control-label" for="statusAsOf">HIRE DATE</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-click="ctrl.statusHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="statusAsOf" input-name="statusAsOf" is-required="true"
-                                                   is-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && ctrl.participantService.neverBeTerminated"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf"></date-picker-input>
-                            </div>
-                        </div>
-
-                        <div class="col-sm-3" ng-if="!ctrl.participantService.isnewppt && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status === 'Terminated'">
-                            <div class="form form-group">
-                                <label class="control-label" for="statusAsOf">TERMINATION DATE</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-click="ctrl.statusHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="statusAsOf" input-name="statusAsOf" is-required="true"
-                                                   is-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && ctrl.participantService.neverBeTerminated"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf"></date-picker-input>
-                            </div>
-                        </div>
-
-
-
-
-                        <!-- HIRED ON -->
-                        <div class="col-sm-3" ng-show="ctrl.participantService.isnewppt">
-                            <div class="form form-group">
-                                <label class="control-label" for="hireDate">HIRED ON</label>
-                                <date-picker-input input-id="hireDate" input-name="hireDate" is-required="ctrl.participantService.isnewppt"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.hireDate"></date-picker-input>
-                            </div>
-                        </div>
-
+                <div class="card card-default" ng-if="ctrl.participantService.equityHolder.equityHolderBrokerData && ctrl.participantService.equityHolder.equityHolderBrokerData.userCodes.length > 0">
+                    <div class="card-heading">
+                        Participant Level User Defined Fields
                     </div>
-
-                    <div class="row">
-                        <!-- CITIZENSHIP -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="citizenship">CITIZENSHIP</label>
-                                <select name="citizenship" id="citizenship" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-model="ctrl.participantService.equityHolder.equityHolderInfo.citizenship" ng-change="ctrl.ctSvc.register('citizenship')"
-                                        ng-options="item.value as item.value for item in ctrl.participantService.options.citizenship | orderBy: 'value'"></select>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
-                                <label class="control-label" for="citizenshipAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="citizenshipHistory" ng-click="ctrl.citizenshipHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="citizenshipAsOf" input-name="citizenshipAsOf" is-required="ctrl.ctSvc.citizenshipChanged"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderInfo.citizenshipAsOf"></date-picker-input>
-                            </div>
-                        </div>
-                        <!-- TERMINATION TYPE -->
-                        <div class="col-sm-3">
-                            <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
-                                <label class="control-label" for="terminationType">TERMINATION REASON</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="terminationTypeHistory" ng-click="ctrl.terminationTypeHistory()" title="View History" tooltip></span>
-                                <select name="terminationType" id="terminationType" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.terminationType" ng-change="ctrl.ctSvc.register('terminationType')"
-                                        ng-options="item.value as item.value for item in ctrl.participantService.options.terminationTypes | orderBy: 'value'"
-                                        ng-required="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status == 'Terminated'"
-                                        ng-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status != 'Terminated'"></select>
-
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="row">
-                        <!-- EXERCISE TAX TREATMENT -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="exerciseTaxTreatment">EXERCISE TAX TREATMENT</label>
-                                <select name="exerciseTaxTreatment" id="exerciseTaxTreatment" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-model="ctrl.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatment" ng-change="ctrl.ctSvc.register('exerciseTaxTreatment')"
-                                        ng-options="item.value as item.value for item in ctrl.participantService.options.exerciseTaxTreatments | orderBy: 'value'"></select>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
-                                <label class="control-label" for="exerciseTaxTreatmentAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="exerciseTaxTreatmentHistory" ng-click="ctrl.exerciseTaxTreatmentHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="exerciseTaxTreatmentAsOf" input-name="exerciseTaxTreatmentAsOf" is-required="ctrl.ctSvc.exerciseTaxTreatmentChanged"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatmentAsOf"></date-picker-input>
-                            </div>
-                        </div>
-                        <!-- RELATIONSHIP -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="relationship">RELATIONSHIP</label>
-                                <select name="relationship" id="relationship" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationship" ng-change="ctrl.ctSvc.register('relationship')"
-                                        ng-options="item.value as item.value for item in ctrl.participantService.options.relationships | orderBy: 'value'"></select>
-
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
-                                <label class="control-label" for="relationshipAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="relationshipHistory" ng-click="ctrl.relationshipHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="relationshipAsOf" input-name="relationshipAsOf" is-required="ctrl.ctSvc.relationshipChanged"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf"></date-picker-input>
-                            </div>
-                        </div>
-                       
-                    </div>
-
-                    <div class="row">
-                        <!-- HOME COUNTRY -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="homeCountry">HOME COUNTRY</label>
-                                <select name="homeCountry" id="homeCountry" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-model="ctrl.participantService.equityHolder.equityHolderInfo.homeCountry" ng-change="ctrl.ctSvc.register('homeCountry')"
-                                        ng-options="item.value as item.value for item in ctrl.participantService.options.homeCountries | orderBy: 'value'"></select>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
-                                <label class="control-label" for="homeCountryAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="homeCountryHistory" ng-click="ctrl.homeCountryHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="homeCountryAsOf" input-name="homeCountryAsOf" is-required="ctrl.ctSvc.homeCountryChanged"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderInfo.homeCountryAsOf"></date-picker-input>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="row">
-                        <!-- HOST COUNTRY -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="hostCountry">HOST COUNTRY</label>
-                                <select name="hostCountry" id="hostCountry" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-model="ctrl.participantService.equityHolder.equityHolderInfo.hostCountry" ng-change="ctrl.ctSvc.register('hostCountry')"
-                                        ng-options="item.value as item.value for item in ctrl.participantService.options.hostCountries | orderBy: 'value'"></select>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
-                                <label class="control-label" for="hostCountryAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="hostCountryHistory" ng-click="ctrl.hostCountryHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="hostCountryAsOf" input-name="hostCountryAsOf" is-required="ctrl.ctSvc.hostCountryChanged"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderInfo.hostCountryAsOf"></date-picker-input>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <!-- EXPATRIATE TAX STATUS -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="expatriateTaxStatus">EXPATRIATE TAX STATUS</label>
-                                <select name="expatriateTaxStatus" id="expatriateTaxStatus" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-model="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatus" ng-change="ctrl.ctSvc.register('expatriateTaxStatus')"
-                                        ng-options="item.value as item.value for item in ctrl.participantService.options.expatriateTaxStatuses | orderBy: 'value'"></select>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
-                                <label class="control-label" for="expatriateTaxStatusAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="expatriateTaxStatusHistory" ng-click="ctrl.expatriateTaxStatusHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="expatriateTaxStatusAsOf" input-name="expatriateTaxStatusAsOf" is-required="ctrl.ctSvc.expatriateTaxStatusChanged"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf"></date-picker-input>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <!-- ANNUAL SALARY -->
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="annualSalaryAsOf">ANNUAL SALARY</label>
-                                <input type="text" class="form-control input-sm" name="annualSalary" element-modifier="inputValModifier" ng-change="ctrl.ctSvc.register('annualSalary')"
-                                       ng-model="ctrl.participantService.equityHolder.equityHolderInfo.annualSalary" id="annualSalary" format-numbers/>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
-                                <label class="control-label" for="annualSalaryAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="annualSalaryHistory" ng-click="ctrl.annualSalaryHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="annualSalaryAsOf" input-name="annualSalaryAsOf" is-required="ctrl.ctSvc.annualSalaryChanged"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderInfo.annualSalaryAsOf"></date-picker-input>
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <div class="row">
-                        <label></label>
-                    </div>
-
-                    <div class="row">
-                        <label></label>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-sm-11">
-                            <div class="form form-group">
-                                <label class="control-label" for="comments">COMMENTS</label>
-                                <textarea class="form-control" id="comments" ng-model="ctrl.participantService.equityHolder.comments" rows="10"></textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-            <div class="card card-default" ng-if="ctrl.participantService.equityHolder.equityHolderBrokerData && ctrl.participantService.equityHolder.equityHolderBrokerData.userCodes.length > 0">
-                <div class="card-heading">
-                  Participant Level User Defined Fields
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div ng-repeat="userCode in ctrl.participantService.equityHolder.equityHolderBrokerData.userCodes track by $index">
-                            <div class="clearfix" ng-if="$index % 3 == 0"></div>
-                              <div class="col-sm-4">
-                                  <div class="form form-group" ng-if="userCode.controlType === 'text'">
-                                      <label class="control-label" for="userCode.objectKey-{{$index}}">{{userCode.objectValue}}</label>
-                                      <input class="form-control input-sm" type="text" id="userCode.objectKey-{{$index}}" maxlength="250" ng-model="userCode.valueFromCode" ng-required="userCode.isRequired" element-modifier="inputValModifier">
-                                  </div>
-                                  <div class="form form-group" ng-if="userCode.controlType === 'checkbox'">
-                                      <label>&nbsp;</label>
-                                      <div class="checkbox checkbox-primary">
-                                          <input type="checkbox" id="userCode.objectKey-{{$index}}" ng-model="userCode.checkboxValueFromCode">
-                                          <label class="control-label" for="userCode.objectKey-{{$index}}">{{userCode.objectValue}}</label>
-                                      </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div ng-repeat="userCode in ctrl.participantService.equityHolder.equityHolderBrokerData.userCodes track by $index">
+                                <div class="clearfix" ng-if="$index % 3 == 0"></div>
+                                <div class="col-sm-4">
+                                    <div class="form form-group" ng-if="userCode.controlType === 'text'">
+                                        <label class="control-label" for="userCode.objectKey-{{$index}}">{{userCode.objectValue}}</label>
+                                        <input class="form-control input-sm" type="text" id="userCode.objectKey-{{$index}}" maxlength="250" ng-model="userCode.valueFromCode" ng-required="userCode.isRequired" element-modifier="inputValModifier"
+                                               ng-disabled="ctrl.particiantInfoDisabled">
+                                    </div>
+                                    <div class="form form-group" ng-if="userCode.controlType === 'checkbox'">
+                                        <label>&nbsp;</label>
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="userCode.objectKey-{{$index}}" ng-model="userCode.checkboxValueFromCode"
+                                                   ng-disabled="ctrl.particiantInfoDisabled">
+                                            <label class="control-label" for="userCode.objectKey-{{$index}}">{{userCode.objectValue}}</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="card card-default" ng-if="ctrl.isLongSharesEnabled()">
-              <div class="card-heading">Long Shares</div>
-              <div class="card-body">
-                <div class="row">
-                  <div class="col-sm-12">
-                    <div class="form form-group">
-                      <div class="checkbox checkbox-primary">
-                        <input id="prohibitEsppLongShares" ng-model="ctrl.participantService.equityHolder.prohibitEsppLongShares" type="checkbox" />
-                        <label class="control-label" for="prohibitEsppLongShares">Prohibit ESPP Long Share Creation</label>
-                      </div>
+                <div class="card card-default" ng-if="ctrl.isLongSharesEnabled()">
+                    <div class="card-heading">Long Shares</div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form form-group">
+                                    <div class="checkbox checkbox-primary">
+                                        <input id="prohibitEsppLongShares" ng-model="ctrl.participantService.equityHolder.prohibitEsppLongShares" type="checkbox" ng-disabled="ctrl.particiantInfoDisabled"/>
+                                        <label class="control-label" for="prohibitEsppLongShares">Prohibit ESPP Long Share Creation</label>
+                                    </div>
+                                </div>
+                                <div class="form form-group">
+                                    <div class="checkbox checkbox-primary">
+                                        <input id="prohibitRsLongShares" ng-model="ctrl.participantService.equityHolder.prohibitRsLongShares" type="checkbox" ng-disabled="ctrl.particiantInfoDisabled" />
+                                        <label class="control-label" for="prohibitRsLongShares">Prohibit RS Long Share Creation</label>
+                                    </div>
+                                </div>
+                                <div class="form form-group">
+                                    <div class="checkbox checkbox-primary">
+                                        <input id="prohibitOptionLongShares" ng-model="ctrl.participantService.equityHolder.prohibitOptionLongShares" type="checkbox" ng-disabled="ctrl.particiantInfoDisabled"/>
+                                        <label class="control-label" for="prohibitOptionLongShares">Prohibit Option Long Share Creation</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="form form-group">
-                      <div class="checkbox checkbox-primary">
-                        <input id="prohibitRsLongShares" ng-model="ctrl.participantService.equityHolder.prohibitRsLongShares" type="checkbox" />
-                        <label class="control-label" for="prohibitRsLongShares">Prohibit RS Long Share Creation</label>
-                      </div>
-                    </div>
-                    <div class="form form-group">
-                      <div class="checkbox checkbox-primary">
-                        <input id="prohibitOptionLongShares" ng-model="ctrl.participantService.equityHolder.prohibitOptionLongShares" type="checkbox" />
-                        <label class="control-label" for="prohibitOptionLongShares">Prohibit Option Long Share Creation</label>
-                      </div>
-                    </div>
-                  </div>
                 </div>
-              </div>
-            </div>
 
+            </div>
+            </div>
         </div>
-    </div>
-</div>

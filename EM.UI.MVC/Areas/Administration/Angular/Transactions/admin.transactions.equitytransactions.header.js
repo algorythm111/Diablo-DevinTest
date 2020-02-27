@@ -164,6 +164,10 @@
         // and 'Save as Settled' actions for exercises "safe for readonly"
         var isAdvisorRole = !isNaN(+$localStorage.userProfileLocal.roleId) &&
             +$localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor;
+        // isReadWriteSecurityLevel considers the current security level of the user & role
+        // if true, the security level of the user and role combo is 2 or greater
+        var isReadWriteSecurityLevel = !isNaN(+$localStorage.userProfileLocal.securityLevel) &&
+            +$localStorage.userProfileLocal.securityLevel > 1;
 
         if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent') {
             // init rs event detail
@@ -230,12 +234,12 @@
                 {
                     displayName: 'SAVE',
                     action: vm.save,
-                    safeForReadOnly: isAdvisorRole
+                    safeForReadOnly: isAdvisorRole && isReadWriteSecurityLevel
                 },
                 {
                     displayName: 'SAVE AND EXIT',
                     action: vm.saveAndExit,
-                    safeForReadOnly: isAdvisorRole
+                    safeForReadOnly: isAdvisorRole && isReadWriteSecurityLevel
                 },
                 {
                     displayName: 'EXIT WITHOUT SAVING',
@@ -252,19 +256,19 @@
                 {
                     displayName: 'RECALCULATE AND SAVE',
                     action: vm.recalculateAndSave,
-                    safeForReadOnly: isAdvisorRole,
-                    disabled: !isAdvisorRole
+                    safeForReadOnly: isAdvisorRole && isReadWriteSecurityLevel,
+                    disabled: true
                 },
                 {
                     displayName: 'SAVE AS TRANSACTED',
                     action: vm.revertToTransacted,
-                    safeForReadOnly: isAdvisorRole,
+                    safeForReadOnly: isAdvisorRole && isReadWriteSecurityLevel,
                     disabled: true
                 },
                 {
                     displayName: 'SAVE AS SETTLED',
                     action: vm.saveAsSettled,
-                    safeForReadOnly: isAdvisorRole,
+                    safeForReadOnly: isAdvisorRole && isReadWriteSecurityLevel,
                     disabled: true
                 },
                 {
