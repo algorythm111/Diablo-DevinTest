@@ -3,7 +3,7 @@
     angular.module('admin.transactions').controller('adminTransactionsListController', ctrlFn);
     ctrlFn.$inject = [
         "transactionSvc", "transactionsGatewaySvc", "$state", "$stateParams", "$q", "deleteService", "uiAlertsService",
-        "$confirm", "$scope", "$sessionStorage", "$window", "$timeout", "$localStorage"
+        "$confirm", "$scope", "$sessionStorage", "$window", "$timeout", "$localStorage", "roleEnum"
     ];
 
     function ctrlFn(transactionSvc,
@@ -18,7 +18,8 @@
         $sessionStorage,
         $window,
         $timeout,
-        $localStorage) {
+        $localStorage,
+        roleEnum) {
 
         uiAlertsService.clearAlerts();
 
@@ -188,10 +189,20 @@
             window.location.href = "/em/Administration/Grants/ViewProcessEvents#/Performance";
         }
 
-
         vm.viewRelatedParticipant = function () {
             window.location.href = '/em/Administration/Participants/Detail/' + vm.selectedTransactions[0].equityHolder.id;
         }
+
+        // isAdvisorRole is a boolean flag that will only be true if the current user's role is
+        // 'Advisor'. the flag is used to make the 'New Option Exercise' action "safe for readonly";
+        // i.e. allow users in the Advisor role to create new option exercises. 
+        var isAdvisorRole = !isNaN(+$localStorage.userProfileLocal.roleId) &&
+            +$localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor;
+        // isReadWriteSecurityLevel considers the current security level of the user & role
+        // if true, the security level of the user and role combo is 2 or greater
+        var isReadWriteSecurityLevel = !isNaN(+$localStorage.userProfileLocal.securityLevel) &&
+            +$localStorage.userProfileLocal.securityLevel > 1;
+
         vm.actionList = [
             {
                 displayName: 'Delete Selected',
@@ -202,7 +213,7 @@
             {
                 displayName: 'New Option Exercise',
                 action: vm.newTransaction,
-                safeForReadOnly: false
+                safeForReadOnly: isAdvisorRole && isReadWriteSecurityLevel
             },
             {
                 displayName: "New RS Event",

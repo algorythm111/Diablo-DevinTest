@@ -9,7 +9,8 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label for="taxyear">Tax Year</label>
-                                <input id="taxyear" ng-model="ctrl.taxWithholding.taxYear" class="form-control input-sm" type="number" min="1900" element-modifier="inputValModifier"/>
+                                <input id="taxyear" ng-model="ctrl.taxWithholding.taxYear" 
+                                       class="form-control input-sm" type="number" min="1900" element-modifier="inputValModifier"/>
                             </div>
                         </div>
 
@@ -53,7 +54,7 @@
                     <hr/>
 
                     <!-- fair value override grid list -->
-                    <ppt-sub-list options="ctrl.gridOptions" selectionrowheaderwidth="80" enablerowselection="true"
+                    <ppt-sub-list options="ctrl.gridOptions" selectionrowheaderwidth="80" enablerowselection="true" 
                                 enableselectall="true" selectedrows="ctrl.selectedTaxWithholding" savechanges="ctrl.saveChangesFn"></ppt-sub-list>
                 
                 </div>

@@ -3,9 +3,9 @@
         .service("participantSvc", svcFn);
 
     //Injection notation needed for proper minification
-    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q"];
+    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum"];
 
-    function svcFn(participantGatewaySvc, gatewaySvc, $q) {
+    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum ) {
         var me = this;
         me.participantGateway = participantGatewaySvc;
 
@@ -69,6 +69,11 @@
             return getParticipantPromise;
         }
 
+        me.getParticipantAdvisor = function (equityHolderId) {
+            var getParticipantAdvisorPromise = me.participantGateway.getParticipantAdvisor(equityHolderId);
+            return getParticipantAdvisorPromise;
+        }
+
         me.bulkUpdate = function(dto) {
             var bulkUpdatePromise = me.participantGateway.bulkUpdate(dto);
             return bulkUpdatePromise;
@@ -116,6 +121,11 @@
 
         me.saveCompensationEntry = function(compensation) {
             var savePromise = me.participantGateway.saveCompensationEntry(me.equityHolderId, compensation);
+            return savePromise;
+        }
+
+        me.saveBrokerageInformation = function (participantAdvisor) {
+            var savePromise = me.participantGateway.saveBrokerageInformation(me.equityHolderId, participantAdvisor);
             return savePromise;
         }
 
@@ -328,6 +338,7 @@
                         me.equityHolder.equityHolderCompanyInfo.isDirectorAsOf = asOf;
                     });
                 });
+               
 
             });
             return getEquityHolderPromise;
@@ -341,6 +352,27 @@
                 tempComp = result2.data;
             });
             return compensationPromise;
+        }
+
+        var tempParticipantAdvisor = [];
+        var initializeBrokerageInformation = function () {
+            if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
+                var ParticipantAdvisorPromise = me.getParticipantAdvisor(me.equityHolderId);
+                ParticipantAdvisorPromise.then(function (result3) {
+                    if (result3.id != 0) {
+                        var dateOpenedasOf = new Date(result3.dateOpened);
+                        var dateClosedasof = new Date(result3.dateClosed);
+                        tempParticipantAdvisor = result3;
+                        tempParticipantAdvisor.dateOpened = dateOpenedasOf;
+                        tempParticipantAdvisor.dateClosed = dateClosedasof;
+                    }
+                    else {
+                        tempParticipantAdvisor = result3;
+                    }
+                    
+                });
+                return ParticipantAdvisorPromise;
+            }
         }
 
         var tempTaxWithholdings = [];
@@ -380,6 +412,18 @@
                 me.options.securityHolderCategories = gatewaySvc.propToArray(result.securityHolderCategories);
                 me.options.relationships = gatewaySvc.propToArray(result.relationships);
                 me.options.statuses = gatewaySvc.propToArray(result.statuses);
+                me.options.accountType = gatewaySvc.propToArray(result.accountType).map(function (a) {
+                    if (typeof a.id === "string") {
+                        a.id = a.id.toUpperCase();
+                        return a;
+                    }
+                });
+                me.options.accountAssociation = gatewaySvc.propToArray(result.accountAssociation).map(function (a) {
+                    if (typeof a.id === "string") {
+                        a.id = a.id.charAt(0).toUpperCase() + a.id.slice(1);
+                        return a;
+                    }
+                });
 
 
                 me.options.citizenship.unshift({ id: 0, value: "" });
@@ -441,19 +485,22 @@
         var initializeData = function () {
 
             var deferredValue = $q.defer();
-            var promise1 = initializeEquityHolder();
-            var promise2 = initializeOptions();
-            var promise3 = initializeTaxItemOptions();
-            var promise4 = initializeCompensation();
-            var promise5 = initializeWithholdings();
-            var promise6 = initializeContactOptions();
+            var equityholderpromise = initializeEquityHolder();
+            var brokerinformationpromise = initializeBrokerageInformation();
+            var optionspromise = initializeOptions();
+            var taxitemoptionspromise = initializeTaxItemOptions();
+            var compensationpromise = initializeCompensation();
+            var withholdingpromise = initializeWithholdings();
+            var contactoptionspromise = initializeContactOptions();
+            
 
             // everything in here will run after all data loads have finished
-            $q.all([promise1, promise2, promise3, promise4, promise5, promise6]).then(function () {
+            $q.all([equityholderpromise, brokerinformationpromise, optionspromise, taxitemoptionspromise, compensationpromise, withholdingpromise, contactoptionspromise]).then(function () {
                 // done!
 
                 me.equityHolder.taxWithholdings = tempTaxWithholdings;
                 me.equityHolder.compensationHistory = tempComp;
+                me.equityHolder.participantAdvisor = tempParticipantAdvisor;
                 me.updateDropdownsBasedOnSelection();
                 me.updateWorkAddressDropdowns();
                 me.isInitialized.initialized = true;
@@ -631,7 +678,9 @@
                 addressCountries: [],
                 workAddressStates: [],
                 workAddressDistricts: [],
-                workAddressCountries: []
+                workAddressCountries: [],
+                accountType: [],
+                accountAssociation: []
             };
         }
 
@@ -717,6 +766,24 @@
                     isDirector: false,
                     suspendAwardVestUponTerm: false,
                     ownershipPercent : 0
+                },
+                participantAdvisor: {
+                    accountActive: false,
+                    accountAssociationCode: 'X',
+                    accountNumber: '',
+                    accountTypeCode: 'X',
+                    advisorId: 0,
+                    brokerId: 0,
+                    equityHolderId: 0,
+                    onlineTradingAgreementOnFile: false,
+                    sloaOnFile: false,
+                    w8OnFile: false,
+                    w9OnFile: false,                    
+                    dateOpened: null,
+                    dateClosed: null,
+                    wireRoutingNumber: '',
+                    defaultFixBroker: '',
+                    
                 }
             };
         }

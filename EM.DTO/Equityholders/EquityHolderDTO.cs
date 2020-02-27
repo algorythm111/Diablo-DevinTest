@@ -36,6 +36,7 @@ namespace EM.DTO.Equityholders
 
         public AddressDTO ResidentialAddress { get; set; }
         public AddressDTO BusinessAddress { get; set; }
+        public ParticipantAdvisorDTO ParticipantAdvisor { get; set; }
         public EquityHolderInfoDTO EquityHolderInfo { get; set; }
         public EquityHolderCompanyInfoDTO EquityHolderCompanyInfo { get; set; }
         public List<TaxWithholdingDTO> TaxWithholdings { get; set; }
@@ -53,6 +54,7 @@ namespace EM.DTO.Equityholders
             EquityHolderCompanyInfo = new EquityHolderCompanyInfoDTO();
             TaxWithholdings = new List<TaxWithholdingDTO>();
             CompensationHistory = new List<CompensationEntryDTO>();
+            ParticipantAdvisor = new ParticipantAdvisorDTO();
         }
     }
 }
