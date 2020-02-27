@@ -817,8 +817,6 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-
-
                 result = UpdateCompanyBrokerSetting(companyBrokerSettings, userId);
             }
             catch (Exception ex)
@@ -1505,8 +1503,6 @@ namespace EM.Entities.Repositories
             context.EMS_COMPANY_BROKERS.RemoveRange(
                 context.EMS_COMPANY_BROKERS.Where(x => x.COMPANYID == company.Id && !companyIds.Contains(x.COMPANYBROKERID)));
         }
-
-        
 
         /// <summary>
         /// 
