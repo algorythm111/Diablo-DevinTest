@@ -1481,7 +1481,6 @@ namespace EM.Entities.Repositories
                 entity.MAXIMUMCOMMISSIONAMOUNT = cb.MaximumCommissionAmount;
                 entity.SECFEEFLAG = cb.CalculateSECSection31Fee ? "Y" : "N";
                 entity.PRORATECOMMISSIONONPARTIALFILL = cb.ProrateCommissionOnPartialFill ? "Y" : "N";
-                entity.SUPPORTMINPRICEINCREMENTFLAG = "N";
                 entity.GTCLIMITORDERSUPPORTEDFLAG = cb.GTCLimitOrderSupported ? "Y" : "N";
                 entity.DAYLIMITORDERSUPPORTEDFLAG = cb.DayLimitOrdersSupported ? "Y" : "N";
                 entity.GTCMONTHSUNTILEXPIRE = cb.GTCMonthsToExpire;
