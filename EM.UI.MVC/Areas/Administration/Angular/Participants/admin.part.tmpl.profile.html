@@ -25,7 +25,10 @@
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <form-input model="ctrl.participantService.equityHolder.middleName" labeltext="MIDDLE NAME" name="middleName" type="text" disabled="ctrl.particiantInfoDisabled"></form-input>
+                                <label class="control-label" for="firstName">MIDDLE NAME</label>
+                                <input type="text" class="form-control input-sm" name="middleName" id="middleName" element-modifier="inputValModifier"
+                                       ng-disabled="ctrl.particiantInfoDisabled"
+                                       ng-model="ctrl.participantService.equityHolder.middleName" />
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -85,7 +88,10 @@
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <form-input model="ctrl.participantService.equityHolder.nickName" labeltext="NICKNAME" name="nickName" type="text" disabled="ctrl.particiantInfoDisabled"></form-input>
+                                <label class="control-label" for="firstName">NICKNAME</label>
+                                <input type="text" class="form-control input-sm" name="nickName" id="nickName" element-modifier="inputValModifier"
+                                       ng-disabled="ctrl.particiantInfoDisabled"
+                                       ng-model="ctrl.participantService.equityHolder.nickName" />
                             </div>
                         </div>
                     </div>
@@ -107,7 +113,10 @@
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <form-input model="ctrl.participantService.equityHolder.transferAgentAccountNumber" labeltext="TRANSFER AGENT ACCOUNT #" name="transferAgentAccountNum" type="text" disabled="ctrl.particiantInfoDisabled"></form-input>
+                                <label class="control-label" for="firstName">TRANSFER AGENT ACCOUNT #</label>
+                                <input type="text" class="form-control input-sm" name="transferAgentAccountNumber" id="transferAgentAccountNumber" element-modifier="inputValModifier"
+                                       ng-disabled="ctrl.particiantInfoDisabled"
+                                       ng-model="ctrl.participantService.equityHolder.transferAgentAccountNumber" />
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -121,9 +130,12 @@
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <form-input model="ctrl.participantService.equityHolder.equityHolderInfo.securityHolderGroup" labeltext="SECURITY OWNER GROUP" name="securityHolderGroup" type="text"
-                                            disabled="ctrl.particiantInfoDisabled"
-                                            ></form-input>
+                                <div class="form form-group">
+                                    <label class="control-label" for="firstName">SECURITY OWNER GROUP</label>
+                                    <input type="text" class="form-control input-sm" name="securityHolderGroup" id="securityHolderGroup" element-modifier="inputValModifier"
+                                           ng-disabled="ctrl.particiantInfoDisabled"
+                                           ng-model="ctrl.participantService.equityHolder.equityHolderInfo.securityHolderGroup" />
+                                </div>
                             </div>
                         </div>
                         <div class="col-sm-3">
