@@ -359,11 +359,17 @@
             if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
                 var ParticipantAdvisorPromise = me.getParticipantAdvisor(me.equityHolderId);
                 ParticipantAdvisorPromise.then(function (result3) {
-                    var dateOpenedasOf = new Date(result3.dateOpened);
-                    var dateClosedasof = new Date(result3.dateClosed);
-                    tempParticipantAdvisor = result3;
-                    tempParticipantAdvisor.dateOpened = dateOpenedasOf;
-                    tempParticipantAdvisor.dateClosed = dateClosedasof;
+                    if (result3.id != 0) {
+                        var dateOpenedasOf = new Date(result3.dateOpened);
+                        var dateClosedasof = new Date(result3.dateClosed);
+                        tempParticipantAdvisor = result3;
+                        tempParticipantAdvisor.dateOpened = dateOpenedasOf;
+                        tempParticipantAdvisor.dateClosed = dateClosedasof;
+                    }
+                    else {
+                        tempParticipantAdvisor = result3;
+                    }
+                    
                 });
                 return ParticipantAdvisorPromise;
             }
@@ -763,9 +769,9 @@
                 },
                 participantAdvisor: {
                     accountActive: false,
-                    accountAssociationCode: 'Brokerage',
+                    accountAssociationCode: 'X',
                     accountNumber: '',
-                    accountTypeCode: 'Special Purpose',
+                    accountTypeCode: 'X',
                     advisorId: 0,
                     brokerId: 0,
                     equityHolderId: 0,
@@ -773,8 +779,8 @@
                     sloaOnFile: false,
                     w8OnFile: false,
                     w9OnFile: false,                    
-                    dateOpened: new Date(),
-                    dateClosed: new Date(),
+                    dateOpened: null,
+                    dateClosed: null,
                     wireRoutingNumber: '',
                     defaultFixBroker: '',
                     
