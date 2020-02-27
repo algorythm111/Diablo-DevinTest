@@ -124,6 +124,18 @@ namespace EM.BusinessLogic.DomainServices
 
         }
 
+        public xiBATSRealTime.RealQuote GetRealQuote(string xigniteUsername, string xignitePassword, string tickerSymbol)
+        {
+            var header = new xiBATSRealTime.Header
+            {
+                Username = xigniteUsername,
+                Password = xignitePassword
+            };
+
+            var rtQuote = new xiBATSRealTime.XigniteBATSRealTime { HeaderValue = header };
+            return rtQuote.GetRealQuote(tickerSymbol);
+        }
+
         public bool ValidateTickerSymbols(string xigniteUsername, string xignitePassword, ref List<StockExchange.TickerExchange> tickerSymbols)
         {
             var globalHistoricalV3 = new XigniteGlobalHistorical
