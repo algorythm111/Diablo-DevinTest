@@ -228,8 +228,13 @@
     <Compile Include="Awards\EMS_RS_EXP_OVR.cs" />
     <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
+    <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_TIER_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_STOCK_EXCHANGE_TICKERS_Configuration.cs" />
+    <Compile Include="Brokers\EMS_COMPANY_BROKER_TIER.cs" />
     <Compile Include="Brokers\EMS_STOCK_EXCHANGE_TICKERS.cs" />
+    <Compile Include="Brokers\EMS_TIER_SCHEDULE.cs" />
+    <Compile Include="Brokers\Configurations\EMS_TIER_SCHEDULE_Configuration.cs" />
+    <Compile Include="Brokers\EMS_TIER_SCHEDULE_TYPE.cs" />
     <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_FIELDS_Configuration.cs" />
     <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_SQL_Configuration.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_FIELDS.cs" />
@@ -391,6 +396,7 @@
     <Compile Include="Helpers\IntervalEnumTranslator.cs" />
     <Compile Include="Helpers\SeedCapitalSecurityTransactionExtensions.cs" />
     <Compile Include="Helpers\StateEnumTranslator.cs" />
+    <Compile Include="Helpers\TierScheduleTypeEnumTranslator.cs" />
     <Compile Include="Helpers\TokenEnumTranslator.cs" />
     <Compile Include="Helpers\UserManagementTranslator.cs" />
     <Compile Include="Helpers\WidgetEnumTranslator.cs" />
