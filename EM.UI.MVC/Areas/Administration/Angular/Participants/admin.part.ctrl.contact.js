@@ -3,19 +3,23 @@
     .controller("adminParticipantContactController", ctrlFn);
 
 	//Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "$scope", "validationService", "$uibModal", "$location", "participantGatewaySvc", "pptChangeTrackerSvc"];
-    function ctrlFn(participantSvc, $scope, validationService, $uibModal, $location, participantGatewaySvc, pptChangeTrackerSvc) {
+    ctrlFn.$inject = ["participantSvc", "$scope", "validationService", "$uibModal", "$location", "participantGatewaySvc", "pptChangeTrackerSvc", "$localStorage" ,"roleEnum"];
+    function ctrlFn(participantSvc, $scope, validationService, $uibModal, $location, participantGatewaySvc, pptChangeTrackerSvc, $localStorage, roleEnum) {
         var me = this;
         me.valSvc = validationService;
         me.participantService = participantSvc;
         me.participantService.validationContext.activeForm = 'Contact';
         me.participantGateway = participantGatewaySvc;
         me.ctSvc = pptChangeTrackerSvc;
-
+        me.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
         // template locator
         var protocol = $location.protocol();
         var host = $location.host();
         var historyTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Participants/admin.part.modal.addressHistory.html";
+
+        if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
+            me.particiantInfoDisabled = true;
+        }
 
 		me.residenceAddressHistory = function() {
 		    var modalInstance = $uibModal.open({
@@ -105,7 +109,7 @@
 
 		$scope.$on("manualValidation", function (event, data) {
 		    me.valSvc.setFormDirty($scope.contactForm);
-		});
+        });
 
 
 	}

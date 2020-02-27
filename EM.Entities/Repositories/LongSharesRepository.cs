@@ -3055,7 +3055,7 @@ namespace EM.Entities.Repositories
                 depositReq.TickerSymbol = GetTickerSymbol((int)eventLog.EMS_LONG_SHARES_LOT.COMPANYID);
                 depositReq.NumberOfShares = eventLog.NUMBEROFSHARES;
                 depositReq.CostBasis = eventLog.COSTBASIS;
-                depositReq.DateAcquired = eventLog.DATEACQUIRED.Value;
+                depositReq.AcquisitionDate = eventLog.DATEACQUIRED.Value;
                 depositReq.ShareSource = eventLog.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE;
                 depositReq.TaxSource = eventLog.TAXSOURCE;
                 depositReq.PurchaseSource = eventLog.PURCHASESOURCE;
