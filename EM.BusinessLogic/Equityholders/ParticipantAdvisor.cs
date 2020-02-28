@@ -38,7 +38,6 @@ namespace EM.BusinessLogic.Equityholders
         {
             if (IsValid)
             {
-               // var participantAdvisor = equityHolderRepo.GetParticipantAdvisor(equityHolderRepo., companyId, roleId);
                 if (Id == 0)
                 {
                     var saveResult = equityHolderRepo.CreateParticipantAdvisor(this, userId,roleId);
