@@ -1481,6 +1481,8 @@ namespace EM.Entities.Repositories
                 entity.MAXIMUMCOMMISSIONAMOUNT = cb.MaximumCommissionAmount;
                 entity.SECFEEFLAG = cb.CalculateSECSection31Fee ? "Y" : "N";
                 entity.PRORATECOMMISSIONONPARTIALFILL = cb.ProrateCommissionOnPartialFill ? "Y" : "N";
+                //DEVNOTE: SUPPORTMINPRICEINCREMENTFLAG is defaulted because there is no UI/requirements for it yet. Bug fix 50886 
+                entity.SUPPORTMINPRICEINCREMENTFLAG = "N";
                 entity.GTCLIMITORDERSUPPORTEDFLAG = cb.GTCLimitOrderSupported ? "Y" : "N";
                 entity.DAYLIMITORDERSUPPORTEDFLAG = cb.DayLimitOrdersSupported ? "Y" : "N";
                 entity.GTCMONTHSUNTILEXPIRE = cb.GTCMonthsToExpire;
