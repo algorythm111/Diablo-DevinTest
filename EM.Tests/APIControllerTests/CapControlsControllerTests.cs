@@ -24,7 +24,7 @@ namespace EM.Tests.APIControllerTests
         private int testRole = 22; // SOA
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetLastUpdateData()
         {
             var setup = SessionScaffolder;

@@ -54,6 +54,8 @@ namespace EM.Entities.Users
         [StringLength(1)]
         public string PROXYEQUITYHOLDERIDREQUIRED { get; set; }
 
+        public string PROXYCOMPANYREQUIRED { get; set; }
+
         [Required]
         [StringLength(1)]
         public string UDBIDATAENABLED { get; set; }

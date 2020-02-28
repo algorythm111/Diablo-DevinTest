@@ -4763,7 +4763,7 @@ namespace EM.Entities.Repositories
                             }).OrderBy(a => a.Id).ToList();
 
                     var brokerCodesEntity = context.EMS_OPTION_GRANT_BROKER_CODES.FirstOrDefault(a => a.GRANTID == awardId) ?? new EMS_OPTION_GRANT_BROKER_CODES();
-                    var grantCodesEntity = context.EMS_AWARD_GRANT_CODES.FirstOrDefault(a => a.GRANTAWARDID == awardId && a.AWARDTYPE == "O") ?? new EMS_AWARD_GRANT_CODE();
+                    var grantCodesEntity = context.EMS_AWARD_GRANT_CODES.FirstOrDefault(a => a.GRANTAWARDID == awardId && a.AWARDTYPE == "O" && a.COMPANYID == companyId) ?? new EMS_AWARD_GRANT_CODE();
                     var brokerCodes = new List<GeneralCodes>();
                     var grantCodes = new List<GeneralCodes>();
 
@@ -5674,7 +5674,7 @@ namespace EM.Entities.Repositories
                             }).OrderBy(a => a.Id).ToList();
 
                     var brokerCodesEntity = context.EMS_RS_AWARD_BROKER_CODES.FirstOrDefault(a => a.AWARDID == awardId) ?? new EMS_RS_AWARD_BROKER_CODES();
-                    var grantCodesEntity = context.EMS_AWARD_GRANT_CODES.FirstOrDefault(a => a.GRANTAWARDID == awardId && a.AWARDTYPE == "R") ?? new EMS_AWARD_GRANT_CODE();
+                    var grantCodesEntity = context.EMS_AWARD_GRANT_CODES.FirstOrDefault(a => a.GRANTAWARDID == awardId && a.AWARDTYPE == "R" && a.COMPANYID == companyId) ?? new EMS_AWARD_GRANT_CODE();
                     var brokerCodes = new List<GeneralCodes>();
                     var grantCodes = new List<GeneralCodes>();
 

@@ -21,8 +21,8 @@ namespace EM.Tests.MappingTests
             AutomapperFixture.Initialize();
         }
 
-        [Fact]
-        [Trait("Category", "Unit Test")]
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "UnitTest")]
         public void SeedCapitalSecurityTransactionToDTOMappingTest()
         {
             var debt = CreateValidSeedCapitalTransaction();

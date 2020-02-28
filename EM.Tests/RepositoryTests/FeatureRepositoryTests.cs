@@ -5,7 +5,7 @@ namespace EM.Tests.RepositoryTests
     public class FeatureRepositoryTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void IsFeatureEnabledTest()
         {
             var result = FeatureRepository.IsFeatureEnabled(1, 151377);

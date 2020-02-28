@@ -25,7 +25,7 @@ namespace EM.Tests.RepositoryTests
         private SeedCapitalRepository _seedCapitalRepository = new SeedCapitalRepository(new OracleContext());
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPendingExercisesAllTest()
         {
             int companyId = 140018; // stock cross fix text
@@ -41,7 +41,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSettledExercisesAllTest()
         {
             int companyId = 106371; // abcc
@@ -57,7 +57,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetExercisesTest()
         {
             int companyId = 106371; // abcc
@@ -67,7 +67,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetExerciseTest()
         {
             int companyId = 153774; 
@@ -85,7 +85,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void AddTaxItemToExerciseTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -133,7 +133,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteTaxItemFromExerciseTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -189,7 +189,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSecurityTransactionsByExerciseTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -234,7 +234,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteExerciseTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -277,7 +277,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetExercisesForGrantTest()
         {
             var companyId = 106371; // abcc
@@ -289,7 +289,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetOrdersTest()
         {
             var companyId = 106371; // abcc
@@ -319,7 +319,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSecurityIssuancesByAwardTest()
         {
             int companyId = 106371; // abcc
@@ -342,7 +342,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSecurityIssuancesTest()
         {
             int companyId = 106371; // abcc
@@ -366,7 +366,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteSecurityTransactionsTest()
         {
             var companyId = 106371; // abcc
@@ -409,7 +409,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteSeedCapitalSecurityTransactionsTest()
         {
             var companyId = 154526; // capco test company
@@ -454,7 +454,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CancelSecurityTransactionsTest()
         {
             var companyId = 106371; // abcc
@@ -496,7 +496,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RepurchaseSecurityIssueTest()
         {
             var companyId = 106371; // abcc
@@ -545,7 +545,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateSecurityIssuanceTest()
         {
             var companyId = 106371; // abcc
@@ -580,7 +580,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateSecurityIssuanceTest()
         {
             var companyId = 106371; // abcc
@@ -625,7 +625,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void TransferSecurityIssueTest()
         {
             var companyId = 106371; // abcc
@@ -676,7 +676,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetRestrictedStockEventTest()
         {
             var companyId = 106371; //ABCC company
@@ -696,7 +696,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetRestrictedStockEventsTest()
         {
             var companyId = 106371; //ABCC company
@@ -705,7 +705,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateRestrictedStockEventTest()
         {
             var companyId = 106371; //ABCC company
@@ -738,7 +738,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetWarrantListTest()
         {
             var companyId = 106371;
@@ -750,7 +750,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetWarrantDetailsTest()
         {
             var companyId = 106371;
@@ -772,7 +772,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateWarrantTest()
         {
             ISaveResult result = null;
@@ -805,7 +805,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteWarrantTest()
         {
             ISaveResult result = null;
@@ -838,7 +838,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveWarrantTest()
         {
             ISaveResult result = null;
@@ -875,7 +875,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateExerciseApprovalToApprovedTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -916,7 +916,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateExerciseApprovalToDeniedTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -957,7 +957,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPendingExerciseApprovalsTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -1006,7 +1006,7 @@ namespace EM.Tests.RepositoryTests
         #region seed capital
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSeedCapitalSecurityIssuanceTest()
         {
             int companyId = 154526; // CapCo Test Company
@@ -1060,7 +1060,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAllSeedCapitalSecurityIssuancesTest()
         {
             int companyId = 154526; // CapCo Test Company
@@ -1116,7 +1116,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateSeedCapitalSecurityIssuanceTest()
         {
             int companyId = 154526; // CapCo Test Company
@@ -1157,7 +1157,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateSeedCapitalSecurityIssuanceTest()
         {
             int companyId = 154526; // CapCo Test Company
@@ -1222,7 +1222,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetSeedCapitalSecurityTransactionsCountTest()
         {
             int companyId = 154526; // CapCo Test Company

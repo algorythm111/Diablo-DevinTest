@@ -16,7 +16,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class BaseAwardTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationMissingGrantDateTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -53,7 +53,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationAccountingDateBadTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -91,7 +91,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationVestingDateMissingTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -127,7 +127,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationMissingEquityholderTest()
         {
             var award = new NQSO();
@@ -162,7 +162,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationMissingPlanTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -199,7 +199,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationMissingVestingTemplateTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -236,7 +236,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationForExistingRecordTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -289,7 +289,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationHireDateTest()
         {
             int equityHolderId = 2485865; // hank aaron
@@ -328,7 +328,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
 
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidationTermDateTest()
         {
             int equityHolderId = 3450187; 

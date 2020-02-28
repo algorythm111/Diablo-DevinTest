@@ -93,6 +93,7 @@
     <Compile Include="Awards\VestingTemplateOptionDTO.cs" />
     <Compile Include="BaseDto.cs" />
     <Compile Include="Brokers\AdvisorDTO.cs" />
+    <Compile Include="Brokers\CompanyBrokerTierScheduleDTO.cs" />
     <Compile Include="Brokers\ScheduleDTO.cs" />
     <Compile Include="CapControls\CommonOwnershipDataDTO.cs" />
     <Compile Include="CapControls\CommonSeriesDataDTO.cs" />

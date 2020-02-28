@@ -31,6 +31,7 @@ namespace EM.DTO.Reports
         public bool EnableCcsvFlag { get; set; }
         public bool EnableTxtFlag { get; set; }
         public bool IsFavorite { get; set; }
+        public bool IsHideFormulasInExcel { get; set; }
         public bool IsBirtReport { get; set; }
         public bool IsCustomBirt { get; set; }
         public bool IsInteractive { get; set; }

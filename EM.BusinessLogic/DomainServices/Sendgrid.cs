@@ -17,38 +17,38 @@ namespace EM.BusinessLogic.DomainServices
     {
         public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress)
         {
-                var toAddress = new EmailAddress(email);
+            var toAddress = new EmailAddress(email);
 
-                //retry settings are hardcoded for now. Can be moved to config if ever needed. 
-                var noOfRetries = 1;
-                var options = new SendGridClientOptions
-                {
-                    ApiKey = sendgridApiKey,
-                    ReliabilitySettings = new ReliabilitySettings(noOfRetries, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(3))
-                };
-                var client = new SendGridClient(options);
-                var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
-                var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
-                if (!string.IsNullOrEmpty(emailSenderBccAddress) && emailSenderBccAddress!= "OFF")
-                {
-                    msg.AddBcc(new EmailAddress(emailSenderBccAddress));
-                }
+            //retry settings are hardcoded for now. Can be moved to config if ever needed. 
+            var noOfRetries = 1;
+            var options = new SendGridClientOptions
+            {
+                ApiKey = sendgridApiKey,
+                ReliabilitySettings = new ReliabilitySettings(noOfRetries, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(3))
+            };
+            var client = new SendGridClient(options);
+            var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
+            var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            if (!string.IsNullOrWhiteSpace(emailSenderBccAddress))
+            {
+                msg.AddBcc(new EmailAddress(emailSenderBccAddress));
+            }
 
-                msg.AddCustomArgs(certentCustomArgsDictionary);
+            msg.AddCustomArgs(certentCustomArgsDictionary);
 
-               //TECHDEBT: Make sure this is controlled per environment and per partner
-                msg.AddHeader("X-GlobalRelay-MsgType", "TDA-CERTENT");
+            //TECHDEBT: Make sure this is controlled per environment and per partner
+            msg.AddHeader("X-GlobalRelay-MsgType", "TDA-CERTENT");
 
-                Response response = client.SendEmailAsync(msg).Result;
+            Response response = client.SendEmailAsync(msg).Result;
 
-                if (response.StatusCode == HttpStatusCode.Accepted)
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
+            if (response.StatusCode == HttpStatusCode.Accepted)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
         }
     }
 }

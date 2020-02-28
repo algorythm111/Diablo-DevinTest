@@ -8,7 +8,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
     public class SecurityEnumTranslatorTests
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateSecurityTypeToEnumTest()
         {
             var translator = new SecurityEnumTranslator();
@@ -31,7 +31,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateSecurityTypeFromEnumTest()
         {
             var translator = new SecurityEnumTranslator();
@@ -54,7 +54,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGeneralBasisToEnumTest()
         {
             var translator = new SecurityEnumTranslator();
@@ -69,7 +69,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateGeneralBasisFromEnumTest()
         {
             var translator = new SecurityEnumTranslator();
@@ -84,7 +84,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateIssueStatusToEnumTest()
         {
             var translator = new SecurityEnumTranslator();
@@ -111,7 +111,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateIssueStatusFromEnumTest()
         {
             var translator = new SecurityEnumTranslator();
@@ -138,7 +138,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateConvertibleSecurityIssueStatusToEnumTest()
         {
             var translator = new SecurityEnumTranslator();
@@ -165,7 +165,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateConvertibleSecurityIssueStatusFromEnumTest()
         {
             var translator = new SecurityEnumTranslator();
@@ -192,7 +192,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateIssueTypeToEnumTest()
         {
             var translator = new SecurityEnumTranslator();
@@ -243,7 +243,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TranslateIssueTypeFromEnumTest()
         {
             var translator = new SecurityEnumTranslator();

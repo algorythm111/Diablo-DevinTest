@@ -20,7 +20,7 @@ namespace EM.Tests.RepositoryTests
     public class AccountingRepositoryTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetForfeiturePercetagesListTest()
         {
             var companyId = 153774; // ABCC
@@ -29,7 +29,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetForfeiturePercentageTest()
         {
             var forfeitureExpId = 1214683;
@@ -44,7 +44,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ExpectedLivesListTest()
         {
             // This will break if data changes.
@@ -54,7 +54,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetExpectedLifeTest()
         {
             var companyId = 153774;
@@ -67,7 +67,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetDividendRatesTest()
         {
             var securityId = 67759;
@@ -76,7 +76,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetVolatilityRatesListTest()
         {
             var companyId = 153774;
@@ -85,7 +85,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetVolatilityRateTest()
         {
             var companyId = 106371;
@@ -99,7 +99,7 @@ namespace EM.Tests.RepositoryTests
         }
         
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPeerGroupVolatilitiesListTest()
         {
             var companyId = 153774;
@@ -108,7 +108,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPeerGroupVolatilityTest()
         {
             var companyId = 153774;
@@ -125,7 +125,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetEvfPerformanceFactorsListTest()
         {
             var companyId = 153774;
@@ -134,7 +134,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetEvfPerformanceFactorTest()
         {
             var companyId = 106371;
@@ -153,7 +153,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetExpectedPerformanceFactorsListTest()
         {
             var companyId = 153774;
@@ -162,7 +162,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetExpectedPerformanceFactorTest()
         {
             var companyId = 153774;
@@ -180,7 +180,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetExpectedPerformanceFlagsListTest()
         {
             var companyId = 106371;
@@ -189,7 +189,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetExpectedPerformanceFlagTest()
         {
             var translator = new AccountingEnumTranslator();
@@ -208,7 +208,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateForfeiturePercentageTest()
         {
             var companyId = 106371;
@@ -249,7 +249,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteForfeiturePercentageTest()
         {
             var companyId = 106371;
@@ -268,7 +268,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateForfeiturePercentage()
         {
             var companyId = 106371;
@@ -312,7 +312,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveExpectedLifeTest()
         {
             var companyId = 106371;
@@ -345,7 +345,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteExpectedLifeTest()
         {
             var companyId = 106371;
@@ -368,7 +368,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateDividendRateTest()
         {
             var securityId = 8800;
@@ -390,7 +390,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateDividendTest()
         {
             var securityId = 8800;
@@ -415,7 +415,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteDividendTest()
         {
             var securityId = 8800;
@@ -433,7 +433,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateVolatilityRateTest()
         {
             var volatility = new VolatilityRate();
@@ -459,7 +459,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteVolatilityRateTest()
         {
             var volatility = new VolatilityRate();
@@ -476,7 +476,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPeerGroupProfileTest()
         {
             var companyId = 153774;
@@ -485,7 +485,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void AddProfileTickerTest()
         {
             
@@ -510,7 +510,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RemoveTickerTest()
         {
             var companyId = 153774;
@@ -535,7 +535,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveExpectedPerformanceFactorTest()
         {
             var companyId = 106371;
@@ -559,7 +559,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteExpectedPerformanceFactorTest()
         {
             var companyId = 106371;
@@ -578,7 +578,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveExpectedPerformanceFlagTest()
         {
             var companyId = 106371;
@@ -602,7 +602,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteExpectedPerformanceFlagTest()
         {
             var companyId = 106371;
@@ -621,7 +621,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetAccountingSetupTest()
         {
             var companyId = 153774;
@@ -644,7 +644,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveAccountingSetupTest()
         {
             var companyId = 106371;
@@ -662,7 +662,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetFiscalPeriodsTest()
         {
             var companyId = 153774;
@@ -671,7 +671,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetFiscalPeriodTest()
         {
             var companyId = 153774;
@@ -686,7 +686,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateFiscalPeriodTest()
         {
             var companyId = 106371;
@@ -710,7 +710,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveFiscalPeriodTest()
         {
             var companyId = 153774;
@@ -730,7 +730,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetTaxEntitiesTest()
         {
             var companyId = 153774;
@@ -739,7 +739,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetTaxEntityTest()
         {
             var companyId = 153774;
@@ -751,7 +751,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveTaxEntityTest()
         {
             var companyId = 106371;
@@ -774,7 +774,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteTaxEntityTest()
         {
             var companyId = 106371;
@@ -791,7 +791,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetPeerGroupTickerPricesTest()
         {
             var peerGroupVolCalcId = 51790; // calculation for unit test only company

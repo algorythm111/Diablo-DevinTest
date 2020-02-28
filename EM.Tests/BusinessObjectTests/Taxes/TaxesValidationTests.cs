@@ -10,7 +10,7 @@ namespace EM.Tests.BusinessObjectTests.Taxes
     public class TaxesValidationTests
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidateTaxPaymentPassTest()
         {
 
@@ -30,7 +30,7 @@ namespace EM.Tests.BusinessObjectTests.Taxes
 
         [Obsolete]
         [Fact(Skip = "validation no longer required")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidateTaxPaymentFailSTCTest()
         {
 
@@ -50,7 +50,7 @@ namespace EM.Tests.BusinessObjectTests.Taxes
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidateTaxPaymentFailBlackoutTest()
         {
 

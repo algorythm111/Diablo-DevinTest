@@ -772,10 +772,7 @@ namespace EM.Entities.Repositories
                             planTrans.TranslateRoundingResidualTreatment(
                                 exercise.UpResidualTreatment ?? RoundingResidualTreatment.Ignore,
                                 exercise.GrantPriceRoundingRule ?? RoundingRule.Up, "EMS_ROUNDING"),
-                        new OracleParameter("InTaxResidualAmt", OracleDbType.Varchar2).Value =
-                            planTrans.TranslateRoundingResidualTreatment(
-                                exercise.UpResidualTreatment ?? RoundingResidualTreatment.Ignore,
-                                exercise.TaxPaymentRoundingRule ?? RoundingRule.Up, "EMS_ROUNDING"),
+                        new OracleParameter("InTaxResidualAmt", OracleDbType.Decimal).Value = additionalTax,
                         new OracleParameter("inUserID", OracleDbType.Decimal).Value = userId
                     };
                     context.Database.ExecuteSqlCommand(
@@ -1699,7 +1696,7 @@ namespace EM.Entities.Repositories
 
            
             int brokerId = 0;
-            List <CompanyBrokerSettings> lstCompanyBrokerSettings = _brokerRepo.GetAvailableBrokerSettings(companyId);
+            List <CompanyBrokerSettings> lstCompanyBrokerSettings = _brokerRepo.GetAvailableBrokerSettings(companyId, null);
             if (lstCompanyBrokerSettings != null && lstCompanyBrokerSettings.Count > 0)
             {
                 var obj = lstCompanyBrokerSettings.OrderByDescending(x => x.BrokerId).FirstOrDefault();

@@ -14,7 +14,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
     public class OptionExerciseValidationTests : BaseTest
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SettledFieldsNotChangingFailTest()
         {
             var awardDataGenerator = new AwardDataGenerator();
@@ -63,7 +63,7 @@ namespace EM.Tests.BusinessObjectTests.Transactions
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SettledFieldsNotChangingNewSettledExerTest()
         {
             var awardDataGenerator = new AwardDataGenerator();

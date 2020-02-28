@@ -12,7 +12,7 @@ namespace EM.Tests.RepositoryTests
     public class ESPPParticipantPortalConfigRepositoryTests: BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetParticipantPortalConfig()
         {
             int companyid = 106371;
@@ -20,7 +20,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SaveParticipantPortalConfig()
         {
             int companyId = 106371;

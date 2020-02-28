@@ -7,7 +7,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
     public class StockIncentivePlanTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GrantNumberNamingLevelPlanTest()
         {
             var plan = new StockIncentivePlan();
@@ -23,7 +23,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GrantNumberNamingLevelOptionTest()
         {
             var plan = new StockIncentivePlan();
@@ -38,7 +38,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GrantPrefixNamingLevelPlanTest()
         {
             var plan = new StockIncentivePlan();
@@ -53,7 +53,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GrantPrefixNamingLevelOptionTest()
         {
             var plan = new StockIncentivePlan();
@@ -67,7 +67,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GrantSuffixNamingLevelPlanTest()
         {
             var plan = new StockIncentivePlan();
@@ -82,7 +82,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GrantSuffixNamingLevelOptionTest()
         {
             var plan = new StockIncentivePlan();

@@ -12,7 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class PerformanceCycleSegmentTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidationSum100Test()
         {
             var seg = new PerformanceCycleSegment()

@@ -12,7 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class PerformanceMetricSegmentValidatorTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidationMinPerfLowFactorTest()
         {
             var met = new PerformanceMetricSegment
@@ -32,7 +32,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidationMinPerfToMaxFactorTest()
         {
             var met = new PerformanceMetricSegment
@@ -52,7 +52,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidationMaxPerfLowFactorTest()
         {
             var met = new PerformanceMetricSegment
@@ -72,7 +72,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidationMaxPerfHighFactorTest()
         {
             var met = new PerformanceMetricSegment
@@ -92,7 +92,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidationMetricNameTest()
         {
             var met = new PerformanceMetricSegment
@@ -111,7 +111,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidationPercentOfCycleSegmentSharesLowTest()
         {
             var met = new PerformanceMetricSegment
@@ -131,7 +131,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidationPercentOfCycleSegmentSharesHighTest()
         {
             var met = new PerformanceMetricSegment

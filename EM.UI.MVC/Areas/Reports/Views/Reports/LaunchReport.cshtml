@@ -251,68 +251,78 @@
                                     <div class="col-sm-4">
                                         <div class="form form-group">
                                             <label for="saveCriteriaBtn"></label>
-                                            <button class="form-control input-sm btn btn-primary" id="saveCriteriaBtn" ng-if ="!ctrl.readOnlyUser" ng-click="ctrl.saveCriteria()">SAVE REPORT PARAMETERS</button>
+                                            <button class="form-control input-sm btn btn-primary" id="saveCriteriaBtn" ng-if="!ctrl.readOnlyUser" ng-click="ctrl.saveCriteria()">SAVE REPORT PARAMETERS</button>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Categorize Report Section -->
-                        <div class="card card-default">
-                            <div class="card-heading">Add Report Attributes</div>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-sm-2">
-                                        <div class="form form-group">
+                                <div ng-if="ctrl.reportService.reportCode.slice(0, 4) === 'USER'" class="row">
+                                    <div class="col-sm-4">
+                                        <div class="form form-check">
                                             <div class="checkbox checkbox-primary">
-                                                <input type="checkbox" id="isFavorite" ng-checked="ctrl.reportService.report.isFavorite" ng-click="ctrl.favoriteClick()">
-                                                <label class="control-label" for="isFavorite">FAVORITE</label>
+                                                <input type="checkbox" id="ishideformulas" ng-checked="ctrl.reportService.report.isHideFormulasInExcel" ng-click="ctrl.hideFormulasInExcelClick()"/>
+                                                <label for="ishideformulas">HIDE FORMULAS IN EXCEL</label>
                                             </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <div class="form form-group">
-                                            <label class="control-label no-margin-bottom">FREQUENCY</label>
-                                            <multiselect ng-if="ctrl.reportService.optionsLoaded" class="multiselect" ng-model="ctrl.reportService.report.frequencies"
-                                                         options="p.id as p.frequency for p in ctrl.reportService.options.frequencies" show-all="true"
-                                                         header="Select Frequencies" selected-header="options selected" multiple="true" complex-models="true"
-                                                         enable-filter="true" filter-placeholder="Filter..">
-                                            </multiselect>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-4">
-                                        <div class="form form-group">
-                                            <label class="control-label no-margin-bottom">AUDIENCE</label>
-                                            <multiselect ng-if="ctrl.reportService.optionsLoaded" class="multiselect" ng-model="ctrl.reportService.report.audiences"
-                                                         options="p.id as p.audience for p in ctrl.reportService.options.audiences" show-all="true"
-                                                         header="Select Audiences" selected-header="options selected" multiple="true" complex-models="true"
-                                                         enable-filter="true" filter-placeholder="Filter..">
-                                            </multiselect>
-                                        </div>
-                                    </div>
-                                    @*Hidden for now until implementation*@
-                                    @*<div class="col-sm-4">
-                                            <div class="form form-group">
-                                                <label class="control-label" for="type">TYPE</label>
-                                                <select name="type" ng-model="ctrl.reportService.report.category" class="form-control input-sm"
-                                                        element-modifier="inputValModifier" id="type"
-                                                        ng-options="item.value as item.value for item in ctrl.reportService.options.types | orderBy:'value'"></select>
-                                            </div>
-                                        </div>*@
-                                    <div class="col-sm-2" ng-cloak>
-                                        <div class="form form-group">
-                                            <label></label>
-                                            <button type="button" class="form-control input-sm btn btn-primary" ng-if ="!ctrl.readOnlyUser"
-                                                    ng-click="ctrl.saveCategorization()" ng-hide="ctrl.criteriaSaved">
-                                                {{ctrl.catSaveState}}
-                                            </button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
+
+                                <!-- Categorize Report Section -->
+                                <div class="card card-default">
+                                    <div class="card-heading">Add Report Attributes</div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-sm-2">
+                                                <div class="form form-group">
+                                                    <div class="checkbox checkbox-primary">
+                                                        <input type="checkbox" id="isFavorite" ng-checked="ctrl.reportService.report.isFavorite" ng-click="ctrl.favoriteClick()">
+                                                        <label class="control-label" for="isFavorite">FAVORITE</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form form-group">
+                                                    <label class="control-label no-margin-bottom">FREQUENCY</label>
+                                                    <multiselect ng-if="ctrl.reportService.optionsLoaded" class="multiselect" ng-model="ctrl.reportService.report.frequencies"
+                                                                 options="p.id as p.frequency for p in ctrl.reportService.options.frequencies" show-all="true"
+                                                                 header="Select Frequencies" selected-header="options selected" multiple="true" complex-models="true"
+                                                                 enable-filter="true" filter-placeholder="Filter..">
+                                                    </multiselect>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <div class="form form-group">
+                                                    <label class="control-label no-margin-bottom">AUDIENCE</label>
+                                                    <multiselect ng-if="ctrl.reportService.optionsLoaded" class="multiselect" ng-model="ctrl.reportService.report.audiences"
+                                                                 options="p.id as p.audience for p in ctrl.reportService.options.audiences" show-all="true"
+                                                                 header="Select Audiences" selected-header="options selected" multiple="true" complex-models="true"
+                                                                 enable-filter="true" filter-placeholder="Filter..">
+                                                    </multiselect>
+                                                </div>
+                                            </div>
+                                            @*Hidden for now until implementation*@
+                                            @*<div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="type">TYPE</label>
+                            <select name="type" ng-model="ctrl.reportService.report.category" class="form-control input-sm"
+                                    element-modifier="inputValModifier" id="type"
+                                    ng-options="item.value as item.value for item in ctrl.reportService.options.types | orderBy:'value'"></select>
+                        </div>
+                    </div>*@
+                                            <div class="col-sm-2" ng-cloak>
+                                                <div class="form form-group">
+                                                    <label></label>
+                                                    <button type="button" class="form-control input-sm btn btn-primary" ng-if="!ctrl.readOnlyUser"
+                                                            ng-click="ctrl.saveCategorization()" ng-hide="ctrl.criteriaSaved">
+                                                        {{ctrl.catSaveState}}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                 </div>
             </treasure-overlay-spinner>
         </div>

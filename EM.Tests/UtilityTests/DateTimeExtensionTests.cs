@@ -8,7 +8,7 @@ namespace EM.Tests.UtilityTests
     {
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetYearDiffTest()
         {
             // 1yr - start date before end date

@@ -492,9 +492,8 @@ namespace EM.BusinessLogic.Users
             int r1 = (int)RoleEnum.CSR_Read_Only;
             int r2 = (int)RoleEnum.Broker_CSR;
             int r3 = (int)RoleEnum.Employee;
-            List<int> acceptableRoles = new List<int> { r1, r2, r3 };
-            if (!acceptableRoles.Contains(roleId)) return false;
-            return true;
+            List<int> acceptableRoles = new List<int> { r1, r2, r3, (int)RoleEnum.NewAdvisor };
+            return acceptableRoles.Contains(roleId);
         }
 
         private bool AllowedToProxyEquityHolder(decimal roleId)
