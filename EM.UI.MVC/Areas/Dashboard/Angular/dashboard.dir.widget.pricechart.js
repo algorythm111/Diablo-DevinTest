@@ -1,16 +1,15 @@
-﻿(function() {
+"use strict";
+(function () {
     angular.module('dashboard').directive('widgetPriceChart', dirFn);
-
     function dirFn() {
         var widgetTemplateLoc = "/em/Areas/Dashboard/Angular/dashboard.tmpl.widget.pricechart.html";
-        
         function controller($scope) {
             // bindings
             var vm = this;
             vm.isLoading = true;
             vm.dataPromise = this.dataPromise;
             $scope.options = {
-                chart : {
+                chart: {
                     type: 'lineChart',
                     height: 240,
                     x: function (d) { return d.x; },
@@ -21,7 +20,6 @@
                     },
                     transitionDuration: 500,
                     xAxis: {
-                        
                         tickFormat: function (d) {
                             return d3.time.format("%m/%d/%y")(new Date(d));
                         },
@@ -35,10 +33,8 @@
                     },
                     forceY: 0
                 }
-            }
-
+            };
             $scope.data = [];
-
             // resolve data
             vm.dataPromise.then(function (data) {
                 var chartData = [];
@@ -47,65 +43,60 @@
                 data.forEach(function (security) {
                     var points = [];
                     security.prices.forEach(function (price) {
-                        if (price.closePrice < lowestPrice) { lowestPrice = price.closePrice; }
-                        if (price.closePrice > highestPrice) { highestPrice = price.closePrice; }
+                        if (price.closePrice < lowestPrice) {
+                            lowestPrice = price.closePrice;
+                        }
+                        if (price.closePrice > highestPrice) {
+                            highestPrice = price.closePrice;
+                        }
                         var point = {
                             x: new Date(price.priceDate),
                             y: price.closePrice
-                        }
+                        };
                         points.push(point);
                     });
                     var item = {
                         key: security.securityName,
                         values: points
-                    }
+                    };
                     chartData.push(item);
                 });
-
                 // set y-axis bounds
                 var lowMark = Math.round(lowestPrice - 2);
                 var highMark = Math.round(highestPrice + 2);
                 $scope.options.chart.forceY = [lowMark, highMark];
-
                 // find the earliest date as our zero point for backfilling empty data points
                 var earliestDate = new Date();
-                chartData.forEach(function(item) {
-                    item.values.forEach(function(priceItem) {
+                chartData.forEach(function (item) {
+                    item.values.forEach(function (priceItem) {
                         if (priceItem.x < earliestDate) {
                             earliestDate = priceItem.x;
                         }
                     });
                 });
-
                 // backfill empty data points for missing elements. each security must have 10 elements
-                chartData.forEach(function(item) {
+                chartData.forEach(function (item) {
                     if (item.values.length !== 10) {
                         var emptyValues = [];
-                        for (var i = 0; i < 10 - item.values.length; i++)
-                        {
+                        for (var i = 0; i < 10 - item.values.length; i++) {
                             var emptyItem = {
                                 x: earliestDate,
                                 y: 0
-                            }
+                            };
                             emptyValues.push(emptyItem);
                         }
-                        emptyValues.forEach(function(emptyValue) {
+                        emptyValues.forEach(function (emptyValue) {
                             item.values.unshift(emptyValue);
                         });
                     }
                 });
-
                 $scope.data = chartData;
                 vm.isLoading = false;
             });
-
-            
         }
-
         return {
             restrict: 'EA',
-            scope:
-            {
+            scope: {
                 // data source to be used for the widget
                 dataPromise: '=data'
             },
@@ -113,9 +104,7 @@
             controllerAs: 'vm',
             bindToController: true,
             templateUrl: widgetTemplateLoc
-        }
-
+        };
     }
-
-
 })();
+//# sourceMappingURL=dashboard.dir.widget.pricechart.js.map
