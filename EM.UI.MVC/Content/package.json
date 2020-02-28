@@ -57,7 +57,7 @@
     "@types/ngstorage": "^0.3.36",
     "@types/node": "^13.7.4",
     "@types/ui-grid": "0.0.43",
-    "@types/underscore": "^1.9.4",
+    "@types/underscore": "^1.8.20",
     "karma": "^4.4.1",
     "karma-jasmine": "^3.1.1",
     "tslint": "^6.0.0",
