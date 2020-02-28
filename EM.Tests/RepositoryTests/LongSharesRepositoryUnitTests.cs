@@ -473,27 +473,16 @@ namespace EM.Tests.RepositoryTests
                 USERNAME = "username",
                 PASSWORD = "password"
             };
-            DateTime startDate = DateTime.Now.AddDays(-1);
-            DateTime endDate = DateTime.Now;
-            var quotes = new BusinessLogic.xiGlobalHistoricalV3.GlobalHistoricalQuotes()
+
+            var quote = new BusinessLogic.xiBATSRealTime.RealQuote
             {
-                HistoricalQuotes = new BusinessLogic.xiGlobalHistoricalV3.HistoricalQuote[]
-                {
-                    new BusinessLogic.xiGlobalHistoricalV3.HistoricalQuote
-                    {
-                        Close = 10
-                    },
-                    new BusinessLogic.xiGlobalHistoricalV3.HistoricalQuote
-                    {
-                        Close = 20
-                    }
-                }
+                Last = 10
             };
 
             // subs
             var xigniteSub = Substitute.For<IXignite>();
-            xigniteSub.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, Arg.Any<DateTime>(), Arg.Any<DateTime>())
-                .Returns(quotes);
+            xigniteSub.GetRealQuote(creds.USERNAME, creds.PASSWORD, tickerSymbol)
+                .Returns(quote);
             var uut = CreateLongSharesRepoPartialMock(xignite: xigniteSub);
             uut.WhenForAnyArgs(s => s.GetXIgniteCredentials()).DoNotCallBase();
             uut.GetXIgniteCredentials().Returns(creds);
@@ -503,6 +492,7 @@ namespace EM.Tests.RepositoryTests
 
             // assert
             Assert.Equal(10, result);
+            xigniteSub.Received(1).GetRealQuote(creds.USERNAME, creds.PASSWORD, tickerSymbol);
         }
 
         public LongSharesRepository CreateLongSharesRepoMock(
