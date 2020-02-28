@@ -7493,6 +7493,7 @@ namespace EM.Entities.Repositories
                     {
                         context.EMS_PARTICIPANT_ADVISORS.Add(entity);
                         result.RecordsChanged += context.SaveChanges();
+                        result.CreatedIds.Add(participantAdvisor.Id);
                     }
                     catch (Exception ex)
                     {

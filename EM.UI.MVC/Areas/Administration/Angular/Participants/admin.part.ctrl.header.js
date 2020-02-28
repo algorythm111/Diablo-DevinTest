@@ -173,6 +173,9 @@
                             window.location.href = '../Index';
                         }
                     }
+                    if (vm.participantService.equityHolder.participantAdvisor.id == 0) {
+                        vm.participantService.equityHolder.participantAdvisor.id = resp.createdIds[0];
+                    }
                     var alert = {};
                     alert.type = "success";
                     alert.message = "Update successful";

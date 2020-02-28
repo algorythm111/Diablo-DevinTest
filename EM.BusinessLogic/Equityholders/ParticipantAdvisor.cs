@@ -23,8 +23,8 @@ namespace EM.BusinessLogic.Equityholders
         public bool SloaOnFile { get; set; }
         public bool W8OnFile { get; set; }
         public bool W9OnFile { get; set; }
-        public DateTime DateOpened { get; set; }
-        public DateTime DateClosed { get; set; }
+        public DateTime? DateOpened { get; set; }
+        public DateTime? DateClosed { get; set; }
         public string WireRoutingNumber { get; set; }
         public string DefaultFixBroker { get; set; }
                                                                                                                                                              
@@ -38,6 +38,7 @@ namespace EM.BusinessLogic.Equityholders
         {
             if (IsValid)
             {
+               // var participantAdvisor = equityHolderRepo.GetParticipantAdvisor(equityHolderRepo., companyId, roleId);
                 if (Id == 0)
                 {
                     var saveResult = equityHolderRepo.CreateParticipantAdvisor(this, userId,roleId);
