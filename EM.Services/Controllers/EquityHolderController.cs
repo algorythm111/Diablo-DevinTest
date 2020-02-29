@@ -9,6 +9,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.PartnerIntegration;
 using EM.BusinessLogic.Taxes;
+using EM.BusinessLogic.Users.Enums;
 using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.Common;
@@ -42,6 +43,7 @@ namespace EM.Services.Controllers
         private readonly ITaxRepository _taxRepository;
         private readonly IEquityHolderValidationRepository _eqhValidationRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
+        private readonly IUserRepository _userRepository;
 
         /// <summary>
         /// Default ctor with DI 
@@ -51,14 +53,16 @@ namespace EM.Services.Controllers
         /// <param name="taxRespository"></param>
         /// <param name="eqhValidationRepository"></param>
         /// <param name="partnerIntegrationRepository"></param>
+        /// <param name="userRepository">Workflow repository</param>
         public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository,
-            IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository)
+            IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
             _taxRepository = taxRespository;
             _eqhValidationRepository = eqhValidationRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
+            _userRepository = userRepository;
         }
 
 
@@ -1931,6 +1935,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetEquityHolderIdByAccountId(string accountNumber)
         {
             Partner partner = _partnerIntegrationRepository.GetPartnerByUserId(SessionVars.UserID);
+            if (partner == null) Request.CreateResponse(HttpStatusCode.Forbidden); //Partner is required to qualify by account number (account number is only unique by broker)
 
             // get equityholderid by account number 
             int? equityHolderId = _equityHolderRepository.GetEquityHolderByAccountNumber(accountNumber, partner.CompanyId); 
@@ -1952,6 +1957,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(string))]
         public HttpResponseMessage GetTickerSymbol(int equityHolderId)
         {
+            //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
+            var result = _userRepository.GetCompanyAccess(SessionVars.UserID, SessionVars.RoleID, equityHolderId, out _);
+            if (result != CompanyAccessResult.Authorized) return Request.CreateResponse(result == CompanyAccessResult.NotFound ? HttpStatusCode.NotFound : HttpStatusCode.Forbidden);
+
             string tickerSymbol = _equityHolderRepository.GetTickerSymbolByEquityHolderId(equityHolderId);
             return Request.CreateResponse(tickerSymbol);
         }
