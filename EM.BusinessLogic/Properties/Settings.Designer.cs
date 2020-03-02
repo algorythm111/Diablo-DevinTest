@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Properties {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "15.9.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "16.4.0.0")]
     internal sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase {
         
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
@@ -40,6 +40,25 @@ namespace EM.BusinessLogic.Properties {
         public string EM_BusinessLogic_xiGlobalHistorical_XigniteGlobalHistorical {
             get {
                 return ((string)(this["EM_BusinessLogic_xiGlobalHistorical_XigniteGlobalHistorical"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("https://www.xignite.com/xGlobalHistorical.asmx")]
+        public string EM_BusinessLogic_xGlobalHistoricalV2_XigniteGlobalHistorical {
+            get {
+                return ((string)(this["EM_BusinessLogic_xGlobalHistoricalV2_XigniteGlobalHistorical"]));
+            }
+        }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.WebServiceUrl)]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://batsrealtime.xignite.com/xBATSRealTime.asmx")]
+        public string EM_BusinessLogic_xiBATSRealTime_XigniteBATSRealTime {
+            get {
+                return ((string)(this["EM_BusinessLogic_xiBATSRealTime_XigniteBATSRealTime"]));
             }
         }
     }

@@ -26,6 +26,8 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Identity;
 using System.Web;
 using System.Configuration;
+using EM.BusinessLogic.Brokers;
+using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -81,7 +83,12 @@ namespace EM.Services.Controllers
             if (SessionVars.CompanyID != companyId)
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             bool hasSeedCapitalSetup = _seedCapitalRepository.GetSeedCapital(companyId).Count > 0;
-            return GetResponse<CompanyOptionsDTO>(() => { return _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup); });
+            int? brokerId = null;
+            if(SessionVars.RoleID == (int)RoleEnum.NewAdvisor)
+            {
+                brokerId = SessionVars.AdvisorCompanyId;
+            }
+            return GetResponse<CompanyOptionsDTO>(() => { return _companyRepository.GetCompanyOptions(SessionVars.CompanyID, hasSeedCapitalSetup,brokerId); });
         }
 
         /// <summary>
@@ -138,20 +145,38 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage UpdateCompany(CompanyDTO companyDTO)
         {
+            ISaveResult result = null;
             if (SessionVars.CompanyID != companyDTO.Id)
             {
                 var errors = new List<string> { "Company ID mismatch" };
                     return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
-            var company = Mapper.Map<Company>(companyDTO);
-            var validationResult = company.Validate();
-            if (!validationResult.IsValid)
+
+            if(SessionVars.RoleID == (int)RoleEnum.NewAdvisor)
             {
-                var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
-                return CreateErrorResponse(errors);
+                //should have access to only one company broker which is self
+                if(companyDTO.CompanyBrokers.Count() == 1)
+                {
+                    var companyBrokerSettings = Mapper.Map<CompanyBrokerSettings>(companyDTO.CompanyBrokers.FirstOrDefault());
+                    result = _companyRepository.UpdateCompanyBroker(companyBrokerSettings, SessionVars.UserID);
+                }
+            }
+            else
+            {
+                var company = Mapper.Map<Company>(companyDTO);
+                var validationResult = company.Validate();
+                if (!validationResult.IsValid)
+                {
+                    var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
+                    return CreateErrorResponse(errors);
+                }
+
+                result = _companyRepository.Update(company, SessionVars.UserID);
+
+
+                //return PersistBO<Company>(_companyRepository.Update, companyDTO);
             }
 
-            var result = _companyRepository.Update(company, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();
@@ -160,8 +185,6 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(result);
             //var response = Request.CreateResponseMessage(result);
             return response;
-
-            //return PersistBO<Company>(_companyRepository.Update, companyDTO);
         }
 
         /// <summary>

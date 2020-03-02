@@ -1908,10 +1908,11 @@ namespace EM.Services.Controllers
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Invalid equity holder ID.");
             }
-            var participantAdvisor = _equityHolderRepository.GetParticipantAdvisor(equityHolderId, SessionVars.CompanyID);
+            var participantAdvisor = _equityHolderRepository.GetParticipantAdvisor(equityHolderId, SessionVars.CompanyID,SessionVars.RoleID);
             if (participantAdvisor == null)
             {
-                return Request.CreateResponse(HttpStatusCode.NotFound);
+                participantAdvisor = new ParticipantAdvisor();
+                return Request.CreateResponse(Mapper.Map<ParticipantAdvisorDTO>(participantAdvisor));
             }
             return Request.CreateResponse(Mapper.Map<ParticipantAdvisorDTO>(participantAdvisor));
         }
@@ -1972,13 +1973,17 @@ namespace EM.Services.Controllers
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
             participantAdvisor.EquityHolderId = equityHolderId;
             IList<string> errorMessages;
+            if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor && model.BrokerId == 0)
+            {
+                participantAdvisor.BrokerId = SessionVars.AdvisorCompanyId;
+            }
             if (!_partnerIntegrationRepository.ValidatePartnership(SessionVars.UserID, SessionVars.CompanyID, out errorMessages))
             {
                 var errorResult = new SaveResult();
                 errorResult.Errors.AddRange(errorMessages);
                 return Request.CreateResponse(errorResult);
             }
-            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); // id of 0 will trigger a create
+            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID,SessionVars.RoleID); // id of 0 will trigger a create
             return Request.CreateResponse(result);
         }
 
@@ -1998,13 +2003,17 @@ namespace EM.Services.Controllers
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
             participantAdvisor.EquityHolderId = equityHolderId;
             IList<string> errorMessages;
+            if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor && model.BrokerId == 0)
+            {
+                participantAdvisor.BrokerId = SessionVars.AdvisorCompanyId;
+            }
             if (!_partnerIntegrationRepository.ValidatePartnership(SessionVars.UserID, SessionVars.CompanyID, out errorMessages))
             {
                 var errorResult = new SaveResult();
                 errorResult.Errors.AddRange(errorMessages);
                 return Request.CreateResponse(errorResult);
             }
-            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); ;
+            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID, roleId : SessionVars.RoleID); ;
             var response = Request.CreateResponse(result);
             return response;
         }

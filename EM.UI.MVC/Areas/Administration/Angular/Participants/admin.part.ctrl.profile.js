@@ -16,6 +16,7 @@
         vm.latestEqhCodeBuffer = "";
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
+        vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
         uiAlertsService.clearAlerts();
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
@@ -715,6 +716,15 @@
                 $localStorage.userProfileLocal.enableLongShares;
         };
 
+        vm.isBrokerageInformationEnabled = function () {
+            if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
+                vm.particiantInfoDisabled = true;
+                return true;
+            }
+            else {
+                return false;
+            }
+        }
         vm.actionList = [
             {
                 displayName: "View Grants",

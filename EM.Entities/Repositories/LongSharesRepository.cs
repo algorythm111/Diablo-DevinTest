@@ -2055,8 +2055,9 @@ namespace EM.Entities.Repositories
             try
             {
                 DateTime date = DateTime.Now.Date;
-                var xResp = _xignite.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, date.AddDays(-1), date);
-                return xResp.HistoricalQuotes.Select(q => q.Close).FirstOrDefault();
+
+                var xResp = _xignite.GetRealQuote(creds.USERNAME, creds.PASSWORD, tickerSymbol);
+                return xResp.Last;
             }
             catch (Exception ex)
             {
@@ -3055,7 +3056,7 @@ namespace EM.Entities.Repositories
                 depositReq.TickerSymbol = GetTickerSymbol((int)eventLog.EMS_LONG_SHARES_LOT.COMPANYID);
                 depositReq.NumberOfShares = eventLog.NUMBEROFSHARES;
                 depositReq.CostBasis = eventLog.COSTBASIS;
-                depositReq.DateAcquired = eventLog.DATEACQUIRED.Value;
+                depositReq.AcquisitionDate = eventLog.DATEACQUIRED.Value;
                 depositReq.ShareSource = eventLog.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE;
                 depositReq.TaxSource = eventLog.TAXSOURCE;
                 depositReq.PurchaseSource = eventLog.PURCHASESOURCE;

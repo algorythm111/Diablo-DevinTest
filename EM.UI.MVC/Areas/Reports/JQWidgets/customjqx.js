@@ -7378,7 +7378,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 },
                 {
                     funcName: 'BETWEEN',
-                    helptext: '<h4>BETWEEN, BETWEEN( value, lowerBound, upperBound )</h4><p>Tests if a value is between two specified values (Including lower bound & upper bound).</p>',
+                    helptext: '<h4>BETWEEN, BETWEEN( value, upperBound, lowerBound )</h4><p>Tests if a value is between two specified values (Including upper bound & lower bound).</p>',
                     formElements: [
                         {
                             "name": "cc_com_between_drpColumn",
@@ -8972,54 +8972,6 @@ var subModuleJ = (function (jqxGrid, window) {
 
 
         });
-        if (temp.length >= 3 && temp[1].id === 'cc_com_between_txtlower' && temp[2].id === 'cc_com_between_txtupper') {
-
-            $('#frmCC_post').jqxValidator({
-                rules: [
-                    {
-                        input: '#cc_com_between_txtupper',
-                        message: 'Upper bound should be higher than lower bound.',
-                        action: 'change',
-                        rule: function (input, commit) {
-                            $('#frmCC_post').jqxValidator('hide');
-                            if ($('#cc_com_between_txtupper').val() === '')
-                                return true;
-                            if (input[0].type === 'number')
-                                return Number($('#cc_com_between_txtupper').val()) >= Number($('#cc_com_between_txtlower').val());
-                            if (input[0].type === 'date')
-                                return new Date($('#cc_com_between_txtupper').val()) >= new Date($('#cc_com_between_txtlower').val());
-                            if (input[0].type === 'text')
-                                return $('#cc_com_between_txtupper').val() >= $('#cc_com_between_txtlower').val();
-                        }
-                    },
-                    {
-                        input: '#cc_com_between_txtlower',
-                        message: 'Lower bound should be lower than higher bound.',
-                        action: 'change',
-                        rule: function (input, commit) {
-                            $('#frmCC_post').jqxValidator('hide');
-                            if ($('#cc_com_between_txtupper').val() === '')
-                                return true;
-                            if (input[0].type === 'number')
-                                return Number($('#cc_com_between_txtupper').val()) >= Number($('#cc_com_between_txtlower').val());
-                            if (input[0].type === 'date')
-                                return new Date($('#cc_com_between_txtupper').val()) >= new Date($('#cc_com_between_txtlower').val());
-                            if (input[0].type === 'text')
-                                return $('#cc_com_between_txtupper').val() >= $('#cc_com_between_txtlower').val();
-                        }
-                    },
-                    {
-                        input: '#cc_com_between_drpColumn',
-                        action: 'change',
-                        rule: function (input, commit) {
-                            if ($('#cc_com_between_txtupper').val() === '' && $('#cc_com_between_txtlower').val() === '')
-                                $('#frmCC_post').jqxValidator('hide');
-                            return true;
-                        }
-                    }
-                ]
-            });
-        }
 
 
 
