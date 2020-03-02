@@ -549,7 +549,7 @@
     <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.editColumns.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.selectColumns.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.selectSource.html" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.ctrl.editor.js" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.editor.ctrl.js" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.service.js" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.step1.template.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.step2.template.html" />
@@ -2759,6 +2759,7 @@
     <Content Include="Areas\Reports\Views\ReportBuilder\legacy\BatchReportDetail.cshtml" />
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
     <Content Include="Content\Styles\_wizard.scss" />
+    <Content Include="Content\Styles\_report-builder.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />

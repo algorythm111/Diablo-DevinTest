@@ -115,7 +115,7 @@ namespace EM.Entities
             // Turn this off ONLY if you plan on serializing an entity. There shouldn't be a scenario where you need to that.
             Configuration.LazyLoadingEnabled = true;
 
-            Database.Connection.StateChange += Connection_StateChange;
+            // Database.Connection.StateChange += Connection_StateChange;
 
 #if DEBUG
             Database.Log = s => Debug.WriteLine(s);

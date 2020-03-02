@@ -1,0 +1,48 @@
+<div class="row">
+    <div class="col-sm-10 col-sm-offset-1">
+        <div class="report-builder-columns noselect">
+            <!--<div class="report-builder-columns__row">
+                <div class="report-builder-columns__col">
+                    <h3 class="report-builder-columns__title">Preview Columns</h3>
+                    <div class="report-builder-columns__preview">
+                        <div class="report-builder-columns__preview-item"
+                             ng-if="me.selectedColumns"
+                             ng-repeat="col in me.selectedColumns">
+                            {{ col }}
+                        </div>
+                    </div>
+                </div>
+            </div>-->
+            <div class="report-builder-columns__row">
+                <div class="report-builder-columns__col">
+                    <h3 class="report-builder-columns__title">Available Columns</h3>
+                    <div class="report-builder-columns__list">
+                        <ul class="list-group">
+                            <li ng-repeat="aCol in me.availableColumns track by $index" class="list-group-item"
+                                ng-click="me.clickAvailableColumn(aCol, $event)"  ng-class="{active:me.currentAvailableColumns.indexOf(aCol) > -1}">{{aCol}}</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="report-builder-columns__buttons">
+                    <button class="btn btn-default" ng-disabled="me.currentAvailableColumns.length === 0" ng-click="me.selectAvailableColumn()">
+                        <i class="fa fa-arrow-right"></i>
+                    </button>
+                    <button class="btn btn-default" ng-disabled="me.currentSelectedColumns.length === 0" ng-click="me.unselectSelectedColumn()">
+                        <i class="fa fa-arrow-left"></i>
+                    </button>
+                </div>
+                <div class="report-builder-columns__col">
+                    <h3 class="report-builder-columns__title">Selected Columns</h3>
+                    <div class="report-builder-columns__list">
+                        <ul class="list-group" ui-sortable="me.sortableOptions" ng-model="me.selectedColumns">
+                            <li ng-repeat="sCol in me.selectedColumns track by $index" class="list-group-item"
+                                ng-click="me.clickSelectedColumn(sCol, $event)"  ng-class="{active: me.currentSelectedColumns.indexOf(sCol) > -1}">{{sCol}}</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

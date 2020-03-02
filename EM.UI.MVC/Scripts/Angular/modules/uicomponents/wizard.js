@@ -2,11 +2,11 @@
     'use strict';
     angular.module("uic").directive('wizard', directiveFunction);
 
-    directiveFunction.$inject = ["$localStorage"];
-    function directiveFunction($localStorage) {
+    directiveFunction.$inject = [];
+    function directiveFunction() {
         var templateUrl = "/em/Scripts/Angular/modules/uicomponents/wizard.template.html";
 
-        var Controller = function($scope, $localStorage) {
+        var Controller = function($scope) {
             var vm = this;
 
             //region Conditions
@@ -63,7 +63,8 @@
             };
 
             vm.goToStep = function(stepIndex) {
-                vm._setActiveStep(stepIndex);
+                if(stepIndex !== vm._getActiveStepIndex())
+                    vm._setActiveStep(stepIndex);
             };
 
             //endregion Actions
@@ -77,9 +78,37 @@
             };
 
             vm._setActiveStep = function(stepIndex) {
-                vm.activeStep = vm._getStepByIndex(stepIndex);
+                var step = vm._getStepByIndex(stepIndex);
+                if(vm.activeStep && vm.activeStep.canLeave) {
+                    vm.activeStep.canLeave().then((canLeave) => {
+                        if(canLeave) {
+                            vm._setActiveStepInternal(stepIndex, step);
+                            $scope.$digest();
+                        }
+                    });
+                } else {
+                    vm._setActiveStepInternal(stepIndex, step);
+                }
+            };
+
+            vm._setActiveStepInternal = function(stepIndex, step) {
+                vm.activeStep = step;
                 if(vm.activeStep) {
-                    vm.stepChanged({ wizardStepIndex: stepIndex, wizardStep: vm.activeStep });
+
+                    // Step.onInit()
+                    if(!vm.activeStep.onceInitialized && vm.activeStep.onInit) {
+                        vm.activeStep.onInit();
+                    }
+                    vm.activeStep.onceInitialized = true;
+
+
+                    // Step.onActivate()
+                    if(vm.activeStep.onActivate) {
+                        vm.activeStep.onActivate();
+                    }
+
+
+                    vm.stepChanged({ wizardStepIndex: stepIndex, wizardStep: step });
                 }
             };
 
@@ -110,7 +139,7 @@
                 activeStep: '=?',
                 stepChanged: '&',
                 stepBack: '&',
-                stepNext: '&'
+                stepNext: '&',
             },
             transclude: true,
             controller: Controller,

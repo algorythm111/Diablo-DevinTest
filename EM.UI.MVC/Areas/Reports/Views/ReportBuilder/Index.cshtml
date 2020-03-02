@@ -30,7 +30,7 @@
                         <wizard step-changed="ctrl.stepChanged(wizardStepIndex, wizardStep)"
                                 steps="ctrl.wizardSteps"
                                 title="New Custom Report">
-                            <ng-include src="ctrl.activeStep.template"></ng-include>
+                            <div ng-if="ctrl.wizardActiveStep" ng-include="ctrl.wizardActiveStep.template"></div>
                         </wizard>
                     </treasure-overlay-spinner>
                 </div>

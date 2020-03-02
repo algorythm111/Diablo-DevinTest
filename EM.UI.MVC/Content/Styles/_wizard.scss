@@ -1,49 +1,60 @@
 @import '_type.scss';
 @import '_bootstrapvariables.scss';
 
-$certent-card:      #E4E4E4 !default;
+$certent-wizard:      #E4E4E4 !default;
 $card-padding: 1rem;
 
 .wizard {
-  background-color: white;
-  border: 1px solid $certent-card;
-  border-radius: 5px;
-  margin-bottom: 1rem;
-  &__container {
+    background-color: white;
+    border: 1px solid $certent-wizard;
+    border-radius: 5px;
+    margin-bottom: 1rem;
 
-  }
-
-  &__header {
-    border-bottom: 1px solid $certent-card;
-    &-title {
-      padding: 2rem $card-padding;
-      @include txt-section-title;
+    &__container {
     }
-    &-steps {
-      border-top: 1px solid $certent-card;
-    }
-    &-step {
-      padding: 1.5rem 2rem;
-      border: none;
-      background: $panel-bg;
-      border-bottom: 2px solid $panel-bg;
-      transition: 0.2s ease;
-      &:hover {
-        background-color: $certent-background;
-        border-color: $certent-background;
-      }
-      &.active {
-        border-color: $brand-primary;
-      }
-    }
-  }
 
-  &__step {
-    padding: $card-padding;
-  }
+    &__header {
+        border-bottom: 1px solid $certent-wizard;
 
-  &__footer {
-    border-top: 1px solid $certent-card;
-    padding: 2rem $card-padding;
-  }
+        &-title {
+            padding: 2rem $card-padding;
+            @include txt-section-title;
+        }
+
+        &-steps {
+            border-top: 1px solid $certent-wizard;
+        }
+
+        &-step {
+            padding: 1.5rem 2rem;
+            border: none;
+            background: $panel-bg;
+            border-bottom: 2px solid $panel-bg;
+            transition: 0.2s ease;
+
+            &.disabled {
+                background: $input-bg-disabled;
+                border-color: $input-bg-disabled;
+            }
+
+            &:not(.disabled):hover {
+                background-color: $certent-background;
+                border-color: $certent-background;
+            }
+
+            &:not(.disabled).active {
+                border-color: $brand-primary;
+            }
+        }
+    }
+
+    &__step {
+        padding: $card-padding;
+        min-height: 250px;
+    }
+
+    &__footer {
+        border-top: 1px solid $certent-card;
+        padding: 2rem $card-padding;
+    }
 }
