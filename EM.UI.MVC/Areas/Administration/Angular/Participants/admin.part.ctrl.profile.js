@@ -3,8 +3,8 @@
     .controller("adminParticipantProfileController", ctrlFn);
 
 	//Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q) {
         var vm = this;
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
@@ -119,6 +119,25 @@
             }
         };
 
+        $scope.showEmploymentChangeAlert = function (value, result1) {
+	        uiAlertsService.clearAlerts();
+
+	        if (result1.isoCount > 0) {
+		        var uibModalObj = $uibModal.open({
+			        templateUrl: "/em/Areas/Administration/Angular/Participants/admin.part.modal.employmentRelationConfirm.html",
+			        controller: "employmentRelationConfirmController",
+			        controllerAs: "ctrl",
+			        size: "sm"
+		        });
+		        uibModalObj.result.then(function (result) {
+			        if (result && value === "save") {
+				        $uibModalInstance.close(result1);
+			        }
+		        });
+            }
+	        return result1;
+        }
+
         // TERMINATION PREVIEW
         vm.runTerminationPreview = function(isClosingStatement) {
             var now = new Date().toISOString().split('T')[0];
@@ -183,28 +202,33 @@
                 }
             });
 
-            modalInstance.result.then(function(result) {
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
                 if (result == null) {
                     return;
                 }
+                
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    vm.participantGateway.deleteRelationshipHistory(vm.participantService.equityHolderId, item.asOfDate);
+                    promises.push(vm.participantGateway.deleteRelationshipHistory(vm.participantService.equityHolderId, item.asOfDate));
                 });
 
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    vm.participantGateway.updateRelationshipHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    promises.push(vm.participantGateway.updateRelationshipHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
                 });
-
-                vm.participantService.equityHolder.equityHolderCompanyInfo.relationship = result.currentItem.value;
-                vm.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf = result.currentItem.asOfDate;
-                vm.ctSvc.deRegister('relationship');
-
-                // if isoCount > 0, will reload from the employment relation confirm modal
-                if (result.isoCount === 0) {
-	                window.location.reload(true);
-                }
+                $q.all(promises).then(function() {
+                    deferred.resolve();
+                    //show iso warning if changed to non-employee and has > 0 Iso
+                    if (result.isoCount > 0) {
+	                    var promise = $scope.showEmploymentChangeAlert("save", result);
+	                    promise.resolve();
+                    } else {
+	                    window.location.reload(true);
+                    }
+                    
+                });
             });
         };
 
@@ -236,22 +260,23 @@
 		        }
 		    });
 
-		    modalInstance.result.then(function (result) {
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
 		        if (result == null) { return; }
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            vm.participantGateway.deleteHireDateHistory(vm.participantService.equityHolderId, item.asOfDate);
+		            promises.push(vm.participantGateway.deleteHireDateHistory(vm.participantService.equityHolderId, item.asOfDate));
 		        });
 
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            vm.participantGateway.updateHireDateHistory(vm.participantService.equityHolderId, item.asOfDate);
+		            promises.push(vm.participantGateway.updateHireDateHistory(vm.participantService.equityHolderId, item.asOfDate));
 		        });
-
-		        vm.participantService.equityHolder.equityHolderCompanyInfo.hireDate = result.currentItem.value;
-                vm.participantService.equityHolder.equityHolderCompanyInfo.hireDateAsOf = null;
-
-                window.location.reload(true);
+                $q.all(promises).then(function () {
+	                deferred.resolve();
+	                window.location.reload(true);
+                });
 		    });
 		};
 
@@ -283,23 +308,24 @@
 		        }
 		    });
 
-		    modalInstance.result.then(function (result) {
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
 		        if (result == null) { return; }
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            vm.participantGateway.deleteTerminationDateHistory(vm.participantService.equityHolderId, item.asOfDate);
+		            promises.push(vm.participantGateway.deleteTerminationDateHistory(vm.participantService.equityHolderId, item.asOfDate));
 		        });
 
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            vm.participantGateway.updateTerminationDateHistory(vm.participantService.equityHolderId, item.asOfDate);
+		            promises.push(vm.participantGateway.updateTerminationDateHistory(vm.participantService.equityHolderId, item.asOfDate));
 		        });
-
-		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationDate = result.currentItem.value;
-                vm.participantService.equityHolder.equityHolderCompanyInfo.terminationDateAsOf = null;
-
-                window.location.reload(true);
-		    });
+		        $q.all(promises).then(function() {
+			        deferred.resolve();
+			        window.location.reload(true);
+		        });
+            });
 		};
 
 		vm.terminationTypeHistory = function () {
@@ -333,23 +359,23 @@
 		        }
 		    });
 
-		    modalInstance.result.then(function (result) {
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
 		        if (result == null) { return; }
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            vm.participantGateway.deleteTerminationTypeHistory(vm.participantService.equityHolderId, item.asOfDate);
+		            promises.push(vm.participantGateway.deleteTerminationTypeHistory(vm.participantService.equityHolderId, item.asOfDate));
 		        });
 
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            vm.participantGateway.updateTerminationTypeHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
+		            promises.push(vm.participantGateway.updateTerminationTypeHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
 		        });
-
-		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationType = result.currentItem.value;
-		        vm.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeAsOf = null;
-                vm.ctSvc.deRegister('terminationType');
-
-                window.location.reload(true);
+                $q.all(promises).then(function () {
+	                deferred.resolve();
+			        window.location.reload(true);
+		        });
 		    });
         };
 
@@ -381,44 +407,28 @@
 		        }
             });
             modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
 	            uiAlertsService.clearAlerts();
 		        if (result == null) { return; }
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            vm.participantGateway.deleteStatusHistory(vm.participantService.equityHolderId, item.asOfDate);
+		            promises.push(vm.participantGateway.deleteStatusHistory(vm.participantService.equityHolderId, item.asOfDate));
 		        });
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-			        var promise =
-				        vm.participantGateway.updateStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
-			        promise.then(function result(resp) {
-				        if (!resp.successful) {
-					        uiAlertsService.createErrorAlert(resp);
-					        return;
-				        }
-                    });
-			        promise.catch(function (err) {
-				        uiAlertsService.createErrorAlert(err.data.message);
-			        });
-		        });
-		        vm.participantService.equityHolder.equityHolderCompanyInfo.status = result.currentItem.value;
-		        vm.ctSvc.deRegister('status');
-		        vm.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf = result.currentItem.asOfDate;
-		        if (vm.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active') {
-		            vm.ctSvc.deRegister('terminationType');
-		            vm.participantService.equityHolder.equityHolderCompanyInfo.terminationType = '';
-		            vm.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeAsOf = null;
-		            
-		        }
-
-		        // update the latest
-		        vm.participantService.latestStatus = result.currentItem.value;
-		        vm.participantService.latestStatusAsOf = new Date(result.currentItem.asOfDate);
-
-		        // disable the date field if there is only a hire date left
-                vm.participantService.neverBeTerminated = result.onlyOneDateLeft;
-
-                window.location.reload(true);
+			        promises.push(vm.participantGateway.updateStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function (results) {
+	                deferred.resolve();
+	                window.location.reload(true);
+                }).catch(function (resp) {
+	                var alert = {
+		                type: 'danger',
+		                message: resp.data.message
+	                }
+	                uiAlertsService.addNewAlert(alert);
+                });
             });
 		};
 
@@ -450,20 +460,21 @@
 		        }
 		    });
 
-		    modalInstance.result.then(function (result) {
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            vm.participantGateway.deleteAnnualSalaryHistory(vm.participantService.equityHolderId, item.asOfDate);
+		            promises.push(vm.participantGateway.deleteAnnualSalaryHistory(vm.participantService.equityHolderId, item.asOfDate));
 		        });
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            vm.participantGateway.updateAnnualSalaryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
+		            promises.push(vm.participantGateway.updateAnnualSalaryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function () {
+	                deferred.resolve();
+			        window.location.reload(true);
 		        });
-		        vm.participantService.equityHolder.equityHolderInfo.annualSalary = result.currentItem.value;
-		        vm.participantService.equityHolder.equityHolderInfo.annualSalaryAsOf = result.currentItem.asOfDate;
-                vm.ctSvc.deRegister('annualSalary');
-
-                window.location.reload(true);
 		    });
 		};
 
@@ -495,24 +506,25 @@
                 }
             });
 
-            modalInstance.result.then(function(result) {
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    vm.participantGateway.deleteCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate);
+                    promises.push(vm.participantGateway.deleteCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate));
                 });
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    vm.participantGateway.updateCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    promises.push(vm.participantGateway.updateCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
                 });
-                vm.participantService.equityHolder.equityHolderInfo.compensationSource = result.currentItem.value;
-                vm.participantService.equityHolder.equityHolderInfo.compensationSourceAsOf = result.currentItem.asOfDate;
-                vm.ctSvc.deRegister('compensationSource');
-
-                window.location.reload(true);
+                $q.all(promises).then(function () {
+	                deferred.resolve();
+	                window.location.reload(true);
+                });
             });
         };
 
-        vm.citizenshipHistory = function() {
+        vm.citizenshipHistory = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
@@ -540,20 +552,21 @@
                 }
             });
 
-            modalInstance.result.then(function(result) {
+            modalInstance.result.then(function (result) {
+	            var deferred = $q.defer();
+	            var promises = [];
                 // process deleted items first
-                result.deletedItems.forEach(function(item) {
-                    vm.participantGateway.deleteCitizenHistory(vm.participantService.equityHolderId, item.asOfDate);
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteCitizenHistory(vm.participantService.equityHolderId, item.asOfDate));
                 });
                 // process updates in chronological order (sorted on the modal)
-                result.changedItems.forEach(function(item) {
-                    vm.participantGateway.updateCitizenHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateCitizenHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
                 });
-                vm.participantService.equityHolder.equityHolderInfo.citizenship = result.currentItem.value;
-                vm.participantService.equityHolder.equityHolderInfo.citizenshipAsOf = result.currentItem.asOfDate;
-                vm.ctSvc.deRegister('citizenship');
-
-                window.location.reload(true);
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+	                window.location.reload(true);
+                });
             });
         };
 
@@ -585,20 +598,21 @@
                 }
             });
 
-            modalInstance.result.then(function(result) {
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    vm.participantGateway.deleteExerciseTaxTreatmentHistory(vm.participantService.equityHolderId, item.asOfDate);
+                    promises.push(vm.participantGateway.deleteExerciseTaxTreatmentHistory(vm.participantService.equityHolderId, item.asOfDate));
                 });
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    vm.participantGateway.updateExerciseTaxTreatmentHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    promises.push(vm.participantGateway.updateExerciseTaxTreatmentHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
                 });
-                vm.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatment = result.currentItem.value;
-                vm.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatmentAsOf = result.currentItem.asOfDate;
-                vm.ctSvc.deRegister('exerciseTaxTreatment');
-
-                window.location.reload(true);
+                $q.all(promises).then(function () {
+	                deferred.resolve();
+	                window.location.reload(true);
+                });
             });
         };
 
@@ -630,20 +644,21 @@
                 }
             });
 
-            modalInstance.result.then(function(result) {
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    vm.participantGateway.deleteHomeCountryHistory(vm.participantService.equityHolderId, item.asOfDate);
+                    promises.push(vm.participantGateway.deleteHomeCountryHistory(vm.participantService.equityHolderId, item.asOfDate));
                 });
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    vm.participantGateway.updateHomeCountryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    promises.push(vm.participantGateway.updateHomeCountryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
                 });
-                vm.participantService.equityHolder.equityHolderInfo.homeCountry = result.currentItem.value;
-                vm.participantService.equityHolder.equityHolderInfo.homeCountryAsOf = result.currentItem.asOfDate;
-                vm.ctSvc.deRegister('homeCountry');
-
-                window.location.reload(true);
+                $q.all(promises).then(function () {
+	                deferred.resolve();
+	                window.location.reload(true);
+                });
             });
         };
 
@@ -675,20 +690,21 @@
                 }
             });
 
-            modalInstance.result.then(function(result) {
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    vm.participantGateway.deleteHostCountryHistory(vm.participantService.equityHolderId, item.asOfDate);
+                    promises.push(vm.participantGateway.deleteHostCountryHistory(vm.participantService.equityHolderId, item.asOfDate));
                 });
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    vm.participantGateway.updateHostCountryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    promises.push(vm.participantGateway.updateHostCountryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
                 });
-                vm.participantService.equityHolder.equityHolderInfo.hostCountry = result.currentItem.value;
-                vm.participantService.equityHolder.equityHolderInfo.hostCountryAsOf = result.currentItem.asOfDate;
-                vm.ctSvc.deRegister('hostCountry');
-
-                window.location.reload(true);
+                $q.all(promises).then(function () {
+	                deferred.resolve();
+	                window.location.reload(true);
+                });
             });
         };
 
@@ -720,21 +736,21 @@
                 }
             });
 
-            modalInstance.result.then(function(result) {
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
                 // process deleted items first
                 result.deletedItems.forEach(function(item) {
-                    vm.participantGateway.deleteExpatriateTaxStatusHistory(vm.participantService.equityHolderId, item.asOfDate);
+                    promises.push(vm.participantGateway.deleteExpatriateTaxStatusHistory(vm.participantService.equityHolderId, item.asOfDate));
                 });
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function(item) {
-                    vm.participantGateway.updateExpatriateTaxStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier);
+                    promises.push(vm.participantGateway.updateExpatriateTaxStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
                 });
-                vm.participantService.equityHolder.equityHolderInfo.expatriateTaxStatus = result.currentItem.value;
-                vm.participantService.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf = result.currentItem.asOfDate;
-                vm.ctSvc.deRegister('expatriateTaxStatus');
-
-                window.location.reload(true);
-
+                $q.all(promises).then(function () {
+	                deferred.resolve();
+	                window.location.reload(true);
+                });
             });
         };
 

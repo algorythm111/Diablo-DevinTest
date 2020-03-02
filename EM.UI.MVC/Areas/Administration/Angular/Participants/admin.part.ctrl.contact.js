@@ -3,8 +3,8 @@
     .controller("adminParticipantContactController", ctrlFn);
 
 	//Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "$scope", "validationService", "$uibModal", "$location", "participantGatewaySvc", "pptChangeTrackerSvc"];
-    function ctrlFn(participantSvc, $scope, validationService, $uibModal, $location, participantGatewaySvc, pptChangeTrackerSvc) {
+    ctrlFn.$inject = ["participantSvc", "$scope", "validationService", "$uibModal", "$location", "participantGatewaySvc", "pptChangeTrackerSvc", "$q"];
+    function ctrlFn(participantSvc, $scope, validationService, $uibModal, $location, participantGatewaySvc, pptChangeTrackerSvc, $q) {
         var me = this;
         me.valSvc = validationService;
         me.participantService = participantSvc;
@@ -38,21 +38,22 @@
 		        }
 		    });
 
-		    modalInstance.result.then(function (result) {
+			modalInstance.result.then(function (result) {
+				var deferred = $q.defer();
+				var promises = [];
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            me.participantGateway.deleteResidenceAddressHistory(me.participantService.equityHolderId, item.asOfDate);
+		            promises.push(me.participantGateway.deleteResidenceAddressHistory(me.participantService.equityHolderId, item.asOfDate));
 		        });
 
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            me.participantGateway.updateResidenceAddressHistory(me.participantService.equityHolderId, item);
+		            promises.push(me.participantGateway.updateResidenceAddressHistory(me.participantService.equityHolderId, item));
+				});
+				$q.all(promises).then(function () {
+					deferred.resolve();
+			        window.location.reload(true);
 		        });
-
-		        me.participantService.equityHolder.residentialAddress = result.currentItem;
-				me.participantService.equityHolder.residentialAddress.addressType = 'residential';
-
-				window.location.reload(true);
 		    });
 		}
 
@@ -77,21 +78,22 @@
 		        }
 		    });
 
-		    modalInstance.result.then(function (result) {
+			modalInstance.result.then(function (result) {
+				var deferred = $q.defer();
+				var promises = [];
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            me.participantGateway.deleteBusinessAddressHistory(me.participantService.equityHolderId, item.asOfDate);
+		            promises.push(me.participantGateway.deleteBusinessAddressHistory(me.participantService.equityHolderId, item.asOfDate));
 		        });
 
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            me.participantGateway.updateBusinessAddressHistory(me.participantService.equityHolderId, item);
+		            promises.push(me.participantGateway.updateBusinessAddressHistory(me.participantService.equityHolderId, item));
+				});
+				$q.all(promises).then(function () {
+					deferred.resolve();
+			        window.location.reload(true);
 		        });
-
-		        me.participantService.equityHolder.businessAddress = result.currentItem;
-				me.participantService.equityHolder.businessAddress.addressType = 'work';
-
-				window.location.reload(true);
 		    });
 		}
 
