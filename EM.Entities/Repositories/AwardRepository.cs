@@ -3986,6 +3986,7 @@ namespace EM.Entities.Repositories
                 }
                 entity.ACCELERATEVESTADDITIONALYEARS = model.PlanProvisionOverride.AccelerateCalendarYears;
                 entity.ACCELERATEVESTOVERRIDE = model.PlanProvisionOverride.AccelerateVesting ? "Y" : "N";
+                entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipantInEarning ? "Y" : "N";
                 entity.ACCOUNTINGMETHODCODE =
                     awardTranslator.TranslateAccountingMethodWhenEmployee(model.EmployeeAwardAccountingMethod);
                 //entity.ACKNOWLEDGEMENTDATE = model; // not updated in vb code
@@ -5388,6 +5389,7 @@ namespace EM.Entities.Repositories
                 LinkedRegrantId = x.REGRANTAWARDID,
                 AccelFlag = x.ACCELERATEVESTOVERRIDE,
                 AccelYears = x.ACCELERATEVESTADDITIONALYEARS,
+                ParticipantInEarning = x.PARTICIPATEINEARNINGS,
                 DeferRounding = x.ROUNDINGRULETODEFER,
                 DeferPercent = x.PERCENTTODEFER,
                 OriginalSharesAwarded = x.ORIGINALSHARESAWARDED,
@@ -5528,6 +5530,7 @@ namespace EM.Entities.Repositories
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
                 award.PlanProvisionOverride.AccelerateVesting = entity.AccelFlag == "Y";
+                award.PlanProvisionOverride.ParticipantInEarning = entity.ParticipantInEarning == "Y";
                 award.PlanProvisionOverride.AccelerateCalendarYears = entity.AccelYears.ToInt();
                 award.DeferralRoundingRule = planTranslator.TranslateRoundingRule(entity.DeferRounding);
                 award.PercentToDefer = entity.DeferPercent;

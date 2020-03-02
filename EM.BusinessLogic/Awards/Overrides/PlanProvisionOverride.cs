@@ -7,7 +7,8 @@ namespace EM.BusinessLogic.Awards.Overrides
     {       
         public bool AllowEarlyExercise { get; set; }
         public bool RequireExerciseApproval { get; set; }
-        public bool AccelerateVesting { get; set; } 
+        public bool AccelerateVesting { get; set; }
+        public bool ParticipantInEarning { get; set; }
         public int AccelerateCalendarYears { get; set; }
         public List<TerminationConfiguration> TerminationOverrides { get; set; }
 
