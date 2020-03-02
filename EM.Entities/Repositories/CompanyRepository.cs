@@ -60,6 +60,8 @@ using System.Data;
 using System.Data.Entity;
 using EM.BusinessLogic.Plans.Enums;
 using EM.DTO.Companies;
+using EM.BusinessLogic.Brokers.Enums;
+using EM.BusinessLogic.Transactions.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -681,7 +683,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup)
+        public CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup, int? brokerId)
         {
             var options = new CompanyOptions();
             options.DateFormats = GetDateFormats();
@@ -695,7 +697,7 @@ namespace EM.Entities.Repositories
             options.ExchangeClosedRules = GetExchangeClosedRules();
             options.FixTickers = GetFixTickers(companyId);
             options.ParticipantTaxLocations = GetParticipantTaxLocations();
-            options.CompanyBrokers = _brokerRepository.GetAvailableBrokerSettings(companyId);
+            options.CompanyBrokers = _brokerRepository.GetAvailableBrokerSettings(companyId, brokerId);
             options.PossibleBrokers = GetPossibleBrokers(companyId);
             options.ExerciseRule = GetExerciseRules();
             options.HasSeedCapital = IsSeedCapitalEnabled(companyId, hasSeedCapitalSetup);
@@ -755,11 +757,207 @@ namespace EM.Entities.Repositories
                 .Include(o => o.PARTINT_PARTNER)
                 .Include(o => o.PARTINT_PARTNER.BS__EMS_COMPANY)
                 .Where(o => o.COMPANYID == companyId)
-                .Select(o => (o != null && o.PARTINT_PARTNER != null) 
+                .Select(o => (o != null && o.PARTINT_PARTNER != null)
                     ? new BrokerPartner {
                         CompanyId = o.PARTINT_PARTNER.COMPANYID,
                         CompanyName = o.PARTINT_PARTNER.BS__EMS_COMPANY.COMPANYNAME
                     } : null).FirstOrDefault();
+        }
+
+        public ISaveResult UpdateCompanyBroker(CompanyBrokerSettings companyBrokerSettings, int userId)
+        {
+            //setup translator 
+            ExerciseEnumTranslator translator = new ExerciseEnumTranslator();
+            string commissionBasisPerShareString = translator.TranslateCommissionBasis(CommissionBasis.PerShare);
+
+            var result = new SaveResult();
+            try
+            {
+                //TODO(Dheeraj): Add validations
+                if (companyBrokerSettings.CompanyBrokerTierSchedules.Any())
+                {
+                    decimal PreviousTierUbound = (decimal)0;
+                    foreach (CompanyBrokerTierSchedule tier in companyBrokerSettings.CompanyBrokerTierSchedules)
+                    {
+                        if (companyBrokerSettings.CommissionBasis == commissionBasisPerShareString && !(tier.TierLBound % 1 == 0) || !(tier.TierUBound % 1 == 0))
+                        {
+                            result.Errors.Add("Please correct the tier range. Range values should be whole numbers only for shared based tiers.");
+                        }
+                        if (tier.Cost == null)
+                        {
+                            result.Errors.Add("Cost Cannot be empty");
+                        }
+
+                        if (tier.TierLBound < 0 || tier.TierUBound <= 0 || tier.Cost <= 0)
+                        {
+                            result.Errors.Add("Tier ranges or the tier amount cannot be zero or a negative number.");
+                        }
+
+                        if (!(tier.TierLBound < tier.TierUBound))
+                        {
+                            result.Errors.Add("Tier Upper bound should be greater than lower bound.");
+                        }
+
+                        if (tier.TierLBound != PreviousTierUbound + GetBrokerTierIncrementCounter(companyBrokerSettings.CommissionBasis))
+                        {
+                            result.Errors.Add("Tier ranges are invalid. They should be sequential.");
+                            if (companyBrokerSettings.CommissionBasis == commissionBasisPerShareString)
+                            {
+                                result.Errors.Add("Tiers are share based so the tier incrementer should be 1.");
+                            }
+                            else
+                            {
+                                result.Errors.Add("Tiers are currency based so the tier incrementer should be 0.01.");
+                            }
+                        }
+                        PreviousTierUbound = tier.TierUBound;
+                    }
+                    if (result.Errors.Count > 0)
+                    {
+                        return result;
+                    }
+                }
+
+                result = UpdateCompanyBrokerSetting(companyBrokerSettings, userId);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Failed to update company broker settings for brokerid: " + companyBrokerSettings.BrokerId + ", companyId:" + companyBrokerSettings.CompanyId, ex);
+                result.Errors.Add("Database error during update operation");
+
+                throw;
+            }
+            return result;
+        }
+
+        private decimal GetBrokerTierIncrementCounter(string commissionBasis)
+        {
+            //setup translator 
+            ExerciseEnumTranslator translator = new ExerciseEnumTranslator();
+
+            //DEVNOTE: Logic translated from pkg_ems_broker.get_broker_tier_incr_counter into diablo
+            //For percentage
+            decimal incrCounter = (decimal)0.01;
+            string commissionBasisPerShareString = translator.TranslateCommissionBasis(CommissionBasis.PerShare);
+            if (commissionBasis == commissionBasisPerShareString)
+            {
+                //for shares
+                return 1;
+            }
+            return incrCounter;
+        }
+
+        private SaveResult UpdateCompanyBrokerSetting(CompanyBrokerSettings companyBrokerSettings, int userId)
+        {
+            //setup translator 
+            var translator = new TierScheduleTypeEnumTranslator();
+            string commisssionTierTypeString = translator.TranslateTierScheduleType(TierScheduleType.Commission);
+            int tierTypeId = context.EMS_TIER_SCHEDULE_TYPES.Where(t => t.TIERTYPECODE == commisssionTierTypeString).FirstOrDefault().TIERTYPEID.ToInt();
+
+            var result = new SaveResult();
+            using (var trans = context.Database.BeginTransaction())
+            {
+                EMS_COMPANY_BROKER entity;
+
+                entity = context.EMS_COMPANY_BROKERS.FirstOrDefault(
+                    x => x.BROKERID == companyBrokerSettings.BrokerId && x.COMPANYID == companyBrokerSettings.CompanyId);
+
+                if (entity == null)
+                {
+                    Log.Error("No company Broker Found for companyId:" + companyBrokerSettings.CompanyId + " brokerId: " + companyBrokerSettings.BrokerId);
+                    throw new Exception();
+                }
+
+                entity.COMMISSIONBASIS = String.IsNullOrEmpty(companyBrokerSettings.CommissionBasis) ? "A" : companyBrokerSettings.CommissionBasis;
+
+                entity.MINIMUMCOMMISSIONAMOUNT = companyBrokerSettings.MinimumCommissionAmount;
+                entity.MAXIMUMCOMMISSIONAMOUNT = companyBrokerSettings.MaximumCommissionAmount;
+                entity.PRORATECOMMISSIONONPARTIALFILL = (companyBrokerSettings.ProrateCommissionOnPartialFill == false) ? "N" : "Y";
+
+
+
+                var existingTier = context.EMS_COMPANY_BROKER_TIERS.FirstOrDefault(t => t.COMPANYBROKERID == entity.COMPANYBROKERID);
+
+                //Remove all tiers first
+                if (existingTier != null)
+                {
+                    var existingTierSchedules = context.EMS_TIER_SCHEDULES.Where(t => t.TIERSCHEDULEID == existingTier.TIERSCHEDULEID);
+                    context.EMS_TIER_SCHEDULES.RemoveRange(existingTierSchedules);
+
+                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules)
+                    {
+                        var EmsTierScheduleEntity = new EMS_TIER_SCHEDULE()
+                        {
+                            TIERSCHEDULEID = existingTier.TIERSCHEDULEID,
+                            TIERLBOUND = tierSchedule.TierLBound,
+                            COST = tierSchedule.Cost,
+                            LASTMODUSERID = userId,
+                            LASTMODDATETIME = DateTime.Now
+                        };
+                        context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
+                    }
+
+                    if (companyBrokerSettings.CompanyBrokerTierSchedules.Any())
+                    {
+                        var EmsTierScheduleLastEntity = new EMS_TIER_SCHEDULE()
+                        {
+                            TIERSCHEDULEID = existingTier.TIERSCHEDULEID,
+                            TIERLBOUND = companyBrokerSettings.CompanyBrokerTierSchedules.Last().TierUBound,
+                            COST = null,
+                            LASTMODUSERID = userId,
+                            LASTMODDATETIME = DateTime.Now
+                        };
+                        context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleLastEntity);
+                    }
+
+                    if (EntityAddedOrHasChanges(existingTier))
+                    {
+                        entity.LASTMODDATETIME = DateTime.Now;
+                        entity.LASTMODUSERID = userId;
+                    }
+                }
+                else if (existingTier == null && companyBrokerSettings.CompanyBrokerTierSchedules.Any())
+                {
+                    var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_TIER_SCHEDULE.NEXTVAL FROM DUAL").First();
+                    var companyBrokerTierEntity = new EMS_COMPANY_BROKER_TIER()
+                    {
+                        TIERSCHEDULEID = key,
+                        COMPANYBROKERID = entity.COMPANYBROKERID,
+                        TIERTYPEID = tierTypeId,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId
+                    };
+                    context.EMS_COMPANY_BROKER_TIERS.Add(companyBrokerTierEntity);
+
+                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules)
+                    {
+                        var EmsTierScheduleEntity = new EMS_TIER_SCHEDULE()
+                        {
+                            TIERSCHEDULEID = key,
+                            TIERLBOUND = tierSchedule.TierLBound,
+                            COST = tierSchedule.Cost,
+                            LASTMODUSERID = userId,
+                            LASTMODDATETIME = DateTime.Now
+                        };
+                        context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
+                    }
+                }
+                try
+                {
+                    // saves for methods called, those with lastmoddatetime updated in method
+                    context.SaveChanges();
+                    trans.Commit();
+                    result.CreatedIds.Add(entity.COMPANYID.ToInt());
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Failed to save company", ex);
+                    result.Errors.Add("Database error during save operation");
+
+                    trans.Rollback();
+                }
+            }
+            return result;
         }
 
         private SaveResult PersistCompany(Company company, int userId, bool createNew)
@@ -884,7 +1082,7 @@ namespace EM.Entities.Repositories
                 }
                 // must save here before saving the contact to create the id for the FK
                 result.RecordsChanged += context.SaveChanges();
-                
+
                 decimal newContactId = 0;
                 UpdateContact(company.Id, company.PrimaryContactInfo, userId, createNew, out newContactId);
                 if (newContactId != 0)
@@ -897,7 +1095,7 @@ namespace EM.Entities.Repositories
                     entity.LASTMODUSERID = userId;
                 }
                 result.RecordsChanged += context.SaveChanges();
-                
+
                 UpdateCompanyExtended(company, userId, createNew);
                 UpdateDateFormat(company, userId, createNew);
                 UpdateCurrency(company, userId);
@@ -1282,6 +1480,9 @@ namespace EM.Entities.Repositories
                 entity.MINIMUMCOMMISSIONAMOUNT = cb.MinimumCommissionAmount;
                 entity.MAXIMUMCOMMISSIONAMOUNT = cb.MaximumCommissionAmount;
                 entity.SECFEEFLAG = cb.CalculateSECSection31Fee ? "Y" : "N";
+                entity.PRORATECOMMISSIONONPARTIALFILL = cb.ProrateCommissionOnPartialFill ? "Y" : "N";
+                //DEVNOTE: SUPPORTMINPRICEINCREMENTFLAG is defaulted because there is no UI/requirements for it yet. Bug fix 50886 
+                entity.SUPPORTMINPRICEINCREMENTFLAG = "N";
                 entity.GTCLIMITORDERSUPPORTEDFLAG = cb.GTCLimitOrderSupported ? "Y" : "N";
                 entity.DAYLIMITORDERSUPPORTEDFLAG = cb.DayLimitOrdersSupported ? "Y" : "N";
                 entity.GTCMONTHSUNTILEXPIRE = cb.GTCMonthsToExpire;
@@ -1675,7 +1876,7 @@ namespace EM.Entities.Repositories
             entity.ZEROMARKETPRICE = lpo.SetMarketPriceToZeroOnPortfolio ? "Y" : "N";
             entity.PPTPORTSHOWSALESASNAONEXERCISE = lpo.ShowSalePriceAsNAOnExerciseDetail ? "Y" : "N";
             entity.PPTPORTALSHOWSECURITIESLIST = lpo.ShowSecuritiesListOnTransactionPage ? "Y" : "N";
-            entity.SHOWRSTAXELECTIONWIZARD = lpo.ShowRSElectionsWizard ? "Y" : "N";           
+            entity.SHOWRSTAXELECTIONWIZARD = lpo.ShowRSElectionsWizard ? "Y" : "N";
             entity.ALLOWPPTSALEPRICEENTRY = lpo.AllowSalePriceEntryOnModeling ? "Y" : "N";
             entity.PPT_LGCY_GRID_HDR_SHOW_FMV = lpo.ShowFMVOnGridIfSingle ? "Y" : "N";
             entity.PPT_LGCY_HDR_SHOW_COMPANY_NAME = lpo.ShowCompanyNameOnHeader ? "Y" : "N";
@@ -1990,7 +2191,7 @@ namespace EM.Entities.Repositories
         {
             return new OtherSettings()
             {
-                ShowRSTaxElectionWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RSTAX_ELECT_WIZ, "Y", StringComparison.InvariantCultureIgnoreCase),             
+                ShowRSTaxElectionWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_RSTAX_ELECT_WIZ, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PaymentInstructionsForEmployeeExercise = entity.EMS_COMPANY_EXTENDED.EMPEXERCISEMESSAGE,
                 EnableExerciseVisibility = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EnablePublicCompanyExerciseWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_ENBL_EXER_FIXORDERS, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2062,7 +2263,7 @@ namespace EM.Entities.Repositories
                 SetMarketPriceToZeroOnPortfolio = String.Equals(entity.EMS_COMPANY_EXTENDED.ZEROMARKETPRICE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowSalePriceAsNAOnExerciseDetail = String.Equals(entity.EMS_COMPANY_EXTENDED.PPTPORTSHOWSALESASNAONEXERCISE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowSecuritiesListOnTransactionPage = String.Equals(entity.EMS_COMPANY_EXTENDED.PPTPORTALSHOWSECURITIESLIST, "Y", StringComparison.InvariantCultureIgnoreCase),
-                ShowRSElectionsWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.SHOWRSTAXELECTIONWIZARD, "Y", StringComparison.InvariantCultureIgnoreCase),               
+                ShowRSElectionsWizard = String.Equals(entity.EMS_COMPANY_EXTENDED.SHOWRSTAXELECTIONWIZARD, "Y", StringComparison.InvariantCultureIgnoreCase),
                 AllowSalePriceEntryOnModeling = String.Equals(entity.EMS_COMPANY_EXTENDED.ALLOWPPTSALEPRICEENTRY, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowFMVOnHeader = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_LGCY_HDR_SHOW_FMV, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowFMVOnGridIfSingle = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_LGCY_GRID_HDR_SHOW_FMV, "Y", StringComparison.InvariantCultureIgnoreCase),

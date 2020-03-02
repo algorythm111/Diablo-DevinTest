@@ -1,0 +1,1426 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://www.xignite.com/services/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" targetNamespace="http://www.xignite.com/services/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Provides real-time access to BATS market data.</wsdl:documentation>
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://www.xignite.com/services/">
+      <s:element name="GetBars">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Symbol" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="StartTime" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="EndTime" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="Precision" type="tns:TickPrecisions" />
+            <s:element minOccurs="1" maxOccurs="1" name="Period" type="s:int" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:simpleType name="TickPrecisions">
+        <s:restriction base="s:string">
+          <s:enumeration value="Seconds" />
+          <s:enumeration value="Minutes" />
+          <s:enumeration value="Hours" />
+        </s:restriction>
+      </s:simpleType>
+      <s:element name="GetBarsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetBarsResult" type="tns:GlobalBars" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="GlobalBars">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:QuoteWithSecurity">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="Bars" type="tns:ArrayOfBar" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="QuoteWithSecurity">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:Common">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="Security" type="tns:Security" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="Common">
+        <s:sequence>
+          <s:element minOccurs="1" maxOccurs="1" name="Outcome" type="tns:OutcomeTypes" />
+          <s:element minOccurs="0" maxOccurs="1" name="Message" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Identity" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="Delay" type="s:double" />
+        </s:sequence>
+      </s:complexType>
+      <s:simpleType name="OutcomeTypes">
+        <s:restriction base="s:string">
+          <s:enumeration value="Success" />
+          <s:enumeration value="SystemError" />
+          <s:enumeration value="RequestError" />
+          <s:enumeration value="RegistrationError" />
+        </s:restriction>
+      </s:simpleType>
+      <s:complexType name="Security">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="CIK" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="CUSIP" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Symbol" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="ISIN" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Valoren" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Name" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Market" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="MarketIdentificationCode" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="MostLiquidExchange" type="s:boolean" />
+          <s:element minOccurs="0" maxOccurs="1" name="CategoryOrIndustry" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfBar">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="Bar" nillable="true" type="tns:Bar" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="Bar">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="StartDate" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="StartTime" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="EndDate" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="EndTime" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="UTCOffset" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="Open" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="High" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="Low" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="Close" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="Volume" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="Trades" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="TWAP" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="VWAP" type="s:double" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="Header" type="tns:Header" />
+      <s:complexType name="Header">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Username" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Password" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Tracer" type="s:string" />
+        </s:sequence>
+        <s:anyAttribute />
+      </s:complexType>
+      <s:element name="GetExtendedQuotesByIdentifiers">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Identifiers" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="IdentifierType" type="tns:IdentifierTypes" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:simpleType name="IdentifierTypes">
+        <s:restriction base="s:string">
+          <s:enumeration value="Symbol" />
+          <s:enumeration value="CIK" />
+          <s:enumeration value="CUSIP" />
+          <s:enumeration value="ISIN" />
+          <s:enumeration value="Valoren" />
+          <s:enumeration value="SEDOL" />
+          <s:enumeration value="FIGI" />
+          <s:enumeration value="CompositeFIGI" />
+        </s:restriction>
+      </s:simpleType>
+      <s:element name="GetExtendedQuotesByIdentifiersResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetExtendedQuotesByIdentifiersResult" type="tns:ArrayOfGlobalExtendedQuote" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfGlobalExtendedQuote">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="GlobalExtendedQuote" nillable="true" type="tns:GlobalExtendedQuote" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="GlobalExtendedQuote">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:GlobalQuote">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="VolumeDate" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ExtendedHoursDate" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ExtendedHoursTime" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ExtendedHoursType" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="ExtendedHoursPrice" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="ExtendedHoursChange" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="ExtendedHoursPercentChange" type="s:double" />
+              <s:element minOccurs="0" maxOccurs="1" name="LimitDate" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="LimitTime" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="LimitDown" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="LimitUp" type="s:double" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="GlobalQuote">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:QuoteWithSecurity">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="Date" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="Time" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="UTCOffset" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Open" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Close" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="High" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Low" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Last" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="LastSize" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Volume" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="PreviousClose" type="s:double" />
+              <s:element minOccurs="0" maxOccurs="1" name="PreviousCloseDate" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="ChangeFromPreviousClose" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="PercentChangeFromPreviousClose" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Bid" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="BidSize" type="s:double" />
+              <s:element minOccurs="0" maxOccurs="1" name="BidDate" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="BidTime" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="Ask" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="AskSize" type="s:double" />
+              <s:element minOccurs="0" maxOccurs="1" name="AskDate" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="AskTime" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="High52Weeks" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Low52Weeks" type="s:double" />
+              <s:element minOccurs="0" maxOccurs="1" name="Currency" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="TradingHalted" type="s:boolean" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="GetExtendedQuotes">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Symbols" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetExtendedQuotesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetExtendedQuotesResult" type="tns:ArrayOfGlobalExtendedQuote" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetRealQuote">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Symbol" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetRealQuoteResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetRealQuoteResult" type="tns:RealQuote" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="RealQuote">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:Common">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="Symbol" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="CompanyName" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="Date" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="Time" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="Open" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Close" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="PreviousClose" type="s:double" />
+              <s:element minOccurs="0" maxOccurs="1" name="PreviousCloseDate" type="s:string" />
+              <s:element minOccurs="1" maxOccurs="1" name="High" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Low" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Last" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Change" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="PercentChange" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Volume" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Bid" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Ask" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="Spread" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="BidQuantity" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="AskQuantity" type="s:double" />
+              <s:element minOccurs="1" maxOccurs="1" name="TradingHalted" type="s:boolean" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="GetRealQuotes">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Symbols" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetRealQuotesResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetRealQuotesResult" type="tns:ArrayOfRealQuote" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="ArrayOfRealQuote">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="RealQuote" nillable="true" type="tns:RealQuote" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GetRealQuoteByIdentifier">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Identifier" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="IdentifierType" type="tns:IdentifierTypes" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetRealQuoteByIdentifierResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetRealQuoteByIdentifierResult" type="tns:RealQuote" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetRealQuotesByIdentifiers">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Identifiers" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="IdentifierType" type="tns:IdentifierTypes" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetRealQuotesByIdentifiersResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetRealQuotesByIdentifiersResult" type="tns:ArrayOfRealQuote" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetExtendedQuote">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Symbol" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetExtendedQuoteResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetExtendedQuoteResult" type="tns:GlobalExtendedQuote" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetExtendedQuoteByIdentifier">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Identifier" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="IdentifierType" type="tns:IdentifierTypes" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetExtendedQuoteByIdentifierResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetExtendedQuoteByIdentifierResult" type="tns:GlobalExtendedQuote" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListTradedSymbols">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="1" maxOccurs="1" name="NumberOfDays" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="StartSymbol" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="EndSymbol" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="ListTradedSymbolsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="ListTradedSymbolsResult" type="tns:SymbolList" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="SymbolList">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:Common">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="Exchange" type="tns:ExchangeDescription" />
+              <s:element minOccurs="0" maxOccurs="1" name="SecurityDescriptions" type="tns:ArrayOfSecurityDescription" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="ExchangeDescription">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="MarketIdentificationCode" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Market" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ArrayOfSecurityDescription">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="SecurityDescription" nillable="true" type="tns:SecurityDescription" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="SecurityDescription">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="Symbol" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Currency" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Name" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GetBar">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Symbol" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="EndTime" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="Precision" type="tns:TickPrecisions" />
+            <s:element minOccurs="1" maxOccurs="1" name="Period" type="s:int" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetBarResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetBarResult" type="tns:GlobalBar" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="GlobalBar">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:QuoteWithSecurity">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="Bar" type="tns:Bar" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:element name="GetChartBars">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="Identifier" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="IdentifierType" type="tns:IdentifierTypes" />
+            <s:element minOccurs="0" maxOccurs="1" name="StartTime" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="EndTime" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="Precision" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="Period" type="s:int" />
+            <s:element minOccurs="0" maxOccurs="1" name="AdjustmentMethod" type="s:string" />
+            <s:element minOccurs="1" maxOccurs="1" name="IncludeExtended" type="s:boolean" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="GetChartBarsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="GetChartBarsResult" type="tns:EquityChartBars" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="EquityChartBars">
+        <s:complexContent mixed="false">
+          <s:extension base="tns:QuoteWithSecurity">
+            <s:sequence>
+              <s:element minOccurs="0" maxOccurs="1" name="Timing" type="s:string" />
+              <s:element minOccurs="0" maxOccurs="1" name="ChartBars" type="tns:ArrayOfChartBar" />
+            </s:sequence>
+          </s:extension>
+        </s:complexContent>
+      </s:complexType>
+      <s:complexType name="ArrayOfChartBar">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="unbounded" name="ChartBar" nillable="true" type="tns:ChartBar" />
+        </s:sequence>
+      </s:complexType>
+      <s:complexType name="ChartBar">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="StartDate" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="StartTime" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="EndDate" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="EndTime" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="UTCOffset" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="Open" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="High" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="Low" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="Close" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="Volume" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="Trades" type="s:int" />
+          <s:element minOccurs="1" maxOccurs="1" name="TWAP" type="s:double" />
+          <s:element minOccurs="1" maxOccurs="1" name="VWAP" type="s:double" />
+          <s:element minOccurs="0" maxOccurs="1" name="Currency" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="Session" type="s:string" />
+          <s:element minOccurs="1" maxOccurs="1" name="AdjustmentRatio" type="s:double" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="GlobalBars" nillable="true" type="tns:GlobalBars" />
+      <s:element name="ArrayOfGlobalExtendedQuote" nillable="true" type="tns:ArrayOfGlobalExtendedQuote" />
+      <s:element name="RealQuote" nillable="true" type="tns:RealQuote" />
+      <s:element name="ArrayOfRealQuote" nillable="true" type="tns:ArrayOfRealQuote" />
+      <s:element name="GlobalExtendedQuote" nillable="true" type="tns:GlobalExtendedQuote" />
+      <s:element name="SymbolList" nillable="true" type="tns:SymbolList" />
+      <s:element name="GlobalBar" nillable="true" type="tns:GlobalBar" />
+      <s:element name="EquityChartBars" nillable="true" type="tns:EquityChartBars" />
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="GetBarsSoapIn">
+    <wsdl:part name="parameters" element="tns:GetBars" />
+  </wsdl:message>
+  <wsdl:message name="GetBarsSoapOut">
+    <wsdl:part name="parameters" element="tns:GetBarsResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetBarsHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesByIdentifiersSoapIn">
+    <wsdl:part name="parameters" element="tns:GetExtendedQuotesByIdentifiers" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesByIdentifiersSoapOut">
+    <wsdl:part name="parameters" element="tns:GetExtendedQuotesByIdentifiersResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesByIdentifiersHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesSoapIn">
+    <wsdl:part name="parameters" element="tns:GetExtendedQuotes" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesSoapOut">
+    <wsdl:part name="parameters" element="tns:GetExtendedQuotesResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteSoapIn">
+    <wsdl:part name="parameters" element="tns:GetRealQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteSoapOut">
+    <wsdl:part name="parameters" element="tns:GetRealQuoteResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesSoapIn">
+    <wsdl:part name="parameters" element="tns:GetRealQuotes" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesSoapOut">
+    <wsdl:part name="parameters" element="tns:GetRealQuotesResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteByIdentifierSoapIn">
+    <wsdl:part name="parameters" element="tns:GetRealQuoteByIdentifier" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteByIdentifierSoapOut">
+    <wsdl:part name="parameters" element="tns:GetRealQuoteByIdentifierResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteByIdentifierHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesByIdentifiersSoapIn">
+    <wsdl:part name="parameters" element="tns:GetRealQuotesByIdentifiers" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesByIdentifiersSoapOut">
+    <wsdl:part name="parameters" element="tns:GetRealQuotesByIdentifiersResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesByIdentifiersHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteSoapIn">
+    <wsdl:part name="parameters" element="tns:GetExtendedQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteSoapOut">
+    <wsdl:part name="parameters" element="tns:GetExtendedQuoteResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteByIdentifierSoapIn">
+    <wsdl:part name="parameters" element="tns:GetExtendedQuoteByIdentifier" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteByIdentifierSoapOut">
+    <wsdl:part name="parameters" element="tns:GetExtendedQuoteByIdentifierResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteByIdentifierHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="ListTradedSymbolsSoapIn">
+    <wsdl:part name="parameters" element="tns:ListTradedSymbols" />
+  </wsdl:message>
+  <wsdl:message name="ListTradedSymbolsSoapOut">
+    <wsdl:part name="parameters" element="tns:ListTradedSymbolsResponse" />
+  </wsdl:message>
+  <wsdl:message name="ListTradedSymbolsHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="GetBarSoapIn">
+    <wsdl:part name="parameters" element="tns:GetBar" />
+  </wsdl:message>
+  <wsdl:message name="GetBarSoapOut">
+    <wsdl:part name="parameters" element="tns:GetBarResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetBarHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="GetChartBarsSoapIn">
+    <wsdl:part name="parameters" element="tns:GetChartBars" />
+  </wsdl:message>
+  <wsdl:message name="GetChartBarsSoapOut">
+    <wsdl:part name="parameters" element="tns:GetChartBarsResponse" />
+  </wsdl:message>
+  <wsdl:message name="GetChartBarsHeader">
+    <wsdl:part name="Header" element="tns:Header" />
+  </wsdl:message>
+  <wsdl:message name="GetBarsHttpGetIn">
+    <wsdl:part name="Symbol" type="s:string" />
+    <wsdl:part name="StartTime" type="s:string" />
+    <wsdl:part name="EndTime" type="s:string" />
+    <wsdl:part name="Precision" type="s:string" />
+    <wsdl:part name="Period" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetBarsHttpGetOut">
+    <wsdl:part name="Body" element="tns:GlobalBars" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesByIdentifiersHttpGetIn">
+    <wsdl:part name="Identifiers" type="s:string" />
+    <wsdl:part name="IdentifierType" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesByIdentifiersHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfGlobalExtendedQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesHttpGetIn">
+    <wsdl:part name="Symbols" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfGlobalExtendedQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteHttpGetIn">
+    <wsdl:part name="Symbol" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteHttpGetOut">
+    <wsdl:part name="Body" element="tns:RealQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesHttpGetIn">
+    <wsdl:part name="Symbols" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfRealQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteByIdentifierHttpGetIn">
+    <wsdl:part name="Identifier" type="s:string" />
+    <wsdl:part name="IdentifierType" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteByIdentifierHttpGetOut">
+    <wsdl:part name="Body" element="tns:RealQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesByIdentifiersHttpGetIn">
+    <wsdl:part name="Identifiers" type="s:string" />
+    <wsdl:part name="IdentifierType" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesByIdentifiersHttpGetOut">
+    <wsdl:part name="Body" element="tns:ArrayOfRealQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteHttpGetIn">
+    <wsdl:part name="Symbol" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteHttpGetOut">
+    <wsdl:part name="Body" element="tns:GlobalExtendedQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteByIdentifierHttpGetIn">
+    <wsdl:part name="Identifier" type="s:string" />
+    <wsdl:part name="IdentifierType" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteByIdentifierHttpGetOut">
+    <wsdl:part name="Body" element="tns:GlobalExtendedQuote" />
+  </wsdl:message>
+  <wsdl:message name="ListTradedSymbolsHttpGetIn">
+    <wsdl:part name="NumberOfDays" type="s:string" />
+    <wsdl:part name="StartSymbol" type="s:string" />
+    <wsdl:part name="EndSymbol" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="ListTradedSymbolsHttpGetOut">
+    <wsdl:part name="Body" element="tns:SymbolList" />
+  </wsdl:message>
+  <wsdl:message name="GetBarHttpGetIn">
+    <wsdl:part name="Symbol" type="s:string" />
+    <wsdl:part name="EndTime" type="s:string" />
+    <wsdl:part name="Precision" type="s:string" />
+    <wsdl:part name="Period" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetBarHttpGetOut">
+    <wsdl:part name="Body" element="tns:GlobalBar" />
+  </wsdl:message>
+  <wsdl:message name="GetChartBarsHttpGetIn">
+    <wsdl:part name="Identifier" type="s:string" />
+    <wsdl:part name="IdentifierType" type="s:string" />
+    <wsdl:part name="StartTime" type="s:string" />
+    <wsdl:part name="EndTime" type="s:string" />
+    <wsdl:part name="Precision" type="s:string" />
+    <wsdl:part name="Period" type="s:string" />
+    <wsdl:part name="AdjustmentMethod" type="s:string" />
+    <wsdl:part name="IncludeExtended" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetChartBarsHttpGetOut">
+    <wsdl:part name="Body" element="tns:EquityChartBars" />
+  </wsdl:message>
+  <wsdl:message name="GetBarsHttpPostIn">
+    <wsdl:part name="Symbol" type="s:string" />
+    <wsdl:part name="StartTime" type="s:string" />
+    <wsdl:part name="EndTime" type="s:string" />
+    <wsdl:part name="Precision" type="s:string" />
+    <wsdl:part name="Period" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetBarsHttpPostOut">
+    <wsdl:part name="Body" element="tns:GlobalBars" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesByIdentifiersHttpPostIn">
+    <wsdl:part name="Identifiers" type="s:string" />
+    <wsdl:part name="IdentifierType" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesByIdentifiersHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfGlobalExtendedQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesHttpPostIn">
+    <wsdl:part name="Symbols" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuotesHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfGlobalExtendedQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteHttpPostIn">
+    <wsdl:part name="Symbol" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteHttpPostOut">
+    <wsdl:part name="Body" element="tns:RealQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesHttpPostIn">
+    <wsdl:part name="Symbols" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfRealQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteByIdentifierHttpPostIn">
+    <wsdl:part name="Identifier" type="s:string" />
+    <wsdl:part name="IdentifierType" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuoteByIdentifierHttpPostOut">
+    <wsdl:part name="Body" element="tns:RealQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesByIdentifiersHttpPostIn">
+    <wsdl:part name="Identifiers" type="s:string" />
+    <wsdl:part name="IdentifierType" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetRealQuotesByIdentifiersHttpPostOut">
+    <wsdl:part name="Body" element="tns:ArrayOfRealQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteHttpPostIn">
+    <wsdl:part name="Symbol" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteHttpPostOut">
+    <wsdl:part name="Body" element="tns:GlobalExtendedQuote" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteByIdentifierHttpPostIn">
+    <wsdl:part name="Identifier" type="s:string" />
+    <wsdl:part name="IdentifierType" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetExtendedQuoteByIdentifierHttpPostOut">
+    <wsdl:part name="Body" element="tns:GlobalExtendedQuote" />
+  </wsdl:message>
+  <wsdl:message name="ListTradedSymbolsHttpPostIn">
+    <wsdl:part name="NumberOfDays" type="s:string" />
+    <wsdl:part name="StartSymbol" type="s:string" />
+    <wsdl:part name="EndSymbol" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="ListTradedSymbolsHttpPostOut">
+    <wsdl:part name="Body" element="tns:SymbolList" />
+  </wsdl:message>
+  <wsdl:message name="GetBarHttpPostIn">
+    <wsdl:part name="Symbol" type="s:string" />
+    <wsdl:part name="EndTime" type="s:string" />
+    <wsdl:part name="Precision" type="s:string" />
+    <wsdl:part name="Period" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetBarHttpPostOut">
+    <wsdl:part name="Body" element="tns:GlobalBar" />
+  </wsdl:message>
+  <wsdl:message name="GetChartBarsHttpPostIn">
+    <wsdl:part name="Identifier" type="s:string" />
+    <wsdl:part name="IdentifierType" type="s:string" />
+    <wsdl:part name="StartTime" type="s:string" />
+    <wsdl:part name="EndTime" type="s:string" />
+    <wsdl:part name="Precision" type="s:string" />
+    <wsdl:part name="Period" type="s:string" />
+    <wsdl:part name="AdjustmentMethod" type="s:string" />
+    <wsdl:part name="IncludeExtended" type="s:string" />
+  </wsdl:message>
+  <wsdl:message name="GetChartBarsHttpPostOut">
+    <wsdl:part name="Body" element="tns:EquityChartBars" />
+  </wsdl:message>
+  <wsdl:portType name="XigniteBATSRealTimeSoap">
+    <wsdl:operation name="GetBars">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a set of bars for a stock and a time range during the trading day.</wsdl:documentation>
+      <wsdl:input message="tns:GetBarsSoapIn" />
+      <wsdl:output message="tns:GetBarsSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotesByIdentifiers">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns delayed quotes for a collection of securities.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuotesByIdentifiersSoapIn" />
+      <wsdl:output message="tns:GetExtendedQuotesByIdentifiersSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotes">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns delayed quotes for a collection of securities.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuotesSoapIn" />
+      <wsdl:output message="tns:GetExtendedQuotesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuote">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns real time stock quote for a given stock ticker</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuoteSoapIn" />
+      <wsdl:output message="tns:GetRealQuoteSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotes">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a collection of real time stock quotes for a comma-separated list of stock quotes.</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuotesSoapIn" />
+      <wsdl:output message="tns:GetRealQuotesSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuoteByIdentifier">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a real-time quote for a security based on the last trade execution.</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuoteByIdentifierSoapIn" />
+      <wsdl:output message="tns:GetRealQuoteByIdentifierSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotesByIdentifiers">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a collection of real time stock quotes for a comma-separated list of stock quotes.</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuotesByIdentifiersSoapIn" />
+      <wsdl:output message="tns:GetRealQuotesByIdentifiersSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuote">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a delayed extened quote for a security.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuoteSoapIn" />
+      <wsdl:output message="tns:GetExtendedQuoteSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuoteByIdentifier">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a delayed extened quote for a security.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuoteByIdentifierSoapIn" />
+      <wsdl:output message="tns:GetExtendedQuoteByIdentifierSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ListTradedSymbols">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns all symbols and names that are traded recently</wsdl:documentation>
+      <wsdl:input message="tns:ListTradedSymbolsSoapIn" />
+      <wsdl:output message="tns:ListTradedSymbolsSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetBar">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a single bar for a specific time.</wsdl:documentation>
+      <wsdl:input message="tns:GetBarSoapIn" />
+      <wsdl:output message="tns:GetBarSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetChartBars">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a set of partial bars for a stock and a time range during the trading day.</wsdl:documentation>
+      <wsdl:input message="tns:GetChartBarsSoapIn" />
+      <wsdl:output message="tns:GetChartBarsSoapOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:portType name="XigniteBATSRealTimeHttpGet">
+    <wsdl:operation name="GetBars">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a set of bars for a stock and a time range during the trading day.</wsdl:documentation>
+      <wsdl:input message="tns:GetBarsHttpGetIn" />
+      <wsdl:output message="tns:GetBarsHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotesByIdentifiers">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns delayed quotes for a collection of securities.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuotesByIdentifiersHttpGetIn" />
+      <wsdl:output message="tns:GetExtendedQuotesByIdentifiersHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotes">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns delayed quotes for a collection of securities.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuotesHttpGetIn" />
+      <wsdl:output message="tns:GetExtendedQuotesHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuote">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns real time stock quote for a given stock ticker</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuoteHttpGetIn" />
+      <wsdl:output message="tns:GetRealQuoteHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotes">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a collection of real time stock quotes for a comma-separated list of stock quotes.</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuotesHttpGetIn" />
+      <wsdl:output message="tns:GetRealQuotesHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuoteByIdentifier">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a real-time quote for a security based on the last trade execution.</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuoteByIdentifierHttpGetIn" />
+      <wsdl:output message="tns:GetRealQuoteByIdentifierHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotesByIdentifiers">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a collection of real time stock quotes for a comma-separated list of stock quotes.</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuotesByIdentifiersHttpGetIn" />
+      <wsdl:output message="tns:GetRealQuotesByIdentifiersHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuote">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a delayed extened quote for a security.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuoteHttpGetIn" />
+      <wsdl:output message="tns:GetExtendedQuoteHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuoteByIdentifier">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a delayed extened quote for a security.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuoteByIdentifierHttpGetIn" />
+      <wsdl:output message="tns:GetExtendedQuoteByIdentifierHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ListTradedSymbols">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns all symbols and names that are traded recently</wsdl:documentation>
+      <wsdl:input message="tns:ListTradedSymbolsHttpGetIn" />
+      <wsdl:output message="tns:ListTradedSymbolsHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetBar">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a single bar for a specific time.</wsdl:documentation>
+      <wsdl:input message="tns:GetBarHttpGetIn" />
+      <wsdl:output message="tns:GetBarHttpGetOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetChartBars">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a set of partial bars for a stock and a time range during the trading day.</wsdl:documentation>
+      <wsdl:input message="tns:GetChartBarsHttpGetIn" />
+      <wsdl:output message="tns:GetChartBarsHttpGetOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:portType name="XigniteBATSRealTimeHttpPost">
+    <wsdl:operation name="GetBars">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a set of bars for a stock and a time range during the trading day.</wsdl:documentation>
+      <wsdl:input message="tns:GetBarsHttpPostIn" />
+      <wsdl:output message="tns:GetBarsHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotesByIdentifiers">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns delayed quotes for a collection of securities.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuotesByIdentifiersHttpPostIn" />
+      <wsdl:output message="tns:GetExtendedQuotesByIdentifiersHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotes">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns delayed quotes for a collection of securities.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuotesHttpPostIn" />
+      <wsdl:output message="tns:GetExtendedQuotesHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuote">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns real time stock quote for a given stock ticker</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuoteHttpPostIn" />
+      <wsdl:output message="tns:GetRealQuoteHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotes">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a collection of real time stock quotes for a comma-separated list of stock quotes.</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuotesHttpPostIn" />
+      <wsdl:output message="tns:GetRealQuotesHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuoteByIdentifier">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a real-time quote for a security based on the last trade execution.</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuoteByIdentifierHttpPostIn" />
+      <wsdl:output message="tns:GetRealQuoteByIdentifierHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotesByIdentifiers">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a collection of real time stock quotes for a comma-separated list of stock quotes.</wsdl:documentation>
+      <wsdl:input message="tns:GetRealQuotesByIdentifiersHttpPostIn" />
+      <wsdl:output message="tns:GetRealQuotesByIdentifiersHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuote">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a delayed extened quote for a security.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuoteHttpPostIn" />
+      <wsdl:output message="tns:GetExtendedQuoteHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuoteByIdentifier">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a delayed extened quote for a security.</wsdl:documentation>
+      <wsdl:input message="tns:GetExtendedQuoteByIdentifierHttpPostIn" />
+      <wsdl:output message="tns:GetExtendedQuoteByIdentifierHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="ListTradedSymbols">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns all symbols and names that are traded recently</wsdl:documentation>
+      <wsdl:input message="tns:ListTradedSymbolsHttpPostIn" />
+      <wsdl:output message="tns:ListTradedSymbolsHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetBar">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a single bar for a specific time.</wsdl:documentation>
+      <wsdl:input message="tns:GetBarHttpPostIn" />
+      <wsdl:output message="tns:GetBarHttpPostOut" />
+    </wsdl:operation>
+    <wsdl:operation name="GetChartBars">
+      <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Returns a set of partial bars for a stock and a time range during the trading day.</wsdl:documentation>
+      <wsdl:input message="tns:GetChartBarsHttpPostIn" />
+      <wsdl:output message="tns:GetChartBarsHttpPostOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="XigniteBATSRealTimeSoap" type="tns:XigniteBATSRealTimeSoap">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="GetBars">
+      <soap:operation soapAction="http://www.xignite.com/services/GetBars" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetBarsHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotesByIdentifiers">
+      <soap:operation soapAction="http://www.xignite.com/services/GetExtendedQuotesByIdentifiers" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetExtendedQuotesByIdentifiersHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotes">
+      <soap:operation soapAction="http://www.xignite.com/services/GetExtendedQuotes" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetExtendedQuotesHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuote">
+      <soap:operation soapAction="http://www.xignite.com/services/GetRealQuote" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetRealQuoteHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotes">
+      <soap:operation soapAction="http://www.xignite.com/services/GetRealQuotes" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetRealQuotesHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuoteByIdentifier">
+      <soap:operation soapAction="http://www.xignite.com/services/GetRealQuoteByIdentifier" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetRealQuoteByIdentifierHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotesByIdentifiers">
+      <soap:operation soapAction="http://www.xignite.com/services/GetRealQuotesByIdentifiers" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetRealQuotesByIdentifiersHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuote">
+      <soap:operation soapAction="http://www.xignite.com/services/GetExtendedQuote" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetExtendedQuoteHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuoteByIdentifier">
+      <soap:operation soapAction="http://www.xignite.com/services/GetExtendedQuoteByIdentifier" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetExtendedQuoteByIdentifierHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListTradedSymbols">
+      <soap:operation soapAction="http://www.xignite.com/services/ListTradedSymbols" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:ListTradedSymbolsHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetBar">
+      <soap:operation soapAction="http://www.xignite.com/services/GetBar" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetBarHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetChartBars">
+      <soap:operation soapAction="http://www.xignite.com/services/GetChartBars" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+        <soap:header message="tns:GetChartBarsHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="XigniteBATSRealTimeSoap12" type="tns:XigniteBATSRealTimeSoap">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="GetBars">
+      <soap12:operation soapAction="http://www.xignite.com/services/GetBars" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetBarsHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotesByIdentifiers">
+      <soap12:operation soapAction="http://www.xignite.com/services/GetExtendedQuotesByIdentifiers" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetExtendedQuotesByIdentifiersHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotes">
+      <soap12:operation soapAction="http://www.xignite.com/services/GetExtendedQuotes" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetExtendedQuotesHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuote">
+      <soap12:operation soapAction="http://www.xignite.com/services/GetRealQuote" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetRealQuoteHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotes">
+      <soap12:operation soapAction="http://www.xignite.com/services/GetRealQuotes" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetRealQuotesHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuoteByIdentifier">
+      <soap12:operation soapAction="http://www.xignite.com/services/GetRealQuoteByIdentifier" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetRealQuoteByIdentifierHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotesByIdentifiers">
+      <soap12:operation soapAction="http://www.xignite.com/services/GetRealQuotesByIdentifiers" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetRealQuotesByIdentifiersHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuote">
+      <soap12:operation soapAction="http://www.xignite.com/services/GetExtendedQuote" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetExtendedQuoteHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuoteByIdentifier">
+      <soap12:operation soapAction="http://www.xignite.com/services/GetExtendedQuoteByIdentifier" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetExtendedQuoteByIdentifierHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListTradedSymbols">
+      <soap12:operation soapAction="http://www.xignite.com/services/ListTradedSymbols" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:ListTradedSymbolsHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetBar">
+      <soap12:operation soapAction="http://www.xignite.com/services/GetBar" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetBarHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetChartBars">
+      <soap12:operation soapAction="http://www.xignite.com/services/GetChartBars" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+        <soap12:header message="tns:GetChartBarsHeader" part="Header" use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="XigniteBATSRealTimeHttpGet" type="tns:XigniteBATSRealTimeHttpGet">
+    <http:binding verb="GET" />
+    <wsdl:operation name="GetBars">
+      <http:operation location="/GetBars" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotesByIdentifiers">
+      <http:operation location="/GetExtendedQuotesByIdentifiers" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotes">
+      <http:operation location="/GetExtendedQuotes" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuote">
+      <http:operation location="/GetRealQuote" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotes">
+      <http:operation location="/GetRealQuotes" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuoteByIdentifier">
+      <http:operation location="/GetRealQuoteByIdentifier" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotesByIdentifiers">
+      <http:operation location="/GetRealQuotesByIdentifiers" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuote">
+      <http:operation location="/GetExtendedQuote" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuoteByIdentifier">
+      <http:operation location="/GetExtendedQuoteByIdentifier" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListTradedSymbols">
+      <http:operation location="/ListTradedSymbols" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetBar">
+      <http:operation location="/GetBar" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetChartBars">
+      <http:operation location="/GetChartBars" />
+      <wsdl:input>
+        <http:urlEncoded />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="XigniteBATSRealTimeHttpPost" type="tns:XigniteBATSRealTimeHttpPost">
+    <http:binding verb="POST" />
+    <wsdl:operation name="GetBars">
+      <http:operation location="/GetBars" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotesByIdentifiers">
+      <http:operation location="/GetExtendedQuotesByIdentifiers" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuotes">
+      <http:operation location="/GetExtendedQuotes" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuote">
+      <http:operation location="/GetRealQuote" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotes">
+      <http:operation location="/GetRealQuotes" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuoteByIdentifier">
+      <http:operation location="/GetRealQuoteByIdentifier" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetRealQuotesByIdentifiers">
+      <http:operation location="/GetRealQuotesByIdentifiers" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuote">
+      <http:operation location="/GetExtendedQuote" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetExtendedQuoteByIdentifier">
+      <http:operation location="/GetExtendedQuoteByIdentifier" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListTradedSymbols">
+      <http:operation location="/ListTradedSymbols" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetBar">
+      <http:operation location="/GetBar" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetChartBars">
+      <http:operation location="/GetChartBars" />
+      <wsdl:input>
+        <mime:content type="application/x-www-form-urlencoded" />
+      </wsdl:input>
+      <wsdl:output>
+        <mime:mimeXml part="Body" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="XigniteBATSRealTime">
+    <wsdl:documentation xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">Provides real-time access to BATS market data.</wsdl:documentation>
+    <wsdl:port name="XigniteBATSRealTimeSoap" binding="tns:XigniteBATSRealTimeSoap">
+      <soap:address location="http://batsrealtime.xignite.com/xBATSRealTime.asmx" />
+    </wsdl:port>
+    <wsdl:port name="XigniteBATSRealTimeSoap12" binding="tns:XigniteBATSRealTimeSoap12">
+      <soap12:address location="http://batsrealtime.xignite.com/xBATSRealTime.asmx" />
+    </wsdl:port>
+    <wsdl:port name="XigniteBATSRealTimeHttpGet" binding="tns:XigniteBATSRealTimeHttpGet">
+      <http:address location="http://batsrealtime.xignite.com/xBATSRealTime.asmx" />
+    </wsdl:port>
+    <wsdl:port name="XigniteBATSRealTimeHttpPost" binding="tns:XigniteBATSRealTimeHttpPost">
+      <http:address location="http://batsrealtime.xignite.com/xBATSRealTime.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

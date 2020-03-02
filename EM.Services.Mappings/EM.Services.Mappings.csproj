@@ -122,6 +122,7 @@
     <Compile Include="FromDTO\Brokers\FromBrokerDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromBrokerPartnerDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromCompanyBrokerSettingsDTOProfile.cs" />
+    <Compile Include="FromDTO\Brokers\FromCompanyBrokerTierScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromAddressDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromContactInfoDTOProfile.cs" />
@@ -417,6 +418,7 @@
     <Compile Include="ToDTO\Brokers\ToBrokerDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToBrokerPartnerDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToCompanyBrokerSettingsDTOProfile.cs" />
+    <Compile Include="ToDTO\Brokers\ToCompanyBrokerTierScheduleDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToScheduleDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCapTableInfoDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCommonOwnershipDTOProfile.cs" />

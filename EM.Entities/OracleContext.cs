@@ -277,6 +277,9 @@ namespace EM.Entities
         public DbSet<EMS_BROKER_ONLINE_TEXT> EMS_BROKER_ONLINE_TEXT { get; set; }
         public DbSet<EMS_BROKER_FIX_TAG> EMS_BROKER_FIX_TAGS { get; set; }
         public DbSet<EMS_COMPANY_BROKER> EMS_COMPANY_BROKERS { get; set; }
+        public DbSet<EMS_TIER_SCHEDULE_TYPE> EMS_TIER_SCHEDULE_TYPES { get; set; }
+        public DbSet<EMS_COMPANY_BROKER_TIER> EMS_COMPANY_BROKER_TIERS { get; set; }
+        public DbSet<EMS_TIER_SCHEDULE> EMS_TIER_SCHEDULES { get; set; }
         public DbSet<EMS_BROKER_DIST_METHOD> EMS_BROKER_DIST_METHODS { get; set; }
         public DbSet<EMS_BROKER_SUPPORT> EMS_BROKER_SUPPORTS { get; set; }
         public DbSet<EMS_COMPANY_BROKER_FEE> EMS_COMPANY_BROKER_FEES { get; set; }
@@ -850,6 +853,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_DETAILINPUT_Configuration());
             modelBuilder.Configurations.Add(new EMS_AUTOEX_COMPANY_CONFIG_Configuration());
             modelBuilder.Configurations.Add(new EMS_COMPANY_BROKER_Configuration());
+            modelBuilder.Configurations.Add(new EMS_COMPANY_BROKER_TIER_Configuration());
+            modelBuilder.Configurations.Add(new EMS_TIER_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new EMS_COMP_BROKER_REL_SETTING_Configuration());
             modelBuilder.Configurations.Add(new EMS_BROKER_PART_GROUP_Configuration());
             modelBuilder.Configurations.Add(new EMS_BROKER_SPRTD_DIST_METHOD_Configuration());
