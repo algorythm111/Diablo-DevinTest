@@ -3,8 +3,8 @@
     .controller("adminParticipantEmploymentController", ctrlFn);
 
 	//Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$uibModal", "$location", "$filter", "uiAlertsService", "pptChangeTrackerSvc", "$q"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $uibModal, $location, $filter, uiAlertsService, pptChangeTrackerSvc, $q) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$uibModal", "$location", "$filter", "uiAlertsService", "pptChangeTrackerSvc", "$localStorage", "roleEnum", "$q"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $uibModal, $location, $filter, uiAlertsService, pptChangeTrackerSvc, $localStorage, roleEnum, $q) {
         var me = this;
         me.valSvc = validationService;
         me.participantGateway = participantGatewaySvc;
