@@ -9,7 +9,10 @@
                     <div class="row">
                         <div class="col-sm-5">
                             <div class="form form-group">
-                                <form-input model="ctrl.participantService.equityHolder.emailAddress" labeltext="EMAIL" name="emailAddress" type="text" ng-disabled="ctrl.particiantInfoDisabled"></form-input>
+                                <label class="control-label" for="raddressLine1">EMAIL</label>
+                                <input type="text" class="form-control input-sm" name="emailAddress" id="emailAddress" element-modifier="inputValModifier"
+                                       ng-disabled="ctrl.particiantInfoDisabled"
+                                       ng-model="ctrl.participantService.equityHolder.emailAddress"/>
                             </div>
                         </div>
                         <div class="col-sm-3">

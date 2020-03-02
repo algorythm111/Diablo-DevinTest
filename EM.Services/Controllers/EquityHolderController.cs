@@ -1973,6 +1973,10 @@ namespace EM.Services.Controllers
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
             participantAdvisor.EquityHolderId = equityHolderId;
             IList<string> errorMessages;
+            if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor && model.BrokerId == 0)
+            {
+                participantAdvisor.BrokerId = SessionVars.AdvisorCompanyId;
+            }
             if (!_partnerIntegrationRepository.ValidatePartnership(SessionVars.UserID, SessionVars.CompanyID, out errorMessages))
             {
                 var errorResult = new SaveResult();
@@ -1999,6 +2003,10 @@ namespace EM.Services.Controllers
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
             participantAdvisor.EquityHolderId = equityHolderId;
             IList<string> errorMessages;
+            if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor && model.BrokerId == 0)
+            {
+                participantAdvisor.BrokerId = SessionVars.AdvisorCompanyId;
+            }
             if (!_partnerIntegrationRepository.ValidatePartnership(SessionVars.UserID, SessionVars.CompanyID, out errorMessages))
             {
                 var errorResult = new SaveResult();

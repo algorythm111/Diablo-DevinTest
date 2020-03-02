@@ -12,12 +12,16 @@
         me.participantService.validationContext.activeForm = 'Employment';
         me.ctSvc = pptChangeTrackerSvc;
         me.statementText = '';
-
+        me.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
         // template locator
+
         var protocol = $location.protocol();
         var host = $location.host();
         var historyTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Participants/admin.part.modal.history.html";
 
+        if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
+            me.particiantInfoDisabled = true;
+        }
         
         me.isBlackoutInsiderHistory = function () {
             var modalInstance = $uibModal.open({                
@@ -637,7 +641,5 @@
 		$scope.$on("manualValidation", function () {
 		    me.valSvc.setFormDirty($scope.employmentForm);
 		});
-
-
 	}
 })();

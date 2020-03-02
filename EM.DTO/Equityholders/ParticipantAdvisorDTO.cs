@@ -15,8 +15,8 @@ namespace EM.DTO.Equityholders
         public bool SloaOnFile { get; set; }
         public bool W8OnFile { get; set; }
         public bool W9OnFile { get; set; }
-        public DateTime DateOpened { get; set; }
-        public DateTime DateClosed { get; set; }
+        public DateTime? DateOpened { get; set; }
+        public DateTime? DateClosed { get; set; }
         public string WireRoutingNumber { get; set; }
         public string DefaultFixBroker { get; set; }
     }

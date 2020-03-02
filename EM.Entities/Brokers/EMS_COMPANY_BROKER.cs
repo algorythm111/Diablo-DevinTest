@@ -27,6 +27,9 @@ namespace EM.Entities.Brokers
         [StringLength(1)]
         public string SUPPORTFIXSELLALLFLAG { get; set; }
 
+        [StringLength(1)]
+        public string PRORATECOMMISSIONONPARTIALFILL { get; set; }
+
         [Required]
         [StringLength(1)]
         public string SUPPORTFIXSELLREMAININGFLAG { get; set; }
