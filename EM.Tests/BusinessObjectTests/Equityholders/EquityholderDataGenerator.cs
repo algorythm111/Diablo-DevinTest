@@ -219,5 +219,22 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             model.ResidentialAddress.AddressLine1 = "foo1";
             return model;
         }
+
+
+        public ParticipantAdvisor GenerateParticipantAdvisor(int uniqueequityholder)
+        {
+            var model = new ParticipantAdvisor();
+            model.AccountActive = true;
+            model.AccountAssociationCode = "X";
+            model.AccountNumber = "12345";
+            model.AccountTypeCode = "X";
+            model.AdvisorId = 0;
+            model.BrokerId = 0;
+            model.DateClosed = null;
+            model.DateOpened = null;
+            model.EquityHolderId = uniqueequityholder;
+            model.WireRoutingNumber = "121312";
+            return model;
+        }
     }
 }

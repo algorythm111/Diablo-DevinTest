@@ -39,7 +39,7 @@
         }
 
         me.getParticipantAdvisor = function (equityHolderId) {
-            var getParticipantAdvisorResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:equityHolderId/participantAdvisor', { equityHolderId: equityHolderId });
+            var getParticipantAdvisorResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:equityHolderId/advisor', { equityHolderId: equityHolderId });
             return getParticipantAdvisorResource.query().$promise;
         }
 
@@ -306,7 +306,7 @@
         }
 
         me.saveBrokerageInformation = function (equityHolderId, item) {
-            var saveBrokerageInformationResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/participantAdvisor', { id: equityHolderId });
+            var saveBrokerageInformationResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/advisor', { id: equityHolderId });
             return saveBrokerageInformationResource.update(item).$promise;
         }
 

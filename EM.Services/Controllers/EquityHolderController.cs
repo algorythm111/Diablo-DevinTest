@@ -1912,11 +1912,10 @@ namespace EM.Services.Controllers
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Invalid equity holder ID.");
             }
-            var participantAdvisor = _equityHolderRepository.GetParticipantAdvisor(equityHolderId, SessionVars.CompanyID,SessionVars.RoleID);
+            var participantAdvisor = _equityHolderRepository.GetParticipantAdvisor(equityHolderId, SessionVars.CompanyID);
             if (participantAdvisor == null)
             {
-                participantAdvisor = new ParticipantAdvisor();
-                return Request.CreateResponse(Mapper.Map<ParticipantAdvisorDTO>(participantAdvisor));
+                return Request.CreateResponse(HttpStatusCode.NotFound);
             }
             return Request.CreateResponse(Mapper.Map<ParticipantAdvisorDTO>(participantAdvisor));
         }
@@ -1982,17 +1981,13 @@ namespace EM.Services.Controllers
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
             participantAdvisor.EquityHolderId = equityHolderId;
             IList<string> errorMessages;
-            if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor && model.BrokerId == 0)
-            {
-                participantAdvisor.BrokerId = SessionVars.AdvisorCompanyId;
-            }
             if (!_partnerIntegrationRepository.ValidatePartnership(SessionVars.UserID, SessionVars.CompanyID, out errorMessages))
             {
                 var errorResult = new SaveResult();
                 errorResult.Errors.AddRange(errorMessages);
                 return Request.CreateResponse(errorResult);
             }
-            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID,SessionVars.RoleID); // id of 0 will trigger a create
+            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); // id of 0 will trigger a create
             return Request.CreateResponse(result);
         }
 
@@ -2012,6 +2007,59 @@ namespace EM.Services.Controllers
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
             participantAdvisor.EquityHolderId = equityHolderId;
             IList<string> errorMessages;
+            if (!_partnerIntegrationRepository.ValidatePartnership(SessionVars.UserID, SessionVars.CompanyID, out errorMessages))
+            {
+                var errorResult = new SaveResult();
+                errorResult.Errors.AddRange(errorMessages);
+                return Request.CreateResponse(errorResult);
+            }
+            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); ;
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the participant advisor record for the given equity holder
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <returns>ParticipantAdvisorDTO</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="404">Partner advisor record not found</response>
+        [HttpGet]
+        [Route("{equityHolderId:int}/Advisor")]
+        [ResponseType(typeof(ParticipantAdvisorDTO))]
+        public HttpResponseMessage GetAdvisor(int equityHolderId)
+        {
+            if (!_equityHolderRepository.Exists(equityHolderId, SessionVars.CompanyID))
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Invalid equity holder ID.");
+            }
+            var participantAdvisor = _equityHolderRepository.GetAdvisor(equityHolderId, SessionVars.CompanyID,SessionVars.RoleID);
+            if (participantAdvisor == null)
+            {
+                participantAdvisor = new ParticipantAdvisor();
+                return Request.CreateResponse(Mapper.Map<ParticipantAdvisorDTO>(participantAdvisor));
+            }
+            return Request.CreateResponse(Mapper.Map<ParticipantAdvisorDTO>(participantAdvisor));
+        }
+
+        /// <summary>
+        /// Updates the participant advisor record for the given equity holder
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <param name="model"></param>
+        /// <returns>ParticipantAdvisorDTO</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/Advisor")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateAdvisor(int equityHolderId, ParticipantAdvisorDTO model)
+        {
+            var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
+            participantAdvisor.EquityHolderId = equityHolderId;
+            IList<string> errorMessages;
             if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor && model.BrokerId == 0)
             {
                 participantAdvisor.BrokerId = SessionVars.AdvisorCompanyId;
@@ -2022,9 +2070,39 @@ namespace EM.Services.Controllers
                 errorResult.Errors.AddRange(errorMessages);
                 return Request.CreateResponse(errorResult);
             }
-            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID, roleId : SessionVars.RoleID); ;
+            var result = participantAdvisor.SaveAdvisor(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); ;
             var response = Request.CreateResponse(result);
             return response;
+        }
+
+        /// <summary>
+        /// Creates a participant advisor record for the associated equity holder
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <param name="model"></param>
+        /// <returns>ParticipantAdvisorDTO</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("{equityHolderId:int}/Advisor")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateAdvisor(int equityHolderId, ParticipantAdvisorDTO model)
+        {
+            var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
+            participantAdvisor.EquityHolderId = equityHolderId;
+            IList<string> errorMessages;
+            if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor && model.BrokerId == 0)
+            {
+                participantAdvisor.BrokerId = SessionVars.AdvisorCompanyId;
+            }
+            if (!_partnerIntegrationRepository.ValidatePartnership(SessionVars.UserID, SessionVars.CompanyID, out errorMessages))
+            {
+                var errorResult = new SaveResult();
+                errorResult.Errors.AddRange(errorMessages);
+                return Request.CreateResponse(errorResult);
+            }
+            var result = participantAdvisor.SaveAdvisor(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); // id of 0 will trigger a create
+            return Request.CreateResponse(result);
         }
     }
 }
