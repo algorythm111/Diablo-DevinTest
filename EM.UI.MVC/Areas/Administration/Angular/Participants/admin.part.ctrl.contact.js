@@ -56,7 +56,7 @@
 				});
 				$q.all(promises).then(function () {
 					deferred.resolve();
-			        window.location.reload(true);
+					me.participantService.reloadAndReinitializeData();
 		        });
 		    });
 		}
@@ -96,7 +96,7 @@
 				});
 				$q.all(promises).then(function () {
 					deferred.resolve();
-			        window.location.reload(true);
+					me.participantService.reloadAndReinitializeData();
 		        });
 		    });
 		}

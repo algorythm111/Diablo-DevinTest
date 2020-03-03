@@ -225,7 +225,7 @@
 	                    var promise = $scope.showEmploymentChangeAlert("save", result);
 	                    promise.resolve();
                     } else {
-	                    window.location.reload(true);
+	                    vm.participantService.reloadAndReinitializeData();
                     }
                     
                 });
@@ -275,7 +275,7 @@
 		        });
                 $q.all(promises).then(function () {
 	                deferred.resolve();
-	                window.location.reload(true);
+	                vm.participantService.reloadAndReinitializeData();
                 });
 		    });
 		};
@@ -323,7 +323,7 @@
 		        });
 		        $q.all(promises).then(function() {
 			        deferred.resolve();
-			        window.location.reload(true);
+			        vm.participantService.reloadAndReinitializeData();
 		        });
             });
 		};
@@ -374,7 +374,7 @@
 		        });
                 $q.all(promises).then(function () {
 	                deferred.resolve();
-			        window.location.reload(true);
+	                vm.participantService.reloadAndReinitializeData();
 		        });
 		    });
         };
@@ -421,7 +421,7 @@
                 });
                 $q.all(promises).then(function (results) {
 	                deferred.resolve();
-	                window.location.reload(true);
+	                vm.participantService.reloadAndReinitializeData();
                 }).catch(function (resp) {
 	                var alert = {
 		                type: 'danger',
@@ -473,7 +473,7 @@
                 });
                 $q.all(promises).then(function () {
 	                deferred.resolve();
-			        window.location.reload(true);
+	                vm.participantService.reloadAndReinitializeData();
 		        });
 		    });
 		};
@@ -519,7 +519,7 @@
                 });
                 $q.all(promises).then(function () {
 	                deferred.resolve();
-	                window.location.reload(true);
+	                vm.participantService.reloadAndReinitializeData();
                 });
             });
         };
@@ -565,7 +565,7 @@
                 });
                 $q.all(promises).then(function () {
                     deferred.resolve();
-	                window.location.reload(true);
+                    vm.participantService.reloadAndReinitializeData();
                 });
             });
         };
@@ -611,7 +611,7 @@
                 });
                 $q.all(promises).then(function () {
 	                deferred.resolve();
-	                window.location.reload(true);
+	                vm.participantService.reloadAndReinitializeData();
                 });
             });
         };
@@ -657,7 +657,7 @@
                 });
                 $q.all(promises).then(function () {
 	                deferred.resolve();
-	                window.location.reload(true);
+	                vm.participantService.reloadAndReinitializeData();
                 });
             });
         };
@@ -703,7 +703,7 @@
                 });
                 $q.all(promises).then(function () {
 	                deferred.resolve();
-	                window.location.reload(true);
+	                vm.participantService.reloadAndReinitializeData();
                 });
             });
         };
@@ -749,7 +749,7 @@
                 });
                 $q.all(promises).then(function () {
 	                deferred.resolve();
-	                window.location.reload(true);
+	                vm.participantService.reloadAndReinitializeData();
                 });
             });
         };

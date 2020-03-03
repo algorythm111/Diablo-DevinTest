@@ -3,9 +3,9 @@
         .service("participantSvc", svcFn);
 
     //Injection notation needed for proper minification
-    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum"];
+    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum", "$state"];
 
-    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum ) {
+    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state) {
         var me = this;
         me.participantGateway = participantGatewaySvc;
 
@@ -527,6 +527,12 @@
             }
 
         };
+
+        me.reloadAndReinitializeData = function() {
+	        $state.go($state.current, null, { reload: true });
+	        me.isInitialized.initialized = false;
+	        me.initializeData(me.equityHolderId);
+        }
 
         // load default data for new plans
         me.loadDefaults = function () {
