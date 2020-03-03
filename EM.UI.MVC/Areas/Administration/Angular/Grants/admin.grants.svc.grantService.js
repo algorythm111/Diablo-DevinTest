@@ -600,7 +600,6 @@
             vm.grant.planProvisionOverride = {
                 allowEarlyExercise: false,
                 requireExerciseApproval: false,
-                participateInEarnings: false,
                 terminationOverrides: []
             };
             vm.grant.purchasePrice = 0;
