@@ -7679,10 +7679,22 @@ namespace EM.Entities.Repositories
 
         public int? GetEquityHolderByAccountNumber(string accountNumber, int brokerId)
         {
-            DbRawSqlQuery<EquityHolderAccount> equityHolderAccounts = context.Database.SqlQuery<EquityHolderAccount>("SELECT EQUITYHOLDERID,DECRYPT(ACCOUNTNUMBER) AS ACCOUNTNUMBER FROM EMS_PARTICIPANT_ADVISOR WHERE BROKERID = :BROKERID", brokerId);
+            if (string.IsNullOrWhiteSpace(accountNumber)) return null;
 
-            int? equityHolderId = equityHolderAccounts.Where(x => x.AccountNumber == accountNumber).FirstOrDefault()?.EquityHolderId;
-            return equityHolderId; 
+            var equityHolderIds = context.Database.SqlQuery<decimal>(
+                @"select equityholderid
+                    from ems_participant_advisor
+                   where brokerid = :BROKERID
+                     and decrypt(accountnumber) = :ACCOUNTNUMBER", brokerId, accountNumber).ToList();
+
+            if (!equityHolderIds.Any()) return null;
+
+            if (equityHolderIds.Count > 1)
+            {
+                Log.Error($"Equity holder account number collision (Broker ID: {brokerId}, Equity Holder IDs: {string.Join(", ", equityHolderIds)}).");
+                return null;
+            }
+            return equityHolderIds[0].ToInt(); 
         }
 
         public string GetTickerSymbolByEquityHolderId(int equityHolderId)
