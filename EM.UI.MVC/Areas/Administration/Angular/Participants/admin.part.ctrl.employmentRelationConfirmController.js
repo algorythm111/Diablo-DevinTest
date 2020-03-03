@@ -14,11 +14,13 @@
         vm.ok = function () {
             $uibModalInstance.close(true);
             vm.participantService.reloadAndReinitializeData();
+            vm.participantService.isInitialized.initialized = false;
         };
 
         vm.cancel = function () {
             $uibModalInstance.dismiss();
             vm.participantService.reloadAndReinitializeData();
+            vm.participantService.isInitialized.initialized = false;
         };
 
         vm.okAndRedirect = function () {

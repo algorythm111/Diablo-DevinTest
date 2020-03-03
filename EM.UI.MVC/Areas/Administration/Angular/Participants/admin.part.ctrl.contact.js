@@ -57,6 +57,7 @@
 				$q.all(promises).then(function () {
 					deferred.resolve();
 					me.participantService.reloadAndReinitializeData();
+					me.participantService.isInitialized.initialized = false;
 		        });
 		    });
 		}
@@ -97,6 +98,7 @@
 				$q.all(promises).then(function () {
 					deferred.resolve();
 					me.participantService.reloadAndReinitializeData();
+					me.participantService.isInitialized.initialized = false;
 		        });
 		    });
 		}

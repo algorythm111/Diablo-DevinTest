@@ -529,9 +529,8 @@
         };
 
         me.reloadAndReinitializeData = function() {
-	        $state.go($state.current, null, { reload: true });
-	        me.isInitialized.initialized = false;
-	        me.initializeData(me.equityHolderId);
+            $state.go($state.current, null, { reload: true });
+            initializeData();
         }
 
         // load default data for new plans
