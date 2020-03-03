@@ -6335,6 +6335,7 @@ var subModuleJ = (function (jqxGrid, window) {
             }]
     }
 
+    /**@type {ComputedCategoryDefinition[]} */
     var computedCategory = [
         {
             category: 'Select',
@@ -8549,19 +8550,6 @@ var subModuleJ = (function (jqxGrid, window) {
     }
 
     /***** Computed Column Context Menu *****/
-    /* Get options for category names */
-    var _getCategoryNames = function (srcArr, target) {
-        var temp = [];
-        temp = $.map(srcArr, function (value, index) {
-            if (index === 0) {
-                return "Select";
-            } else {
-                return value[target];
-            }
-
-        });
-        return temp;
-    }
 
     /* Get options for function names by category */
     var _getFunctionByCategory = function (srcArr, targ) {
@@ -8588,10 +8576,16 @@ var subModuleJ = (function (jqxGrid, window) {
         var cc_ok = $('#cc_ok');
         var cc_cancel = $('#cc_cancel');
 
-        var categories = _getCategoryNames(computedCategory, 'category');
+        var categories = computedCategory.map(function (x) { return x.category; });
 
-        var _categorySet = '';
-        var computedDataType = '';
+        /**@type {number} */
+        var currentCategoryIndex;
+
+        /**@type {ComputedCategoryDefinition} */
+        var currentComputedCategory;
+
+        /**@type {ComputedCategoryDataType} */
+        var currentDataType;
 
         ctrls.createComputedColumns.jqxWindow({
             maxWidth: 500, minHeight: 30, minWidth: 350, height: 'auto', width: 500,
@@ -8602,7 +8596,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 cc_cancel.jqxButton({ width: '65px' });
                 cc_txtColumnLabel.jqxInput({ placeHolder: "Enter Column Label", height: 32, width: 217, minLength: 3 });
                 cc_drpCategory.jqxDropDownList({ source: categories, width: '100%', height: 32, selectedIndex: 0 });
-                cc_drpFunctions.jqxDropDownList({ source: ['Select'], displayMember: 'name', valueMember: 'value', width: '100%', height: 32, selectedIndex: 0 });
+                cc_drpFunctions.jqxDropDownList({ source: ['Select'], width: '100%', height: 32, selectedIndex: 0 });
 
                 frmCC_post.jqxValidator({
                     animation: 'none',
@@ -8675,42 +8669,141 @@ var subModuleJ = (function (jqxGrid, window) {
             localStorage.setItem("tempCustState", JSON.stringify(state));
         });
 
-        /* Get options for function names */
-        var _getFunctionNames = function (srcArr, i) {
-            var temp = [];
-            temp = $.map(srcArr, function (value, index) {
-                if (i === index) {
-                    return $.map(value.subFunc, function (value, index) {
-                        return { name: value.funcName, value: value.formula };
-                    });
-                }
-            });
-            return temp;
-        };
-
-        /* set computed column data type into variable */
-        var _setDataType = function (srcArr, i) {
-            computedDataType = '';
-            $.each(srcArr, function (index, value) {
-                if (i === index) {
-                    computedDataType = value.datatype;
-                }
-            });
-        };
-
         cc_drpCategory.on('select', function (event) {
-            _categorySet = event.args.item.index;
-            _setDataType(computedCategory, event.args.item.index);
-            var functions = _getFunctionNames(computedCategory, event.args.item.index);
-            cc_drpFunctions.jqxDropDownList({ source: functions });
+            currentCategoryIndex = event.args.item.index;
+            currentComputedCategory = computedCategory[currentCategoryIndex];
+            currentDataType = currentComputedCategory.datatype;
+
+            cc_drpFunctions.jqxDropDownList({
+                source: currentComputedCategory.subFunc,
+                displayMember: 'funcName',
+                valueMember: 'formula'
+            });
         });
 
         cc_drpFunctions.on('select', function (event) {
-            _showFuncForm(event);
+            var currentFunctionIndex = event.args.item.index;
+            var currentFunction = currentComputedCategory.subFunc[currentFunctionIndex];
+
+            $("#helptxtbox").html(currentFunction.helptext).show();
+            $("#frmComputeColumns").html('').show().dform({
+                html: currentFunction.formElements
+            });
+
+            var vCol = CustomJQX.getallreportColumns();
+            var selectOptions = $.map(vCol, function (v, k) {
+                if (v.datafield !== null) {
+                    var columnType = v.type;
+                    v.type === 'float' ? v.type = 'number' : v.type = v.type;
+                    if (v.datafield !== CustomJQX.columnheadercell || inEditComputedMode !== true) {
+                        if (currentDataType === v.type || currentDataType === 'all') {
+                            var colDispName = v.text.replace(/<br *\/?>/gi, ' ') + ' (' + v.datafield.toUpperCase() + ')';
+                            return $("<option>").val(v.datafield).text(colDispName);
+                        }
+                    }
+                }
+            });
+
+            var selectedCategory = cc_drpCategory.jqxDropDownList('getSelectedItem');
+
+            if ($(".columnbox").parents("#frmComputeColumns").length === 1) {
+                $(".columnbox").append(selectOptions);
+                $(".columnbox").jqxDropDownList({ width: '57%', height: 32, selectedIndex: 0 });
+            }
+
+            if ($(".columnbox_2").parents("#frmComputeColumns").length === 1) {
+                $(".columnbox_2").jqxDropDownList({ width: '57%', height: 32 });
+            }
+
+            if ($(".columnbox_group").parents("#frmComputeColumns").length === 1) {
+                var groups = ctrls.grid.jqxGrid('groups').slice();
+                groups.unshift("All Groups");
+                var selectedgroup = $.map(groups, function (v, k) {
+                    if (inEditComputedMode !== true) {
+                        var colDispName = v.replace(/<br *\/?>/gi, ' ');
+                        return $("<option>").val(colDispName).text(colDispName);
+                    }
+                });
+                $(".columnbox_group").append(selectedgroup);
+                $(".columnbox_group").jqxDropDownList({ width: '57%', height: 32, selectedIndex: 0 });
+            }
+
+            if ($(".ui-dform-text").parents("#frmComputeColumns").length === 1) {
+                $(".ui-dform-text").jqxInput({ height: 32, minLength: 3 });
+                if (selectedCategory.value.toLowerCase() === 'math') {
+                    $(".ui-dform-text").attr('type', 'number');
+                }
+                if (selectedCategory.value.toLowerCase() === 'date &amp; time') {
+                    $(".ui-dform-text").attr('type', 'number');
+                }
+            }
+
+            if ($(".ui-dform-textarea").parents("#frmComputeColumns").length === 1) {
+                var autocompleteList = $.map(vCol, function (v, k) {
+                    if (v.datafield !== null) {
+                        if (v.datafield !== CustomJQX.columnheadercell || inEditComputedMode !== true) {
+                            var colDispName = v.text.replace(/<br *\/?>/gi, ' ') + ' (' + v.datafield.toUpperCase() + ')';
+                            var obj = { 'name': '[' + colDispName + ']', 'value': '[' + v.datafield + ']' };
+                            return obj;
+                        }
+                    }
+                });
+
+                autocompleteList = autocompleteList.concat(customComputedFunctions);
+
+                $(".cc_lnkValidate").on('click', function () {
+                    $('.modalbox').show();
+                    var d = {
+                        ColumnName: "",
+                        FunctionName: "",
+                        Formula: $('#cc_txtadvancedTextArea').val()
+                    };
+                    interactiveReport.validateExpression(d);
+                });
+                AutoCompleteCC($(".ui-dform-textarea"), autocompleteList);
+            }
+
+            $(".columnbox").off('select').on('select', function (event) {
+                // console.log('IN IN IN');
+                // console.log(event.args.item.value);
+                var selectedCol = event.args.item.value;
+                var _reportcolumns = CustomJQX.getreportColumns();
+                var cc_ColumnType = '';
+
+                $.each(_reportcolumns, function (i, l) {
+                    if (l.datafield === selectedCol) {
+                        l.type === 'float' ? l.type = 'number' : l.type = l.type;
+                        cc_ColumnType = l.type;
+                    }
+                });
+                if (cc_ColumnType === 'string') {
+                    cc_ColumnType = 'text';
+                }
+                if (cc_ColumnType === 'number') {
+                    $(".ui-dform-text").attr('pattern', '[-+]?[0-9]*[.,]?[0-9]+');
+                    $(".ui-dform-text").attr('step', 'any');
+                }
+                if (cc_ColumnType === 'date') {
+                    $(".ui-dform-text").attr('pattern', '(?:19|20)[0-9]{2}-(?:(?:0[1-9]|1[0-2])-(?:0[1-9]|1[0-9]|2[0-9])|(?:(?!02)(?:0[1-9]|1[0-2])-(?:30))|(?:(?:0[13578]|1[02])-31))');
+                }
+
+                if (selectedCategory.value.toLowerCase() === 'math' || selectedCategory.value.toLowerCase() === 'date &amp; time') {
+                    $(".ui-dform-text").attr('type', 'number');
+                } else {
+                    $(".ui-dform-text").attr('type', cc_ColumnType);
+                }
+
+                frmCC_post.jqxValidator('hide');
+            });
+
             frmCC_post.jqxValidator('hide');
             frmCC_post.jqxValidator({ rules: getValidationRules() });
         });
 
+        /**
+         * Create validation rules for visible inputs
+         * @returns {{input:(string|JQuery<HTMLElement>), message:string, action:string, rule:(string|Function)}} validation rules
+         */
         var getValidationRules = function () {
             var rules = [
                 {
@@ -8724,7 +8817,7 @@ var subModuleJ = (function (jqxGrid, window) {
                     message: 'Duplicate column names not allowed',
                     action: 'keyup, blur',
                     rule: function (input, commit) {
-                        if (inEditComputedMode) {
+                        if ($(input).jqxInput('disabled') || $(input).attr('readOnly')) {
                             return true;
                         }
 
@@ -8741,34 +8834,8 @@ var subModuleJ = (function (jqxGrid, window) {
                     rule: function (input, commit) {
                         return input.val() !== 'Select';
                     }
-                },
-                {
-                    input: cc_drpFunctions,
-                    message: 'Select function',
-                    action: 'change',
-                    rule: function (input, commit) {
-                        return input.val() !== 'Select';
-                    }
                 }
             ];
-
-            var inputs = $(".ui-dform-text");
-            if (inputs.parents("#frmComputeColumns").length === 1 && inputs.length) {
-                inputs.each(function (i, e) {
-                    var rule = {
-                        input: $(e),
-                        message: 'Field is mandatory',
-                        action: 'keyup, blur',
-                        rule: 'required'
-                    };
-
-                    rules.push(rule);
-                });
-
-                inputs.on('focus', function (event) {
-                    frmCC_post.jqxValidator('hideHint', $(event.target));
-                });
-            }
 
             var cc_com_between_txtlower = $('#cc_com_between_txtlower');
             var cc_com_between_txtupper = $('#cc_com_between_txtupper');
@@ -8779,45 +8846,23 @@ var subModuleJ = (function (jqxGrid, window) {
                     frmCC_post.jqxValidator('validateInput', cc_com_between_txtupper);
                 };
 
-                var focusHandler = function (event) {
-                    frmCC_post.jqxValidator('hideHint', event.target);
-                };
-
-                cc_com_between_txtlower.on('keyup', handler);
-                cc_com_between_txtupper.on('keyup', handler);
-
-                cc_com_between_txtlower.on('focus', focusHandler);
-                cc_com_between_txtupper.on('focus', focusHandler);
+                cc_com_between_txtlower.on('keyup change', handler);
+                cc_com_between_txtupper.on('keyup change', handler);
 
                 var ruleFunc = function () {
                     var lowerBound = cc_com_between_txtlower.val();
                     var upperBound = cc_com_between_txtupper.val();
 
-                    if (!lowerBound || !lowerBound) {
-                        return true;
-                    }
-
-                    var lowerBoundType = cc_com_between_txtlower.attr('type');
-                    var upperBoundType = cc_com_between_txtupper.attr('type');
-
-                    if (lowerBoundType === 'date' && upperBoundType === 'date') {
-                        return Date.parse(lowerBound) < Date.parse(upperBound);
-                    }
-
-                    if (lowerBoundType === 'number' && upperBoundType === 'number') {
-                        var lowerNumber = parseFloat(lowerBound);
-                        var upperNumber = parseFloat(upperBound);
-                        if (Number.isNaN(lowerNumber) || Number.isNaN(upperNumber)) {
+                    switch (cc_com_between_txtlower.attr('type')) {
+                        case 'number':
+                            return parseFloat(lowerBound) < parseFloat(upperBound);
+                        case 'date':
+                            return Date.parse(lowerBound) < Date.parse(upperBound);
+                        case 'text':
+                            return true; // TODO find out how to compare text
+                        default:
                             return true;
-                        }
-                        return lowerNumber < upperNumber;
                     }
-
-                    if (lowerBoundType === 'text' && upperBoundType === 'text') {
-                        return true;
-                    }
-
-                    return true;
                 };
 
                 var lowerBoundRule = {
@@ -8836,6 +8881,24 @@ var subModuleJ = (function (jqxGrid, window) {
 
                 rules.push(lowerBoundRule);
                 rules.push(upperBoundRule);
+            } else {
+                var inputs = $(".ui-dform-text");
+                if (inputs.parents("#frmComputeColumns").length === 1 && inputs.length) {
+                    inputs.each(function (i, e) {
+                        var rule = {
+                            input: $(e),
+                            message: 'Field is mandatory',
+                            action: 'keyup, blur',
+                            rule: 'required'
+                        };
+
+                        rules.push(rule);
+                    });
+
+                    inputs.on('focus', function (event) {
+                        frmCC_post.jqxValidator('hideHint', $(event.target));
+                    });
+                }
             }
 
             var cc_txtadvancedTextArea = $('#cc_txtadvancedTextArea');
@@ -8870,135 +8933,93 @@ var subModuleJ = (function (jqxGrid, window) {
             return rules;
         };
 
-        /* display the paraments for specific functions */
-        var _showFuncForm = function (e) {
-            var selectedCategory = $("#cc_drpCategory").jqxDropDownList('getSelectedItem');
-            // console.log(selectedCategory)
-            var selIndex = e.args.item.index;
-            var temp = [];
-            var tempHelp;
-            temp = $.map(computedCategory, function (value, index) {
-                if (_categorySet === index) {
-                    return $.map(value.subFunc, function (value, index) {
-                        if (selIndex === index) {
-                            tempHelp = value.helptext;
-                            return value.formElements;
-                        }
-                    });
-                }
-            });
-            $("#helptxtbox").html(tempHelp).show();
-            $("#frmComputeColumns").html('').show();
-            $("#frmComputeColumns").html('');
-            $("#frmComputeColumns").dform({
-                html: temp
-            });
-            var vCol = CustomJQX.getallreportColumns();
-            var selectOptions = $.map(vCol, function (v, k) {
-                if (v.datafield != null) {
-                    var columnType = v.type;
-                    v.type === 'float' ? v.type = 'number' : v.type = v.type;
-                    if (v.datafield !== CustomJQX.columnheadercell || inEditComputedMode !== true) {
-                        if (computedDataType === v.type || computedDataType == 'all') {
-                            //var colDispName = v.text.replace(/<br *\/?>/gi, ' ');
-                            var colDispName = v.text.replace(/<br *\/?>/gi, ' ') + ' (' + v.datafield.toUpperCase() + ')';
-                            return $("<option>").val(v.datafield).text(colDispName);
-                        }
-                    }
+        /**
+         * 
+         * @param {JQuery<HTMLElement>} el element
+         * @param {{name:string, value:string}[]} newArr autocomplete list
+         */
+        var AutoCompleteCC = function (el, newArr) {
+
+            var filterString = '';
+            var pos = '';
+            var curstrg = '';
+            el.jqxTextArea({
+                placeHolder: "Enter your expression", height: 80, width: '100%', displayMember: 'name', items: 100, valueMember: 'value', source: newArr, searchMode: 'startswithignorecase',
+                renderer: function (itemValue, inputValue) {
+                    var txtvalue = inputValue;
+                    var trimStr = txtvalue.substring(0, pos - filterString.length);
+                    txtvalue = trimStr + itemValue + txtvalue.substring(pos, txtvalue.length);
+                    curstrg = '';
+                    return txtvalue;
                 }
             });
 
-            var newArr = $.map(vCol, function (v, k) {
-                if (v.datafield != null) {
-                    if (v.datafield !== CustomJQX.columnheadercell || inEditComputedMode !== true) {
-                        // var colDispName = v.text.replace(/<br *\/?>/gi, ' ');
-                        var colDispName = v.text.replace(/<br *\/?>/gi, ' ') + ' (' + v.datafield.toUpperCase() + ')';
-                        var obj = { 'name': '[' + colDispName + ']', 'value': '[' + v.datafield + ']' }
-                        return obj;
+            el.on('input', function (event) {
+
+                if (!event) /* For IE. */ {
+                    event = window.event;
+                }
+                var currChar = event.originalEvent.data;
+
+                pos = el.getCursorPosition();
+                if (currChar !== null) {
+                    curstrg += currChar;
+                }
+
+                if (curstrg.lastIndexOf('(') !== -1) {
+                    curstrg = curstrg.substr(curstrg.lastIndexOf('(') + 1, pos - 2);
+                }
+                if (curstrg.lastIndexOf(')') !== -1) {
+                    if (curstrg.lastIndexOf(')') === curstrg.length - 1) {
+                        curstrg = curstrg.replace(')', '');
                     }
                 }
-            });
-
-            if ($(".columnbox").parents("#frmComputeColumns").length == 1) {
-                $(".columnbox").append(selectOptions);
-                $(".columnbox").jqxDropDownList({ width: '57%', height: 32 });
-                //$(".columnbox").trigger('change');
-                $(".columnbox").jqxDropDownList({ selectedIndex: 0 });
-            }
-            if ($(".columnbox_2").parents("#frmComputeColumns").length == 1) {
-                $(".columnbox_2").jqxDropDownList({ width: '57%', height: 32 });
-            }
-            if ($(".columnbox_group").parents("#frmComputeColumns").length == 1) {
-                var allGroups = $("#grid").jqxGrid('groups');
-                allGroups.unshift("All Groups");
-                var selectedgroup = $.map(allGroups, function (v, k) {
-                    if (inEditComputedMode !== true) {
-                        var colDispName = v.replace(/<br *\/?>/gi, ' ');
-                        return $("<option>").val(colDispName).text(colDispName);
-
-                    }
-                });
-                // var initselectedgroup = "<option>"
-                $(".columnbox_group").append(selectedgroup);
-                $(".columnbox_group").jqxDropDownList({ width: '57%', height: 32 });
-                $(".columnbox_group").jqxDropDownList({ selectedIndex: 0 });
-            }
-            if ($(".ui-dform-text").parents("#frmComputeColumns").length == 1) {
-                $(".ui-dform-text").jqxInput({ height: 32, minLength: 3 });
-                if (selectedCategory.value.toLowerCase() === 'math') {
-                    $(".ui-dform-text").attr('type', 'number');
-                }
-                // console.log(selectedCategory.value.toLowerCase());
-                if (selectedCategory.value.toLowerCase() === 'date &amp; time') {
-                    $(".ui-dform-text").attr('type', 'number');
-                }
-            }
-            if ($(".ui-dform-textarea").parents("#frmComputeColumns").length == 1) {
-                newArr = newArr.concat(customComputedFunctions);
-
-                $(".cc_lnkValidate").on('click', function () {
-                    $('.modalbox').show();
-                    var d = {
-                        ColumnName: "",
-                        FunctionName: "",
-                        Formula: $('#cc_txtadvancedTextArea').val()
-                    }
-                    interactiveReport.validateExpression(d);
-                });
-                AutoCompleteCC($(".ui-dform-textarea"), newArr);
-            }
-
-            $(".columnbox").off('select').on('select', function (event) {
-                // console.log('IN IN IN');
-                // console.log(event.args.item.value);
-                var selectedCol = event.args.item.value;
-                var _reportcolumns = CustomJQX.getreportColumns();
-                var cc_ColumnType = '';
-
-                $.each(_reportcolumns, function (i, l) {
-                    if (l.datafield === selectedCol) {
-                        l.type === 'float' ? l.type = 'number' : l.type = l.type;
-                        cc_ColumnType = l.type;
-                    }
-                });
-                if (cc_ColumnType === 'string') {
-                    cc_ColumnType = 'text';
-                }
-                if (cc_ColumnType === 'number') {
-                    $(".ui-dform-text").attr('pattern', '[-+]?[0-9]*[.,]?[0-9]+');
-                    $(".ui-dform-text").attr('step', 'any');
-                }
-                if (cc_ColumnType === 'date') {
-                    $(".ui-dform-text").attr('pattern', '(?:19|20)[0-9]{2}-(?:(?:0[1-9]|1[0-2])-(?:0[1-9]|1[0-9]|2[0-9])|(?:(?!02)(?:0[1-9]|1[0-2])-(?:30))|(?:(?:0[13578]|1[02])-31))');
-                }
-
-                if (selectedCategory.value.toLowerCase() === 'math' || selectedCategory.value.toLowerCase() === 'date &amp; time') {
-                    $(".ui-dform-text").attr('type', 'number');
+                if (currChar !== null) {
+                    filterString = curstrg;
                 } else {
-                    $(".ui-dform-text").attr('type', cc_ColumnType);
+                    filterString = ' ';
                 }
+                if (event.originalEvent.inputType === 'deleteContentBackward') {
+                    const start = el.selectionStart - 1;
+                    if (currChar === null) {
+                        curstrg = curstrg.substring(0, curstrg.length - 1);
+                        if (curstrg === '') {
+                            filterString = ' ';
+                        } else {
+                            filterString = curstrg;
+                        }
+                    }
+                }
+                var regex = /^[0-9-+()]*$/;
+                var isValid = regex.test(curstrg);
+                if (isValid) {
+                    filterString = ' ';
+                    curstrg = '';
+                }
+                if (currChar === '[') {
+                    filterString = '[';
+                    curstrg = '[';
+                } else if (currChar === ' ') {
+                    filterString = ' ';
+                    curstrg = '';
+                }
+                el.jqxTextArea({
+                    source: function (query, response) {
+                        el.jqxTextArea({ query: filterString });
+                        response(newArr);
+                    }, displayMember: 'name', valueMember: 'value' // added for solving display issue
+                });
+            });
 
-                frmCC_post.jqxValidator('hide');
+            el.on('keydown', function (event) {
+                var key = event.keyCode || event.charCode;
+                if (key === 46) {
+                    filterString = '';
+                    curstrg = '';
+                }
+                if (key === 13) {
+                    curstrg = '';
+                }
             });
         };
     };
@@ -11217,8 +11238,6 @@ var subModuleJ = (function (jqxGrid, window) {
             }
         }
 
-        var _categoryNames = _getCategoryNames(computedCategory, 'category');
-
         ctrls.createComputedColumns.jqxWindow({ title: 'Edit Computed Column' });
         ctrls.createComputedColumns.jqxWindow('open');
         ctrls.cc_txtColumnLabel.attr('readOnly', true);
@@ -12546,92 +12565,6 @@ var subModuleJ = (function (jqxGrid, window) {
             }
         }
         return kvpairs.join("&");
-    }
-
-    function AutoCompleteCC(el, newArr) {
-
-        var filterString = '';
-        var pos = '';
-        var curstrg = '';
-        el.jqxTextArea({
-            placeHolder: "Enter your expression", height: 80, width: '100%', displayMember: 'name', items: 100, valueMember: 'value', source: newArr, searchMode: 'startswithignorecase',
-            renderer: function (itemValue, inputValue) {
-                var txtvalue = inputValue;
-                var trimStr = txtvalue.substring(0, pos - filterString.length);
-                txtvalue = trimStr + itemValue + txtvalue.substring(pos, txtvalue.length);
-                curstrg = '';
-                return txtvalue;
-            }
-        });
-
-        el.on('input', function (event) {
-
-            if (!event) /* For IE. */ {
-                event = window.event;
-            }
-            var currChar = event.originalEvent.data;
-
-            pos = el.getCursorPosition();
-            if (currChar !== null) {
-                curstrg += currChar;
-            }
-
-            if (curstrg.lastIndexOf('(') !== -1) {
-                curstrg = curstrg.substr(curstrg.lastIndexOf('(') + 1, pos - 2);
-            }
-            if (curstrg.lastIndexOf(')') !== -1) {
-                if (curstrg.lastIndexOf(')') == (curstrg.length - 1)) {
-                    curstrg = curstrg.replace(')', '');
-                }
-            }
-            if (currChar !== null) {
-                filterString = curstrg;
-            } else {
-                filterString = ' ';
-            }
-            if (event.originalEvent.inputType == 'deleteContentBackward') {
-                const start = el.selectionStart - 1;
-                if (currChar == null) {
-                    curstrg = curstrg.substring(0, curstrg.length - 1);
-                    if (curstrg == '') {
-                        filterString = ' ';
-                    } else {
-                        filterString = curstrg;
-                    }
-                }
-            }
-            var regex = /^[0-9-+()]*$/;
-            var isValid = regex.test(curstrg);
-            if (isValid) {
-                filterString = ' ';
-                curstrg = '';
-            }
-            if (currChar == '[') {
-                filterString = '[';
-                curstrg = '['
-            } else if (currChar == ' ') {
-                filterString = ' ';
-                curstrg = ''
-            }
-            el.jqxTextArea({
-                source: function (query, response) {
-                    el.jqxTextArea({ query: filterString });
-                    response(newArr);
-                }, displayMember: 'name', valueMember: 'value' // added for solving display issue
-            });
-        });
-
-        el.on('keydown', function (event) {
-            var key = event.keyCode || event.charCode;
-            if (key == 46) {
-                filterString = '';
-                curstrg = ''
-            }
-            if (key == 13) {
-                //filterString = ' ';
-                curstrg = '';
-            }
-        });
     }
 
     function checkDNRStatus(col, ctrls) {
