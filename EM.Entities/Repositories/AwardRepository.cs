@@ -5389,7 +5389,7 @@ namespace EM.Entities.Repositories
                 LinkedRegrantId = x.REGRANTAWARDID,
                 AccelFlag = x.ACCELERATEVESTOVERRIDE,
                 AccelYears = x.ACCELERATEVESTADDITIONALYEARS,
-                ParticipantInEarning = x.PARTICIPATEINEARNINGS,
+                ParticipateInEarnings = x.PARTICIPATEINEARNINGS,
                 DeferRounding = x.ROUNDINGRULETODEFER,
                 DeferPercent = x.PERCENTTODEFER,
                 OriginalSharesAwarded = x.ORIGINALSHARESAWARDED,
@@ -5530,7 +5530,7 @@ namespace EM.Entities.Repositories
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
                 award.PlanProvisionOverride.AccelerateVesting = entity.AccelFlag == "Y";
-                award.PlanProvisionOverride.ParticipateInEarnings = entity.ParticipantInEarning == "Y";
+                award.PlanProvisionOverride.ParticipateInEarnings = entity.ParticipateInEarnings == "Y";
                 award.PlanProvisionOverride.AccelerateCalendarYears = entity.AccelYears.ToInt();
                 award.DeferralRoundingRule = planTranslator.TranslateRoundingRule(entity.DeferRounding);
                 award.PercentToDefer = entity.DeferPercent;
