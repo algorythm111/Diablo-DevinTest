@@ -598,46 +598,6 @@ var subModuleG = (function (jqxGrid, window) {
         return tempcellclass;
     }
 
-    /**
-     * 
-     * @param {string} id datafield
-     * @param {SortOrder} val sortBy
-     * @param {('add'|'remove')} chkaddremove ???
-     * @param {any} chksortbygrp sortByGroup
-     * @param {any} objcolumn ???
-     * @returns {{elName:any,sortBy:any,sortByGroup:any}} objcolumn ???
-     */
-    var _updatesortingarray = function (id, val, chkaddremove, chksortbygrp, objcolumn) {
-        var getsortIndex;
-        if (/*@cc_on!@*/false || !!document.documentMode) {
-            getsortIndex = objcolumn.indexOf(objcolumn.filter(function (newobj) { return newobj.elName === id; })[0]);
-        } else {
-            getsortIndex = objcolumn.findIndex(function (newobj) { return newobj.elName === id; });
-        }
-
-        if (chkaddremove == "add") {
-            var obj = {};
-            obj["elName"] = id;
-            obj["sortBy"] = val;
-            obj["sortByGroup"] = chksortbygrp;
-
-            if (getsortIndex == -1) {
-                objcolumn.push(obj);
-            }
-            else {
-                // objcolumn.splice(getsortIndex, 1);
-                objcolumn[getsortIndex].sortBy = obj.sortBy;
-            }
-
-        }
-        else {
-            if (getsortIndex > -1) {
-                objcolumn.splice(getsortIndex, 1);
-            }
-        }
-
-        return objcolumn;
-    }
     /////////////////////Context menu events ///////////////////////
     var _createMenuElements = function (className, dataSrc) {
         var genMenuBox = "<div class='" + className + "'>";
@@ -5386,7 +5346,7 @@ var subModuleG = (function (jqxGrid, window) {
 
     /**
      * 
-     * @param {any} datafield datafield to delete
+     * @param {string} datafield datafield to delete
      * @param {any} ctrls Controls
      */
     var deleteColumnFunc = function (datafield, ctrls) {
@@ -8689,7 +8649,6 @@ var subModuleJ = (function (jqxGrid, window) {
             var vCol = CustomJQX.getallreportColumns();
             var selectOptions = $.map(vCol, function (v, k) {
                 if (v.datafield !== null) {
-                    var columnType = v.type;
                     v.type === 'float' ? v.type = 'number' : v.type = v.type;
                     if (v.datafield !== CustomJQX.columnheadercell || inEditComputedMode !== true) {
                         if (currentDataType === v.type || currentDataType === 'all') {
@@ -8746,8 +8705,6 @@ var subModuleJ = (function (jqxGrid, window) {
             }
 
             $(".columnbox").off('select').on('select', function (event) {
-                // console.log('IN IN IN');
-                // console.log(event.args.item.value);
                 var selectedCol = event.args.item.value;
                 var _reportcolumns = CustomJQX.getreportColumns();
                 var cc_ColumnType = '';
