@@ -22,7 +22,7 @@ if (userProfile && useTotango) {
     }
 
     var productId = productIds[userProfile["defaultSchema"]];
-    var totango_tmp_stack = [];
+
     var totango_options = {
         service_id: "SP-25461-01",                    // your unique Totango service id is SP-25461-01. Don't change this. 
         user: {
@@ -36,8 +36,7 @@ if (userProfile && useTotango) {
             id: productId + "-" + userProfile["companyId"], // 312 is for "EMP: Equity Management"
             parent_id: "EM Pillar - " + userProfile["companyId"]
         },
-        module: "",
-        tracker_name: ""
+        module: ""
     };
 
     (function () {
@@ -48,7 +47,7 @@ if (userProfile && useTotango) {
     })();
 };
 
-var totangoModules = {
+totangoModules = {
     dashboard: "Dashboard",
     grant: "Grants",
     participant: "Participants",
