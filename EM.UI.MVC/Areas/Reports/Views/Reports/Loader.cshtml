@@ -657,26 +657,16 @@
                 vm.gw.Set(defination, success, error);
             }
 
-            function validateexpression(defination) {
-
-                defination.ReportCode = vm.reportCode;
-
-                function success(data) {
-                    $('.modalbox').hide();
-                    if (data.toLowerCase().indexOf('true') > -1) {
-                        Snackbar.success('Valid expression.', 5000);
-                    }
-                    else {
-                        Snackbar.danger('Invalid expression.', 5000);
-                    }
-                }
-                function error(error) {
-                    $('.modalbox').hide();
-                    Snackbar.danger(error);
-                }
+            function validateexpression(formula, success, error) {
+                var defination = {
+                    ColumnName: '',
+                    FunctionName: '',
+                    Formula: formula,
+                    ReportCode: vm.reportCode
+                };
 
                 vm.gw.CreateResource(vm.formulaValidationUlr, vm.token);
-                vm.gw.Set(defination, success, error);
+                return vm.gw.Set(defination, success, error);
             }
 
             function deleteComputedColumn(ctrl, defination) {
@@ -785,7 +775,7 @@
                         //deleteReport
                         vm.deleteReportUrl = '/EM/api/reports/DeleteReport/';
 
-                        vm.reportSubcategories = (subCategories || []).sort(function(a, b) {
+                        vm.reportSubcategories = (subCategories || []).sort(function (a, b) {
                             if (a && a.name && b && b.name) {
                                 return a.name.localeCompare(b.name)
                             }
@@ -884,9 +874,7 @@
                 generateComputedColumn: function (def, ctrls) {
                     generateComputedColumn(def, ctrls);
                 },
-                validateExpression: function (def) {
-                    validateexpression(def);
-                },
+                validateExpression: validateexpression,
                 deleteComputedColumn: function (ctrl, def) {
                     deleteComputedColumn(ctrl, def);
                 },

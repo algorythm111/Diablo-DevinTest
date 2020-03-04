@@ -6365,9 +6365,8 @@ var subModuleJ = (function (jqxGrid, window) {
                         {
                             "name": "cc_lnkValidate",
                             "id": "cc_lnkValidate",
-                            "type": "a",
-                            "href": "#",
-                            "html": "Validate",
+                            "type": "label",
+                            "html": "&nbsp;",
                             "class": 'cc_lnkValidate'
                         }
                     ],
@@ -6467,9 +6466,8 @@ var subModuleJ = (function (jqxGrid, window) {
                         {
                             "name": "cc_lnkValidate",
                             "id": "cc_lnkValidate",
-                            "type": "a",
-                            "href": "#",
-                            "html": "Validate",
+                            "type": "label",
+                            "html": "&nbsp;",
                             "class": 'cc_lnkValidate'
                         }
                     ],
@@ -6691,9 +6689,8 @@ var subModuleJ = (function (jqxGrid, window) {
                         {
                             "name": "cc_lnkValidate",
                             "id": "cc_lnkValidate",
-                            "type": "a",
-                            "href": "#",
-                            "html": "Validate",
+                            "type": "label",
+                            "html": "&nbsp;",
                             "class": 'cc_lnkValidate'
                         }
                     ],
@@ -7089,9 +7086,8 @@ var subModuleJ = (function (jqxGrid, window) {
                         {
                             "name": "cc_lnkValidate",
                             "id": "cc_lnkValidate",
-                            "type": "a",
-                            "href": "#",
-                            "html": "Validate",
+                            "type": "label",
+                            "html": "&nbsp;",
                             "class": 'cc_lnkValidate'
                         }
                     ],
@@ -7358,9 +7354,8 @@ var subModuleJ = (function (jqxGrid, window) {
                         {
                             "name": "cc_lnkValidate",
                             "id": "cc_lnkValidate",
-                            "type": "a",
-                            "href": "#",
-                            "html": "Validate",
+                            "type": "label",
+                            "html": "&nbsp;",
                             "class": 'cc_lnkValidate'
                         }
                     ],
@@ -8677,7 +8672,8 @@ var subModuleJ = (function (jqxGrid, window) {
             cc_drpFunctions.jqxDropDownList({
                 source: currentComputedCategory.subFunc,
                 displayMember: 'funcName',
-                valueMember: 'formula'
+                valueMember: 'formula',
+                selectedIndex: 0
             });
         });
 
@@ -8738,29 +8734,19 @@ var subModuleJ = (function (jqxGrid, window) {
                 }
             }
 
+            // Expression text area
             if ($(".ui-dform-textarea").parents("#frmComputeColumns").length === 1) {
-                var autocompleteList = $.map(vCol, function (v, k) {
-                    if (v.datafield !== null) {
-                        if (v.datafield !== CustomJQX.columnheadercell || inEditComputedMode !== true) {
-                            var colDispName = v.text.replace(/<br *\/?>/gi, ' ') + ' (' + v.datafield.toUpperCase() + ')';
-                            var obj = { 'name': '[' + colDispName + ']', 'value': '[' + v.datafield + ']' };
-                            return obj;
-                        }
-                    }
-                });
-
-                autocompleteList = autocompleteList.concat(customComputedFunctions);
+                var autocompleteList = getAdvancedFormulaAutocompleteList();
+                AutoCompleteCC($(".ui-dform-textarea"), autocompleteList);
 
                 $(".cc_lnkValidate").on('click', function () {
-                    $('.modalbox').show();
-                    var d = {
-                        ColumnName: "",
-                        FunctionName: "",
-                        Formula: $('#cc_txtadvancedTextArea').val()
-                    };
-                    interactiveReport.validateExpression(d);
+                    frmCC_post.jqxValidator('validateInput', '#cc_txtadvancedTextArea');
                 });
-                AutoCompleteCC($(".ui-dform-textarea"), autocompleteList);
+
+                $('#cc_txtadvancedTextArea').on('keyup input propertychange change select', function (event) {
+                    var formula = $(event.target).val();
+                    scheduleFormulaValidation(formula, 500);
+                });
             }
 
             $(".columnbox").off('select').on('select', function (event) {
@@ -8799,6 +8785,101 @@ var subModuleJ = (function (jqxGrid, window) {
             frmCC_post.jqxValidator('hide');
             frmCC_post.jqxValidator({ rules: getValidationRules() });
         });
+
+        /**@type {XMLHttpRequest} */
+        var xhr;
+
+        /**@type {number} */
+        var timeoutID;
+
+        /**
+         * 
+         * @param {string} formula formula
+         * @param {number} delay delay in milliseconds
+         */
+        var scheduleFormulaValidation = function (formula, delay) {
+            clearTimeout(timeoutID);
+
+            if (xhr) {
+                xhr.abort();
+            }
+
+            timeoutID = setTimeout(function () {
+                validateAdvancedExpression(formula);
+            }, delay);
+        };
+
+        /**
+         * 
+         * @param {string} formula expression
+         */
+        var validateAdvancedExpression = function (formula) {
+            var cc_lnkValidate = $('#cc_lnkValidate');
+
+            var handleInvalidExpression = function () {
+                cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-invalid");
+                cc_lnkValidate.text('Invalid expression');
+            };
+
+            var handleValidExpression = function () {
+                cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-valid");
+                cc_lnkValidate.text('Valid expression');
+            };
+
+            var handleValidationError = function (error) {
+                cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-unknown");
+                cc_lnkValidate.html('&nbsp');
+            };
+
+            if (!validateBrackets(formula)) {
+                handleInvalidExpression();
+                return;
+            }
+
+            var success = function (data) {
+                if (data.toLowerCase().indexOf('true') > -1) {
+                    handleValidExpression();
+                }
+                else {
+                    handleInvalidExpression();
+                }
+            };
+
+            cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-unknown");
+            cc_lnkValidate.text('Validating...');
+            xhr = interactiveReport.validateExpression(formula, success, handleValidationError);
+        };
+
+        var validateBrackets = function (value) {
+            if (value === null || value.match(/^\s*$/) !== null) {
+                return false;
+            }
+
+            var startsqbracket = (value.match(/[[]/g) || []).length;
+            var endbsqracket = (value.match(/]/g) || []).length;
+            var startbracket = (value.match(/[(]/g) || []).length;
+            var endbracket = (value.match(/[)]/g) || []).length;
+            var startbrcount = value.match(/"[(]*?"/g) !== null ? value.match(/"[(]*?"/g).length : 0;
+            var endbrcount = value.match(/"[)]*?"/g) !== null ? value.match(/"[)]*?"/g).length : 0;
+
+            return startsqbracket === endbsqracket && startbracket - startbrcount === endbracket - endbrcount;
+        };
+
+        var getAdvancedFormulaAutocompleteList = function () {
+            var columns = CustomJQX.getallreportColumns();
+            var autocompleteList = $.map(columns, function (v, k) {
+                if (v.datafield !== null) {
+                    if (v.datafield !== CustomJQX.columnheadercell || inEditComputedMode !== true) {
+                        var colDispName = v.text.replace(/<br *\/?>/gi, ' ') + ' (' + v.datafield.toUpperCase() + ')';
+                        var obj = { 'name': '[' + colDispName + ']', 'value': '[' + v.datafield + ']' };
+                        return obj;
+                    }
+                }
+            });
+
+            autocompleteList = autocompleteList.concat(customComputedFunctions);
+            return autocompleteList;
+        };
 
         /**
          * Create validation rules for visible inputs
@@ -8841,13 +8922,20 @@ var subModuleJ = (function (jqxGrid, window) {
             var cc_com_between_txtupper = $('#cc_com_between_txtupper');
 
             if (cc_com_between_txtlower.is(':visible') && cc_com_between_txtupper.is(':visible')) {
-                var handler = function (event) {
-                    frmCC_post.jqxValidator('validateInput', cc_com_between_txtlower);
-                    frmCC_post.jqxValidator('validateInput', cc_com_between_txtupper);
+                var validateHandler = function (event) {
+                    frmCC_post.jqxValidator('validateInput', '#cc_com_between_txtlower');
+                    frmCC_post.jqxValidator('validateInput', '#cc_com_between_txtupper');
                 };
 
-                cc_com_between_txtlower.on('keyup change', handler);
-                cc_com_between_txtupper.on('keyup change', handler);
+                var hideHintHandler = function (event) {
+                    frmCC_post.jqxValidator('hideHint', '#cc_com_between_txtlower');
+                    frmCC_post.jqxValidator('hideHint', '#cc_com_between_txtupper');
+                };
+
+                cc_com_between_txtlower.on('blur', validateHandler);
+                cc_com_between_txtupper.on('blur', validateHandler);
+                cc_com_between_txtlower.on('keyup', hideHintHandler);
+                cc_com_between_txtupper.on('keyup', hideHintHandler);
 
                 var ruleFunc = function () {
                     var lowerBound = cc_com_between_txtlower.val();
@@ -8855,26 +8943,26 @@ var subModuleJ = (function (jqxGrid, window) {
 
                     switch (cc_com_between_txtlower.attr('type')) {
                         case 'number':
-                            return parseFloat(lowerBound) < parseFloat(upperBound);
+                            return parseFloat(lowerBound) <= parseFloat(upperBound);
                         case 'date':
-                            return Date.parse(lowerBound) < Date.parse(upperBound);
+                            return Date.parse(lowerBound) <= Date.parse(upperBound);
                         case 'text':
-                            return true; // TODO find out how to compare text
+                            return true; // TODO find out what how we would like to compare text
                         default:
                             return true;
                     }
                 };
 
                 var lowerBoundRule = {
-                    input: cc_com_between_txtlower,
-                    message: 'Lower Bound should be less than Upper Bound',
+                    input: '#cc_com_between_txtlower',
+                    message: 'Lower bound should be not greater than upper bound',
                     action: 'keyup, valuechanged, blur, change',
                     rule: ruleFunc
                 };
 
                 var upperBoundRule = {
-                    input: cc_com_between_txtupper,
-                    message: 'Upper Bound should be greater than Lower Bound',
+                    input: '#cc_com_between_txtupper',
+                    message: 'Upper bound should be not less than lower bound',
                     action: 'keyup, valuechanged, blur, change',
                     rule: ruleFunc
                 };
@@ -8899,35 +8987,6 @@ var subModuleJ = (function (jqxGrid, window) {
                         frmCC_post.jqxValidator('hideHint', $(event.target));
                     });
                 }
-            }
-
-            var cc_txtadvancedTextArea = $('#cc_txtadvancedTextArea');
-
-            if (cc_txtadvancedTextArea.is(':visible')) {
-                var advancedTextAreaRule = {
-                    input: '#cc_txtadvancedTextArea',
-                    message: 'Invalid Expression',
-                    action: 'valuechanged, keyup, blur',
-                    rule: function () {
-                        var value = cc_txtadvancedTextArea.val();
-
-                        if (value === null || value.match(/^\s*$/) !== null) {
-                            return false;
-                        }
-
-                        var startsqbracket = (value.match(/[[]/g) || []).length;
-                        var endbsqracket = (value.match(/]/g) || []).length;
-                        var startbracket = (value.match(/[(]/g) || []).length;
-                        var endbracket = (value.match(/[)]/g) || []).length;
-                        var startbrcount = value.match(/"[(]*?"/g) !== null ? value.match(/"[(]*?"/g).length : 0;
-                        var endbrcount = value.match(/"[)]*?"/g) !== null ? value.match(/"[)]*?"/g).length : 0;
-
-                        return startsqbracket === endbsqracket &&
-                            startbracket - startbrcount === endbracket - endbrcount;
-                    }
-                };
-
-                rules.push(advancedTextAreaRule);
             }
 
             return rules;
