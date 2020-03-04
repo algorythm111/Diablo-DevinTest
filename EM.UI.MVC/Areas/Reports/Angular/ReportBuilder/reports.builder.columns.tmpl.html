@@ -1,18 +1,6 @@
 <div class="row">
     <div class="col-sm-10 col-sm-offset-1">
         <div class="report-builder-columns noselect">
-            <!--<div class="report-builder-columns__row">
-                <div class="report-builder-columns__col">
-                    <h3 class="report-builder-columns__title">Preview Columns</h3>
-                    <div class="report-builder-columns__preview">
-                        <div class="report-builder-columns__preview-item"
-                             ng-if="me.selectedColumns"
-                             ng-repeat="col in me.selectedColumns">
-                            {{ col }}
-                        </div>
-                    </div>
-                </div>
-            </div>-->
             <div class="report-builder-columns__row">
                 <div class="report-builder-columns__col">
                     <h3 class="report-builder-columns__title">Available Columns</h3>
@@ -39,7 +27,6 @@
                                 ng-click="me.clickSelectedColumn(sCol, $event)"  ng-class="{active: me.currentSelectedColumns.indexOf(sCol) > -1}">{{sCol}}</li>
                         </ul>
                     </div>
-
                 </div>
             </div>
         </div>

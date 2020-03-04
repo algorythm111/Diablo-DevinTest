@@ -24,8 +24,12 @@
 
         // Step 2
         ctrl.reportDetails = undefined;
-        ctrl.lastReportCode = undefined;
+        ctrl.lastReportCodeStep2 = undefined;
         ctrl.reportColumns = [];
+
+        // Step 3
+        ctrl.interactiveReport = undefined;
+        ctrl.lastReportCodeStep3 = undefined;
 
         // Model
         ctrl.model = {
@@ -51,7 +55,12 @@
 
         ctrl.selectedColumnsChanged = function(selectedColumns) {
             ctrl.model.selectedColumns = selectedColumns;
-            console.log(ctrl.model.selectedColumns);
+        };
+
+        ctrl.openInteractiveWindow = function() {
+            if(ctrl.interactiveReport && ctrl.lastReportCodeStep3 === ctrl.model.reportCode) {
+                reportBuilderService.createInteractivePopupWindow(ctrl.interactiveReport);
+            }
         };
 
         //region Action List
@@ -103,11 +112,11 @@
                 isDisabled: false,
                 isFullScreen: false,
                 onActivate: function() {
-                    if(ctrl.lastReportCode !== ctrl.model.reportCode) {
-                        ctrl.lastReportCode = ctrl.model.reportCode;
+                    if(ctrl.lastReportCodeStep2 !== ctrl.model.reportCode) {
+                        ctrl.lastReportCodeStep2 = ctrl.model.reportCode;
                         ctrl.isLoading = true;
 
-                        var reportDetailsPromise = reportBuilderService.getReportDetails(ctrl.lastReportCode)
+                        var reportDetailsPromise = reportBuilderService.getReportDetails(ctrl.lastReportCodeStep2)
                             .then(function(reportDetails) {
                                 ctrl.reportDetails = reportDetails;
                                 ctrl.reportColumns = reportDetails.availableColumns.map(function(column) { return column.columnHeading });
@@ -131,7 +140,22 @@
                 name: "Third step",
                 template: "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.step3.template.html",
                 isDisabled: false,
-                isFullScreen: true
+                isFullScreen: true,
+                onActivate: function() {
+                    if(ctrl.lastReportCodeStep3 !== ctrl.model.reportCode) {
+                        ctrl.lastReportCodeStep3 = ctrl.model.reportCode;
+                        ctrl.isLoading = true;
+
+                        var interactiveReportPromise = reportBuilderService.getInteractiveReport(ctrl.model.reportCode)
+                            .then(function (interactiveReport) {
+                                ctrl.interactiveReport = interactiveReport;
+                            });
+
+                        $q.all([interactiveReportPromise]).then(function(results) {
+                            ctrl.isLoading = false;
+                        });
+                    }
+                }
             }
         ];
 
