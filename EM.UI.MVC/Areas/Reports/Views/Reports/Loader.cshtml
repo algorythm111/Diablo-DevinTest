@@ -631,10 +631,10 @@
                 vm.gw.Update(customInteractiveReport, success, error);
             }
 
-            function generateComputedColumn(defination, ctrls) {
+            function generateComputedColumn(definition, ctrls) {
 
                 vm.computedColumnCtrls = ctrls;
-                defination.ReportCode = vm.reportCode;
+                definition.ReportCode = vm.reportCode;
 
                 function success(data) {
                     $('.modalbox').hide();
@@ -654,11 +654,11 @@
                 }
 
                 vm.gw.CreateResource(vm.computedColumnUrl, vm.token);
-                vm.gw.Set(defination, success, error);
+                vm.gw.Set(definition, success, error);
             }
 
             function validateexpression(formula, success, error) {
-                var defination = {
+                var definition = {
                     ColumnName: '',
                     FunctionName: '',
                     Formula: formula,
@@ -666,13 +666,13 @@
                 };
 
                 vm.gw.CreateResource(vm.formulaValidationUlr, vm.token);
-                return vm.gw.Set(defination, success, error);
+                return vm.gw.Set(definition, success, error);
             }
 
-            function deleteComputedColumn(ctrl, defination) {
+            function deleteComputedColumn(ctrl, definition) {
 
                 var sendbackctrl = ctrl;
-                defination.ReportCode = vm.reportCode;
+                definition.ReportCode = vm.reportCode;
 
                 function success(data) {
                     var retStatus = JSON.parse(data);
@@ -684,7 +684,7 @@
                 }
 
                 vm.gw.CreateResource(vm.deleteComputedColumnUrl, vm.token);
-                vm.gw.Set(defination, success, error);
+                vm.gw.Set(definition, success, error);
             }
 
             function keepAlive() {
