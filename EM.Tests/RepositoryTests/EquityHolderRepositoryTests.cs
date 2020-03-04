@@ -2725,5 +2725,16 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(equityHolder);
             Assert.True(equityHolder.Id == 3766409);
         }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void CheckSaveAdvisorTest()
+        {
+            var gen = new EquityholderDataGenerator();
+            int equityHolderId = 2485865; // hank aaron
+            var model = gen.GenerateParticipantAdvisor(equityHolderId);
+            var saveresult = model.SaveAdvisor(EquityHolderRepository, EquityHolderValidationRepository, userId, companyId);
+            Assert.False(saveresult.Successful);
+        }
     }
 }

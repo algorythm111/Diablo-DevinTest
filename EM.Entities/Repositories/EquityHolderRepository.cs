@@ -7476,8 +7476,8 @@ namespace EM.Entities.Repositories
 
                 participantAdvisor.Id = entity.PARTICIPANTADVISORID.ToInt();
                 entity.ACCOUNTACTIVEFLAG = participantAdvisor.AccountActive ? "Y" : "N";
-                entity.ACCOUNTASSOCIATIONCODE = participantAdvisor.AccountAssociationCode;
-                entity.ACCOUNTTYPECODE = participantAdvisor.AccountTypeCode;
+                entity.ACCOUNTASSOCIATIONCODE = participantAdvisor.AccountAssociationCode ?? "X";
+                entity.ACCOUNTTYPECODE = participantAdvisor.AccountTypeCode ?? "X";
                 if (participantAdvisor.AdvisorId.HasValue && participantAdvisor.AdvisorId.Value > 0)
                 {
                     entity.ADVISORID = participantAdvisor.AdvisorId.Value;
