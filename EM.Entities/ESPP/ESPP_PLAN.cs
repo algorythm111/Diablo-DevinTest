@@ -195,6 +195,9 @@ namespace EM.Entities.ESPP
         [StringLength(1)]
         public string ALLOW_FRACTIONAL_PENNY_TRANS { get; set; }
 
+        [StringLength(10)]
+        public string STRAIGHTLINEMETHOD { get; set; }
+
 
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
 
