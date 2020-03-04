@@ -2,12 +2,10 @@
   "compileOnSave": true,
   "compilerOptions": {
     "allowSyntheticDefaultImports": true,
-    "noEmitOnError": true,
     "alwaysStrict": true,
     "lib": [
       "DOM",
-      "ES2015",
-      "ES2015.Promise"
+      "ES2015"
     ],
     "typeRoots": [ "node_modules/@types" ],
     "module": "None",
