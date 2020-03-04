@@ -1307,16 +1307,16 @@
                 var columnDefs = [];
                 var originalCols = vm.columnDefs;
                 var sessionCols = getFromLocalStorage("columnDefs");
-                if (sessionCols && sessionCols.length > 0) {
+                if (sessionCols && sessionCols.length > 0 && sessionCols.length === originalCols.length) {
                     for (var i = 0; i < sessionCols.length; i++) {
                         var sessionColumn = sessionCols[i];
                         for (var j = 0; j < originalCols.length; j++) {
                             var col = originalCols[j];
-                            if (sessionColumn.displayName === col.displayName) {
+                            if (sessionColumn.field === col.field) {
                                 col.visible = sessionColumn.visible;
                                 columnDefs.push(col);
                                 break;
-                            }
+                            } 
                         }
                     }
                 } else {
