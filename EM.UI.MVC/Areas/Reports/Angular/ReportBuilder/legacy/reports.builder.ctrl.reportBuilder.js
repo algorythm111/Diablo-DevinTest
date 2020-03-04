@@ -1,7 +1,7 @@
 ﻿(function () {
     //"use strict";
 
-    angular.module("reports.reportbuilder").controller("reportBuilderController", ctrlFn);
+    //angular.module("reports.reportbuilder").controller("reportBuilderController", ctrlFn);
 
     ctrlFn.$inject = ["reportBuilderSvc", "reportBuilderGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "validationService", "$timeout", "profileState", "$localStorage"];
     function ctrlFn(reportBuilderSvc, reportBuilderGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, validationService, $timeout, profileState, $localStorage) {

@@ -490,6 +490,7 @@
         var is_ie5 = (navigator.appVersion.indexOf("MSIE 5.5") != -1) ? 1 : 0;
         var saveCount = 0;
         var path;
+        var initialized = false;
 
         var unsavedHandler = (function () {
             var _state = null;
@@ -499,17 +500,31 @@
                 return _state !== state;
             }
             var _init = function () {
+                if (initialized) {
+                    return;
+                }
+                initialized = true;
+                console.log('unsavedHandler.init');
                 _reset();
 
-                function unloadPage() {
-                    if (_unsaved()) {
-                        return "You have unsaved changes on this page.";
+                function unloadPage(evt) {
+                    var unsaved = _unsaved();
+                    if (unsaved) {
+                        var message = "You have unsaved changes on this page.";
+                        if (typeof evt == "undefined") {
+                            evt = window.event;
+                        }
+                        if (evt) {
+                            evt.returnValue = message;
+                        }
+                        return message;
                     }
                 }
                 $(window).bind("beforeunload", unloadPage);
             }
 
             var _reset = function () {
+                console.log('unsavedHandler._reset');
                 var stateObj = CustomJQX.getCustomSaveStateObj();
                 _state = JSON.stringify(stateObj);
             }
@@ -770,7 +785,12 @@
                         //deleteReport
                         vm.deleteReportUrl = '/EM/api/reports/DeleteReport/';
 
-                        vm.reportSubcategories = subCategories;
+                        vm.reportSubcategories = (subCategories || []).sort(function(a, b) {
+                            if (a && a.name && b && b.name) {
+                                return a.name.localeCompare(b.name)
+                            }
+                            return 0;
+                        });;
                         vm.token = token;
                         vm.saveInteractiveUrl = saveInteractiveUrl;
                         vm.computedColumnUrl = customColumnUrl;

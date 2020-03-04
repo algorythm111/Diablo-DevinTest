@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.LongShares
         public decimal NumberOfShares { get; set; }
         public decimal CostBasis { get; set; }
         [JsonConverter(typeof(CustomDateTimeConverterDateOnly))]
-        public DateTime DateAcquired { get; set; }
+        public DateTime AcquisitionDate { get; set; }
         public string ShareSource { get; set; }
         public string TaxSource { get; set; }
         public string PurchaseSource { get; set; }

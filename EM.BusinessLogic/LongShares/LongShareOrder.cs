@@ -28,6 +28,18 @@ namespace EM.BusinessLogic.LongShares
             get => OrderStatus == OrderStatus.Cancelled ? 0 : RequestedShares - SharesFilled;
         }
 
+        public string GetOrderStatusForDisplay()
+        {
+            return this.OrderStatus == OrderStatus.Cancelled && this.SharesFilled > 0 ?
+                "PARTIALLYCANCELLED" :
+                this.OrderStatus.ToString("G").ToUpper();
+        }
+
+        public string GetOrderTypeForDisplay()
+        {
+            return OrderType.ToString("G").ToUpper();
+        }
+
         public override string ToString()
         {
             return OrderId.ToString();

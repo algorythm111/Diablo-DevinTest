@@ -140,7 +140,7 @@ namespace EM.Entities.Repositories
             DateTime limitOrderExpirationDate = DateTime.Now
                 .AddMonths(brokerSetup.MonthsUntilOrderExpire)
                 .AddDays(brokerSetup.DaysUntilOrderExpire);
-            (int fixOrderId, string fixError, FIXEngineReturnCode returnCode) = fixService.CancelReplaceOrder(
+            (int _, string fixError, FIXEngineReturnCode returnCode) = fixService.CancelReplaceOrder(
                 webserviceHost,
                 SUID,
                 order.FIXORDER.FIXORDERID,
@@ -292,7 +292,8 @@ namespace EM.Entities.Repositories
                     var fixStatus = transactionEnumTranslator.TranslateFixOrderStatus(lsOrder.FixOrderStatus);
                     fixOrder = new FixOrder()
                     {
-                        STATUS = fixStatus
+                        STATUS = fixStatus,
+                        FILLEDQUANTITY = lsOrder.SharesFilled
                     };
                 }
                 var order = new Order()
@@ -422,13 +423,13 @@ namespace EM.Entities.Repositories
                 return OrderServiceConstProvider.LimitPriceChangeNotAllowed;
             }
 
-            // Per Thierry/StockCross - if the Communication has been sent, but no responose (R Status) do not allow limit changes
-            if (order.FIXORDER?.STATUS == FixOrderStatus.Submitted)
+            // Per Thierry/StockCross - if the Communication has been sent, but no responose (S Status) do not allow limit changes
+            if (order.FIXORDER.STATUS == FixOrderStatus.Submitted)
             {
                 return OrderServiceConstProvider.NoFixResponse;
             }
 
-            if (order.FIXORDER?.STATUS == FixOrderStatus.Pending ||
+            if (order.FIXORDER.STATUS == FixOrderStatus.Pending ||
                 order.STATUS != OrderStatus.PartialFill && order.STATUS != OrderStatus.Pending)
             {
                 return OrderServiceConstProvider.OrderStatusLimitPriceChangeNotAllowed;
@@ -444,6 +445,11 @@ namespace EM.Entities.Repositories
                 order.ACTION != OrderActionType.DayLimit)
             {
                 return OrderServiceConstProvider.InvalidOrderType;
+            }
+
+            if (order.FIXORDER.PARTIALFILLEDQUANTITY > 0 || order.FIXORDER.FILLEDQUANTITY > 0)
+            {
+                return OrderServiceConstProvider.PartiallyFilledOrder;
             }
 
             return null;
@@ -560,6 +566,7 @@ namespace EM.Entities.Repositories
                     ORDERTYPE = FixOrderType.Market,
                     ORIGINALFIXORDERID = existingFixOrder.FIXORDERID,
                     PARTIALFILLEDQUANTITY = 0,
+                    FILLEDQUANTITY = existingFixOrder.FILLEDQUANTITY,
                     PARTIALFILLFIRSTFIXORDERID = existingFixOrder.FIXORDERID,
                     PRICE = existingFixOrder.PRICE,
                     SESSIONID = existingFixOrder.SESSIONID,
@@ -746,39 +753,6 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public virtual FixOrder MapFixOrderModel(EMS_FIX_ORDER entity)
-        {
-            if (entity == null) { return null; }
-
-            return new FixOrder()
-            {
-                ORDERID = entity.ORDERID,
-                FIXORDERID = entity.FIXORDERID,
-
-                ACCOUNTNUMBER = entity.ACCOUNTNUMBER,
-                ACTION = entity.ACTION,
-                BROKERID = entity.BROKERID,
-                BROKERNAME = entity.BROKERNAME,
-                COMPANYID = entity.COMPANYID,
-                FIXMESSAGETYPE = transactionEnumTranslator.TranslateFixMessageType(entity.FIXMESSAGETYPE),
-                LASTMODDATETIME = entity.LASTMODDATETIME,
-                LASTMODUSERID = entity.LASTMODUSERID,
-                ORDERTYPE = transactionEnumTranslator.TranslateFixOrderType(entity.ORDERTYPE),
-                ORIGINALFIXORDERID = entity.ORIGINALFIXORDERID,
-                PARTIALFILLEDQUANTITY = entity.PARTIALFILLEDQUANTITY,
-                PARTIALFILLFIRSTFIXORDERID = entity.PARTIALFILLFIRSTFIXORDERID,
-                PRICE = entity.PRICE,
-                SESSIONID = entity.SESSIONID,
-                SHAREQUANTITY = entity.SHAREQUANTITY,
-                SIDE = transactionEnumTranslator.TranslateFixSide(entity.SIDE),
-                STATUS = transactionEnumTranslator.TranslateFixOrderStatus(entity.STATUS),
-                TICKERSYMBOL = entity.TICKERSYMBOL,
-                TRANSACTIONDATETIME = entity.TRANSACTIONDATETIME,
-                TRANSACTIONID = entity.TRANSACTIONID,
-                TRANSACTIONTYPEID = entity.TRANSACTIONTYPEID
-            };
-        }
-
         public virtual CompanyBroker MapCompanyBrokerModel(EMS_COMPANY_BROKER entity)
         {
             if (entity == null) { return null; }
@@ -806,6 +780,40 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Map Business Models to EF entities
+        public virtual FixOrder MapFixOrderModel(EMS_FIX_ORDER entity)
+        {
+            if (entity == null) { return null; }
+
+            return new FixOrder()
+            {
+                ORDERID = entity.ORDERID,
+                FIXORDERID = entity.FIXORDERID,
+
+                ACCOUNTNUMBER = entity.ACCOUNTNUMBER,
+                ACTION = entity.ACTION,
+                BROKERID = entity.BROKERID,
+                BROKERNAME = entity.BROKERNAME,
+                COMPANYID = entity.COMPANYID,
+                FIXMESSAGETYPE = transactionEnumTranslator.TranslateFixMessageType(entity.FIXMESSAGETYPE),
+                LASTMODDATETIME = entity.LASTMODDATETIME,
+                LASTMODUSERID = entity.LASTMODUSERID,
+                ORDERTYPE = transactionEnumTranslator.TranslateFixOrderType(entity.ORDERTYPE),
+                ORIGINALFIXORDERID = entity.ORIGINALFIXORDERID,
+                PARTIALFILLEDQUANTITY = entity.PARTIALFILLEDQUANTITY,
+                FILLEDQUANTITY = entity.FILLEDQUANTITY,
+                PARTIALFILLFIRSTFIXORDERID = entity.PARTIALFILLFIRSTFIXORDERID,
+                PRICE = entity.PRICE,
+                SESSIONID = entity.SESSIONID,
+                SHAREQUANTITY = entity.SHAREQUANTITY,
+                SIDE = transactionEnumTranslator.TranslateFixSide(entity.SIDE),
+                STATUS = transactionEnumTranslator.TranslateFixOrderStatus(entity.STATUS),
+                TICKERSYMBOL = entity.TICKERSYMBOL,
+                TRANSACTIONDATETIME = entity.TRANSACTIONDATETIME,
+                TRANSACTIONID = entity.TRANSACTIONID,
+                TRANSACTIONTYPEID = entity.TRANSACTIONTYPEID
+            };
+        }
+
         public virtual EMS_FIX_ORDER MapFixOrderModelToEntity(FixOrder model)
         {
             if (model == null) { return null; }
@@ -824,6 +832,7 @@ namespace EM.Entities.Repositories
                 ORDERTYPE = transactionEnumTranslator.TranslateFixOrderType(model.ORDERTYPE),
                 ORIGINALFIXORDERID = model.ORIGINALFIXORDERID,
                 PARTIALFILLEDQUANTITY = model.PARTIALFILLEDQUANTITY,
+                FILLEDQUANTITY = model.FILLEDQUANTITY,
                 PARTIALFILLFIRSTFIXORDERID = model.PARTIALFILLFIRSTFIXORDERID,
                 PRICE = model.PRICE,
                 SESSIONID = model.SESSIONID,
@@ -960,6 +969,7 @@ namespace EM.Entities.Repositories
             entity.ORDERTYPE = transactionEnumTranslator.TranslateFixOrderType(model.ORDERTYPE);
             entity.ORIGINALFIXORDERID = model.ORIGINALFIXORDERID;
             entity.PARTIALFILLEDQUANTITY = model.PARTIALFILLEDQUANTITY;
+            entity.FILLEDQUANTITY = model.FILLEDQUANTITY;
             entity.PARTIALFILLFIRSTFIXORDERID = model.PARTIALFILLFIRSTFIXORDERID;
             entity.PRICE = model.PRICE;
             entity.SESSIONID = model.SESSIONID;

@@ -869,7 +869,7 @@ namespace EM.Entities.Repositories
                             FixOrderStatus = kvp.Value
                                 .Select(t => t.EMS_ORDER?.EMS_FIX_ORDER?.STATUS)
                                 .FirstOrDefault(),
-                            LimitPrice = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.PRICE)
+                            LimitPrice = kvp.Value.Select(t => t.EMS_ORDER.REQUESTEDLIMITPRICE)
                                 .FirstOrDefault(),
                             TickerSymbol = kvp.Value.Select(t => t.EMS_ORDER.EMS_FIX_ORDER?.TICKERSYMBOL)
                                 .FirstOrDefault()
@@ -1122,7 +1122,7 @@ namespace EM.Entities.Repositories
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE,
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.GRANTDATEDEF,
                     // Ordinary Income data
-                    trx.ESPP_PURCHASE_PERIOD.FMVONBEGINDATE,
+                    trx.ESPP_PURCHASE.FMVONPURCHDATE,
                     trx.PURCHASEPRICE,
                     EnrollmentDate = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
                         .Where(ee => ee.ENROLLMENTSTATUS == "Y" && ee.EQUITYHOLDERID == trx.EQUITYHOLDERID)
@@ -1278,7 +1278,7 @@ namespace EM.Entities.Repositories
                         FmvExercise = trx.GrantData?.MARKETPRICE,
                         GrantPrice = trx.GrantData?.GRANTPRICE,
                         GrantType = grantType,
-                        FmvOnPurchaseDate = trx.EsppData?.FMVONBEGINDATE,
+                        FmvOnPurchaseDate = trx.EsppData?.FMVONPURCHDATE,
                         PurchasePrice = trx.EsppData?.PURCHASEPRICE,
                         Qualified423Plan = trx.EsppData?.QUALIFIED423PLAN,
                         EsppGrantDefinition = esppGrantDef,
@@ -2055,8 +2055,9 @@ namespace EM.Entities.Repositories
             try
             {
                 DateTime date = DateTime.Now.Date;
-                var xResp = _xignite.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, date.AddDays(-1), date);
-                return xResp.HistoricalQuotes.Select(q => q.Close).FirstOrDefault();
+
+                var xResp = _xignite.GetRealQuote(creds.USERNAME, creds.PASSWORD, tickerSymbol);
+                return xResp.Last;
             }
             catch (Exception ex)
             {
@@ -3055,7 +3056,7 @@ namespace EM.Entities.Repositories
                 depositReq.TickerSymbol = GetTickerSymbol((int)eventLog.EMS_LONG_SHARES_LOT.COMPANYID);
                 depositReq.NumberOfShares = eventLog.NUMBEROFSHARES;
                 depositReq.CostBasis = eventLog.COSTBASIS;
-                depositReq.DateAcquired = eventLog.DATEACQUIRED.Value;
+                depositReq.AcquisitionDate = eventLog.DATEACQUIRED.Value;
                 depositReq.ShareSource = eventLog.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE;
                 depositReq.TaxSource = eventLog.TAXSOURCE;
                 depositReq.PurchaseSource = eventLog.PURCHASESOURCE;

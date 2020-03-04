@@ -4880,7 +4880,7 @@ namespace EM.Entities.Repositories
                 });
 
             if (value != null)
-                equityHolders = equityHolders.Where(x => x.EquityHolderName.ToLower().Contains(value.ToLower()));
+                equityHolders = equityHolders.Where(x => x.EquityHolderName.ToLower().Contains(value.ToLower()) || x.EquityHolderCode.ToLower().Contains(value.ToLower()));
             else if (equityHolders.Count() > 50)
                 equityHolders = equityHolders.Take(50);
 

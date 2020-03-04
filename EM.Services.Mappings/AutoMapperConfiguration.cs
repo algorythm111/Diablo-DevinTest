@@ -127,6 +127,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToCompanyBrokerSettingsDTOProfile());
                 config.AddProfile(new ToScheduleDTOProfile());
                 config.AddProfile(new ToBrokerPartnerDTOProfile());
+                config.AddProfile(new ToCompanyBrokerTierScheduleDTOProfile());
 
                 // connector
                 config.AddProfile(new ToTransferJobDTOProfile());
@@ -627,6 +628,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromCompanyBrokerSettingsDTOProfile());
                 config.AddProfile(new FromScheduleDTOProfile());
                 config.AddProfile(new FromBrokerPartnerDTOProfile());
+                config.AddProfile(new FromCompanyBrokerTierScheduleDTOProfile());
 
                 // connectors
                 config.AddProfile(new FromTransferJobDTOProfile());

@@ -3,8 +3,8 @@
 
     angular.module('settings.company').controller('settingsCompanyBrokerListController', controllerFn);
 
-    controllerFn.$inject = ["companySvc", "$scope", "validationService", "$localStorage", "uiAlertsService"];
-    function controllerFn(companySvc, $scope, validationService, $localStorage, uiAlertsService) {
+    controllerFn.$inject = ["companySvc", "$scope", "validationService", "$localStorage", "uiAlertsService", "roleEnum"];
+    function controllerFn(companySvc, $scope, validationService, $localStorage, uiAlertsService, roleEnum) {
         var me = this;
 
         me.showBrokerTable = false;
@@ -23,6 +23,8 @@
         me.fixExerciseSettingsSection.open = true;
         me.companyTransactionDetailsSection = {};
         me.companyTransactionDetailsSection.open = true;
+        me.companyCommissionSchedulesSection = {};
+        me.companyCommissionSchedulesSection.open = true;
         me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
         me.toggleAllText = "Collapse All";
@@ -32,12 +34,14 @@
                 //me.fixSettingsSection.open = false;
                 me.fixExerciseSettingsSection.open = false;
                 me.companyTransactionDetailsSection.open = false;
+                me.companyCommissionSchedulesSection.open = false; 
                 me.toggleAllText = "Expand All";
             } else {
                 me.brokerListSection.open = true;
                 //me.fixSettingsSection.open = true;
                 me.fixExerciseSettingsSection.open = true;
                 me.companyTransactionDetailsSection.open = true;
+                me.companyCommissionSchedulesSection.open = true; 
                 me.toggleAllText = "Collapse All";
             }
         }
@@ -64,6 +68,39 @@
                 uiAlertsService.addNewAlert(alert);
             }
 
+        }
+
+        me.isCommissionScheduleVisible = function () {
+            if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
+                return true;
+            }
+            return false;
+        }
+
+        me.setCommissionTierToDefault = function () {
+            me.tierLBound = 0;
+            me.tierUBound = 0;
+            me.cost = 0;
+        }
+
+        me.addCommissionTier = function () {
+            var commissionTier = {
+                tierLBound: me.tierLBound,
+                tierUBound: me.tierUBound,
+                cost: me.cost
+            };
+
+            me.companySvc.selectedBroker.companyBrokerTierSchedules.push(commissionTier);
+
+            me.setCommissionTierToDefault();
+
+            $scope.tiersForm.tierLBound.$setPristine();
+            $scope.tiersForm.tierLBound.$setPristine();
+            $scope.tiersForm.tierLBound.$setPristine();
+        }
+
+        me.deleteCommissionTier = function (index) {
+            me.companySvc.selectedBroker.companyBrokerTierSchedules.splice(index, 1);
         }
 
         // validation

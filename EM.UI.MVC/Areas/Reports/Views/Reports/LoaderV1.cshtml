@@ -277,7 +277,8 @@
                     var controls = document.getElementById("soaControls");
                     if (!(me.roleId == 22 || me.roleId == 201))
                         controls.style.display = "none";
-
+                    if (me.isStandard) 
+                        document.getElementById('btnSaveAs').style.display = "none";
 
                     // create select
                     var selectElement = document.getElementById('reportSubcategory');
@@ -373,6 +374,10 @@
                 var err = " The session timed out.  Please go back to the launch page to regenerate the report.";
                 //populate the innerHTML of the div with the results
                 document.getElementById("unexpectedErr").innerHTML = err;
+                document.getElementById("BtnSaveAs").disabled = true;
+                if (document.getElementById("btnSave") != null) {
+                    document.getElementById("btnSave").disabled = true;
+                }
             }
 
             function getIconClass() {
@@ -501,7 +506,7 @@
                     <div class="col-sm-3">
                         <div class="form form-group text-left">
                             <label for="reportTitle">Report Title</label>
-                            <input id="reportTitle" type="text" class="form-control" disabled value="" />
+                            <input id="reportTitle" type="text" class="form-control" value="" />
                         </div>
                     </div>
                     <div class="col-sm-3">
@@ -513,13 +518,15 @@
                     <div class="col-sm-3">
                         <div class="form form-group text-left">
                             <label for="reportSubcategory">Report Subcategory</label>
-                            <select name="reportSubCategory" class="form-control" disabled id="reportSubcategory"></select>
+                            <select name="reportSubCategory" class="form-control" id="reportSubcategory"></select>
                         </div>
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-sm-9">
-                        <label >The report customization tool is undergoing a redesign.  If you need assistance while we complete this update,  please contact support. &nbsp;&nbsp;&nbsp;&nbsp;</label>
+                    <div class="col-sm-offset-8 col-sm-4">
+                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
+                        <span>&nbsp;&nbsp;</span>
+                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
                     </div>
                 </div>
             </div>

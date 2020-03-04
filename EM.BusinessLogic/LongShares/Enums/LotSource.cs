@@ -7,6 +7,6 @@
         OptionExercise,
         RSRelease,
         TransferIntoPartnerAccount,
-        Unknown
+        Other
     }
 }
