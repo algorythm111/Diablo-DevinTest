@@ -9013,7 +9013,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 height: 80,
                 width: '100%',
                 displayMember: 'name',
-                items: 16,
+                items: 100,
                 valueMember: 'value',
                 source: source,
                 searchMode: 'startswithignorecase',
