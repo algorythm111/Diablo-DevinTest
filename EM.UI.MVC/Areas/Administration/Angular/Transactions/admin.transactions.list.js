@@ -84,7 +84,8 @@
             { field: 'transactionType', minWidth: 200, displayName: 'EVENT TYPE', filter: { type: 'select' }, visible: true },
             { field: 'exerciseStatus', displayName: 'STATUS', filter: { type: 'select' }, visible: true },
             { field: 'eventDate', displayName: 'EVENT DATE', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, visible: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'eventShares', displayName: 'EVENT SHARES', cellFilter: vm.transactionSvc.formatShareNumber(), cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true }
+            { field: 'eventShares', displayName: 'EVENT SHARES', cellFilter: vm.transactionSvc.formatShareNumber(), cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true },
+            { field: "transactionReferenceId", displayName: "TRANSACTION ID", visible: false }
         ];
 
         vm.isLongSharesEnabled = function () {
