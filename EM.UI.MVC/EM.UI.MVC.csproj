@@ -335,7 +335,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.vestingschedules.new.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.viewGrantPackage.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.module.js" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.route.ts" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.route.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.svc.gateway.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.svc.grantService.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.svc.validation.js" />
@@ -2768,8 +2768,8 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\pendo.io.js" />
-    <TypeScriptCompile Include="Scripts\totango.ts" />
-    <TypeScriptCompile Include="Scripts\userProfile.ts" />
+    <Content Include="Scripts\totango.js" />
+    <Content Include="Scripts\userProfile.js" />
     <Content Include="Tests\Areas\Administration\participants.service.spec.js" />
     <Content Include="Tests\Areas\Dashboard\dashboard.dir.widget.pricechart.spec.js" />
     <Content Include="Tests\Areas\Dashboard\dashboard.dir.widget.shareBalance.spec.js" />
