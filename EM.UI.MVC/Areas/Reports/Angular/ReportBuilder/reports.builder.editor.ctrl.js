@@ -83,12 +83,12 @@
         //region Action List
 
         ctrl.actionList = [
-            {
+           /* {
                 displayName: ""
             },
             {
                 displayName: ""
-            }
+            }*/
         ];
 
         //endregion Action List
