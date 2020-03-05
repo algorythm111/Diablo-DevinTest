@@ -5374,13 +5374,13 @@ var subModuleG = (function (jqxGrid, window) {
                     var sortedArr = [];
                     sortedArr = sortByKeyAsc(customState.customJqxState.sortinggrouping, "position");
                     customState.customJqxState.sortinggrouping = sortedArr;
-                    customState.customJqxState.hiddencolumn = _hidecolumnobj;
                 }
             }
             if (el.ShowOnReport === false) {
                 _pushToAry(el.SqlColumnName.toLowerCase(), el.ColumnHeading, false, _hidecolumnobj);
             }
         });
+        customState.customJqxState.hiddencolumn = _hidecolumnobj;
         return customState;
     };
 

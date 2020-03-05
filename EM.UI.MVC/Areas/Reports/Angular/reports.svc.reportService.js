@@ -661,7 +661,6 @@
             $http.post(interactiveReportURL, filterObj)
                 .success(function (data, textStatus, jqXhr) {
                     me.isInitialized.initialized = true;
-                    debugger
                     me.createInteractivePopupWindow(data);
                 });
             // } else {
@@ -686,7 +685,6 @@
                 validationUrl: formulaValidationUrl,
                 subcategories: me.options.subcategories
             };
-            console.log(window.constructObj);
             w.focus();
         };
 

@@ -24,7 +24,7 @@
                     .set({ reportCode: reportCode }).$promise;
             };
 
-            svc.createInteractivePopupWindow = function(data) {
+            svc.createInteractivePopupWindow = function(data, subcategories) {
                 var windowWidth = screen.availWidth - 20;
                 var windowHeight = screen.availHeight - 100;
                 var windowOptions = "left=20,top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no,width=" + windowWidth + ",height=" + windowHeight;
@@ -37,9 +37,9 @@
                     computedColumnUrl: '/em/api/Reports/computedcolumn',
                     deleteCustomColumnUrl: '/em/api/Reports/deletecomputedcolumn',
                     validationUrl: '/em/api/Reports/validateexpression',
-                    subcategories: []
+                    subcategories: subcategories
                 };
-                console.log(window.constructObj);
+
                 reportWindow.focus();
             };
 

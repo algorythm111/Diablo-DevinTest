@@ -11,8 +11,7 @@
 
         ctrl.isLoading = false;
         ctrl.validationContext = {
-            step1Form: true,
-            step2Form: true
+            step1Form: true
         };
 
         ctrl.defaultCategory = { id: 13, name: "USER DEFINED" };
@@ -24,16 +23,14 @@
 
         // Step 2
         ctrl.reportDetails = undefined;
-        ctrl.lastReportCodeStep2 = undefined;
+        ctrl.lastReportCodeStep = undefined;
         ctrl.reportColumns = [];
 
-        // Step 3
         ctrl.interactiveReport = undefined;
-        ctrl.lastReportCodeStep3 = undefined;
+        ctrl.interactiveReportPromise = undefined;
 
         // Model
         ctrl.model = {
-            // Step 1
             title: undefined,
             categoryId: ctrl.defaultCategory.id,
             subCategoryId: undefined,
@@ -43,6 +40,10 @@
             selectedColumns: []
         };
 
+        ctrl.changeReportCode = function() {
+            ctrl.stepsCheckDisabled();
+        };
+
         ctrl.stepChanged = function(activeStepIndex, activeStep) {
             ctrl.wizardActiveStepIndex = activeStepIndex;
             ctrl.wizardActiveStep = activeStep;
@@ -50,17 +51,33 @@
 
         ctrl.stepsCheckDisabled = function() {
             ctrl.wizardSteps[1].isDisabled = !ctrl.validationContext.step1Form;
-            ctrl.wizardSteps[2].isDisabled = !ctrl.validationContext.step1Form || !ctrl.validationContext.step2Form;
+            ctrl.wizardSteps[2].isDisabled = !ctrl.validationContext.step1Form
+                || ctrl.lastReportCodeStep !== ctrl.model.reportCode
+                || !ctrl.model.selectedColumns
+                || ctrl.model.selectedColumns.length === 0;
         };
 
         ctrl.selectedColumnsChanged = function(selectedColumns) {
             ctrl.model.selectedColumns = selectedColumns;
+            ctrl.stepsCheckDisabled();
         };
 
         ctrl.openInteractiveWindow = function() {
-            if(ctrl.interactiveReport && ctrl.lastReportCodeStep3 === ctrl.model.reportCode) {
-                reportBuilderService.createInteractivePopupWindow(ctrl.interactiveReport);
-            }
+            ctrl.isLoading = true;
+            window.reportBuilderModel = undefined;
+            ctrl.interactiveReportPromise.then(() => {
+                var filteredInteractiveReport = Object.assign({}, ctrl.interactiveReport);
+                filteredInteractiveReport.ColumnInformation = ctrl.interactiveReport.ColumnInformation.map(function(columnInfo){
+                    var filteredColumnInfo = Object.assign({}, columnInfo);
+                    filteredColumnInfo.ShowOnReport = !!ctrl.model.selectedColumns.find(function (selectedColumn) {
+                        return selectedColumn === columnInfo.ColumnHeading;
+                    });
+                    return filteredColumnInfo;
+                });
+                window.reportBuilderModel = ctrl.model;
+                reportBuilderService.createInteractivePopupWindow(filteredInteractiveReport, ctrl.subCategories);
+                ctrl.isLoading = false;
+            });
         };
 
         //region Action List
@@ -81,10 +98,9 @@
 
         ctrl.wizardSteps = [
             {
-                name: "First step",
+                name: "Main",
                 template: "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.step1.template.html",
                 isDisabled: false,
-                isFullScreen: false,
                 onInit: function() {
                     ctrl.isLoading = true;
 
@@ -93,7 +109,12 @@
                             ctrl.buildableReports = buildableReports;
                         });
 
-                    $q.all([buildableReportsPromise]).then(function(results) {
+                    var optionsPromise = reportBuilderService.getOptions()
+                        .then(function(response){
+                            ctrl.subCategories = response.subcategories;
+                        });
+
+                    $q.all([buildableReportsPromise, optionsPromise]).then(function(results) {
                         ctrl.isLoading = false;
                     });
                 },
@@ -107,55 +128,38 @@
                 }
             },
             {
-                name: "Second step",
+                name: "Columns",
                 template: "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.step2.template.html",
                 isDisabled: false,
-                isFullScreen: false,
                 onActivate: function() {
-                    if(ctrl.lastReportCodeStep2 !== ctrl.model.reportCode) {
-                        ctrl.lastReportCodeStep2 = ctrl.model.reportCode;
+                    if(ctrl.lastReportCodeStep !== ctrl.model.reportCode) {
+                        ctrl.lastReportCodeStep = ctrl.model.reportCode;
+                        ctrl.model.selectedColumns = [];
+                        ctrl.reportDetails = ctrl.interactiveReport = undefined;
+                        ctrl.reportColumns = [];
                         ctrl.isLoading = true;
 
-                        var reportDetailsPromise = reportBuilderService.getReportDetails(ctrl.lastReportCodeStep2)
+                        var reportDetailsPromise = reportBuilderService.getReportDetails(ctrl.lastReportCodeStep)
                             .then(function(reportDetails) {
                                 ctrl.reportDetails = reportDetails;
                                 ctrl.reportColumns = reportDetails.availableColumns.map(function(column) { return column.columnHeading });
+                            });
+
+                        ctrl.interactiveReportPromise = reportBuilderService.getInteractiveReport(ctrl.model.reportCode)
+                            .then(function (interactiveReport) {
+                                ctrl.interactiveReport = interactiveReport;
                             });
 
                         $q.all([reportDetailsPromise]).then(function(results) {
                             ctrl.isLoading = false;
                         });
                     }
-                },
-                canLeave: function() {
-                    return new Promise((resolve, reject) => {
-                        if(!ctrl.validationContext.step2Form) {
-                            $scope.$broadcast("step2FormValidation", true);
-                        }
-                        resolve(ctrl.validationContext.step2Form);
-                    });
                 }
             },
             {
-                name: "Third step",
+                name: "Customization",
                 template: "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.step3.template.html",
-                isDisabled: false,
-                isFullScreen: true,
-                onActivate: function() {
-                    if(ctrl.lastReportCodeStep3 !== ctrl.model.reportCode) {
-                        ctrl.lastReportCodeStep3 = ctrl.model.reportCode;
-                        ctrl.isLoading = true;
-
-                        var interactiveReportPromise = reportBuilderService.getInteractiveReport(ctrl.model.reportCode)
-                            .then(function (interactiveReport) {
-                                ctrl.interactiveReport = interactiveReport;
-                            });
-
-                        $q.all([interactiveReportPromise]).then(function(results) {
-                            ctrl.isLoading = false;
-                        });
-                    }
-                }
+                isDisabled: false
             }
         ];
 
@@ -175,32 +179,11 @@
             validationService.setFormDirty(ctrl.step1Form);
         });
 
-        $scope.$watch('ctrl.step2Form.$valid', function (value) {
-            if (!angular.isUndefined(value)) {
-                ctrl.validationContext.step2Form = value;
-            }
-            ctrl.stepsCheckDisabled();
-        });
-        $scope.$on("step2FormValidation", function () {
-            validationService.setFormDirty(ctrl.step2Form);
-        });
-
         //endregion Validation
 
         //region Initialization
 
         ctrl.init = function() {
-            ctrl.isLoading = true;
-
-            var optionsPromise = reportBuilderService.getOptions()
-                .then(function(response){
-                    ctrl.subCategories = response.subcategories;
-                });
-
-            $q.all([optionsPromise])
-                .then(function(results) {
-                    ctrl.isLoading = false;
-                });
         };
 
         ctrl.init();

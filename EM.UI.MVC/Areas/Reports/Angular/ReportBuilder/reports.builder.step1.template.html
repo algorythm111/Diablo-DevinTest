@@ -5,6 +5,7 @@
                 <label class="control-label" for="report">REPORT</label>
                 <select id="report" class="form-control input-sm"
                         element-modifier="inputValModifier"
+                        ng-change="ctrl.changeReportCode()"
                         ng-model="ctrl.model.reportCode"
                         ng-options="item.id as item.value for item in ctrl.buildableReports"
                         required>
