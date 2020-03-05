@@ -12,7 +12,7 @@
  */
 
 /**
- * 
+ *
  * @typedef {Object} Report
  * @property {string} Category
  * @property {String} CcsvFileName
@@ -33,7 +33,7 @@
  */
 
 /**
- * 
+ *
  * @typedef {Object} ReportColumnInformation
  * @property {String} AutoAdjustDecimalPlaces
  * @property {('L'|'R'|'C')} ColumnAlignmentCode
@@ -74,7 +74,7 @@
  * @typedef {Object} CustomSaveState
  * @property {ReportHeader} reportHeader
  * @property {CustomJqxState} customJqxState
- */ 
+ */
 
 /**
  * @typedef {Object} ReportHeader
@@ -82,7 +82,7 @@
  * @property {ReportHeaderDefinition} title
  * @property {ReportHeaderDefinition} dateRange
  * @property {ReportHeaderDefinition} reportCode
- */ 
+ */
 
 /**
  * @typedef {Object} ReportHeaderDefinition
@@ -100,7 +100,7 @@
  * @property {string} color
  * @property {string} fontsize
  * @property {FormatAppliance} applyToSrc this property should be removed from here
- */ 
+ */
 
 /**
  * Custom JQX State object
@@ -170,7 +170,7 @@
  */
 
 /**
- * 
+ *
  * @typedef {Object} ColumnReorderItem
  * @property {bool} isHidden Value indicating whether the column is hidden or not
  * @property {string} elName datafield
@@ -189,15 +189,18 @@
  * Computed Column
  * @typedef {Object} ComputedColumnItem
  * @property {any} ColumnOrder
- * @property {any} ColumnName
- * @property {any} CategoryName
- * @property {any} FunctionName
- * @property {any} FunctionLabel
- * @property {any} FormElem
- * @property {any} Formula
+ * @property {string} ColumnName
+ * @property {string} CategoryName
+ * @property {string} FunctionName
+ * @property {string} FunctionLabel
+ * @property {{name:string, value:string}[]} FormElem
+ * @property {string} Formula
  * @property {string} SqlColumnName
  * @property {number} posIndex
  * @property {boolean} IsEdit
+ * @property {string} ReportCode
+ * @property {('L'|'R'|'C')} ColumnAlignmentCode
+ * @property {('txt'|'dat'|'dec'|'cur')} ColumnTypeCode
  */
 
 /**
@@ -205,13 +208,13 @@
  * @typedef {Object} AlligmentItem
  * @property {string} elName datafield aka SqlColumnName in lowercase.
  * @property {('left'|'center'|'right')} cellsalign
- */ 
+ */
 
 /**
  * @typedef {Object} ColumnWidthItem
  * @property {string} id datafield aka SqlColumnName in lowercase.
  * @property {number} width Column width in pixels.
- */ 
+ */
 
 /**
  * Hidden column
@@ -230,8 +233,8 @@
  * @property {('yes')} status
  */
 
-/** 
- * Aggregation 
+/**
+ * Aggregation
  * @typedef {Object} AggregationItem
  * @property {AggregateByItem[]} aggregateBy
  * @property {String} elName datafield aka SqlColumnName in lowercase.
@@ -239,7 +242,7 @@
  * @property {SortOrder} sorting
  */
 
-/** 
+/**
  * AggregateBy item
  * @typedef {Object} AggregateByItem
  * @property {('min'|'max'|'sum'|'count'|'countdistinct'|'mode'|'var'|'stdev'|'avg'|'first'|'last'|'median'|'quartile'|'weightedavg')} func
@@ -255,13 +258,13 @@
  * @property {string} avgCompareColumn
  */
 
-/** 
+/**
  * @typedef {Object} AggregateByItemFormat
  * @property {Style} style
  * @property {FormatAppliance} applyToSrc
  */
 
-/** 
+/**
  * @typedef {Object} DoNotRepeatItem
  * @property {String} elName
  * @property {Boolean} notRepeat
@@ -297,7 +300,7 @@
  * @typedef {('equal'|'not_equal'|'less_than'|'less_than_or_equal'|'greater_than'|'greater_than_or_equal'|'between'|'not between'|'null'|'not_null'|'In'|'Not In'|'Is True'|'Is False'|'No_Condition')} Condition
  */
 
-/** 
+/**
  * Sort order
  * @typedef {('asc'|'desc'|'none')} SortOrder
  */
@@ -325,4 +328,25 @@
  * @property {('Y'|'N')} displaycolumn
  * @property {Boolean} iscomputed (mapped from IsComputedColumn).
  * @property {Boolean} showonreport (mapped from ShowOnReport).
+ */
+
+/**
+ *
+ * @typedef {Object} ComputedCategoryDefinition
+ * @property {string} category Category
+ * @property {ComputedCategoryDataType} datatype
+ * @property {SubFunc[]} subFunc
+ */
+
+/**
+ * @typedef {('all'|'number'|'string'|'date')} ComputedCategoryDataType
+ */
+
+/**
+ *
+ * @typedef {Object} SubFunc
+ * @property {string} funcName Function name
+ * @property {string} helptext HTML piece of help text
+ * @property {Object.<string, string>} formElements
+ * @property {string} formula Formula
  */

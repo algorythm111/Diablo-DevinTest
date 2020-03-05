@@ -550,7 +550,19 @@ jqx-grid-cell span {
     display: block;
     padding: 4px 0px;
     text-align: center;
-    color: #0094ff;
+    font-weight: bold;
+}
+
+.cc_lnkValidate-valid {
+    color: green;
+}
+
+.cc_lnkValidate-invalid {
+    color: red;
+}
+
+.cc_lnkValidate-unknown {
+    color: gray;
 }
 
 #divconditformatpopup, #divconditformatpopup .jqx-window-content, #formatDataWindow, #newComputedColumn {
