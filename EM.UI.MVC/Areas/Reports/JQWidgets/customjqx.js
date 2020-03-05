@@ -8560,8 +8560,13 @@ var subModuleJ = (function (jqxGrid, window) {
             }
         });
 
-        ctrls.createComputedColumns.on('moving', function (event) {
+        ctrls.createComputedColumns.on('moving close', function (event) {
             frmCC_post.jqxValidator('hide');
+
+            var cc_txtadvancedTextArea = $('#cc_txtadvancedTextArea');
+            if (cc_txtadvancedTextArea.length) {
+                cc_txtadvancedTextArea.jqxTextArea('close');
+            }
         });
 
         cc_ok.on('click', function (event) {
@@ -8569,7 +8574,6 @@ var subModuleJ = (function (jqxGrid, window) {
                 return;
             }
 
-            frmCC_post.jqxValidator('hide');
             ctrls.createComputedColumns.jqxWindow('close');
             ctrls.grid.jqxGrid('showloadelement');
 
@@ -8697,11 +8701,6 @@ var subModuleJ = (function (jqxGrid, window) {
             if ($(".ui-dform-textarea").parents("#frmComputeColumns").length === 1) {
                 var autocompleteSource = getExpressionAutocompleteSource();
                 AutoCompleteCC($(".ui-dform-textarea"), autocompleteSource);
-
-                $('#cc_txtadvancedTextArea').on('keyup input propertychange change select', function (event) {
-                    var formula = $(event.target).val();
-                    scheduleValidateExpression(formula, 500);
-                });
             }
 
             $(".columnbox").off('select').on('select', function (event) {
@@ -8743,7 +8742,10 @@ var subModuleJ = (function (jqxGrid, window) {
         var xhr;
 
         /**@type {number} */
-        var timeoutID;
+        var timeoutId;
+
+        /**@type {string} */
+        var validatedFormula;
 
         /**
          * Schedule formula validation after given delay and cancel the previous validation request if exist
@@ -8751,15 +8753,19 @@ var subModuleJ = (function (jqxGrid, window) {
          * @param {number} delay delay in milliseconds
          */
         var scheduleValidateExpression = function (formula, delay) {
-            clearTimeout(timeoutID);
+            if (formula !== validatedFormula) {
+                validatedFormula = formula;
 
-            if (xhr) {
-                xhr.abort();
+                clearTimeout(timeoutId);
+
+                if (xhr) {
+                    xhr.abort();
+                }
+
+                timeoutId = setTimeout(function () {
+                    xhr = validateExpression(formula);
+                }, delay);
             }
-
-            timeoutID = setTimeout(function () {
-                xhr = validateExpression(formula);
-            }, delay);
         };
 
         /**
@@ -8791,7 +8797,9 @@ var subModuleJ = (function (jqxGrid, window) {
             }
 
             var success = function (data) {
-                if (data.toLowerCase().indexOf('true') > -1) {
+                var isValid = data.toLowerCase().indexOf('true') > -1;
+
+                if (isValid) {
                     handleValidExpression();
                 }
                 else {
@@ -8809,7 +8817,7 @@ var subModuleJ = (function (jqxGrid, window) {
          * @returns {boolean} A value indicating if given formula passed brackets validation
          */
         var validateExpressionOffline = function (formula) {
-            if (formula === null || formula.match(/^\s*$/) !== null) {
+            if (!formula || typeof formula !== 'string' || !formula.trim()) {
                 return false;
             }
 
@@ -8965,6 +8973,9 @@ var subModuleJ = (function (jqxGrid, window) {
             var pos = '';
             var curstrg = '';
 
+            /**@type {string} */
+            var lastPressedKey;
+
             textArea.jqxTextArea({
                 placeHolder: "Enter your expression",
                 height: 80,
@@ -8989,6 +9000,10 @@ var subModuleJ = (function (jqxGrid, window) {
                     event = window.event;
                 }
                 var currChar = event.originalEvent.data;
+
+                if (typeof currChar === 'undefined') {
+                    currChar = lastPressedKey;
+                }
 
                 pos = textArea.getCursorPosition();
                 if (currChar !== null) {
@@ -9042,6 +9057,7 @@ var subModuleJ = (function (jqxGrid, window) {
             });
 
             textArea.on('keydown', function (event) {
+                lastPressedKey = event.key;
                 var key = event.keyCode || event.charCode;
                 if (key === 46) {
                     filterString = '';
@@ -9050,6 +9066,21 @@ var subModuleJ = (function (jqxGrid, window) {
                 if (key === 13) {
                     curstrg = '';
                 }
+            });
+
+            textArea.on('keyup input propertychange change select', function (event) {
+                var formula = event.target.value;
+                scheduleValidateExpression(formula, 500);
+            });
+
+            textArea.on('open', function (event) {
+                $('.advancedpopup-textarea').css('width', '');
+            });
+
+            textArea.on('close', function (event) {
+                setTimeout(function () { 
+                    $('.advancedpopup-textarea').css('width', 0);
+                });
             });
         };
     };
