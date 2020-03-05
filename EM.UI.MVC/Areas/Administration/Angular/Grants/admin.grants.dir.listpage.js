@@ -34,6 +34,24 @@
                 vm.higherFixedHeight = false;
             }
 
+            if (vm.gridOptions.allowRowClick) {
+                vm.gridOptions.rowTemplate =
+                    "<div ng-click=\"grid.appScope.onClick(row, $event)\" ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" " +
+                    "class=\"ui-grid-cell\"" +
+                    "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader, 'ui-grid-remove-row-checkbox': row.entity.isCheckboxRemoved }\"" +
+                    "ui-grid-cell >" +
+                    "</div>";
+            }
+
+            if (vm.gridOptions.allowCheckboxRemoval) {
+                vm.gridOptions.rowTemplate =
+                    "<div ng-click=\"grid.appScope.onClick(row, $event)\" ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" " +
+                    "class=\"ui-grid-cell\"" +
+                    "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader, 'ui-grid-remove-row-checkbox': row.entity.isCheckboxRemoved }\"" +
+                    "ui-grid-cell >" +
+                    "</div>";
+            }
+
             $scope.onClick = function (row) {
                 if (angular.isDefined(vm.onClickFunc)) {
                     var pathArray = window.location.pathname.split('/');
@@ -50,6 +68,13 @@
             // setting up grid api
             vm.gridOptions.onRegisterApi = function (gridApi) {
                 $scope.gridApi = gridApi;
+
+                if (vm.gridOptions.allowCheckboxRemoval) {
+                    vm.gridOptions.isRowSelectable = function (row) {
+                        return !row.entity.isCheckboxRemoved;
+                    };
+                    $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.OPTIONS);
+                }
 
                 $scope.gridApi.selection.on.rowSelectionChanged($scope,
                     function () {

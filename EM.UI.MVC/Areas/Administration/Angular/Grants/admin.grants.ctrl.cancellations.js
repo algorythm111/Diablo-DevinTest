@@ -1,23 +1,83 @@
 ﻿(function () {
     angular.module('admin.grants').controller('adminGrantsCancellationsController', ctrlFn);
 
-    ctrlFn.$inject = ["grantService", "grantValidationService", "$uibModal", "uiAlertsService", "$scope", "$localStorage", "$state"];
-    function ctrlFn(grantService, grantValidationService, $uibModal, uiAlertsService, $scope, $localStorage, $state) {
+    ctrlFn.$inject = ["grantService", "grantValidationService", "$uibModal", "uiAlertsService", "$scope", "$localStorage", "$state", "$q", "$confirm", 'grantConstants'];
+    function ctrlFn(grantService, grantValidationService, $uibModal, uiAlertsService, $scope, $localStorage, $state, $q, $confirm, grantConstants) {
         var vm = this;
         vm.grantService = grantService;
+        vm.constants = grantConstants;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+
         vm.baseType = function () {
             if (['ISO', 'NQSO', 'SSAR', 'CSAR', 'PNQ'].indexOf(vm.grantService.grant.awardType) >= 0) {
-                return 'option';
+                return vm.constants.baseGrantType.option;
             } else if (['RSA', 'RSP', 'RSU', 'CRSU'].indexOf(vm.grantService.grant.awardType) >= 0) {
-                return 'award';
+                return vm.constants.baseGrantType.award;
             } else if (['PSSB', 'PSUB', 'CPSUB', 'PSSM', 'PSUM', 'CPSUM'].indexOf(vm.grantService.grant.awardType) >= 0) {
-                return 'performance';
+                return vm.constants.baseGrantType.perfAward;
             } else {
                 return 'unknown';
             }
         };
-        // grid variables
-        vm.grantOptions = {};
+        vm.selectedCancellations = [];
+
+        vm.gridOptions = {
+            columnDefs: [],
+            allowCheckboxRemoval: true,
+            allowRowClick: vm.safeForReadOnly
+        };
+
+
+        var optionsColDef = [
+            {
+                field: "vestDateForCancelledShares", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+            },
+            {
+                field: "transanctionNumber", displayName: "Transaction Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*'
+            },
+            {
+                field: "clientSequenceNumber", displayName: "Client Seq. Number", enableColumnMenu: false, enableCellEdit: false, type: "text", cellClass: 'grid-align-number-right', width: '*'
+            },
+            {
+                field: "displayCancellationDate", displayName: "Cancellation Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+            },
+            {
+                field: "sharesCancelled", displayName: "Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*', cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "cancellationReason", displayName: "Reason", enableColumnMenu: false, enableCellEdit: false, type: "text", width: '*'
+            },
+            {
+                field: "expenseTreatment", displayName: "Expense Treatment", enableColumnMenu: false, enableCellEdit: false, type: "text", width: '*'
+            },
+            {
+                field: "displayEffectiveDate", displayName: "Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+            }
+        ];
+
+        var awardsColDef = [
+            {
+                field: "vestDateForCancelledShares", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+            },
+            {
+                field: "displayCancellationDate", displayName: "Cancellation Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+            },
+            {
+                field: "sharesCancelled", displayName: "Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*', cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "deUsCancelled", displayName: "DE Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*', cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "cancellationReason", displayName: "Reason", enableColumnMenu: false, enableCellEdit: false, type: "text", width: '*'
+            },
+            {
+                field: "expenseTreatment", displayName: "Expense Treatment", enableColumnMenu: false, enableCellEdit: false, type: "text", width: '*'
+            },
+            {
+                field: "displayEffectiveDate", displayName: "Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+            }
+        ];
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
@@ -39,8 +99,139 @@
             }
         };
 
-        vm.deleteCancellation = function(index) {
-            vm.grantService.grant.cancellations.splice(index, 1);
+        vm.onClickOfCancellationRow = function(rowEntity) {
+            uiAlertsService.clearAlerts();
+
+            var cancellationDetail = window.angular.copy(rowEntity);
+            cancellationDetail.vestDate = new Date(cancellationDetail.vestDateForCancelledShares);
+            var modalPromise = $uibModal.open({
+                templateUrl:
+                    "/em/Areas/Administration/Angular/Grants/admin.grants.modal.edit.cancellation.detail.html",
+                controller: "adminGrantsUpdateCancellationDetailsController",
+                controllerAs: 'ctrl',
+                size: 'sm',
+                resolve: {
+                    cancellationInfo: function() {
+                        return {
+                            id: vm.grantService.grant.id,
+                            baseType: vm.baseType(),
+                            cancellationDetail: cancellationDetail
+                        };
+                    }
+                }
+            });
+
+            modalPromise.result.then(function (cancellationInfo) {
+                vm.grantService.isInitialized.initialized = false;
+                var simpleCancellationDto = {
+                    id: cancellationInfo.cancellationDetail.id,
+                    cancellationDate: cancellationInfo.cancellationDetail.cancellationDate,
+                    clientSequenceNumber: cancellationInfo.cancellationDetail.clientSequenceNumber,
+                    effectiveDate: cancellationInfo.cancellationDetail.effectiveDate
+                };
+                vm.saveCancellationDetailChanges(simpleCancellationDto);
+            });
+        };
+
+        // update peer group profile
+        vm.saveCancellationDetailChanges = function (simpleCancellationDto) {
+            uiAlertsService.clearAlerts();
+            uiAlertsService.createSavingAlert();
+
+            var savePromise;
+            if (vm.constants.baseGrantType.award === vm.baseType()) {
+                savePromise = vm.grantService.updateAwardCancellationDetails(vm.grantService.grant.id, simpleCancellationDto);
+            } else if (vm.constants.baseGrantType.perfAward === vm.baseType()) {
+                savePromise = vm.grantService.updatePerformanceRsCancellationDetails(vm.grantService.grant.id, simpleCancellationDto);
+            } else {
+                savePromise = vm.grantService.updateOptionCancellationDetails(vm.grantService.grant.id, simpleCancellationDto);
+            }
+
+            savePromise.then(function (result) {
+                if (result.successful) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createSavedAlert();
+                    $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
+                }
+            });
+            savePromise.catch(function (err) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+                vm.grantService.isInitialized.initialized = true;
+            });
+        };
+
+        vm.deleteCancellations = function() {
+            $confirm({ text: 'Selected ' + vm.selectedCancellations.length + ' Cancellation(s) will be deleted. This cannot be reversed.' }, { size: 'sm' })
+                .then(function () {
+                    vm.grantService.isInitialized.initialized = false;
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNewAlert({
+                        type: 'info',
+                        message: 'Deleting ' + vm.selectedCancellations.length + ' cancellations records.'
+                    });
+
+                    var promises = [];
+                    vm.selectedCancellations.forEach(function (cancellation) {
+                        if (vm.constants.baseGrantType.award === vm.baseType()) {
+                            promises.push(vm.grantService.deleteAwardCancellations(vm.grantService.grant.id,
+                                cancellation.id));
+                        } else if (vm.constants.baseGrantType.perfAward === vm.baseType()) {
+                            promises.push(vm.grantService.deletePerformanceAwardCancellations(vm.grantService.grant.id,
+                                cancellation.id));
+                        } else {
+                            promises.push(vm.grantService.deleteOptionCancellations(vm.grantService.grant.id,
+                                cancellation.id));
+                        }
+                    });
+
+                    $q.all(promises).then(function (results) {
+                        var successfulCount = 0;
+                        var warnings = [];
+                        results.forEach(function(result) {
+                            if (result.successfulWithWarnings) {
+                                warnings = warnings.concat(result.warnings);
+                            } else if (result.successful) {
+                                successfulCount += 1;
+                            }
+                        });
+
+                        uiAlertsService.clearAlerts();
+                        if (successfulCount === vm.selectedCancellations.length) {
+                            uiAlertsService.addNewAlert({
+                                type: 'success',
+                                message: 'Deleted ' + successfulCount + ' cancellation(s).'
+                            });
+                        } else if (warnings.length > 0) {
+
+                            uiAlertsService.addNewAlert({
+                                type: 'danger',
+                                message: 'Error deleting some or all the cancellation(s). Please see the warnings below.'
+                            });
+
+                            warnings.forEach(function (warning) {
+                                uiAlertsService.addNewAlert({
+                                    type: 'warning',
+                                    message: warning
+                                });
+                            });
+
+                        } else {
+                            uiAlertsService.addNewAlert({
+                                type: 'danger',
+                                message: 'Error deleting cancellation(s).'
+                            });
+                        }
+
+
+                        $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
+                    },
+                        function (err) {
+                            uiAlertsService.clearAlerts(alert);
+                            uiAlertsService.createErrorAlert(err);
+                            vm.grantService.isInitialized.initialized = true;
+                        });
+                });
         };
 
 
@@ -161,7 +352,7 @@
 
         var initializeCancellationDetails = function () {
             if (!angular.isUndefined(vm.grantService.grant.cancellations) && vm.grantService.grant.cancellations.length > 0) {
-                if (vm.baseType() === 'award') {
+                if (vm.baseType() === vm.constants.baseGrantType.award) {
                     vm.grantService.grant.cancellations.forEach(function(item) {
                         var segments = [];
 
@@ -175,7 +366,7 @@
                             }).length >
                             0;
                     });
-                } else if (vm.baseType() === 'performance' || (vm.baseType() === 'option' && vm.grantService.grant.awardType === 'PNQ')) {
+                } else if (vm.baseType() === vm.constants.baseGrantType.perfAward || (vm.baseType() === vm.constants.baseGrantType.option && vm.grantService.grant.awardType === 'PNQ')) {
                     var cycles;
                     if (['PSSB', 'PSUB', 'CPSUB', 'PNQ'].indexOf(vm.grantService.grant.awardType) >= 0) {
                         cycles = [];
@@ -227,12 +418,29 @@
                         });
                     }
                 }
+                if ([vm.constants.baseGrantType.option].indexOf(vm.baseType()) >= 0) {
+                    vm.gridOptions.columnDefs = optionsColDef;
+                } else if ([vm.constants.baseGrantType.award, vm.constants.baseGrantType.perfAward].indexOf(vm.baseType()) >= 0) {
+                    if (!vm.grantService.grant.dividenEquivalentIsStockDeuAvailable) {
+                        awardsColDef.splice(3, 1, { field: "deUsCashCancelled", displayName: "DE Cash Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*', cellFilter: 'customCurrency' });
+                    }
+                    vm.gridOptions.columnDefs = awardsColDef;
+                } else {
+                    return;
+                }
+                var cancellations = angular.copy(vm.grantService.grant.cancellations);
+                cancellations.forEach(function(item) {
+                    item.isCheckboxRemoved = item.isEventTrue;
+                });
+                vm.gridOptions.data = cancellations;
             }
+            vm.grantService.isInitialized.initialized = true;
         };
 
         initializeCancellationDetails();
 
         $scope.$on('grantDataReady', function () {
+            vm.grantService.isInitialized.initialized = false;
             initializeCancellationDetails();
         });
     }

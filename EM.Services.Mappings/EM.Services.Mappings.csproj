@@ -76,6 +76,7 @@
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardProcessingDefaultDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromBaseAwardDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromBasicCancellationDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromBasicVestingSegmentDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromBrokerDataDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromCancellationDTOProfile.cs" />

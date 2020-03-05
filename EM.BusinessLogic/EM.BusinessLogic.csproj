@@ -157,6 +157,7 @@
     <Compile Include="Awards\AwardAndOption.cs" />
     <Compile Include="Awards\AwardOptionFactory.cs" />
     <Compile Include="Awards\AwardOptions.cs" />
+    <Compile Include="Awards\BasicCancellation.cs" />
     <Compile Include="Awards\Cancellation.cs" />
     <Compile Include="Awards\CancellationSegment.cs" />
     <Compile Include="Awards\DeuCancellation.cs" />

@@ -731,6 +731,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBrokerDataDTOProfile());
                 config.AddProfile(new FromCancellationSegmentDTOProfile());
                 config.AddProfile(new FromCancellationDTOProfile());
+                config.AddProfile(new FromBasicCancellationDTOProfile());
 
                 //user
                 config.AddProfile(new FromUserDTOProfile());

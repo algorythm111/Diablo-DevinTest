@@ -729,7 +729,7 @@
 
         $scope.$on('grantDataReady', function () {
             if (vm.exitSelected) {
-                $state.go('Cancellations');
+                $state.go("Cancellations", null, { reload: true });
             } else {
                 initPartialCancellationData();
             }

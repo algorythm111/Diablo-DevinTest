@@ -1150,6 +1150,93 @@ namespace EM.Entities.Repositories
 
         }
 
+        /// <summary>
+        /// update the restricted award and performance restricted award cancellation details
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="basicCancellation"></param>
+        /// <returns></returns>
+        public ISaveResult UpdateAwardCancellationDetails(int id, BasicCancellation basicCancellation, int userId)
+        {
+            var result = new SaveResult();
+
+            if (basicCancellation.CancellationDate > basicCancellation.EffectiveDate)
+            {
+                Log.Warn($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
+                result.Errors.Add($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
+                return result;
+            }
+
+            using (var trans = context.Database.BeginTransaction())
+            {
+                var cancellations = context.EMS_RS_AWARD_CANCELLATIONS.Where(a => a.RSAWARDID == id && a.RSCANCELLATIONID == basicCancellation.Id).ToList();
+
+                cancellations.ForEach(cancellation =>
+                {
+                    cancellation.ENTRYDATE = basicCancellation.EffectiveDate;
+                    cancellation.LASTMODDATETIME = DateTime.Now;
+                    cancellation.LASTMODUSERID = userId;
+                });
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error updating restricted awards cancellation details for the award id - {id} and cancellation id = {basicCancellation.Id}.", ex);
+                    result.Errors.Add("Error updating restricted awards cancellation details.");
+                    trans.Rollback();
+                }
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// update the option and performance option cancellation details
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="basicCancellation"></param>
+        /// <returns></returns>
+        public ISaveResult UpdateOptionCancellationDetails(int id, BasicCancellation basicCancellation, int userId)
+        {
+            var result = new SaveResult();
+
+            if (basicCancellation.CancellationDate > basicCancellation.EffectiveDate)
+            {
+                Log.Warn($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
+                result.Errors.Add($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
+                return result;
+            }
+
+            using (var trans = context.Database.BeginTransaction())
+            {
+                var cancellations = context.EMS_OPTION_CANCELLATIONS.Where(a => a.GRANTID == id && a.TRANSACTIONID == basicCancellation.Id).ToList();
+
+                cancellations.ForEach(cancellation =>
+                {
+                    cancellation.CLIENTSEQUENCENO = basicCancellation.ClientSequenceNumber;
+                    cancellation.ENTRYDATE = basicCancellation.EffectiveDate;
+                    cancellation.LASTMODDATETIME = DateTime.Now;
+                    cancellation.LASTMODUSERID = userId;
+                });
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error updating options cancellation details for grant id - {id} and cancellation id = {basicCancellation.Id}.", ex);
+                    result.Errors.Add("Error updating options cancellation details.");
+                    trans.Rollback();
+                }
+            }
+            return result;
+        }
+
         public List<RestrictedAwardCancellation> GetRestrictedAwardCancellationDetails(int companyId, int awardId)
         {
             var entities =
@@ -3771,34 +3858,6 @@ namespace EM.Entities.Repositories
                     context.EMS_AWARD_LABELS.Add(newLabel);
                 }
 
-                // update changes to cancellations, if any
-                var currentCancelIds = model.Cancellations.Select(x => (decimal)x.Id).ToList();
-                if (currentCancelIds.Any())
-                {
-                    var existingCancels =
-                        context.EMS_OPTION_CANCELLATIONS.Where(
-                            x => currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id).ToList();
-                    foreach (var cancellation in model.Cancellations)
-                    {
-                        var cancEntity = existingCancels.First(x => x.TRANSACTIONID == cancellation.Id);
-                        if (cancEntity.CANCELLATIONCOMMENT != cancellation.Comment ||
-                            cancEntity.CLIENTSEQUENCENO != cancellation.ClientSequenceNumber ||
-                            cancEntity.ENTRYDATE != cancellation.EffectiveDate?.Date)
-                        {
-                            cancEntity.CANCELLATIONCOMMENT = cancellation.Comment;
-                            cancEntity.CLIENTSEQUENCENO = cancellation.ClientSequenceNumber;
-                            cancEntity.LASTMODDATETIME = DateTime.Now.Date;
-                            cancEntity.LASTMODUSERID = userId;
-                            cancEntity.ENTRYDATE = cancellation.EffectiveDate?.Date;
-                        }
-                    }
-                    context.SaveChanges();
-                }
-
-                var deadCancels =
-                    context.EMS_OPTION_CANCELLATIONS.Where(
-                        x => !currentCancelIds.Contains(x.TRANSACTIONID) && x.GRANTID == model.Id).ToList();
-                context.EMS_OPTION_CANCELLATIONS.RemoveRange(deadCancels);
 
                 // save overrides
                 if (!createNew)
@@ -4243,39 +4302,6 @@ namespace EM.Entities.Repositories
                 }
                 context.SaveChanges();
 
-                // update changes to cancellations, if any
-                var currentCancelIds = model.Cancellations.Select(x => (decimal)x.Id).ToList();
-                if (currentCancelIds.Any())
-                {
-
-                    var existingCancels =
-                        context.EMS_RS_AWARD_CANCELLATIONS.Where(
-                            x => currentCancelIds.Contains(x.RSCANCELLATIONID) && x.RSAWARDID == model.Id).ToList();
-                    foreach (var cancellation in model.Cancellations)
-                    {
-                        var cancEntity = existingCancels.First(x => x.RSCANCELLATIONID == cancellation.Id);
-                        if (cancEntity.CANCELLATIONCOMMENT != cancellation.Comment ||
-                            cancEntity.CLIENTSEQUENCENO != cancellation.ClientSequenceNumber ||
-                            cancEntity.ENTRYDATE != cancellation.EffectiveDate?.Date)
-                        {
-                            cancEntity.CANCELLATIONCOMMENT = cancellation.Comment;
-                            cancEntity.CLIENTSEQUENCENO = cancellation.ClientSequenceNumber;
-                            cancEntity.LASTMODDATETIME = DateTime.Now.Date;
-                            cancEntity.LASTMODUSERID = userId;
-                            cancEntity.ENTRYDATE = cancellation.EffectiveDate?.Date;
-                        }
-                    }
-                    context.SaveChanges();
-                }
-
-
-                var deadCancels =
-                    context.EMS_RS_AWARD_CANCELLATIONS.Where(
-                        x => !currentCancelIds.Contains(x.RSCANCELLATIONID) && x.RSAWARDID == model.Id).ToList();
-                foreach (var deadCancel in deadCancels)
-                {
-                    DeleteRSCancellation(model.Id, deadCancel.RSCANCELLATIONID, userId);
-                }
                 // save overrides
                 try
                 {
@@ -8500,6 +8526,85 @@ namespace EM.Entities.Repositories
 
             return entities.ToList();
         }
+
+
+        /// <summary>
+        /// delete restricted award and performance award cancellation based on id
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="cancellationId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public ISaveResult DeleteAwardCancellation(int id, int cancellationId, int userId)
+        {
+            var result = new SaveResult();
+
+            try
+            {
+                var cancellation = context.EMS_RS_AWARD_CANCELLATIONS.FirstOrDefault(a =>
+                    a.RSAWARDID == id && a.RSCANCELLATIONID == cancellationId);
+
+                if (cancellation != null)
+                {
+                    DeleteRSCancellation(cancellation.RSAWARDID, cancellation.RSCANCELLATIONID, userId);
+                }
+                else
+                {
+                    Log.Warn($"Did not find the cancellation record to delete with award id - {id} and cancellationd id - {cancellationId}");
+                    result.Warnings.Add("Did not find the cancellation record to delete. Please refresh the page and try again.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error deleting award cancellation for awardid - {id} and rscancellation id - {cancellationId}.", ex);
+                result.Errors.Add("Error deleting award cancellation.");
+            }
+
+            return result;
+        }
+
+
+        /// <summary>
+        /// delete option and performance option cancellation based on id
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="cancellationId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public ISaveResult DeleteOptionCancellation(int id, int cancellationId)
+        {
+            var result = new SaveResult();
+
+            using (var trans = context.Database.BeginTransaction())
+            {
+
+                try
+                {
+                    var cancellation = context.EMS_OPTION_CANCELLATIONS.FirstOrDefault(a =>
+                        a.GRANTID == id && a.TRANSACTIONID == cancellationId);
+
+                    if (cancellation != null)
+                    {
+                        context.EMS_OPTION_CANCELLATIONS.Remove(cancellation);
+                        result.RecordsChanged += context.SaveChanges();
+                        trans.Commit();
+                    }
+                    else
+                    {
+                        Log.Warn($"Did not find the cancellation record to delete with grant id - {id} and cancellationd id - {cancellationId}");
+                        result.Warnings.Add("Did not find the cancellation record to delete. Please refresh the page and try again.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Error deleting option cancellation for grant id - {id} and transaction id - {cancellationId}.", ex);
+                    result.Errors.Add("Error deleting option cancellation.");
+                    trans.Rollback();
+                }
+            }
+            return result;
+        }
+
         #endregion
     }
 }
