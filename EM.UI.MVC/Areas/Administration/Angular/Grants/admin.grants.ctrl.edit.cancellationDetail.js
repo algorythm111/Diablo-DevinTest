@@ -29,7 +29,7 @@
                 modalAlertService.clearAlerts();
                 var alert = {
                     type: 'danger',
-                    message: 'Please fix all the issues before updating Cancellation Details.'
+                    message: 'Please fix all of the issues before updating Cancellation Details.'
                 };
                 modalAlertService.addNewAlert(alert);
                 $scope.$broadcast("updateCancellationDetailFormValidation", true);
