@@ -33,7 +33,8 @@ namespace EM.UI.MVC.Areas.Reports
             bundles.Add(new ScriptBundle("~/bundles/js/Reports/")
                 .Include("~/Areas/Reports/Angular/reports.module.js")
                 .Include("~/Areas/Reports/Angular/BatchReporting/reports.batch.module.js")
-                  .Include("~/Areas/Reports/Angular/ReportBuilder/reports.builder.module.js")
+                .Include("~/Areas/Reports/Angular/ReportBuilder/reports.builder.module.js")
+                //.Include("~/Areas/Reports/Angular/ReportBuilder/legacy/reports.builder.module.js")
                 .Include("~/Areas/Reports/Angular/AuditLogs/reports.audit.module.js")
                 //.Include("~/Areas/Reports/Content/csh.js")
                 .IncludeDirectory("~/Areas/Reports/Angular", "*.js", true));

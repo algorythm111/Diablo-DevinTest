@@ -94,10 +94,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
        List<ReportFilterItem> GetSourceReports(int companyId, int sourceType, int categoryId, int subCategoryId, int roleId);
 
-        ReportDetails GetReportDetails(int companyId, string origReportCode, int sourceType, int sessionId);
         ReportColumnInformation GetColumnSpecification(int columnId,  int sessionId);
          
         ISaveResult SaveReport(ReportDetails reportDetails, int sessionId);
+
+        IEnumerable<ReportFilterItem> GetBuildableReports(int companyId, int roleId);
+
+        ReportDetails GetReportDetails(int companyId, int roleId, string reportCode);
 
     }
 }

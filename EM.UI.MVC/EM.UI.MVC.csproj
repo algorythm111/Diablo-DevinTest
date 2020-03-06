@@ -549,7 +549,13 @@
     <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.editColumns.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.selectColumns.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.selectSource.html" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.ctrl.editor.js" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.columns.dir.js" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.columns.tmpl.html" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.editor.ctrl.js" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.service.js" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.step1.template.html" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.step2.template.html" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.step3.template.html" />
     <Content Include="Areas\Reports\JQWidgets\customCSS.css" />
     <Content Include="Areas\Reports\JQWidgets\customjqx.js" />
     <Content Include="Areas\Reports\JQWidgets\gateway.js" />
@@ -984,6 +990,8 @@
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.esppGeneral.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.esppGeneral.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.filter.emptySelect.js" />
+    <Content Include="Scripts\Angular\modules\uicomponents\wizard.js" />
+    <Content Include="Scripts\Angular\modules\uicomponents\wizard.template.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.floorNumber.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.percentage.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\admin.transactions.seedcapital.module.js" />
@@ -2753,6 +2761,8 @@
     <Content Include="Areas\Reports\Views\Shared\_AuditHistoryLayout.cshtml" />
     <Content Include="Areas\Reports\Views\ReportBuilder\legacy\BatchReportDetail.cshtml" />
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
+    <Content Include="Content\Styles\_wizard.scss" />
+    <Content Include="Content\Styles\_report-builder.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />

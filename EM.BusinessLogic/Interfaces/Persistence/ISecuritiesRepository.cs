@@ -28,6 +28,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal GetMarketPrice(DateTime asOfDate, int stockOptionPlanId, string priceType);
         decimal GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType);
         int CountMarketPrices(int securityId, int sessionVarsCompanyId, Dictionary<string, List<string>> filters = null);
-        SecurityPriorDateFmv GetPriorDateFMV(string tickerSymbol);
+        SecurityPriorDateFmv GetPriorDateFMV(int companyId);
     }
 }

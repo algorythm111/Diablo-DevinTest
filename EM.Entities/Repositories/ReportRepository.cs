@@ -65,6 +65,7 @@ using EM.BusinessLogic.Companies.Enums;
 using EM.Utilities.Helpers;
 using EM.NCalc;
 using EM.DTO.Reports;
+using System.Data.Entity;
 
 namespace EM.Entities.Repositories
 {
@@ -8741,121 +8742,6 @@ namespace EM.Entities.Repositories
             return reports;
         }
 
-        public ReportDetails GetReportDetails(int companyId, string origReportCode, int sourceType, int sessionId)
-        {
-
-            string reportCode = string.Empty;
-            string reportName = string.Empty;
-            string reportTitle = string.Empty;
-
-            var parameters = new object[]
-             {
-                    new OracleParameter("p_inreportcode", OracleDbType.Varchar2, ParameterDirection.Input) { Value = origReportCode },
-                    new OracleParameter("p_insessionid", OracleDbType.Int64, ParameterDirection.Input) { Value = sessionId },
-             };
-
-            try
-            {
-                // saves a new batch report entry (a report in a batch report)
-                context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_REPORT_ENGINE.SP_EMS_LOAD_TEMP_TBLS(" +
-                                       "InReportCode => :p_inreportcode," +
-                                       "InSessionID => :p_insessionid);" +
-                                       "END;", parameters);
-            }
-            catch (Exception ex)
-            {
-            }
-
-
-            string sql = @"select r.reportcode, r.reportname, r.reporttitle, r.categoryid, r.subcategoryid, c.companyid from ems_tmp_rptbldr_report r 
-                         inner join ems_tmp_rptbldr_rpt_company c on r.reportcode = c.reportcode and r.sessionid = c.sessionid 
-                         where r.sessionid= " + sessionId.ToString();
-
-            var conn = context.Database.Connection as OracleConnection;
-            conn.Open();
-            var cmd = new OracleCommand(sql, conn);
-            var reader = cmd.ExecuteReader();
-            while (reader.Read())
-            {
-                reportCode = reader.GetValue(0)?.ToString() ?? "";
-                reportName = reader.GetValue(1)?.ToString() ?? "";
-                reportTitle = reader.GetValue(2)?.ToString() ?? "";
-            }
-
-            if (sourceType != 3)
-            {
-                sql = @"select seq_ems_user_report_code.nextval from dual";
-
-                cmd = new OracleCommand(sql, conn);
-                var nextReportCode = cmd.ExecuteScalar();
-                reportCode = "USER" + nextReportCode.ToString();
-            }
-
-
-
-            //Get Column Information 
-            sql = @"select replace(replace(c.columnheading,'<br>',' '),'<BR>',' ') Columnname, ColumnID ,showonreport,sortorder
-                         from ems_tmp_rptbldr_report_column c
-                         where  sessionid=" + sessionId.ToString() + " order by 1";
-
-            cmd = new OracleCommand(sql, conn);
-            reader = cmd.ExecuteReader();
-
-            List<ReportColumnInformation> availableColumns = new List<ReportColumnInformation>();
-            List<ReportColumnInformation> sortPriorityColumns = new List<ReportColumnInformation>();
-
-            while (reader.Read())
-            {
-
-                availableColumns.Add(new ReportColumnInformation()
-                {
-                    Id = Convert.ToInt32(reader.GetValue(1)),
-                    ColumnHeading = reader.GetValue(0).ToString(),
-                    IsSelected = reader.GetValue(2).ToString() == "Y"
-                });
-
-                if (reader.GetValue(3) != DBNull.Value && Convert.ToInt16(reader.GetValue(3)) > 0)
-                {
-                    sortPriorityColumns.Add(new ReportColumnInformation()
-                    {
-                        Id = Convert.ToInt32(reader.GetValue(1)),
-                        ColumnHeading = reader.GetValue(0).ToString(),
-                        SortOrder = reader.GetValue(3).ToString()
-                    });
-                }
-            }
-
-            sortPriorityColumns = sortPriorityColumns.OrderBy(t => t.SortOrder).ToList();
-
-            conn.Close();
-
-            ReportDetails reportDetails = new ReportDetails()
-            {
-                ReportCode = reportCode,
-                ReportName = reportName,
-                ReportTitle = reportTitle,
-
-                Category = context.EMS_REPORT_CATEGORIES.Where(t => t.CATEGORYID == 13) //Same as VB line no 90
-                    .Select(x => new ReportSubcategory
-                    {
-                        Id = (int)x.CATEGORYID,
-                        Name = x.CATEGORYNAME
-                    }).ToList(),
-                SubCategory = context.EMS_REPORT_SUBCATEGORIES.Where(t => t.CATEGORYID == 13) //Same as VB line no 97
-                    .Select(x => new ReportSubcategory
-                    {
-                        Id = (int)x.SUBCATEGORYID,
-                        Name = x.SUBCATEGORYNAME
-                    }).ToList(),
-
-                AvailableColumns = availableColumns,
-                SortPriorityColumns = sortPriorityColumns
-            };
-            return reportDetails;
-
-        }
-
-
         public ReportColumnInformation GetColumnSpecification(int columnId, int sessionId)
         {
 
@@ -8989,6 +8875,50 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+
         #endregion
+
+
+        #region New Report Builder
+
+        public IEnumerable<ReportFilterItem> GetBuildableReports(int companyId, int roleId)
+        {
+            return context.EMS_REPORTS.Include(rep => rep.EMS_REPORT_COMPANY)
+                .Where(rep => rep.BUILDABLE == "Y" && rep.EMS_REPORT_COMPANY.Any(repComp =>
+                    repComp.COMPANYID == 0 || repComp.COMPANYID == companyId && repComp.ROLEID == roleId))
+                .Select(rep => new ReportFilterItem { Id = rep.REPORTCODE, Value = rep.REPORTNAME }).ToList();
+        }
+
+        public ReportDetails GetReportDetails(int companyId, int roleId, string reportCode)
+        {
+            var reportDetails = new ReportDetails();
+
+            var report = context.EMS_REPORTS
+                .Include(o => o.EMS_REPORT_COMPANY)
+                .Where(rep => rep.REPORTCODE == reportCode && rep.EMS_REPORT_COMPANY.Any(repComp => repComp.COMPANYID == 0 || repComp.COMPANYID == companyId && repComp.ROLEID == roleId))
+                .FirstOrDefault();
+
+            if (report == null)
+                throw new Exception("Report not exists");
+
+            reportDetails.ReportName = report.REPORTNAME;
+            reportDetails.ReportTitle = report.REPORTTITLE;
+            reportDetails.ReportCode = report.REPORTCODE;
+
+            var reportColumns = context.EMS_REPORT_COLUMNS.Where(repComp => repComp.REPORTCODE == reportCode).ToList();
+
+            reportDetails.AvailableColumns = reportColumns.Select(reportCol => new ReportColumnInformation {
+                Id = reportCol.COLUMNID.ToInt(),
+                ColumnHeading = reportCol.COLUMNHEADING,
+                ShowOnReport = reportCol.SHOWONREPORT == "Y",
+                ColumnOrder = reportCol.COLUMNORDER,
+                SortOrder = reportCol.SORTORDER
+            }).ToList();
+
+            return reportDetails;
+        }
+
+        #endregion New Report Builder
+
     }
 }
