@@ -186,6 +186,13 @@
     text-align: center;
 }
 
+.grant-header-cancellation-list {
+    font-size: 12px;
+    color: #FF0000;
+    font-weight: 400;
+    font-family: "Open Sans";
+}
+
 .grant-grid-align-number-header {
     padding-right: 15px;
     text-align: right;

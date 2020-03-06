@@ -5,7 +5,13 @@
                 <div class="row">
                     <div class="col-sm-12 top-buffer10">
                         <a ui-sref="Cancellations" ui-sref-opts="{ reload: true }" class="disabled-gray">Cancellations</a> <i class="fa fa-angle-right disabled-gray"></i>
-                        New Cancellation - <span class="grant-header-cancellation-information">(Any acceleration desired should be completed in Vesting Schedule screen before cancellation. “Termination” cancel reason should only be selected if all remaining outstanding shares are being cancelled. Using this reason code when canceling a portion of the shares could negatively impact financial report calculations.)</span>
+                        New Cancellation
+                        <p>
+                            <ul>
+                                <li class="grant-header-cancellation-list"><span class="grant-header-cancellation-information">Related acceleration of vesting tranches should be completed on the Vesting Schedule tab before entering a cancellation</span></li>
+                                <li class="grant-header-cancellation-list"><span class="grant-header-cancellation-information">Cancellation Reason of Termination should only be selected if all remaining outstanding shares are being cancelled.  Using this reason when cancelling a portion of the shares could negatively impact financial report cancellations</span></li>
+                            </ul>
+                        </p>
                     </div>
                     <div class="col-sm-8 pull-right">
                         <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
