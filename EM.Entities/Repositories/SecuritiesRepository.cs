@@ -1214,30 +1214,26 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public SecurityPriorDateFmv GetPriorDateFMV(string tickerSymbol)
+        public SecurityPriorDateFmv GetPriorDateFMV(int companyId)
         {
-            SecurityPriorDateFmv securityPriorDatePrices = null;
-
-            BS__EMS_SECURITY_MARKET_PRICE entity = context.BS__EMS_COMPANIES
+            var entity = context.BS__EMS_COMPANIES
                 .Join(context.BS__EMS_SECURITY_MARKET_PRICES,
-                company => company.EMS_COMPANY_EXTENDED.PPTPORTALMARKETPRICESECURITYID,
-                prices => prices.SECURITYID,
-                (company, prices) => new { company, prices })
-                .Where(x => x.company.TICKERSYMBOL.ToUpper() == tickerSymbol.ToUpper())
-                .OrderByDescending(x => x.prices.PRICEDATE).FirstOrDefault().prices;
+                    company => company.EMS_COMPANY_EXTENDED.PPTPORTALMARKETPRICESECURITYID,
+                    prices => prices.SECURITYID,
+                    (company, prices) => new { company, prices })
+                .Where(x => x.company.COMPANYID == companyId)
+                .Select(x => x.prices)
+                .OrderByDescending(x => x.PRICEDATE)
+                .FirstOrDefault();
 
+            if (entity == null) return null;
 
-            if (entity != null)
+            return new SecurityPriorDateFmv()
             {
-                securityPriorDatePrices = new SecurityPriorDateFmv()
-                {
-                    LowPrice = entity.LOWPRICE,
-                    HighPrice = entity.HIGHPRICE,
-                    ClosePrice = entity.CLOSEPRICE
-                };
-            }
-
-            return securityPriorDatePrices;
+                LowPrice = entity.LOWPRICE,
+                HighPrice = entity.HIGHPRICE,
+                ClosePrice = entity.CLOSEPRICE
+            };
         }
 
 

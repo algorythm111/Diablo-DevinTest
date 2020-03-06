@@ -32,6 +32,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         UserSession FindUserSessionFullDetailBySUID(string suid, bool includeInnerObjects = false);
         ICollection<Company> GetAvailableCompanies(int userId, int roleId);
         bool IsCompanyAvailable(int userId, int roleId, int companyId);
+        CompanyAccessResult GetCompanyAccess(int userId, int roleId, string tickerSymbol, out int companyId);
+        CompanyAccessResult GetCompanyAccess(int userId, int roleId, int equityHolderId, out int? companyId);
         int GetCompanyCount(int userId, int roleId);
         ICollection<Company> GetAvailableProxyCompaniesBySUID(string suid, int roleId);
         ICollection<int> GetAvailableProxyEquityHolderIds(int proxyCompanyId);
