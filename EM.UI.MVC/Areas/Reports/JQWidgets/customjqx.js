@@ -8749,8 +8749,8 @@ var subModuleJ = (function (jqxGrid, window) {
 
         /**
          * Schedule formula validation after given delay and cancel the previous validation request if exist
-         * @param {string} formula formula
-         * @param {number} delay delay in milliseconds
+         * @param {string} formula An expression to validate
+         * @param {number} delay A delay in milliseconds until validation starts
          */
         var scheduleValidateExpression = function (formula, delay) {
             if (formula !== validatedFormula) {
@@ -8770,8 +8770,8 @@ var subModuleJ = (function (jqxGrid, window) {
 
         /**
          * 
-         * @param {string} formula expression
-         * @returns {XMLHttpRequest} XMLHttpRequest
+         * @param {string} formula An expression to validate
+         * @returns {XMLHttpRequest} An XMLHttpRequest instance
          */
         var validateExpression = function (formula) {
             var cc_lnkValidate = $('#cc_lnkValidate');
@@ -8813,8 +8813,8 @@ var subModuleJ = (function (jqxGrid, window) {
         };
 
         /**
-         * @param {string} formula expression
-         * @returns {boolean} A value indicating if given formula passed brackets validation
+         * @param {string} formula An expression to validate
+         * @returns {boolean} A value indicating whether given formula successfully passed offline validation
          */
         var validateExpressionOffline = function (formula) {
             if (!formula || typeof formula !== 'string' || !formula.trim()) {
@@ -8853,7 +8853,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
         /**
          * Create validation rules for visible inputs
-         * @returns {{input:(string|JQuery<HTMLElement>), message:string, action:string, rule:(string|Function)}} validation rules
+         * @returns {{input:(string|JQuery<HTMLElement>), message:string, action:string, rule:(string|Function)}} Validation rules
          */
         var getValidationRules = function () {
             var rules = [
@@ -8964,8 +8964,8 @@ var subModuleJ = (function (jqxGrid, window) {
 
         /**
          * 
-         * @param {JQuery<HTMLElement>} textArea element
-         * @param {{name:string, value:string}[]} source autocomplete list
+         * @param {JQuery<HTMLElement>} textArea A TextArea element
+         * @param {{name:string, value:string}[]} source Autocomplete list
          */
         var AutoCompleteCC = function (textArea, source) {
             var filterString = '';
@@ -11307,8 +11307,8 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.cc_txtColumnLabel.attr('readOnly', true);
         ctrls.cc_txtColumnLabel.css('background', '#cccccc');
         if (currCCData !== undefined) {
-            ctrls.cc_txtColumnLabel.val(currCCData.ColumnName)
-            var preFunc = _getFunctionByCategory(computedCategory, currCCData.CategoryName)
+            ctrls.cc_txtColumnLabel.val(currCCData.ColumnName);
+            var preFunc = _getFunctionByCategory(computedCategory, currCCData.CategoryName);
             ctrls.cc_drpFunctions.jqxDropDownList({ source: preFunc, displayMember: 'name', valueMember: 'value', width: '100%', height: 32 });
             ctrls.cc_drpCategory.jqxDropDownList('selectItem', currCCData.CategoryName);
             ctrls.cc_drpFunctions.jqxDropDownList('selectItem', currCCData.FunctionName);
@@ -11317,12 +11317,12 @@ var subModuleJ = (function (jqxGrid, window) {
                 $('#' + el.name).val(el.value);
             });
 
-            if (currCCData.FunctionName == 'Advanced') {
-                $('#cc_txtadvancedTextArea').val(currCCData.Formula)
+            if (currCCData.FunctionName === 'Advanced') {
+                $('#cc_txtadvancedTextArea').val(currCCData.Formula);
             }
 
         }
-    }
+    };
 
     var commonFunctions = {
         average: function (values) {
@@ -13576,13 +13576,10 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
         self.lnkComputedColumns = $('#divComputedColumn');
         self.lnkEditComputedColumns = $('#divEditComputedColumn');
-        self.computedColumnsPopup = $('#jqxComputedColumnpopup');
         self.createComputedColumns = $('#newComputedColumn');
         self.cc_txtColumnLabel = $('#cc_txtColumnLabel');
         self.cc_drpCategory = $('#cc_drpCategory');
         self.cc_drpFunctions = $('#cc_drpFunctions');
-        self.cc_ok = $('#cc_ok');
-        self.cc_cancel = $('#cc_cancel');
         self.sg_menushowdetails = $('#divShowDetails');
         self.sg_menuhidedetails = $('#divHideDetails');
         self.sg_menusortgroup = $('#divSortGroup');
