@@ -725,9 +725,12 @@ namespace EM.Entities.Repositories
             var lotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
             var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
             var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+            var withholdtocover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.WithholdToCover);
+            var settled = _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Settled);
 
             //Get all long shares lots with status of 'Created' for OptionExercise source only
             IQueryable<EMS_LONG_SHARES_LOT> entities = context.EMS_LONG_SHARES_LOTS
+                .Include(l => l.BS__EMS_STOCK_OPTION_EXERCISE)
                 .Where(n => n.STATUS == lotStatus
                          && n.ACQUISITIONSOURCE == lotSource
                          && !context.EMS_LONG_SHARES_EVENT_LOG.Any(l => l.LOTID == n.LOTID
@@ -738,8 +741,34 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    // Queue Long Shares Lot Deposit Transaction
-                    QueueLongSharesLots(entity, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit));
+                    // Check if the lot created from exercise has a taxpayment method of 'WHTC'
+                    if (entity.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD == withholdtocover)
+                    {
+                        // Only queue lot if the exercise status is 'S' (Settled)
+                        if (entity.BS__EMS_STOCK_OPTION_EXERCISE.STATUS == settled)
+                        {
+                            /* Compute for net shares */
+                            var netshares = entity.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED
+                                          - entity.BS__EMS_STOCK_OPTION_EXERCISE.SHARESSWAPTOTAL 
+                                          - entity.BS__EMS_STOCK_OPTION_EXERCISE.SHARESWHTOTAL;
+
+                            // Update the lot created from exercise with the latest netshares and marketprice
+                            entity.NUMBEROFSHARES = netshares;
+                            entity.COSTBASIS = entity.BS__EMS_STOCK_OPTION_EXERCISE.MARKETPRICE;
+                            entity.LASTMODUSERID = entity.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODUSERID;
+                            entity.LASTMODDATETIME = entity.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODDATETIME;
+
+                            // Queue Long Shares Lot Deposit Transaction
+                            QueueLongSharesLots(entity, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit));
+                        }
+                    }
+                    else
+                    {
+                        // Queue Long Shares Lot Deposit Transaction
+                        QueueLongSharesLots(entity, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit));
+                    }
+
+                    // Set lot status to 'Queued'
                     entity.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Queued);
                     context.SaveChanges();
                 }
