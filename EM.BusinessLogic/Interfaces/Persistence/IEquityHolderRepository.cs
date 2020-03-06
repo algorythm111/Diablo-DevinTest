@@ -116,10 +116,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ISaveResult GetEquityholderReport(int companyId, int equityholderId, DateTime asOfDate);
 
-        ParticipantAdvisor GetParticipantAdvisor(int equityHolderId, int companyId, int roleId);
-        ISaveResult CreateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId, int roleId);
-        ISaveResult UpdateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId, int roleId);
+        ParticipantAdvisor GetParticipantAdvisor(int equityHolderId, int companyId);
+        ISaveResult CreateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId);
+        ISaveResult UpdateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId);
         int? GetEquityHolderByAccountNumber(string accountNumber, int brokerId);
         string GetTickerSymbolByEquityHolderId(int equityHolderId);
+
+        ParticipantAdvisor GetAdvisor(int equityHolderId, int companyId, int roleId);
+        ISaveResult CreateAdvisor(ParticipantAdvisor participantAdvisor, int userId);
+        ISaveResult UpdateAdvisor(ParticipantAdvisor participantAdvisor, int userId);
+
     }
 }
