@@ -200,6 +200,8 @@
     <Compile Include="Brokers\Advisor.cs" />
     <Compile Include="Brokers\BrokerPartner.cs" />
     <Compile Include="Brokers\BrokerRelation.cs" />
+    <Compile Include="Brokers\CompanyBrokerTierSchedule.cs" />
+    <Compile Include="Brokers\Enums\TierScheduleType.cs" />
     <Compile Include="Brokers\Schedule.cs" />
     <Compile Include="Brokers\CompanyBrokerSettings.cs" />
     <Compile Include="CapControls\CapTableInfo.cs" />
@@ -962,6 +964,7 @@
     <Compile Include="Transactions\Validation\SecurityTransferValidator.cs" />
     <Compile Include="Transactions\Validation\WarrantValidator.cs" />
     <Compile Include="Transactions\Warrant.cs" />
+    <Compile Include="Users\Enums\CompanyAccessResult.cs" />
     <Compile Include="Users\Enums\UserAccountStatus.cs" />
     <Compile Include="Users\Enums\UserAccountsYesNo.cs" />
     <Compile Include="Users\FederationMap.cs" />

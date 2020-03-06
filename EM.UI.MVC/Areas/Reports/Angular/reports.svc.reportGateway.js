@@ -43,6 +43,11 @@
                 .createResourceWithParams("/EM/api/reports/favorite", null, false);
             return updateFavoriteReportsResource.update(report).$promise;
         };
+        me.updateHideFormulasInExcel = function (report) {
+            var updateHideFormulasInExcelResource = gatewaySvc
+                .createResourceWithParams("/EM/api/reports/formulasinexcel", null, false);
+            return updateHideFormulasInExcelResource.update(report).$promise;
+        };
 
         me.getFilters = function(reportCode) {
             var getFiltersResource = gatewaySvc

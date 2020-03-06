@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Validation;
+using EM.Entities;
+using EM.Entities.Repositories.Validation;
 using Xunit;
 
 namespace EM.Tests.BusinessObjectTests.Equityholders
@@ -13,7 +15,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
     public class EquityHolderValidationTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TerminationTypeValidationTest()
         {
             var badCompanyInfo = new EquityHolderCompanyInfo();
@@ -30,7 +32,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TerminationStatusValidationTest()
         {
             var badCompanyInfo = new EquityHolderCompanyInfo();
@@ -47,7 +49,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void TerminationDateValidationTest()
         {
             var badCompanyInfo = new EquityHolderCompanyInfo();
@@ -64,7 +66,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void HireDateValidationTest()
         {
             var badCompanyInfo = new EquityHolderCompanyInfo();
@@ -81,7 +83,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DuplicateTaxIdValidationTest()
         {
             int companyId = 153774; // qa-diablo unit test
@@ -99,7 +101,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void NamedExecutiveNonEmployeeTest()
         {
             var badInfo = new EquityHolderCompanyInfo();
@@ -111,6 +113,55 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             var result = validator.Validate(badInfo);
             Assert.False(result.IsValid);
             Assert.True(result.Errors.Any(x => x.ErrorMessage == "Named Executives Cannot Have Non-Employee Status"));
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void EquityHolderTest_CodeLength()
+        {
+            var badEqh = new EquityHolder();
+            badEqh.EquityHolderCode = "myequityholdercodeexceeds25characterslong";  //41 characters
+            badEqh.FirstName = "test";
+            badEqh.LastName = "test";
+            badEqh.EquityHolderCompanyInfo.HireDate = DateTime.Today;
+
+            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext()), false);
+            var result = validator.Validate(badEqh);
+            Assert.False(result.IsValid);
+            Assert.True(result.Errors.Count == 1);
+            Assert.True(result.Errors.Any(x => x.ErrorMessage == "Participant ID cannot exceed 25 characters."));
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void EquityHolderTest_CodeNull()
+        {
+            var badEqh = new EquityHolder();
+            badEqh.FirstName = "test";
+            badEqh.LastName = "test";
+            badEqh.EquityHolderCompanyInfo.HireDate = DateTime.Today;
+
+            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext()), false);
+            var result = validator.Validate(badEqh);
+            Assert.False(result.IsValid);
+            Assert.True(result.Errors.Count == 1);
+            Assert.True(result.Errors.Any(x => x.ErrorMessage == "'Equity Holder Code' should not be empty."));
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void EquityHolderTest_NameNull()
+        {
+            var badEqh = new EquityHolder();
+            badEqh.EquityHolderCode = "test";
+            badEqh.EquityHolderCompanyInfo.HireDate = DateTime.Today;
+
+            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext()), false);
+            var result = validator.Validate(badEqh);
+            Assert.False(result.IsValid);
+            Assert.True(result.Errors.Count == 2);
+            Assert.True(result.Errors.Any(x => x.ErrorMessage == "'First Name' should not be empty."));
+            Assert.True(result.Errors.Any(x => x.ErrorMessage == "'Last Name' should not be empty."));
         }
     }
 }

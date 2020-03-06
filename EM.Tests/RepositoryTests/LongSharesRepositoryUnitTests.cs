@@ -31,7 +31,7 @@ namespace EM.Tests.RepositoryTests
     public class LongSharesRepositoryUnitTests
     {
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(10, 0, 0, 0, 0, 10)]
         [InlineData(10, 10, 0, 0, 0, 20)]
         [InlineData(10, 10, 0, 0, 10, 10)]
@@ -50,7 +50,7 @@ namespace EM.Tests.RepositoryTests
 
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(10, 0, 10)]
         [InlineData(10, 10, 20)]
         [InlineData(0, 10, 10)]
@@ -65,7 +65,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory(Skip ="Invalid data handling will be handled in the follow up stories")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(10, 0, 20, 0, 0, 0)]
         [InlineData(0, -10, 0, 0, 0, 0)]
         [InlineData(10, 0, 10, -10, 0, 0)]
@@ -81,7 +81,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory(Skip = "Invalid data handling will be handled in the follow up stories")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(-10, 0, 0)]
         [InlineData(0, -10, 0)]
         [InlineData(-10, -10, 0)]
@@ -96,7 +96,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData("ESPP", 10.0, "10", null, null, "OP10PP10")]
         [InlineData("OptionExercise", null, null, "oe", null, "oe")]
         [InlineData("RSRelease", null, null, null, "rs", "rs")]
@@ -112,7 +112,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(null, 10.0, "10", "invalid", "invalid", null)]
         [InlineData("ESPP", null, "10", null, null, null)]
         [InlineData("ESPP", 10.0, null, null, null, null)]
@@ -130,7 +130,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(0, 1000, true, 10, 0, 0, 100)]          // Tier 1 per shares (10 shares * $10 = $100)
         [InlineData(0, 1000, false, 0, 500, 0, 500)]        // Tier 2 per sale ($500 * 1 = $500)
         [InlineData(0, 1000, true, 1000, 0, 0, 100)]        // Tier 3 per shares (1000 shares * $0.1 = $100)
@@ -163,7 +163,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CategorizeLSTransactionShares()
         {
             // Arrange
@@ -236,7 +236,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CancelLongShareSaleOrder()
         {
             // arrange
@@ -311,7 +311,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void UpdateLongSharesOrder()
         {
             // arrange
@@ -388,14 +388,14 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "TODO placeholder")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetLotSaleInfo()
         {
             throw new NotImplementedException();
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetLongSharesForSale()
         {
             // arrange
@@ -463,7 +463,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetCurrentMarketPrice()
         {
             // arrange
@@ -564,19 +564,19 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void CustomDateTimeConverterDateOnlyTest()
         {
             string actual = null;
             var expected = DateTime.Today.ToString("yyyy'-'MM'-'dd");
             var depostRequest = new DepositRequest()
             {
-                DateAcquired = DateTime.Now
+                AcquisitionDate = DateTime.Now
             };
             var json = JsonConvert.SerializeObject(depostRequest);
             if (!string.IsNullOrWhiteSpace(json))
             {
-                var index = json.IndexOf("DateAcquired");
+                var index = json.IndexOf("AcquisitionDate");
                 if (index >= 0)
                 {
                     var split = json.Substring(index).Split(new char[] { '"', ':', ',' }, StringSplitOptions.RemoveEmptyEntries);
@@ -591,7 +591,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void RSSalesConfirmationTest()
         {
             var expectedResult = new RSSalesConfirmationResponse()
@@ -689,7 +689,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GetRSSaleConfirmationInfoTest()
         {
             var expectedTotalSharesSold = Convert.ToDecimal(404);
@@ -740,7 +740,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ProcessQueuedImportLotsTest()
         {
             var queuedImportLots = new List<Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG>()
@@ -864,7 +864,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void UpdateImportLotStatusTest()
         {
             var addLotRequests = new AddLotRequests
@@ -970,7 +970,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ProcessLongShareSaleDispositions_DD_ISO()
         {
             // arrange
@@ -1032,7 +1032,7 @@ namespace EM.Tests.RepositoryTests
         [Theory]
         [InlineData(2015, 1, 1, 150000, true)]
         [InlineData(2018, 12, 1, 50000, false)]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ProcessLongShareSaleDispositions_DD_QD_ESPP(int ppYear, int ppMonth, int ppDay, int expectedIncome, bool isQD)
         {
             // arrange
@@ -1117,7 +1117,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(AwardType.ISO, 2015, 1, 1)]
         [InlineData(AwardType.NQSO, 2019, 12, 1)]
         public void ProcessLongShareSaleDispositions_QDISO_or_NonISO(AwardType grantTypeCode, int grantYear, int grantMonth, int grantDay)
@@ -1164,7 +1164,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData("Yes", true)]
         [InlineData("Both", true)]
         [InlineData("No", false)]
@@ -1180,7 +1180,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(10, 5, 1, 10, 5, 5)]
         [InlineData(10, 0, 10, 10, 5, 100)]
         [InlineData(0, 10, 10, 10, 5, 0)]
@@ -1192,7 +1192,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(10, 5, 1, 15, 5)]
         [InlineData(10, 0, 10, 15, 100)]
         [InlineData(0, 10, 10, 15, 0)]
@@ -1200,6 +1200,23 @@ namespace EM.Tests.RepositoryTests
         {
             var uut = CreateLongSharesRepoPartialMock();
             var actual = uut.CalculateIsoDDOrdinaryIncome(fmvExercise, grantPrice, sharesSold, salePrice);
+            Assert.Equal(expected, actual);
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(OrderStatus.Filled, 0, "FILLED")]
+        [InlineData(OrderStatus.Cancelled, 0, "CANCELLED")]
+        [InlineData(OrderStatus.Filled, 10, "FILLED")]
+        [InlineData(OrderStatus.Cancelled, 10, "PARTIALLYCANCELLED")]
+        public void GetOrderStatusForDisplay(OrderStatus status, int sharesFilled, string expected)
+        {
+            var lsOrder = new LongShareOrder()
+            {
+                OrderStatus = status,
+                SharesFilled = sharesFilled
+            };
+            var actual = lsOrder.GetOrderStatusForDisplay();
             Assert.Equal(expected, actual);
         }
     }

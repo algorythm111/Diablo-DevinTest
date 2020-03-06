@@ -3,15 +3,12 @@ using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
-using EM.DTO;
-using EM.DTO.Common;
+using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Awards;
+using EM.DTO.Common;
 using EM.DTO.LongShares;
 using EM.Entities.Results;
-using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
@@ -27,14 +24,17 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ILongSharesRepository _longSharesRepository;
+        private readonly IUserRepository _userRepository;
 
         /// <summary>
         /// Default ctor with DI 
         /// </summary>
         /// <param name="longSharesRepository"></param>
-        public LongSharesController(ILongSharesRepository longSharesRepository)
+        /// <param name="userRepository">Workflow repository</param>
+        public LongSharesController(ILongSharesRepository longSharesRepository, IUserRepository userRepository)
         {
             _longSharesRepository = longSharesRepository;
+            _userRepository = userRepository;
         }
 
         /// <summary>
@@ -98,6 +98,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(List<LongShareDTO>))]
         public HttpResponseMessage GetEquityHolderLongshares(int equityHolderId)
         {
+            //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
+            var result = _userRepository.GetCompanyAccess(SessionVars.UserID, SessionVars.RoleID, equityHolderId, out _);
+            if (result != CompanyAccessResult.Authorized) return Request.CreateResponse(result == CompanyAccessResult.NotFound ? HttpStatusCode.NotFound : HttpStatusCode.Forbidden);
+
             List<LongShare> equityHolderlongshares = _longSharesRepository.GetEquityHolderLongshares(equityHolderId);
             var dtos = Mapper.Map<List<LongShareDTO>>(equityHolderlongshares);
             HttpResponseMessage response = Request.CreateResponse(dtos);

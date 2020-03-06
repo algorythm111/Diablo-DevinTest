@@ -13,7 +13,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
     {
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidatePlanPassTest()
         {
             // setup
@@ -28,7 +28,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidatePlanFailTest()
         {
             // setup
@@ -55,7 +55,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void DuplicateReserveShareTest()
         {
             var plan = MakeGoodPlan();
@@ -82,7 +82,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void DuplicateReserveShareParameterTest()
         {
             var plan = MakeGoodPlan();
@@ -116,7 +116,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ReserveShareValidatorTest()
         {
             var rs = new ReserveShares
@@ -133,7 +133,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ReserveShareParameterValidationTest()
         {
             var rsp = new ReserveSharesParameter
@@ -152,7 +152,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void GrantNamingRuleValidationTest()
         {
 
@@ -175,7 +175,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void PlanProvisionValidator()
         {
             var provision = new PlanProvision

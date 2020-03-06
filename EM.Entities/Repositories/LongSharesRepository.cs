@@ -680,12 +680,13 @@ namespace EM.Entities.Repositories
             // TODO add access validation
             // Check if caller, in this case partner role 564, has access to requested eqHolderId
             // to be handled in the follow up stories
+            var activeStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active).Trim().ToUpper();
 
             var projector = GetTrxProjector();
             var lotData = context.EMS_LONG_SHARES_LOTS
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(l => l.EQUITYHOLDERID == equityHolderId)
+                .Where(l => l.EQUITYHOLDERID == equityHolderId && l.STATUS != null && l.STATUS.Trim().ToUpper() == activeStatus)
                 .Select(x => new
                 {
                     lot = new LongShare()
@@ -1598,7 +1599,7 @@ namespace EM.Entities.Repositories
         {
             var lotDtos = GetLongShares(companyId, roleId);
             StringBuilder sb = new StringBuilder();
-            sb.Append("LSID, PARTICIPANT ID, NAME, SHARES HELD, SHARES SOLD, SHARES OUTSTANDING, COST BASIS, ISSUE DATE, " +
+            sb.Append("LOT ID, PARTICIPANT ID, NAME, SHARES HELD, SHARES SOLD, SHARES OUTSTANDING, COST BASIS, ISSUE DATE, " +
                       "STATUS, SOURCE TYPE, SOURCE ID, GRANT TYPE, TAX PAYMENT METHOD, GRANT PAYMENT METHOD, UNDERLYING SECURITY" + Environment.NewLine);
             foreach (var item in lotDtos)
             {
@@ -3056,7 +3057,7 @@ namespace EM.Entities.Repositories
                 depositReq.TickerSymbol = GetTickerSymbol((int)eventLog.EMS_LONG_SHARES_LOT.COMPANYID);
                 depositReq.NumberOfShares = eventLog.NUMBEROFSHARES;
                 depositReq.CostBasis = eventLog.COSTBASIS;
-                depositReq.DateAcquired = eventLog.DATEACQUIRED.Value;
+                depositReq.AcquisitionDate = eventLog.DATEACQUIRED.Value;
                 depositReq.ShareSource = eventLog.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE;
                 depositReq.TaxSource = eventLog.TAXSOURCE;
                 depositReq.PurchaseSource = eventLog.PURCHASESOURCE;

@@ -9,7 +9,7 @@ namespace EM.Tests.RepositoryTests
 
         #region ogc test
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetDocumentList()
         {
             var companyId = 153774;
@@ -40,7 +40,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void updateGrantPackageForOptionTest()
         {
             var companyId = 153774;
@@ -69,7 +69,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void updateGrantPackageForRSTest()
         {
             var companyId = 153774;
@@ -98,7 +98,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetGrantPackageResponseForOption()
         {
             var companyId = 153774;
@@ -120,7 +120,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetGrantPackageResponseForRs()
         {
             var companyId = 153774;
@@ -144,7 +144,7 @@ namespace EM.Tests.RepositoryTests
 
         #region notification center test
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetNotificationCenterOptionsTest()
         {
             var companyId = 153774;
@@ -157,7 +157,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetNotificationsTest()
         {
             var companyId = 153774;
@@ -166,7 +166,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetNotificationPreferenceTest()
         {
             var companyId = 153774;

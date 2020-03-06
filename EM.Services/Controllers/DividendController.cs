@@ -318,7 +318,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(List<DeuCancellationDTO>))]
         public HttpResponseMessage GetDeuDetailsForCancellations(int awardId, DateTime asOfDate)
         {
-            var deuCancellations = _dividendRepository.GetDeuDetailsForCancellations(awardId, asOfDate);
+            var deuCancellations = _dividendRepository.GetDeuDetailsForCancellations(awardId, asOfDate, SessionVars.CompanyID);
             var dto = Mapper.Map<List<DeuCancellationDTO>>(deuCancellations);
             var response = Request.CreateResponseMessage(dto);
             return response;

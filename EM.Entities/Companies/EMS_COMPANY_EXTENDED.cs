@@ -273,6 +273,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_SONETSHARES { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_SOSHARESWTHELDFTAXES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_SOGRANTEXPIRATION { get; set; }
 
         [StringLength(1)]
@@ -316,6 +319,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_RANETSHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RASHARESWTHELDFTAXES { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_SOEXERCISEPEND { get; set; }
@@ -407,6 +413,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PANETSHARES { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PASHARESWTHELDFTAXES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_SOEXERCISABLEVAL { get; set; }
 
         [StringLength(1)]
@@ -438,6 +447,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PONETSHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_POSHARESWTHELDFTAXES { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_HDACQUIREDDATE { get; set; }
@@ -738,6 +750,12 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PCW_WARRANTS { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_NET_SHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PCW_SHARESWTHELDFTAXES { get; set; }
 
         [StringLength(1)]
         public string ENABLEAUDITUI { get; set; }

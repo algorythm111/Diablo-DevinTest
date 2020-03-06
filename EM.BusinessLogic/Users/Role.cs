@@ -17,20 +17,7 @@ namespace EM.BusinessLogic.Users
         public bool CompanyRequired { get; set; }
         public bool ProxyCompanyRequired { get; set; }
         public bool StandardRole { get; set; }
-        
-        private bool _proxyEquityHolderRequired;
-        public bool ProxyEquityHolderRequired
-        {
-            get
-            {
-                return _proxyEquityHolderRequired;  
-            }
-            set
-            {
-                _proxyEquityHolderRequired = value;
-                ProxyCompanyRequired = value;
-            }
-        }
+        public bool ProxyEquityHolderRequired { get; set; }
 
         public bool Active { get; set; }
 

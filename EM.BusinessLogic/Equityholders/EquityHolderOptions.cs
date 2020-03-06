@@ -28,6 +28,8 @@ namespace EM.BusinessLogic.Equityholders
             AddressDistricts = new Dictionary<int, string>();
             AddressCountries = new Dictionary<int, string>();
             UserCodes = new Dictionary<int, string>();
+            AccountType = new Dictionary<string, string>();
+            AccountAssociation = new Dictionary<string, string>();
         }
 
         public Dictionary<int, string> Citizenship { get; set; }
@@ -51,5 +53,9 @@ namespace EM.BusinessLogic.Equityholders
         public Dictionary<int, string> AddressDistricts { get; set; }
         public Dictionary<int, string> AddressCountries { get; set; }
         public Dictionary<int, string> UserCodes { get; set; }
+
+        public Dictionary<string,string> AccountType { get; set; }
+
+        public Dictionary<string,string> AccountAssociation { get; set; }
     }
 }

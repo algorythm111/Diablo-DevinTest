@@ -17,7 +17,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
     public sealed class SeedCapitalValidationTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidAccualDaysPropertyFailsValidation()
         {
             // Arrange
@@ -35,7 +35,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidAdditionalConversionCostPropertyFailsValidation()
         {
             // Arrange
@@ -67,7 +67,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidBoardApprovalDateFailsValidation()
         {
             // Arrange
@@ -85,7 +85,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidDebtMaturityDatePropertyFailsValidation()
         {
             // Arrange
@@ -103,7 +103,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
        
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidDiscountPercentagePropertyFailsValidation()
         {
             // Arrange
@@ -135,7 +135,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidFractionalSharePayoutMethodPropertyFailsValidation()
         {
             // Arrange
@@ -153,7 +153,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidInterestCalculationFrequencyPropertyFailsValidation()
         {
             // Arrange
@@ -171,7 +171,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidInterestPaymentMethodPropertyFailsValidation()
         {
             // Arrange
@@ -189,7 +189,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidInterestRatePropertyFailsValidation()
         {
             // Arrange
@@ -215,7 +215,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidMaxAuthorizedPrincipalPropertyFailsValidation()
         {
             // Arrange
@@ -241,7 +241,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidSecurityNamePropertyFailsValidation()
         {
             // Arrange
@@ -275,7 +275,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidValuationCapPropertyFailsValidation()
         {
             // Arrange
@@ -294,7 +294,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidVariableInterestRatePeriodsFailsValidationWhenDatesOverlap()
         {
             // Arrange
@@ -327,7 +327,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidVariableInterestRatePeriodsFailsValidationWhenFromDateIsGreaterThanToDate()
         {
             // Arrange
@@ -347,7 +347,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidVariableInterestRatePeriodsFailsValidationWhenGapExistsInDates()
         {
             // Arrange
@@ -380,7 +380,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidVariableInterestRatePeriodsFailsValidationWhenToDateIsEqualToFromDate()
         {
             // Arrange
@@ -399,7 +399,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void InvalidVariableInterestRatesRateFailsValidation()
         {
             // Arrange
@@ -438,7 +438,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidSeedCapitalObjectPassesValidation()
         {
             // Arrange
@@ -453,7 +453,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "UnitTest")]
         public void ValidSeedCapitalObjectWithVariableInterestRatesPassesValidation()
         {
             // Arrange

@@ -373,7 +373,12 @@
                 });
 
             reportDates[0].reportFilterItems[1] = { value: new Date(selectedPeriod.endDate) };
-        }
+        };
+
+        me.hideFormulasInExcel = function () {
+            me.report.isHideFormulasInExcel = !me.report.isHideFormulasInExcel;
+            me.gateway.updateHideFormulasInExcel(me.report);
+        };
 
         me.saveCriteria = function () {
             var filterObj = getCleanFilters();

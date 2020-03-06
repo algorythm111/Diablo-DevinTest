@@ -17,7 +17,7 @@ namespace EM.Tests.RepositoryTests
         private readonly int CompanyId = 106371;
         
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetDividendDetailsTest()
         {
             var dividend = DividendRepository.GetDividendDetails(37556, CompanyId);
@@ -35,7 +35,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetDividendEquivalentDetailsTest()
         {
             var dividend = DividendRepository.GetDividendEquivalentDetails(41158, CompanyId);
@@ -52,7 +52,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateDividendPreviewSecurityTest()
         {
             var dividend = new Dividend();
@@ -74,7 +74,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateDividendPreviewAwardTest()
         {
             var dividend = new Dividend();
@@ -96,7 +96,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateDividendEquivalentPreviewTest()
         {
             var dividend = new DEU();
@@ -117,7 +117,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateDividendAwardTest()
         {
             ISaveResult result = new SaveResult();
@@ -154,7 +154,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateDEUTest()
         {
             ISaveResult result = new SaveResult();

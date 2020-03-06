@@ -1,10 +1,12 @@
 ﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders.Validation;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
+using System;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -21,11 +23,15 @@ namespace EM.BusinessLogic.Equityholders
         public bool SloaOnFile { get; set; }
         public bool W8OnFile { get; set; }
         public bool W9OnFile { get; set; }
-
+        public DateTime? DateOpened { get; set; }
+        public DateTime? DateClosed { get; set; }
+        public string WireRoutingNumber { get; set; }
+        public string DefaultFixBroker { get; set; }
+                                                                                                                                                             
         public ParticipantAdvisor()
         {
-            AccountAssociationCode = "Brokerage";
-            AccountTypeCode = "S";
+            AccountAssociationCode = "X";
+            AccountTypeCode = "X";
         }
 
         public ISaveResult Save(IEquityHolderRepository equityHolderRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId)
@@ -45,6 +51,29 @@ namespace EM.BusinessLogic.Equityholders
             if (result.IsValid)
             {
                 var saveResult = Save(equityHolderRepo, valRepo, userId, companyId);
+                return saveResult;
+            }
+            var errFac = new ResultErrorFactory();
+            return errFac.GetErrorResult(result);
+        }
+
+        public ISaveResult SaveAdvisor(IEquityHolderRepository equityHolderRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId)
+        {
+            if (IsValid)
+            {
+                if (Id == 0)
+                {
+                    var saveResult = equityHolderRepo.CreateAdvisor(this, userId);
+                    return saveResult;
+                }
+                //persist their updated data
+                var updateResult = equityHolderRepo.UpdateAdvisor(this, userId);
+                return updateResult;
+            }
+            var result = Validate(valRepo, companyId);
+            if (result.IsValid)
+            {
+                var saveResult = SaveAdvisor(equityHolderRepo, valRepo, userId, companyId);
                 return saveResult;
             }
             var errFac = new ResultErrorFactory();

@@ -12,7 +12,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class RSATests : BaseTest
     {
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateRSATest()
         {
             var gen = new AwardDataGenerator();
@@ -55,7 +55,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void RSAValidationTest()
         {
             var gen = new AwardDataGenerator();

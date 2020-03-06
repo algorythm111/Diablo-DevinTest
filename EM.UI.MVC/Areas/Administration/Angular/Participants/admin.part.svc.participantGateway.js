@@ -25,7 +25,7 @@
             var getOptionsResource = gatewaySvc.createResource('/EM/api/equityholder/options');
             return getOptionsResource.query().$promise;
         }
-
+        
         // history retrieval
 
         me.getCompensationSourceHistory = function (equityHolderId) {
@@ -36,6 +36,11 @@
         me.getCitizenHistory = function (equityHolderId) {
             var getCitizenshipResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/citizenship', { id: equityHolderId });
             return getCitizenshipResource.query().$promise;
+        }
+
+        me.getParticipantAdvisor = function (equityHolderId) {
+            var getParticipantAdvisorResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:equityHolderId/advisor', { equityHolderId: equityHolderId });
+            return getParticipantAdvisorResource.query().$promise;
         }
 
         me.getExerciseTaxTreatmentHistory = function (equityHolderId) {
@@ -298,6 +303,11 @@
         me.updateBusinessAddressHistory = function (equityHolderId, item) {
             var updateBusinessAddressResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/businessaddress', { id: equityHolderId });
             return updateBusinessAddressResource.update(item).$promise;
+        }
+
+        me.saveBrokerageInformation = function (equityHolderId, item) {
+            var saveBrokerageInformationResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/advisor', { id: equityHolderId });
+            return saveBrokerageInformationResource.update(item).$promise;
         }
 
         // delete history items

@@ -35,13 +35,11 @@ License: https://jqwidgets.com/license/
                     }
 
                     if (formatData == undefined || formatData == true) {
-                    var summaryData = this.source.getAggregatedData
-                    ([{ name: column.datafield, aggregates: aggregate, formatStrings: formatstrings }], this.gridlocalization, records);
+                        var summaryData = this.source.getAggregatedData([{ name: column.datafield, aggregates: aggregate, formatStrings: formatstrings }], this.gridlocalization, records);
                         return summaryData;
                     }
                     else {
-                        var summaryData = this.source.getAggregatedData
-                ([{ name: column.datafield, aggregates: aggregate }], this.gridlocalization, records);
+                        var summaryData = this.source.getAggregatedData([{ name: column.datafield, aggregates: aggregate }], this.gridlocalization, records);
                         return summaryData;
                     }
                 }

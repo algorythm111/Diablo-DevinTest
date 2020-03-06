@@ -1063,3 +1063,8 @@ input[type=number]::-webkit-outer-spin-button {
 .null-aggrclass {
     width: auto !important;
 }
+
+.col-8 .modal-title.report-table-header-inner-div {
+    min-height: 16px;
+    width: 100%;
+}

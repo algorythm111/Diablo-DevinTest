@@ -2,6 +2,7 @@
 using System.Security.Claims;
 using System.Security.Principal;
 using System.Web.Http.Controllers;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Users;
 using EM.Identity.Claims;
 using EM.Utilities.Extensions;
@@ -85,6 +86,14 @@ namespace EM.Services.Helpers
                 BrokerCompanyID = enrichedId.GetBrokerCompanyID(false).ToInt(),
                 ParentRoleID = enrichedId.GetParentRoleID(false).ToInt()
             };
+
+            // Adjust session company ID value if current role is the "New Advisor" role
+            //   this is done to ensure API calls are done in the context
+            //   of the proxy company as opposed to the Advisor company
+            if (sessionVars.RoleID == (int)RoleEnum.NewAdvisor) {
+                sessionVars.AdvisorCompanyId = sessionVars.CompanyID;
+                sessionVars.CompanyID = sessionVars.ProxyCompanyID;
+            }
 
             return sessionVars;
         }

@@ -158,7 +158,14 @@
         }
 
         vm.logout = function () {
+            var listPageSettings = $localStorage['listPageSettings'];
             $localStorage.$reset();
+
+            // Persist list page data
+            if (listPageSettings != null) {
+                $localStorage['listPageSettings'] = listPageSettings;
+            }
+
             $window.location.href = "/EM/Account/Logout";
         }
 

@@ -16,7 +16,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
     public class ISOTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateISOTest()
         {
             var gen = new AwardDataGenerator();
@@ -67,7 +67,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteISODDTest()
         {
             var gen = new AwardDataGenerator();
@@ -116,7 +116,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void CreateISODDTest()
         {
             var gen = new AwardDataGenerator();
@@ -168,7 +168,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void UpdateISODDTest()
         {
             var gen = new AwardDataGenerator();
@@ -233,7 +233,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ISOValidationTest()
         {
             var gen = new AwardDataGenerator();
@@ -269,7 +269,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact]
-        [Trait("Category", "Unit Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ISOValidationNonEmployeeTest()
         {
             var gen = new AwardDataGenerator();
@@ -295,7 +295,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
         }
 
         [Fact(Skip = "Ignore")]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ISOValidation100KRuleTest()
         {
             var gen = new AwardDataGenerator();

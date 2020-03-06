@@ -122,6 +122,8 @@ namespace EM.Tests
 
             // connection
             container.Register<IOracleContext, OracleContext>(Lifestyle.Scoped);
+            // replace line above with nsub registration to decouple tests from live db connection and have pure unit tests
+            //container.Register(() => NSubstitute.Substitute.For<IOracleContext>(), Lifestyle.Scoped);
 
             //session providers
             container.Register<ISessionProvider, SessionProvider>(Lifestyle.Scoped);
@@ -199,6 +201,7 @@ namespace EM.Tests
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
+            container.Register<ESPPEnumTranslator, ESPPEnumTranslator>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));

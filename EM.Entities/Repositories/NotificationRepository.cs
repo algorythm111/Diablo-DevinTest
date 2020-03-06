@@ -130,7 +130,7 @@ namespace EM.Entities.Repositories
                         {
                             var indexOfPipe = placeholder.IndexOf('|');
                             key = indexOfPipe > 0 ? placeholder.Substring(0, indexOfPipe) : string.Empty;
-                            defaultValue = indexOfPipe < (placeholder.Length - 1) ? placeholder.Substring(indexOfPipe + 1).Trim(): string.Empty;
+                            defaultValue = indexOfPipe < (placeholder.Length - 1) ? placeholder.Substring(indexOfPipe + 1).Trim() : string.Empty;
                         }
                         if (string.IsNullOrWhiteSpace(key) || !data.ContainsKey(key))
                         {
@@ -259,7 +259,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private void AddReplacementDictionaryValuesForPartner(List<string> placeHolders, Dictionary<string, string> dictionary, int? partnerId)
+        private void AddReplacementDictionaryValuesForPartner(List<string> placeHolders, Dictionary<string, string> dictionary, Dictionary<string, string> partnerDictionary)
         {
             if (dictionary == null)
             {
@@ -267,12 +267,11 @@ namespace EM.Entities.Repositories
             }
             try
             {
-                if (partnerId.HasValue)
+                if (partnerDictionary != null && partnerDictionary.Any())
                 {
                     string[] split;
                     string partnerKey;
                     string key;
-                    Dictionary<string, string> partnerDictionary = null;
                     foreach (var partnerPlaceholder in placeHolders.Where(x => x.StartsWith("Partner:")))
                     {
                         split = partnerPlaceholder.Split(new char[] { ':', '|' }, StringSplitOptions.RemoveEmptyEntries);
@@ -282,14 +281,6 @@ namespace EM.Entities.Repositories
                             partnerKey = split[1].Trim();
                             if (!dictionary.ContainsKey(key))
                             {
-                                if (partnerDictionary == null)
-                                {
-                                    partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId.Value);
-                                    if (partnerDictionary == null || partnerDictionary.Count <= 0)
-                                    {
-                                        return;
-                                    }
-                                }
                                 if (partnerDictionary.ContainsKey(partnerKey))
                                 {
                                     dictionary.Add(key, partnerDictionary[partnerKey]);
@@ -402,12 +393,8 @@ namespace EM.Entities.Repositories
                 //Retrieve schema properties
                 string sendgridSandboxMode = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_SANDBOXMODE")?.VALUE;
                 string sendgridApiKey = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_APIKEY")?.VALUE;
-                string emailSenderFromAddress = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "NOTIFICATION_EMAILSENDERADDRESS")?.VALUE;
-                string emailSenderDisplayName = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "NOTIFICATION_EMAILSENDERDISPLAYNAME")?.VALUE;
-                string emailSenderBccAddress = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "NOTIFICATION_BCCADDRESS")?.VALUE;
-                int? shortTokenValidityTime = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "NOTIFICATION_SHORTTOKENVALIDITYMINUTES")?.VALUE.ToInt();
 
-                if(string.IsNullOrWhiteSpace(sendgridApiKey) || string.IsNullOrWhiteSpace(emailSenderFromAddress))
+                if (string.IsNullOrWhiteSpace(sendgridApiKey))
                 {
                     log.Error("Schema properties not configured right for processing queue item");
                 }
@@ -439,44 +426,71 @@ namespace EM.Entities.Repositories
                     int? partnerId;
                     if (IsFeatureEnabled(entity.TYPETEMPLATEID, entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE?.NOTIFICATION_GROUP?.FEATUREID, companyId, out partnerId))
                     {
-                        var equityHolderId = entity.EQUITYHOLDERID.ToInt();
-                        EmailTemplate emailTemplate = MapEmailTemplate(entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE);
-
-                        Dictionary<string, string> replacementDictionary = new Dictionary<string, string>();
-                        AddReplacementDictionaryValuesForCompany(replacementDictionary, companyId);
-                        AddReplacementDictionaryValuesForEquityHolder(replacementDictionary, equityHolderId, companyId);
-                        var placeHolders = GetAllPlaceHolders(emailTemplate);
-                        AddReplacementDictionaryValuesForPartner(placeHolders, replacementDictionary, partnerId);
-                        AddReplacementDictionaryValuesForHexTokens(placeHolders, replacementDictionary, queueId, DateTime.Today.AddDays(30), 3);
-                        AddReplacementDictionaryValuesForDigitTokens(placeHolders, replacementDictionary, queueId, DateTime.Now.AddMinutes(shortTokenValidityTime.Value), 3);
-
-                        RenderedEmail renderedEmail = RenderEmailTemplate(emailTemplate, replacementDictionary);
-
-                        Dictionary<string, string> certentIdentifierDictionary = GetCertentTrackingIdForOutboundEmail(queueId);
-
-                        bool result = await _sendgrid.SendEmail(entity.EMS_EQUITYHOLDER.EMAILADDRESS, renderedEmail, certentIdentifierDictionary, sendgridApiKey, emailSenderFromAddress, emailSenderDisplayName, emailSenderBccAddress);
-
-                        if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
+                        if (partnerId.HasValue)
                         {
-                            //DEVNOTE: Adding the email details to log if sandbox mode is set to true. No reference to EM.Entites in EM.Business Logic
-                            //This beats the seperation of concerns but limited due to existing design.
-                            LogSandBoxEmail(entity.EMS_EQUITYHOLDER.EMAILADDRESS, renderedEmail.Subject, renderedEmail.Body, emailSenderFromAddress, emailSenderBccAddress);
-                        }
+                            var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId.Value);
+                            var emailSenderBccAddress = partnerDictionary.TryGetValue("OB_NotifBccEmail", out string bcc) ? bcc : null;
+                            if (!string.IsNullOrWhiteSpace(emailSenderBccAddress))
+                            {
+                                var emailValidator = new EmailAddressAttribute();
+                                if (!emailValidator.IsValid(emailSenderBccAddress))
+                                {
+                                    log.Warn($"Notification BCC email address is not valid and will be omitted (Queue ID: {queueId}).");
+                                    emailSenderBccAddress = null;
+                                }
+                            }
+                            var emailSenderFromAddress = partnerDictionary.TryGetValue("OB_NotifSenderEmail", out string email) ? email : null;
+                            var emailSenderDisplayName = partnerDictionary.TryGetValue("OB_NotifSenderName", out string name) ? name : null;
+                            var digitTokenTtl = partnerDictionary.TryGetValue("OB_NotifTokenDigitTtlMinutes", out string digitTtlString) ? (int.TryParse(digitTtlString, out int digitTtl) ? digitTtl : 10) : 10;
+                            var hexTokenTtl = partnerDictionary.TryGetValue("OB_NotifTokenHexTtlDays", out string hexTtlString) ? (int.TryParse(hexTtlString, out int hexTtl) ? hexTtl : 30) : 30;
 
-                        if (result)
-                        {
-                            LogEmailProviderAcceptance(queueId);
-                            return;
+                            var equityHolderId = entity.EQUITYHOLDERID.ToInt();
+                            EmailTemplate emailTemplate = MapEmailTemplate(entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE);
+
+                            Dictionary<string, string> replacementDictionary = new Dictionary<string, string>();
+                            AddReplacementDictionaryValuesForCompany(replacementDictionary, companyId);
+                            AddReplacementDictionaryValuesForEquityHolder(replacementDictionary, equityHolderId, companyId);
+                            var placeHolders = GetAllPlaceHolders(emailTemplate);
+                            AddReplacementDictionaryValuesForPartner(placeHolders, replacementDictionary, partnerDictionary);
+                            AddReplacementDictionaryValuesForHexTokens(placeHolders, replacementDictionary, queueId, DateTime.Today.AddDays(hexTokenTtl), 3);
+                            AddReplacementDictionaryValuesForDigitTokens(placeHolders, replacementDictionary, queueId, DateTime.Now.AddMinutes(digitTokenTtl), 3);
+
+                            RenderedEmail renderedEmail = RenderEmailTemplate(emailTemplate, replacementDictionary);
+
+                            Dictionary<string, string> certentIdentifierDictionary = GetCertentTrackingIdForOutboundEmail(queueId);
+
+                            bool result = await _sendgrid.SendEmail(entity.EMS_EQUITYHOLDER.EMAILADDRESS, renderedEmail, certentIdentifierDictionary, sendgridApiKey, emailSenderFromAddress, emailSenderDisplayName, emailSenderBccAddress);
+
+                            if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
+                            {
+                                //DEVNOTE: Adding the email details to log if sandbox mode is set to true. No reference to EM.Entites in EM.Business Logic
+                                //This beats the seperation of concerns but limited due to existing design.
+                                LogSandBoxEmail(entity.EMS_EQUITYHOLDER.EMAILADDRESS, renderedEmail.Subject, renderedEmail.Body, emailSenderFromAddress, emailSenderBccAddress);
+                            }
+
+                            if (result)
+                            {
+                                LogEmailProviderAcceptance(queueId);
+                                return;
+                            }
+                            else
+                            {
+                                log.Warn("sendgrid send mail method returned a failure response for queueid: " + queueId);
+                            }
                         }
                         else
                         {
-                            log.Warn("sendgrid send mail method returned a failure response for queueid: " + queueId);
+                            log.Warn($"Partner not found. Partner is required to send notification (Queue ID: {queueId}).");
                         }
+                    }
+                    else
+                    {
+                        log.Warn($"The feature associated to the notification is disabled for the company (Queue ID: {queueId}).");
                     }
                 }
                 else
                 {
-                    log.Warn("Required fields to send notification are empty for queue item: "+ queueId);
+                    log.Warn("Required fields to send notification are empty for queue item: " + queueId);
                 }
             }
             catch (Exception ex)
@@ -547,9 +561,9 @@ namespace EM.Entities.Repositories
                             {
                                 var partnerNotification = context.PARTINT_NOTIFICATIONS.Where(n => n.PARTNERID == partnerId && n.TYPETEMPLATEID == entity.TYPETEMPLATEID).FirstOrDefault();
 
-                                if(partnerNotification != null)
+                                if (partnerNotification != null)
                                 {
-                                    foreach(PARTINT_NOTIFICATION_SCHEDULE partnerNotificationSchedule in partnerNotification.PARTINT_NOTIFICATION_SCHEDULE)
+                                    foreach (PARTINT_NOTIFICATION_SCHEDULE partnerNotificationSchedule in partnerNotification.PARTINT_NOTIFICATION_SCHEDULE)
                                     {
                                         DateTime nextRunTimeForScheduleid = GetNextRunTimeOfSchedule(partnerNotificationSchedule.SCHEDULEID.ToInt());
 
@@ -561,7 +575,7 @@ namespace EM.Entities.Repositories
 
                             if (!nextRunTimesForCurrentAutomationSchedules.Any())
                             {
-                                log.Error("Hangfire: company is set for notification automation, but no schedule attached: "+entity.COMPANYID);
+                                log.Error("Hangfire: company is set for notification automation, but no schedule attached: " + entity.COMPANYID);
                                 continue;
                             }
                             //earliest next run time in the list of schedules for the particular automation
@@ -589,7 +603,7 @@ namespace EM.Entities.Repositories
                             foreach (int equityHolderId in equityHoldersIds)
                             {
                                 var participantAdvisor = context.EMS_PARTICIPANT_ADVISORS.Where(p => p.EQUITYHOLDERID == equityHolderId && p.BROKERID == brokerId).FirstOrDefault();
-                                if(participantAdvisor == null || participantAdvisor.ACCOUNTNUMBER == null)
+                                if (participantAdvisor == null || participantAdvisor.ACCOUNTNUMBER == null)
                                 {
                                     equityHolderIdsToQueue.Add(equityHolderId);
                                 }
@@ -605,7 +619,7 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        log.Warn("Brokerid is null for notification automationid: "+ entity.NOTIFICATIONAUTOMATIONID);
+                        log.Warn("Brokerid is null for notification automationid: " + entity.NOTIFICATIONAUTOMATIONID);
                     }
                 }
             }
@@ -721,7 +735,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Hangfire: Unable to find next runtime of schedule for schedule Id "+scheduleId, ex);
+                log.Error("Hangfire: Unable to find next runtime of schedule for schedule Id " + scheduleId, ex);
                 throw new NullReferenceException();
             }
         }
@@ -805,7 +819,7 @@ namespace EM.Entities.Repositories
         private void RelateToken(int queueId, int tokenId)
         {
             var queueRecord = context.NOTIFICATION_QUEUE.FirstOrDefault(x => x.QUEUEID == queueId);
-            if(queueRecord == null)
+            if (queueRecord == null)
             {
                 throw new InvalidOperationException($"Notification queue record not found by ID (Queue ID: {queueId}).");
             }
@@ -955,7 +969,7 @@ namespace EM.Entities.Repositories
                     .Include(n => n.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE)
                     .Where(a => a.COMPANYID == companyId && a.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE.ToUpper() == onboardingNotificationTypeCode.ToUpper()).ToList();
 
-                if(entities.Count == 0)
+                if (entities.Count == 0)
                 {
                     NOTIFICATION_TYPE_TEMPLATE notificationTypeTemplate = context.NOTIFICATION_TYPE_TEMPLATES.Where(n => n.NOTIFICATION_TYPE.TYPECODE == onboardingNotificationTypeCode).FirstOrDefault();
                     NOTIFICATION_AUTOMATION entity = new NOTIFICATION_AUTOMATION();
@@ -1161,10 +1175,10 @@ namespace EM.Entities.Repositories
                 context.NOTIFICATION_EMAILSANDBOX.Add(entity);
                 context.SaveChanges();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 log.Error("Unable to log sandbox email", ex);
-            }           
+            }
         }
 
         #region Notification Status

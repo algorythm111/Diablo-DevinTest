@@ -18,7 +18,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SecuritiesWithoutDefaultMarketPriceExistTest()
         {
             int companyId = 106371; // abcc
@@ -34,7 +34,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, roleId, companyId);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new SecuritiesController(SecuritiesRepository) { ControllerContext = context };
+            var controller = new SecuritiesController(SecuritiesRepository, UserRepository) { ControllerContext = context };
 
             var response = controller.SecuritiesValidation();
             var result = response.Content.ReadAsAsync<MetaData<string>>().Result;
@@ -51,7 +51,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void SecuritiesWithoutDefaultMarketPriceDontExistTest()
         {
             int testRole = 22;
@@ -60,7 +60,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, testRole, companyIdWithNoWarning);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new SecuritiesController(SecuritiesRepository) { ControllerContext = context };
+            var controller = new SecuritiesController(SecuritiesRepository, UserRepository) { ControllerContext = context };
 
             var response = controller.SecuritiesValidation();
             var result = response.Content.ReadAsAsync<MetaData<string>>().Result;

@@ -9,7 +9,7 @@ namespace EM.Tests.RepositoryTests
     public class ESPPEnrollmentPeriodRepositoryTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetESPPEnrollmentPeriodsByEquityHolderIdTest()
         {
             int companyid = 118777;

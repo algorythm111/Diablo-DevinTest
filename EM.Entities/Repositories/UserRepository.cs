@@ -83,19 +83,8 @@ namespace EM.Entities.Repositories
         public Role GetRoleById(int roleId)
         {
             // get the data about the role that should be passed back
-            Role role = new Role(this);
             var entity = context.BS__EMS_ROLES.FirstOrDefault(x => x.ROLEID == roleId && x.ACTIVE == "Y");
-            if (entity != null)
-            {
-                role.Id = entity.ROLEID.ToInt();
-                role.ParentRoleId = (entity.PARENTROLEID ?? 0).ToInt();
-                role.CompanyRequired = entity.COMPANYREQUIRED == "Y";
-                role.ProxyEquityHolderRequired = entity.PROXYEQUITYHOLDERIDREQUIRED == "Y";
-                role.StandardRole = entity.STANDARDROLE == "Y";
-                role.Name = entity.ROLENAME;
-                role.Active = entity.ACTIVE == "Y";
-            }
-            return role;
+            return MapFromEntity(entity);
         }
 
         public Role GetRoleBySUID(string suid)
@@ -1419,6 +1408,28 @@ namespace EM.Entities.Repositories
             return matchedAny;
         }
 
+        public CompanyAccessResult GetCompanyAccess(int userId, int roleId, string tickerSymbol, out int companyId)
+        {
+            if (string.IsNullOrWhiteSpace(tickerSymbol))
+            {
+                companyId = default;
+                return CompanyAccessResult.NotFound;
+            }
+            companyId = context.BS__EMS_COMPANIES
+                .Where(x => x.TICKERSYMBOL != null && x.TICKERSYMBOL.Trim().ToUpper() == tickerSymbol.Trim().ToUpper())
+                .Select(x => x.COMPANYID)
+                .FirstOrDefault().ToInt();
+            if (companyId == default) return CompanyAccessResult.NotFound;
+            return IsCompanyAvailable(userId, roleId, companyId) ? CompanyAccessResult.Authorized : CompanyAccessResult.Forbidden;
+        }
+
+        public CompanyAccessResult GetCompanyAccess(int userId, int roleId, int equityHolderId, out int? companyId)
+        {
+            companyId = context.EMS_EQUITYHOLDERS.Where(x => x.EQUITYHOLDERID == equityHolderId).Select(x => x.COMPANYID).FirstOrDefault()?.ToInt();
+            if (!companyId.HasValue) return CompanyAccessResult.NotFound;
+            return IsCompanyAvailable(userId, roleId, companyId.Value) ? CompanyAccessResult.Authorized : CompanyAccessResult.Forbidden;
+        }
+
 
         public ICollection<Company> GetAvailableProxyCompaniesBySUID(string suid, int roleId)
         {
@@ -2437,17 +2448,27 @@ namespace EM.Entities.Repositories
             var entities = context.BS__EMS_ROLES.Where(x => ids.Contains(x.ROLEID) && x.ACTIVE == "Y").ToList();
             foreach (var entity in entities)
             {
-                var role = new Role(this);
-                role.Id = entity.ROLEID.ToInt();
-                role.ParentRoleId = (entity.PARENTROLEID ?? 0).ToInt();
-                role.CompanyRequired = entity.COMPANYREQUIRED == "Y";
-                role.ProxyEquityHolderRequired = entity.PROXYEQUITYHOLDERIDREQUIRED == "Y";
-                role.StandardRole = entity.STANDARDROLE == "Y";
-                role.Name = entity.ROLENAME;
-                role.Active = entity.ACTIVE == "Y";
+                var role = MapFromEntity(entity);
                 roles.Add(role);
             }
             return roles;
+        }
+
+        private Role MapFromEntity(BS__EMS_ROLE entity)
+        {
+            return entity == null
+                ? new Role(this)
+                : new Role(this)
+                  {
+                      Active = "Y".Equals(entity.ACTIVE, StringComparison.OrdinalIgnoreCase),
+                      CompanyRequired = "Y".Equals(entity.COMPANYREQUIRED, StringComparison.OrdinalIgnoreCase),
+                      Id = entity.ROLEID.ToInt(),
+                      ParentRoleId = (entity.PARENTROLEID ?? 0).ToInt(),
+                      ProxyCompanyRequired = "Y".Equals(entity.PROXYCOMPANYREQUIRED, StringComparison.OrdinalIgnoreCase),
+                      ProxyEquityHolderRequired = "Y".Equals(entity.PROXYEQUITYHOLDERIDREQUIRED, StringComparison.OrdinalIgnoreCase),
+                      Name = entity.ROLENAME,
+                      StandardRole = "Y".Equals(entity.STANDARDROLE, StringComparison.OrdinalIgnoreCase)
+                  };
         }
 
         private bool MeetsComplexityRules(string newPassword)

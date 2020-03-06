@@ -13,7 +13,7 @@ namespace EM.Tests.RepositoryTests
     public class EsppVolatilityRateTests : BaseTest
     {
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetEsppVolatilityRateList()
         {
             int companyid = 106371;
@@ -21,7 +21,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void DeleteEsppVolatilityRate()
         {
             try
@@ -39,7 +39,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetEsppVolatilityRate()
         {
             int companyid = 106371;
@@ -55,7 +55,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("Category", "Integration Test")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void GetEsppVolatilityRatedetail()
         {
             int companyid = 106371;
