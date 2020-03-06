@@ -8836,7 +8836,7 @@ var subModuleJ = (function (jqxGrid, window) {
         };
 
         /**
-         * @returns {{name:string, value:string}[]} array of autocomplete suggestions
+         * @returns {{name:string, value:string}[]} An array of autocomplete suggestions
          * */
         var getExpressionAutocompleteSource = function () {
             var columns = CustomJQX.getallreportColumns();
@@ -8848,8 +8848,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 return { name: name, value: value };
             });
 
-            result = result.concat(customComputedFunctions);
-            return result;
+            return customComputedFunctions.concat(result);
         };
 
         /**
@@ -8974,7 +8973,7 @@ var subModuleJ = (function (jqxGrid, window) {
             var curstrg = '';
 
             /**@type {string} */
-            var lastPressedKey;
+            var lastKeyPressed;
 
             textArea.jqxTextArea({
                 placeHolder: "Enter your expression",
@@ -8983,7 +8982,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 displayMember: 'name',
                 items: 100,
                 valueMember: 'value',
-                source: source,
+                source: source, // As of jqxTextArea 6.0.6, source must be an instance of Array
                 searchMode: 'startswithignorecase',
                 renderer: function (itemValue, inputValue) {
                     var txtvalue = inputValue;
@@ -9002,7 +9001,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 var currChar = event.originalEvent.data;
 
                 if (typeof currChar === 'undefined') {
-                    currChar = lastPressedKey;
+                    currChar = lastKeyPressed;
                 }
 
                 pos = textArea.getCursorPosition();
@@ -9057,12 +9056,16 @@ var subModuleJ = (function (jqxGrid, window) {
             });
 
             textArea.on('keydown', function (event) {
-                lastPressedKey = event.key;
+                lastKeyPressed = String.fromCharCode(event.key);
                 var key = event.keyCode || event.charCode;
+
+                // Delete
                 if (key === 46) {
                     filterString = '';
                     curstrg = '';
                 }
+
+                // Enter
                 if (key === 13) {
                     curstrg = '';
                 }
@@ -9078,7 +9081,7 @@ var subModuleJ = (function (jqxGrid, window) {
             });
 
             textArea.on('close', function (event) {
-                setTimeout(function () { 
+                setTimeout(function () {
                     $('.advancedpopup-textarea').css('width', 0);
                 });
             });

@@ -201,7 +201,7 @@ License: https://jqwidgets.com/license/
             }
 
 
-            if ((Array.isArray(that.source) && that.source.length) || that.source._source || $.isFunction(that.source)) {
+            if ((that.source instanceof Array && that.source.length) || that.source._source || $.isFunction(that.source)) {
                 that._oldsource = that.source;
                 that._updateSource();
                 that._addPopupClasses();
