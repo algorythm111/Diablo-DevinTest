@@ -47,7 +47,6 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepository;
         private readonly ITransactionRepository _transactionRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
-        private readonly IXignite _xignite;
         private readonly ExerciseEnumTranslator _exerciseEnumTranslator;
         private readonly FeatureCodeEnumTranslator _featureCodeEnumTranslator;
         private readonly TransactionEnumTranslator _transactionEnumTranslator;
@@ -71,7 +70,7 @@ namespace EM.Entities.Repositories
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
             ITransactionRepository transactionRepository, LongSharesEnumTranslator longSharesEnumTranslator,
-            IXignite xignite, AwardEnumTranslator awardEnumTranslator,
+            AwardEnumTranslator awardEnumTranslator,
             ExerciseEnumTranslator exerciseEnumTranslator, FeatureCodeEnumTranslator featureCodeEnumTranslator,
             TaxEnumTranslator taxEnumTranslator, TransactionEnumTranslator transactionEnumTranslator,
             IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac,
@@ -85,7 +84,6 @@ namespace EM.Entities.Repositories
             _featureRepository = featureRepository;
             _transactionRepository = transactionRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
-            _xignite = xignite;
             _exerciseEnumTranslator = exerciseEnumTranslator;
             _featureCodeEnumTranslator = featureCodeEnumTranslator;
             _transactionEnumTranslator = transactionEnumTranslator;
@@ -961,14 +959,12 @@ namespace EM.Entities.Repositories
 
                 var brokerId = GetBrokerId(companyId);
                 CompanyBroker orderSettings = _orderRepository.GetBrokerSetupForOrders(companyId, brokerId);
-
-                string ticker = GetTickerSymbol(companyId);
-                double marketPrice = GetCurrentMarketPrice(ticker);
+                (double lastPrice, string ticker) = GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, brokerId);
 
                 return new GetLongSharesForSaleResult()
                 {
                     CompanyTicker = ticker,
-                    CurrentMarketPrice = marketPrice,
+                    CurrentMarketPrice = lastPrice,
                     LongShares = lots,
                     OrderSettings = orderSettings
                 };
@@ -1379,19 +1375,17 @@ namespace EM.Entities.Repositories
 
         public ILotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto dto, int companyId, int equityHolderId)
         {
-            string ticker = GetTickerSymbol(companyId);
             int brokerId = GetBrokerId(companyId);
             string accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
-            return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountNumber, brokerId);
+            return GetLotSaleReviewData(dto, companyId, equityHolderId, accountNumber, brokerId);
         }
 
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId, int userId, string webserviceHost)
         {
-            string ticker = GetTickerSymbol(companyId);
             int brokerId = GetBrokerId(companyId);
             EquityHolderAccountAndAdvisorId accountAndAdvisor = GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
 
-            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountAndAdvisor.AccountNumber, brokerId);
+            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, accountAndAdvisor.AccountNumber, brokerId);
             if (review == null)
             {
                 return new LotSaleSubmittedResult();
@@ -1443,7 +1437,7 @@ namespace EM.Entities.Repositories
                 brokerId,
                 fixBrokerId,
                 accountAndAdvisor.AdvisorId,
-                ticker,
+                review.CompanyTicker,
                 accountAndAdvisor.AccountNumber,
                 companyId,
                 equityHolderId,
@@ -1577,11 +1571,8 @@ namespace EM.Entities.Repositories
                 return errorResult;
             }
 
-            string tickerSymbol = lsSaleInfo.SaleRecords.First().EMS_ORDER.EMS_FIX_ORDER.TICKERSYMBOL;
-            double? currentMarketPrice = GetCurrentMarketPrice(tickerSymbol);
-
             var changeResult = _orderRepository.ChangeLimitOrder(
-                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice, currentMarketPrice);
+                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice);
             if (!changeResult.Success)
             {
                 var errMsg = $"Validation: {changeResult.ValidationError}, Fix code: {changeResult.FixErrorCode}, Fix error: {changeResult.FixErrorMessage}";
@@ -2039,32 +2030,49 @@ namespace EM.Entities.Repositories
                    response.Securities.Sum(s => s.Quantity) >= totalRequestedShares;
         }
 
-        public virtual XIgnieCredentials GetXIgniteCredentials()
+        public virtual (double lastPrice, string ticker) GetCurrentMarketPriceTdaQuote(int companyId, int equityHolderId, int? brokerId = null)
         {
-            return this.context.Database
-                .SqlQuery<XIgnieCredentials>("SELECT USERNAME, PASSWORD FROM EMS_PRICE_FEED_CONFIG")
-                .FirstOrDefault();
-        }
-
-        public virtual double GetCurrentMarketPrice(string tickerSymbol)
-        {
-            var creds = this.GetXIgniteCredentials();
-            if (creds == null)
+            string ticker = GetTickerSymbol(companyId);
+            if (string.IsNullOrEmpty(ticker))
             {
-                return 0;
+                Log.Warn($"Failed to get TDA quote for companyid ${companyId}. Ticker is null");
+                return (0, null);
             }
+
+            // Get Partner Info
+            PartnerAPIClient partnerAPIClient = null;
+            var partner = GetPartner(companyId);
+            if (partner == null)
+            {
+                Log.Warn($"Failed to get TDA quote for companyid ${companyId}. Not a TDA partner");
+                return (0, ticker);
+            }
+
+            var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
+            if (partnerDictionary == null)
+            {
+                Log.Warn($"Failed to get TDA quote for companyid ${companyId}. TDA partner misconfiguration");
+                return (0, ticker);
+            }
+            partnerAPIClient = new PartnerAPIClient(partnerDictionary);
+
+            // get user account
+            int companyBrokerId = brokerId.GetValueOrDefault(GetBrokerId(companyId));
+            string accountNumber = GetAccountNumberAndAdvisorId(companyBrokerId, equityHolderId).AccountNumber;
             try
             {
-                DateTime date = DateTime.Now.Date;
+                var quotesTask = partnerAPIClient.GetTdaRealtimeQuote(accountNumber, ticker);
+                quotesTask.ConfigureAwait(false);
+                quotesTask.Wait();
 
-                var xResp = _xignite.GetRealQuote(creds.USERNAME, creds.PASSWORD, tickerSymbol);
-                return xResp.Last;
+                double lastPrice = quotesTask.Result.Select(kvp => kvp.Value?.LastPrice).FirstOrDefault().GetValueOrDefault();
+                return (lastPrice, ticker);
             }
             catch (Exception ex)
             {
-                Log.Error($"Failed to get xIgnite price for ${tickerSymbol}", ex);
+                Log.Error($"Failed to get xIgnite price for ${ticker}", ex);
             }
-            return 0;
+            return (0, ticker);
         }
 
         /// <summary>
@@ -3447,7 +3455,6 @@ namespace EM.Entities.Repositories
             LotSaleRequestDto dto,
             int companyId,
             int equityHolderId,
-            string ticker,
             string accountNumber,
             int brokerId)
         {
@@ -3495,9 +3502,9 @@ namespace EM.Entities.Repositories
             OrderActionType orderActionType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
             decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);
 
-            double marketPrice = GetCurrentMarketPrice(ticker);
+            (double lastPrice, string ticker) = GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, brokerId);
             string orderRequestValidation = _orderRepository.ValidateNewOrderRequest(
-                dto.limitPrice, orderActionType, companyId, brokerId, totalSharesToSell, marketPrice);
+                dto.limitPrice, orderActionType, companyId, brokerId, totalSharesToSell, lastPrice);
             if (!string.IsNullOrEmpty(orderRequestValidation))
             {
                 return new LotSaleReviewResult(orderRequestValidation);
@@ -3514,12 +3521,12 @@ namespace EM.Entities.Repositories
             }
 
             // get market price for a ticker
-            decimal? fees = this.GetLotSaleFees(totalSharesToSell, marketPrice, companyId);
+            decimal? fees = this.GetLotSaleFees(totalSharesToSell, lastPrice, companyId);
 
             return new LotSaleReviewResult
             {
                 CompanyTicker = ticker,
-                CurrentMarketPrice = marketPrice,
+                CurrentMarketPrice = lastPrice,
                 TotalFeesAndCommissions = fees,
                 LotsToReview = lotSales
                     .Select(l => new LongSharesSaleLot

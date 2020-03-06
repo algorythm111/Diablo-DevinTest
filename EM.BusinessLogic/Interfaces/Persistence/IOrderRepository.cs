@@ -38,8 +38,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             decimal companyId,
             decimal equityHolderId,
             RoleEnum role,
-            decimal newLimitPrice,
-            double? fmv);
+            decimal newLimitPrice);
         // string[] GetOrderRequestValidations - validate against broker setup. may be used during ls sale
 
         // Data access service

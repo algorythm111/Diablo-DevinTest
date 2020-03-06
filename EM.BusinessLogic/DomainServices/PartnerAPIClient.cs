@@ -13,10 +13,13 @@ using Polly;
 using Polly.Extensions.Http;
 using System.Net.Http;
 using Polly.Retry;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.BusinessLogic.DomainServices
 {
-    public class PartnerAPIClient
+    public class PartnerAPIClient : IPartnerAPIClient
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private static readonly HttpClient httpClient = new HttpClient();
@@ -51,20 +54,23 @@ namespace EM.BusinessLogic.DomainServices
         public async Task<BalanceAndPositions> GetAccountBalanceAndPositionsAsync(string accountNumber,
             string tickerSymbol, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(accountNumber)) {
+            if (string.IsNullOrWhiteSpace(accountNumber))
+            {
                 throw new ArgumentException("Account number is requried", nameof(accountNumber));
             }
 
-            if (string.IsNullOrWhiteSpace(tickerSymbol)) {
+            if (string.IsNullOrWhiteSpace(tickerSymbol))
+            {
                 throw new ArgumentException("Ticker symbol is requried", nameof(tickerSymbol));
             }
-            
+
             var uriBuilder = new UriBuilder(_baseUrl)
             {
                 Path = string.Format(GetPartnerDictionaryKeyValue(BalanceAndPositionsApiUrlKey), accountNumber),
                 Query = $"tickerSymbol={tickerSymbol}"
             };
-            using (var response = await SendHttpMessage(HttpMethod.Get, uriBuilder.ToString(), cancellationToken).ConfigureAwait(false)) {
+            using (var response = await SendHttpMessage(HttpMethod.Get, uriBuilder.ToString(), cancellationToken).ConfigureAwait(false))
+            {
                 response.EnsureSuccessStatusCode();
                 return await ReadResponseStreamAsync<BalanceAndPositions>(response).ConfigureAwait(false);
             }
@@ -128,6 +134,42 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
+        public async Task<Dictionary<string, TdaQuote>> GetTdaRealtimeQuote(string accountNumber, params string[] tickerSymbols)
+        {
+            var result = new Dictionary<string, TdaQuote>();
+            var tickers = (tickerSymbols ?? new string[0])
+                .Where(t => !string.IsNullOrEmpty(t))
+                .Select(t => t.ToUpper())
+                .ToArray();
+            if (!tickerSymbols.Any())
+            {
+                return result;
+            }
+            string tickersUrlQry = string.Join(",", tickers);
+            string quotesRequestUrl = GetPartnerDictionaryKeyValue("LS_Quotes");
+            string url = $"{_baseUrl}{quotesRequestUrl}?symbol={tickersUrlQry}&fields=all&source=sps&userid={accountNumber}";
+            using (var response = await SendHttpMessage(HttpMethod.Get, url, default).ConfigureAwait(false))
+            {
+                response.EnsureSuccessStatusCode();
+                // response is a lookup json with a lot of unnecessary properties
+                // we are doing a "surgical" serialization here instead
+                string json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                var quoteLkp = JObject.Parse(json);
+                foreach (var ticker in tickers)
+                {
+                    var tickerQuoteObj = quoteLkp.SelectToken(ticker);
+                    if (tickerQuoteObj == null) { continue; }
+                    result[ticker] = new TdaQuote
+                    {
+                        Ticker = ticker,
+                        Delayed = tickerQuoteObj.SelectToken("delayed")?.Value<bool>(),
+                        LastPrice = tickerQuoteObj.SelectToken("quote.lastPrice")?.Value<double>()
+                    };
+                }
+            }
+            return result;
+        }
+
         public int GetMaxApiRetries()
         {
             return int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out int retryCount) ? retryCount : DEFAULT_MAX_RETRIES;
@@ -138,8 +180,8 @@ namespace EM.BusinessLogic.DomainServices
             string keyValue = string.Empty;
 
             if (_partnerDictionary != null
-            &&  _partnerDictionary.ContainsKey(keyName)
-            &&  !string.IsNullOrWhiteSpace(_partnerDictionary[keyName]))
+            && _partnerDictionary.ContainsKey(keyName)
+            && !string.IsNullOrWhiteSpace(_partnerDictionary[keyName]))
             {
                 keyValue = _partnerDictionary[keyName];
             }
@@ -242,7 +284,7 @@ namespace EM.BusinessLogic.DomainServices
                     context: requestAuthCtx,
                     cancellationToken: cancelToken)
                 .ConfigureAwait(false);
-            
+
             // handle request failures
             bool isSuccessfulResponse = pollyResponse.Result?.IsSuccessStatusCode ?? false;
             if (pollyResponse.Outcome == OutcomeType.Failure || !isSuccessfulResponse)
@@ -268,10 +310,10 @@ namespace EM.BusinessLogic.DomainServices
         /// <returns>The deserialized <typeparamref name="TResult"/> object.</returns>
         private async Task<TResult> ReadResponseStreamAsync<TResult>(HttpResponseMessage response)
         {
-            using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false)) 
-            using (var reader = new StreamReader(stream)) 
+            using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+            using (var reader = new StreamReader(stream))
             using (var jsonReader = new JsonTextReader(reader))
-            { 
+            {
                 var serializer = new JsonSerializer();
                 return serializer.Deserialize<TResult>(jsonReader);
             }
