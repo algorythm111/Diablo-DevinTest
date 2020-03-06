@@ -318,7 +318,10 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             {
                 Log.Error("Error getting the dto " + ex);
             }
-            return Json(dto);
+
+            var jsonResult = Json(dto);
+            jsonResult.MaxJsonLength = int.MaxValue;
+            return jsonResult;
         }
 
         [Route("interactivev1")]

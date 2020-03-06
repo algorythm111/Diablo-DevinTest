@@ -54,7 +54,7 @@
     <div class="modal-body hidden" id="rptFooter">
         <div class="row form-group" id="soaControls">
             <div class="col-sm-12 text-right">
-                <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#save-report-modal">SAVE REPORT</button>
+                <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReportClick()" id="btnSave">SAVE REPORT</button>
                 <button class="btn btn-default" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">DELETE REPORT</button>
             </div>
         </div>
@@ -621,6 +621,13 @@
                     if (createNew) {
                         vm.isChangeReportUserCode = true;
                     }
+                    if (window && window.opener && window.opener.reportBuilderModel) {
+                        document.getElementById("btnSave").disabled = true;
+                        window.opener.location = '/em/Reports/LaunchReport/' + vm.reportUserCode;
+                        setTimeout(function () {
+                            window.close();
+                        }, 5000);
+                    }
                     unsavedHandler.reset();
                     vm.clearData();
                 }
@@ -704,7 +711,39 @@
                     vm.gw.Get("", success, error);
                 }
 
-            }
+            };
+
+            
+            function saveReport(createNew) {
+                if (vm.isKeepAlive) {
+                    window.scrollTo(0, 0);
+                    Snackbar.info('Saving...');
+
+                    vm.reportTitle = document.getElementById("reportTitle").value;
+                    vm.reportSubcategory = document.getElementById("reportSubcategory").value;
+
+                    if (vm.reportTitle == null || vm.reportTitle == "") {
+                        Snackbar.danger('Please enter a report title');
+                        return false;
+                    }
+                    saveReportToDB(createNew);
+                    vm.saveCount = vm.saveCount + 1;
+                }
+                else {
+                    Snackbar.danger('Session timeout');
+                }
+            };
+
+            function saveReportClick() {
+                if (window.opener && window.opener.reportBuilderModel) {
+                    var reportBuilderModel = window.opener.reportBuilderModel;
+                    document.getElementById("reportTitle").value = reportBuilderModel.title;
+                    document.getElementById("reportSubcategory").value = reportBuilderModel.subCategoryId;
+                    saveReport(true);
+                } else {
+                    $('#save-report-modal').modal();
+                }
+            };
 
             function deleteReport() {
 
@@ -742,6 +781,8 @@
                 }
                 if (window.opener && window.opener.constructObj)
                     delete window.opener.constructObj;
+                if (window.opener && window.opener.reportBuilderModel)
+                    delete window.opener.reportBuilderModel;
             }
 
             return {
@@ -825,25 +866,6 @@
                     }
 
                 },
-                saveReport: function (createNew) {
-                    if (vm.isKeepAlive) {
-                        window.scrollTo(0, 0);
-                        Snackbar.info('Saving...');
-
-                        vm.reportTitle = document.getElementById("reportTitle").value;
-                        vm.reportSubcategory = document.getElementById("reportSubcategory").value;
-
-                        if (vm.reportTitle == null || vm.reportTitle == "") {
-                            Snackbar.danger('Please enter a report title');
-                            return false;
-                        }
-                        saveReportToDB(createNew);
-                        vm.saveCount = vm.saveCount + 1;
-                    }
-                    else {
-                        Snackbar.danger('Session timeout');
-                    }
-                },
                 init: function (data) {
                     vm.reportData = data;
                     Snackbar.hide();
@@ -883,8 +905,13 @@
                 },
                 deleteReport: function () {
                     deleteReport();
+                },
+                saveReportClick: function () {
+                    saveReportClick();
+                },
+                saveReport: function (createNew) {
+                    saveReport(createNew);
                 }
-
             };
 
 

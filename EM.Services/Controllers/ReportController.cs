@@ -2027,25 +2027,6 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(dto);
             return response;
         }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="sourceType"></param>
-        /// <param name="reportCode"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("reportDetails/{sourceType}/{reportCode}")]
-        [SkipURLCheck]
-        [ResponseType(typeof(ReportDetailsDTO))]
-        public HttpResponseMessage GetReportDetails(int sourceType, string reportCode)
-        {
-            var result = _reportRepository.GetReportDetails(SessionVars.CompanyID, reportCode, sourceType, SessionVars.SessionID);
-            var dto = Mapper.Map<ReportDetailsDTO>(result);
-            var response = Request.CreateResponse(dto);
-            return response;
-        }
-
         /// <summary>
         /// 
         /// </summary>
@@ -2078,6 +2059,46 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(result);
         }
         //ISaveResult SaveReport(ReportDetails reportDetails, int sessionId)
+
         #endregion
+
+
+        #region New Report Builder
+
+        /// <summary>
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("builder/buildableReports")]
+        [SkipURLCheck]
+        [ResponseType(typeof(MetaData<List<ReportFilterItemDTO>>))]
+        public HttpResponseMessage GetBuildableReports()
+        {
+            var result = _reportRepository.GetBuildableReports(SessionVars.CompanyID, SessionVars.RoleID);
+            var dto = Mapper.Map<List<ReportFilterItemDTO>>(result);
+            return Request.CreateResponse(dto);
+        }
+
+
+        /// <summary>
+        /// </summary>
+        /// <param name="reportCode"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("builder/reportDetails/{reportCode}")]
+        [SkipURLCheck]
+        [ResponseType(typeof(ReportDetailsDTO))]
+        public HttpResponseMessage GetReportDetails(string reportCode)
+        {
+            var result = _reportRepository.GetReportDetails(SessionVars.CompanyID, SessionVars.RoleID, reportCode);
+            var dto = Mapper.Map<ReportDetailsDTO>(result);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+
+        #endregion
+
+
     }
 }

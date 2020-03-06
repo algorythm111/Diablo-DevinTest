@@ -661,22 +661,19 @@
             $http.post(interactiveReportURL, filterObj)
                 .success(function (data, textStatus, jqXhr) {
                     me.isInitialized.initialized = true;
-                    debugger
-                    me.createInteractivePopupWindow(data, filterObj);
+                    me.createInteractivePopupWindow(data);
                 });
             // } else {
             // return me.gateway.runReport("interactive", filterObj, me.responseAsByteArray);
             // }     
         };
 
-        me.createInteractivePopupWindow = function(data, filtersObj) {
+        me.createInteractivePopupWindow = function(data) {
             var windowWidth = screen.availWidth - 20;
             var windowHeight = screen.availHeight - 100;
             var windowOptions = "left=20,top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no,width=" + windowWidth + ",height=" + windowHeight;
             var target = "_blank";
             var w = window.open(loaderUrl, target, windowOptions);
-
-            debugger; // eslint-disable-line
 
             data.reportTitle = me.report.name;
             window.constructObj = {
@@ -688,8 +685,6 @@
                 validationUrl: formulaValidationUrl,
                 subcategories: me.options.subcategories
             };
-            window.filtersObj = filtersObj;
-
             w.focus();
         };
 
