@@ -2,8 +2,8 @@
 
     angular.module("reports.builder").controller("reportBuilderEditorController", ctrlFn);
 
-    ctrlFn.$inject = ["reportBuilderService", "$q", "uiAlertsService", "validationService", "$scope"];
-    function ctrlFn(reportBuilderService, $q, uiAlertsService, validationService, $scope) {
+    ctrlFn.$inject = ["reportBuilderService", "$q", "validationService", "$scope"];
+    function ctrlFn(reportBuilderService, $q, validationService, $scope) {
         var ctrl = this;
 
         ctrl.wizardActiveStepIndex = -1;
@@ -65,7 +65,7 @@
         ctrl.openInteractiveWindow = function() {
             ctrl.isLoading = true;
             window.reportBuilderModel = undefined;
-            ctrl.interactiveReportPromise.then(() => {
+            ctrl.interactiveReportPromise.then(function() {
                 var filteredInteractiveReport = Object.assign({}, ctrl.interactiveReport);
                 filteredInteractiveReport.ColumnInformation = ctrl.interactiveReport.ColumnInformation.map(function(columnInfo){
                     var filteredColumnInfo = Object.assign({}, columnInfo);
@@ -119,7 +119,7 @@
                     });
                 },
                 canLeave: function() {
-                    return new Promise((resolve, reject) => {
+                    return new Promise(function(resolve, reject) {
                         if(!ctrl.validationContext.step1Form) {
                             $scope.$broadcast("step1FormValidation", true);
                         }

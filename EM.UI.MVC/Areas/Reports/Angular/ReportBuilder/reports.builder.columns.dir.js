@@ -3,10 +3,10 @@
     angular.module("uic").directive('reportsBuilderColumns', directiveFunction);
 
     directiveFunction.$inject = ["$timeout"];
-    function directiveFunction($timeout) {
+    function directiveFunction($scope, $timeout) {
         var templateUrl = "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.columns.tmpl.html";
 
-        var Controller = function ($timeout) {
+        var Controller = function ($scope, $timeout) {
             var me = this;
             me.sortableOptions = {
               update: function(e, ui) {
@@ -145,7 +145,7 @@
                 columnDefs: '=',
                 columnsChanged: '&',
             },
-            controller: Controller,
+            controller: ['$scope', '$timeout', Controller],
             controllerAs: 'me',
             bindToController: true,
             templateUrl: templateUrl

@@ -80,7 +80,7 @@
             vm._setActiveStep = function(stepIndex) {
                 var step = vm._getStepByIndex(stepIndex);
                 if(vm.activeStep && vm.activeStep.canLeave) {
-                    vm.activeStep.canLeave().then((canLeave) => {
+                    vm.activeStep.canLeave().then(function(canLeave) {
                         if(canLeave) {
                             vm._setActiveStepInternal(stepIndex, step);
                             $scope.$digest();
@@ -113,7 +113,9 @@
             };
 
             vm._getActiveStepIndex = function() {
-                return vm.activeStep ? vm.steps.findIndex(step => vm.activeStep === step) : -1;
+                return vm.activeStep ? vm.steps.findIndex(function(step) {
+                    return vm.activeStep === step;
+                }) : -1;
             };
 
             //endregion Other
@@ -142,7 +144,7 @@
                 stepNext: '&',
             },
             transclude: true,
-            controller: Controller,
+            controller: ['$scope', Controller],
             controllerAs: 'vm',
             bindToController: true,
             templateUrl: templateUrl
