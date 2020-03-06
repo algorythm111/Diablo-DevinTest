@@ -557,6 +557,7 @@
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.step2.template.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.step3.template.html" />
     <Content Include="Areas\Reports\JQWidgets\customCSS.css" />
+    <Content Include="Areas\Reports\JQWidgets\customjqx.cc.js" />
     <Content Include="Areas\Reports\JQWidgets\customjqx.js" />
     <Content Include="Areas\Reports\JQWidgets\gateway.js" />
     <Content Include="Areas\Reports\JQWidgets\jqxinitilization.js" />
