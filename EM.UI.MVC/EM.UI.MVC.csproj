@@ -549,6 +549,8 @@
     <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.editColumns.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.selectColumns.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.selectSource.html" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.columns.dir.js" />
+    <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.columns.tmpl.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.editor.ctrl.js" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.service.js" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.step1.template.html" />

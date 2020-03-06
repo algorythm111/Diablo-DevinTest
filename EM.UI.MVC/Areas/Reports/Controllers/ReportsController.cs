@@ -14,7 +14,9 @@ using EM.UI.MVC.Models.Common;
 using EM.Utilities.Extensions;
 using log4net;
 using Newtonsoft.Json;
-using System.Net.Http;            
+using System.Net.Http;
+using System.Configuration;
+using Oracle.ManagedDataAccess.Client;
 
 namespace EM.UI.MVC.Areas.Reports.Controllers
 {
@@ -464,27 +466,46 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         [Route("ReportsBuilder")]
         public ActionResult ReportsBuilder()
         {
-            var suid = LegacySession.ReadEncryptedSUIDCookie(Request);
-
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-            HttpStatusCode code = new HttpStatusCode();
-
-            var userProfile = api.GetData<UserProfileDTO>("account/profile", null, out code);
-            var companyId = userProfile.Company.Id;
-            var roles = api.GetData<MetaData<List<RoleDTO>>>("account/role", null, out code);
-            var roleId = roles.Data.Find(x => x.Name == "Report Builder").Id.ToString();
-            var request = new List<KeyValuePair<string, string>>
-            {
-                new KeyValuePair<string, string>("roleID", roleId)
-            };
-            var roleChanged = api.SharpPost<bool>("account/role", JsonConvert.SerializeObject(roleId));
-
-            var changeCompany = api.SharpPost<bool>("account/company", JsonConvert.SerializeObject(companyId));
-
+            var companyId = UserSession.Company.Id;
             var host = Request.Url.DnsSafeHost;
-            var protocol = Request.Url.Scheme;
-            var redirectUrl = Request.Url.Scheme + "://" + host + "/sys/reports/ems_report_builder.aspx?suid=" + UserSession.SUID;
-            return new RedirectResult(redirectUrl, false);
+            if (IsNewReportBuilder(companyId))
+            {
+                return View("~/Areas/Reports/Views/ReportBuilder/Index.cshtml");
+            } else
+            {
+                var redirectUrl = Request.Url.Scheme + "://" + host + "/sys/reports/ems_report_builder.aspx?suid=" + UserSession.SUID;
+                return new RedirectResult(redirectUrl, false);
+            }
+        }
+
+        protected bool IsNewReportBuilder(int companyId)
+        {
+            var result = false;
+
+            var connectionString = ConfigurationManager.ConnectionStrings["OracleContext"]?.ConnectionString;
+            if (connectionString != null)
+            {
+                var sql = $"SELECT HIDENEWREPORTBUILDER FROM EMS_COMPANY_EXTENDED WHERE COMPANYID = :companyId";
+                try
+                {
+                    using (var con = new OracleConnection(connectionString))
+                    {
+                        con.Open();
+                        using (var cmd = new OracleCommand(sql, con))
+                        {
+                            cmd.Parameters.Add(new OracleParameter("companyId", companyId));
+                            var res = cmd.ExecuteScalar();
+                            if (res != null) result = res.ToString() == "N";
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    Log.Error($"[ReportBuilder] Error while read EMS_COMPANY_EXTENDED.HIDENEWREPORTBUILDER property", e);
+                }
+            }
+
+            return result;
         }
     }
 }

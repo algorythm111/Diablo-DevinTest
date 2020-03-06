@@ -3,24 +3,24 @@
 
         service.$inject = ["gatewaySvc", "tokenSvc"];
 
-        function service(gatewayService, tokenSvc) {
+        function service(gatewaySvc, tokenSvc) {
             var svc = this;
 
             svc.getOptions = function() {
-                return gatewayService.createResource("/EM/api/reports/options").query().$promise;
+                return gatewaySvc.createResource("/EM/api/reports/options").query().$promise;
             };
 
             svc.getBuildableReports = function () {
-                return gatewayService.createResourceWithParams('/EM/api/reports/builder/buildableReports', {}, true).query().$promise;
+                return gatewaySvc.createResourceWithParams('/EM/api/reports/builder/buildableReports', {}, true).query().$promise;
             };
 
             svc.getReportDetails = function (reportCode) {
-                return gatewayService.createResourceWithParams('/EM/api/reports/builder/reportDetails/:reportCode', { reportCode: reportCode })
+                return gatewaySvc.createResourceWithParams('/EM/api/reports/builder/reportDetails/:reportCode', { reportCode: reportCode })
                     .query().$promise;
             };
 
             svc.getInteractiveReport = function (reportCode) {
-                return gatewayService.createResourceWithParams('/em/Reports/Interactive', null, false)
+                return gatewaySvc.createResourceWithParams('/em/Reports/Interactive', null, false)
                     .set({ reportCode: reportCode }).$promise;
             };
 
