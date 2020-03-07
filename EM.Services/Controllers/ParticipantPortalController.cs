@@ -22,14 +22,16 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ILongSharesRepository _longSharesRepository;
+        private readonly ISecuritiesRepository _securityRepository;
 
         /// <summary>
         /// Default ctor with DI 
         /// </summary>
         /// <param name="longSharesRepository"></param>
-        public ParticipantPortalController(ILongSharesRepository longSharesRepository)
+        public ParticipantPortalController(ILongSharesRepository longSharesRepository, ISecuritiesRepository securityRepository)
         {
             _longSharesRepository = longSharesRepository;
+            _securityRepository = securityRepository;
         }
 
         /// <summary>
@@ -45,13 +47,16 @@ namespace EM.Services.Controllers
             List<LongSharesLot> equityHolderlongshares = _longSharesRepository.GetLongSharesForEquityHolder(
                 companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
 
+            // TODO refactor to make a single call after this hotfix goes out
+            var closePrice = _securityRepository.GetPriorDateFMV(companyId)?.ClosePrice;
+            string tickerSymbol = _longSharesRepository.GetTickerSymbol(companyId);
+
             var dtos = Mapper.Map<List<LongSharesLotPptDto>>(equityHolderlongshares);
             HttpResponseMessage response = Request.CreateResponse(new LongSharesPptResponse {
                 LongShares = dtos,
-                // TODO values below will be wired up to XIGNITE in the follow up story
-                CompanyTicker = "Ticker_Placeholder",
-                CurrentMarketPrice = 123.45
-            });
+                CompanyTicker = tickerSymbol,
+                CurrentMarketPrice = closePrice.HasValue ? decimal.ToDouble(closePrice.Value) : (double?)null
+            });;
             return response;
         }
 
