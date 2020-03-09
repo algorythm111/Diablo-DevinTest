@@ -1611,7 +1611,7 @@ namespace EM.Entities.Repositories
                             }
 
                             recipientData.emailCount = notificationQueueItems.Count();
-                            recipientData.equityholderid = entity.equityholderid;
+                            recipientData.equityholderid = entity.equityholderid.ToInt();
                             recipientData.equityholdercode = entity.equityholdercode;
                             recipientData.sharesoutstanding = entity.sharesoutstanding;
                             recipientData.name = entity.name;

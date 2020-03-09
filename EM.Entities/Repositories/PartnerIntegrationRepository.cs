@@ -5,6 +5,7 @@ using EM.Entities.Helpers;
 using EM.Entities.PartnerIntegration;
 using EM.Utilities.Extensions;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 
 namespace EM.Entities.Repositories
@@ -81,16 +82,18 @@ namespace EM.Entities.Repositories
             return context.PARTINT_ISSUERS.Any(x => x.COMPANYID == companyId && x.PARTNERID == partnerId);
         }
 
-        public bool TryGetNotificationPartnerId(int typetemplateid, out int? partnerId)
+        public bool TryGetNotificationPartnerId(decimal typetemplateid, out Partner partner)
         {
-            partnerId = null;
-            var entity = context.PARTINT_NOTIFICATIONS.FirstOrDefault(x => x.TYPETEMPLATEID == typetemplateid);
-            if (entity != null)
+            partner = null;
+            var entity = context.PARTINT_NOTIFICATIONS.Include(x => x.PARTINT_PARTNER).Where(x => x.TYPETEMPLATEID == typetemplateid).Select(x => x.PARTINT_PARTNER).ToList();
+            if (entity == null || !entity.Any()) return false;
+            if (entity.Count > 1)
             {
-                partnerId = entity.PARTNERID.ToInt();
-                return true;
+                log.Warn($"More than one partner is associated with the notification type template (Type Template ID: {typetemplateid}).");
+                return false;
             }
-            return false;
+            partner = Map(entity[0]);
+            return true;
         }
 
         public bool ValidatePartnership(int userId, int companyId, out IList<string> errorMessages)

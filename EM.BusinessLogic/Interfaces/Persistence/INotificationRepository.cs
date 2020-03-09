@@ -10,7 +10,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface INotificationRepository
     {
-        ISaveResult QueueNotifications(List<int> equityHolderIds, int typeTemplateId, bool isManual, DateTime? sendAfter);
+        ISaveResult QueueNotifications(IEnumerable<decimal> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter);
+        ISaveResult QueueNotifications(IEnumerable<int> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter);
         ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter);
         Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(int queueId);
         void LogEmailProviderAcceptance(int queueId);

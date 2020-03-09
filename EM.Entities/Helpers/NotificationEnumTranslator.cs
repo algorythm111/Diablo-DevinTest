@@ -44,36 +44,67 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate NotificationTrackingState enum to code.");
         }
 
-        public NotificationTypeCode TranslateNotificationTypeCode(string notificationCode)
+        public NotificationTypeCode TranslateNotificationTypeCode(string code)
         {
-            string trimmedNotificationCode = notificationCode.ToUpper().Trim(); 
-            if (trimmedNotificationCode == "ONBOARDING") return NotificationTypeCode.OnBoardingIntro;
-            if (trimmedNotificationCode == "ONBOARDINGTWOFACTORAUTH") return NotificationTypeCode.OnBoardingTwoFactorAuth;
-            throw  new ArgumentException("Cannot translate" + notificationCode + "to notification type code enum");
-        }
-
-        public string TranslateNotificationTypeCode(NotificationTypeCode typeCode)
-        {
-            if (typeCode == NotificationTypeCode.OnBoardingIntro) return "OnBoardingIntro";
-            if (typeCode == NotificationTypeCode.OnBoardingTwoFactorAuth) return "OnBoardingTwoFactorAuth";
-            throw new ArgumentException("Cannot translate " + typeCode + "to notification type code string");
-        }
-
-        public NotificationGroupCode TranslateNotificationGroupCode(string notificationCode)
-        {
-            if (!string.IsNullOrWhiteSpace(notificationCode))
+            if (!string.IsNullOrWhiteSpace(code))
             {
-                string trimmedNotificationCode = notificationCode.Trim();
-                var type = typeof(NotificationGroupCode);
-                foreach (var code in Enum.GetValues(type).OfType<NotificationGroupCode>())
+                string trimmedNotificationCode = code.Trim();
+                var type = typeof(NotificationTypeCode);
+                foreach (var enumValue in Enum.GetValues(type).OfType<NotificationTypeCode>())
                 {
-                    if (Enum.GetName(type, code).Equals(trimmedNotificationCode, StringComparison.InvariantCultureIgnoreCase))
+                    if (Enum.GetName(type, enumValue).Equals(trimmedNotificationCode, StringComparison.InvariantCultureIgnoreCase))
                     {
-                        return code;
+                        return enumValue;
                     }
                 }
             }
-            throw new ArgumentException($"Cannot translate {notificationCode ?? "null"} to notification group code enumeration");
+            throw new ArgumentException($"Cannot translate {code ?? "null"} to notification type code enumeration");
+        }
+
+        public bool TryTranslateNotificationTypeCode(string code, out NotificationTypeCode? notificationTypeCode)
+        {
+            notificationTypeCode = null;
+            if (!string.IsNullOrWhiteSpace(code))
+            {
+                string trimmedtypeCode = code.Trim();
+                var type = typeof(NotificationTypeCode);
+                foreach (var enumValue in Enum.GetValues(type).OfType<NotificationTypeCode>())
+                {
+                    if (Enum.GetName(type, enumValue).Equals(trimmedtypeCode, StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        notificationTypeCode = enumValue;
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        public string TranslateNotificationTypeCode(NotificationTypeCode notificationTypeCode)
+        {
+            var type = typeof(NotificationTypeCode);
+            if (!Enum.IsDefined(type, notificationTypeCode))
+            {
+                throw new ArgumentException($"Enumeration value is not defined (Type: {type.Name}, Integer Value: {(int)notificationTypeCode})", nameof(notificationTypeCode));
+            }
+            return Enum.GetName(type, notificationTypeCode);
+        }
+
+        public NotificationGroupCode TranslateNotificationGroupCode(string code)
+        {
+            if (!string.IsNullOrWhiteSpace(code))
+            {
+                string trimmedNotificationCode = code.Trim();
+                var type = typeof(NotificationGroupCode);
+                foreach (var enumValue in Enum.GetValues(type).OfType<NotificationGroupCode>())
+                {
+                    if (Enum.GetName(type, enumValue).Equals(trimmedNotificationCode, StringComparison.InvariantCultureIgnoreCase))
+                    {
+                        return enumValue;
+                    }
+                }
+            }
+            throw new ArgumentException($"Cannot translate {code ?? "null"} to notification group code enumeration");
         }
 
         public string TranslateNotificationGroupCode(NotificationGroupCode typeCode)
