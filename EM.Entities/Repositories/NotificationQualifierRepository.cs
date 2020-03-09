@@ -1,0 +1,74 @@
+﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Notifications.Enums;
+using EM.BusinessLogic.PartnerIntegration;
+using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Helpers;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace EM.Entities.Repositories
+{
+    public class NotificationQualifierRepository : SessionInfoRepository, INotificationQualifierRepository
+    {
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly NotificationEnumTranslator _notificationEnumTranslator;
+        private readonly INotificationQualifierDal _notificationQualifierDal;
+
+        public NotificationQualifierRepository(IOracleContext databaseContext, INotificationQualifierDal notificationQualifierDal, NotificationEnumTranslator notificationEnumTranslator) : base(databaseContext)
+        {
+            _notificationQualifierDal = notificationQualifierDal;
+            _notificationEnumTranslator = notificationEnumTranslator;
+        }
+
+        public IEnumerable<decimal> GetQualifiedEquityHolderIds(decimal companyId, decimal typeTemplateId, Partner partner = null)
+        {
+            var typeCodeString = _notificationQualifierDal.GetNotificationTypeTemplateTypeCode(typeTemplateId);
+
+            if (!_notificationEnumTranslator.TryTranslateNotificationTypeCode(typeCodeString, out NotificationTypeCode? notificationTypeCode))
+            {
+                Log.Warn($"Unable to determine the notification type code for type template ID {typeTemplateId}. Results will be empty.");
+                return Enumerable.Empty<decimal>();
+            }
+            switch (notificationTypeCode.Value)
+            {
+                case NotificationTypeCode.OnBoardingIntro:
+                    return GetQualifiedEquityHolderIds_OnBoardingIntro(companyId, typeTemplateId, partner);
+                default:
+                    Log.Warn($"Qualifier not defined (Notification Type Code: {Enum.GetName(notificationTypeCode.Value.GetType(), notificationTypeCode.Value)} ({(int)notificationTypeCode})).");
+                    return Enumerable.Empty<decimal>();
+            }
+        }
+
+        private IEnumerable<decimal> GetQualifiedEquityHolderIds_OnBoardingIntro(decimal companyId, decimal typeTemplateId, Partner partner)
+        {
+            if (partner != null)
+            {
+                var failedId =_notificationQualifierDal.GetNotificationQueueSateId(_notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed));
+                
+                //all qualifying equity holders which belong to current company in loop
+                var qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidParticipants(companyId, _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro));
+
+                //pick items that are already in queue which haven't failed in state
+                var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId);
+
+                //list of qualifying items that aren't already added to the queue
+                var equityHoldersIds = qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList);
+
+                //check additional criteria - if participant advisor for broker in context exists, no account number should exist : Task 41659
+                foreach (var equityHolderId in equityHoldersIds.Distinct())
+                {
+                    var accountNumber = _notificationQualifierDal.GetParticipantAdvisorAccountNumber(equityHolderId, partner.CompanyId);
+                    if (accountNumber == null)
+                    {
+                        yield return equityHolderId;
+                    }
+                }
+            }
+            else
+            {
+                Log.Warn($"Partner is required to qualify equity holders for the {nameof(NotificationTypeCode.OnBoardingIntro)} template type. Results will be empty.");
+            }
+        }
+    }
+}

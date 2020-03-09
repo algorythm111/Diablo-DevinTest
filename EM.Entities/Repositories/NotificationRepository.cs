@@ -7,8 +7,10 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Notifications.TypeCodeData;
+using EM.BusinessLogic.PartnerIntegration;
 using EM.BusinessLogic.TokenStore;
 using EM.BusinessLogic.TokenStore.Enums;
+using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using EM.Entities.Notifications;
 using EM.Entities.PartnerIntegration;
@@ -33,36 +35,56 @@ namespace EM.Entities.Repositories
         private readonly ICompanyRepository _companyRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly INotificationDal _notificationDal;
+        private readonly INotificationQualifierRepository _notificationQualifierRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly ISendgrid _sendgrid;
         private readonly ITokenStoreRepository _tokenStore;
-        private readonly IBrokerRepository _brokerRepository;
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-        public NotificationRepository(IOracleContext databaseContext, ISendgrid sendgrid, ITokenStoreRepository tokenStore,
+        public NotificationRepository(IOracleContext databaseContext, INotificationDal notificationDal, ISendgrid sendgrid, ITokenStoreRepository tokenStore,
             IEquityHolderRepository equityHolderRepository, ICompanyRepository companyRepository, IFeatureRepository featureRepository,
-            IPartnerIntegrationRepository partnerIntegrationRepository, IBrokerRepository brokerRepository)
+            IPartnerIntegrationRepository partnerIntegrationRepository, INotificationQualifierRepository notificationQualifierRepository)
             : base(databaseContext)
         {
             _companyRepository = companyRepository;
             _equityHolderRepository = equityHolderRepository;
             _featureRepository = featureRepository;
+            _notificationDal = notificationDal;
+            _notificationQualifierRepository = notificationQualifierRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _sendgrid = sendgrid;
             _tokenStore = tokenStore;
-            _brokerRepository = brokerRepository;
         }
 
-        public ISaveResult QueueNotifications(List<int> equityHolderIds, int typeTemplateId, bool isManual, DateTime? sendAfter)
+        public ISaveResult QueueNotifications(IEnumerable<decimal> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
         {
             var result = new SaveResult();
             try
             {
-                List<int> queueIds = new List<int>();
-                foreach (int equityHolderId in equityHolderIds)
+                foreach (var equityHolderId in equityHolderIds)
+                {
+                    QueueNewNotification(typeTemplateId, equityHolderId, NotificationQueueState.Queued, null, isManual, sendAfter);
+                }
+
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to queue notifications", ex);
+                result.AddError("Unable to queue notifications");
+            }
+            return result;
+        }
+
+        public ISaveResult QueueNotifications(IEnumerable<int> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
+        {
+            var result = new SaveResult();
+            try
+            {
+                foreach (var equityHolderId in equityHolderIds)
                 {
                     int queueId = QueueNewNotification(typeTemplateId, equityHolderId, NotificationQueueState.Queued, null, isManual, sendAfter);
-                    queueIds.Add(queueId);
                 }
 
                 result.RecordsChanged = context.SaveChanges();
@@ -167,7 +189,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        private int QueueNewNotification(int typeTemplateId, int equityHolderId, NotificationQueueState queueState, NotificationTrackingState? trackingState, bool isManual, DateTime? sendAfter)
+        private int QueueNewNotification(decimal typeTemplateId, decimal equityHolderId, NotificationQueueState queueState, NotificationTrackingState? trackingState, bool isManual, DateTime? sendAfter)
         {
             var queuestatus = context.NOTIFICATION_QUEUE_STATES.FirstOrDefault(x => x.QUEUESTATECODE == queueState.ToString());
 
@@ -410,6 +432,7 @@ namespace EM.Entities.Repositories
 
                 var entity = context.NOTIFICATION_QUEUE
                     .Include(n => n.EMS_EQUITYHOLDER)
+                    .Include(n => n.EMS_EQUITYHOLDER.BS__EMS_COMPANY)
                     .Include(n => n.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE)
                     .FirstOrDefault(n => n.QUEUEID == queueId);
 
@@ -419,16 +442,17 @@ namespace EM.Entities.Repositories
                     && entity.NOTIFICATION_TYPE_TEMPLATE != null
                     && entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE != null
                     && entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE != null
-                    && entity.EMS_EQUITYHOLDER.COMPANYID.HasValue
+                    && entity.EMS_EQUITYHOLDER.BS__EMS_COMPANY != null
                     && (entity.QUEUESTATEID == notificationQueueStateIdReady || entity.QUEUESTATEID == notificationQueueStateIdImmediate))
                 {
                     var companyId = entity.EMS_EQUITYHOLDER.COMPANYID.Value.ToInt();
-                    int? partnerId;
-                    if (IsFeatureEnabled(entity.TYPETEMPLATEID, entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE?.NOTIFICATION_GROUP?.FEATUREID, companyId, out partnerId))
+                    Partner partner;
+                    if (IsFeatureEnabled(entity.TYPETEMPLATEID, entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE?.NOTIFICATION_GROUP?.FEATUREID,
+                        entity.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, entity.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER, out partner))
                     {
-                        if (partnerId.HasValue)
+                        if (partner != null)
                         {
-                            var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId.Value);
+                            var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.Id);
                             var emailSenderBccAddress = partnerDictionary.TryGetValue("OB_NotifBccEmail", out string bcc) ? bcc : null;
                             if (!string.IsNullOrWhiteSpace(emailSenderBccAddress))
                             {
@@ -505,129 +529,82 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                //setup translator
-                var translator = new NotificationEnumTranslator();
-                var featureTranslator = new FeatureCodeEnumTranslator();
-                string notificationQueueStateFailedString = translator.TranslateNotificationQueueState(NotificationQueueState.Failed).ToUpper();
-                //TODO: when and if there are more typecodes to be processed, pass in as a parameter
-                string notificationTypeCode = translator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro);
-
-                decimal notificationQueueStateFailedId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateFailedString).FirstOrDefault().QUEUESTATEID;
-
-                //all companies for which notifications are enabled
-                IQueryable<NOTIFICATION_AUTOMATION> entities = context.NOTIFICATION_AUTOMATIONS
-                    .Include(n => n.NOTIFICATION_SCHEDULE)
-                    .Include(n => n.NOTIFICATION_TYPE_TEMPLATE).Where(n => n.ENABLED == "Y");
-
-                foreach (NOTIFICATION_AUTOMATION entity in entities)
+                foreach (var (companyId, partner, typeTemplateId, sendAfter) in GetValidAutomations())
                 {
-
-                    var brokerRelation = _brokerRepository.GetBrokerRelation(entity.COMPANYID.ToInt());
-                    var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
-
-                    //if there is a broker associated with company, only then eligible for activation emails 
-                    if (brokerId.HasValue)
+                    try
                     {
-                        IsFeatureEnabledResult featureEnabledResult = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, entity.COMPANYID.ToInt());
-
-                        if (featureEnabledResult.Enabled == true)
-                        {
-                            int? partnerId = null;
-                            //If feature is a partner feature then the fix broker should be the same as the partner
-                            if (featureEnabledResult.IsPartnerFeature)
-                            {
-                                partnerId = context.PARTINT_PARTNERS.FirstOrDefault(x => x.COMPANYID == brokerId.Value)?.PARTNERID.ToInt();
-
-                                if (!partnerId.HasValue || !featureEnabledResult.PartnerIds.Contains(partnerId.Value))
-                                {
-                                    continue;
-                                }
-                            }
-
-                            ICollection<NOTIFICATION_SCHEDULE> notificationSchedules = entity.NOTIFICATION_SCHEDULE;
-                            List<DateTime> nextRunTimesForCurrentAutomationSchedules = new List<DateTime>();
-
-                            if (notificationSchedules.Any())
-                            {
-                                foreach (NOTIFICATION_SCHEDULE notificationSchedule in notificationSchedules)
-                                {
-                                    DateTime nextRunTimeForScheduleid = GetNextRunTimeOfSchedule(notificationSchedule.SCHEDULEID.ToInt());
-
-                                    //Assuming all next runtimes are in the future
-                                    nextRunTimesForCurrentAutomationSchedules.Add(nextRunTimeForScheduleid);
-                                }
-                            }
-                            else
-                            {
-                                var partnerNotification = context.PARTINT_NOTIFICATIONS.Where(n => n.PARTNERID == partnerId && n.TYPETEMPLATEID == entity.TYPETEMPLATEID).FirstOrDefault();
-
-                                if (partnerNotification != null)
-                                {
-                                    foreach (PARTINT_NOTIFICATION_SCHEDULE partnerNotificationSchedule in partnerNotification.PARTINT_NOTIFICATION_SCHEDULE)
-                                    {
-                                        DateTime nextRunTimeForScheduleid = GetNextRunTimeOfSchedule(partnerNotificationSchedule.SCHEDULEID.ToInt());
-
-                                        //Assuming all next runtimes are in the future
-                                        nextRunTimesForCurrentAutomationSchedules.Add(nextRunTimeForScheduleid);
-                                    }
-                                }
-                            }
-
-                            if (!nextRunTimesForCurrentAutomationSchedules.Any())
-                            {
-                                log.Error("Hangfire: company is set for notification automation, but no schedule attached: " + entity.COMPANYID);
-                                continue;
-                            }
-                            //earliest next run time in the list of schedules for the particular automation
-                            DateTime nextRunTimeForAutomation = nextRunTimesForCurrentAutomationSchedules.OrderBy(n => n).First();
-
-                            //all qualifying equity holders which belong to current company in loop
-                            List<int> qualifyingEquityHolderIds = context.Database.SqlQuery<Onboarding>(
-                                @"begin pkg_notification.sp_get_valid_participants(in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
-                                new object[] {
-                            new OracleParameter("COMPANYID", entity.COMPANYID),
-                            new OracleParameter("ROLEID",    null),
-                            new OracleParameter("TYPECODE",  notificationTypeCode),
-                            new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).Select(o => o.equityholderid).ToList();
-
-                            //pick items that are already in queue whichhaven't failed in state
-                            List<int> equityHoldersIdsAlreadySentList = context.NOTIFICATION_QUEUE
-                                .Where(n => n.TYPETEMPLATEID == entity.TYPETEMPLATEID && n.QUEUESTATEID != notificationQueueStateFailedId).Select(n => (int)n.EQUITYHOLDERID).ToList();
-
-                            //list of qualifying items that aren't already added to the queue
-                            List<int> equityHoldersIds = qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList).ToList();
-
-                            List<int> equityHolderIdsToQueue = new List<int>();
-
-                            //check additional criteria - if participant advisor for broker in context exists, no account number should exist : Task 41659
-                            foreach (int equityHolderId in equityHoldersIds)
-                            {
-                                var participantAdvisor = context.EMS_PARTICIPANT_ADVISORS.Where(p => p.EQUITYHOLDERID == equityHolderId && p.BROKERID == brokerId).FirstOrDefault();
-                                if (participantAdvisor == null || participantAdvisor.ACCOUNTNUMBER == null)
-                                {
-                                    equityHolderIdsToQueue.Add(equityHolderId);
-                                }
-                            }
-
-                            //queue these notifications to be sent out
-                            QueueNotifications(equityHolderIdsToQueue, entity.TYPETEMPLATEID.ToInt(), false, nextRunTimeForAutomation);
-                        }
-                        else
-                        {
-                            log.Warn("feature is disabled for notification automationid: " + entity.NOTIFICATIONAUTOMATIONID);
-                        }
+                        var equityHolderIds = _notificationQualifierRepository.GetQualifiedEquityHolderIds(companyId, typeTemplateId, partner);
+                        QueueNotifications(equityHolderIds, typeTemplateId, false, sendAfter);
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        log.Warn("Brokerid is null for notification automationid: " + entity.NOTIFICATIONAUTOMATIONID);
+                        log.Error($"Hangfire: Unable to queue notification items (Company ID: {companyId}, Type Template ID: {typeTemplateId})", ex);
                     }
                 }
             }
             catch (Exception ex)
             {
-                log.Error("Hangfire: Unable to queue notification items ", ex);
+                log.Error("Hangfire: Unable to queue notification items", ex);
             }
+        }
 
+        private IEnumerable<(decimal companyId, Partner partner, decimal typeTemplateId, DateTime sendAfter)> GetValidAutomations()
+        {
+            DateTime? nextRunTime;
+            var nextRunTimeCache = new Dictionary<decimal, DateTime?>();
+            Partner partner;
+            var partnerScheduleIdCache = new Dictionary<int, IDictionary<decimal, IEnumerable<decimal>>>();
+            IEnumerable<decimal> scheduleIds;
+
+            foreach (var entity in _notificationDal.GetNotificationAutomationEnabled())
+            {
+                partner = null;
+                if (!IsFeatureEnabled(entity.TYPETEMPLATEID, entity.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE?.NOTIFICATION_GROUP?.FEATUREID, entity.COMPANYID, entity.BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER, out partner))
+                {
+                    log.Warn($"Feature is disabled. Notification automation skipped (Notification Automation ID: {entity.NOTIFICATIONAUTOMATIONID}).");
+                    continue;
+                }
+
+                scheduleIds = Enumerable.Empty<decimal>();
+                if (entity.NOTIFICATION_SCHEDULE != null && entity.NOTIFICATION_SCHEDULE.Any())
+                {
+                    scheduleIds = entity.NOTIFICATION_SCHEDULE.Select(x => x.SCHEDULEID);
+                }
+                else if (partner != null)
+                {
+                    if (!partnerScheduleIdCache.ContainsKey(partner.Id))
+                    {
+                        //Cache the list of schedule IDs for each partner notification type template ID.
+                        //Prevents unnecessary calls to the database.  The total number of schedule IDs for a partner should be relatively small.
+                        partnerScheduleIdCache.Add(partner.Id, _notificationDal.GetPartnerNotificationSchedulesIdsForTypeTemplateIds(partner.Id));
+                    }
+                    if (partnerScheduleIdCache[partner.Id].ContainsKey(entity.TYPETEMPLATEID))
+                    {
+                        scheduleIds = partnerScheduleIdCache[partner.Id][entity.TYPETEMPLATEID];
+                    }
+                }
+
+                nextRunTime = null;
+                foreach (var scheduleId in scheduleIds)
+                {
+                    if (!nextRunTimeCache.ContainsKey(scheduleId))
+                    {
+                        //Cache the next runtime for the schedule ID to prevent unnecessary calls to the DB.
+                        nextRunTimeCache.Add(scheduleId, _notificationDal.FEmsGetScheduledTime_FirstOrDefault(scheduleId));
+                    }
+                    if (!nextRunTime.HasValue || nextRunTime.Value > nextRunTimeCache[scheduleId])
+                    {
+                        nextRunTime = nextRunTimeCache[scheduleId];
+                    }
+                }
+                if (!nextRunTime.HasValue)
+                {
+                    log.Warn($"Next run time not found. Notification automation skipped (Notification Automation ID: {entity.NOTIFICATIONAUTOMATIONID}).");
+                    continue;
+                }
+
+                yield return (entity.COMPANYID, partner, entity.TYPETEMPLATEID, nextRunTime.Value);
+            }
         }
 
         public bool IsParticipantOnboardingEligible(int companyId, int equityHolderId, int? brokerId, out string message)
@@ -719,57 +696,45 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        private DateTime GetNextRunTimeOfSchedule(int scheduleId)
+        private bool IsFeatureEnabled(decimal typeTemplateId, decimal? featureId, decimal companyId, decimal? dedicatedFixBrokerId, out Partner partner)
         {
-            try
-            {
-                var nextRunTime = context.Database.SqlQuery<DateTime?>("select f_ems_get_scheduled_time(:scheduleId ,sysdate ,'S') from dual", scheduleId)
-                    .FirstOrDefault();
-
-                if (!nextRunTime.HasValue)
-                {
-                    throw new NullReferenceException();
-                }
-
-                return nextRunTime.Value;
-            }
-            catch (Exception ex)
-            {
-                log.Error("Hangfire: Unable to find next runtime of schedule for schedule Id " + scheduleId, ex);
-                throw new NullReferenceException();
-            }
-        }
-
-        private bool IsFeatureEnabled(decimal typeTemplateId, decimal? featureId, int companyId, out int? partnerId)
-        {
-            partnerId = null;
-            var isPartnerTemplate = _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplateId.ToInt(), out partnerId);
+            var isPartnerTemplate = _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplateId, out partner);
             if (featureId.HasValue)
             {
-                var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureId.Value.ToInt(), companyId);
+                var isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureId.Value, companyId.ToInt());
                 bool isFeatureEnabled = isFeatureEnabledResult != null &&
                     isFeatureEnabledResult.Feature != null &&
                     isFeatureEnabledResult.Enabled;
 
                 if (!isFeatureEnabled)
                 {
-                    log.WarnFormat("Feature not enabled for company (Feature ID: {0}, Company ID: {1}).",
-                        isFeatureEnabledResult.Feature.Id, companyId);
+                    log.Warn($"Feature not enabled for company (Feature ID: {isFeatureEnabledResult.Feature.Id}, Company ID: {companyId}).");
                     return false;
                 }
                 if (isFeatureEnabledResult.IsPartnerFeature)
                 {
                     if (!isPartnerTemplate)
                     {
-                        log.WarnFormat("Feature is a partner feature but the notification type template is not associated to a partner (Feature ID: {0}, Type Template ID: {1}, Company ID: {2}).",
-                           isFeatureEnabledResult.Feature.Id, typeTemplateId, companyId);
+                        log.Warn($"Feature is a partner feature but the notification type template is not associated to a partner (Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
                         return false;
                     }
-                    if (!isFeatureEnabledResult.PartnerIds.Contains(partnerId.Value))
+                    if (!isFeatureEnabledResult.PartnerIds.Contains(partner.Id))
                     {
-                        log.WarnFormat("The partner associated to the notification type template is not associated to the feature (Partner ID: {0}, Feature ID: {1}, Type Template ID: {2}, Company ID: {3}).",
-                           partnerId.Value, isFeatureEnabledResult.Feature.Id, typeTemplateId, companyId);
+                        log.Warn($"The partner associated to the notification type template is not associated to the feature (Partner ID: {partner.Id}, Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
                         return false;
+                    }
+                    if (isFeatureEnabledResult.Feature.RequiresDedicatedFixBroker)
+                    {
+                        if (!dedicatedFixBrokerId.HasValue)
+                        {
+                            log.Warn($"Company has no dedicated FIX broker configured which is required by the feature (Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
+                            return false;
+                        }
+                        if (dedicatedFixBrokerId.Value != partner.CompanyId)
+                        {
+                            log.Warn($"Company's configured dedicated FIX broker does not match the partner (Partner ID: {partner.Id}, Feature ID: {isFeatureEnabledResult.Feature.Id}, Type Template ID: {typeTemplateId}, Company ID: {companyId}).");
+                            return false;
+                        }
                     }
                 }
             }

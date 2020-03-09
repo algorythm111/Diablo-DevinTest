@@ -293,6 +293,11 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="DataAccess\BaseDal.cs" />
+    <Compile Include="DataAccess\Interfaces\INotificationDal.cs" />
+    <Compile Include="DataAccess\Interfaces\INotificationQualifierDal.cs" />
+    <Compile Include="DataAccess\NotificationDal.cs" />
+    <Compile Include="DataAccess\NotificationQualifierDal.cs" />
     <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration.cs" />
     <Compile Include="Equityholders\EMS_OPTIONEE_USER_CODES.cs" />
@@ -864,6 +869,7 @@
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManager.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManagerFactory.cs" />
+    <Compile Include="Repositories\NotificationQualifierRepository.cs" />
     <Compile Include="Repositories\OrderRepository.cs" />
     <Compile Include="Repositories\SeedCapitalPaymentsRepository.cs" />
     <Compile Include="Repositories\FeatureRepository.cs" />
