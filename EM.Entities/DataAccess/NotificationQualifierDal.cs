@@ -1,19 +1,20 @@
-﻿using EM.Entities.DataAccess.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Data.Entity;
-using EM.BusinessLogic.Notifications.TypeCodeData;
+﻿using EM.BusinessLogic.Notifications.TypeCodeData;
+using EM.Entities.DataAccess.Interfaces;
 using Oracle.ManagedDataAccess.Client;
+using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity;
+using System.Linq;
 
 namespace EM.Entities.DataAccess
 {
-    public class NotificationQualifierDal : BaseDal, INotificationQualifierDal
+    public class NotificationQualifierDal : INotificationQualifierDal
     {
-        public NotificationQualifierDal(IOracleContext context) : base(context) { }
+        private readonly IOracleContext _context;
+        public NotificationQualifierDal(IOracleContext context)
+        {
+            _context = context;
+        }
 
         public IEnumerable<decimal> GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(decimal typeTemplateId, decimal queueStateId)
         {

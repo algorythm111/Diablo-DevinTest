@@ -1,20 +1,20 @@
 ﻿using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Notifications;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Data.Entity;
-using EM.BusinessLogic.Notifications.TypeCodeData;
-using Oracle.ManagedDataAccess.Client;
 using System.Data;
-using EM.Entities.Notifications;
+using System.Data.Entity;
+using System.Linq;
 
 namespace EM.Entities.DataAccess
 {
-    public class NotificationDal : BaseDal, INotificationDal
+    public class NotificationDal : INotificationDal
     {
-        public NotificationDal(IOracleContext context) : base(context) { }
+        private readonly IOracleContext _context;
+        public NotificationDal(IOracleContext context)
+        {
+            _context = context;
+        }
 
         public virtual IEnumerable<NOTIFICATION_AUTOMATION> GetNotificationAutomationEnabled()
         {
