@@ -2570,12 +2570,12 @@ namespace EM.Entities.Repositories
                 lotDetails.grantNumber,
                 lotDetails.awardNumber);
 
-            if (lotDetails.brokerId.HasValue && lotDetails.equityHolderId.HasValue)
-            {
-                lotDetails.tdaaccount = this.GetAccountNumberAndAdvisorId(
-                    (int)lotDetails.brokerId.Value, lotDetails.equityHolderId.Value)
-                    .AccountNumber;
-            }
+            //if (lotDetails.brokerId.HasValue && lotDetails.equityHolderId.HasValue)
+            //{
+            //    lotDetails.tdaaccount = Convert.ToBase64String(Encoding.UTF8.GetBytes(this.GetAccountNumberAndAdvisorId(
+            //        (int)lotDetails.brokerId.Value, lotDetails.equityHolderId.Value)
+            //        .AccountNumber));
+            //}
 
             var sum = CategorizeLSTransactionShares(lotDetails.transactions.ToList());
             lotDetails.sharessold = sum.Sold;
