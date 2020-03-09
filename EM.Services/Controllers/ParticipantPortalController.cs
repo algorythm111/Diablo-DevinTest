@@ -232,5 +232,20 @@ namespace EM.Services.Controllers
             var orderSettingsDto = Mapper.Map<LongSharesOrderSettingsDto>(result.BrokerOrderSettings);
             return Ok(new LongShareOrdersApiResponse { Orders = orderDtos, OrderSettings = orderSettingsDto });
         }
+
+        /// <summary>
+        /// Return TDA real time quote for a company
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("realtimetdaquote")]
+        [ResponseType(typeof(double))]
+        public IHttpActionResult GetRealTimeTdaQuote()
+        {
+            var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            var equityHolderId = SessionVars.EquityHolderID > 0 ? SessionVars.EquityHolderID : SessionVars.ProxyEquityHolderID;
+            var lastPrice = _longSharesRepository.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId).lastPrice;
+            return Ok(lastPrice);
+        }
     }
 }

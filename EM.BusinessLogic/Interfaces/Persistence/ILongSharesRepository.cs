@@ -41,5 +41,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleID, int proxyEquityHolderID);
         void ProcessImportedLots();
         string GetTickerSymbol(int companyId);
+        (double lastPrice, string ticker) GetCurrentMarketPriceTdaQuote(int companyId, int equityHolderId, int? brokerId = null);
     }
 }
