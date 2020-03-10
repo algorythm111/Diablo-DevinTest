@@ -1444,7 +1444,7 @@ var ComputedColumnWindow = function (ctrls) {
         // Expression text area
         var textArea = $(".ui-dform-textarea");
         if (textArea.parents("#frmComputeColumns").length === 1) {
-            AutoCompleteCC(textArea);
+            initExpressionTextArea(textArea);
         }
 
         $(".columnbox").off('select').on('select', function (event) {
@@ -1702,20 +1702,17 @@ var ComputedColumnWindow = function (ctrls) {
      * @param {JQuery<HTMLElement>} textArea A TextArea element
      * @param {{name:string, value:string}[]} source Autocomplete list
      */
-    var AutoCompleteCC = function (textArea) {
+    var initExpressionTextArea = function (textArea) {
         autocompleteSource = autocompleteSource || getExpressionAutocompleteSource();
 
         /**@type {string} */
         var filterString = '';
 
         /**@type {number} */
-        var pos = '';
+        var insertPosition;
 
-        /**@type {string} */
-        var curstrg = '';
-
-        /**@type {string} */
-        var lastKeyPressed;
+        /**@type {number} */
+        var cursorPosition;
 
         textArea.jqxTextArea({
             placeHolder: "Enter your expression",
@@ -1724,92 +1721,40 @@ var ComputedColumnWindow = function (ctrls) {
             displayMember: 'name',
             items: 100,
             valueMember: 'value',
-            source: autocompleteSource, // As of jqxTextArea 6.0.6, source must be an instance of Array
             searchMode: 'startswithignorecase',
             renderer: function (itemValue, inputValue) {
-                var txtvalue = inputValue;
-                var trimStr = txtvalue.substring(0, pos - filterString.length);
-                txtvalue = trimStr + itemValue + txtvalue.substring(pos, txtvalue.length);
-                curstrg = '';
-                return txtvalue;
-            }
-        });
+                var left = inputValue.substring(0, cursorPosition - filterString.length);
+                var right = inputValue.substring(cursorPosition, inputValue.length);
+                insertPosition = left.length + itemValue.length;
 
-        textArea.on('input', function (event) {
+                return left + itemValue + right;
+            },
+            source: function (query, response) {
+                var chars = "])& \"\n";
 
-            if (!event) /* For IE. */ {
-                event = window.event;
-            }
-            var currChar = event.originalEvent.data;
+                cursorPosition = textArea.getCursorPosition();
+                filterString = query.substr(0, cursorPosition);
 
-            if (typeof currChar === 'undefined') {
-                currChar = lastKeyPressed;
-            }
-
-            pos = textArea.getCursorPosition();
-            if (currChar !== null) {
-                curstrg += currChar;
-            }
-
-            if (curstrg.lastIndexOf('(') !== -1) {
-                curstrg = curstrg.substr(curstrg.lastIndexOf('(') + 1, pos - 2);
-            }
-            if (curstrg.lastIndexOf(')') !== -1) {
-                if (curstrg.lastIndexOf(')') === curstrg.length - 1) {
-                    curstrg = curstrg.replace(')', '');
-                }
-            }
-            if (currChar !== null) {
-                filterString = curstrg;
-            } else {
-                filterString = ' ';
-            }
-            if (event.originalEvent.inputType === 'deleteContentBackward') {
-                const start = textArea.selectionStart - 1;
-                if (currChar === null) {
-                    curstrg = curstrg.substring(0, curstrg.length - 1);
-                    if (curstrg === '') {
-                        filterString = ' ';
-                    } else {
-                        filterString = curstrg;
+                for (var i = cursorPosition; i > 0; i--) {
+                    var c = filterString.charAt(i - 1);
+                    if (chars.indexOf(c) > -1) {
+                        filterString = filterString.substr(i);
+                        break;
                     }
                 }
-            }
-            var regex = /^[0-9-+()]*$/;
-            var isValid = regex.test(curstrg);
-            if (isValid) {
-                filterString = ' ';
-                curstrg = '';
-            }
-            if (currChar === '[') {
-                filterString = '[';
-                curstrg = '[';
-            } else if (currChar === ' ') {
-                filterString = ' ';
-                curstrg = '';
-            }
 
-            textArea.jqxTextArea({
-                source: function (query, response) {
+                if (filterString) {
                     textArea.jqxTextArea({ query: filterString });
+
+                    // As of jqxTextArea 6.0.6, source must be an instance of Array
                     response(autocompleteSource);
                 }
-            });
+            }
         });
 
-        textArea.on('keydown', function (event) {
-            lastKeyPressed = String.fromCharCode(event.key);
-            var key = event.keyCode || event.charCode;
-
-            // Delete
-            if (key === 46) {
-                filterString = '';
-                curstrg = '';
-            }
-
-            // Enter
-            if (key === 13) {
-                curstrg = '';
+        textArea.on('select', function (event) {
+            if (event.args) {
+                textArea[0].setSelectionRange(insertPosition, insertPosition);
             }
         });
 
