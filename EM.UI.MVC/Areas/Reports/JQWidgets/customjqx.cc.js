@@ -1302,6 +1302,8 @@ var ComputedColumnWindow = function (ctrls) {
             cc_drpCategory.jqxDropDownList('selectIndex', 0);
             cc_drpFunctions.jqxDropDownList('selectIndex', 0);
         }
+
+        frmCC_post.jqxValidator('hide');
     });
 
     newComputedColumn.on('moving close', function (event) {
@@ -1646,6 +1648,11 @@ var ComputedColumnWindow = function (ctrls) {
                 var lowerBound = cc_com_between_txtlower.val();
                 var upperBound = cc_com_between_txtupper.val();
 
+                if (!lowerBound || !upperBound) {
+                    // empty values will be handled by 'required' rule
+                    return true; 
+                }
+
                 switch (cc_com_between_txtlower.attr('type')) {
                     case 'number':
                         return parseFloat(lowerBound) <= parseFloat(upperBound);
@@ -1661,37 +1668,37 @@ var ComputedColumnWindow = function (ctrls) {
             var lowerBoundRule = {
                 input: '#cc_com_between_txtlower',
                 message: 'Lower bound should be not greater than upper bound',
-                action: 'keyup, valuechanged, blur, change',
+                action: '',
                 rule: ruleFunc
             };
 
             var upperBoundRule = {
                 input: '#cc_com_between_txtupper',
                 message: 'Upper bound should be not less than lower bound',
-                action: 'keyup, valuechanged, blur, change',
+                action: '',
                 rule: ruleFunc
             };
 
             rules.push(lowerBoundRule);
             rules.push(upperBoundRule);
-        } else {
-            var inputs = $(".ui-dform-text");
-            if (inputs.parents("#frmComputeColumns").length === 1 && inputs.length) {
-                inputs.each(function (i, e) {
-                    var rule = {
-                        input: $(e),
-                        message: 'Field is mandatory',
-                        action: 'keyup, blur',
-                        rule: 'required'
-                    };
+        }
 
-                    rules.push(rule);
-                });
+        var inputs = $(".ui-dform-text");
+        if (inputs.parents("#frmComputeColumns").length === 1 && inputs.length) {
+            inputs.each(function (i, e) {
+                var rule = {
+                    input: $(e),
+                    message: 'Field is required',
+                    action: 'input, blur',
+                    rule: 'required'
+                };
 
-                inputs.on('focus', function (event) {
-                    frmCC_post.jqxValidator('hideHint', $(event.target));
-                });
-            }
+                rules.push(rule);
+            });
+
+            inputs.on('focus', function (event) {
+                frmCC_post.jqxValidator('hideHint', $(event.target));
+            });
         }
 
         return rules;
