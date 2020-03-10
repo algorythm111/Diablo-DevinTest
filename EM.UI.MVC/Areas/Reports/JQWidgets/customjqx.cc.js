@@ -5,8 +5,31 @@
  */
 var ComputedColumnWindow = function (ctrls) {
 
-    /**@type {ComputedCategoryDefinition[]} */
-    var computedCategory = [
+    /**@constant @type {SubFunc} */
+    var ADVANCED_SUB_FUNC = {
+        funcName: 'Advanced',
+        helptext: '<h4>This option enables you to customize a function expression.</h4><p>Examples:</p><p>[LastName]&","&[FirstName]<br>[price]*0.10</p><h4>NOTE: Do not start your expression with "=" in an advanced formula</h4>',
+        formElements: [
+            {
+                "name": "cc_txtadvanced",
+                "id": "cc_txtadvanced",
+                "caption": "Enter expression",
+                "type": "textarea",
+                "spellcheck": "false"
+            },
+            {
+                "name": "cc_lnkValidate",
+                "id": "cc_lnkValidate",
+                "type": "label",
+                "html": "&nbsp;",
+                "class": 'cc_lnkValidate'
+            }
+        ],
+        formula: "Advanced"
+    };
+
+    /**@constant @type {ComputedCategoryDefinition[]} */
+    var COMPUTED_CATEGORY = [
         {
             category: 'Select',
             datatype: 'all',
@@ -22,26 +45,7 @@ var ComputedColumnWindow = function (ctrls) {
             category: 'Financial',
             datatype: 'number',
             subFunc: [
-                {
-                    funcName: 'Advanced',
-                    helptext: '<h4>This option enables you to customize a function expression.</h4><p>Examples:</p><p>[LastName]&","&[FirstName]<br>[price]*0.10</p><h4>NOTE: Do not start your expression with "=" in an advanced formula</h4>',
-                    formElements: [
-                        {
-                            "name": "cc_txtadvanced",
-                            "id": "cc_txtadvanced",
-                            "caption": "Enter expression",
-                            "type": "textarea"
-                        },
-                        {
-                            "name": "cc_lnkValidate",
-                            "id": "cc_lnkValidate",
-                            "type": "label",
-                            "html": "&nbsp;",
-                            "class": 'cc_lnkValidate'
-                        }
-                    ],
-                    formula: "Advanced"
-                },
+                ADVANCED_SUB_FUNC,
                 {
                     funcName: '% OF',
                     helptext: '<h4>% OF, Column1/Column2</h4><p>Calculates the percent for the selected column value in the scope of the selected base group. For the selected column value, the base group can be other column values, Aggregations like Group Total, Grand Total.</p>',
@@ -123,26 +127,7 @@ var ComputedColumnWindow = function (ctrls) {
             category: 'Text',
             datatype: 'string',
             subFunc: [
-                {
-                    funcName: 'Advanced',
-                    helptext: '<h4>This option enables you to customize a function expression.</h4><p>Examples:</p><p>[LastName]&","&[FirstName]<br>[price]*0.10</p><h4>NOTE: Do not start your expression with "=" in an advanced formula</h4>',
-                    formElements: [
-                        {
-                            "name": "cc_txtadvanced",
-                            "id": "cc_txtadvanced",
-                            "caption": "Enter expression",
-                            "type": "textarea"
-                        },
-                        {
-                            "name": "cc_lnkValidate",
-                            "id": "cc_lnkValidate",
-                            "type": "label",
-                            "html": "&nbsp;",
-                            "class": 'cc_lnkValidate'
-                        }
-                    ],
-                    formula: "Advanced"
-                },
+                ADVANCED_SUB_FUNC,
                 {
                     funcName: 'FIND',
                     helptext: '<h4>FIND, FIND( strToFind, string, startPosition )</h4><p>Finds the location of a substring in a string.</p><p>NOTE: FIND is case sensitive</p>',
@@ -346,26 +331,7 @@ var ComputedColumnWindow = function (ctrls) {
             category: 'Date &amp; Time',
             datatype: 'date',
             subFunc: [
-                {
-                    funcName: 'Advanced',
-                    helptext: '<h4>This option enables you to customize a function expression.</h4><p>Examples:</p><p>[LastName]&","&[FirstName]<br>[price]*0.10</p><h4>NOTE: Do not start your expression with "=" in an advanced formula</h4>',
-                    formElements: [
-                        {
-                            "name": "cc_txtadvanced",
-                            "id": "cc_txtadvanced",
-                            "caption": "Enter expression",
-                            "type": "textarea"
-                        },
-                        {
-                            "name": "cc_lnkValidate",
-                            "id": "cc_lnkValidate",
-                            "type": "label",
-                            "html": "&nbsp;",
-                            "class": 'cc_lnkValidate'
-                        }
-                    ],
-                    formula: "Advanced"
-                },
+                ADVANCED_SUB_FUNC,
                 {
                     funcName: 'ADD_DAY',
                     helptext: '<h4>ADD_DAY, ADD_DAY( date, daysToAdd )</h4><p>Adds a specified number of days to a date value.</p>',
@@ -743,26 +709,7 @@ var ComputedColumnWindow = function (ctrls) {
             category: 'Math',
             datatype: 'number',
             subFunc: [
-                {
-                    funcName: 'Advanced',
-                    helptext: '<h4>This option enables you to customize a function expression.</h4><p>Examples:</p><p>[LastName]&","&[FirstName]<br>[price]*0.10</p><h4>NOTE: Do not start your expression with "=" in an advanced formula</h4>',
-                    formElements: [
-                        {
-                            "name": "cc_txtadvanced",
-                            "id": "cc_txtadvanced",
-                            "caption": "Enter expression",
-                            "type": "textarea"
-                        },
-                        {
-                            "name": "cc_lnkValidate",
-                            "id": "cc_lnkValidate",
-                            "type": "label",
-                            "html": "&nbsp;",
-                            "class": 'cc_lnkValidate'
-                        }
-                    ],
-                    formula: "Advanced"
-                },
+                ADVANCED_SUB_FUNC,
                 {
                     funcName: 'ADD',
                     helptext: '<h4>ADD, Column1 + Column2</h4><p>Calculates the sum, number 1 + number 2.</p>',
@@ -1011,26 +958,7 @@ var ComputedColumnWindow = function (ctrls) {
             category: 'Comparison',
             datatype: 'all',
             subFunc: [
-                {
-                    funcName: 'Advanced',
-                    helptext: '<h4>This option enables you to customize a function expression.</h4><p>Examples:</p><p>[LastName]&","&[FirstName]<br>[price]*0.10</p><h4>NOTE: Do not start your expression with "=" in an advanced formula</h4>',
-                    formElements: [
-                        {
-                            "name": "cc_txtadvanced",
-                            "id": "cc_txtadvanced",
-                            "caption": "Enter expression",
-                            "type": "textarea"
-                        },
-                        {
-                            "name": "cc_lnkValidate",
-                            "id": "cc_lnkValidate",
-                            "type": "label",
-                            "html": "&nbsp;",
-                            "class": 'cc_lnkValidate'
-                        }
-                    ],
-                    formula: "Advanced"
-                },
+                ADVANCED_SUB_FUNC,
                 {
                     funcName: 'BETWEEN',
                     helptext: '<h4>BETWEEN, BETWEEN( value, upperBound, lowerBound )</h4><p>Tests if a value is between two specified values (Including upper bound & lower bound).</p>',
@@ -1139,7 +1067,8 @@ var ComputedColumnWindow = function (ctrls) {
         }
     ];
 
-    var customComputedFunctions = [
+    /**@constant */
+    var CUSTOM_COMPUTED_FUNCTIONS = [
         { name: 'ABS(num)', value: 'ABS(num)' },
         { name: 'ADD_DAY(date, days_To_Add)', value: 'ADD_DAY(date, days_To_Add)' },
         // { name: 'ADD_HOUR(date, hours_To_Add)', value: 'ADD_HOUR(date, hours_To_Add)' },
@@ -1248,7 +1177,7 @@ var ComputedColumnWindow = function (ctrls) {
             });
 
             cc_drpCategory.jqxDropDownList({
-                source: computedCategory,
+                source: COMPUTED_CATEGORY,
                 displayMember: 'category',
                 valueMember: 'category',
                 width: '100%',
@@ -1375,7 +1304,7 @@ var ComputedColumnWindow = function (ctrls) {
 
     cc_drpCategory.on('select', function (event) {
         currentCategoryIndex = event.args.item.index;
-        currentComputedCategory = computedCategory[currentCategoryIndex];
+        currentComputedCategory = COMPUTED_CATEGORY[currentCategoryIndex];
         currentDataType = currentComputedCategory.datatype;
 
         cc_drpFunctions.jqxDropDownList({
@@ -1561,14 +1490,33 @@ var ComputedColumnWindow = function (ctrls) {
             return false;
         }
 
-        var startsqbracket = (formula.match(/[[]/g) || []).length;
-        var endbsqracket = (formula.match(/]/g) || []).length;
-        var startbracket = (formula.match(/[(]/g) || []).length;
-        var endbracket = (formula.match(/[)]/g) || []).length;
-        var startbrcount = formula.match(/"[(]*?"/g) !== null ? formula.match(/"[(]*?"/g).length : 0;
-        var endbrcount = formula.match(/"[)]*?"/g) !== null ? formula.match(/"[)]*?"/g).length : 0;
+        var str = formula.replace(/"[^\"]"+/gm, '');
+        return isBalanced(str);
+    };
 
-        return startsqbracket === endbsqracket && startbracket - startbrcount === endbracket - endbrcount;
+    /**
+     * @param {string} subject Input expression
+     * @returns {boolean} Value indicating if brackets are balanced
+     */
+    var isBalanced = function (subject) {
+        var openingChars = ["[", "("];
+        var closingChars = ["]", ")"];
+
+        var stack = [];
+        for (var i = 0, len = subject.length; i < len; i++) {
+            var char = subject[i];
+            var openIdx = openingChars.indexOf(char);
+            var closeIdx = closingChars.indexOf(char);
+            if (openIdx > -1) {
+                stack.push(openIdx);
+            } else if (closeIdx > -1) {
+                if (stack.length === 0) return false;
+                lastIdx = stack.pop();
+                if (lastIdx !== closeIdx) return false;
+            }
+        }
+
+        return stack.length === 0;
     };
 
     /**
@@ -1584,7 +1532,7 @@ var ComputedColumnWindow = function (ctrls) {
             return { name: name, value: value };
         });
 
-        return customComputedFunctions.concat(result);
+        return CUSTOM_COMPUTED_FUNCTIONS.concat(result);
     };
 
     /**
@@ -1649,7 +1597,7 @@ var ComputedColumnWindow = function (ctrls) {
 
                 if (!lowerBound || !upperBound) {
                     // empty values will be handled by 'required' rule
-                    return true; 
+                    return true;
                 }
 
                 switch (cc_com_between_txtlower.attr('type')) {
@@ -1741,10 +1689,10 @@ var ComputedColumnWindow = function (ctrls) {
                 cursorPosition = textArea.getCursorPosition();
                 filterString = query.substr(0, cursorPosition);
 
-                for (var i = cursorPosition; i > 0; i--) {
-                    var c = filterString.charAt(i - 1);
+                for (var i = cursorPosition - 1; i >= 0; i--) {
+                    var c = filterString.charAt(i);
                     if (chars.indexOf(c) > -1) {
-                        filterString = filterString.substr(i);
+                        filterString = filterString.substr(i + 1);
                         break;
                     }
                 }
