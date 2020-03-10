@@ -1331,8 +1331,7 @@ var ComputedColumnWindow = function (ctrls) {
         var formula = selectedFunction;
         var queryString = $('.ui-dform-form').serializeArray();
         if (selectedFunction === 'Advanced') {
-            var advancedFormula = $('#cc_txtadvancedTextArea').val();
-            formula = commonFunctions.sanitize(advancedFormula);
+            formula = $('#cc_txtadvancedTextArea').val();
         } else {
             for (var i = 0; i < queryString.length; i++) {
                 formula = formula.replace(new RegExp(queryString[i].name, "g"), queryString[i].value);
