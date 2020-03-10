@@ -67,11 +67,11 @@
             window.reportBuilderModel = undefined;
             ctrl.interactiveReportPromise.then(function() {
                 var filteredInteractiveReport = Object.assign({}, ctrl.interactiveReport);
-                filteredInteractiveReport.ColumnInformation = ctrl.interactiveReport.ColumnInformation.map(function(columnInfo){
-                    var filteredColumnInfo = Object.assign({}, columnInfo);
-                    filteredColumnInfo.ShowOnReport = !!ctrl.model.selectedColumns.find(function (selectedColumn) {
-                        return selectedColumn === columnInfo.ColumnHeading;
-                    });
+                filteredInteractiveReport.ColumnInformation = ctrl.model.selectedColumns.map(function(selectedColumn, index){
+                    var filteredColumnInfo = Object.assign({}, ctrl.interactiveReport.ColumnInformation.find(function(columnInfo){
+                       return columnInfo.ColumnHeading === selectedColumn;
+                    }));
+                    filteredColumnInfo.ShowOnReport = true;
                     return filteredColumnInfo;
                 });
                 window.reportBuilderModel = ctrl.model;
