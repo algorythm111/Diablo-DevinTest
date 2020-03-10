@@ -48,7 +48,7 @@ namespace EM.Services.Controllers
                 companyId, SessionVars.RoleID, SessionVars.ProxyEquityHolderID);
 
             // TODO refactor to make a single call after this hotfix goes out
-            var closePrice = _securityRepository.GetPriorDateFMV(companyId)?.ClosePrice;
+            var closePrice = _securityRepository.GetCommonStockLastClosePrice(companyId);
             string tickerSymbol = _longSharesRepository.GetTickerSymbol(companyId);
 
             var dtos = Mapper.Map<List<LongSharesLotPptDto>>(equityHolderlongshares);
