@@ -1238,14 +1238,14 @@ namespace EM.Entities.Repositories
                         && trimmedTicker.Equals(x.Value.TICKERSYMBOL.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
                     if (matchingTickers != null && matchingTickers.Count == 1)
                     {
-                        return matchingTickers[0].Value.ClosePrice;
+                        return matchingTickers.First().Value.ClosePrice;
                     }
                 }
                 Log.Error($"Company has more than one {nameof(SecurityType.CommonStock)} security (Company ID: {companyId}, Security IDs: {string.Join(", ", securityPrices.Keys)})");
                 return null;
             }
 
-            return securityPrices[0].ClosePrice;
+            return securityPrices.First().Value.ClosePrice;
         }
 
         private bool ShouldUpdateStockSplit(BS__EMS_SECURITY_SPLIT oldSplit, StockSplit split)
