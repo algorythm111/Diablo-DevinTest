@@ -672,7 +672,6 @@
     <Compile Include="Securities\Enums\Extensions\FractionalPayoutMethodType.cs" />
     <Compile Include="Securities\Enums\Extensions\InterestCalculationFrequencyTypeExtensions.cs" />
     <Compile Include="Securities\Enums\Extensions\InterestPaymentMethodTypeExtensions.cs" />
-    <Compile Include="Securities\SecurityPriorDateFmv.cs" />
     <Compile Include="Securities\SeedCapital.cs" />
     <Compile Include="Securities\Enums\AccrualDaysType.cs" />
     <Compile Include="Securities\Enums\InterestCalculationFrequencyType.cs" />

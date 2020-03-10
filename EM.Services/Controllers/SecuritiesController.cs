@@ -560,12 +560,13 @@ namespace EM.Services.Controllers
         /// <param name="tickerSymbol"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
-        /// <response code="500">Errors getting Prior date FMV from ticker symbol.</response>
+        /// <response code="500">Errors getting common stock last close price for ticker symbol.</response>
+        /// <response code="404">Common stock last close price for ticker symbol not found.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         [HttpGet]
-        [Route("priorDateFMV")]
-        [ResponseType(typeof(SecurityPriorDateFmvDTO))]
-        public HttpResponseMessage GetPriorDayFMVByTickerSymbol(string tickerSymbol)
+        [Route("commonStockLastClosePrice")]
+        [ResponseType(typeof(decimal?))]
+        public HttpResponseMessage GetCommonStockLastClosePriceByTickerSymbol(string tickerSymbol)
         {
             //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
             var result = _userRepository.GetCompanyAccess(SessionVars.UserID, SessionVars.RoleID, tickerSymbol, out int companyid);
@@ -576,10 +577,9 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.NotFound);
             }
 
-            var priorDateFmvData = _securitiesRepository.GetPriorDateFMV(companyid);
-            if (priorDateFmvData == null) Request.CreateResponse(HttpStatusCode.NotFound);
-            SecurityPriorDateFmvDTO securityPriorDateFmvDTO = Mapper.Map<SecurityPriorDateFmvDTO>(priorDateFmvData);
-            var response = Request.CreateResponse(HttpStatusCode.OK, securityPriorDateFmvDTO);
+            var price = _securitiesRepository.GetCommonStockLastClosePrice(companyid);
+            if (!price.HasValue) return Request.CreateResponse(HttpStatusCode.NotFound);
+            var response = Request.CreateResponse(HttpStatusCode.OK, price);
             return response;
         }
     }
