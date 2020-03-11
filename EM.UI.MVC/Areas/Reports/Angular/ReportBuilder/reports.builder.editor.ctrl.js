@@ -98,7 +98,7 @@
 
         ctrl.wizardSteps = [
             {
-                name: "Main",
+                name: "REPORT TITLE",
                 template: "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.step1.template.html",
                 isDisabled: false,
                 onInit: function() {
@@ -128,7 +128,7 @@
                 }
             },
             {
-                name: "Columns",
+                name: "SELECT COLUMNS",
                 template: "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.step2.template.html",
                 isDisabled: false,
                 onActivate: function() {
@@ -157,7 +157,7 @@
                 }
             },
             {
-                name: "Customization",
+                name: "CONFIRM REPORT",
                 template: "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.step3.template.html",
                 isDisabled: false
             }
