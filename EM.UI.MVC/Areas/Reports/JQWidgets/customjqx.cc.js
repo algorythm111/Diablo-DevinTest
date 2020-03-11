@@ -3,7 +3,7 @@
  * @param {any} ctrls UI controls
  * @returns {{open:Function}} ComputedColumnWindow object
  */
-var ComputedColumnWindow = function (ctrls) {
+var ComputedColumnWindow = (function () {
 
     /**@constant @type {SubFunc} */
     var ADVANCED_SUB_FUNC = {
@@ -1129,6 +1129,8 @@ var ComputedColumnWindow = function (ctrls) {
         { name: '&', value: '&' }
     ];
 
+    var ctrls;
+
     var newComputedColumn = $('#newComputedColumn');
     var frmCC_post = $('#frmCC_post');
     var cc_txtColumnLabel = $('#cc_txtColumnLabel');
@@ -1348,17 +1350,17 @@ var ComputedColumnWindow = function (ctrls) {
             $(".columnbox_2").jqxDropDownList({ width: '57%', height: 32 });
         }
 
-        if ($(".columnbox_group").parents("#frmComputeColumns").length === 1) {
+        const columnbox_group = $(".columnbox_group");
+        if (columnbox_group.parents("#frmComputeColumns").length === 1) {
             var groups = ctrls.grid.jqxGrid('groups').slice();
-            groups.unshift("All Groups");
-            var selectedgroup = $.map(groups, function (v, k) {
-                if (inEditComputedMode !== true) {
-                    var colDispName = v.replace(/<br *\/?>/gi, ' ');
-                    return $("<option>").val(colDispName).text(colDispName);
-                }
+            var options = groups.map(function (datafield) {
+                var displaytext = CustomJQX.getColumn(datafield).displaytext;
+                return $("<option>").val(datafield).text(displaytext + ' [' + datafield + ']');
             });
-            $(".columnbox_group").append(selectedgroup);
-            $(".columnbox_group").jqxDropDownList({ width: '57%', height: 32, selectedIndex: 0 });
+            options.unshift($("<option>").val("All Groups").text("All Groups"));
+
+            columnbox_group.append(options);
+            columnbox_group.jqxDropDownList({ width: '57%', height: 32, selectedIndex: 0 });
         }
 
         if ($(".ui-dform-text").parents("#frmComputeColumns").length === 1) {
@@ -1439,25 +1441,8 @@ var ComputedColumnWindow = function (ctrls) {
      * @returns {XMLHttpRequest} An XMLHttpRequest instance
      */
     var validateExpression = function (formula) {
-        var cc_lnkValidate = $('#cc_lnkValidate');
-
-        var handleInvalidExpression = function () {
-            cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-invalid");
-            cc_lnkValidate.text('Invalid expression');
-        };
-
-        var handleValidExpression = function () {
-            cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-valid");
-            cc_lnkValidate.text('Valid expression');
-        };
-
-        var handleValidationError = function (error) {
-            cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-unknown");
-            cc_lnkValidate.html('&nbsp');
-        };
-
         if (!validateExpressionOffline(formula)) {
-            handleInvalidExpression();
+            validationStatus.invalid();
             return;
         }
 
@@ -1465,16 +1450,15 @@ var ComputedColumnWindow = function (ctrls) {
             var isValid = data.toLowerCase().indexOf('true') > -1;
 
             if (isValid) {
-                handleValidExpression();
+                validationStatus.valid();
             }
             else {
-                handleInvalidExpression();
+                validationStatus.invalid();
             }
         };
 
-        cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-unknown");
-        cc_lnkValidate.text('Validating...');
-        return interactiveReport.validateExpression(formula, success, handleValidationError);
+        validationStatus.validating();
+        return interactiveReport.validateExpression(formula, success, validationStatus.hide);
     };
 
     /**
@@ -1726,16 +1710,43 @@ var ComputedColumnWindow = function (ctrls) {
                 $('.advancedpopup-textarea').css('width', 0);
             });
         });
+
+        validationStatus.hide();
     };
+
+    var validationStatus = (function () {
+        var setState = function (className, text) {
+            var cc_lnkValidate = $('#cc_lnkValidate');
+            cc_lnkValidate.attr('class', 'cc_lnkValidate ' + className);
+            cc_lnkValidate.html(text);
+        };
+
+        return {
+            valid: function () {
+                setState('cc_lnkValidate-valid', 'Valid expression');
+            },
+            invalid: function () {
+                setState('cc_lnkValidate-invalid', 'Invalid expression');
+            },
+            validating: function () {
+                setState('cc_lnkValidate-unknown', 'Validating...');
+            },
+            hide: function () {
+                setState('cc_lnkValidate-unknown', '&nbsp');
+            }
+        };
+    })();
 
     return {
         /**
          * Open Computed Column window
+         * @param {any} uiControls Controls
          * @param {string} [column] Datafield (optional)
          */
-        open: function (column) {
+        open: function (uiControls, column) {
+            ctrls = uiControls;
             datafield = column;
             newComputedColumn.jqxWindow('open');
         }
     };
-};
+})();
