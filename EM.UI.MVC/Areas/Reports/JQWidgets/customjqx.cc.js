@@ -1474,7 +1474,7 @@ var ComputedColumnWindow = (function () {
             return false;
         }
 
-        var str = formula.replace(/"[^\"]"+/gm, '');
+        var str = formula.replace(/"[^\"]+"/gm, '');
         return isBalanced(str);
     };
 
