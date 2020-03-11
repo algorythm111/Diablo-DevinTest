@@ -6494,10 +6494,6 @@ var subModuleJ = (function (jqxGrid, window) {
         { "label": "Fourth Quartile", "value": "100" }
     ];
 
-    var headFlg = false;
-    var inEditComputedMode = false;
-
-    var columnVal = [];
     var columnDataType = '';
     var _agcountelements = [];
 
@@ -10023,10 +10019,10 @@ var subModuleJ = (function (jqxGrid, window) {
             $('.modalbox').show();
         });
         ctrls.lnkComputedColumns.off('click').on('click', function (e) {
-            ctrls.computedColumnWindow.open();
+            ComputedColumnWindow.open(ctrls);
         });
         ctrls.lnkEditComputedColumns.off('click').on('click', function (e) {
-            ctrls.computedColumnWindow.open(CustomJQX.columnheadercell);
+            ComputedColumnWindow.open(ctrls, CustomJQX.columnheadercell);
         });
         ctrls.lnkFormatData.off('click').on('click', function (e) {
             _openFormatDataWindow(ctrls);
@@ -11292,6 +11288,21 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     /**
+     * 
+     * @param {string} datafield Datafield
+     * @returns {ReportColumn} ReportColumn
+     */
+    var getColumn = function (datafield) {
+        var columns = getreportColumns() || [];
+        for (var i = 0, l = columns.length; i < l; i++) {
+            var column = columns[i];
+            if (column.datafield === datafield) {
+                return column;
+            }
+        }
+    };
+
+    /**
      * Gets cell aligment
      * @param {string} datafield datafield
      * @returns {'left'|'center'|'right'} cell alignment
@@ -11822,8 +11833,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         self.pb_btncancel = $('#btnPB_Cancel');
         self.pb_txtpagebreak = $('#txtpagebreak');
 
-        self.computedColumnWindow = ComputedColumnWindow(self);
-
         return self;
     };
 
@@ -12349,7 +12358,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getState: getState,
         getAlignment: getAlignment,
         getHeaderText: getHeaderText,
-        getColumnWidthArray: getColumnWidthArray
+        getColumnWidthArray: getColumnWidthArray,
+        getColumn: getColumn
     };
 
 
