@@ -12,6 +12,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
+using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Orders;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
@@ -56,6 +57,7 @@ namespace EM.Entities.Repositories
         private readonly ILongSharesLotUpdateManagerFactory _lsLotUpdateFactory;
         private readonly IESPPDispositionsRepository _esppDDRepo;
         private readonly IAwardRepository _awardRepo;
+        private readonly INotificationRepository _notificationRepository;
 
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
@@ -76,7 +78,8 @@ namespace EM.Entities.Repositories
             TaxEnumTranslator taxEnumTranslator, TransactionEnumTranslator transactionEnumTranslator,
             IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac,
             IESPPDispositionsRepository esppDDRepo, IAwardRepository awardRepo,
-            ESPPEnumTranslator esppTrans) : base(databaseContext)
+            ESPPEnumTranslator esppTrans,
+            INotificationRepository notificationRepository) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -94,6 +97,7 @@ namespace EM.Entities.Repositories
             _esppDDRepo = esppDDRepo;
             _awardRepo = awardRepo;
             _esppEnumTranslator = esppTrans;
+            _notificationRepository = notificationRepository;
         }
 
         /// <summary>
@@ -2895,6 +2899,8 @@ namespace EM.Entities.Repositories
 
         private DepositConfResult ProcessDepositConfirmation(int userId, Deposit d)
         {
+            List<decimal> lotIds = new List<decimal>();
+
             var depositConfirmedResult = new DepositConfResult
             {
                 DepositID = d.DepositID,
@@ -2987,9 +2993,16 @@ namespace EM.Entities.Repositories
                                 // Check and update if the exercise status needs to be set to 'Settled'
                                 CheckUpdateExerciseStatus(lsLot.COMPANYID.ToInt(), lsLot.EXERCISEID.ToInt(), ExerciseStatus.Settled);
                             }
+
+                            // Add to lotIds list for queue notification later
+                            lotIds.Add(lsLot.LOTID);
                         }
                     }
                     context.SaveChanges();
+
+                    // Queue the list of lotIds for Shares Deposited Notifications
+                    _notificationRepository.QueueNotifications(lotIds, NotificationTypeCode.SharesDeposited, true);
+
                 }
                 else
                 {

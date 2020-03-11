@@ -41,10 +41,12 @@ namespace EM.Entities.Repositories
         private readonly ISendgrid _sendgrid;
         private readonly ITokenStoreRepository _tokenStore;
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly NotificationEnumTranslator _notificationEnumTranslator;
 
         public NotificationRepository(IOracleContext databaseContext, INotificationDal notificationDal, ISendgrid sendgrid, ITokenStoreRepository tokenStore,
             IEquityHolderRepository equityHolderRepository, ICompanyRepository companyRepository, IFeatureRepository featureRepository,
-            IPartnerIntegrationRepository partnerIntegrationRepository, INotificationQualifierRepository notificationQualifierRepository)
+            IPartnerIntegrationRepository partnerIntegrationRepository, INotificationQualifierRepository notificationQualifierRepository,
+            NotificationEnumTranslator notificationEnumTranslator)
             : base(databaseContext)
         {
             _companyRepository = companyRepository;
@@ -55,6 +57,7 @@ namespace EM.Entities.Repositories
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _sendgrid = sendgrid;
             _tokenStore = tokenStore;
+            _notificationEnumTranslator = notificationEnumTranslator;
         }
 
         public ISaveResult QueueNotifications(IEnumerable<decimal> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
@@ -85,6 +88,37 @@ namespace EM.Entities.Repositories
                 foreach (var equityHolderId in equityHolderIds)
                 {
                     int queueId = QueueNewNotification(typeTemplateId, equityHolderId, NotificationQueueState.Queued, null, isManual, sendAfter);
+                }
+
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to queue notifications", ex);
+                result.AddError("Unable to queue notifications");
+            }
+            return result;
+        }
+
+        public ISaveResult QueueNotifications(IEnumerable<decimal> lotIds, NotificationTypeCode notificationTypeCode, bool isManual)
+        {
+            var result = new SaveResult();
+            try
+            {
+                foreach (var lotId in lotIds)
+                {
+                    // Get Lot info
+                    (decimal? partnerId, decimal? companyId, decimal? equityHolderId) = _notificationDal.GetLotInfo(lotId);
+
+                    // Check if lotId's company has partner relationship. skip if no.
+                    if (partnerId.HasValue)
+                    {
+                        // Get typeTemplateId by partner & code
+                        decimal typeTemplateId = _notificationDal.GetTypeTemplateId(partnerId.Value, _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode));
+
+                        // Call QueueNotifications
+                        int queueId = QueueNewNotification(typeTemplateId, equityHolderId.Value, NotificationQueueState.Queued, null, isManual, DateTime.Now);
+                    }
                 }
 
                 result.RecordsChanged = context.SaveChanges();
