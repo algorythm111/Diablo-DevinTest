@@ -2899,7 +2899,7 @@ namespace EM.Entities.Repositories
 
         private DepositConfResult ProcessDepositConfirmation(int userId, Deposit d)
         {
-            List<decimal> lotIds = new List<decimal>();
+            List<(decimal companyId, decimal equityHolderId)> participantsInfo = new List<(decimal companyId, decimal equityHolderId)>();
 
             var depositConfirmedResult = new DepositConfResult
             {
@@ -2995,13 +2995,13 @@ namespace EM.Entities.Repositories
                             }
 
                             // Add to lotIds list for queue notification later
-                            lotIds.Add(lsLot.LOTID);
+                            participantsInfo.Add((lsLot.COMPANYID.Value, lsLot.EQUITYHOLDERID.Value));
                         }
                     }
                     context.SaveChanges();
 
                     // Queue the list of lotIds for Shares Deposited Notifications
-                    _notificationRepository.QueueNotifications(lotIds, NotificationTypeCode.SharesDeposited, true);
+                    _notificationRepository.QueueNotifications(participantsInfo, NotificationTypeCode.SharesDeposited, true);
 
                 }
                 else

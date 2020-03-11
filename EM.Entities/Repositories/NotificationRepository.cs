@@ -100,24 +100,24 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public ISaveResult QueueNotifications(IEnumerable<decimal> lotIds, NotificationTypeCode notificationTypeCode, bool isManual)
+        public ISaveResult QueueNotifications(IEnumerable<(decimal companyId, decimal equityHolderId)> participantsInfo, NotificationTypeCode notificationTypeCode, bool isManual)
         {
             var result = new SaveResult();
             try
             {
-                foreach (var lotId in lotIds)
+                foreach (var participantData in participantsInfo)
                 {
-                    // Get Lot info
-                    (decimal? partnerId, decimal? companyId, decimal? equityHolderId) = _notificationDal.GetLotInfo(lotId);
+                    // Get PartnerId
+                    decimal? partnerId = _notificationDal.GetPartnerId(participantData.companyId);
 
                     // Check if lotId's company has partner relationship. skip if no.
                     if (partnerId.HasValue)
                     {
                         // Get typeTemplateId by partner & code
-                        decimal typeTemplateId = _notificationDal.GetTypeTemplateId(partnerId.Value, _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode));
+                        decimal typeTemplateId = _notificationDal.GetTypeTemplateId(partnerId.Value, _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode)).Value;
 
                         // Call QueueNotifications
-                        int queueId = QueueNewNotification(typeTemplateId, equityHolderId.Value, NotificationQueueState.Queued, null, isManual, DateTime.Now);
+                        int queueId = QueueNewNotification(typeTemplateId, participantData.equityHolderId, NotificationQueueState.Queued, null, isManual, DateTime.Now);
                     }
                 }
 
