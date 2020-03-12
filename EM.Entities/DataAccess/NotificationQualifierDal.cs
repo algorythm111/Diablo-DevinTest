@@ -1,6 +1,8 @@
 ﻿using EM.BusinessLogic.Notifications.TypeCodeData;
 using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Functions;
 using Oracle.ManagedDataAccess.Client;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
@@ -65,6 +67,18 @@ namespace EM.Entities.DataAccess
                 .Where(p => p.EQUITYHOLDERID == equityHolderId && p.BROKERID == brokerId)
                 .Select(x => x.ACCOUNTNUMBER)
                 .FirstOrDefault();
+        }
+
+        public IEnumerable<decimal> GetEquityHolderIds_OptionsExpiringIn7Days(decimal companyId)
+        {
+            var dateAfter = DateTime.Now.AddDays(11);
+            var dateBefore = DateTime.Now.AddDays(15);
+
+            IEnumerable<decimal> equityHolderIds = _context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID == companyId &&
+            (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, DateTime.Now) > 0) &&
+            x.EXPIRATIONDATE > dateAfter && x.EXPIRATIONDATE <= dateBefore && x.EQUITYHOLDERID != null).Select(x => (decimal)x.EQUITYHOLDERID);
+
+            return equityHolderIds;
         }
     }
 }

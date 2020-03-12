@@ -2,7 +2,9 @@
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
 using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Functions;
 using EM.Entities.Helpers;
+using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,6 +36,8 @@ namespace EM.Entities.Repositories
             {
                 case NotificationTypeCode.OnBoardingIntro:
                     return GetQualifiedEquityHolderIds_OnBoardingIntro(companyId, typeTemplateId, partner);
+                case NotificationTypeCode.OptionsExpireIn7Days:
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, partner);
                 default:
                     Log.Warn($"Qualifier not defined (Notification Type Code: {Enum.GetName(notificationTypeCode.Value.GetType(), notificationTypeCode.Value)} ({(int)notificationTypeCode})).");
                     return Enumerable.Empty<decimal>();
@@ -69,6 +73,23 @@ namespace EM.Entities.Repositories
             {
                 Log.Warn($"Partner is required to qualify equity holders for the {nameof(NotificationTypeCode.OnBoardingIntro)} template type. Results will be empty.");
             }
+        }
+
+        private IEnumerable<decimal> GetQualifiedEquityHolderIds_OptionsExpiring(decimal companyId, decimal typeTemplateId, Partner partner = null)
+        {
+            var failedId = _notificationQualifierDal.GetNotificationQueueSateId(_notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed));
+
+            //all qualifying equity holders which belong to current company in loop
+            List<decimal> qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_OptionsExpiringIn7Days(companyId).ToList();
+
+            //pick items that are already in queue which haven't failed in state
+            var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId);
+
+            //list of qualifying items that aren't already added to the queue
+            var equityHoldersIds = qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList);
+
+
+            return equityHoldersIds.Distinct();
         }
     }
 }

@@ -3,6 +3,7 @@
     public enum NotificationTypeCode
     {
         OnBoardingIntro,
-        OnBoardingTwoFactorAuth
+        OnBoardingTwoFactorAuth,
+        OptionsExpireIn7Days
     }
 }

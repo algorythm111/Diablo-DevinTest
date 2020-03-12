@@ -68,6 +68,7 @@ namespace EM.Entities.Repositories
                 }
 
                 result.RecordsChanged = context.SaveChanges();
+
             }
             catch (Exception ex)
             {
@@ -88,6 +89,8 @@ namespace EM.Entities.Repositories
                 }
 
                 result.RecordsChanged = context.SaveChanges();
+
+                _notificationQualifierRepository.GetQualifiedEquityHolderIds(155191, 1);
             }
             catch (Exception ex)
             {
