@@ -3949,6 +3949,9 @@ namespace EM.Entities.Repositories
                 {
                     var key =
                         context.Database.SqlQuery<long>("SELECT SEQ_EMS_RS_AWARD.NEXTVAL FROM DUAL").First().ToInt();
+                    var planOverride =
+                        context.BS__EMS_STOCK_OPTION_PLANS.FirstOrDefault(
+                            x => (int) x.STOCKOPTIONPLANID == model.PlanId);
                     entity = new EMS_RS_AWARD();
                     entity.RSAWARDID = key;
                     entity.PERFTREATMENTTYPEID = 0;
@@ -3959,7 +3962,7 @@ namespace EM.Entities.Repositories
                     entity.ORIGINALRSTYPECODE = awardCode;
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
                     entity.PAYTAXESWITHPROCEEDS = "N"; // default. updated elsewhere
-
+                    entity.PARTICIPATEINEARNINGS = planOverride != null ? planOverride.PARTICIPATEINEARNINGS : "N";
                     context.EMS_RS_AWARDS.Add(entity);
                 }
                 else
@@ -3971,6 +3974,7 @@ namespace EM.Entities.Repositories
                         result.Errors.Add("Cannot locate award");
                         return result;
                     }
+                    entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipateInEarnings ? "Y" : "N";
                 }
 
 
@@ -3986,7 +3990,6 @@ namespace EM.Entities.Repositories
                 }
                 entity.ACCELERATEVESTADDITIONALYEARS = model.PlanProvisionOverride.AccelerateCalendarYears;
                 entity.ACCELERATEVESTOVERRIDE = model.PlanProvisionOverride.AccelerateVesting ? "Y" : "N";
-                entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipateInEarnings ? "Y" : "N";
                 entity.ACCOUNTINGMETHODCODE =
                     awardTranslator.TranslateAccountingMethodWhenEmployee(model.EmployeeAwardAccountingMethod);
                 //entity.ACKNOWLEDGEMENTDATE = model; // not updated in vb code
