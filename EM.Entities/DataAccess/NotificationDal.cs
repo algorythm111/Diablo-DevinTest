@@ -41,14 +41,6 @@ namespace EM.Entities.DataAccess
             return _context.Database.SqlQuery<DateTime?>("select f_ems_get_scheduled_time(:scheduleId ,sysdate ,'S') from dual", scheduleId).FirstOrDefault();
         }
 
-        public decimal? GetPartnerId(decimal companyId)
-        {
-            return _context.PARTINT_ISSUERS
-                .Where(p => p.COMPANYID == companyId)
-                .Select(p => p.PARTNERID)
-                .FirstOrDefault();
-        }
-
         public virtual decimal? GetTypeTemplateId(decimal partnerId, string typeCode)
         {
             return _context.PARTINT_NOTIFICATIONS

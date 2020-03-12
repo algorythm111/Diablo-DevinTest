@@ -12,7 +12,6 @@ namespace EM.Entities.DataAccess.Interfaces
         IEnumerable<NOTIFICATION_AUTOMATION> GetNotificationAutomationEnabled();
         IDictionary<decimal, IEnumerable<decimal>> GetPartnerNotificationSchedulesIdsForTypeTemplateIds(decimal partnerId);
         DateTime? FEmsGetScheduledTime_FirstOrDefault(decimal scheduleId);
-        decimal? GetPartnerId(decimal companyId);
         decimal? GetTypeTemplateId(decimal partnerId, string typeCode);
     }
 }

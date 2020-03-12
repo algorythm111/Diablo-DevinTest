@@ -100,27 +100,38 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public ISaveResult QueueNotifications(IEnumerable<(decimal companyId, decimal equityHolderId)> participantsInfo, NotificationTypeCode notificationTypeCode, bool isManual)
+        public ISaveResult QueueNotifications(IEnumerable<(decimal companyId, decimal equityHolderId)> participantsInfo, Partner partner, NotificationTypeCode notificationTypeCode, bool isManual)
         {
             var result = new SaveResult();
+
             try
             {
-                foreach (var participantData in participantsInfo)
+                if (partner == null)
                 {
-                    // Get PartnerId
-                    decimal? partnerId = _notificationDal.GetPartnerId(participantData.companyId);
-
-                    // Check if lotId's company has partner relationship. skip if no.
-                    if (partnerId.HasValue)
-                    {
-                        // Get typeTemplateId by partner & code
-                        decimal typeTemplateId = _notificationDal.GetTypeTemplateId(partnerId.Value, _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode)).Value;
-
-                        // Call QueueNotifications
-                        int queueId = QueueNewNotification(typeTemplateId, participantData.equityHolderId, NotificationQueueState.Queued, null, isManual, DateTime.Now);
-                    }
+                    log.Error("Notification requires partner not to be null.");
+                    result.AddError("Notification requires partner not to be null.");
+                    return result;
                 }
 
+                // Get typeTemplateId by partner & code
+                decimal? typeTemplateId = _notificationDal.GetTypeTemplateId(partner.Id, _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode));
+                if (!typeTemplateId.HasValue)
+                {
+                    log.Info($"PartnerId {partner.Id} notification type template not found. {Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode)} Notification will not be sent.");
+                    return result;
+                }
+
+                foreach (var participantData in participantsInfo)
+                {
+                    if (!_partnerIntegrationRepository.HasPartnerRelationShip(participantData.companyId.ToInt(), partner.Id))
+                    {
+                        log.Warn($"CompanyId {participantData.companyId} does not have relationship with partnerId {partner.Id}. {Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode)} Notification will not be sent.");
+                        continue;
+                    }
+                    
+                    // Call QueueNotifications
+                    int queueId = QueueNewNotification(typeTemplateId.Value, participantData.equityHolderId, NotificationQueueState.Queued, null, isManual, DateTime.Now);
+                }
                 result.RecordsChanged = context.SaveChanges();
             }
             catch (Exception ex)

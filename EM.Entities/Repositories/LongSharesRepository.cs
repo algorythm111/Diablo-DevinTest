@@ -383,10 +383,12 @@ namespace EM.Entities.Repositories
                 #endregion
 
                 #region TransactionType TransferIntoPartnerAccount
+
+                List<(decimal companyId, decimal equityHolderId)> participantsInfo = new List<(decimal companyId, decimal equityHolderId)>();
+
                 // Create LOT record for Transfer Into Partner Account if lotId not specified
                 if (bo.LotId == null && transactionType == LSTransactionType.TransferIntoPartnerAccount) 
                 {
-
                     // Get Security ID
                     var sec = context.BS__EMS_SECURITIES.
                               Where(s => s.TICKERSYMBOL == bo.TickerSymbol && s.COMPANYID == companyId).
@@ -414,6 +416,10 @@ namespace EM.Entities.Repositories
                     LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject(lotId, bo.NumberOfShares);
                     lotsOutstandingShares.Add(lotOutstandingShares);
                     context.SaveChanges();
+
+                    // Add to participantInfo list for queue notification later
+                    participantsInfo.Add((companyId, equityHolderId));
+
                 }
                 //if lot already exists, then create transaction
                 else if (lsLot != null && transactionType == LSTransactionType.TransferIntoPartnerAccount)
@@ -423,6 +429,9 @@ namespace EM.Entities.Repositories
                     {
                         lsLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
                         context.SaveChanges();
+
+                        // Add to participantInfo list for queue notification later
+                        participantsInfo.Add((lsLot.COMPANYID.Value, lsLot.EQUITYHOLDERID.Value));
                     }
 
                     EMS_LONG_SHARES_TRANSACTION newTrx = CreateTransactionObject(LSTransactionStatus.Completed, bo.NumberOfShares, lsLot.LOTID, bo.CostBasis, bo.TransactionDateTime, userId, DateTime.Now);
@@ -436,6 +445,12 @@ namespace EM.Entities.Repositories
                     LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject((int)lsLot.LOTID, sharesOutstanding);
                     lotsOutstandingShares.Add(lotOutstandingShares);
                     context.SaveChanges();
+                }
+
+                if (participantsInfo.Any())
+                {
+                    // Queue the list of lotIds for Shares Deposited Notifications
+                    _notificationRepository.QueueNotifications(participantsInfo, _partnerIntegrationRepository.GetPartnerByUserId(userId), NotificationTypeCode.SharesDeposited, false);
                 }
                 #endregion
 
@@ -2994,15 +3009,17 @@ namespace EM.Entities.Repositories
                                 CheckUpdateExerciseStatus(lsLot.COMPANYID.ToInt(), lsLot.EXERCISEID.ToInt(), ExerciseStatus.Settled);
                             }
 
-                            // Add to lotIds list for queue notification later
+                            // Add to participantInfo list for queue notification later
                             participantsInfo.Add((lsLot.COMPANYID.Value, lsLot.EQUITYHOLDERID.Value));
                         }
                     }
                     context.SaveChanges();
 
-                    // Queue the list of lotIds for Shares Deposited Notifications
-                    _notificationRepository.QueueNotifications(participantsInfo, NotificationTypeCode.SharesDeposited, true);
-
+                    if (participantsInfo.Any())
+                    {
+                        // Queue the list of lotIds for Shares Deposited Notifications
+                        _notificationRepository.QueueNotifications(participantsInfo, _partnerIntegrationRepository.GetPartnerByUserId(userId), NotificationTypeCode.SharesDeposited, false);
+                    }
                 }
                 else
                 {
