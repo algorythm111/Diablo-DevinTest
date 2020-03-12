@@ -74,6 +74,9 @@ namespace EM.Entities.Reports
         [StringLength(1)]
         public string AUTOADJUSTDECIMALPLACES { get; set; }
 
+        [StringLength(1)]
+        public string HIDEINBUILDER { get; set; }
+
         [Key]
         [Column(Order = 3)]
         public decimal CONTEXT { get; set; }
