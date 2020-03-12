@@ -41,10 +41,12 @@ namespace EM.Entities.Repositories
         private readonly ISendgrid _sendgrid;
         private readonly ITokenStoreRepository _tokenStore;
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly NotificationEnumTranslator _notificationEnumTranslator;
 
         public NotificationRepository(IOracleContext databaseContext, INotificationDal notificationDal, ISendgrid sendgrid, ITokenStoreRepository tokenStore,
             IEquityHolderRepository equityHolderRepository, ICompanyRepository companyRepository, IFeatureRepository featureRepository,
-            IPartnerIntegrationRepository partnerIntegrationRepository, INotificationQualifierRepository notificationQualifierRepository)
+            IPartnerIntegrationRepository partnerIntegrationRepository, INotificationQualifierRepository notificationQualifierRepository,
+            NotificationEnumTranslator notificationEnumTranslator)
             : base(databaseContext)
         {
             _companyRepository = companyRepository;
@@ -55,6 +57,7 @@ namespace EM.Entities.Repositories
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _sendgrid = sendgrid;
             _tokenStore = tokenStore;
+            _notificationEnumTranslator = notificationEnumTranslator;
         }
 
         public ISaveResult QueueNotifications(IEnumerable<decimal> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
@@ -91,6 +94,48 @@ namespace EM.Entities.Repositories
                 result.RecordsChanged = context.SaveChanges();
 
                 _notificationQualifierRepository.GetQualifiedEquityHolderIds(155191, 1);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to queue notifications", ex);
+                result.AddError("Unable to queue notifications");
+            }
+            return result;
+        }
+
+        public ISaveResult QueueNotifications(IEnumerable<(decimal companyId, decimal equityHolderId)> participantsInfo, Partner partner, NotificationTypeCode notificationTypeCode, bool isManual)
+        {
+            var result = new SaveResult();
+
+            try
+            {
+                if (partner == null)
+                {
+                    log.Error("Notification requires partner not to be null.");
+                    result.AddError("Notification requires partner not to be null.");
+                    return result;
+                }
+
+                // Get typeTemplateId by partner & code
+                decimal? typeTemplateId = _notificationDal.GetTypeTemplateId(partner.Id, _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode));
+                if (!typeTemplateId.HasValue)
+                {
+                    log.Info($"PartnerId {partner.Id} notification type template not found. {Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode)} Notification will not be sent.");
+                    return result;
+                }
+
+                foreach (var participantData in participantsInfo)
+                {
+                    if (!_partnerIntegrationRepository.HasPartnerRelationShip(participantData.companyId.ToInt(), partner.Id))
+                    {
+                        log.Warn($"CompanyId {participantData.companyId} does not have relationship with partnerId {partner.Id}. {Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode)} Notification will not be sent.");
+                        continue;
+                    }
+                    
+                    // Call QueueNotifications
+                    int queueId = QueueNewNotification(typeTemplateId.Value, participantData.equityHolderId, NotificationQueueState.Queued, null, isManual, DateTime.Now);
+                }
+                result.RecordsChanged = context.SaveChanges();
             }
             catch (Exception ex)
             {

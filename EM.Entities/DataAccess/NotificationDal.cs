@@ -40,5 +40,15 @@ namespace EM.Entities.DataAccess
         {
             return _context.Database.SqlQuery<DateTime?>("select f_ems_get_scheduled_time(:scheduleId ,sysdate ,'S') from dual", scheduleId).FirstOrDefault();
         }
+
+        public virtual decimal? GetTypeTemplateId(decimal partnerId, string typeCode)
+        {
+            return _context.PARTINT_NOTIFICATIONS
+                .Include(pn => pn.NOTIFICATION_TYPE_TEMPLATE)
+                .Include(pn => pn.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE)
+                .Where(pn => pn.PARTNERID == partnerId && pn.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == typeCode)
+                .Select(pn => pn.TYPETEMPLATEID)
+                .FirstOrDefault();
+        }
     }
 }

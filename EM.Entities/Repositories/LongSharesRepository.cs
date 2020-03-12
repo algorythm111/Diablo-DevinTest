@@ -12,6 +12,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
+using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Orders;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
@@ -56,6 +57,7 @@ namespace EM.Entities.Repositories
         private readonly ILongSharesLotUpdateManagerFactory _lsLotUpdateFactory;
         private readonly IESPPDispositionsRepository _esppDDRepo;
         private readonly IAwardRepository _awardRepo;
+        private readonly INotificationRepository _notificationRepository;
 
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
@@ -76,7 +78,8 @@ namespace EM.Entities.Repositories
             TaxEnumTranslator taxEnumTranslator, TransactionEnumTranslator transactionEnumTranslator,
             IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac,
             IESPPDispositionsRepository esppDDRepo, IAwardRepository awardRepo,
-            ESPPEnumTranslator esppTrans) : base(databaseContext)
+            ESPPEnumTranslator esppTrans,
+            INotificationRepository notificationRepository) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -94,6 +97,7 @@ namespace EM.Entities.Repositories
             _esppDDRepo = esppDDRepo;
             _awardRepo = awardRepo;
             _esppEnumTranslator = esppTrans;
+            _notificationRepository = notificationRepository;
         }
 
         /// <summary>
@@ -379,10 +383,12 @@ namespace EM.Entities.Repositories
                 #endregion
 
                 #region TransactionType TransferIntoPartnerAccount
+
+                List<(decimal companyId, decimal equityHolderId)> participantsInfo = new List<(decimal companyId, decimal equityHolderId)>();
+
                 // Create LOT record for Transfer Into Partner Account if lotId not specified
                 if (bo.LotId == null && transactionType == LSTransactionType.TransferIntoPartnerAccount) 
                 {
-
                     // Get Security ID
                     var sec = context.BS__EMS_SECURITIES.
                               Where(s => s.TICKERSYMBOL == bo.TickerSymbol && s.COMPANYID == companyId).
@@ -410,6 +416,10 @@ namespace EM.Entities.Repositories
                     LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject(lotId, bo.NumberOfShares);
                     lotsOutstandingShares.Add(lotOutstandingShares);
                     context.SaveChanges();
+
+                    // Add to participantInfo list for queue notification later
+                    participantsInfo.Add((companyId, equityHolderId));
+
                 }
                 //if lot already exists, then create transaction
                 else if (lsLot != null && transactionType == LSTransactionType.TransferIntoPartnerAccount)
@@ -419,6 +429,9 @@ namespace EM.Entities.Repositories
                     {
                         lsLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
                         context.SaveChanges();
+
+                        // Add to participantInfo list for queue notification later
+                        participantsInfo.Add((lsLot.COMPANYID.Value, lsLot.EQUITYHOLDERID.Value));
                     }
 
                     EMS_LONG_SHARES_TRANSACTION newTrx = CreateTransactionObject(LSTransactionStatus.Completed, bo.NumberOfShares, lsLot.LOTID, bo.CostBasis, bo.TransactionDateTime, userId, DateTime.Now);
@@ -432,6 +445,12 @@ namespace EM.Entities.Repositories
                     LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject((int)lsLot.LOTID, sharesOutstanding);
                     lotsOutstandingShares.Add(lotOutstandingShares);
                     context.SaveChanges();
+                }
+
+                if (participantsInfo.Any())
+                {
+                    // Queue the list of lotIds for Shares Deposited Notifications
+                    _notificationRepository.QueueNotifications(participantsInfo, _partnerIntegrationRepository.GetPartnerByUserId(userId), NotificationTypeCode.SharesDeposited, false);
                 }
                 #endregion
 
@@ -2895,6 +2914,8 @@ namespace EM.Entities.Repositories
 
         private DepositConfResult ProcessDepositConfirmation(int userId, Deposit d)
         {
+            List<(decimal companyId, decimal equityHolderId)> participantsInfo = new List<(decimal companyId, decimal equityHolderId)>();
+
             var depositConfirmedResult = new DepositConfResult
             {
                 DepositID = d.DepositID,
@@ -2987,9 +3008,18 @@ namespace EM.Entities.Repositories
                                 // Check and update if the exercise status needs to be set to 'Settled'
                                 CheckUpdateExerciseStatus(lsLot.COMPANYID.ToInt(), lsLot.EXERCISEID.ToInt(), ExerciseStatus.Settled);
                             }
+
+                            // Add to participantInfo list for queue notification later
+                            participantsInfo.Add((lsLot.COMPANYID.Value, lsLot.EQUITYHOLDERID.Value));
                         }
                     }
                     context.SaveChanges();
+
+                    if (participantsInfo.Any())
+                    {
+                        // Queue the list of lotIds for Shares Deposited Notifications
+                        _notificationRepository.QueueNotifications(participantsInfo, _partnerIntegrationRepository.GetPartnerByUserId(userId), NotificationTypeCode.SharesDeposited, false);
+                    }
                 }
                 else
                 {

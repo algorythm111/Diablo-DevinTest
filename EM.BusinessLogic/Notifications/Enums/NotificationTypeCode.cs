@@ -4,6 +4,7 @@
     {
         OnBoardingIntro,
         OnBoardingTwoFactorAuth,
+        SharesDeposited,
         OptionsExpireIn7Days
     }
 }
