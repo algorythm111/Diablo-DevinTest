@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.PartnerIntegration;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -12,6 +13,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         ISaveResult QueueNotifications(IEnumerable<decimal> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter);
         ISaveResult QueueNotifications(IEnumerable<int> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter);
+        ISaveResult QueueNotifications(IEnumerable<(decimal companyId, decimal equityHolderId)> participantsInfo, Partner partner, NotificationTypeCode notificationTypeCode, bool isManual);
         ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter);
         Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(int queueId);
         void LogEmailProviderAcceptance(int queueId);
