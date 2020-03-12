@@ -5,6 +5,11 @@
         OnBoardingIntro,
         OnBoardingTwoFactorAuth,
         SharesDeposited,
-        OptionsExpireIn7Days
+        OptionsExpiring7Days,
+        OptionsExpiring14Days,
+        OptionsExpiring30Days,
+        OptionsExpiring60Days,
+        OptionsExpiring90Days,
+        OptionsExpiring180Days
     }
 }

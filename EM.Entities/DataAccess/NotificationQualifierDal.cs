@@ -69,11 +69,9 @@ namespace EM.Entities.DataAccess
                 .FirstOrDefault();
         }
 
-        public IEnumerable<decimal> GetEquityHolderIds_OptionsExpiringIn7Days(decimal companyId)
+        public IEnumerable<decimal> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore)
         {
-            var dateAfter = DateTime.Now.AddDays(11);
-            var dateBefore = DateTime.Now.AddDays(15);
-
+            //TODO(Dheeraj): add grantid to the resulting set - needs to be qualified against it to check whether it needs to be queued or not
             IEnumerable<decimal> equityHolderIds = _context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID == companyId &&
             (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, DateTime.Now) > 0) &&
             x.EXPIRATIONDATE > dateAfter && x.EXPIRATIONDATE <= dateBefore && x.EQUITYHOLDERID != null).Select(x => (decimal)x.EQUITYHOLDERID);

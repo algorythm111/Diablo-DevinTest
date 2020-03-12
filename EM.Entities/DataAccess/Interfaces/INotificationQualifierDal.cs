@@ -13,6 +13,6 @@ namespace EM.Entities.DataAccess.Interfaces
         decimal GetNotificationQueueSateId(string notificationQueueState);
         string GetNotificationTypeTemplateTypeCode(decimal typeTemplateId);
         byte[] GetParticipantAdvisorAccountNumber(decimal equityHolderId, decimal brokerId);
-        IEnumerable<decimal> GetEquityHolderIds_OptionsExpiringIn7Days(decimal companyId);
+        IEnumerable<decimal> GetEquityHolderIds_OptionsExpiring(decimal companyId,DateTime dateAfter, DateTime dateBefore);
     }
 }
