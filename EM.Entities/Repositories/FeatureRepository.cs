@@ -70,11 +70,13 @@ namespace EM.Entities.Repositories
             }
 
             var translator = new FeatureCodeEnumTranslator();
+            var code = translator.TranslateFeatureCode(entity.FEATURECODE);
             var mappedFeature = new Feature
             {
-                Code = translator.TranslateFeatureCode(entity.FEATURECODE),
+                Code = code,
                 Description = entity.DESCRIPTION,
-                Id = entity.FEATUREID.ToInt()
+                Id = entity.FEATUREID.ToInt(),
+                RequiresDedicatedFixBroker = (code == FeatureCode.LongShares || code == FeatureCode.Onboarding)
             };
 
             if (entity.EMS_FEATURE_PARTNER.Any())

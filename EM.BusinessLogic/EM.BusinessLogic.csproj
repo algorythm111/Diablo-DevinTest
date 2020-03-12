@@ -467,6 +467,7 @@
     <Compile Include="Interfaces\IFIXService.cs" />
     <Compile Include="Interfaces\ISendgrid.cs" />
     <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
+    <Compile Include="Interfaces\Persistence\INotificationQualifierRepository.cs" />
     <Compile Include="Interfaces\Persistence\IOrderRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISeedCapitalPaymentsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureRepository.cs" />
@@ -964,6 +965,7 @@
     <Compile Include="Transactions\Validation\SecurityTransferValidator.cs" />
     <Compile Include="Transactions\Validation\WarrantValidator.cs" />
     <Compile Include="Transactions\Warrant.cs" />
+    <Compile Include="Users\Enums\CompanyAccessResult.cs" />
     <Compile Include="Users\Enums\UserAccountStatus.cs" />
     <Compile Include="Users\Enums\UserAccountsYesNo.cs" />
     <Compile Include="Users\FederationMap.cs" />

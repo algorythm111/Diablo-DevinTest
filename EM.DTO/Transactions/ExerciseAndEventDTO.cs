@@ -18,6 +18,7 @@ namespace EM.DTO.Transactions
         public string TransactionType { get; set; } // To get the string value from DB 
         public string ExerciseStatus { get; set; } // To get the string value from DB 
         public string ClientSequenceNumber { get; set; }
+        public decimal? TransactionReferenceId { get; set; }
         public string TransactionTypeString { get; set; } // To get the string value from DB 
         public DateTime? EventDate { get; set; }
         public decimal? EventShares { get; set; }

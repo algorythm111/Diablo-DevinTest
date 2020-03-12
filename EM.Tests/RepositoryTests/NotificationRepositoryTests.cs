@@ -117,5 +117,12 @@ namespace EM.Tests.RepositoryTests
                 Assert.False(string.IsNullOrWhiteSpace(message));
             }
         }
+
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void QueueItemsForProcessingTest()
+        {
+            NotificationRepository.QueueItemsForProcessing();
+        }
     }
 }

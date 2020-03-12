@@ -1,17 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Web.Http;
-using System.Web.Http.Description;
-using AutoMapper;
+﻿using AutoMapper;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Transactions;
+using EM.BusinessLogic.Users.Enums;
 using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.Common;
@@ -21,9 +15,14 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
-using EM.Services.Mappings.FromDTO.Awards;
-using FluentValidation.Results;
 using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http;
+using System.Web.Http.Description;
 
 namespace EM.Services.Controllers
 {
@@ -39,6 +38,7 @@ namespace EM.Services.Controllers
         private readonly ITransactionRepository _transactionRepository;
         private readonly ITaxRepository _taxRepository;
         private readonly IPlanRepository _planRepository;
+        private readonly IUserRepository _userRepository;
 
         /// <summary>
         /// Default ctor for dependency injection
@@ -48,13 +48,16 @@ namespace EM.Services.Controllers
         /// <param name="transactionRepository"></param>
         /// <param name="taxRepository"></param>
         /// <param name="planRepository"></param>
-        public AwardController(IAwardRepository awardRepository, IAwardValidationRepository validationRepo, ITransactionRepository transactionRepository, ITaxRepository taxRepository, IPlanRepository planRepository)
+        /// <param name="userRepository"></param>
+        public AwardController(IAwardRepository awardRepository, IAwardValidationRepository validationRepo, ITransactionRepository transactionRepository,
+            ITaxRepository taxRepository, IPlanRepository planRepository, IUserRepository userRepository)
         {
             _awardRepository = awardRepository;
             _validationRepository = validationRepo;
             _transactionRepository = transactionRepository;
             _taxRepository = taxRepository;
             _planRepository = planRepository;
+            _userRepository = userRepository;
         }
 
         /// <summary>
@@ -2862,6 +2865,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(List<EquityHolderOptionDTO>))]
         public HttpResponseMessage GetEquityHolderOptions(int equityHolderId)
         {
+            //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
+            var result = _userRepository.GetCompanyAccess(SessionVars.UserID, SessionVars.RoleID, equityHolderId, out _);
+            if (result != CompanyAccessResult.Authorized) return Request.CreateResponse(result == CompanyAccessResult.NotFound ? HttpStatusCode.NotFound : HttpStatusCode.Forbidden);
+
             List<EquityHolderOption> equityHolderOptions = _awardRepository.GetEquityHolderOptions(equityHolderId);
             var dtos = Mapper.Map<List<EquityHolderOptionDTO>>(equityHolderOptions);
             HttpResponseMessage response = Request.CreateResponse(dtos);
@@ -2879,6 +2886,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(List<EquityHolderRSGrantDTO>))]
         public HttpResponseMessage GetEquityHolderRSGrants(int equityHolderId)
         {
+            //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
+            var result = _userRepository.GetCompanyAccess(SessionVars.UserID, SessionVars.RoleID, equityHolderId, out _);
+            if (result != CompanyAccessResult.Authorized) return Request.CreateResponse(result == CompanyAccessResult.NotFound ? HttpStatusCode.NotFound : HttpStatusCode.Forbidden);
+
             List<EquityHolderRSGrant> equityHolderRSGrants = _awardRepository.GetEquityHolderRSGrants(equityHolderId);
             var dtos = Mapper.Map<List<EquityHolderRSGrantDTO>>(equityHolderRSGrants);
             HttpResponseMessage response = Request.CreateResponse(dtos);

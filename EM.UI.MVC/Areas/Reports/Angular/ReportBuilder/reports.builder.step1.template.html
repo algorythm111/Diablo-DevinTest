@@ -1,0 +1,43 @@
+<form name="ctrl.step1Form" novalidate>
+    <div class="row">
+        <div class="col-md-6 col-md-offset-3">
+            <div class="form form-group text-left">
+                <label class="control-label" for="report">DATA SOURCE</label>
+                <select id="report" class="form-control input-sm"
+                        element-modifier="inputValModifier"
+                        ng-change="ctrl.changeReportCode()"
+                        ng-model="ctrl.model.reportCode"
+                        ng-options="item.id as item.value for item in ctrl.buildableReports"
+                        required>
+                </select>
+            </div>
+            <div class="form form-group text-left">
+                <label class="control-label" for="reportTitle">REPORT TITLE</label>
+                <input type="text"
+                       element-modifier="inputValModifier"
+                       id="reportTitle"
+                       class="form-control input-sm"
+                       ng-model="ctrl.model.title"
+                       required>
+            </div>
+            <div class="form form-group text-left">
+                <label class="control-label" for="reportCategory">CATEGORY</label>
+                <select id="reportCategory" class="form-control input-sm"
+                        element-modifier="inputValModifier"
+                        ng-model="ctrl.model.categoryId"
+                        ng-options="item.id as item.name for item in ctrl.categories"
+                        disabled required>
+                </select>
+            </div>
+            <div class="form form-group text-left">
+                <label class="control-label" for="reportSubcategory">SUBCATEGORY</label>
+                <select id="reportSubcategory" class="form-control input-sm"
+                        element-modifier="inputValModifier"
+                        ng-model="ctrl.model.subCategoryId"
+                        ng-options="item.id as item.name for item in ctrl.subCategories"
+                        required>
+                </select>
+            </div>
+        </div>
+    </div>
+</form>
