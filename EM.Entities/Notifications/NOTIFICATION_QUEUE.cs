@@ -37,6 +37,7 @@ namespace EM.Entities.Notifications
         public string MANUAL { get; set; }
 
         public DateTime? SENDAFTER { get; set; }
+
         public decimal? TRANSACTIONID { get; set; }
 
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
