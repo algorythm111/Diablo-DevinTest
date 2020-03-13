@@ -29,6 +29,9 @@ namespace EM.Entities.Notifications.Configurations
             Property(e => e.TRACKINGSTATEID)
                 .HasPrecision(38, 0);
 
+            Property(e => e.TRANSACTIONID)
+               .HasPrecision(38, 0);
+
             Property(e => e.MANUAL)
                 .IsFixedLength()
                 .IsUnicode(false);
