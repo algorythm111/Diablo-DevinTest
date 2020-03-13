@@ -1,0 +1,18 @@
+﻿
+declare var useTotango: boolean;
+declare var usePendo: boolean;
+declare var useContivio: boolean;
+declare const totango: TotangoContext;
+declare var totangoModules: ITotangoModules;
+
+interface ITotangoModules {
+    dashboard: string,
+    grant: string,
+    participant: string,
+    report: string,
+    setting: string
+}
+
+interface TotangoContext {
+    track: (area: string, module: string) => void;
+}
