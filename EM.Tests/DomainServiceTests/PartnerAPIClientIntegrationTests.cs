@@ -1,0 +1,50 @@
+﻿using EM.BusinessLogic.DomainServices;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Text;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace EM.Tests.DomainServiceTests
+{
+    public class PartnerAPIClientIntegrationTests
+    {
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public async Task GetTdaRealtimeQuote()
+        {
+            var partnerDictionary = new Dictionary<string, string>
+            {
+                { "LS_BaseURL", "https://apiext-ste0.tdameritrade.com"},
+                { "LS_RequestTokenURL", "/v1/oauth2/token"},
+                { "LS_RequestTokenUserName", "CERTENT@AMER.OAUTHAP"},
+                { "LS_RequestTokenPassword", "23232323"},
+                { "LS_RequestTokenGrantType", "client_credentials"},
+                { "LS_RequestTokenContentType", "application/x-www-form-urlencoded"},
+                { "LS_RequestTokenKeyName", "access_token"},
+                { "LS_Quotes", "/v2/marketdata/quotes"}
+            };
+            var accNum = "106000240";
+            var apple = "AAPL";
+            var reed = "REED";
+            var invalid = "1XXX";
+
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            var partnerApi = new PartnerAPIClient(partnerDictionary);
+            var res = await partnerApi.GetTdaRealtimeQuote(accNum, apple, reed, invalid).ConfigureAwait(false);
+
+            Assert.NotNull(res);
+            Assert.Equal(2, res.Count);
+            Assert.True(res.ContainsKey(apple));
+            Assert.True(res.ContainsKey(reed));
+            var appleQuote = res[apple];
+            var reedQuote = res[reed];
+            Assert.NotNull(appleQuote);
+            Assert.True(appleQuote.LastPrice.GetValueOrDefault() > 0);
+            Assert.NotNull(reedQuote);
+            Assert.True(reedQuote.LastPrice.GetValueOrDefault() > 0);
+        }
+    }
+}
