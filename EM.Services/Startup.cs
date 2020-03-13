@@ -269,6 +269,7 @@ namespace EM.Services
             container.Register<ExerciseEnumTranslator>(Lifestyle.Scoped);
             container.Register<FeatureCodeEnumTranslator>(Lifestyle.Scoped);
             container.Register<LongSharesEnumTranslator>(Lifestyle.Scoped);
+            container.Register<SecurityEnumTranslator>(Lifestyle.Scoped);
             container.Register<NotificationEnumTranslator>(Lifestyle.Scoped);
             container.Register<TaxEnumTranslator>(Lifestyle.Scoped);
             container.Register<TransactionEnumTranslator>(Lifestyle.Scoped);
