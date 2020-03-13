@@ -2059,6 +2059,7 @@ namespace EM.Services.Controllers
         {
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
             participantAdvisor.EquityHolderId = equityHolderId;
+            participantAdvisor.AdvisorId = SessionVars.UserID;
             IList<string> errorMessages;
             if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor && model.BrokerId == 0)
             {
@@ -2090,6 +2091,7 @@ namespace EM.Services.Controllers
         {
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
             participantAdvisor.EquityHolderId = equityHolderId;
+            participantAdvisor.AdvisorId = SessionVars.UserID;
             IList<string> errorMessages;
             if (SessionVars.RoleID == (int)RoleEnum.NewAdvisor && model.BrokerId == 0)
             {
