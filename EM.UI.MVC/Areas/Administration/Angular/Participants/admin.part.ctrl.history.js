@@ -102,24 +102,6 @@
                 });
         }
 
-        $scope.showEmploymentChangeAlert = function (value, result1) {
-            uiAlertsService.clearAlerts();
-
-            if (vm.isoCount > 0) {
-                var uibModalObj = $uibModal.open({
-                    templateUrl: "/em/Areas/Administration/Angular/Participants/admin.part.modal.employmentRelationConfirm.html",
-                    controller: "employmentRelationConfirmController",
-                    controllerAs: "ctrl",
-                    size: "sm"
-                });
-                uibModalObj.result.then(function (result) {
-                    if (result && value === "save") {
-                        $uibModalInstance.close(result1);
-                    }   
-                });
-            }
-        }
-
         vm.ok = function() {
             $uibModalInstance.close(null);
         }
@@ -226,11 +208,11 @@
                 var allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
                 result.currentItem = _.last(allItemsSorted);
                 result.onlyOneDateLeft = vm.historicalItems.length === 1;
+                result.isoCount = 0;
 
                 if (vm.label === "RELATIONSHIP" && result.currentItem.value === "Non-Employee" && vm.isoCount > 0) {
-                    $scope.showEmploymentChangeAlert("save", result);
+	                result.isoCount = vm.isoCount;
                 }
-
                 $uibModalInstance.close(result);
             });
         }

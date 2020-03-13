@@ -6,8 +6,10 @@ namespace EM.BusinessLogic.ESPP.Enums
     {
         [Description("Graded Amortization")]
         GradedAmort,
-        [Description("Straight-Line Amortization")]
-        StraightLine
+        [Description("Pure Straight-Line Amortization")]
+        PureStraightLine,
+        [Description("Modified Straight-Line Amortization")]
+        ModifiedStraightLine
     }
 
 }

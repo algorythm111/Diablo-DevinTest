@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Notifications.TypeCodeData
 {
     public class Onboarding
     {
-        public int equityholderid { get; set; }
+        public decimal equityholderid { get; set; }
         public string equityholdercode { get; set; }
         public string ssn { get; set; }
         public decimal sharesoutstanding { get; set; }

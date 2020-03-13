@@ -120,6 +120,10 @@ namespace EM.Entities.Reports
         
         [StringLength(1)]
         public string CUSTOMIZABLE { get; set; }
+
+        [StringLength(1)]
+        public string BUILDABLE { get; set; }
+
         [StringLength(1)]
         public string HIDEFORMULASINEXCEL { get; set; }
         

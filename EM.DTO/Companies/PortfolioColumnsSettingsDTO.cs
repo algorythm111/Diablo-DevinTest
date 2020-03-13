@@ -20,6 +20,7 @@
         public bool SOExercisableValue { get; set; }
         public bool SOExercisePending { get; set; }
         public bool SONetShares { get; set; }
+        public bool SONetShareValues { get; set; }
         public bool SOSharesWithheldForTaxes { get; set; }
         public bool SOGrantExpiration { get; set; }
 
@@ -40,6 +41,7 @@
         public bool RAReleasable { get; set; }
         public bool RADeferredVested { get; set; }
         public bool RANetShares { get; set; }
+        public bool RANetShareValues { get; set; }
         public bool RASharesWithheldForTaxes { get; set; }
 
         //Performance Awards Columns
@@ -59,6 +61,7 @@
         public bool PAReleasable { get; set; }
         public bool PADeferredVested { get; set; }
         public bool PANetShares { get; set; }
+        public bool PANetShareValues { get; set; }
         public bool PASharesWithheldForTaxes { get; set; }
 
         //Convertible Debt Columns
@@ -99,6 +102,7 @@
         public bool POExcercisable { get; set; }
         public bool POGrantPrice { get; set; }
         public bool PONetShares { get; set; }
+        public bool PONetShareValues { get; set; }
         public bool POSharesWithheldForTaxes { get; set; }
 
         //Cash Dividends Columns

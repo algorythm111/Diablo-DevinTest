@@ -317,7 +317,8 @@ namespace EM.Entities.Repositories
                 WithdrawBeforeXDays = x.SEL_GROUP4_WITHDRAW_DAYS,
                 RollForwardOn = x.ROLLFORWARDON,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO,
-                RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y"                
+                RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y",    
+                StraightLineMethod = x.STRAIGHTLINEMETHOD
             }).ToList();
 
             var plans = new List<ESPPPlan>();
@@ -380,7 +381,16 @@ namespace EM.Entities.Repositories
                 plan.RollForwardOn = entity.RollForwardOn;
                 //Accounting
                 plan.BlackScholesCalcType = translator.TranslatePlanBlackScholesCalType(entity.BlackScholesCalcType);
-                plan.AccountingChoice = translator.TranslatePlanAccounting(entity.AccountingChoice);
+
+                if (entity.AccountingChoice == "S")
+                {
+                    plan.AccountingChoice = translator.TranslatePlanAccounting(entity.StraightLineMethod);
+                }
+                else
+                {
+                    plan.AccountingChoice = translator.TranslatePlanAccounting(entity.AccountingChoice);
+                }
+                
                 plan.HyperbolicForfeitureRate = entity.HyperbolicForfeitureRate;
                 plan.IncludeIntExpense = entity.IncludeIntExpense;
                 //Election Settings
@@ -591,7 +601,8 @@ namespace EM.Entities.Repositories
                 companyId = x.BS__EMS_SECURITIES.COMPANYID,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO,
                 RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y"
-                ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS == "Y"
+                ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS == "Y",
+                straightLineMethod = x.STRAIGHTLINEMETHOD
             }).FirstOrDefault();
             plan.Id = entity.ESPPPLANID.ToInt();
             plan.PlanId = entity.ESPPPLANID.ToInt();
@@ -658,7 +669,14 @@ namespace EM.Entities.Repositories
 
             //Accounting
             plan.BlackScholesCalcType = translator.TranslatePlanBlackScholesCalType(entity.BlackScholesCalcType);
-            plan.AccountingChoice = translator.TranslatePlanAccounting(entity.AccountingChoice);
+            if (entity.AccountingChoice == "S")
+            {
+                plan.AccountingChoice = translator.TranslatePlanAccounting(entity.straightLineMethod);
+            }
+            else
+            {
+                plan.AccountingChoice = translator.TranslatePlanAccounting(entity.AccountingChoice);
+            }
             plan.HyperbolicForfeitureRate = entity.HyperbolicForfeitureRate;
             plan.IncludeIntExpense = entity.IncludeIntExpense;
 
@@ -893,7 +911,22 @@ namespace EM.Entities.Repositories
                 entity.CALENDARFISCALYEAR = plan.CalendarFiscalYear == null ? null : plan.CalendarFiscalYear;
                 entity.ROLLFORWARDON = plan.RollForwardOn;
                 entity.BLACKSCHOLESCALCTYPE = translator.TranslatePlanBlackScholesCalType(plan.BlackScholesCalcType);
-                entity.ACCOUNTINGCHOICE = translator.TranslatePlanAccounting(plan.AccountingChoice);
+                if (translator.TranslatePlanAccounting(plan.AccountingChoice) == "G")
+                {
+                    entity.ACCOUNTINGCHOICE = translator.TranslatePlanAccounting(plan.AccountingChoice);
+                    entity.STRAIGHTLINEMETHOD = "MSL";
+                }
+                else if (translator.TranslatePlanAccounting(plan.AccountingChoice) == "PSL")
+                {
+                    entity.ACCOUNTINGCHOICE = "S";
+                    entity.STRAIGHTLINEMETHOD = "PSL";
+                }
+                else
+                {
+                    entity.ACCOUNTINGCHOICE = "S";
+                    entity.STRAIGHTLINEMETHOD = "MSL";
+                }
+                //entity.ACCOUNTINGCHOICE = translator.TranslatePlanAccounting(plan.AccountingChoice);
                 entity.HYPERBOLICFORFEITURERATE = plan.HyperbolicForfeitureRate.ToBool() ? "Y" : "N";
                 entity.INCLUDEINTEXPENSE = plan.IncludeIntExpense.ToBool() ? "Y" : "N";
 
