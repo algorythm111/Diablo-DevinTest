@@ -67,21 +67,21 @@
         var dashboardMsgsPromise = vm.dashboardService.getDashboardMessages();
         dashboardMsgsPromise.then(function(response) {
             var allMsgs = response.data;
-            vm.dashboardMessages.announcements = _.filter(allMsgs,
+            vm.dashboardMessages.announcements = _.filter<any>(allMsgs,
                             function (item) {
-                                return item['widget'].toLowerCase() === "announcement";
+                                return item.widget.toLowerCase() === "announcement";
                             });
-            vm.dashboardMessages.news = _.filter(allMsgs,
+            vm.dashboardMessages.news = _.filter<any>(allMsgs,
                             function (item) {
-                                return item['widget'].toLowerCase() === "news";
+                                return item.widget.toLowerCase() === "news";
                             });
-            vm.dashboardMessages.alerts = _.filter(allMsgs,
+            vm.dashboardMessages.alerts = _.filter<any>(allMsgs,
                             function (item) {
-                                return item['widget'].toLowerCase() === "alert";
+                                return item.widget.toLowerCase() === "alert";
                             });
-            vm.dashboardMessages.milestones = _.filter(allMsgs,
+            vm.dashboardMessages.milestones = _.filter<any>(allMsgs,
                             function(item) {
-                                return item['widget'].toLowerCase() === "milestones";
+                                return item.widget.toLowerCase() === "milestones";
                             });
         });
 
