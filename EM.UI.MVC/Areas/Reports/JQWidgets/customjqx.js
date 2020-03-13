@@ -1403,7 +1403,7 @@ var subModuleG = (function (jqxGrid, window) {
             subModuleJ.toggleTempDNR(ctrls, true);
         }
 
-        subModuleJ.calcColWidth(); //TODO calcColWidth method is slow
+        CustomJQX.getNewColumnHeight();
         subModuleJ.setTableHeaderAggr();
 
         console.timeEnd('_customFormatting');
@@ -2309,7 +2309,7 @@ var subModuleG = (function (jqxGrid, window) {
         }
         ctrls.grid.jqxGrid('endupdate');
         if (chkcondforgroup !== undefined && chkcondforgroup == true) {
-            subModuleJ.calcColWidth();
+            CustomJQX.getNewColumnHeight();
             subModuleJ.setTableHeaderAggr();
         }
         console.timeEnd('_applysorting');
@@ -5549,7 +5549,7 @@ var subModuleG = (function (jqxGrid, window) {
             setTimeout(function () {
                 _setcustomhiddencolum(ctrls);
                 subModuleJ.applyAggregation(ctrls);
-                subModuleJ.calcColWidth();
+                CustomJQX.getNewColumnHeight();
                 subModuleJ.setTableHeaderAggr();
                 ctrls.grid.jqxGrid('hideloadelement');
             }, 10);
@@ -13889,7 +13889,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             subModuleG.deleteFormatting(ctrls);
             ctrls.grid.jqxGrid('setcolumnproperty', CustomJQX.columnheadercell, 'hidden', true);
             CustomJQX.removereportColumns(CustomJQX.columnheadercell);
-            subModuleJ.calcColWidth();
+            CustomJQX.getNewColumnHeight();
             subModuleJ.setTableHeaderAggr();
             if (isComputed === true) {
                 var _customState = CustomJQX.getCustomSaveStateObj();
@@ -13944,24 +13944,13 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         var grid = $("#grid");
         var headers = $('div[role=columnheader]:visible');
         var height = 40;
-
-        grid.jqxGrid('beginupdate');
         headers.each(function () {
             var gridheader = $(this).find(".gridheader-column");
             var outerHeight = gridheader.outerHeight();
-            var outerWidth = gridheader.outerWidth();
-
             if (outerHeight > height) {
                 height = outerHeight;
-            }
-
-            var id = gridheader.attr('id');
-            if (id !== undefined) {
-                var datafield = id.replace('gridheader-', '');
-                grid.jqxGrid('setcolumnproperty', datafield, 'width', outerWidth);
-            }
+            }            
         });
-        grid.jqxGrid('endupdate');
 
         if (grid.jqxGrid('columnsheight') !== height) {
             // setting columnsheight inside the beginupdate/endupdate block rises an error as of jqxGrid v6.0.6
