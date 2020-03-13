@@ -361,6 +361,7 @@
     <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEM_COST_Convention.cs" />
     <Compile Include="Functions\F_PART_BROKERAGE_ACCT_COUNT_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EQH_QUALIFIEDSTATUS_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PAYROLL_SITE_ID_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_EXER_NET_PROCEEDS_Convention.cs" />
@@ -952,10 +953,12 @@
     <Compile Include="Users\EMS_CERTENT_INTERNAL_USER.cs" />
     <Compile Include="Users\EMS_SSO_FEDERATIONID_MAP.cs" />
     <Compile Include="Users\EMS_VIEW_ROUTE_SECURITY.cs" />
+    <Compile Include="Views\Configurations\V_EMS_ALL_AWARDS_CALC_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_AWARDS_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_STATUS_AWARDS_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_P_DOC_LINK_Configuration.cs" />
     <Compile Include="Views\V_EMS_ALL_AWARDS.cs" />
+    <Compile Include="Views\V_EMS_ALL_AWARDS_CALCS.cs" />
     <Compile Include="Views\V_EMS_ALL_STATUS_AWARDS.cs" />
     <Compile Include="Views\V_EMS_P_DOC_LINK.cs" />
     <Compile Include="Workflow\Configurations\EMS_COMPANY_NOTIFICATION_Configuration.cs" />
