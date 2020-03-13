@@ -32,7 +32,7 @@ namespace EM.Tests.RepositoryTests
                 var id = (decimal)x[1];
                 return queueState.Id == id ? equityHolderIds_WithNotificationQueueRecordsNotInFailed : throw new InvalidOperationException($"Unsupported notification queue state ID: {id}");
             });
-            notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidParticipants(Arg.Any<decimal>(), Arg.Any<string>()).Returns(x =>
+            notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidParticipants(Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<string>()).Returns(x =>
             {
                 var code = x[1] as string;
                 return typeTemplateType.Code.Equals(code, StringComparison.OrdinalIgnoreCase) ? equityHolderIds_SpGetValidParticipants : throw new InvalidOperationException($"Unsupported notification type code: {code ?? "null"}");

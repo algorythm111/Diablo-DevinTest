@@ -45,9 +45,11 @@ namespace EM.Entities.Repositories
             if (partner != null)
             {
                 var failedId =_notificationQualifierDal.GetNotificationQueueSateId(_notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed));
+
+                var brokerId = _notificationQualifierDal.GetCompanyDedicatedFixBroker(companyId);
                 
                 //all qualifying equity holders which belong to current company in loop
-                var qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidParticipants(companyId, _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro));
+                var qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidParticipants(brokerId.Value, companyId, _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro));
 
                 //pick items that are already in queue which haven't failed in state
                 var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId);

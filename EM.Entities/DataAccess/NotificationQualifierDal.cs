@@ -24,11 +24,12 @@ namespace EM.Entities.DataAccess
                     .ToArray();
         }
 
-        public IEnumerable<decimal> GetEquityHolderIds_PkgNotification_SpGetValidParticipants(decimal companyId, string notificationTypeCode)
+        public IEnumerable<decimal> GetEquityHolderIds_PkgNotification_SpGetValidParticipants(decimal brokerId, decimal companyId, string notificationTypeCode)
         {
             return _context.Database.SqlQuery<Onboarding>(
-                @"begin pkg_notification.sp_get_valid_participants(in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
+                @"begin pkg_notification.sp_get_valid_participants2(in_brokerId => :BROKERID, in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
                 new object[] {
+                new OracleParameter("BROKERID",  brokerId),
                 new OracleParameter("COMPANYID", companyId),
                 new OracleParameter("ROLEID",    null),
                 new OracleParameter("TYPECODE",  notificationTypeCode),
@@ -64,6 +65,14 @@ namespace EM.Entities.DataAccess
             return _context.EMS_PARTICIPANT_ADVISORS
                 .Where(p => p.EQUITYHOLDERID == equityHolderId && p.BROKERID == brokerId)
                 .Select(x => x.ACCOUNTNUMBER)
+                .FirstOrDefault();
+        }
+
+        public decimal? GetCompanyDedicatedFixBroker(decimal companyId)
+        {
+            return _context.BS__EMS_COMPANIES
+                .Where(c => c.COMPANYID == companyId)
+                .Select(c => c.COMPANYDEDICATEDFIXBROKER)
                 .FirstOrDefault();
         }
     }
