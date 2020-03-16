@@ -59,21 +59,5 @@ namespace EM.Entities.DataAccess
                 .Select(x => x.NOTIFICATION_TYPE.TYPECODE)
                 .FirstOrDefault();
         }
-
-        public byte[] GetParticipantAdvisorAccountNumber(decimal equityHolderId, decimal brokerId)
-        {
-            return _context.EMS_PARTICIPANT_ADVISORS
-                .Where(p => p.EQUITYHOLDERID == equityHolderId && p.BROKERID == brokerId)
-                .Select(x => x.ACCOUNTNUMBER)
-                .FirstOrDefault();
-        }
-
-        public decimal? GetCompanyDedicatedFixBroker(decimal companyId)
-        {
-            return _context.BS__EMS_COMPANIES
-                .Where(c => c.COMPANYID == companyId)
-                .Select(c => c.COMPANYDEDICATEDFIXBROKER)
-                .FirstOrDefault();
-        }
     }
 }

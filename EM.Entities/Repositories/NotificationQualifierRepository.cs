@@ -42,31 +42,22 @@ namespace EM.Entities.Repositories
 
         private IEnumerable<decimal> GetQualifiedEquityHolderIds_OnBoardingIntro(decimal companyId, decimal typeTemplateId, Partner partner)
         {
-            if (partner != null)
-            {
-                var failedId =_notificationQualifierDal.GetNotificationQueueSateId(_notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed));
-
-                var brokerId = _notificationQualifierDal.GetCompanyDedicatedFixBroker(companyId);
-                
-                //all qualifying equity holders which belong to current company in loop
-                var qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidParticipants(brokerId.Value, companyId, _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro));
-
-                //pick items that are already in queue which haven't failed in state
-                var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId);
-
-                //list of qualifying items that aren't already added to the queue
-                var equityHoldersIds = qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList);
-
-                //check additional criteria - if participant advisor for broker in context exists, no account number should exist : Task 41659
-                foreach (var equityHolderId in equityHoldersIds.Distinct())
-                {
-                    yield return equityHolderId;
-                }
-            }
-            else
+            if (partner == null)
             {
                 Log.Warn($"Partner is required to qualify equity holders for the {nameof(NotificationTypeCode.OnBoardingIntro)} template type. Results will be empty.");
+                return Enumerable.Empty<decimal>();
             }
+
+            var failedId = _notificationQualifierDal.GetNotificationQueueSateId(_notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed));
+
+            //all qualifying equity holders which belong to current company in loop
+            var qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidParticipants(partner.CompanyId, companyId, _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro));
+
+            //pick items that are already in queue which haven't failed in state
+            var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId);
+
+            //list of qualifying items that aren't already added to the queue
+            return qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList).Distinct();
         }
     }
 }
