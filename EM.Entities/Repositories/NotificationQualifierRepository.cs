@@ -60,11 +60,7 @@ namespace EM.Entities.Repositories
                 //check additional criteria - if participant advisor for broker in context exists, no account number should exist : Task 41659
                 foreach (var equityHolderId in equityHoldersIds.Distinct())
                 {
-                    var accountNumber = _notificationQualifierDal.GetParticipantAdvisorAccountNumber(equityHolderId, partner.CompanyId);
-                    if (accountNumber == null)
-                    {
-                        yield return equityHolderId;
-                    }
+                    yield return equityHolderId;
                 }
             }
             else

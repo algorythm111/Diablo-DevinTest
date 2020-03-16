@@ -27,7 +27,7 @@ namespace EM.Entities.DataAccess
         public IEnumerable<decimal> GetEquityHolderIds_PkgNotification_SpGetValidParticipants(decimal brokerId, decimal companyId, string notificationTypeCode)
         {
             return _context.Database.SqlQuery<Onboarding>(
-                @"begin pkg_notification.sp_get_valid_participants2(in_brokerId => :BROKERID, in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
+                @"begin pkg_notification.sp_get_valid_data(in_brokerId => :BROKERID, in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
                 new object[] {
                 new OracleParameter("BROKERID",  brokerId),
                 new OracleParameter("COMPANYID", companyId),
