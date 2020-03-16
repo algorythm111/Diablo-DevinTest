@@ -24,7 +24,6 @@ namespace EM.Tests.RepositoryTests
             var equityHolderIds_WithNotificationQueueRecordsNotInFailed = new List<decimal>() { 3, 4, 14, 16 };
             var queueState = (Code: "Failed", Id: 5M);
             var typeTemplateType = (Code: "OnBoardingIntro", Id: 1M);
-            var brokerId = 101845;
 
             var notificationQualifierDal = Substitute.For<INotificationQualifierDal>();
             notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(Arg.Any<decimal>(), Arg.Any<decimal>()).Returns(x =>
@@ -32,8 +31,6 @@ namespace EM.Tests.RepositoryTests
                 var id = (decimal)x[1];
                 return queueState.Id == id ? equityHolderIds_WithNotificationQueueRecordsNotInFailed : throw new InvalidOperationException($"Unsupported notification queue state ID: {id}");
             });
-
-            notificationQualifierDal.GetCompanyDedicatedFixBroker(Arg.Any<decimal>()).Returns(brokerId);
 
             notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidParticipants(Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<string>()).Returns(x =>
             {
