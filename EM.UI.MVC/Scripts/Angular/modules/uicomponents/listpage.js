@@ -1312,7 +1312,7 @@
                         var sessionColumn = sessionCols[i];
                         for (var j = 0; j < originalCols.length; j++) {
                             var col = originalCols[j];
-                            if (sessionColumn.field === col.field) {
+                            if (sessionColumn.displayName === col.displayName) {
                                 col.visible = sessionColumn.visible;
                                 columnDefs.push(col);
                                 break;
