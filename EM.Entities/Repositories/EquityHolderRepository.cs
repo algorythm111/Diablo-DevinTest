@@ -7621,7 +7621,6 @@ namespace EM.Entities.Repositories
                 }
 
                 participantAdvisor.Id = entity.PARTICIPANTADVISORID.ToInt();
-                entity.ACCOUNTNUMBER = System.Text.Encoding.UTF8.GetBytes(participantAdvisor.AccountNumber);
                 entity.ACCOUNTACTIVEFLAG = participantAdvisor.AccountActive ? "Y" : "N";
                 entity.ACCOUNTASSOCIATIONCODE = participantAdvisor.AccountAssociationCode;
                 entity.ACCOUNTTYPECODE = participantAdvisor.AccountTypeCode;

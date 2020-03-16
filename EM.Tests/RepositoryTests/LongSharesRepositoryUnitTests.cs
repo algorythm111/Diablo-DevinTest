@@ -316,8 +316,8 @@ namespace EM.Tests.RepositoryTests
         {
             // arrange
             decimal orderId = 123;
-            decimal companyId = 2;
-            decimal equityHolderId = 1;
+            int companyId = 2;
+            int equityHolderId = 1;
             var host = "host";
             var suid = "suid";
             var updateDto = new UpdateLongSharesOrderDto
@@ -370,13 +370,13 @@ namespace EM.Tests.RepositoryTests
 
             // mocks
             var orderRepoSub = Substitute.For<IOrderRepository>();
-            orderRepoSub.ChangeLimitOrder(host, suid, updateDto.OrderId, companyId, equityHolderId, role, updateDto.NewLimitPrice, fmv)
+            orderRepoSub.ChangeLimitOrder(host, suid, updateDto.OrderId, companyId, equityHolderId, role, updateDto.NewLimitPrice)
                 .Returns(changeLimitResult);
             var dbCtx = Substitute.For<IOracleContext>();
             var uut = CreateLongSharesRepoMock(dbCtx: dbCtx, orderRepository: orderRepoSub);
             uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
             uut.GetLotSaleInfo(orderId).Returns(lotSaleInfo);
-            uut.GetCurrentMarketPrice(tickerSymbol).Returns(fmv);
+            uut.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, Arg.Any<int?>()).Returns((fmv, tickerSymbol));
 
             // act
             var result = uut.UpdateLongSharesOrder(updateDto, equityHolderId, companyId, role, host, suid);
@@ -446,7 +446,7 @@ namespace EM.Tests.RepositoryTests
             uut.GetLongSharesRaw(companyId, roleId, equityHolderId, Arg.Any<LotStatus[]>()).Returns(rawLots);
             uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
             uut.GetTickerSymbol(companyId).Returns(tickerSymbol);
-            uut.GetCurrentMarketPrice(tickerSymbol).Returns(marketPrice);
+            uut.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, Arg.Any<int?>()).Returns((marketPrice, tickerSymbol));
             orderRepoSub.GetBrokerSetupForOrders(companyId, brokerId).Returns(companyBroker);
             brokerRepoSub.GetBrokerRelation(companyId).Returns(new BusinessLogic.Brokers.BrokerRelation() { DefaultBrokerId = brokerId });
 
@@ -462,37 +462,37 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(marketPrice, result.CurrentMarketPrice);
         }
 
-        [Fact]
+        [Fact(Skip = "Requires Refactoring of PartnerApiClient")]
         [Trait("TestCategory", "UnitTest")]
         public void GetCurrentMarketPrice()
         {
-            // arrange
-            const string tickerSymbol = "test";
-            var creds = new XIgnieCredentials()
-            {
-                USERNAME = "username",
-                PASSWORD = "password"
-            };
+            //// arrange
+            //const string tickerSymbol = "test";
+            //var creds = new XIgnieCredentials()
+            //{
+            //    USERNAME = "username",
+            //    PASSWORD = "password"
+            //};
 
-            var quote = new BusinessLogic.xiBATSRealTime.RealQuote
-            {
-                Last = 10
-            };
+            //var quote = new BusinessLogic.xiBATSRealTime.RealQuote
+            //{
+            //    Last = 10
+            //};
 
-            // subs
-            var xigniteSub = Substitute.For<IXignite>();
-            xigniteSub.GetRealQuote(creds.USERNAME, creds.PASSWORD, tickerSymbol)
-                .Returns(quote);
-            var uut = CreateLongSharesRepoPartialMock(xignite: xigniteSub);
-            uut.WhenForAnyArgs(s => s.GetXIgniteCredentials()).DoNotCallBase();
-            uut.GetXIgniteCredentials().Returns(creds);
+            //// subs
+            //var xigniteSub = Substitute.For<IXignite>();
+            //xigniteSub.GetRealQuote(creds.USERNAME, creds.PASSWORD, tickerSymbol)
+            //    .Returns(quote);
+            //var uut = CreateLongSharesRepoPartialMock(xignite: xigniteSub);
+            //uut.WhenForAnyArgs(s => s.GetXIgniteCredentials()).DoNotCallBase();
+            //uut.GetXIgniteCredentials().Returns(creds);
 
-            // act
-            var result = uut.GetCurrentMarketPrice(tickerSymbol);
+            //// act
+            //var result = uut.GetCurrentMarketPrice(tickerSymbol);
 
-            // assert
-            Assert.Equal(10, result);
-            xigniteSub.Received(1).GetRealQuote(creds.USERNAME, creds.PASSWORD, tickerSymbol);
+            //// assert
+            //Assert.Equal(10, result);
+            //xigniteSub.Received(1).GetRealQuote(creds.USERNAME, creds.PASSWORD, tickerSymbol);
         }
 
         public LongSharesRepository CreateLongSharesRepoMock(
@@ -501,8 +501,7 @@ namespace EM.Tests.RepositoryTests
             ILongSharesLotUpdateManagerFactory lsUpdFac = null,
             IAwardRepository awardRepository = null,
             IESPPDispositionsRepository dispositionsRepository = null,
-            IBrokerRepository brokerRepository = null,
-            IXignite xignite = null)
+            IBrokerRepository brokerRepository = null)
         {
             /*
              * IOracleContext databaseContext,
@@ -524,7 +523,7 @@ namespace EM.Tests.RepositoryTests
              */
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
-                xignite, new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac,
+                new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac,
                 dispositionsRepository, awardRepository, new ESPPEnumTranslator(), null);
             return uut;
         }
@@ -535,8 +534,7 @@ namespace EM.Tests.RepositoryTests
             ILongSharesLotUpdateManagerFactory lsUpdFac = null,
             IBrokerRepository brokerRepository = null,
             IAwardRepository awardRepository = null,
-            IESPPDispositionsRepository esppDispRepsitory = null,
-            IXignite xignite = null)
+            IESPPDispositionsRepository esppDispRepsitory = null)
         {
             /*
              * IOracleContext databaseContext,
@@ -545,7 +543,6 @@ namespace EM.Tests.RepositoryTests
              * IFeatureRepository featureRepository,
              * ITransactionRepository transactionRepository,
              * LongSharesEnumTranslator longSharesEnumTranslator,
-             * IXignite xignite,
              * AwardEnumTranslator awardEnumTranslator,
              * ExerciseEnumTranslator exerciseEnumTranslator,
              * FeatureCodeEnumTranslator featureCodeEnumTranslator,
@@ -558,7 +555,7 @@ namespace EM.Tests.RepositoryTests
              */
             var uut = Substitute.ForPartsOf<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
-                xignite, new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac,
+                new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null);
             return uut;
         }
