@@ -1101,6 +1101,7 @@
       <DependentUpon>Reference.map</DependentUpon>
     </Compile>
     <Compile Include="Workflow\Enums\JobStatus.cs" />
+    <Compile Include="Workflow\Enums\WorkFlowItemCode.cs" />
     <Compile Include="Workflow\ImportData.cs" />
     <Compile Include="Workflow\ImportDataRow.cs" />
     <Compile Include="Workflow\ImportError.cs" />

@@ -55,15 +55,16 @@ namespace EM.Tests.RepositoryTests
             var repo = CreateNotificationQualifierRepoMock(notificationQualifierDal: notificationQualifierDal);
 
             var expectedSet = new List<decimal>() { 1, 2, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17, 18, 19 };
-            var resultSet = repo.GetQualifiedEquityHolderIds(1, typeTemplateId, partner);
+            var resultSet = repo.GetQualifiedEquityHolderIds(1, typeTemplateId, DateTime.Today, partner);
 
-            var actual = new HashSet<decimal>(resultSet).SetEquals(expectedSet);
+            var actual = new HashSet<decimal>(resultSet.Select(x => x.EquityHolderId)).SetEquals(expectedSet);
             Assert.Equal(expected, actual);
         }
 
-        private NotificationQualifierRepository CreateNotificationQualifierRepoMock(IOracleContext context = null, INotificationQualifierDal notificationQualifierDal = null)
+        private NotificationQualifierRepository CreateNotificationQualifierRepoMock(INotificationQualifierDal notificationQualifierDal = null, IOracleContext oracleContext = null)
         {
-            return Substitute.For<NotificationQualifierRepository>(context, notificationQualifierDal, new NotificationEnumTranslator());
+            return Substitute.For<NotificationQualifierRepository>(new AwardEnumTranslator(), new NotificationEnumTranslator(),
+                notificationQualifierDal, oracleContext, new WorkflowEnumTranslator());
         }
     }
 }

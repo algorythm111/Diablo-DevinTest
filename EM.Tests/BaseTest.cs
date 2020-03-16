@@ -107,6 +107,7 @@ namespace EM.Tests
         public NotificationEnumTranslator NotificationEnumTranslator => _container.GetInstance<NotificationEnumTranslator>();
         public TaxEnumTranslator TaxEnumTranslator => _container.GetInstance<TaxEnumTranslator>();
         public TransactionEnumTranslator TransactionEnumTranslator => _container.GetInstance<TransactionEnumTranslator>();
+        public WorkflowEnumTranslator WorkflowEnumTranslator => _container.GetInstance<WorkflowEnumTranslator>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -210,6 +211,7 @@ namespace EM.Tests
             container.Register<NotificationEnumTranslator, NotificationEnumTranslator>(Lifestyle.Scoped);
             container.Register<TaxEnumTranslator, TaxEnumTranslator>(Lifestyle.Scoped);
             container.Register<TransactionEnumTranslator, TransactionEnumTranslator>(Lifestyle.Scoped);
+            container.Register<WorkflowEnumTranslator, WorkflowEnumTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
