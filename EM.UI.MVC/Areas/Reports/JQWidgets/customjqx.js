@@ -13261,6 +13261,24 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         return rptData && rptData.Report && rptData.Report.StandardReport;
     };
 
+    /**
+    * Returns format data for current column
+    * @param {string} columnName name for current column
+    * @returns {FormatDataItem|undefined} format for column
+    */
+    var getFormatData = function (columnName) {
+        var formatData = CustomJQX.getCustomSaveStateObj().customJqxState.formatData;
+        var _currentFormatDataSetting;
+        if (/*@cc_on!@*/false || !!document.documentMode) {
+            _currentFormatDataSetting = formatData.filter(function (newobj) {
+                return newobj.elName === columnName;
+            })[0];
+        } else {
+            _currentFormatDataSetting = formatData.find(function (newobj) { return newobj.elName === columnName; });
+        }    
+        return _currentFormatDataSetting;
+    };
+
     // Create the general report information block
     var createGeneralDOMElements = function () {
         var _appendHTML = '';
@@ -13693,15 +13711,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         var columns = data.ColumnInformation.map(function (o) {
             var datafield = o.SqlColumnName.toLowerCase();
             var align = CustomJQX.getAlignment(datafield) || getAlignment(o);
-            var formatData = CustomJQX.getCustomSaveStateObj().customJqxState.formatData;
-            var _currentFormatDataSetting;
-            if (/*@cc_on!@*/false || !!document.documentMode) {
-                _currentFormatDataSetting = formatData.filter(function (newobj) {
-                    return newobj.elName === datafield;
-                })[0];
-            } else {
-                _currentFormatDataSetting = formatData.find(function (newobj) { return newobj.elName === datafield; });
-            }            
+            var _currentFormatDataSetting = getFormatData(datafield);
             var data = {
                 text: _getupdatecolumngeader(datafield, o.ColumnHeading),
                 datafield: datafield,
