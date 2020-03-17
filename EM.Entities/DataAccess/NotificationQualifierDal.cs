@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Notifications.TypeCodeData;
 using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Functions;
 using EM.Entities.Notifications;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
@@ -136,6 +137,20 @@ namespace EM.Entities.DataAccess
                 .Where(x => x.TYPETEMPLATEID == typeTemplateId)
                 .Select(x => x.NOTIFICATION_TYPE.TYPECODE)
                 .FirstOrDefault();
+        }
+
+        public IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId)
+        {
+            return _context.BS__EMS_OPTION_GRANTS.AsNoTracking().Where(x => x.COMPANYID == companyId &&
+            (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, DateTime.Now) > 0) &&
+            x.EXPIRATIONDATE > dateAfter && x.EXPIRATIONDATE <= dateBefore && x.EQUITYHOLDERID != null)
+            .LeftJoin(_context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID != queueStateId && n.TYPETEMPLATEID == typeTemplateId && n.TRANSACTIONID.HasValue),
+            x => x.GRANTID,
+            y => y.TRANSACTIONID,
+            (x, y) => new { x.GRANTID, x.EQUITYHOLDERID, NOTIFICATIONQUEUE = y })
+            .Where(e => e.NOTIFICATIONQUEUE == null)
+            .Distinct().AsEnumerable()
+            .Select(x => (x.EQUITYHOLDERID.Value, x.GRANTID as decimal?));
         }
     }
 }

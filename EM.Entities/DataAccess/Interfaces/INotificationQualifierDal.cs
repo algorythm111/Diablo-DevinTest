@@ -11,5 +11,6 @@ namespace EM.Entities.DataAccess.Interfaces
         IEnumerable<decimal> GetEquityHolderIds_PkgNotification_SpGetValidData(decimal brokerId, decimal companyId, string notificationTypeCode);
         decimal? GetNotificationQueueSateId(string notificationQueueState);
         string GetNotificationTypeTemplateTypeCode(decimal typeTemplateId);
+        IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId);
     }
 }
