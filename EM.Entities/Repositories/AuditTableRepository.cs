@@ -223,12 +223,10 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        string auditJoin = ReplaceLinkString(join.OverrideAuditJoin, join.AuditTableName, join.DefaultSelect, dbLink);
+                        string auditJoin = ReplaceLinkString(join.OverrideAuditJoin, join.TableName, join.AuditTableName, join.DefaultSelect, dbLink);
 
                         sql.AppendLine($"                select distinct {join.DefaultSelect} ");
                         sql.AppendLine($"                  from ( ");
-                        sql.AppendLine($"                          select {join.DefaultSelect} from {join.TableName} ");
-                        sql.AppendLine($"                           union all ");
                         sql.AppendLine(auditJoin);
                         sql.AppendLine($"                     ) ");
                         sql.AppendLine($"               ) {join.Alias} ");
@@ -384,12 +382,10 @@ namespace EM.Entities.Repositories
                                     }
                                     else
                                     {
-                                        string auditJoin = ReplaceLinkString(join.OVERRIDEAUDITJOIN, join.AUDITTABLENAME, defaultSelect, dbLink);
+                                        string auditJoin = ReplaceLinkString(join.OVERRIDEAUDITJOIN, join.TABLENAME, join.AUDITTABLENAME, defaultSelect, dbLink);
 
                                         sql.AppendLine($"                select distinct {defaultSelect} ");
                                         sql.AppendLine($"                  from ( ");
-                                        sql.AppendLine($"                          select {defaultSelect} from {join.TABLENAME} ");
-                                        sql.AppendLine($"                           union all ");
                                         sql.AppendLine(auditJoin);
                                         sql.AppendLine($"                     ) ");
                                         sql.AppendLine($"               ) {join.ALIAS} ");
@@ -819,12 +815,10 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        string auditJoin = ReplaceLinkString(join.OverrideAuditJoin, join.AuditTableName, join.DefaultSelect, dbLink);
+                        string auditJoin = ReplaceLinkString(join.OverrideAuditJoin, join.TableName, join.AuditTableName, join.DefaultSelect, dbLink);
 
                         sql.AppendLine($"                select distinct {join.DefaultSelect} ");
                         sql.AppendLine($"                  from ( ");
-                        sql.AppendLine($"                          select {join.DefaultSelect} from {join.TableName} ");
-                        sql.AppendLine($"                           union all ");
                         sql.AppendLine(auditJoin);
                         sql.AppendLine($"                     ) ");
                         sql.AppendLine($"               ) {join.Alias} ");
@@ -982,12 +976,10 @@ namespace EM.Entities.Repositories
                                     }
                                     else
                                     {
-                                        string auditJoin = ReplaceLinkString(join.OVERRIDEAUDITJOIN, join.AUDITTABLENAME, defaultSelect, dbLink);
+                                        string auditJoin = ReplaceLinkString(join.OVERRIDEAUDITJOIN, join.TABLENAME, join.AUDITTABLENAME, defaultSelect, dbLink);
 
                                         sql.AppendLine($"                select distinct {defaultSelect} ");
                                         sql.AppendLine($"                  from ( ");
-                                        sql.AppendLine($"                          select {defaultSelect} from {join.TABLENAME} ");
-                                        sql.AppendLine($"                           union all ");
                                         sql.AppendLine(auditJoin);
                                         sql.AppendLine($"                     ) ");
                                         sql.AppendLine($"               ) {join.ALIAS} ");
@@ -1402,17 +1394,19 @@ namespace EM.Entities.Repositories
             return filter.Value[0];
         }
 
-        private string ReplaceLinkString(string overrideauditjoin, string auditTableName, string defaultSelect, string dbLink)
+        private string ReplaceLinkString(string overrideJoin, string tableName, string auditTableName, string defaultSelect, string dbLink)
         {
             string auditJoin;
 
-            if (!string.IsNullOrEmpty(overrideauditjoin) && overrideauditjoin.Contains("@REPLACE_ME"))
+            if (!string.IsNullOrEmpty(overrideJoin) && overrideJoin.Contains("@REPLACE_ME"))
             {
-                auditJoin = $"                          {overrideauditjoin.Replace("@REPLACE_ME", $"@{dbLink}")} ";
+                auditJoin = $"                          {overrideJoin.Replace("@REPLACE_ME", $"@{dbLink}")} ";
             }
             else
             {
-                auditJoin = $"                          select {defaultSelect} from {auditTableName}@{dbLink} ";
+                auditJoin = $"                          select {defaultSelect} from {tableName} ";
+                auditJoin += $"                           union all ";
+                auditJoin += $"                          select {defaultSelect} from {auditTableName}@{dbLink} ";
             }
 
             return auditJoin;
