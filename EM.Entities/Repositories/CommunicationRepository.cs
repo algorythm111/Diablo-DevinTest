@@ -1583,11 +1583,12 @@ namespace EM.Entities.Repositories
                     var validParticipants = context.Database.SqlQuery<Onboarding>(
                         @"begin pkg_notification.sp_get_valid_data(in_brokerId => :BROKERID, in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
                         new object[] {
-                    new OracleParameter("BROKERID",  brokerId),
-                    new OracleParameter("COMPANYID", companyId),
-                    new OracleParameter("ROLEID",    roleId),
-                    new OracleParameter("TYPECODE",  notificationTypeCode),
-                    new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
+                            new OracleParameter("BROKERID",  brokerId),
+                            new OracleParameter("COMPANYID", companyId),
+                            new OracleParameter("ROLEID",    roleId),
+                            new OracleParameter("TYPECODE",  notificationTypeCode),
+                            new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) })
+                        .ToList();
 
                     var sentNotificationList = context.NOTIFICATION_QUEUE
                         .Where(q => q.TYPETEMPLATEID == typeTemplateId && q.QUEUESTATEID == notificationQueueStateSentId)
