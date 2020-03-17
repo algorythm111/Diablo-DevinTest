@@ -74,6 +74,17 @@
                     filteredColumnInfo.ShowOnReport = true;
                     return filteredColumnInfo;
                 });
+                ctrl.interactiveReport.ColumnInformation
+                    .filter(function(columnInfo){
+                        return ctrl.model.selectedColumns.findIndex(function(selectedColumn){
+                            return columnInfo.ColumnHeading === selectedColumn;
+                        }) === -1;
+                    })
+                    .forEach(function(columnInfo){
+                        var filteredColumnInfo = Object.assign({}, columnInfo);
+                        filteredColumnInfo.ShowOnReport = false;
+                        filteredInteractiveReport.ColumnInformation.push(filteredColumnInfo);
+                    });
                 window.reportBuilderModel = ctrl.model;
                 reportBuilderService.createInteractivePopupWindow(filteredInteractiveReport, ctrl.subCategories);
                 ctrl.isLoading = false;
