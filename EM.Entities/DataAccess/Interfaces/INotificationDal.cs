@@ -9,9 +9,10 @@ namespace EM.Entities.DataAccess.Interfaces
 {
     public interface INotificationDal
     {
+        DateTime? FEmsGetScheduledTime_FirstOrDefault(decimal scheduleId);
+        NOTIFICATION_AUTOMATION GetNotificationAutomationById(decimal notificationAutomationId);
         IEnumerable<NOTIFICATION_AUTOMATION> GetNotificationAutomationEnabled();
         IDictionary<decimal, IEnumerable<decimal>> GetPartnerNotificationSchedulesIdsForTypeTemplateIds(decimal partnerId);
-        DateTime? FEmsGetScheduledTime_FirstOrDefault(decimal scheduleId);
         decimal? GetTypeTemplateId(decimal partnerId, string typeCode);
     }
 }

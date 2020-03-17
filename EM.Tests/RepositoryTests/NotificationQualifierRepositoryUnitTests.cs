@@ -32,7 +32,7 @@ namespace EM.Tests.RepositoryTests
                 return queueState.Id == id ? equityHolderIds_WithNotificationQueueRecordsNotInFailed : throw new InvalidOperationException($"Unsupported notification queue state ID: {id}");
             });
 
-            notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidParticipants(Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<string>()).Returns(x =>
+            notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidData(Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<string>()).Returns(x =>
             {
                 var code = x[2] as string;
                 return typeTemplateType.Code.Equals(code, StringComparison.OrdinalIgnoreCase) ? equityHolderIds_SpGetValidParticipants : throw new InvalidOperationException($"Unsupported notification type code: {code ?? "null"}");
@@ -51,15 +51,16 @@ namespace EM.Tests.RepositoryTests
             var repo = CreateNotificationQualifierRepoMock(notificationQualifierDal: notificationQualifierDal);
 
             var expectedSet = new List<decimal>() { 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17, 18, 19, 20 };
-            var resultSet = repo.GetQualifiedEquityHolderIds(1, typeTemplateId, partner);
+            var resultSet = repo.GetQualifiedEquityHolderIds(1, typeTemplateId, DateTime.Today, partner);
 
-            var actual = new HashSet<decimal>(resultSet).SetEquals(expectedSet);
+            var actual = new HashSet<decimal>(resultSet.Select(x => x.EquityHolderId)).SetEquals(expectedSet);
             Assert.Equal(expected, actual);
         }
 
-        private NotificationQualifierRepository CreateNotificationQualifierRepoMock(IOracleContext context = null, INotificationQualifierDal notificationQualifierDal = null)
+        private NotificationQualifierRepository CreateNotificationQualifierRepoMock(INotificationQualifierDal notificationQualifierDal = null, IOracleContext oracleContext = null)
         {
-            return Substitute.For<NotificationQualifierRepository>(context, notificationQualifierDal, new NotificationEnumTranslator());
+            return Substitute.For<NotificationQualifierRepository>(new AwardEnumTranslator(), new NotificationEnumTranslator(),
+                notificationQualifierDal, oracleContext, new WorkflowEnumTranslator());
         }
     }
 }

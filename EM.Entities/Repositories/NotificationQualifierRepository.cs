@@ -1,6 +1,8 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
+using EM.BusinessLogic.Workflow.Enums;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using System;
@@ -12,52 +14,112 @@ namespace EM.Entities.Repositories
     public class NotificationQualifierRepository : SessionInfoRepository, INotificationQualifierRepository
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
         private readonly INotificationQualifierDal _notificationQualifierDal;
+        private readonly WorkflowEnumTranslator _workflowEnumTranslator;
 
-        public NotificationQualifierRepository(IOracleContext databaseContext, INotificationQualifierDal notificationQualifierDal, NotificationEnumTranslator notificationEnumTranslator) : base(databaseContext)
+        public NotificationQualifierRepository(AwardEnumTranslator awardEnumTranslator, NotificationEnumTranslator notificationEnumTranslator,
+            INotificationQualifierDal notificationQualifierDal, IOracleContext oracleContext, WorkflowEnumTranslator workflowEnumTranslator) : base(oracleContext)
         {
+            _awardEnumTranslator = awardEnumTranslator;
             _notificationQualifierDal = notificationQualifierDal;
             _notificationEnumTranslator = notificationEnumTranslator;
+            _workflowEnumTranslator = workflowEnumTranslator;
         }
 
-        public IEnumerable<decimal> GetQualifiedEquityHolderIds(decimal companyId, decimal typeTemplateId, Partner partner = null)
+        public IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner = null)
         {
             var typeCodeString = _notificationQualifierDal.GetNotificationTypeTemplateTypeCode(typeTemplateId);
 
             if (!_notificationEnumTranslator.TryTranslateNotificationTypeCode(typeCodeString, out NotificationTypeCode? notificationTypeCode))
             {
-                Log.Warn($"Unable to determine the notification type code for type template ID {typeTemplateId}. Results will be empty.");
-                return Enumerable.Empty<decimal>();
+                Log.Error($"Unable to determine the notification type code for type template ID {typeTemplateId}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
             }
             switch (notificationTypeCode.Value)
             {
                 case NotificationTypeCode.OnBoardingIntro:
                     return GetQualifiedEquityHolderIds_OnBoardingIntro(companyId, typeTemplateId, partner);
+                case NotificationTypeCode.OptionsGranted:
+                    return GetQualifiedEquityHolderIds_OptionsGranted(companyId, typeTemplateId, lastRun, partner);
+                case NotificationTypeCode.RSUsAwarded:
+                    return GetQualifiedEquityHolderIds_RSUsAwarded(companyId, typeTemplateId, lastRun, partner);
                 default:
-                    Log.Warn($"Qualifier not defined (Notification Type Code: {Enum.GetName(notificationTypeCode.Value.GetType(), notificationTypeCode.Value)} ({(int)notificationTypeCode})).");
-                    return Enumerable.Empty<decimal>();
+                    Log.Error($"Qualifier not defined (Notification Type Code: {Enum.GetName(notificationTypeCode.Value.GetType(), notificationTypeCode.Value)} ({(int)notificationTypeCode})). Results will be empty.");
+                    return Enumerable.Empty<(decimal, decimal?)>();
             }
         }
 
-        private IEnumerable<decimal> GetQualifiedEquityHolderIds_OnBoardingIntro(decimal companyId, decimal typeTemplateId, Partner partner)
+        private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_OnBoardingIntro(decimal companyId, decimal typeTemplateId, Partner partner)
         {
             if (partner == null)
             {
-                Log.Warn($"Partner is required to qualify equity holders for the {nameof(NotificationTypeCode.OnBoardingIntro)} template type. Results will be empty.");
-                return Enumerable.Empty<decimal>();
+                Log.Error($"Partner is required to qualify equity holders for the {nameof(NotificationTypeCode.OnBoardingIntro)} template type. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
+            if (!_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string code))
+            {
+                Log.Error($"Unable to translate database code from notification queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
+            var failedId = _notificationQualifierDal.GetNotificationQueueSateId(code);
+            if (!failedId.HasValue)
+            {
+                Log.Error($"Unable to determine the notification queue state ID for state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
             }
 
-            var failedId = _notificationQualifierDal.GetNotificationQueueSateId(_notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed));
-
             //all qualifying equity holders which belong to current company in loop
-            var qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidParticipants(partner.CompanyId, companyId, _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro));
+            var qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidData(partner.CompanyId, companyId, _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro));
 
             //pick items that are already in queue which haven't failed in state
-            var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId);
+            var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId.Value);
 
             //list of qualifying items that aren't already added to the queue
-            return qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList).Distinct();
+            return qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList).Distinct().Select(x => (x, null as decimal?));
+        }
+
+        private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_OptionsGranted(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner)
+        {
+            if (!_awardEnumTranslator.TryTranslateGrantStatus(GrantStatus.Active, out string grantStatus))
+            {
+                Log.Error($"Unable to translate database code from grant status {nameof(GrantStatus.Active)}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
+            if (!_workflowEnumTranslator.TryTranslateWorkFlowItemCode(WorkFlowItemCode.OptionGranted, out string workFlowItemCode))
+            {
+                Log.Error($"Unable to translate database code from work flow item code {nameof(WorkFlowItemCode.OptionGranted)}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
+            if(!_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string notificationQueueState))
+            {
+                Log.Error($"Unable to translate database code from notification queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
+            return _notificationQualifierDal.GetEquityHolderIdsFromWorkFlowContainingOptionGrantedNotQueued(
+                companyId, typeTemplateId, notificationQueueState, grantStatus, workFlowItemCode, lastRun);
+        }
+
+        private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_RSUsAwarded(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner)
+        {
+            if (!_awardEnumTranslator.TryTranslateAwardStatus(GrantStatus.Active, out string grantStatus))
+            {
+                Log.Error($"Unable to translate database code from award status {nameof(GrantStatus.Active)}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
+            if (!_workflowEnumTranslator.TryTranslateWorkFlowItemCode(WorkFlowItemCode.RsAwardGranted, out string workFlowItemCode))
+            {
+                Log.Error($"Unable to translate database code from work flow item code {nameof(WorkFlowItemCode.RsAwardGranted)}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
+            if (!_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string notificationQueueState))
+            {
+                Log.Error($"Unable to translate database code from notification queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
+            return _notificationQualifierDal.GetEquityHolderIdsFromWorkFlowContainingRsAwardGrantedNotQueued(
+                companyId, typeTemplateId, notificationQueueState, grantStatus, workFlowItemCode, lastRun);
         }
     }
 }

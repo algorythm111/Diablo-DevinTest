@@ -60,26 +60,6 @@ namespace EM.Entities.Repositories
             _notificationEnumTranslator = notificationEnumTranslator;
         }
 
-        public ISaveResult QueueNotifications(IEnumerable<decimal> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
-        {
-            var result = new SaveResult();
-            try
-            {
-                foreach (var equityHolderId in equityHolderIds)
-                {
-                    QueueNewNotification(typeTemplateId, equityHolderId, NotificationQueueState.Queued, null, isManual, sendAfter);
-                }
-
-                result.RecordsChanged = context.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                log.Error("Unable to queue notifications", ex);
-                result.AddError("Unable to queue notifications");
-            }
-            return result;
-        }
-
         public ISaveResult QueueNotifications(IEnumerable<int> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
         {
             var result = new SaveResult();
@@ -234,7 +214,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        private int QueueNewNotification(decimal typeTemplateId, decimal equityHolderId, NotificationQueueState queueState, NotificationTrackingState? trackingState, bool isManual, DateTime? sendAfter)
+        private int QueueNewNotification(decimal typeTemplateId, decimal equityHolderId, NotificationQueueState queueState, NotificationTrackingState? trackingState, bool isManual, DateTime? sendAfter, decimal? transactionId = null)
         {
             var queuestatus = context.NOTIFICATION_QUEUE_STATES.FirstOrDefault(x => x.QUEUESTATECODE == queueState.ToString());
 
@@ -245,6 +225,7 @@ namespace EM.Entities.Repositories
             entity.QUEUESTATEID = queuestatus.QUEUESTATEID;
             entity.QUEUETIMESTAMP = DateTime.Now;
             entity.LASTMODDATETIME = DateTime.Now;
+            entity.TRANSACTIONID = transactionId;
             if (isManual == true)
             {
                 entity.MANUAL = "Y";
@@ -572,14 +553,20 @@ namespace EM.Entities.Repositories
 
         public void QueueItemsForProcessing()
         {
+            var runTime = DateTime.Now;
             try
             {
-                foreach (var (companyId, partner, typeTemplateId, sendAfter) in GetValidAutomations())
+                foreach (var (id, companyId, partner, typeTemplateId, lastRun, sendAfter) in GetValidAutomations())
                 {
                     try
                     {
-                        var equityHolderIds = _notificationQualifierRepository.GetQualifiedEquityHolderIds(companyId, typeTemplateId, partner);
-                        QueueNotifications(equityHolderIds, typeTemplateId, false, sendAfter);
+                        foreach (var (EquityHolderId, TransactionId) in _notificationQualifierRepository.GetQualifiedEquityHolderIds(companyId, typeTemplateId, lastRun, partner))
+                        {
+                            QueueNewNotification(typeTemplateId, EquityHolderId, NotificationQueueState.Queued, null, false, sendAfter, TransactionId);
+                        }
+                        var enitity = _notificationDal.GetNotificationAutomationById(id);
+                        if (enitity != null) enitity.LASTRUN = runTime;
+                        context.SaveChanges();
                     }
                     catch (Exception ex)
                     {
@@ -593,7 +580,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private IEnumerable<(decimal companyId, Partner partner, decimal typeTemplateId, DateTime sendAfter)> GetValidAutomations()
+        private IEnumerable<(decimal id, decimal companyId, Partner partner, decimal typeTemplateId, DateTime lastRun, DateTime sendAfter)> GetValidAutomations()
         {
             DateTime? nextRunTime;
             var nextRunTimeCache = new Dictionary<decimal, DateTime?>();
@@ -648,7 +635,7 @@ namespace EM.Entities.Repositories
                     continue;
                 }
 
-                yield return (entity.COMPANYID, partner, entity.TYPETEMPLATEID, nextRunTime.Value);
+                yield return (entity.NOTIFICATIONAUTOMATIONID, entity.COMPANYID, partner, entity.TYPETEMPLATEID, entity.LASTRUN ?? DateTime.Today, nextRunTime.Value);
             }
         }
 

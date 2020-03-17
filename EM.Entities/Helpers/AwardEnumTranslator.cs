@@ -287,6 +287,16 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        public bool TryTranslateAwardStatus(GrantStatus code, out string status)
+        {
+            status = null;
+            if (code == GrantStatus.Active) status = "A";
+            if (code == GrantStatus.Pending) status = "P";
+            if (code == GrantStatus.Repriced) status = "R";
+            if (code == GrantStatus.Cancelled) status = "C";
+            return !string.IsNullOrWhiteSpace(status);
+        }
+
         public GrantStatus TranslateAwardStatusWithShareBalance(string code, decimal shareBalance)
         {
             var status = TranslateAwardStatus(code);
@@ -324,6 +334,18 @@ namespace EM.Entities.Helpers
             if (code == GrantStatus.Active) return "A";
             if (code == GrantStatus.Terminated) return "X";
             throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        public bool TryTranslateGrantStatus(GrantStatus code, out string status)
+        {
+            status = null;
+            if (code == GrantStatus.Replaced) status = "V";
+            if (code == GrantStatus.Repriced) status = "R";
+            if (code == GrantStatus.Pending) status = "P";
+            if (code == GrantStatus.Cancelled) status = "C";
+            if (code == GrantStatus.Active) status = "A";
+            if (code == GrantStatus.Terminated) status = "X";
+            return !string.IsNullOrWhiteSpace(status);
         }
 
         public GrantStatus TranslateGrantStatusWithShareBalance(string code, decimal shareBalance)
