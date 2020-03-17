@@ -60,26 +60,6 @@ namespace EM.Entities.Repositories
             _notificationEnumTranslator = notificationEnumTranslator;
         }
 
-        public ISaveResult QueueNotifications(IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> equityHolderAndTransactionIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
-        {
-            var result = new SaveResult();
-            try
-            {
-                foreach (var (EquityHolderId, TransactionId) in equityHolderAndTransactionIds)
-                {
-                    QueueNewNotification(typeTemplateId, EquityHolderId, NotificationQueueState.Queued, null, isManual, sendAfter, TransactionId);
-                }
-
-                result.RecordsChanged = context.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                log.Error("Unable to queue notifications", ex);
-                result.AddError("Unable to queue notifications");
-            }
-            return result;
-        }
-
         public ISaveResult QueueNotifications(IEnumerable<int> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
         {
             var result = new SaveResult();
@@ -580,10 +560,13 @@ namespace EM.Entities.Repositories
                 {
                     try
                     {
-                        var equityHolderAndTransactionIds = _notificationQualifierRepository.GetQualifiedEquityHolderIds(companyId, typeTemplateId, lastRun, partner);
+                        foreach (var (EquityHolderId, TransactionId) in _notificationQualifierRepository.GetQualifiedEquityHolderIds(companyId, typeTemplateId, lastRun, partner))
+                        {
+                            QueueNewNotification(typeTemplateId, EquityHolderId, NotificationQueueState.Queued, null, false, sendAfter, TransactionId);
+                        }
                         var enitity = _notificationDal.GetNotificationAutomationById(id);
-                        if (enitity != null) enitity.LASTRUN = runTime;  //QueueNotifications calls SaveChanges()
-                        QueueNotifications(equityHolderAndTransactionIds, typeTemplateId, false, sendAfter);
+                        if (enitity != null) enitity.LASTRUN = runTime;
+                        context.SaveChanges();
                     }
                     catch (Exception ex)
                     {
