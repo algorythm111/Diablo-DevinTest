@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
 using EM.Entities.DataAccess.Interfaces;
@@ -27,6 +28,8 @@ namespace EM.Entities.Repositories
         {
             var typeCodeString = _notificationQualifierDal.GetNotificationTypeTemplateTypeCode(typeTemplateId);
 
+            DateTime dateTimeNow = DateTime.Now;
+
             if (!_notificationEnumTranslator.TryTranslateNotificationTypeCode(typeCodeString, out NotificationTypeCode? notificationTypeCode))
             {
                 Log.Warn($"Unable to determine the notification type code for type template ID {typeTemplateId}. Results will be empty.");
@@ -37,17 +40,17 @@ namespace EM.Entities.Repositories
                 case NotificationTypeCode.OnBoardingIntro:
                     return GetQualifiedEquityHolderIds_OnBoardingIntro(companyId, typeTemplateId, partner);
                 case NotificationTypeCode.OptionsExpiring7Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring7Days, partner);
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring7Days, partner, dateTimeNow.AddDays(4), dateTimeNow.AddDays(8));
                 case NotificationTypeCode.OptionsExpiring14Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring14Days, partner);
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring14Days, partner, dateTimeNow.AddDays(11), dateTimeNow.AddDays(15));
                 case NotificationTypeCode.OptionsExpiring30Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring30Days, partner);
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring30Days, partner, dateTimeNow.AddDays(27), dateTimeNow.AddDays(31));
                 case NotificationTypeCode.OptionsExpiring60Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring60Days, partner);
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring60Days, partner, dateTimeNow.AddDays(57), dateTimeNow.AddDays(61));
                 case NotificationTypeCode.OptionsExpiring90Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring90Days, partner);
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring90Days, partner, dateTimeNow.AddDays(87), dateTimeNow.AddDays(91));
                 case NotificationTypeCode.OptionsExpiring180Days:
-                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring180Days, partner);
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring180Days, partner, dateTimeNow.AddDays(177), dateTimeNow.AddDays(181));
                 default:
                     Log.Warn($"Qualifier not defined (Notification Type Code: {Enum.GetName(notificationTypeCode.Value.GetType(), notificationTypeCode.Value)} ({(int)notificationTypeCode})).");
                     return Enumerable.Empty<decimal>();
@@ -85,56 +88,18 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private IEnumerable<decimal> GetQualifiedEquityHolderIds_OptionsExpiring(decimal companyId, decimal typeTemplateId, NotificationTypeCode notificationTypeCode, Partner partner = null)
+        private IEnumerable<decimal> GetQualifiedEquityHolderIds_OptionsExpiring(decimal companyId, decimal typeTemplateId, NotificationTypeCode notificationTypeCode, Partner partner, DateTime dateAfter, DateTime dateBefore)
         {
-            var failedId = _notificationQualifierDal.GetNotificationQueueSateId(_notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed));
+            List<decimal> qualifyingEquityHolderIds = null; 
+            //if (partner != null)
+            //{
 
-            DateTime dateTimeNow = DateTime.Now;
-            DateTime dateAfter = dateTimeNow;
-            DateTime dateBefore = dateTimeNow;
+                decimal failedStateId = _notificationQualifierDal.GetNotificationQueueSateId(_notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed));
 
-            //allow for a up to 4 days of grace for any system job failures - logic ported from SP_PROCESS_WORKFLOW_DAILY
-            if (notificationTypeCode == NotificationTypeCode.OptionsExpiring7Days)
-            {
-                dateAfter = dateTimeNow.AddDays(4);
-                dateBefore = dateTimeNow.AddDays(8);
-            }
-            else if(notificationTypeCode == NotificationTypeCode.OptionsExpiring14Days)
-            {
-                dateAfter = dateTimeNow.AddDays(11);
-                dateBefore = dateTimeNow.AddDays(15);
-            }
-            else if(notificationTypeCode == NotificationTypeCode.OptionsExpiring30Days)
-            {
-                dateAfter = dateTimeNow.AddDays(27);
-                dateBefore = dateTimeNow.AddDays(31);
-            }
-            else if(notificationTypeCode == NotificationTypeCode.OptionsExpiring60Days)
-            {
-                dateAfter = dateTimeNow.AddDays(57);
-                dateBefore = dateTimeNow.AddDays(61);
-            }
-            else if (notificationTypeCode == NotificationTypeCode.OptionsExpiring90Days)
-            {
-                dateAfter = dateTimeNow.AddDays(87);
-                dateBefore = dateTimeNow.AddDays(91);
-            }
-            else if (notificationTypeCode == NotificationTypeCode.OptionsExpiring180Days)
-            {
-                dateAfter = dateTimeNow.AddDays(177);
-                dateBefore = dateTimeNow.AddDays(181);
-            }
-
-            //all qualifying equity holders which belong to current company in loop
-            List<decimal> qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_OptionsExpiring(companyId,dateAfter,dateBefore).ToList();
-
-            //pick items that are already in queue which haven't failed in state
-            var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId);
-
-            //list of qualifying items that aren't already added to the queue
-            var equityHoldersIds = qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList);
-
-            return equityHoldersIds.Distinct();
+                //all qualifying equity holders which belong to current company in loop
+                qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_OptionsExpiring(companyId, dateAfter, dateBefore, typeTemplateId, failedStateId).ToList();                
+            //}
+            return qualifyingEquityHolderIds;
         }
     }
 }

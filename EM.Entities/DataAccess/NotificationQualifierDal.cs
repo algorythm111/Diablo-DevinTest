@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Notifications.TypeCodeData;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Functions;
+using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
@@ -69,12 +70,18 @@ namespace EM.Entities.DataAccess
                 .FirstOrDefault();
         }
 
-        public IEnumerable<decimal> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore)
+        public IEnumerable<decimal> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId)
         {
+            //removed hardcoding
             //TODO(Dheeraj): add grantid to the resulting set - needs to be qualified against it to check whether it needs to be queued or not
-            IEnumerable<decimal> equityHolderIds = _context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID == companyId &&
+            var equityHolderIds = _context.BS__EMS_OPTION_GRANTS.AsNoTracking().Where(x => x.COMPANYID == companyId &&
             (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, DateTime.Now) > 0) &&
-            x.EXPIRATIONDATE > dateAfter && x.EXPIRATIONDATE <= dateBefore && x.EQUITYHOLDERID != null).Select(x => (decimal)x.EQUITYHOLDERID);
+            x.EXPIRATIONDATE > dateAfter && x.EXPIRATIONDATE <= dateBefore && x.EQUITYHOLDERID != null)
+            .LeftJoin(_context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID != queueStateId && n.TYPETEMPLATEID == typeTemplateId && n.TRANSACTIONID.HasValue),
+            x => x.GRANTID,
+            y => y.TRANSACTIONID,
+            (x, y) => new { x.GRANTID, x.EQUITYHOLDERID, NOTIFICATIONQUEUE = y })
+            .Where(e => e.NOTIFICATIONQUEUE == null).Select(x => x.EQUITYHOLDERID.Value).Distinct().AsEnumerable();
 
             return equityHolderIds;
         }
