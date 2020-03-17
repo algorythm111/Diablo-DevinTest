@@ -179,11 +179,6 @@
                     var str = item.insider.replace(/,/g, ',<br/>');
                     item.insider = str;
                 }
-
-                if (item.emailCount <= 0) {
-                    item.lastEmailSentDate = null;
-                }
-
                 newData.push(item);
             });
             return origData;
