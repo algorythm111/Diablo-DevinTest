@@ -55,29 +55,35 @@ namespace EM.Entities.Repositories
         {
             if (partner == null)
             {
+                if (_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string code))
+                {
+                    var failedId = _notificationQualifierDal.GetNotificationQueueSateId(code);
+                    if (failedId.HasValue)
+                    {
+                        //all qualifying equity holders which belong to current company in loop
+                        var qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidParticipants(companyId, _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro));
+
+                        //pick items that are already in queue which haven't failed in state
+                        var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId.Value);
+
+                        //list of qualifying items that aren't already added to the queue
+                        //list of qualifying items that aren't already added to the queue
+                        return qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList).Distinct();
+                    }
+                    else
+                    {
+                        Log.Error($"Unable to determine the notification queue state ID for state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
+                    }
+                }
+                else
+                {
+                    Log.Error($"Unable to translate database code from notification queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
+                }
+            }
+            else
+            {
                 Log.Error($"Partner is required to qualify equity holders for the {nameof(NotificationTypeCode.OnBoardingIntro)} template type. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
             }
-            if (!_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string code))
-            {
-                Log.Error($"Unable to translate database code from notification queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
-            }
-            var failedId = _notificationQualifierDal.GetNotificationQueueSateId(code);
-            if (!failedId.HasValue)
-            {
-                Log.Error($"Unable to determine the notification queue state ID for state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
-                return Enumerable.Empty<(decimal, decimal?)>();
-            }
-
-            //all qualifying equity holders which belong to current company in loop
-            var qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_PkgNotification_SpGetValidData(partner.CompanyId, companyId, _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro));
-
-            //pick items that are already in queue which haven't failed in state
-            var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId.Value);
-
-            //list of qualifying items that aren't already added to the queue
-            return qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList).Distinct().Select(x => (x, null as decimal?));
         }
 
         private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_OptionsGranted(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner)
