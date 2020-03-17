@@ -495,7 +495,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
 
             code = "CANA";
             result = translator.TranslateExpenseTreatment(code);
-            Assert.Equal(ExpenseTreatment.Acceleration, result);
+            Assert.Equal(ExpenseTreatment.Accelerate, result);
 
             code = "CANC";
             result = translator.TranslateExpenseTreatment(code);
@@ -529,7 +529,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             Assert.Equal("MOD", result);
 
             code = CancellationReason.Cancellation;
-            expenseTreatment = ExpenseTreatment.Acceleration;
+            expenseTreatment = ExpenseTreatment.Accelerate;
             result = translator.TranslateCancellationReason(code, expenseTreatment);
             Assert.Equal("CANA", result);
 

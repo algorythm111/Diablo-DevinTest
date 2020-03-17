@@ -367,10 +367,10 @@
                             vm.awardOptions.divEquivalentConfigs = divOptions;
                         }
 
-                        var stockDeus = vm.grant.dividendEquivalents.filter(function(item) {
+                        var isStockDeu = vm.grant.dividendEquivalents.some(function (item) {
                             return item.payoutType === 'Stock';
                         });
-                        vm.grant.dividenEquivalentIsStockDeuAvailable = vm.grant.dividendEquivalents.length === 0 || stockDeus.length > 0;
+                        vm.grant.dividenEquivalentIsStockDeuAvailable = vm.grant.dividendEquivalents.length === 0 || isStockDeu;
                     });
                 } else {
                     vm.awardOptions.divEquivalentConfigs = [];

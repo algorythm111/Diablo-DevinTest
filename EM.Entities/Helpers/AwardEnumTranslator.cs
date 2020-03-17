@@ -468,7 +468,7 @@ namespace EM.Entities.Helpers
         public ExpenseTreatment? TranslateExpenseTreatment(string code)
         {
             if (code.ToUpper().Trim() == "CANT" || code.ToUpper().Trim() == "CANP" || code.ToUpper().Trim() == "EXP" || code.ToUpper().Trim() == "MOD") return null;
-            if (code.ToUpper().Trim() == "CANA") return ExpenseTreatment.Acceleration;
+            if (code.ToUpper().Trim() == "CANA") return ExpenseTreatment.Accelerate;
             if (code.ToUpper().Trim() == "CANC") return ExpenseTreatment.Reverse;
             throw new ArgumentException("Cannot translate " + code + " to a ExpenseTreatment enum");
         }
@@ -480,7 +480,7 @@ namespace EM.Entities.Helpers
             if (code == CancellationReason.Expiration) return "EXP";
             if (code == CancellationReason.Modification) return "MOD";
             if (code == CancellationReason.Cancellation && expenseTreatment == null) return "EXP";
-            if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.Acceleration) return "CANA";
+            if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.Accelerate) return "CANA";
             if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.Reverse) return "CANC";
             throw new ArgumentException("Unsupported value for " + code);
         }
