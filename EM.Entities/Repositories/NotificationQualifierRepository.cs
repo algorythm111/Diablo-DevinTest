@@ -50,18 +50,18 @@ namespace EM.Entities.Repositories
                     return GetQualifiedEquityHolderIds_OptionsGranted(companyId, typeTemplateId, lastRun, partner);
                 case NotificationTypeCode.RSUsAwarded:
                     return GetQualifiedEquityHolderIds_RSUsAwarded(companyId, typeTemplateId, lastRun, partner);
-                //case NotificationTypeCode.OptionsExpiring7Days:
-                //    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring7Days, partner, dateTimeNow.AddDays(4), dateTimeNow.AddDays(8));
-                //case NotificationTypeCode.OptionsExpiring14Days:
-                //    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring14Days, partner, dateTimeNow.AddDays(11), dateTimeNow.AddDays(15));
-                //case NotificationTypeCode.OptionsExpiring30Days:
-                //    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring30Days, partner, dateTimeNow.AddDays(27), dateTimeNow.AddDays(31));
-                //case NotificationTypeCode.OptionsExpiring60Days:
-                //    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring60Days, partner, dateTimeNow.AddDays(57), dateTimeNow.AddDays(61));
-                //case NotificationTypeCode.OptionsExpiring90Days:
-                //    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring90Days, partner, dateTimeNow.AddDays(87), dateTimeNow.AddDays(91));
-                //case NotificationTypeCode.OptionsExpiring180Days:
-                //    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring180Days, partner, dateTimeNow.AddDays(177), dateTimeNow.AddDays(181));
+                case NotificationTypeCode.OptionsExpiring7Days:
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring7Days, partner, dateTimeNow.AddDays(4), dateTimeNow.AddDays(8));
+                case NotificationTypeCode.OptionsExpiring14Days:
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring14Days, partner, dateTimeNow.AddDays(11), dateTimeNow.AddDays(15));
+                case NotificationTypeCode.OptionsExpiring30Days:
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring30Days, partner, dateTimeNow.AddDays(27), dateTimeNow.AddDays(31));
+                case NotificationTypeCode.OptionsExpiring60Days:
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring60Days, partner, dateTimeNow.AddDays(57), dateTimeNow.AddDays(61));
+                case NotificationTypeCode.OptionsExpiring90Days:
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring90Days, partner, dateTimeNow.AddDays(87), dateTimeNow.AddDays(91));
+                case NotificationTypeCode.OptionsExpiring180Days:
+                    return GetQualifiedEquityHolderIds_OptionsExpiring(companyId, typeTemplateId, NotificationTypeCode.OptionsExpiring180Days, partner, dateTimeNow.AddDays(177), dateTimeNow.AddDays(181));
                 default:
                     Log.Error($"Qualifier not defined (Notification Type Code: {Enum.GetName(notificationTypeCode.Value.GetType(), notificationTypeCode.Value)} ({(int)notificationTypeCode})). Results will be empty.");
                     return Enumerable.Empty<(decimal, decimal?)>();
@@ -140,18 +140,12 @@ namespace EM.Entities.Repositories
                 companyId, typeTemplateId, notificationQueueState, grantStatus, workFlowItemCode, lastRun);
         }
 
-        private IEnumerable<decimal> GetQualifiedEquityHolderIds_OptionsExpiring(decimal companyId, decimal typeTemplateId, NotificationTypeCode notificationTypeCode, Partner partner, DateTime dateAfter, DateTime dateBefore)
+        private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_OptionsExpiring(decimal companyId, decimal typeTemplateId, NotificationTypeCode notificationTypeCode, Partner partner, DateTime dateAfter, DateTime dateBefore)
         {
-            List<decimal> qualifyingEquityHolderIds = null; 
-            //if (partner != null)
-            //{
-
                 decimal failedStateId = (decimal)_notificationQualifierDal.GetNotificationQueueSateId(_notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed));
 
                 //all qualifying equity holders which belong to current company in loop
-                qualifyingEquityHolderIds = _notificationQualifierDal.GetEquityHolderIds_OptionsExpiring(companyId, dateAfter, dateBefore, typeTemplateId, failedStateId).ToList();                
-            //}
-            return qualifyingEquityHolderIds;
+                return _notificationQualifierDal.GetEquityHolderIds_OptionsExpiring(companyId, dateAfter, dateBefore, typeTemplateId, failedStateId).ToList();                
         }
     }
 }

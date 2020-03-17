@@ -138,20 +138,19 @@ namespace EM.Entities.DataAccess
                 .Select(x => x.NOTIFICATION_TYPE.TYPECODE)
                 .FirstOrDefault();
         }
-        public IEnumerable<decimal> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId)
+
+        public IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId)
         {
-            //removed hardcoding
-            //TODO(Dheeraj): add grantid to the resulting set - needs to be qualified against it to check whether it needs to be queued or not
-            var equityHolderIds = _context.BS__EMS_OPTION_GRANTS.AsNoTracking().Where(x => x.COMPANYID == companyId &&
+            return _context.BS__EMS_OPTION_GRANTS.AsNoTracking().Where(x => x.COMPANYID == companyId &&
             (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, DateTime.Now) > 0) &&
             x.EXPIRATIONDATE > dateAfter && x.EXPIRATIONDATE <= dateBefore && x.EQUITYHOLDERID != null)
             .LeftJoin(_context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID != queueStateId && n.TYPETEMPLATEID == typeTemplateId && n.TRANSACTIONID.HasValue),
             x => x.GRANTID,
             y => y.TRANSACTIONID,
             (x, y) => new { x.GRANTID, x.EQUITYHOLDERID, NOTIFICATIONQUEUE = y })
-            .Where(e => e.NOTIFICATIONQUEUE == null).Select(x => x.EQUITYHOLDERID.Value).Distinct().AsEnumerable();
-
-            return equityHolderIds;
+            .Where(e => e.NOTIFICATIONQUEUE == null)
+            .Distinct().AsEnumerable()
+            .Select(x => (x.EQUITYHOLDERID.Value, x.GRANTID as decimal?));
         }
     }
 }
