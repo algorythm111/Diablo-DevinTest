@@ -118,7 +118,6 @@ namespace EM.Entities.Repositories
                 companyId, typeTemplateId, notificationQueueState, grantStatus, workFlowItemCode, lastRun);
         }
 
-
         private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_RSUsAwarded(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner)
         {
             if (!_awardEnumTranslator.TryTranslateAwardStatus(GrantStatus.Active, out string grantStatus))
@@ -145,7 +144,7 @@ namespace EM.Entities.Repositories
                 decimal failedStateId = (decimal)_notificationQualifierDal.GetNotificationQueueSateId(_notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed));
 
                 //all qualifying equity holders which belong to current company in loop
-                return _notificationQualifierDal.GetEquityHolderIds_OptionsExpiring(companyId, dateAfter, dateBefore, typeTemplateId, failedStateId).ToList();                
+                return _notificationQualifierDal.GetEquityHolderIds_OptionsExpiring(companyId, dateAfter, dateBefore, typeTemplateId, failedStateId);                
         }
     }
 }
