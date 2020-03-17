@@ -149,11 +149,22 @@
 
             if (vm.notificationType.typecode !== 'undefined' && vm.notificationType.typecode !== null && vm.notificationTemplate.id !== 'undefined' && vm.notificationTemplate.id !== null ) {
                 vm.isDataLoaded = false;
+
+                uiAlertsService.clearAlerts();
+                vm.spinnerStatus.active = true;
+                var alert = {
+                    type: 'info',
+                    message: 'Loading Activation Notice Recipients...'
+                };
+                uiAlertsService.addNewAlert(alert);
+
                 var dataPromise = vm.notificationService.getActivationNoticeRecipients(vm.notificationTemplate.id);
                 vm.datasourcePromise = dataPromise;
                 vm.datasourcePromise.then(function (response) {
                     vm.activationnoticerecipients = response.data;
                     vm.isDataLoaded = true;
+                    uiAlertsService.clearAlerts();
+                    vm.spinnerStatus.active = false;
                 });
             }
         };
@@ -168,6 +179,11 @@
                     var str = item.insider.replace(/,/g, ',<br/>');
                     item.insider = str;
                 }
+
+                if (item.emailCount <= 0) {
+                    item.lastEmailSentDate = null;
+                }
+
                 newData.push(item);
             });
             return origData;
