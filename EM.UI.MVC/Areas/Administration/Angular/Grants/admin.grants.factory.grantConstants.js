@@ -18,7 +18,7 @@
                 termination: 'Termination'
             },
             expenseTreatments: [
-                'Acceleration',
+                'Accelerate',
                 'Reverse'
             ],
             awardOrSecurityType: {

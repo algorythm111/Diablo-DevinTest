@@ -2,7 +2,7 @@
 {
     public enum ExpenseTreatment
     {
-        Acceleration,
+        Accelerate,
         Reverse
     }
 }

@@ -421,6 +421,13 @@
                 if ([vm.constants.baseGrantType.option].indexOf(vm.baseType()) >= 0) {
                     vm.gridOptions.columnDefs = optionsColDef;
                 } else if ([vm.constants.baseGrantType.award, vm.constants.baseGrantType.perfAward].indexOf(vm.baseType()) >= 0) {
+
+                    var isStockDeu = vm.grantService.grant.dividendEquivalents.some(function(item) {
+                        return item.payoutType === 'Stock';
+                    });
+
+                    vm.grantService.grant.dividenEquivalentIsStockDeuAvailable = vm.grantService.grant.dividendEquivalents.length === 0 || isStockDeu;
+
                     if (!vm.grantService.grant.dividenEquivalentIsStockDeuAvailable) {
                         awardsColDef.splice(3, 1, { field: "deUsCashCancelled", displayName: "DE Cash Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*', cellFilter: 'customCurrency' });
                     }

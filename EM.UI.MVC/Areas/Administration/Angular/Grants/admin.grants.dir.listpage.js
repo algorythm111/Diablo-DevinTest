@@ -14,25 +14,37 @@
             vm.filteredRows = this.filteredRows;
             vm.gridOptions = this.options;
 
-            vm.gridOptions.selectionRowHeaderWidth = this.selectionRowHeaderWidth;
-            if (angular.isUndefined(this.selectionRowHeaderWidth)) {
+            if (angular.isUndefined(this.options)) {
+                return;
+            }
+
+
+            if (angular.isDefined(this.selectionRowHeaderWidth)) {
+                vm.gridOptions.selectionRowHeaderWidth = this.selectionRowHeaderWidth;
+            } else {
                 vm.gridOptions.selectionRowHeaderWidth = 0;
             }
 
-            vm.gridOptions.enableRowSelection = this.enableRowSelection;
-            if (angular.isUndefined(this.enableRowSelection)) {
+            if (angular.isDefined(this.enableRowSelection)) {
+                vm.gridOptions.enableRowSelection = this.enableRowSelection;
+            } else {
                 vm.gridOptions.enableRowSelection = false;
             }
 
-            vm.gridOptions.enableSelectAll = this.enableSelectAll;
-            if (angular.isUndefined(this.enableSelectAll)) {
+
+            if (angular.isDefined(this.enableSelectAll)) {
+                vm.gridOptions.enableSelectAll = this.enableSelectAll;
+            } else {
                 vm.gridOptions.enableSelectAll = false;
             }
 
-            vm.higherFixedHeight = this.higherFixedHeight;
-            if (angular.isUndefined(this.higherFixedHeight)) {
-                vm.higherFixedHeight = false;
+
+            if (angular.isDefined(this.higherFixedHeight)) {
+                vm.gridOptions.higherFixedHeight = this.higherFixedHeight;
+            } else {
+                vm.gridOptions.higherFixedHeight = false;
             }
+
 
             if (vm.gridOptions.allowRowClick) {
                 vm.gridOptions.rowTemplate =
