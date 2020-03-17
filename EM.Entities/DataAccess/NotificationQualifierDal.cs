@@ -99,11 +99,12 @@ namespace EM.Entities.DataAccess
                     .ToArray();
         }
 
-        public IEnumerable<decimal> GetEquityHolderIds_PkgNotification_SpGetValidParticipants(decimal companyId, string notificationTypeCode)
+        public IEnumerable<decimal> GetEquityHolderIds_PkgNotification_SpGetValidParticipants(decimal brokerId, decimal companyId, string notificationTypeCode)
         {
             return _context.Database.SqlQuery<Onboarding>(
-                @"begin pkg_notification.sp_get_valid_participants(in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
+                @"begin pkg_notification.sp_get_valid_data(in_brokerId => :BROKERID, in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
                 new object[] {
+                new OracleParameter("BROKERID",  brokerId),
                 new OracleParameter("COMPANYID", companyId),
                 new OracleParameter("ROLEID",    null),
                 new OracleParameter("TYPECODE",  notificationTypeCode),
@@ -133,14 +134,6 @@ namespace EM.Entities.DataAccess
                 .Include(x => x.NOTIFICATION_TYPE)
                 .Where(x => x.TYPETEMPLATEID == typeTemplateId)
                 .Select(x => x.NOTIFICATION_TYPE.TYPECODE)
-                .FirstOrDefault();
-        }
-
-        public byte[] GetParticipantAdvisorAccountNumber(decimal equityHolderId, decimal brokerId)
-        {
-            return _context.EMS_PARTICIPANT_ADVISORS
-                .Where(p => p.EQUITYHOLDERID == equityHolderId && p.BROKERID == brokerId)
-                .Select(x => x.ACCOUNTNUMBER)
                 .FirstOrDefault();
         }
     }

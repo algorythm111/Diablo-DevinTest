@@ -18,7 +18,8 @@ namespace EM.Entities.Views
         public decimal GRANTID { get; set; }
 
         public decimal? EQUITYHOLDERID { get; set; }
-        public char AWARDTYPE { get; set; }
+        [StringLength(1)]
+        public string AWARDTYPE { get; set; }
         public string GRANTNUMBER { get; set; }
         public decimal? GRANTACTIONSTATUSCODE { get; set; }
         public string GRANTACTIONSTATUS { get; set; }
@@ -28,11 +29,13 @@ namespace EM.Entities.Views
         public decimal? SHARESGRANTED { get; set; }
         public decimal? EXERCISEPRICE { get; set; }
         public decimal? MARKETPRICEATAWARD { get; set; }
-        public char STATUS { get; set; }
+        [StringLength(1)]
+        public string STATUS { get; set; }
         public string STATUSDISP { get; set; }
         public DateTime? VESTINGSTARTDATE { get; set; }
         public DateTime? VESTINGSTOPDATE { get; set; }
-        public char SHOWPENDINGONPARTICIPANTPORTAL { get; set; }
+        [StringLength(1)]
+        public string SHOWPENDINGONPARTICIPANTPORTAL { get; set; }
         public decimal? VESTINGSCHEDULEID { get; set; }
         public DateTime? GRANTEXPIRATION { get; set; }
         public string CANEARLYEXERCISE { get; set; }

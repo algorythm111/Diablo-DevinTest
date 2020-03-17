@@ -1406,8 +1406,6 @@ var ComputedColumnWindow = (function () {
             } else {
                 $(".ui-dform-text").attr('type', cc_ColumnType);
             }
-
-            frmCC_post.jqxValidator('hide');
         });
 
         frmCC_post.jqxValidator('hide');
@@ -1696,9 +1694,11 @@ var ComputedColumnWindow = (function () {
             }
         });
 
-        textArea.on('keyup input propertychange change select', function (event) {
-            var formula = event.target.value;
-            scheduleValidateExpression(formula, 500);
+        setTimeout(function () {
+            textArea.on('keyup input propertychange change select', function (event) {
+                var formula = event.target.value;
+                scheduleValidateExpression(formula, 500);
+            });
         });
 
         textArea.on('open', function (event) {

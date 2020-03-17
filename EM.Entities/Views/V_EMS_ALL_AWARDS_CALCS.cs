@@ -17,7 +17,8 @@ namespace EM.Entities.Views
         public string ISEARLYEXERCISABLE { get; set; }
         public string GRANTNUMBER { get; set; }
         public string INBLACKOUT { get; set; }
-        public char? ISBANKING { get; set; }
+        [StringLength(1)]
+        public string ISBANKING { get; set; }
 
         public decimal? SHARESGRANTED { get; set; }
         public decimal? UNVESTED { get; set; }

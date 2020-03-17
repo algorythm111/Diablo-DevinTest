@@ -8,9 +8,8 @@ namespace EM.Entities.DataAccess.Interfaces
         IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetEquityHolderIdsFromWorkFlowContainingOptionGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter);
         IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetEquityHolderIdsFromWorkFlowContainingRsAwardGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter);
         IEnumerable<decimal> GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(decimal typeTemplateId, decimal queueStateId);
-        IEnumerable<decimal> GetEquityHolderIds_PkgNotification_SpGetValidParticipants(decimal companyId, string notificationTypeCode);
+        IEnumerable<decimal> GetEquityHolderIds_PkgNotification_SpGetValidParticipants(decimal brokerId, decimal companyId, string notificationTypeCode);
         decimal? GetNotificationQueueSateId(string notificationQueueState);
         string GetNotificationTypeTemplateTypeCode(decimal typeTemplateId);
-        byte[] GetParticipantAdvisorAccountNumber(decimal equityHolderId, decimal brokerId);
     }
 }

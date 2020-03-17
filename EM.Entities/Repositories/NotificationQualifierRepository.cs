@@ -53,7 +53,7 @@ namespace EM.Entities.Repositories
 
         private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_OnBoardingIntro(decimal companyId, decimal typeTemplateId, Partner partner)
         {
-            if (partner != null)
+            if (partner == null)
             {
                 if (_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string code))
                 {
@@ -67,17 +67,8 @@ namespace EM.Entities.Repositories
                         var equityHoldersIdsAlreadySentList = _notificationQualifierDal.GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(typeTemplateId, failedId.Value);
 
                         //list of qualifying items that aren't already added to the queue
-                        var equityHoldersIds = qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList);
-
-                        //check additional criteria - if participant advisor for broker in context exists, no account number should exist : Task 41659
-                        foreach (var equityHolderId in equityHoldersIds.Distinct())
-                        {
-                            var accountNumber = _notificationQualifierDal.GetParticipantAdvisorAccountNumber(equityHolderId, partner.CompanyId);
-                            if (accountNumber == null)
-                            {
-                                yield return (equityHolderId, null as decimal?);
-                            }
-                        }
+                        //list of qualifying items that aren't already added to the queue
+                        return qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList).Distinct();
                     }
                     else
                     {
