@@ -16,7 +16,17 @@ namespace EM.Entities.DataAccess
             _context = context;
         }
 
-        public virtual IEnumerable<NOTIFICATION_AUTOMATION> GetNotificationAutomationEnabled()
+        public DateTime? FEmsGetScheduledTime_FirstOrDefault(decimal scheduleId)
+        {
+            return _context.Database.SqlQuery<DateTime?>("select f_ems_get_scheduled_time(:scheduleId ,sysdate ,'S') from dual", scheduleId).FirstOrDefault();
+        }
+        
+        public NOTIFICATION_AUTOMATION GetNotificationAutomationById(decimal notificationAutomationId)
+        {
+            return _context.NOTIFICATION_AUTOMATIONS.FirstOrDefault(x => x.NOTIFICATIONAUTOMATIONID == notificationAutomationId);
+        }
+
+        public IEnumerable<NOTIFICATION_AUTOMATION> GetNotificationAutomationEnabled()
         {
             return _context.NOTIFICATION_AUTOMATIONS
                 .Include(n => n.BS__EMS_COMPANY)
@@ -27,7 +37,7 @@ namespace EM.Entities.DataAccess
                 .AsEnumerable();
         }
 
-        public virtual IDictionary<decimal, IEnumerable<decimal>> GetPartnerNotificationSchedulesIdsForTypeTemplateIds(decimal partnerId)
+        public IDictionary<decimal, IEnumerable<decimal>> GetPartnerNotificationSchedulesIdsForTypeTemplateIds(decimal partnerId)
         {
             return _context.PARTINT_NOTIFICATIONS
                 .Include(x => x.PARTINT_NOTIFICATION_SCHEDULE)
@@ -36,12 +46,7 @@ namespace EM.Entities.DataAccess
                 .ToDictionary(x => x.TYPETEMPLATEID, y => y.PARTINT_NOTIFICATION_SCHEDULE.Select(z => z.SCHEDULEID).AsEnumerable());
         }
 
-        public virtual DateTime? FEmsGetScheduledTime_FirstOrDefault(decimal scheduleId)
-        {
-            return _context.Database.SqlQuery<DateTime?>("select f_ems_get_scheduled_time(:scheduleId ,sysdate ,'S') from dual", scheduleId).FirstOrDefault();
-        }
-
-        public virtual decimal? GetTypeTemplateId(decimal partnerId, string typeCode)
+        public decimal? GetTypeTemplateId(decimal partnerId, string typeCode)
         {
             return _context.PARTINT_NOTIFICATIONS
                 .Include(pn => pn.NOTIFICATION_TYPE_TEMPLATE)

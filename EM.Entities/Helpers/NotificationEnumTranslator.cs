@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using EM.BusinessLogic.Notifications.Enums;
+using System;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Notifications.Enums;
 
 namespace EM.Entities.Helpers
 {
@@ -32,6 +29,19 @@ namespace EM.Entities.Helpers
             if (code == NotificationQueueState.Sent) return "Sent";
             if (code == NotificationQueueState.Immediate) return "Immediate";
             throw new ArgumentException("Cannot translate NotificationQueueState enum to code.");
+        }
+
+        public bool TryTranslateNotificationQueueState(NotificationQueueState state, out string code)
+        {
+            code = null;
+            if (state == NotificationQueueState.Queued) code = "Queued";
+            if (state == NotificationQueueState.Delayed) code = "Delayed";
+            if (state == NotificationQueueState.Ready) code = "Ready";
+            if (state == NotificationQueueState.Retry) code = "Retry";
+            if (state == NotificationQueueState.Failed) code = "Failed";
+            if (state == NotificationQueueState.Sent) code = "Sent";
+            if (state == NotificationQueueState.Immediate) code = "Immediate";
+            return !string.IsNullOrWhiteSpace(code);
         }
 
         //notification_tracking_state.trackingstatecode

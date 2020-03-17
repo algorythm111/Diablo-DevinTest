@@ -103,9 +103,11 @@ namespace EM.Tests
         public ExerciseEnumTranslator ExerciseEnumTranslator => _container.GetInstance<ExerciseEnumTranslator>();
         public FeatureCodeEnumTranslator FeatureCodeEnumTranslator => _container.GetInstance<FeatureCodeEnumTranslator>();
         public LongSharesEnumTranslator LongSharesEnumTranslator => _container.GetInstance<LongSharesEnumTranslator>();
+        public SecurityEnumTranslator SecurityEnumTranslator => _container.GetInstance<SecurityEnumTranslator>();
         public NotificationEnumTranslator NotificationEnumTranslator => _container.GetInstance<NotificationEnumTranslator>();
         public TaxEnumTranslator TaxEnumTranslator => _container.GetInstance<TaxEnumTranslator>();
         public TransactionEnumTranslator TransactionEnumTranslator => _container.GetInstance<TransactionEnumTranslator>();
+        public WorkflowEnumTranslator WorkflowEnumTranslator => _container.GetInstance<WorkflowEnumTranslator>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -205,9 +207,11 @@ namespace EM.Tests
             container.Register<ExerciseEnumTranslator, ExerciseEnumTranslator>(Lifestyle.Scoped);
             container.Register<FeatureCodeEnumTranslator, FeatureCodeEnumTranslator>(Lifestyle.Scoped);
             container.Register<LongSharesEnumTranslator, LongSharesEnumTranslator>(Lifestyle.Scoped);
+            container.Register<SecurityEnumTranslator, SecurityEnumTranslator>(Lifestyle.Scoped);
             container.Register<NotificationEnumTranslator, NotificationEnumTranslator>(Lifestyle.Scoped);
             container.Register<TaxEnumTranslator, TaxEnumTranslator>(Lifestyle.Scoped);
             container.Register<TransactionEnumTranslator, TransactionEnumTranslator>(Lifestyle.Scoped);
+            container.Register<WorkflowEnumTranslator, WorkflowEnumTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);

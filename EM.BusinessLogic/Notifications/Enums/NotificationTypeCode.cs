@@ -4,12 +4,14 @@
     {
         OnBoardingIntro,
         OnBoardingTwoFactorAuth,
-        SharesDeposited,
-        OptionsExpiring7Days,
         OptionsExpiring14Days,
+        OptionsExpiring180Days,
         OptionsExpiring30Days,
         OptionsExpiring60Days,
+        OptionsExpiring7Days,
         OptionsExpiring90Days,
-        OptionsExpiring180Days
+        OptionsGranted,
+        RSUsAwarded,
+        SharesDeposited
     }
 }

@@ -9,6 +9,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface INotificationQualifierRepository
     {
-        IEnumerable<decimal> GetQualifiedEquityHolderIds(decimal companyId, decimal typeTemplateId, Partner partner = null);
+        IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner = null);
     }
 }

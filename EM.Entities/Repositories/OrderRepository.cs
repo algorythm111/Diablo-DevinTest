@@ -100,7 +100,7 @@ namespace EM.Entities.Repositories
         }
 
         public ChangeLimitOrderResult ChangeLimitOrder(
-            string webserviceHost, string SUID, decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, decimal newLimitPrice, double? fmv)
+            string webserviceHost, string SUID, decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, decimal newLimitPrice)
         {
             Order order = GetOrderByIdForEquityHolder(orderId, companyId, equityHolderId);
             if (order == null)
@@ -129,7 +129,7 @@ namespace EM.Entities.Repositories
                 return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.InvalidNewLimitPriceRequested);
             }
 
-            string maxTransactionValueValidationError = ValidateMaxTransactionLimitForExistingOrders(brokerSetup, order.REQUESTEDSHAREQUANTITY, newLimitPrice, fmv);
+            string maxTransactionValueValidationError = ValidateMaxTransactionLimitForExistingOrders(brokerSetup, order.REQUESTEDSHAREQUANTITY, newLimitPrice);
             if (!string.IsNullOrEmpty(maxTransactionValueValidationError))
             {
                 Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {maxTransactionValueValidationError}.");
@@ -675,7 +675,7 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        public virtual string ValidateMaxTransactionLimitForExistingOrders(CompanyBroker broker, decimal requestedShares, decimal? limitPrice, double? fmv)
+        public virtual string ValidateMaxTransactionLimitForExistingOrders(CompanyBroker broker, decimal requestedShares, decimal? limitPrice)
         {
             decimal maxTrxAmount = broker?.MaxTransactionAmount ?? 0;
             if (maxTrxAmount < 1 || !broker.UserDollarForMaxAmount)

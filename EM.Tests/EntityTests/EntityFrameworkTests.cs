@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data.Entity;
 using System.Linq;
 using EM.Entities;
 using EM.Entities.Functions;
@@ -72,6 +73,18 @@ namespace EM.Tests.EntityTests
 
                 Assert.NotNull(grantWithCalcs);
                 Assert.NotNull(grantWithCalcs.InBlackout);
+            }
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void AwardsViewAwardTypeColumnTest()
+        {
+            // Following statements should not throw any exceptions
+            using (var context = new OracleContext())
+            {
+                var whereOAward = context.V_EMS_ALL_AWARDS.FirstOrDefault(a => a.AWARDTYPE == "o");
+                var firstAwardType = context.V_EMS_ALL_AWARDS.Select(a => a.AWARDTYPE).First();
             }
         }
     }
