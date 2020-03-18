@@ -66,9 +66,9 @@
             ctrl.isLoading = true;
             window.reportBuilderModel = undefined;
             ctrl.interactiveReportPromise.then(function() {
-                var filteredInteractiveReport = Object.assign({}, ctrl.interactiveReport);
+                var filteredInteractiveReport = _.clone(ctrl.interactiveReport);
                 filteredInteractiveReport.ColumnInformation = ctrl.model.selectedColumns.map(function(selectedColumn, index){
-                    var filteredColumnInfo = Object.assign({}, ctrl.interactiveReport.ColumnInformation.find(function(columnInfo){
+                    var filteredColumnInfo = _.clone(ctrl.interactiveReport.ColumnInformation.find(function(columnInfo){
                        return columnInfo.ColumnHeading === selectedColumn;
                     }));
                     filteredColumnInfo.ShowOnReport = true;
@@ -76,12 +76,12 @@
                 });
                 ctrl.interactiveReport.ColumnInformation
                     .filter(function(columnInfo){
-                        return ctrl.model.selectedColumns.findIndex(function(selectedColumn){
+                        return !ctrl.model.selectedColumns.find(function(selectedColumn){
                             return columnInfo.ColumnHeading === selectedColumn;
-                        }) === -1;
+                        });
                     })
                     .forEach(function(columnInfo){
-                        var filteredColumnInfo = Object.assign({}, columnInfo);
+                        var filteredColumnInfo = _.clone(columnInfo);
                         filteredColumnInfo.ShowOnReport = false;
                         filteredInteractiveReport.ColumnInformation.push(filteredColumnInfo);
                     });
