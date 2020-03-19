@@ -92,7 +92,7 @@ namespace EM.Tests.EntityTests
         }
 
         [Fact(Skip = "DEV only")]
-        [Trait("TestCategory", "IntegrationTest")]
+        [Trait("TestCategory", "DevTest")]
         public void FuncWrapGetMarketPrice()
         {
             var planIds = new[] { 14656m, 56841m };
@@ -119,7 +119,7 @@ namespace EM.Tests.EntityTests
         }
 
         [Fact(Skip ="DEV only")]
-        [Trait("TestCategory", "IntegrationTest")]
+        [Trait("TestCategory", "DevTest")]
         public void ExerciseTrx()
         {
             using (var context = new OracleContext())
