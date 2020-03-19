@@ -13,8 +13,8 @@ namespace EM.Entities.Helpers
         public int Compare(string s1, string s2)
         {
             int s1r, s2r;
-            var s1n = IsNumeric(s1, out s1r);
-            var s2n = IsNumeric(s2, out s2r);
+            var s1n = int.TryParse(s1, out s1r);
+            var s2n = int.TryParse(s2, out s2r);
 
             if (s1n && s2n) return s1r - s2r;
             else if (s1n) return -1;
@@ -34,11 +34,6 @@ namespace EM.Entities.Helpers
             }
 
             return string.Compare(s1, s2, true);
-        }
-
-        public bool IsNumeric(string value, out int result)
-        {
-            return int.TryParse(value, out result);
         }
     }
 }
