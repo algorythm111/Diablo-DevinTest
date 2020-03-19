@@ -767,6 +767,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_EMS_GET_SHARES_VESTED_Convention());
             modelBuilder.Conventions.Add(new F_PART_BROKERAGE_ACCT_COUNT_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention());
+            modelBuilder.Conventions.Add(new F_WRAP_GET_MARKET_PRICE_Convention());
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
             modelBuilder.Configurations.Add(new IdentityUserLoginConfiguration());
