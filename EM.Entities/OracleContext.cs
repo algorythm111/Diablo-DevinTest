@@ -429,6 +429,7 @@ namespace EM.Entities
         public DbSet<EMS_ORDER_TYPE> EMS_ORDER_TYPES { get; set; }
         public DbSet<EMS_FIX_ORDER> EMS_FIX_ORDERS { get; set; }
         public DbSet<EMS_FIX_ORDER_LOG> EMS_FIX_ORDER_LOG { get; set; }
+        public DbSet<EMS_EXERCISE_TRANSACTION> EMS_EXERCISE_TRANSACTIONS { get; set; }
 
 
         // plans
@@ -1020,6 +1021,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_ORDER_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_FIX_ORDER_Configuration());
             modelBuilder.Configurations.Add(new EMS_FIX_ORDER_LOG_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EXERCISE_TRANSACTION_Configuration());
 
 
             // plans

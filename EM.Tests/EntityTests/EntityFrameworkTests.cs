@@ -3,6 +3,7 @@ using System.Data.Entity;
 using System.Linq;
 using EM.BusinessLogic.Securities.Enums;
 using EM.Entities;
+using EM.Entities.Exercises;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using Xunit;
@@ -90,7 +91,7 @@ namespace EM.Tests.EntityTests
             }
         }
 
-        [Fact]
+        [Fact(Skip = "DEV only")]
         [Trait("TestCategory", "IntegrationTest")]
         public void FuncWrapGetMarketPrice()
         {
@@ -114,6 +115,54 @@ namespace EM.Tests.EntityTests
                     })
                     .ToList();
                 Assert.Equal(planIds.Length, fmvs.Count);
+            }
+        }
+
+        [Fact(Skip ="DEV only")]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ExerciseTrx()
+        {
+            using (var context = new OracleContext())
+            {
+                var testTrxId = 0;
+                int numOfTestExercises = 5;
+                context.Database.ExecuteSqlCommand("DELETE FROM EMS_EXERCISE_TRANSACTION WHERE ID = :testTrxId", testTrxId);
+
+                var testExerciseIds = context.BS__EMS_STOCK_OPTION_EXERCISES
+                    .Where(e => e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == 4176061)   // balonzo in tda
+                    .Select(e => e.EXERCISEID)
+                    .Take(numOfTestExercises)
+                    .ToArray();
+                
+                var transactions = testExerciseIds
+                    .Select(exerciseId => new EMS_EXERCISE_TRANSACTION
+                    {
+                        ID = testTrxId,
+                        EXERCISEID = exerciseId,
+                        CREATEDDATE = DateTime.Now
+                    });
+
+                context.EMS_EXERCISE_TRANSACTIONS.AddRange(transactions);
+                context.SaveChanges();
+
+                var utxExercises = context.BS__EMS_STOCK_OPTION_EXERCISES
+                    .AsNoTracking()
+                    .Where(e => e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == 4176061)   // balonzo in tda
+                    .Join(
+                        context.EMS_EXERCISE_TRANSACTIONS.AsNoTracking(),
+                        e => e.EXERCISEID,
+                        et => et.EXERCISEID,
+                        (e, et) => new
+                        {
+                            TrxId = et.ID,
+                            Exercise = e
+                        }
+                    )
+                    .GroupBy(x => x.TrxId)
+                    .ToDictionary(grp => grp.Key, grp => grp.Select(x => x.Exercise).ToArray());
+                Assert.Single(utxExercises);
+                var exercises = utxExercises[testTrxId];
+                Assert.Equal(testExerciseIds.Length, exercises.Length);
             }
         }
     }

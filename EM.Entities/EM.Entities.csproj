@@ -317,8 +317,10 @@
     <Compile Include="ESPP\ESPP_EMPLOYEE_DATA.cs" />
     <Compile Include="ESPP\ESPP_ENROLLMENT_PERIOD_CNTR.cs" />
     <Compile Include="ESPP\ESPP_EQUITYHOLDER_PAYROLL_DATA.cs" />
+    <Compile Include="Exercises\Configurations\EMS_EXERCISE_TRANSACTION_Configuration.cs" />
     <Compile Include="Exercises\Configurations\EMS_FIX_ORDER_Configuration.cs" />
     <Compile Include="Exercises\Configurations\EMS_FIX_ORDER_LOG_Configuration.cs" />
+    <Compile Include="Exercises\EMS_EXERCISE_TRANSACTION.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER_LOG.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_COMPANY_Configuration.cs" />
