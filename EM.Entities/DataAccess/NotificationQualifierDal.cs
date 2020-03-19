@@ -31,8 +31,7 @@ namespace EM.Entities.DataAccess
                 .Where(x => x.COMPANYID == companyID
                     && x.TRANSACTIONID.HasValue
                     && x.EMS_WORKFLOW_ITEM.EMS_WORKFLOW_ITEM_CODE.ITEMCODE == workflowItemCode
-                    && x.ASOFDATE >= onOrAfter
-                    && x.LASTMODDATETIME >= onOrAfter)
+                    && (x.ASOFDATE >= onOrAfter || x.LASTMODDATETIME >= onOrAfter))
                 .Join(
                     _context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID == companyID
                         && x.EQUITYHOLDERID.HasValue
@@ -44,7 +43,6 @@ namespace EM.Entities.DataAccess
                 .LeftJoin(
                     _context.NOTIFICATION_QUEUE.Where(x => x.TYPETEMPLATEID == typeTemplateId
                         && (x.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE == null || x.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE != queueStateCode)
-                        && x.QUEUETIMESTAMP >= onOrAfter
                         && x.TRANSACTIONID.HasValue),
                     g => new { EQUITYHOLDERID = g.EQUITYHOLDERID.Value, g.GRANTID },
                     q => new { q.EQUITYHOLDERID, GRANTID = q.TRANSACTIONID.Value },
@@ -67,8 +65,7 @@ namespace EM.Entities.DataAccess
                 .Where(x => x.COMPANYID == companyID
                     && x.TRANSACTIONID.HasValue
                     && x.EMS_WORKFLOW_ITEM.EMS_WORKFLOW_ITEM_CODE.ITEMCODE == workflowItemCode
-                    && x.ASOFDATE >= onOrAfter
-                    && x.LASTMODDATETIME >= onOrAfter)
+                    && (x.ASOFDATE >= onOrAfter || x.LASTMODDATETIME >= onOrAfter))
                 .Join(
                     _context.EMS_RS_AWARDS.Where(x => x.COMPANYID == companyID
                         && x.EQUITYHOLDERID.HasValue
@@ -80,7 +77,6 @@ namespace EM.Entities.DataAccess
                 .LeftJoin(
                     _context.NOTIFICATION_QUEUE.Where(x => x.TYPETEMPLATEID == typeTemplateId
                         && (x.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE == null || x.NOTIFICATION_QUEUE_STATE.QUEUESTATECODE != queueStateCode)
-                        && x.QUEUETIMESTAMP >= onOrAfter
                         && x.TRANSACTIONID.HasValue),
                     a => new { EQUITYHOLDERID = a.EQUITYHOLDERID.Value, a.RSAWARDID },
                     q => new { q.EQUITYHOLDERID, RSAWARDID = q.TRANSACTIONID.Value },
@@ -141,16 +137,21 @@ namespace EM.Entities.DataAccess
 
         public IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId)
         {
-            return _context.BS__EMS_OPTION_GRANTS.AsNoTracking().Where(x => x.COMPANYID == companyId &&
-            (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, DateTime.Now) > 0) &&
-            x.EXPIRATIONDATE > dateAfter && x.EXPIRATIONDATE <= dateBefore && x.EQUITYHOLDERID != null)
-            .LeftJoin(_context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID != queueStateId && n.TYPETEMPLATEID == typeTemplateId && n.TRANSACTIONID.HasValue),
-            x => x.GRANTID,
-            y => y.TRANSACTIONID,
-            (x, y) => new { x.GRANTID, x.EQUITYHOLDERID, NOTIFICATIONQUEUE = y })
-            .Where(e => e.NOTIFICATIONQUEUE == null)
-            .Distinct().AsEnumerable()
-            .Select(x => (x.EQUITYHOLDERID.Value, x.GRANTID as decimal?));
+            return _context.BS__EMS_OPTION_GRANTS
+                .AsNoTracking()
+                .Where(x => x.COMPANYID == companyId
+                    && (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, DateTime.Now) > 0)
+                    && x.EXPIRATIONDATE > dateAfter
+                    && x.EXPIRATIONDATE <= dateBefore 
+                    && x.EQUITYHOLDERID != null)
+                .LeftJoin(_context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID != queueStateId && n.TYPETEMPLATEID == typeTemplateId && n.TRANSACTIONID.HasValue),
+                    x => x.GRANTID,
+                    y => y.TRANSACTIONID,
+                    (x, y) => new { x.GRANTID, x.EQUITYHOLDERID, NOTIFICATIONQUEUE = y })
+                .Where(e => e.NOTIFICATIONQUEUE == null)
+                .Distinct()
+                .AsEnumerable()
+                .Select(x => (x.EQUITYHOLDERID.Value, x.GRANTID as decimal?));
         }
     }
 }
