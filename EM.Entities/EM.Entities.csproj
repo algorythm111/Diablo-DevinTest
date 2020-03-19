@@ -400,6 +400,7 @@
     <Compile Include="Helpers\IntegrationEnumTranslator.cs" />
     <Compile Include="Helpers\IntervalEnumTranslator.cs" />
     <Compile Include="Helpers\SeedCapitalSecurityTransactionExtensions.cs" />
+    <Compile Include="Helpers\SemiNumericComparer.cs" />
     <Compile Include="Helpers\StateEnumTranslator.cs" />
     <Compile Include="Helpers\TierScheduleTypeEnumTranslator.cs" />
     <Compile Include="Helpers\TokenEnumTranslator.cs" />
