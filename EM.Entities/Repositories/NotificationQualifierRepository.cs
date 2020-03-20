@@ -141,10 +141,25 @@ namespace EM.Entities.Repositories
 
         private IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetQualifiedEquityHolderIds_OptionsExpiring(decimal companyId, decimal typeTemplateId, NotificationTypeCode notificationTypeCode, Partner partner, DateTime dateAfter, DateTime dateBefore)
         {
-                decimal failedStateId = (decimal)_notificationQualifierDal.GetNotificationQueueSateId(_notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Failed));
+            if (!_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string notificationQueueState))
+            {
+                Log.Error($"Unable to translate database code from notification queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
+            var failedStateId = _notificationQualifierDal.GetNotificationQueueSateId(notificationQueueState);
+            if (!failedStateId.HasValue)
+            {
+                Log.Error($"Unable to get ID for queue state {nameof(NotificationQueueState.Failed)}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
+            if (!_awardEnumTranslator.TryTranslateGrantStatus(GrantStatus.Active, out string grantStatus))
+            {
+                Log.Error($"Unable to translate database code from grant status {nameof(GrantStatus.Active)}. Results will be empty.");
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
 
-                //all qualifying equity holders which belong to current company in loop
-                return _notificationQualifierDal.GetEquityHolderIds_OptionsExpiring(companyId, dateAfter, dateBefore, typeTemplateId, failedStateId);                
+            //all qualifying equity holders which belong to current company in loop
+            return _notificationQualifierDal.GetEquityHolderIds_OptionsExpiring(companyId, dateAfter, dateBefore, typeTemplateId, failedStateId.Value, grantStatus);
         }
     }
 }

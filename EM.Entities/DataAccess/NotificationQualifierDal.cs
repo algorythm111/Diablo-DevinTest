@@ -135,15 +135,21 @@ namespace EM.Entities.DataAccess
                 .FirstOrDefault();
         }
 
-        public IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId)
+        public IEnumerable<(decimal EquityHolderId, decimal? TransactionId)> GetEquityHolderIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId, string grantStatus)
         {
+            if (string.IsNullOrWhiteSpace(grantStatus))
+            {
+                return Enumerable.Empty<(decimal, decimal?)>();
+            }
             return _context.BS__EMS_OPTION_GRANTS
                 .AsNoTracking()
                 .Where(x => x.COMPANYID == companyId
-                    && (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, DateTime.Now) > 0)
+                    && x.EQUITYHOLDERID != null
+                    && x.STATUS != null
+                    && x.STATUS == grantStatus
                     && x.EXPIRATIONDATE > dateAfter
-                    && x.EXPIRATIONDATE <= dateBefore 
-                    && x.EQUITYHOLDERID != null)
+                    && x.EXPIRATIONDATE <= dateBefore
+                    && (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, DateTime.Now) > 0))
                 .LeftJoin(_context.NOTIFICATION_QUEUE.Where(n => n.QUEUESTATEID != queueStateId && n.TYPETEMPLATEID == typeTemplateId && n.TRANSACTIONID.HasValue),
                     x => x.GRANTID,
                     y => y.TRANSACTIONID,
