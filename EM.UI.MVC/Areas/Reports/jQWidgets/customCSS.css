@@ -550,7 +550,19 @@ jqx-grid-cell span {
     display: block;
     padding: 4px 0px;
     text-align: center;
-    color: #0094ff;
+    font-weight: bold;
+}
+
+.cc_lnkValidate-valid {
+    color: green;
+}
+
+.cc_lnkValidate-invalid {
+    color: red;
+}
+
+.cc_lnkValidate-unknown {
+    color: gray;
 }
 
 #divconditformatpopup, #divconditformatpopup .jqx-window-content, #formatDataWindow, #newComputedColumn {
@@ -939,13 +951,7 @@ a:hover {
   /* overflow:scroll;*/
    position:absolute;
    display:block;
-   border:1px solid #ddd;
-   border-radius:4px;   
-   z-index:9999 !important;
-}
-.advancedpopup-textarea .jqx-popup-light{
-    border:0px solid;
-    border-radius: 0px !important;
+   z-index:2100 !important;
 }
 .iconscontainer{
     height:100% !important;

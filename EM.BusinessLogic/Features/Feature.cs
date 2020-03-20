@@ -7,6 +7,7 @@ namespace EM.BusinessLogic.Features
     {
         public FeatureCode Code { get; set; }
         public string Description { get; set; }
+        public bool RequiresDedicatedFixBroker { get; set; }
 
     }
 }

@@ -54,7 +54,7 @@
     <div class="modal-body hidden" id="rptFooter">
         <div class="row form-group" id="soaControls">
             <div class="col-sm-12 text-right">
-                <button class="btn btn-primary" type="button" data-toggle="modal" data-target="#save-report-modal">SAVE REPORT</button>
+                <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReportClick()" id="btnSave">SAVE REPORT</button>
                 <button class="btn btn-default" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">DELETE REPORT</button>
             </div>
         </div>
@@ -131,6 +131,49 @@
             </div>
         </div>
     </div>
+
+    @*Computed Column Window*@
+    <div style="display: none;" id="jqxComputedColumnpopup">
+        <div id="newComputedColumn">
+            <div>New Computed Column</div>
+            <div>
+                <form id="frmCC_post">
+                    <div class="cc_form">
+                        <div class="row">
+                            <label>Column Label</label>
+                            <div class="control">
+                                <input id="cc_txtColumnLabel" type="text" />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="inline">
+                                <label>Select Category</label>
+                                <div class="control">
+                                    <div id="cc_drpCategory"></div>
+                                </div>
+                            </div>
+                            <div class="inline">
+                                <label>Select Functions</label>
+                                <div class="control">
+                                    <div id="cc_drpFunctions"></div>
+                                    <span class="lbl_help"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="helptxtbox"></div>
+                        <div class="frmComputeColumns" id="frmComputeColumns"></div>
+                    </div>
+                </form>
+                <div>
+                    <div style="float: right; margin-top: 15px; margin-bottom: 15px;">
+                        <input type="button" id="cc_ok" value="OK" style="margin-right: 10px" />
+                        <input type="button" id="cc_cancel" value="Cancel" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="advancedpopup-textarea"></div>
 
     @*Edit Grand Total popup*@
     <div style="display: none;" id="gt_jqxgrandtotalpopup">
@@ -490,6 +533,7 @@
         var is_ie5 = (navigator.appVersion.indexOf("MSIE 5.5") != -1) ? 1 : 0;
         var saveCount = 0;
         var path;
+        var initialized = false;
 
         var unsavedHandler = (function () {
             var _state = null;
@@ -499,17 +543,31 @@
                 return _state !== state;
             }
             var _init = function () {
+                if (initialized) {
+                    return;
+                }
+                initialized = true;
+                console.log('unsavedHandler.init');
                 _reset();
 
-                function unloadPage() {
-                    if (_unsaved()) {
-                        return "You have unsaved changes on this page.";
+                function unloadPage(evt) {
+                    var unsaved = _unsaved();
+                    if (unsaved) {
+                        var message = "You have unsaved changes on this page.";
+                        if (typeof evt == "undefined") {
+                            evt = window.event;
+                        }
+                        if (evt) {
+                            evt.returnValue = message;
+                        }
+                        return message;
                     }
                 }
                 $(window).bind("beforeunload", unloadPage);
             }
 
             var _reset = function () {
+                console.log('unsavedHandler._reset');
                 var stateObj = CustomJQX.getCustomSaveStateObj();
                 _state = JSON.stringify(stateObj);
             }
@@ -606,6 +664,13 @@
                     if (createNew) {
                         vm.isChangeReportUserCode = true;
                     }
+                    if (window && window.opener && window.opener.reportBuilderModel) {
+                        document.getElementById("btnSave").disabled = true;
+                        window.opener.location = '/em/Reports/LaunchReport/' + vm.reportUserCode;
+                        setTimeout(function () {
+                            window.close();
+                        }, 5000);
+                    }
                     unsavedHandler.reset();
                     vm.clearData();
                 }
@@ -616,10 +681,10 @@
                 vm.gw.Update(customInteractiveReport, success, error);
             }
 
-            function generateComputedColumn(defination, ctrls) {
+            function generateComputedColumn(definition, ctrls) {
 
                 vm.computedColumnCtrls = ctrls;
-                defination.ReportCode = vm.reportCode;
+                definition.ReportCode = vm.reportCode;
 
                 function success(data) {
                     $('.modalbox').hide();
@@ -639,35 +704,25 @@
                 }
 
                 vm.gw.CreateResource(vm.computedColumnUrl, vm.token);
-                vm.gw.Set(defination, success, error);
+                vm.gw.Set(definition, success, error);
             }
 
-            function validateexpression(defination) {
-
-                defination.ReportCode = vm.reportCode;
-
-                function success(data) {
-                    $('.modalbox').hide();
-                    if (data.toLowerCase().indexOf('true') > -1) {
-                        Snackbar.success('Valid expression.', 5000);
-                    }
-                    else {
-                        Snackbar.danger('Invalid expression.', 5000);
-                    }
-                }
-                function error(error) {
-                    $('.modalbox').hide();
-                    Snackbar.danger(error);
-                }
+            function validateexpression(formula, success, error) {
+                var definition = {
+                    ColumnName: '',
+                    FunctionName: 'Advanced',
+                    Formula: formula,
+                    ReportCode: vm.reportCode
+                };
 
                 vm.gw.CreateResource(vm.formulaValidationUlr, vm.token);
-                vm.gw.Set(defination, success, error);
+                return vm.gw.Set(definition, success, error);
             }
 
-            function deleteComputedColumn(ctrl, defination) {
+            function deleteComputedColumn(ctrl, definition) {
 
                 var sendbackctrl = ctrl;
-                defination.ReportCode = vm.reportCode;
+                definition.ReportCode = vm.reportCode;
 
                 function success(data) {
                     var retStatus = JSON.parse(data);
@@ -679,7 +734,7 @@
                 }
 
                 vm.gw.CreateResource(vm.deleteComputedColumnUrl, vm.token);
-                vm.gw.Set(defination, success, error);
+                vm.gw.Set(definition, success, error);
             }
 
             function keepAlive() {
@@ -699,7 +754,39 @@
                     vm.gw.Get("", success, error);
                 }
 
-            }
+            };
+
+
+            function saveReport(createNew) {
+                if (vm.isKeepAlive) {
+                    window.scrollTo(0, 0);
+                    Snackbar.info('Saving...');
+
+                    vm.reportTitle = document.getElementById("reportTitle").value;
+                    vm.reportSubcategory = document.getElementById("reportSubcategory").value;
+
+                    if (vm.reportTitle == null || vm.reportTitle == "") {
+                        Snackbar.danger('Please enter a report title');
+                        return false;
+                    }
+                    saveReportToDB(createNew);
+                    vm.saveCount = vm.saveCount + 1;
+                }
+                else {
+                    Snackbar.danger('Session timeout');
+                }
+            };
+
+            function saveReportClick() {
+                if (window.opener && window.opener.reportBuilderModel) {
+                    var reportBuilderModel = window.opener.reportBuilderModel;
+                    document.getElementById("reportTitle").value = reportBuilderModel.title;
+                    document.getElementById("reportSubcategory").value = reportBuilderModel.subCategoryId;
+                    saveReport(true);
+                } else {
+                    $('#save-report-modal').modal();
+                }
+            };
 
             function deleteReport() {
 
@@ -737,6 +824,8 @@
                 }
                 if (window.opener && window.opener.constructObj)
                     delete window.opener.constructObj;
+                if (window.opener && window.opener.reportBuilderModel)
+                    delete window.opener.reportBuilderModel;
             }
 
             return {
@@ -770,7 +859,7 @@
                         //deleteReport
                         vm.deleteReportUrl = '/EM/api/reports/DeleteReport/';
 
-                        vm.reportSubcategories = (subCategories || []).sort(function(a, b) {
+                        vm.reportSubcategories = (subCategories || []).sort(function (a, b) {
                             if (a && a.name && b && b.name) {
                                 return a.name.localeCompare(b.name)
                             }
@@ -820,25 +909,6 @@
                     }
 
                 },
-                saveReport: function (createNew) {
-                    if (vm.isKeepAlive) {
-                        window.scrollTo(0, 0);
-                        Snackbar.info('Saving...');
-
-                        vm.reportTitle = document.getElementById("reportTitle").value;
-                        vm.reportSubcategory = document.getElementById("reportSubcategory").value;
-
-                        if (vm.reportTitle == null || vm.reportTitle == "") {
-                            Snackbar.danger('Please enter a report title');
-                            return false;
-                        }
-                        saveReportToDB(createNew);
-                        vm.saveCount = vm.saveCount + 1;
-                    }
-                    else {
-                        Snackbar.danger('Session timeout');
-                    }
-                },
                 init: function (data) {
                     vm.reportData = data;
                     Snackbar.hide();
@@ -869,9 +939,7 @@
                 generateComputedColumn: function (def, ctrls) {
                     generateComputedColumn(def, ctrls);
                 },
-                validateExpression: function (def) {
-                    validateexpression(def);
-                },
+                validateExpression: validateexpression,
                 deleteComputedColumn: function (ctrl, def) {
                     deleteComputedColumn(ctrl, def);
                 },
@@ -880,8 +948,13 @@
                 },
                 deleteReport: function () {
                     deleteReport();
+                },
+                saveReportClick: function () {
+                    saveReportClick();
+                },
+                saveReport: function (createNew) {
+                    saveReport(createNew);
                 }
-
             };
 
 

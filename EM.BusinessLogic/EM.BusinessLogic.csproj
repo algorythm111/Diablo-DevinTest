@@ -468,6 +468,7 @@
     <Compile Include="Interfaces\IPartnerAPIClient.cs" />
     <Compile Include="Interfaces\ISendgrid.cs" />
     <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
+    <Compile Include="Interfaces\Persistence\INotificationQualifierRepository.cs" />
     <Compile Include="Interfaces\Persistence\IOrderRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISeedCapitalPaymentsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureRepository.cs" />
@@ -1100,6 +1101,7 @@
       <DependentUpon>Reference.map</DependentUpon>
     </Compile>
     <Compile Include="Workflow\Enums\JobStatus.cs" />
+    <Compile Include="Workflow\Enums\WorkFlowItemCode.cs" />
     <Compile Include="Workflow\ImportData.cs" />
     <Compile Include="Workflow\ImportDataRow.cs" />
     <Compile Include="Workflow\ImportError.cs" />

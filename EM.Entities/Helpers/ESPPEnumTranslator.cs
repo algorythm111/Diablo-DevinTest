@@ -68,13 +68,15 @@ namespace EM.Entities.Helpers
         public ESPPPlanAccounting TranslatePlanAccounting(string code)
         {
             if (code == "G") return ESPPPlanAccounting.GradedAmort;
-            if (code == "S") return ESPPPlanAccounting.StraightLine;
+            if (code == "PSL") return ESPPPlanAccounting.PureStraightLine;
+            if (code == "MSL") return ESPPPlanAccounting.ModifiedStraightLine;
             throw new ArgumentException("Cannot translate " + code + " to a PlanAccounting enum");
         }
         public string TranslatePlanAccounting(ESPPPlanAccounting? code)
         {
             if (code == ESPPPlanAccounting.GradedAmort) return "G";
-            if (code == ESPPPlanAccounting.StraightLine) return "S";
+            if (code == ESPPPlanAccounting.PureStraightLine) return "PSL";
+            if (code == ESPPPlanAccounting.ModifiedStraightLine) return "MSL";
             throw new ArgumentException("Cannot translate PlanAccounting enum to code.");
         }
 

@@ -112,6 +112,7 @@ namespace EM.Entities.Repositories
                 transaction.Id = entity.Id;
                 transaction.SequenceNumber = entity.SequenceNumber;
                 transaction.ClientSequenceNumber = entity.ClientSequenceNumber;
+                transaction.TransactionReferenceId = entity.TransactionReferenceId == null? entity.Id: entity.TransactionReferenceId;
                 transaction.EquityHolder = entity.EquityHolder;
                 transaction.EquityHolder.Id = entity.EquityHolder.EquityHolderId;
                 transaction.GrantNumber = entity.GrantNumber;
@@ -169,6 +170,7 @@ namespace EM.Entities.Repositories
                         Id = (int)x.RSTAXABLEEVENTID,
                         SequenceNumber = null,
                         ClientSequenceNumber = null,
+                        TransactionReferenceId = x.TRANSACTIONREFERENCEID,
                         EquityHolder = new EquityHolder
                         {
                             EquityHolderId = (int)x.EMS_RS_AWARD.EQUITYHOLDERID.Value,
@@ -210,6 +212,7 @@ namespace EM.Entities.Repositories
                         Id = (int)x.EXERCISEID,
                         SequenceNumber = x.EXERCISESEQUENCENO,
                         ClientSequenceNumber = x.CLIENTSEQUENCENO,
+                        TransactionReferenceId = x.TRANSACTIONREFERENCEID,
                         EquityHolder = new EquityHolder
                         {
                             EquityHolderId = (int)x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID.Value,
@@ -242,6 +245,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "equityHolder.displayName") return x => new {x.EquityHolder.LastName};
             if (sortCol == "equityHolder.equityHolderCode") return x => new { x.EquityHolder.EquityHolderCode };
             if (sortCol == "clientSequenceNumber") return x => new { x.ClientSequenceNumber };
+            if (sortCol == "transactionReferenceId") return x => new { x.TransactionReferenceId};
             if (sortCol == "grantNumber") return x => new { x.GrantNumber };
             if (sortCol == "awardType") return x => new { x.AwardTypeString };
             if (sortCol == "grantDate") return x => new { x.GrantDate };
@@ -366,7 +370,14 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["clientSequenceNumber"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.CLIENTSEQUENCENO != null && x.CLIENTSEQUENCENO.ToLower().Contains(searchItem));
             }
-
+            if (filters.ContainsKey("transactionReferenceId") && filters["transactionReferenceId"].Count > 0)
+            {
+                // Checks to see if the search matches the ID fields exactly
+                // NOTE: This should be testing if the ID fields contain the search text.  However, the ID fields are decimal values in the database 
+                //       and code first converts tostring() to NCLOB (not NCHAR) and generates an error.  
+                var searchItem = filters["transactionReferenceId"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.TRANSACTIONREFERENCEID != null ? x.TRANSACTIONREFERENCEID == searchItem : x.EXERCISEID == searchItem);
+            }
             if (filters.ContainsKey("equityHolder.displayName") && filters["equityHolder.displayName"].Count > 0)
             {
                 var searchItem = filters["equityHolder.displayName"].FirstOrDefault()?.ToLower();
@@ -1389,6 +1400,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "stockOption.sharesGranted") return "Award.SharesGranted";
             if (sortCol == "transactionType") return "RSTAXEVENTTYPECODE";
             if (sortCol == "exerciseDate") return "EVENTDATE";
+            if (sortCol == "transactionReferenceId") return "TRANSACTIONREFERENCEID";
             if (sortCol == "sharesExercised") return "Id";
             if (sortCol == "sharesDistributed") return "DESHARESTAXED";
             return "EVENTDATE";
@@ -1416,6 +1428,14 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("sequenceNumber") || filters.ContainsKey("clientSequenceNumber"))
             {
                 predicate = predicate.And(x => x.RSTAXABLEEVENTID == -1);
+            }
+            if (filters.ContainsKey("transactionReferenceId") && filters["transactionReferenceId"].Count > 0)
+            {
+                // Checks to see if the search matches the ID fields exactly
+                // NOTE: This should be testing if the ID fields contain the search text.  However, the ID fields are decimal values in the database 
+                //       and code first converts tostring() to NCLOB (not NCHAR) and generates an error.  
+                    var searchItem = filters["transactionReferenceId"].FirstOrDefault().ToDecimal();
+                    predicate = predicate.And(x => x.TRANSACTIONREFERENCEID != null ? x.TRANSACTIONREFERENCEID == searchItem : x.RSTAXABLEEVENTID == searchItem);
             }
             if (filters.ContainsKey("exerciseStatus") && filters["exerciseStatus"].Count > 0)
             {

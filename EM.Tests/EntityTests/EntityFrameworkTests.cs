@@ -1,40 +1,91 @@
-﻿using System.Linq;
+﻿using System;
+using System.Data.Entity;
+using System.Linq;
 using EM.Entities;
+using EM.Entities.Functions;
 using Xunit;
 
 namespace EM.Tests.EntityTests
 {
     public class EntityFrameworkTests
     {
-
         [Fact]
-        [Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ValidModelTest()
         {
             // tests to verify that the model is valid.
-            var context = new OracleContext();
+            using (var context = new OracleContext())
+            {
+                // grab all the roles as it is a small table. This will trigger the model build.
+                var testQuery = context.BS__EMS_ROLES.AsNoTracking().ToList();
 
-            // grab all the roles as it is a small table. This will trigger the model build.
-            var testQuery = context.BS__EMS_ROLES.AsNoTracking().ToList();
-
-            // if we have data and it didn't explode during the model build, the model is fine
-            Assert.NotEmpty(testQuery);
-
+                // if we have data and it didn't explode during the model build, the model is fine
+                Assert.NotEmpty(testQuery);
+            }
         }
 
         [Fact]
-        [Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         public void ViewConfigurationTest()
         {
-            var context = new OracleContext();
+            using (var context = new OracleContext())
+            {
+                var ems_doc_link = context.V_EMS_P_DOC_LINK.Take(100).ToList();
+                var ems_all_status_awards = context.V_EMS_ALL_STATUS_AWARDS.Take(100).ToList();
+                var ems_all_awards = context.V_EMS_ALL_AWARDS.Take(100).ToList();
+                var ems_all_awards_calc = context.V_EMS_ALL_AWARDS_CALCS.Take(100).ToList();
 
-            var ems_doc_link = context.V_EMS_P_DOC_LINK.Take(100).ToList();
-            var ems_all_status_awards = context.V_EMS_ALL_STATUS_AWARDS.Take(100).ToList();
-            var ems_all_awards = context.V_EMS_ALL_AWARDS.Take(100).ToList();
+                Assert.NotEmpty(ems_doc_link);
+                Assert.NotEmpty(ems_all_status_awards);
+                Assert.NotEmpty(ems_all_awards);
+                Assert.NotEmpty(ems_all_awards_calc);
+            }
+        }
 
-            Assert.NotEmpty(ems_doc_link);
-            Assert.NotEmpty(ems_all_status_awards);
-            Assert.NotEmpty(ems_all_awards);
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void EquityHolderInBlackoutTest()
+        {
+            using (var context = new OracleContext())
+            {
+                var today = DateTime.Now;
+                var grantWithCalcs = context.BS__EMS_STOCK_OPTION_EXERCISES
+                    .Where(e =>
+                        e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID != null &&
+                        e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.SECURITYID != null)
+                    .Select(e => new
+                    {
+                        e.EXERCISEID,
+                        e.GRANTID,
+                        e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID,
+                        InBlackout = OracleFunctions.F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD(
+                            e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID ?? 0,
+                            e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.SECURITYID ?? 0,
+                            "s",
+                            today,
+                            null,
+                            e.GRANTPRICEPAYMENTMETHOD,
+                            e.TAXPAYMENTMETHOD,
+                            e.SHAREELECTION)
+                    })
+                    .FirstOrDefault();
+
+                Assert.NotNull(grantWithCalcs);
+                Assert.NotNull(grantWithCalcs.InBlackout);
+            }
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void AwardsViewAwardTypeColumnTest()
+        {
+            // Following statements should not throw any exceptions
+            using (var context = new OracleContext())
+            {
+                var whereOAward = context.V_EMS_ALL_AWARDS.FirstOrDefault(a => a.AWARDTYPE == "o");
+                var firstAwardType = context.V_EMS_ALL_AWARDS.Select(a => a.AWARDTYPE).First();
+            }
         }
     }
 }

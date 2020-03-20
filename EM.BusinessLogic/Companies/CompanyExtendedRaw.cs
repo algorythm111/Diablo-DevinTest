@@ -70,7 +70,10 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_PAVESTED { get; set; }
         public string PPT_PC_PAVESTEDVAL { get; set; }
         public string PPT_PC_PANETSHARES { get; set; }
+        public string PPT_PC_PANETSHAREVALUES { get; set; }
         public string PPT_PC_PASHARESWTHELDFTAXES { get; set; }
+        public string PPT_PC_PONETSHARES { get; set; }
+        public string PPT_PC_PONETSHAREVALUES { get; set; }
         public string PPT_PC_RACANCELLED { get; set; }
         public string PPT_PC_RACURRMKTSHARE { get; set; }
         public string PPT_PC_RADEFERREDVESTED { get; set; }
@@ -87,6 +90,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_RAVESTED { get; set; }
         public string PPT_PC_RAVESTEDVAL { get; set; }
         public string PPT_PC_RANETSHARES { get; set; }
+        public string PPT_PC_RANETSHAREVALUES { get; set; }
         public string PPT_PC_RASHARESWTHELDFTAXES { get; set; }
         public string PPT_PC_SOCANCELLED { get; set; }
         public string PPT_PC_SOCURRMKTSHARE { get; set; }
@@ -105,6 +109,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_SOVESTED { get; set; }
         public string PPT_PC_SOVESTEDVAL { get; set; }
         public string PPT_PC_SONETSHARES { get; set; }
+        public string PPT_PC_SONETSHAREVALUES { get; set; }
         public string PPT_PC_SOSHARESWTHELDFTAXES { get; set; }
         public string PPT_PC_SOGRANTEXPIRATION { get; set; }
         public string PPT_PRT_ESPP { get; set; }

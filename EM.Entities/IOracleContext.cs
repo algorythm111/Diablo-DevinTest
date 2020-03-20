@@ -403,6 +403,7 @@ namespace EM.Entities
         DbSet<CDI_CACHE_TABLE> CDI_CACHE_TABLE { get; set; }
         DbSet<V_EMS_P_DOC_LINK> V_EMS_P_DOC_LINK { get; set; }
         DbSet<V_EMS_ALL_AWARDS> V_EMS_ALL_AWARDS { get; set; }
+        DbSet<V_EMS_ALL_AWARDS_CALCS> V_EMS_ALL_AWARDS_CALCS { get; set; }
         DbSet<V_EMS_ALL_STATUS_AWARDS> V_EMS_ALL_STATUS_AWARDS { get; set; }
         DbSet<EMS_COMPANY_FILE_FILTER> EMS_COMPANY_FILE_FILTERS { get; set; }
         DbSet<BS__EMS_USER_PASSWORDS> BS__EMS_USER_PASSWORDS { get; set; }

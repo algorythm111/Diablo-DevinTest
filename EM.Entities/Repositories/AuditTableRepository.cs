@@ -105,7 +105,8 @@ namespace EM.Entities.Repositories
                         TableName = join.TABLENAME,
                         AuditTableName = join.AUDITTABLENAME,
                         DefaultSelect = join.DEFAULTSELECT,
-                        Join = join.JOINSTRING
+                        Join = join.JOINSTRING,
+                        OverrideAuditJoin = join.OVERRIDEAUDITJOIN
                     });
                 });
             }
@@ -222,11 +223,11 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
+                        string auditJoin = ReplaceLinkString(join.OverrideAuditJoin, join.TableName, join.AuditTableName, join.DefaultSelect, dbLink);
+
                         sql.AppendLine($"                select distinct {join.DefaultSelect} ");
                         sql.AppendLine($"                  from ( ");
-                        sql.AppendLine($"                          select {join.DefaultSelect} from {join.TableName} ");
-                        sql.AppendLine($"                           union all ");
-                        sql.AppendLine($"                          select {join.DefaultSelect} from {join.AuditTableName}@{dbLink} ");
+                        sql.AppendLine(auditJoin);
                         sql.AppendLine($"                     ) ");
                         sql.AppendLine($"               ) {join.Alias} ");
 
@@ -270,7 +271,7 @@ namespace EM.Entities.Repositories
                                     }
                                 }
                             });
-
+                            
                             var foundJoinColumn = false;
                             var arrJoin = currentNode.PARENTJOIN.Split(new[] { ",", ", " },
                                 StringSplitOptions.RemoveEmptyEntries);
@@ -315,15 +316,61 @@ namespace EM.Entities.Repositories
                             ) sqlInlineColumns.Add("companyid");
 
                             var defaultSelect = string.Join(", ", sqlInlineColumns);
+                            if (currentNode.TABLENAME.ToUpper() == "BS__EMS_USER_ROLE")
+                            {
+                                sql.AppendLine($"             , (");
+                                sql.AppendLine($"                select distinct userid ");
+                                sql.AppendLine($"                  from ( ");
+                                sql.AppendLine($"                  select userAuditTable.userid from ");
+                                sql.AppendLine($"                          (select userid from bs__ems_user user_outer where not exists ");
+                                sql.AppendLine($"                               (select userid from bs__ems_user_role user_inner where user_outer.userid = user_inner.userid and user_inner.roleid in (1, 3, 5, 9, 110))) userTable ");
+                                sql.AppendLine($"                           right outer join  ");
+                                sql.AppendLine($"                          (select userid from ah_user@{dbLink} user_outer where not exists  ");
+                                sql.AppendLine($"                               (select userid from ah_user_role@{dbLink} user_inner where user_outer.userid = user_inner.userid and user_inner.roleid in (1, 3, 5, 9, 110))) userAuditTable ");
+                                sql.AppendLine($"                           on userTable.userid = userAuditTable.userid ");
+                                sql.AppendLine($"                     ) ");
+                                sql.AppendLine($"               )  {parentNode.TABLENAME}  ");
+                                sql.AppendLine($"             , (");
+                                sql.AppendLine($"                select distinct userid, companyid ");
+                                sql.AppendLine($"                  from ( ");
+                                sql.AppendLine($"                  select userid, companyid from bs__ems_company_role_user ");
+                                sql.AppendLine($"                          union all ");
+                                sql.AppendLine($"                  select userid, companyid from ah_company_role_user@{dbLink} ");
+                                sql.AppendLine($"                  ) ");
+                                sql.AppendLine($"               ) bs__ems_company_role_user ");
+                            }
+                            else if (currentNode.TABLENAME.ToUpper() == "BS__EMS_CONTACT_INFO")
+                            {
+                                sql.AppendLine($"             , (");
+                                sql.AppendLine($"                select distinct contactinfoid ");
+                                sql.AppendLine($"                  from ( ");
+                                sql.AppendLine($"                  select userAuditTable.contactinfoid from ");
+                                sql.AppendLine($"                          (select userid, contactinfoid from bs__ems_user user_outer where not exists ");
+                                sql.AppendLine($"                               (select userid from bs__ems_user_role user_inner where user_outer.userid = user_inner.userid and user_inner.roleid in (1, 3, 5, 9, 110))) userTable ");
+                                sql.AppendLine($"                           right outer join  ");
+                                sql.AppendLine($"                          (select userid, contactinfoid from ah_user@{dbLink} user_outer where not exists  ");
+                                sql.AppendLine($"                               (select userid from ah_user_role@{dbLink} user_inner where user_outer.userid = user_inner.userid and user_inner.roleid in (1, 3, 5, 9, 110))) userAuditTable ");
+                                sql.AppendLine($"                           on userTable.userid = userAuditTable.userid ");
+                                sql.AppendLine($"                     ) ");
+                                sql.AppendLine($"               )  {parentNode.TABLENAME}   ");
+                            }
+                            else
+                            {
+                                sql.AppendLine($"             , (");
+                                sql.AppendLine($"                select distinct {defaultSelect} ");
+                                sql.AppendLine($"                  from ( ");
+                                sql.AppendLine($"                          select {defaultSelect} from {parentNode.TABLENAME} ");
+                                sql.AppendLine($"                           union all ");
+                                sql.AppendLine($"                          select {defaultSelect} from {parentNode.AUDITTABLENAME}@{dbLink} ");
+                                sql.AppendLine($"                     ) ");
+                                sql.AppendLine($"               ) {parentNode.TABLENAME} ");
+                            }
 
-                            sql.AppendLine($"             , (");
-                            sql.AppendLine($"                select distinct {defaultSelect} ");
-                            sql.AppendLine($"                  from ( ");
-                            sql.AppendLine($"                          select {defaultSelect} from {parentNode.TABLENAME} ");
-                            sql.AppendLine($"                           union all ");
-                            sql.AppendLine($"                          select {defaultSelect} from {parentNode.AUDITTABLENAME}@{dbLink} ");
-                            sql.AppendLine($"                     ) ");
-                            sql.AppendLine($"               ) {parentNode.TABLENAME} ");
+                            if (currentNode.TABLENAME.ToUpper() == "BS__EMS_USER_ROLE")
+                            {
+                                sqlWhere.Append($"             and a.userid = bs__ems_company_role_user.userid and bs__ems_company_role_user.companyid = :companyId ");
+                                p.Add(new OracleParameter("companyId", companyId));
+                            }
 
                             if (parentNode.ISCOMPANYFILTER.Equals("Y"))
                             {
@@ -381,11 +428,11 @@ namespace EM.Entities.Repositories
                                     }
                                     else
                                     {
+                                        string auditJoin = ReplaceLinkString(join.OVERRIDEAUDITJOIN, join.TABLENAME, join.AUDITTABLENAME, defaultSelect, dbLink);
+
                                         sql.AppendLine($"                select distinct {defaultSelect} ");
                                         sql.AppendLine($"                  from ( ");
-                                        sql.AppendLine($"                          select {defaultSelect} from {join.TABLENAME} ");
-                                        sql.AppendLine($"                           union all ");
-                                        sql.AppendLine($"                          select {defaultSelect} from {join.AUDITTABLENAME}@{dbLink} ");
+                                        sql.AppendLine(auditJoin);
                                         sql.AppendLine($"                     ) ");
                                         sql.AppendLine($"               ) {join.ALIAS} ");
 
@@ -515,7 +562,7 @@ namespace EM.Entities.Repositories
             nodes.ForEach(node =>
             {
                 Log.Info($"GetOpenTabCount - start counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
-                node.Count = GetAuditTableRecordsCount(nodeId, Convert.ToInt16(node.NodeId), companyId, filters);
+                node.Count = GetAuditTableRecordsCount(nodeId, Convert.ToInt16(node.NodeId), companyId, filters); 
                 Log.Info($"GetOpenTabCount - table name - {node.TableName}, count - {node.Count}");
                 Log.Info($"GetOpenTabCount - end counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
             });
@@ -690,7 +737,8 @@ namespace EM.Entities.Repositories
                         TableName = join.TABLENAME,
                         AuditTableName = join.AUDITTABLENAME,
                         DefaultSelect = join.DEFAULTSELECT,
-                        Join = join.JOINSTRING
+                        Join = join.JOINSTRING,
+                        OverrideAuditJoin = join.OVERRIDEAUDITJOIN
                     });
                 });
             }
@@ -813,11 +861,11 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
+                        string auditJoin = ReplaceLinkString(join.OverrideAuditJoin, join.TableName, join.AuditTableName, join.DefaultSelect, dbLink);
+
                         sql.AppendLine($"                select distinct {join.DefaultSelect} ");
                         sql.AppendLine($"                  from ( ");
-                        sql.AppendLine($"                          select {join.DefaultSelect} from {join.TableName} ");
-                        sql.AppendLine($"                           union all ");
-                        sql.AppendLine($"                          select {join.DefaultSelect} from {join.AuditTableName}@{dbLink} ");
+                        sql.AppendLine(auditJoin);
                         sql.AppendLine($"                     ) ");
                         sql.AppendLine($"               ) {join.Alias} ");
 
@@ -909,14 +957,61 @@ namespace EM.Entities.Repositories
 
                             var defaultSelect = string.Join(", ", sqlInlineColumns);
 
-                            sql.AppendLine($"             , (");
-                            sql.AppendLine($"                select distinct {defaultSelect} ");
-                            sql.AppendLine($"                  from ( ");
-                            sql.AppendLine($"                          select {defaultSelect} from {parentNode.TABLENAME} ");
-                            sql.AppendLine($"                           union all ");
-                            sql.AppendLine($"                          select {defaultSelect} from {parentNode.AUDITTABLENAME}@{dbLink} ");
-                            sql.AppendLine($"                     ) ");
-                            sql.AppendLine($"               ) {parentNode.TABLENAME} ");
+                            if (currentNode.TABLENAME.ToUpper() == "BS__EMS_USER_ROLE")
+                            {
+                                sql.AppendLine($"             , (");
+                                sql.AppendLine($"                select distinct userid ");
+                                sql.AppendLine($"                  from ( ");
+                                sql.AppendLine($"                  select userAuditTable.userid from ");
+                                sql.AppendLine($"                          (select userid from bs__ems_user user_outer where not exists ");
+                                sql.AppendLine($"                               (select userid from bs__ems_user_role user_inner where user_outer.userid = user_inner.userid and user_inner.roleid in (1, 3, 5, 9, 110))) userTable ");
+                                sql.AppendLine($"                           right outer join  ");
+                                sql.AppendLine($"                          (select userid from ah_user@{dbLink} user_outer where not exists  ");
+                                sql.AppendLine($"                               (select userid from ah_user_role@{dbLink} user_inner where user_outer.userid = user_inner.userid and user_inner.roleid in (1, 3, 5, 9, 110))) userAuditTable ");
+                                sql.AppendLine($"                           on userTable.userid = userAuditTable.userid ");
+                                sql.AppendLine($"                     ) ");
+                                sql.AppendLine($"               )  {parentNode.TABLENAME}  ");
+                                sql.AppendLine($"             , (");
+                                sql.AppendLine($"                select distinct userid, companyid ");
+                                sql.AppendLine($"                  from ( ");
+                                sql.AppendLine($"                  select userid, companyid from bs__ems_company_role_user ");
+                                sql.AppendLine($"                          union all ");
+                                sql.AppendLine($"                  select userid, companyid from ah_company_role_user@{dbLink} ");
+                                sql.AppendLine($"                  ) ");
+                                sql.AppendLine($"               ) bs__ems_company_role_user ");
+                            }
+                            else if (currentNode.TABLENAME.ToUpper() == "BS__EMS_CONTACT_INFO")
+                            {
+                                sql.AppendLine($"             , (");
+                                sql.AppendLine($"                select distinct contactinfoid ");
+                                sql.AppendLine($"                  from ( ");
+                                sql.AppendLine($"                  select userAuditTable.contactinfoid from ");
+                                sql.AppendLine($"                          (select userid, contactinfoid from bs__ems_user user_outer where not exists ");
+                                sql.AppendLine($"                               (select userid from bs__ems_user_role user_inner where user_outer.userid = user_inner.userid and user_inner.roleid in (1, 3, 5, 9, 110))) userTable ");
+                                sql.AppendLine($"                           right outer join  ");
+                                sql.AppendLine($"                          (select userid, contactinfoid from ah_user@{dbLink} user_outer where not exists  ");
+                                sql.AppendLine($"                               (select userid from ah_user_role@{dbLink} user_inner where user_outer.userid = user_inner.userid and user_inner.roleid in (1, 3, 5, 9, 110))) userAuditTable ");
+                                sql.AppendLine($"                           on userTable.userid = userAuditTable.userid ");
+                                sql.AppendLine($"                     ) ");
+                                sql.AppendLine($"               )  {parentNode.TABLENAME}   ");
+                            }
+                            else
+                            {
+                                sql.AppendLine($"             , (");
+                                sql.AppendLine($"                select distinct {defaultSelect} ");
+                                sql.AppendLine($"                  from ( ");
+                                sql.AppendLine($"                          select {defaultSelect} from {parentNode.TABLENAME} ");
+                                sql.AppendLine($"                           union all ");
+                                sql.AppendLine($"                          select {defaultSelect} from {parentNode.AUDITTABLENAME}@{dbLink} ");
+                                sql.AppendLine($"                     ) ");
+                                sql.AppendLine($"               ) {parentNode.TABLENAME} ");
+                            }
+
+                            if (currentNode.TABLENAME.ToUpper() == "BS__EMS_USER_ROLE")
+                            {
+                                sqlWhere.Append($"             and a.userid = bs__ems_company_role_user.userid and bs__ems_company_role_user.companyid = :companyId ");
+                                p.Add(new OracleParameter("companyId", companyId));
+                            }
 
                             if (parentNode.ISCOMPANYFILTER.Equals("Y"))
                             {
@@ -974,11 +1069,11 @@ namespace EM.Entities.Repositories
                                     }
                                     else
                                     {
+                                        string auditJoin = ReplaceLinkString(join.OVERRIDEAUDITJOIN, join.TABLENAME, join.AUDITTABLENAME, defaultSelect, dbLink);
+
                                         sql.AppendLine($"                select distinct {defaultSelect} ");
                                         sql.AppendLine($"                  from ( ");
-                                        sql.AppendLine($"                          select {defaultSelect} from {join.TABLENAME} ");
-                                        sql.AppendLine($"                           union all ");
-                                        sql.AppendLine($"                          select {defaultSelect} from {join.AUDITTABLENAME}@{dbLink} ");
+                                        sql.AppendLine(auditJoin);
                                         sql.AppendLine($"                     ) ");
                                         sql.AppendLine($"               ) {join.ALIAS} ");
 
@@ -1390,6 +1485,24 @@ namespace EM.Entities.Repositories
             }
 
             return filter.Value[0];
+        }
+
+        private string ReplaceLinkString(string overrideJoin, string tableName, string auditTableName, string defaultSelect, string dbLink)
+        {
+            string auditJoin;
+
+            if (!string.IsNullOrEmpty(overrideJoin) && overrideJoin.Contains("@REPLACE_ME"))
+            {
+                auditJoin = $"                          {overrideJoin.Replace("@REPLACE_ME", $"@{dbLink}")} ";
+            }
+            else
+            {
+                auditJoin = $"                          select {defaultSelect} from {tableName} ";
+                auditJoin += $"                           union all ";
+                auditJoin += $"                          select {defaultSelect} from {auditTableName}@{dbLink} ";
+            }
+
+            return auditJoin;
         }
 
         private DateTime ToDateTimeFromFilters(string source, bool addEodtimeIfEodIsNull = false)
