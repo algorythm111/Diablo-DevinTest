@@ -37,6 +37,15 @@ namespace EM.Entities.DataAccess
                 .AsEnumerable();
         }
 
+        public IEnumerable<decimal> GetNotificationAutomationEnabledCompanies(decimal typeTemplateId)
+        {
+            return _context.NOTIFICATION_AUTOMATIONS
+                .Where(n => n.TYPETEMPLATEID == typeTemplateId
+                    && n.ENABLED != null
+                    && n.ENABLED == "Y")
+                .Select(n => n.COMPANYID);
+        }
+
         public IDictionary<decimal, IEnumerable<decimal>> GetPartnerNotificationSchedulesIdsForTypeTemplateIds(decimal partnerId)
         {
             return _context.PARTINT_NOTIFICATIONS

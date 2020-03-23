@@ -101,11 +101,18 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
+                var automationEnabledCompanies = new HashSet<decimal>(_notificationDal.GetNotificationAutomationEnabledCompanies(typeTemplateId.Value));
+
                 foreach (var participantData in participantsInfo)
                 {
                     if (!_partnerIntegrationRepository.HasPartnerRelationShip(participantData.companyId.ToInt(), partner.Id))
                     {
                         log.Warn($"CompanyId {participantData.companyId} does not have relationship with partnerId {partner.Id}. {Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode)} Notification will not be sent.");
+                        continue;
+                    }
+                    if(!automationEnabledCompanies.Contains(participantData.companyId))
+                    {
+                        log.Info($"Automation for notification type code {Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode)} is not enabled for company ID {participantData.companyId}. Notification will not be sent.");
                         continue;
                     }
                     
