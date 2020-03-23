@@ -138,27 +138,38 @@
 
         vm.checkFilter = function () {
             // Enforce which filters can be checked together.
-            // 'E' cannot be combined with any other filter
-            // 'Z' cannot be combined with any other filter
-            // 'C', 'R', 'S' can be combined in any combination.
+            // 'E' cannot be combined with any other filter except with 'I'
+            // 'Z' cannot be combined with any other filter except with 'I'
+            // 'C', 'R', 'S', 'I' can be combined in any combination.
             // vm.filterConfig.filter contains the current filters checked in the multiselect.
             // vm.filtersChecked contains the filters from the last time this function was called.
             if (vm.filterConfig.filter.length > 1) {
                 var justChecked = vm.filterConfig.filter.filter(function (f) { return vm.filtersChecked.indexOf(f) < 0; });
                 if (justChecked.length > 0) {
-                    if (justChecked.some(function (f) { return f.id === 'E'; })) {
-                        vm.filterConfig.filter = justChecked.filter(function (f) { return f.id === 'E'; });
-                    }
-                    else if (justChecked.some(function (f) { return f.id === 'Z'; })) {
-                        vm.filterConfig.filter = justChecked.filter(function (f) { return f.id === 'Z'; });
+                    if (justChecked.some(function (f) { return f.id === 'I'; })) {
+                        vm.filterConfig.filter = vm.getAllowedFilterCombinations(vm.filterConfig.filter, vm.filterConfig.filter);
                     }
                     else {
-                        vm.filterConfig.filter = vm.filterConfig.filter.filter(function (f) { return f.id !== 'E' && f.id !== 'Z'; });
+                        vm.filterConfig.filter = vm.getAllowedFilterCombinations(vm.filterConfig.filter, justChecked);
                     }
                 }
             }
             vm.filtersChecked = vm.filterConfig.filter.slice();
-        }
+        };
+
+        vm.getAllowedFilterCombinations = function (currentFilters, filterToCheck) {
+            var filterCombinations = currentFilters;
+            if (filterToCheck.some(function (f) { return f.id === 'E'; })) {
+                filterCombinations = currentFilters.filter(function (f) { return f.id === 'E' || f.id === 'I'; });
+            }
+            else if (filterToCheck.some(function (f) { return f.id === 'Z'; })) {
+                filterCombinations = currentFilters.filter(function (f) { return f.id === 'Z' || f.id === 'I'; });
+            }
+            else {
+                filterCombinations = currentFilters.filter(function (f) { return f.id !== 'E' && f.id !== 'Z'; });
+            }
+            return filterCombinations;
+        };
 
         // only TXT is avail for Type I && S, Type II has both TXT & CSV formats avail
         vm.onFilterTypeChange = function () {
@@ -188,7 +199,8 @@
             { id: "Z", label: "New Enrollments" },
             { id: "S", label: "Changed Elections" },
             { id: "C", label: "Withdraw with Purchase" },
-            { id: "R", label: "Withdraw with Refund" }
+            { id: "R", label: "Withdraw with Refund" },
+            { id: "I", label: "Ineligible Participants" }
         ];
 
         vm.lists.siteIDList = [];
