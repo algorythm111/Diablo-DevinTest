@@ -27,12 +27,13 @@ namespace EM.Entities.Repositories
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private static IXignite _xignite;
-        public SecuritiesRepository(IOracleContext databaseContext, IXignite xignite)
+        private readonly SecurityEnumTranslator _securityEnumTranslator;
+        public SecuritiesRepository(IOracleContext databaseContext, IXignite xignite, SecurityEnumTranslator securityEnumTranslator)
             : base(databaseContext)
         {
             _xignite = xignite;
+            _securityEnumTranslator = securityEnumTranslator;
         }
-
 
         public int SecuritiesWithoutDefaultMarketPrices(int companyId)
         {
@@ -294,9 +295,8 @@ namespace EM.Entities.Repositories
         public decimal GetMarketPrice(DateTime asOfDate, int stockOptionPlanId, string priceType)
         {
             decimal marketPrice = 0;
-            var translator = new SecurityEnumTranslator();
-            var priceTransactionType = translator.TranslateMarketPriceTransactionType(priceType);
-            var marketPriceTransType = translator.TranslateMarketPriceTransactionType(priceTransactionType);
+            var priceTransactionType = _securityEnumTranslator.TranslateMarketPriceTransactionType(priceType);
+            var marketPriceTransType = _securityEnumTranslator.TranslateMarketPriceTransactionType(priceTransactionType);
             var parameters = new[]
             {
                 new OracleParameter("InAsofDate", OracleDbType.Date).Value = asOfDate.Date,
@@ -323,9 +323,8 @@ namespace EM.Entities.Repositories
         public decimal GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType)
         {
             decimal marketPrice = 0;
-            var translator = new SecurityEnumTranslator();
-            var priceTransactionType = translator.TranslateMarketPriceTransactionType(priceType);
-            var marketPriceTransType = translator.TranslateMarketPriceTransactionType(priceTransactionType);
+            var priceTransactionType = _securityEnumTranslator.TranslateMarketPriceTransactionType(priceType);
+            var marketPriceTransType = _securityEnumTranslator.TranslateMarketPriceTransactionType(priceTransactionType);
             var parameters = new[]
             {
                 new OracleParameter("InAsofDate", OracleDbType.Date).Value = asOfDate.Date,
@@ -763,7 +762,6 @@ namespace EM.Entities.Repositories
 
             }).OrderBy(x => x.SequenceNumber).ToList();
 
-            var translator = new SecurityEnumTranslator();
             var securities = new List<Security>();
             foreach (var entity in entities)
             {
@@ -777,7 +775,7 @@ namespace EM.Entities.Repositories
 
                 security.Id = entity.SecurityId.ToInt();
                 security.SecurityName = entity.SecurityName;
-                security.SecurityType = string.IsNullOrEmpty(entity.SecurityType) ? (SecurityType?)null : translator.TranslateSecurityType(entity.SecurityType);
+                security.SecurityType = string.IsNullOrEmpty(entity.SecurityType) ? (SecurityType?)null : _securityEnumTranslator.TranslateSecurityType(entity.SecurityType);
                 security.Series = entity.Series ?? "";
                 security.TickerSymbol = entity.TickerSymbol ?? "";
                 security.ISIN = entity.ISIN ?? "";
@@ -798,7 +796,7 @@ namespace EM.Entities.Repositories
                 security.InterestRate = entity.InterestRate ?? 0;
                 security.TermMonths = entity.TermMonths?.ToInt() ?? 0;
                 security.GeneratedStockCertLink = entity.GenerateStockLink;
-                security.GeneralBasis = translator.TranslateGeneralBasis(entity.GeneralBasis ?? "C");
+                security.GeneralBasis = _securityEnumTranslator.TranslateGeneralBasis(entity.GeneralBasis ?? "C");
                 security.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
                 security.ClosedDate = entity.ClosedDate;
                 security.DividendsPaidConvertible = entity.DividendsPaidConvertible.ToDividendsPaidUponType();
@@ -834,7 +832,6 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             BS__EMS_SECURITIES entity;
-            var translator = new SecurityEnumTranslator();
             using (var trans = context.Database.BeginTransaction())
             {
 
@@ -866,7 +863,7 @@ namespace EM.Entities.Repositories
                     entity.XIEXCHANGEID = security.StockExchange.XIExchangeId;
                     entity.INCLUDEINBROKERINTERFACE = security.IncludeInBrokerInterface ? "Y" : "N";
                     entity.SECURITYTYPELOOKUPID = security.SecurityType.HasValue
-                        ? (decimal?) translator.TranslateSecurityType(security.SecurityType)
+                        ? (decimal?)_securityEnumTranslator.TranslateSecurityType(security.SecurityType)
                         : null;
                     entity.SERIES = security.Series;
                     entity.CONVERSIONRATIO = security.ConversionShares;
@@ -884,7 +881,7 @@ namespace EM.Entities.Repositories
                     entity.PRINCIPALSUM = security.PrinicipalSum;
                     entity.DEBTTERMMONTHS = security.TermMonths;
                     entity.OUTSTANDINGPUBLICSHARES = 0;
-                    entity.DEFAULTMARKETPRICECOLUMN = translator.TranslateGeneralBasis(security.GeneralBasis);
+                    entity.DEFAULTMARKETPRICECOLUMN = _securityEnumTranslator.TranslateGeneralBasis(security.GeneralBasis);
                     entity.CLOSEDDATE = security.ClosedDate;
                     entity.SENIORITY = security.Seniority;
                     entity.LIQUIDATIONPREFMULTIPLIER = security.LiquidationPrefMultiple;
@@ -1214,28 +1211,42 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public SecurityPriorDateFmv GetPriorDateFMV(int companyId)
+        public decimal? GetCommonStockLastClosePrice(int companyId)
         {
-            var entity = context.BS__EMS_COMPANIES
-                .Join(context.BS__EMS_SECURITY_MARKET_PRICES,
-                    company => company.EMS_COMPANY_EXTENDED.PPTPORTALMARKETPRICESECURITYID,
-                    prices => prices.SECURITYID,
-                    (company, prices) => new { company, prices })
-                .Where(x => x.company.COMPANYID == companyId)
-                .Select(x => x.prices)
-                .OrderByDescending(x => x.PRICEDATE)
-                .FirstOrDefault();
+            var commonStockSecurityType = _securityEnumTranslator.TranslateSecurityType(SecurityType.CommonStock);
 
-            if (entity == null) return null;
+            var securityPrices = context.BS__EMS_SECURITY_MARKET_PRICES
+                .Where(x => x.BS__EMS_SECURITIES.COMPANYID != null
+                    && x.BS__EMS_SECURITIES.COMPANYID == companyId
+                    && x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID != null
+                    && x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID == commonStockSecurityType
+                    && x.PRICEDATE <= DateTime.Now
+                    && x.CLOSEPRICE != null)
+                .Select(x => new { x.SECURITYID, x.PRICEDATE, ClosePrice = x.CLOSEPRICE.Value, x.BS__EMS_SECURITIES.TICKERSYMBOL })
+                .GroupBy(x => x.SECURITYID)
+                .ToDictionary(x => x.Key, x => x.OrderByDescending(y => y.PRICEDATE).FirstOrDefault());
 
-            return new SecurityPriorDateFmv()
+            if (securityPrices == null || !securityPrices.Any()) return null;
+
+            if (securityPrices.Count > 1)
             {
-                LowPrice = entity.LOWPRICE,
-                HighPrice = entity.HIGHPRICE,
-                ClosePrice = entity.CLOSEPRICE
-            };
-        }
+                var tickerSymbol = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.TICKERSYMBOL).FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(tickerSymbol))
+                {
+                    var trimmedTicker = tickerSymbol.Trim();
+                    var matchingTickers = securityPrices.Where(x => !string.IsNullOrWhiteSpace(x.Value.TICKERSYMBOL)
+                        && trimmedTicker.Equals(x.Value.TICKERSYMBOL.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+                    if (matchingTickers != null && matchingTickers.Count == 1)
+                    {
+                        return matchingTickers.First().Value.ClosePrice;
+                    }
+                }
+                Log.Error($"Company has more than one {nameof(SecurityType.CommonStock)} security (Company ID: {companyId}, Security IDs: {string.Join(", ", securityPrices.Keys)})");
+                return null;
+            }
 
+            return securityPrices.First().Value.ClosePrice;
+        }
 
         private bool ShouldUpdateStockSplit(BS__EMS_SECURITY_SPLIT oldSplit, StockSplit split)
         {

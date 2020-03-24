@@ -38,6 +38,8 @@ namespace EM.Entities.Notifications
 
         public DateTime? SENDAFTER { get; set; }
 
+        public decimal? TRANSACTIONID { get; set; }
+
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 
         public virtual NOTIFICATION_TYPE_TEMPLATE NOTIFICATION_TYPE_TEMPLATE { get; set; }

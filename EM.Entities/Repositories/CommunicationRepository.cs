@@ -1571,8 +1571,7 @@ namespace EM.Entities.Repositories
 
             decimal notificationQueueStateSentId = context.NOTIFICATION_QUEUE_STATES.Where(n => n.QUEUESTATECODE.ToUpper() == notificationQueueStateSentString).FirstOrDefault().QUEUESTATEID;
 
-            var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
-            var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
+            var brokerId = GetCompanyDedicatedFixBroker(companyId);
 
             var recipientsList = new List<ActivationNoticeRecipients>();
 
@@ -1581,70 +1580,78 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    var entities = context.Database.SqlQuery<Onboarding>(
-                        @"begin pkg_notification.sp_get_valid_participants(in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
+                    var validParticipants = context.Database.SqlQuery<Onboarding>(
+                        @"begin pkg_notification.sp_get_valid_data(in_brokerId => :BROKERID, in_companyid => :COMPANYID, in_roleid => :ROLEID,  in_typecode => :TYPECODE, out_recordset => :RECORDSET); end;",
                         new object[] {
-                    new OracleParameter("COMPANYID", companyId),
-                    new OracleParameter("ROLEID",    roleId),
-                    new OracleParameter("TYPECODE",  notificationTypeCode),
-                    new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
+                            new OracleParameter("BROKERID",  brokerId),
+                            new OracleParameter("COMPANYID", companyId),
+                            new OracleParameter("ROLEID",    roleId),
+                            new OracleParameter("TYPECODE",  notificationTypeCode),
+                            new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) })
+                        .ToList();
 
-                    ActivationNoticeRecipients recipientData;
-                    foreach (var entity in entities)
-                    {
-                        //if participant advisor exists for that broker, then account number shouldn't be present
-                        EMS_PARTICIPANT_ADVISOR participantAdvisor = context.EMS_PARTICIPANT_ADVISORS.Where(x => x.BROKERID == brokerId && x.EQUITYHOLDERID == entity.equityholderid).FirstOrDefault();
-
-                        if (participantAdvisor == null || participantAdvisor.ACCOUNTNUMBER == null)
+                    var sentNotificationList = context.NOTIFICATION_QUEUE
+                        .Where(q => q.TYPETEMPLATEID == typeTemplateId && q.QUEUESTATEID == notificationQueueStateSentId)
+                        .Select(q => new
                         {
-                            recipientData = new ActivationNoticeRecipients();
+                            q.EQUITYHOLDERID,
+                            q.LASTMODDATETIME,
+                            q.QUEUETIMESTAMP
+                        })
+                        .ToList();
 
-                            var notificationQueueItems = context.NOTIFICATION_QUEUE.Where(q =>
-                                    q.EQUITYHOLDERID == entity.equityholderid && q.TYPETEMPLATEID == typeTemplateId && q.QUEUESTATEID == notificationQueueStateSentId)
-                                .OrderByDescending(q => q.QUEUETIMESTAMP);
+                    recipientsList = validParticipants
+                        .Select(r => new ActivationNoticeRecipients
+                        {
+                            emailCount = sentNotificationList
+                                           .Where(n => n.EQUITYHOLDERID == r.equityholderid)
+                                           .Count(),
+                            lastEmailSentDate = sentNotificationList
+                                           .Where(n => n.EQUITYHOLDERID == r.equityholderid)
+                                           .OrderByDescending(n => n.QUEUETIMESTAMP)
+                                           .FirstOrDefault()?.LASTMODDATETIME,
+                            equityholderid = r.equityholderid.ToInt(),
+                            equityholdercode = r.equityholdercode,
+                            sharesoutstanding = r.sharesoutstanding,
+                            name = r.name,
+                            dateofbirth = r.dateofbirth,
+                            jobtitle = r.jobtitle,
+                            emailaddress = r.emailaddress,
+                            addressline1 = r.addressline1,
+                            zipcode = r.zipcode,
+                            country = r.countrycode,
+                            insider = r.insider,
+                            department = r.department,
+                            usercode1 = r.usercode1,
+                            usercode2 = r.usercode2,
+                            usercode3 = r.usercode3,
+                            usercode4 = r.usercode4,
+                            usercode5 = r.usercode5,
+                            usercode6 = r.usercode6,
+                            usercode7 = r.usercode7,
+                            usercode8 = r.usercode8,
+                            usercode9 = r.usercode9,
+                            usercode10 = r.usercode10,
+                            usercode11 = r.usercode11,
+                            usercode12 = r.usercode12
 
-                            if (notificationQueueItems.Count() > 0)
-                            {
-                                //Last modified for successful emails will be the delivery time. This code can be updated 
-                                //once we track information with sendgrid about actual delivery 
-                                recipientData.lastEmailSentDate = notificationQueueItems.FirstOrDefault().LASTMODDATETIME;
-                            }
-
-                            recipientData.emailCount = notificationQueueItems.Count();
-                            recipientData.equityholderid = entity.equityholderid.ToInt();
-                            recipientData.equityholdercode = entity.equityholdercode;
-                            recipientData.sharesoutstanding = entity.sharesoutstanding;
-                            recipientData.name = entity.name;
-                            recipientData.dateofbirth = entity.dateofbirth;
-                            recipientData.jobtitle = entity.jobtitle;
-                            recipientData.emailaddress = entity.emailaddress;
-                            recipientData.addressline1 = entity.addressline1;
-                            recipientData.zipcode = entity.zipcode;
-                            recipientData.country = entity.countrycode;
-                            recipientData.insider = entity.insider;
-                            recipientData.department = entity.department;
-                            recipientData.usercode1 = entity.usercode1;
-                            recipientData.usercode2 = entity.usercode2;
-                            recipientData.usercode3 = entity.usercode3;
-                            recipientData.usercode4 = entity.usercode4;
-                            recipientData.usercode5 = entity.usercode5;
-                            recipientData.usercode6 = entity.usercode6;
-                            recipientData.usercode7 = entity.usercode7;
-                            recipientData.usercode8 = entity.usercode8;
-                            recipientData.usercode9 = entity.usercode9;
-                            recipientData.usercode10 = entity.usercode10;
-                            recipientData.usercode11 = entity.usercode11;
-                            recipientData.usercode12 = entity.usercode12;
-                            recipientsList.Add(recipientData);
-                        }
-                    }
+                        })
+                        .ToList();
                 }
                 catch (Exception ex)
                 {
                     Log.Error("Unable to get activation notice recipients", ex);
                 }
             }
+
             return recipientsList;
+        }
+        public virtual decimal? GetCompanyDedicatedFixBroker(decimal companyId)
+        {
+            return context.BS__EMS_COMPANIES
+                .Where(c => c.COMPANYID == companyId)
+                .Select(c => c.COMPANYDEDICATEDFIXBROKER)
+                .FirstOrDefault();
         }
 
         private string GetNotificationType(int typeTemplateId)

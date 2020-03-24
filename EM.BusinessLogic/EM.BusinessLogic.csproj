@@ -465,6 +465,7 @@
     <Compile Include="Integrations\Validation\IssuerIntegrationTransferStatusValidator.cs" />
     <Compile Include="Interfaces\ICustomCodes.cs" />
     <Compile Include="Interfaces\IFIXService.cs" />
+    <Compile Include="Interfaces\IPartnerAPIClient.cs" />
     <Compile Include="Interfaces\ISendgrid.cs" />
     <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
     <Compile Include="Interfaces\Persistence\INotificationQualifierRepository.cs" />
@@ -566,6 +567,7 @@
     <Compile Include="LongShares\LotTransactionDetails.cs" />
     <Compile Include="LongShares\LotTransactionDetailsPptDto.cs" />
     <Compile Include="LongShares\LotTransactionSummary.cs" />
+    <Compile Include="LongShares\TdaQuote.cs" />
     <Compile Include="LongShares\TransferIntoOrOutOfLotResponse.cs" />
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
     <Compile Include="LongShares\RSSaleRequests.cs" />
@@ -671,7 +673,6 @@
     <Compile Include="Securities\Enums\Extensions\FractionalPayoutMethodType.cs" />
     <Compile Include="Securities\Enums\Extensions\InterestCalculationFrequencyTypeExtensions.cs" />
     <Compile Include="Securities\Enums\Extensions\InterestPaymentMethodTypeExtensions.cs" />
-    <Compile Include="Securities\SecurityPriorDateFmv.cs" />
     <Compile Include="Securities\SeedCapital.cs" />
     <Compile Include="Securities\Enums\AccrualDaysType.cs" />
     <Compile Include="Securities\Enums\InterestCalculationFrequencyType.cs" />
@@ -1100,6 +1101,7 @@
       <DependentUpon>Reference.map</DependentUpon>
     </Compile>
     <Compile Include="Workflow\Enums\JobStatus.cs" />
+    <Compile Include="Workflow\Enums\WorkFlowItemCode.cs" />
     <Compile Include="Workflow\ImportData.cs" />
     <Compile Include="Workflow\ImportDataRow.cs" />
     <Compile Include="Workflow\ImportError.cs" />

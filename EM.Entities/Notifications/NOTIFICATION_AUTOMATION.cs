@@ -1,6 +1,7 @@
 namespace EM.Entities.Notifications
 {
     using EM.Entities.Companies;
+    using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
@@ -24,6 +25,8 @@ namespace EM.Entities.Notifications
         public string ENABLED { get; set; }
 
         public decimal TYPETEMPLATEID { get; set; }
+
+        public DateTime? LASTRUN { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

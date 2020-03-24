@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\Microsoft.TypeScript.MSBuild.3.8.2\build\Microsoft.TypeScript.MSBuild.props" Condition="Exists('..\packages\Microsoft.TypeScript.MSBuild.3.8.2\build\Microsoft.TypeScript.MSBuild.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -1038,9 +1039,10 @@
     <Content Include="Areas\Administration\Content\esppDisposition.css" />
     <Content Include="Areas\Administration\Content\capControls.css" />
     <Content Include="Areas\Administration\Content\transactions.css" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppMilestones.js" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppUploadStatus.js" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.filter.trustedHtml.js" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppMilestones.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppUploadStatus.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.pricechart.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.filter.trustedHtml.ts" />
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.milestones.html" />
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.esppMilestones.html" />
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.esppUploadStatus.html" />
@@ -1463,11 +1465,11 @@
     <Content Include="Scripts\Angular\modules\header\nav.svc.gateway.js" />
     <Content Include="Scripts\Angular\modules\header\nav.svc.search.js" />
     <Content Include="Scripts\Angular\modules\tour\tour.ctrl.main.js" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.dir.widget.announcement.js" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.dir.widget.batchReports.js" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.dir.widget.shareBalance.js" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.dir.widget.upcoming.js" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.dir.widget.text.js" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.announcement.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.batchReports.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.shareBalance.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.upcoming.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.text.ts" />
     <Content Include="Scripts\Angular\modules\tour\tour.modal.html" />
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.alerts.html" />
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.news.html" />
@@ -1477,11 +1479,10 @@
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.upcoming.html" />
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.text.html" />
     <Content Include="Areas\Dashboard\Content\dashboard.css" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.ctrl.header.js" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.dir.widget.pricechart.js" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.module.js" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.js" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.js" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.module.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.ts" />
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.pricechart.html" />
     <Content Include="Areas\Dashboard\Models\deleteme.txt" />
     <Content Include="Areas\DmTemplates\Angular\templates\Directives\_ctCheckbox.html" />
@@ -2764,6 +2765,7 @@
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
     <Content Include="Content\Styles\_wizard.scss" />
     <Content Include="Content\Styles\_report-builder.scss" />
+    <Content Include="Content\tsconfig.json" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
@@ -2992,6 +2994,8 @@
     </None>
     <Content Include="Scripts\jquery-2.1.4.min.map" />
     <Content Include="Views\Account\ServerError.cshtml" />
+    <Content Include="tsconfig.json" />
+    <TypeScriptCompile Include="Areas\Globals\global.d.ts" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
@@ -3240,6 +3244,14 @@
     <Error Condition="!Exists('..\packages\OctoPack.3.0.71\tools\OctoPack.targets') And ('$(RunOctoPack)' != '' And $(RunOctoPack))" Text="You are trying to build with OctoPack, but the NuGet targets file that OctoPack depends on is not available on this computer. This is probably because the OctoPack package has not been committed to source control, or NuGet Package Restore is not enabled. Please enable NuGet Package Restore to download them. For more information, see http://go.microsoft.com/fwlink/?LinkID=317567." HelpKeyword="BCLBUILD2001" />
     <Error Condition="Exists('..\packages\OctoPack.3.0.71\tools\OctoPack.targets') And ('$(RunOctoPack)' != '' And $(RunOctoPack))" Text="OctoPack cannot be run because NuGet packages were restored prior to the build running, and the targets file was unavailable when the build started. Please build the project again to include these packages in the build. You may also need to make sure that your build server does not delete packages prior to each build. For more information, see http://go.microsoft.com/fwlink/?LinkID=317568." HelpKeyword="BCLBUILD2002" />
   </Target>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.TypeScript.MSBuild.3.8.2\build\Microsoft.TypeScript.MSBuild.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.TypeScript.MSBuild.3.8.2\build\Microsoft.TypeScript.MSBuild.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.TypeScript.MSBuild.3.8.2\build\Microsoft.TypeScript.MSBuild.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.TypeScript.MSBuild.3.8.2\build\Microsoft.TypeScript.MSBuild.targets'))" />
+  </Target>
+  <Import Project="..\packages\Microsoft.TypeScript.MSBuild.3.8.2\build\Microsoft.TypeScript.MSBuild.targets" Condition="Exists('..\packages\Microsoft.TypeScript.MSBuild.3.8.2\build\Microsoft.TypeScript.MSBuild.targets')" />
   <PropertyGroup>
     <NpmInstallStampFile>Content/node_modules/.install-stamp</NpmInstallStampFile>
   </PropertyGroup>

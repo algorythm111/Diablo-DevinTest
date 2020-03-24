@@ -1337,10 +1337,6 @@ var subModuleG = (function (jqxGrid, window) {
             CustomJQX.renameColNames(customSaveState.customJqxState.headertext);
         }
 
-        if (customSaveState.customJqxState.formatData.length !== 0) {
-            subModuleJ.setFormattedData(ctrls, customSaveState.customJqxState.formatData);
-        }
-
         if (customSaveState.customJqxState.aggregation.length !== 0) {
             subModuleJ.setSavedAggregation(ctrls, customSaveState.customJqxState.aggregation);
         }
@@ -1367,7 +1363,7 @@ var subModuleG = (function (jqxGrid, window) {
             subModuleJ.toggleTempDNR(ctrls, true);
         }
 
-        subModuleJ.calcColWidth(); //TODO calcColWidth method is slow
+        CustomJQX.getNewColumnHeight();
         subModuleJ.setTableHeaderAggr();
 
         console.timeEnd('_customFormatting');
@@ -2273,7 +2269,7 @@ var subModuleG = (function (jqxGrid, window) {
         }
         ctrls.grid.jqxGrid('endupdate');
         if (chkcondforgroup !== undefined && chkcondforgroup == true) {
-            subModuleJ.calcColWidth();
+            CustomJQX.getNewColumnHeight();
             subModuleJ.setTableHeaderAggr();
         }
         console.timeEnd('_applysorting');
@@ -5497,7 +5493,7 @@ var subModuleG = (function (jqxGrid, window) {
             setTimeout(function () {
                 _setcustomhiddencolum(ctrls);
                 subModuleJ.applyAggregation(ctrls);
-                subModuleJ.calcColWidth();
+                CustomJQX.getNewColumnHeight();
                 subModuleJ.setTableHeaderAggr();
                 ctrls.grid.jqxGrid('hideloadelement');
             }, 10);
@@ -7454,112 +7450,79 @@ var subModuleJ = (function (jqxGrid, window) {
                 $("#fd_txtCustomCode").attr('autocomplete', 'off');
                 break;
         }
-    }
-
-    // var _getFormatType = function (columnType) {
-    //     var temp = [];
-    //     return temp = $.map(formatData[columnType], function (value, index) {
-    //         return value.format;
-    //     });
-    // }
+    };
 
     /* Sets the Format Data Column with the selected format type */
-    var _setFormattedColumn = function (ctrls, col) {
+    var _setFormattedColumn = function (_currentFormatDataSetting) {
         var ft = _currentFormatDataSetting.formatType;
         var fv = _currentFormatDataSetting.formValues !== '' ? _currentFormatDataSetting.formValues : '';
         switch (ft) {
             case "uppercase":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
-                    value = value.toUpperCase();
-                    return customCellRenderer(value, columnproperties);
-                });
-                break;
+                return ['cellsrenderer',
+                    function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+                        value = value.toUpperCase();
+                        return customCellRenderer(value, columnproperties);
+                    }];
             case "lowercase":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
-                    value = value.toLowerCase();
-                    return customCellRenderer(value, columnproperties);
-                });
-                break;
+                return ['cellsrenderer',
+                    function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+                        value = value.toLowerCase();
+                        return customCellRenderer(value, columnproperties);
+                    }];
             case "stringUnformatted":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+                return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
                     return customCellRenderer(value, columnproperties);
-                });
-                break;
+                }];
             case "MMMM dd, YYYY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MMMM dd, yyyy');
-                break;
+                return ['cellsformat', 'MMMM dd, yyyy'];
             case "MMM dd, yyyy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MMM dd, yyyy');
-                break;
+                return ['cellsformat', 'MMM dd, yyyy'];
             case "MM/dd/yyyy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MM/dd/yyyy');
-                break;
+                return ['cellsformat', 'MM/dd/yyyy'];
             case "m/dd/yy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/dd/yy');
-                break;
+                return ['cellsformat', 'M/dd/yy'];
             case "m/d/yyyy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yyyy');
-                break;
+                return ['cellsformat', 'M/d/yyyy'];
             case "mm/dd/yy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MM/dd/yy');
-                break;
+                return ['cellsformat', 'MM/dd/yy'];
             case "m/d/yy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yy');
-                break;
+                return ['cellsformat', 'M/d/yy'];
             case "dd MMMM YYYY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM yyyy');
-                break;
+                return [ 'cellsformat', 'dd MMMM yyyy'];
             case "d MMMM YYYY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM yyyy');
-                break;
+                return ['cellsformat', 'd MMMM yyyy'];
             case "d MMMM YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM yy');
-                break;
+                return ['cellsformat', 'd MMMM yy'];
             case "dd MMMM YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM yy');
-                break;
+                return ['cellsformat', 'dd MMMM yy'];
             case "dd MMM YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMM yy');
-                break;
+                return ['cellsformat', 'dd MMM yy'];
             case "d MMM YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMM yy');
-                break;
+                return ['cellsformat', 'd MMM yy'];
             case "d/m/yy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd/M/yy');
-                break;
+                return ['cellsformat', 'd/M/yy'];
             case "d/m/yyyy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd/M/yyyy');
-                break;
+                return ['cellsformat', 'd/M/yyyy'];
             case "dd/mm/yyyy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd/MM/yyyy');
-                break;
+                return ['cellsformat', 'dd/MM/yyyy'];
             case "dd/mm/yy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd/MM/yy');
-                break;
-            case "generalNumber":
-                //ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'n');                
-                _setGeneralNumber(ctrls, col);
-                break;
+                return ['cellsformat', 'dd/MM/yy'];
+            case "generalNumber":            
+                return _setGeneralNumber();
             case "currency":
-                _setCurrency(ctrls, col, fv);
-                break;
+                return _setCurrency(fv);
             case "fixed":
-                _setFixed(ctrls, col, fv);
-                break;
+                return _setFixed(fv);
             case "percentage":
-                _setPercent(ctrls, col, fv);
-                break;
+                return _setPercent(fv);
             case "scientific":
-                _setScientific(ctrls, col, fv);
-                break;
+                return _setScientific(fv);
             case "dateUnformated":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MM/dd/yyyy');
-                break;
+                return ['cellsformat', 'MM/dd/yyyy'];
             case "numberUnformatted":
-                var column = $("#grid").jqxGrid('getcolumn', col);
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+                return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
                     var editedval;
-                    if (row == -1) {
+                    if (row === -1) {
                         editedval = value;
                     } else {
                         if (value !== '') {
@@ -7569,24 +7532,18 @@ var subModuleJ = (function (jqxGrid, window) {
                         }
                     }
                     return customCellRenderer(editedval, columnproperties);
-                });
-                break;
+                }];
             case "dateCustom":
                 var fcode = _currentFormatDataSetting.custCode;
                 var fresultcode = _setCustomDateFormat(fcode);
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', fresultcode);
-                break;
+                return ['cellsformat', fresultcode];
             case "stringCustom":
-                var fcode = _currentFormatDataSetting.custCode;
-                _setCustomString(ctrls, col, fv);
-                break;
+                return _setCustomString(fv);
             case "numberCustom":
-                var fcode = _currentFormatDataSetting.custCode;
-                _setCustomNumber(ctrls, col, fv);
-                break;
+                return _setCustomNumber(fv);
 
         }
-    }
+    };
     /* Sets the aggregated column with the selected column format type */
     var _setFormattedAggrData = function (ctrls, col, value, coltype) {
 
@@ -7848,7 +7805,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
 
     /* Sets the custom number format */
-    var _setCustomNumber = function (ctrls, col, formValues) {
+    var _setCustomNumber = function (formValues) {
         //var newObj = formValues; // changes made for extra 0 issue
         var newObj = $.extend({}, formValues); // changes made for extra 0 issue
         var eVal = newObj.fd_txtCustomCode;
@@ -7898,7 +7855,7 @@ var subModuleJ = (function (jqxGrid, window) {
         if (commaIndex !== -1) {
             newObj.fd_thousandsSeparator = 'thousands';
         }
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             if (value !== '') {
                 if (row == -1) {
                     return customCellRenderer(value, columnproperties);
@@ -7941,17 +7898,17 @@ var subModuleJ = (function (jqxGrid, window) {
 
             }
 
-        });
-    }
+        }];
+    };
     /* Sets the custom string format */
-    var _setCustomString = function (ctrls, col, formValues) {
+    var _setCustomString = function (formValues) {
         var newObj = formValues;
         var eVal = newObj.fd_txtCustomCode;
         if (eVal.indexOf('@') !== -1) {
             eVal = eVal.split("").reverse().join("");
         }
 
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             var valLen = value.length;
 
             if (eVal.indexOf('@') !== -1) {
@@ -7994,8 +7951,8 @@ var subModuleJ = (function (jqxGrid, window) {
             } else {
                 return edVal;
             }*/
-        });
-    }
+        }];
+    };
 
     var _setLowerCase = function (ctrls, col) {
         var rows = ctrls.grid.jqxGrid('getrows');
@@ -8007,19 +7964,17 @@ var subModuleJ = (function (jqxGrid, window) {
             }
             ctrls.grid.jqxGrid('setcellvalue', i, col, value);
         }
-    }
-    var _setGeneralNumber = function (ctrls, col) {
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+    };
+    var _setGeneralNumber = function () {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             var editedval = value;
             return customCellRenderer(editedval, columnproperties);
-        });
-
+        }];
     };
 
-    var _setCurrency = function (ctrls, col, formValues) {
+    var _setCurrency = function (formValues) {
         var newObj = formValues;
-        var column = $("#grid").jqxGrid('getcolumn', col);
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             if (value !== '') {
                 if (row == -1) {
                     return customCellRenderer(value, columnproperties);
@@ -8047,13 +8002,13 @@ var subModuleJ = (function (jqxGrid, window) {
                 edVal = edVal + newObj.fd_drpSymbol;
                 return customCellRenderer(edVal, columnproperties);
             }
-        });
+        }];
 
     };
 
-    var _setFixed = function (ctrls, col, formValues) {
+    var _setFixed = function (formValues) {
         var newObj = formValues;
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             if (value !== '') {
 
                 if (row == -1) {
@@ -8076,15 +8031,12 @@ var subModuleJ = (function (jqxGrid, window) {
                 edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
             }
             return customCellRenderer(edVal, columnproperties);
-        });
-
+        }];
     };
 
-    var _setPercent = function (ctrls, col, formValues) {
+    var _setPercent = function (formValues) {
         var newObj = formValues;
-        var column = $("#grid").jqxGrid('getcolumn', col);
-
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
 
             if (value !== '') {
 
@@ -8118,14 +8070,12 @@ var subModuleJ = (function (jqxGrid, window) {
                 return customCellRenderer(edVal, columnproperties);
             }
 
-        });
+        }];
     };
 
-    var _setScientific = function (ctrls, col, formValues) {
+    var _setScientific = function (formValues) {
         var newObj = formValues;
-        var column = $("#grid").jqxGrid('getcolumn', col);
-
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             var v;
             if (value !== '') {
                 if (row == -1) {
@@ -8145,7 +8095,7 @@ var subModuleJ = (function (jqxGrid, window) {
             }
             var edVal = v;
             return customCellRenderer(edVal, columnproperties);
-        });
+        }];
     };
 
     var _setFormatDataObj = function (ctrls) {
@@ -8199,9 +8149,8 @@ var subModuleJ = (function (jqxGrid, window) {
         }
         _currentFormatDataSetting = {};
         CustomJQX.setCustomSaveStateObj(customState);
-
-
-    }
+        return hIndex === -1 ? customState.customJqxState.formatData[customState.customJqxState.formatData.length-1] : fdArr[hIndex];
+    };
 
     var _setCustomDateFormat = function (format) {
         format = format.replace(/m/g, 'M');
@@ -8226,17 +8175,6 @@ var subModuleJ = (function (jqxGrid, window) {
             obj[item.name] = item.value; return obj;
         }, {});
         return newObj;
-    }
-
-    var setFormattedData = function (ctrls, arr) {
-        ctrls.grid.jqxGrid('beginupdate');
-        $.each(arr, function (index, value) {
-            _currentFormatDataSetting = {};
-            _currentFormatDataSetting = value;
-            _setFormattedColumn(ctrls, _currentFormatDataSetting.elName);
-
-        });
-        ctrls.grid.jqxGrid('endupdate');
     };
 
     /* Call the copy Format Data box function and attach events */
@@ -8303,10 +8241,11 @@ var subModuleJ = (function (jqxGrid, window) {
     }
 
     var _copyFormat = function (ctrls) {
-        var targetColumns = ctrls.cf_listcolumns.jqxListBox('getSelectedItems');
+        var targetColumns = ctrls.cf_listcolumns.jqxListBox('getSelectedItems')[0];
         var srcColumn = CustomJQX.columnheadercell;
         var _customState = CustomJQX.getCustomSaveStateObj();
         var formatDataArr = _customState.customJqxState.formatData;
+        var colName = targetColumns.originalItem.datafield;
         var hIndex;
         if (/*@cc_on!@*/false || !!document.documentMode) {
             hIndex = formatDataArr.indexOf(formatDataArr.filter(function (newobj) { return newobj.elName === srcColumn; })[0]);
@@ -8315,17 +8254,16 @@ var subModuleJ = (function (jqxGrid, window) {
         }
         if (hIndex !== -1) {
             _currentFormatDataSetting = {};
-            for (var index = 0; index < targetColumns.length; index++) {
-                _currentFormatDataSetting.formatType = formatDataArr[hIndex].formatType;
-                _currentFormatDataSetting.formValues = formatDataArr[hIndex].formValues;
-                _currentFormatDataSetting.custCode = formatDataArr[hIndex].custCode;
-                let newTargetCol = $.extend({}, _currentFormatDataSetting);
-                newTargetCol.elName = targetColumns[index].originalItem.datafield;
-                _setFormattedColumn(ctrls, newTargetCol.elName);
-                _saveFormatDataCustomState(newTargetCol.elName);
-            }
+            _currentFormatDataSetting.formatType = formatDataArr[hIndex].formatType;
+            _currentFormatDataSetting.formValues = formatDataArr[hIndex].formValues;
+            _currentFormatDataSetting.custCode = formatDataArr[hIndex].custCode;
+            let newTargetCol = $.extend({}, _currentFormatDataSetting);            
+            newTargetCol.elName = colName;
+            var arrFormattedColumn = _setFormattedColumn(newTargetCol);
+            ctrls.grid.jqxGrid('setcolumnproperty', colName, arrFormattedColumn[0], arrFormattedColumn[1]);
+            _saveFormatDataCustomState(colName);
         }
-    }
+    };
 
     var validateFD = function (ctrls) {
         var status = true;
@@ -9268,10 +9206,7 @@ var subModuleJ = (function (jqxGrid, window) {
         if (sizePBStr > 0) {
             lastPage = sizePBStr;
         }
-
-        $('#grid').jqxGrid({ 'showstatusbartop': false });
-        $('.jqx-grid-statusbar-top').remove();
-
+        
         var footlen = $('#statusrowgrid').find('.foot').length;
 
         if (footlen > 0 && currPage == lastPage) {
@@ -10067,8 +10002,10 @@ var subModuleJ = (function (jqxGrid, window) {
             var validstatus = validateFD(ctrls);
             if (validstatus) {
                 _setFormatDataObj(ctrls);
-                _setFormattedColumn(ctrls, CustomJQX.columnheadercell);
-                _saveFormatDataCustomState(CustomJQX.columnheadercell);
+                var colName = CustomJQX.columnheadercell;
+                var _currentFormatDataSetting = _saveFormatDataCustomState(colName);
+                var arrFormattedColumn = _setFormattedColumn(_currentFormatDataSetting);
+                ctrls.grid.jqxGrid('setcolumnproperty', colName, arrFormattedColumn[0], arrFormattedColumn[1]);
                 ctrls.grid.jqxGrid('refreshdata');
                 setTableHeaderAggr();
                 ctrls.createFormatData.jqxWindow('close');
@@ -10966,7 +10903,7 @@ var subModuleJ = (function (jqxGrid, window) {
         callFormatDataBox: callFormatDataBox,
         callCopyFormatBox: callCopyFormatBox,
         callPageBreakBox: callPageBreakBox,
-        setFormattedData: setFormattedData,
+        setFormattedColumn: _setFormattedColumn,
         setSavedAggregation: setSavedAggregation,
         setDoNotRepeat: setDoNotRepeat,
         formatStyle: _formatStyle,
@@ -11573,6 +11510,24 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         return rptData && rptData.Report && rptData.Report.StandardReport;
     };
 
+    /**
+    * Returns format data for current column
+    * @param {string} columnName name for current column
+    * @returns {FormatDataItem|undefined} format for column
+    */
+    var getFormatData = function (columnName) {
+        var formatData = CustomJQX.getCustomSaveStateObj().customJqxState.formatData;
+        var _currentFormatDataSetting;
+        if (/*@cc_on!@*/false || !!document.documentMode) {
+            _currentFormatDataSetting = formatData.filter(function (newobj) {
+                return newobj.elName === columnName;
+            })[0];
+        } else {
+            _currentFormatDataSetting = formatData.find(function (newobj) { return newobj.elName === columnName; });
+        }    
+        return _currentFormatDataSetting;
+    };
+
     // Create the general report information block
     var createGeneralDOMElements = function () {
         var _appendHTML = '';
@@ -11986,7 +11941,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         var columns = data.ColumnInformation.map(function (o) {
             var datafield = o.SqlColumnName.toLowerCase();
             var align = CustomJQX.getAlignment(datafield) || getAlignment(o);
-            return {
+            var _currentFormatDataSetting = getFormatData(datafield);
+            var data = {
                 text: _getupdatecolumngeader(datafield, o.ColumnHeading),
                 datafield: datafield,
                 rendered: rendered,
@@ -12007,6 +11963,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 //aggregatesrenderer: function (aggregates) { },
                 //filter: $.jqx.filter object
             };
+            if (_currentFormatDataSetting) {
+                var arrFormattedColumn = subModuleJ.setFormattedColumn(_currentFormatDataSetting);
+                data[arrFormattedColumn[0]] = arrFormattedColumn[1];
+            }            
+            return data;
         });
 
         var ready = function () {
@@ -12165,7 +12126,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             subModuleG.deleteFormatting(ctrls);
             ctrls.grid.jqxGrid('setcolumnproperty', CustomJQX.columnheadercell, 'hidden', true);
             CustomJQX.removereportColumns(CustomJQX.columnheadercell);
-            subModuleJ.calcColWidth();
+            CustomJQX.getNewColumnHeight();
             subModuleJ.setTableHeaderAggr();
             if (isComputed === true) {
                 CustomJQX.deleteColumn(CustomJQX.columnheadercell);
@@ -12210,24 +12171,13 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         var grid = $("#grid");
         var headers = $('div[role=columnheader]:visible');
         var height = 40;
-
-        grid.jqxGrid('beginupdate');
         headers.each(function () {
             var gridheader = $(this).find(".gridheader-column");
             var outerHeight = gridheader.outerHeight();
-            var outerWidth = gridheader.outerWidth();
-
             if (outerHeight > height) {
                 height = outerHeight;
-            }
-
-            var id = gridheader.attr('id');
-            if (id !== undefined) {
-                var datafield = id.replace('gridheader-', '');
-                grid.jqxGrid('setcolumnproperty', datafield, 'width', outerWidth);
-            }
+            }            
         });
-        grid.jqxGrid('endupdate');
 
         if (grid.jqxGrid('columnsheight') !== height) {
             // setting columnsheight inside the beginupdate/endupdate block rises an error as of jqxGrid v6.0.6

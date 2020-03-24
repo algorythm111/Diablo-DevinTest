@@ -782,5 +782,37 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
+
+        /// <summary>
+        /// Checks if Equity holder payment methods or elections are in blackout in a given date range
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_IS_EQH_IN_BLACKOUTPERIOD")]
+        public static string F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD(decimal equityHolderId,
+            decimal securityId,
+            string idType,
+            DateTime asOfDate,
+            DateTime? endDate,
+            string grantPaymentMethod,
+            string taxPaymentMethod,
+            string shareElection)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
+        /// Wrapper function pkg_ems_security.F_GET_MARKET_PRICE
+        /// Default forEspp value should be 0
+        /// </summary>
+        /// <param name="asOfDate"></param>
+        /// <param name="stockOptionPlanId"></param>
+        /// <param name="fmvType"></param>
+        /// <param name="forEspp"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_GET_MARKET_PRICE")]
+        public static decimal F_WRAP_GET_MARKET_PRICE(DateTime asOfDate, decimal stockOptionPlanId, string fmvType, decimal forEspp)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

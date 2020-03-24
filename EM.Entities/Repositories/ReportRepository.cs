@@ -8905,7 +8905,8 @@ namespace EM.Entities.Repositories
             reportDetails.ReportTitle = report.REPORTTITLE;
             reportDetails.ReportCode = report.REPORTCODE;
 
-            var reportColumns = context.EMS_REPORT_COLUMNS.Where(repComp => repComp.REPORTCODE == reportCode).ToList();
+            var reportColumns = context.EMS_REPORT_COLUMNS.Where(repComp => repComp.REPORTCODE == reportCode 
+                && repComp.HIDEINBUILDER == "N").ToList().OrderBy(o => o.COLUMNHEADING, new SemiNumericComparer()).ToList();
 
             reportDetails.AvailableColumns = reportColumns.Select(reportCol => new ReportColumnInformation {
                 Id = reportCol.COLUMNID.ToInt(),
