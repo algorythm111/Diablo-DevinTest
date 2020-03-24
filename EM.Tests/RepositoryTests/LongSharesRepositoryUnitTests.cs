@@ -1220,16 +1220,25 @@ namespace EM.Tests.RepositoryTests
 
         [Theory]
         [Trait("TestCategory", "UnitTest")]
-        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, 1, 1, 1, 2)]
-        [InlineData(AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount, 1, 1, 1, 2)]
-        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, 1, 1, 2, 4)]
-        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.PayrollWithholding, 1, 1, 1, 1)]
-        [InlineData(AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.CashCheck, 1, 1, 1, 1)]
-        [InlineData(AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.PayrollWithholding, 1, 1, 1, 0)]
-        public void GetExerciseCostData(AwardPaymentMethod gpm, TaxPaymentMethod tpm, int grantCost, int taxDue, int numOfExercises, int expected)
+        // basic cases
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, "1", "1", 1, "2")]
+        [InlineData(AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount, "1", "1", 1, "2")]
+        // multi-exercise cases
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, "1", "1", 2, "4")]
+        // multi-exercise null cases
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, null, "1", 2, "2")]
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, "1", null, 2, "2")]
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, null, null, 2, null)]
+        [InlineData(AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.PayrollWithholding, "1", "1", 1, null)]
+        // partially accepted payment method cases
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.PayrollWithholding, "1", "1", 1, "1")]
+        [InlineData(AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.CashCheck, "1", "1", 1, "1")]
+        public void GetExerciseCostData(AwardPaymentMethod gpm, TaxPaymentMethod tpm, string grantCostStr, string taxDueStr, int numOfExercises, string expectedStr)
         {
             var gpmStr = new AwardEnumTranslator().TranslateAwardPaymentMethod(gpm);
             var tpmStr = new TaxEnumTranslator().TranslateTaxPaymentMethod(tpm);
+            decimal? grantCost = string.IsNullOrEmpty(grantCostStr) ? (decimal?)null : Convert.ToDecimal(grantCostStr);
+            decimal? taxDue = string.IsNullOrEmpty(taxDueStr) ? (decimal?)null : Convert.ToDecimal(taxDueStr);
             var exerciseIds = Enumerable.Range(1, numOfExercises).Select(id => (decimal)id).ToArray();
             var exercises = exerciseIds
                 .Select(_ => new ExerciseCostData
@@ -1246,6 +1255,7 @@ namespace EM.Tests.RepositoryTests
             uut.GetExerciseCostData(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<decimal[]>()).Returns(exercises);
 
             var actual = uut.GetTotalFeesForExercise(0, 0, exerciseIds);
+            decimal? expected = string.IsNullOrEmpty(expectedStr) ? (decimal?)null : Convert.ToDecimal(expectedStr);
             Assert.Equal(expected, actual);
         }
     }

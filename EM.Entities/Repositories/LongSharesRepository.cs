@@ -4109,26 +4109,28 @@ namespace EM.Entities.Repositories
                 _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount)
             };
 
-            return exercises
+            var exerciseCosts = exercises
                 .Select(exercise =>
                 {
-
                     // TotalExerciseCost is computed as TotalGrantPrice + TotalTaxesDue (See EM.BusinessLogic\Transactions\OptionExercise.cs)
                     // TotalGrantPrice is the same as the ExerciseCost
                     // The formula in the User Story 46742 for Total Cost = Exercise Cost + Taxes;
                     // Exercise Cost and Taxes are only applicable if corresponding payment methods are Cash/check or FromAccount
-                    decimal totalCost = 0;
+                    decimal? totalCost = null;
                     if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod))
                     {
-                        totalCost += exercise.TotalGrantPrice.GetValueOrDefault();
+                        totalCost = totalCost.HasValue ? totalCost + exercise.TotalGrantPrice.GetValueOrDefault() : exercise.TotalGrantPrice;
                     }
                     if (qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
                     {
-                        totalCost += exercise.TotalTaxesDue.GetValueOrDefault();
+                        totalCost = totalCost.HasValue ? totalCost + exercise.TotalTaxesDue.GetValueOrDefault() : exercise.TotalTaxesDue;
                     }
                     return totalCost;
                 })
-                .Sum();
+                .Where(c => c.HasValue)
+                .ToArray();
+
+            return exerciseCosts.Any() ? exerciseCosts.Sum() : null;
         }
 
         private void RecalculateAvailableShares(IEnumerable<LongSharesLot> lots)
