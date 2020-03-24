@@ -4074,18 +4074,25 @@ namespace EM.Entities.Repositories
             return saleInfo;
         }
 
-        private decimal? GetTotalFeesForExercise(int companyId, int equityHolderId, params decimal[] exerciseIds)
+        public virtual ExerciseCostData[] GetExerciseCostData(int companyId, int equityHolderId, params decimal[] exerciseIds)
         {
-            var exercises = context.BS__EMS_STOCK_OPTION_EXERCISES
+            return context.BS__EMS_STOCK_OPTION_EXERCISES
                 .Where(ex => exerciseIds.Contains(ex.EXERCISEID)
                     && ex.BS__EMS_OPTION_GRANT.COMPANYID == companyId
                     && ex.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId)
-                .Select(ex => new ExerciseCostData {
+                .Select(ex => new ExerciseCostData
+                {
                     TaxPaymentMethod = ex.TAXPAYMENTMETHOD,
                     GrantPaymentMethod = ex.GRANTPRICEPAYMENTMETHOD,
                     TotalGrantPrice = OracleFunctions.F_WRAP_PKG_EXER_EXERCISE_COST(ex.EXERCISEID),
-                    TotalTaxesDue = OracleFunctions.F_WRAP_EXER_TAX_AMOUNT(ex.EXERCISEID) })
+                    TotalTaxesDue = OracleFunctions.F_WRAP_EXER_TAX_AMOUNT(ex.EXERCISEID)
+                })
                 .ToArray();
+        }
+
+        public virtual decimal? GetTotalFeesForExercise(int companyId, int equityHolderId, params decimal[] exerciseIds)
+        {
+            var exercises = GetExerciseCostData(companyId, equityHolderId, exerciseIds);
 
             // all or nothing
             if (exercises.Length != exerciseIds.Length) { return null; }
