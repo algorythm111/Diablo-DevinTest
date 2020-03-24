@@ -97,5 +97,15 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        public string TranslateExerciseFunding(ExerciseFunding? exerciseFunding)
+        {
+            return exerciseFunding.HasValue ? exerciseFunding.Value.ToString().ToUpper() : null;
+        }
+
+        public ExerciseFunding? TranslateExerciseFunding(string exerciseFunding)
+        {
+            return Enum.TryParse(exerciseFunding, true, out ExerciseFunding funding) ?
+                funding : (ExerciseFunding?)null;
+        }
     }
 }
