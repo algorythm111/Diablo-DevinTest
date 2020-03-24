@@ -35,35 +35,58 @@ namespace EM.Identity.Claims
                     if (sessionUser == null) return identity;
 
                     // this should generally be already present, but derive from suid if not
-                    if (!identity.HasClaim(x => x.Type == ClaimTypes.NameIdentifier)) identity.AddClaim(new Claim(ClaimTypes.NameIdentifier,sessionUser.USERID.ToString(CultureInfo.InvariantCulture)));
-                    if (!identity.HasClaim(x => x.Type == CustomClaimTypes.Session)) identity.AddClaim(new Claim(CustomClaimTypes.Session, sessionUser.SESSIONID.ToString(CultureInfo.InvariantCulture))); 
+                    if (identity.HasClaim(x => x.Type == ClaimTypes.NameIdentifier))
+                        identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier));
+                    identity.AddClaim(new Claim(ClaimTypes.NameIdentifier,sessionUser.USERID.ToString(CultureInfo.InvariantCulture)));
+
+                    if (identity.HasClaim(x => x.Type == CustomClaimTypes.Session))
+                        identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.Session));
+                    identity.AddClaim(new Claim(CustomClaimTypes.Session, sessionUser.SESSIONID.ToString(CultureInfo.InvariantCulture)));
 
                     // role ID
-                    if (!identity.HasClaim(x=>x.Type==ClaimTypes.Role)) {identity.AddClaim(new Claim(ClaimTypes.Role, sessionUser.ROLEID.ToString()));}
+                    if (identity.HasClaim(x => x.Type == ClaimTypes.Role))
+                        identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Role));
+                    identity.AddClaim(new Claim(ClaimTypes.Role, sessionUser.ROLEID.ToString()));
                     // company ID
-                    if (!identity.HasClaim(x => x.Type == CustomClaimTypes.Company)) identity.AddClaim(new Claim(CustomClaimTypes.Company, sessionUser.COMPANYID.ToString()));
+                    if (identity.HasClaim(x => x.Type == CustomClaimTypes.Company))
+                        identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.Company));
+                    identity.AddClaim(new Claim(CustomClaimTypes.Company, sessionUser.COMPANYID.ToString()));
                     // broker ID
-                    if (!identity.HasClaim(x => x.Type == CustomClaimTypes.Broker)) identity.AddClaim(new Claim(CustomClaimTypes.Broker, sessionUser.BROKERID.ToString()));
+                    if (identity.HasClaim(x => x.Type == CustomClaimTypes.Broker))
+                        identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.Broker));
+                    identity.AddClaim(new Claim(CustomClaimTypes.Broker, sessionUser.BROKERID.ToString()));
                     // broker interface ID
-                    if (!identity.HasClaim(x => x.Type == CustomClaimTypes.BrokerInterface)) identity.AddClaim(new Claim(CustomClaimTypes.BrokerInterface, sessionUser.BROKERINTERFACEID.ToString()));
+                    if (identity.HasClaim(x => x.Type == CustomClaimTypes.BrokerInterface))
+                        identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.BrokerInterface));
+                    identity.AddClaim(new Claim(CustomClaimTypes.BrokerInterface, sessionUser.BROKERINTERFACEID.ToString()));
                     // security level
-                    if (!identity.HasClaim(x => x.Type == CustomClaimTypes.SecurityLevel)) { identity.AddClaim(new Claim(CustomClaimTypes.SecurityLevel, sessionUser.SECURITYLEVEL.ToString())); }
+                    if (identity.HasClaim(x => x.Type == CustomClaimTypes.SecurityLevel))
+                        identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.SecurityLevel));
+                    identity.AddClaim(new Claim(CustomClaimTypes.SecurityLevel, sessionUser.SECURITYLEVEL.ToString()));
                     // loginid
-                    if (!identity.HasClaim(x => x.Type == CustomClaimTypes.LoginID)) { identity.AddClaim(new Claim(CustomClaimTypes.LoginID, sessionUser.LOGINID)); }
+                    if (identity.HasClaim(x => x.Type == CustomClaimTypes.LoginID))
+                        identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.LoginID));
+                    identity.AddClaim(new Claim(CustomClaimTypes.LoginID, sessionUser.LOGINID));
                     // parent role id
-                    if (!identity.HasClaim(x => x.Type == CustomClaimTypes.ParentRoleID)) identity.AddClaim(new Claim(CustomClaimTypes.ParentRoleID, sessionUser.PARENTROLEID.ToString(CultureInfo.InvariantCulture)));
+                    if (identity.HasClaim(x => x.Type == CustomClaimTypes.ParentRoleID))
+                        identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.ParentRoleID));
+                    identity.AddClaim(new Claim(CustomClaimTypes.ParentRoleID, sessionUser.PARENTROLEID.ToString(CultureInfo.InvariantCulture)));
 
                     // proxy equityholder id
                     var proxyEqhSessionVar = sessionUser.SessionVars.FirstOrDefault(x => x.SESSIONID == sessionUser.SESSIONID && x.KEY == "PROXY_EQUITYHOLDERID");
-                    if (proxyEqhSessionVar != null && !identity.HasClaim(x => x.Type == CustomClaimTypes.ProxyEquityHolderID))
+                    if (proxyEqhSessionVar != null)
                     {
+                        if (identity.HasClaim(x => x.Type == CustomClaimTypes.ProxyEquityHolderID))
+                            identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.ProxyEquityHolderID));
                         identity.AddClaim(new Claim(CustomClaimTypes.ProxyEquityHolderID, proxyEqhSessionVar.VALUE));
                     }
 
                     // proxy company id
                     var proxyCompanySessionVar = sessionUser.SessionVars.FirstOrDefault(x => x.SESSIONID == sessionUser.SESSIONID && x.KEY == "PROXY_COMPANYID");
-                    if (proxyCompanySessionVar != null && !identity.HasClaim(x => x.Type == CustomClaimTypes.ProxyCompanyID))
+                    if (proxyCompanySessionVar != null)
                     {
+                        if (identity.HasClaim(x => x.Type == CustomClaimTypes.ProxyCompanyID))
+                            identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.ProxyCompanyID));
                         identity.AddClaim(new Claim(CustomClaimTypes.ProxyCompanyID, proxyCompanySessionVar.VALUE));
                     }
 
