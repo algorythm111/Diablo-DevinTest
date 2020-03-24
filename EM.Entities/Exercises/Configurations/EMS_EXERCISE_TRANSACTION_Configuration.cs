@@ -11,14 +11,23 @@ namespace EM.Entities.Exercises.Configurations
     {
         public EMS_EXERCISE_TRANSACTION_Configuration()
         {
+            ToTable("EMS_EXERCISE_TRANSACTION");
+
+            HasKey(e => new { e.ID, e.EXERCISEID });
+
             Property(e => e.ID)
+                .IsRequired()
                 .HasPrecision(38, 0);
 
             Property(e => e.EXERCISEID)
+                .IsRequired()
                 .HasPrecision(38, 0);
 
             Property(e => e.PARENTID)
                 .HasPrecision(38, 0);
+
+            Property(e => e.FUNDING)
+                .HasMaxLength(10);
         }
     }
 }

@@ -32,7 +32,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             LotSaleRequestDto lotSalesRequest, string suid, int companyId, int equityHolderId, int userId, string webserviceHost);
         string ExportAllLongShares(int companyId, int roleId);
         CoverResponse GetCoverResponse(int userId, string depositIds);
-        bool HasCashBalance(int companyId, int equityHolderId, int exerciseId);
+        bool HasCashBalance(int companyId, int equityHolderId, params decimal[] exerciseId);
         ISaveResult CancelLongShareSaleOrder(
             decimal orderId, decimal equityHolderId, decimal companyId, RoleEnum role);
         ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, decimal equityHolderId, decimal companyId, RoleEnum role, string webserviceHost, string suid);
