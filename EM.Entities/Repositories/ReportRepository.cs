@@ -2736,7 +2736,7 @@ namespace EM.Entities.Repositories
             }
 
             if(cSelection16FilerFlag == "N")
-                predicate = predicate.And(x => x.REPORTCODE != "S16FILERHOLDINGS");
+                predicate = predicate.And(x => x.SECTION16RELATIVEFLAG == "N");
             bool isReportBatchable = false;
             if (!string.IsNullOrEmpty(reportCode))
             {
