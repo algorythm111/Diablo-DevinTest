@@ -7568,8 +7568,8 @@ namespace EM.Entities.Repositories
                                     : entity.W8ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
                                 W9OnFile = string.IsNullOrWhiteSpace(entity.W9ONFILEFLAG) ? false
                                     : entity.W9ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                                DateOpened = entity.DATEOPENED.ToDateTime(),
-                                DateClosed = entity.DATECLOSED.ToDateTime(),
+                                DateOpened = entity.DATEOPENED?.Date,
+                                DateClosed = entity.DATECLOSED?.Date,
                                 WireRoutingNumber = entity.WIREROUTINGNUMBER?.ToString(),
                                 DefaultFixBroker = defFixBroker
                             };
