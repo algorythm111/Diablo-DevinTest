@@ -360,8 +360,8 @@
                 var ParticipantAdvisorPromise = me.getParticipantAdvisor(me.equityHolderId);
                 ParticipantAdvisorPromise.then(function (result3) {
                     if (result3.id != 0) {
-                            var dateOpenedasOf = new Date(result3.dateOpened);
-                            var dateClosedasof = new Date(result3.dateClosed);
+                            var dateOpenedasOf = result3.hasOwnProperty("dateOpened") ? new Date(result3.dateOpened) : null;
+                            var dateClosedasof = result3.hasOwnProperty("dateClosed") ? new Date(result3.dateClosed) : null;
                             tempParticipantAdvisor = result3;
                             tempParticipantAdvisor.dateOpened = dateOpenedasOf;
                             tempParticipantAdvisor.dateClosed = dateClosedasof;
