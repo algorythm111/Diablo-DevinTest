@@ -369,8 +369,15 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage UpdateStockOptionISO(int id, ISODTO model)
         {
-            var bo = Mapper.Map<ISO>(model);
+            var bo = Mapper.Map<ISO>(model);            
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            // IRC 422 validation
+            var invalid422bISO = model.GrantPrice < model.MarketPriceAtAward;
+            if (invalid422bISO)
+            {
+               // result.Errors.Add("Grant price cannot be less than Fair Market Value per IRS rule 422(b).");
+                result.Warnings.Add("Grant price cannot be less than Fair Market Value per IRS rule 422(b).");
+            }
             return ProcessResponse(result);
         }
 
