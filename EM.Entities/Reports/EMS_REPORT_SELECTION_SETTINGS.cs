@@ -17,7 +17,7 @@ namespace EM.Entities.Reports
         [Column(Order = 1)]
         public decimal COMPANYID { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string SETTINGSXML { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }

@@ -122,16 +122,16 @@ namespace EM.Entities.ESPP
 
         public decimal? CEASE_PARTICIPATE_SEL_GROUP { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string SEL_GROUP1_TEXT { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string SEL_GROUP2_TEXT { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string SEL_GROUP3_SUSPEND_TEXT { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string SEL_GROUP3_WITHDRAW_TEXT { get; set; }
 
         [StringLength(1)]
@@ -148,12 +148,12 @@ namespace EM.Entities.ESPP
 
         public decimal? AMOUNT_CONTRIB_MAX { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string PAYROLL_DEDUCT_ELEC_TEXT { get; set; }
 
         public decimal? LOCKOUT_PRIOR_TO_PP_DAYS { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string LOCKOUT_PERIOD_TEXT { get; set; }
 
         [StringLength(1)]

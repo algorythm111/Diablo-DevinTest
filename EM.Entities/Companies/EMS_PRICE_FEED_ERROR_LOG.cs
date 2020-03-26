@@ -27,7 +27,7 @@ namespace EM.Entities.Companies
         public string STOCKSYMBOLCURRENCYCODE { get; set; }
 
         [Required]
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string DESCRIPTION { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }

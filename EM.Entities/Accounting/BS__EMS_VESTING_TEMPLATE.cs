@@ -45,7 +45,7 @@ namespace EM.Entities.Accounting
 
         public decimal? LASTMODUSERID { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string VESTINGTEMPLATEDESC { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }

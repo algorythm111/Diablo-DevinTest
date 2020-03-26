@@ -49,7 +49,7 @@ namespace EM.Entities.Connectors
 
         public DateTime? COMPLETIONTIMESTAMP { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string COMMENTS { get; set; }
 
         public decimal? RECORDSTRANSFERRED { get; set; }

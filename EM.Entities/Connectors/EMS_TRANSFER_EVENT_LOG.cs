@@ -20,7 +20,7 @@ namespace EM.Entities.Connectors
 
         public DateTime? TIMESTAMP { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string DETAILS { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }

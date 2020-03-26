@@ -18,7 +18,7 @@ namespace EM.Entities.Companies
         public string PUBLICORPRIVATE { get; set; }
 
         [Required]
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string MESSAGE { get; set; }
 
         public decimal? USERID { get; set; }

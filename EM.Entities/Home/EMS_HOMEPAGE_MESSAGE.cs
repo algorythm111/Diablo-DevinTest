@@ -24,7 +24,7 @@ namespace EM.Entities.Home
         public string MESSAGETITLE { get; set; }
 
         [Required]
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string MESSAGE { get; set; }
 
         [StringLength(50)]

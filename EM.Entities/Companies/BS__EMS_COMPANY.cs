@@ -292,7 +292,7 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string BILLCHANNELPARTNER { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string EASIMGTNOTES { get; set; }
 
         public DateTime? CREATEDATE { get; set; }

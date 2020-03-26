@@ -16,7 +16,7 @@ namespace EM.Entities.Brokers
         public decimal? BROKERID { get; set; }
 
         [Required]
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string ONLINETEXT { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }

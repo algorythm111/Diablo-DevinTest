@@ -36,7 +36,7 @@ namespace EM.Entities.Importer
 
         public decimal? FILESIZE_KB { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(2000)]
         public string ERRORMSG { get; set; }
 
         public decimal? RECORDSREAD { get; set; }
