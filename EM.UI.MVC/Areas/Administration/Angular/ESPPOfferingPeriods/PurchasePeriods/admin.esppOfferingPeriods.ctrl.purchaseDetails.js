@@ -114,28 +114,7 @@
                             }                             
 
                             if (startDate != null) {
-                                var promise = vm.offeringPeriodsSvc.PreviewPurchases(vm.offeringPeriodsSvc.offeringPeriod.plan.planId,
-                                    vm.offeringPeriodsSvc.selectedOfferingPeriodId,
-                                    vm.offeringPeriodsSvc.selectedPurchasePeriodId,
-                                    vm.offeringPeriodsSvc.purchaseDate,
-                                    vm.offeringPeriodsSvc.purchasePrice,
-                                    1,
-                                    vm.offeringPeriodsSvc.settlementDate,
-                                    100, 1);
-                                modalAlertService.createSavingAlert();
-                                promise.then(function (result) {
-                                    modalAlertService.clearAlerts();
-                                    vm.purchase.recordsChanged = result.recordsChanged;
-                                    vm.offeringPeriodsSvc.previewPurchase = result;
-                                    $uibModalInstance.close(promise);
-                                });
-                                promise.catch(function (errors) {
-                                    modalAlertService.clearAlerts();
-                                    modalAlertService.createErrorAlert(errors.data.exceptionMessage);
-                                });
-                                promise.finally(function () {
-                                    vm.isLoadingModal = false;
-                                });
+                                previewPurchase();                                
                             }
                             else if (startDate == null) {
                                 modalAlertService.clearAlerts();
@@ -146,34 +125,10 @@
                             modalAlertService.clearAlerts();
                             modalAlertService.createErrorAlert(errors);
                         });
-                        fiscalPeriodPromise.finally(function () {
-                           
-                        });
                     }
                     else
-                    {
-                        var promise = vm.offeringPeriodsSvc.PreviewPurchases(vm.offeringPeriodsSvc.offeringPeriod.plan.planId,
-                            vm.offeringPeriodsSvc.selectedOfferingPeriodId,
-                            vm.offeringPeriodsSvc.selectedPurchasePeriodId,
-                            vm.offeringPeriodsSvc.purchaseDate,
-                            vm.offeringPeriodsSvc.purchasePrice,
-                            1,
-                            vm.offeringPeriodsSvc.settlementDate,
-                            100, 1);
-                        modalAlertService.createSavingAlert();
-                        promise.then(function (result) {
-                            modalAlertService.clearAlerts();
-                            vm.purchase.recordsChanged = result.recordsChanged;
-                            vm.offeringPeriodsSvc.previewPurchase = result;
-                            $uibModalInstance.close(promise);
-                        });
-                        promise.catch(function (errors) {
-                            modalAlertService.clearAlerts();
-                            modalAlertService.createErrorAlert(errors.data.exceptionMessage);
-                        });
-                        promise.finally(function () {
-                            vm.isLoadingModal = false;
-                        });
+                    { 
+                        previewPurchase();                                               
                     }                  
                 }
                 
@@ -189,10 +144,45 @@
             });
             sharesPromise.finally(function () {
                 vm.isLoadingModal = false;
+            }); 
+        }
+
+        function previewPurchase() {
+            var residualsUsedPromise = vm.offeringPeriodsSvc.residualsUsedInNextPurchase(vm.offeringPeriodsSvc.selectedPurchasePeriodId);
+            residualsUsedPromise.then(function (result) {
+                if (result.value == true) {
+                    modalAlertService.clearAlerts();
+                    modalAlertService.createErrorAlert("Error: Residual balance(s) from this purchase is already used. Delete the purchase(s) in the next offering/purchase period then process the purchase again. ")
+                }
+                else {
+                    var promise = vm.offeringPeriodsSvc.PreviewPurchases(vm.offeringPeriodsSvc.offeringPeriod.plan.planId,
+                        vm.offeringPeriodsSvc.selectedOfferingPeriodId,
+                        vm.offeringPeriodsSvc.selectedPurchasePeriodId,
+                        vm.offeringPeriodsSvc.purchaseDate,
+                        vm.offeringPeriodsSvc.purchasePrice,
+                        1,
+                        vm.offeringPeriodsSvc.settlementDate,
+                        100, 1);
+                    modalAlertService.createSavingAlert();
+                    promise.then(function (result) {
+                        modalAlertService.clearAlerts();
+                        vm.purchase.recordsChanged = result.recordsChanged;
+                        vm.offeringPeriodsSvc.previewPurchase = result;
+                        $uibModalInstance.close(promise);
+                    });
+                    promise.catch(function (errors) {
+                        modalAlertService.clearAlerts();
+                        modalAlertService.createErrorAlert(errors.data.exceptionMessage);
+                    });
+                    promise.finally(function () {
+                        vm.isLoadingModal = false;
+                    });
+                }
             });
-
-            
-
+            residualsUsedPromise.catch(function (errors) {
+                modalAlertService.clearAlerts();
+                modalAlertService.createErrorAlert(errors);
+            });
         }
 
         vm.cancel = function () {
