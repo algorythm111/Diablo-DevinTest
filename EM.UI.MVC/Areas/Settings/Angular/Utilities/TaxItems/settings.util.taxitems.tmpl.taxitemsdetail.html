@@ -43,7 +43,7 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <div class="checkbox checkbox-primary">
-                            <input type="checkbox" id="textitem.isFICAMedicare" ng-model="ctrl.taxItem.isFICAMedicare" />
+                            <input type="checkbox" id="textitem.isFICAMedicare" ng-model="ctrl.taxItem.isFICAMedicare" ng-disabled="ctrl.ficaMedicareDisabled"/>
                             <label for="textitem.isFICAMedicare" class="form-label">FICA Medicare</label>
                         </div>
                     </div>
@@ -233,7 +233,7 @@
                                 </label>
                             </div>
                             <div class="radio radio-primary">
-                                <input type="radio" ng-model="ctrl.newTaxItemRate.rateOrAmountCode" name="taxItem.type" id="Amount" value="Amount" required="required" element-modifier="inputValModifier" />
+                                <input type="radio" ng-disabled="ctrl.taxItem.isFICAMedicare" ng-model="ctrl.newTaxItemRate.rateOrAmountCode" name="taxItem.type" id="Amount" value="Amount" required="required" element-modifier="inputValModifier" />
                                 <label for="Amount">
                                     Amount
                                 </label>
