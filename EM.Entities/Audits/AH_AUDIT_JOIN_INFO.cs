@@ -14,6 +14,7 @@ namespace EM.Entities.Audits
         public string AUDITTABLENAME { get; set; }
         public string DEFAULTSELECT { get; set; }
         public string JOINSTRING { get; set; }
+        public string OVERRIDEAUDITJOIN { get; set; }
         public virtual AH_AUDIT_TYPE_NODE AH_AUDIT_TYPE_NODE { get; set; }
     }
 }

@@ -48,5 +48,13 @@ namespace EM.Entities.Helpers
             if (code == ImportErrorType.CustomErrorMessage) return "E";
             throw new ArgumentException("Unsupported value for " + code);
         }
+
+        public bool TryTranslateWorkFlowItemCode(WorkFlowItemCode code, out string itemCode)
+        {
+            itemCode = null;
+            if (code == WorkFlowItemCode.OptionGranted) itemCode = "OPTION_GRANTED";
+            if (code == WorkFlowItemCode.RsAwardGranted) itemCode = "RSAWARD_GRANTED";
+            return !string.IsNullOrEmpty(itemCode);
+        }
     }
 }

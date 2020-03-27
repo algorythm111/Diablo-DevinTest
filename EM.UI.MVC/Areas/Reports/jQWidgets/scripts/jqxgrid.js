@@ -90,7 +90,6 @@ License: https://jqwidgets.com/license/
                 showtoolbar: false,
                 toolbarheight: 36,
                 showstatusbar: false,
-                showstatusbartop: false,
                 statusbarheight: 70,
                 enableellipsis: true,
                 // adds groups.
@@ -10887,10 +10886,6 @@ License: https://jqwidgets.com/license/
                     //height += me.statusbarheight; 
                     height += me.statusbarheight; // customized by intelliswift
                 }
-                if (me.showstatusbartop) {
-                    //height += me.statusbarheight; 
-                    height += me.statusbarheight; // customized by intelliswift
-                }
                 if (me.showeverpresentrow && me.everpresentrowposition === "bottom") {
                     height += me.everpresentrowheight;
                 }
@@ -11096,10 +11091,6 @@ License: https://jqwidgets.com/license/
             if (me.showstatusbar) {
                 bottomSizeOffset += me.statusbarheight;
                 pageheight += me.statusbarheight;
-            }
-            if (me.showstatusbartop) {
-                bottomSizeOffset -= me.statusbarheight; // commented by intelliswift
-                //pageheight += me.statusbarheight;
             }
             if (me.showeverpresentrow && me.everpresentrowposition === "bottom") {
                 bottomSizeOffset += me.everpresentrowheight;
@@ -12734,9 +12725,7 @@ License: https://jqwidgets.com/license/
             var columnheaderheight = this.showheader ? this.columnsheader.height() + 2 : 0;
             var groupsheaderheight = this._groupsheader() ? this.groupsheader.height() : 0;
             var toolbarheight = this.showtoolbar ? this.toolbarheight : 0;
-            var statusbarheight = this.showstatusbartop ? this.statusbarheight : 0;
             groupsheaderheight += toolbarheight;
-            groupsheaderheight += statusbarheight;
 
             var hostoffset = this.host.coord();
             if (this.hasTransform) {
@@ -13437,12 +13426,6 @@ License: https://jqwidgets.com/license/
                             }
                         }
 
-                        object._arrange();
-                        object.refresh();
-                    }
-                    break;
-                case "showstatusbartop": // added by intelliswift for aggreation on table head issue
-                    if (oldvalue != value) {
                         object._arrange();
                         object.refresh();
                     }

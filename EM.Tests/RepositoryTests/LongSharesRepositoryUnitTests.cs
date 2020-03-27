@@ -524,7 +524,7 @@ namespace EM.Tests.RepositoryTests
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
                 new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac,
-                dispositionsRepository, awardRepository, new ESPPEnumTranslator());
+                dispositionsRepository, awardRepository, new ESPPEnumTranslator(), null);
             return uut;
         }
 
@@ -556,7 +556,7 @@ namespace EM.Tests.RepositoryTests
             var uut = Substitute.ForPartsOf<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
                 new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac,
-                esppDispRepsitory, awardRepository, new ESPPEnumTranslator());
+                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null);
             return uut;
         }
 

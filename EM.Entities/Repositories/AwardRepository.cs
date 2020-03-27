@@ -3951,6 +3951,9 @@ namespace EM.Entities.Repositories
                 {
                     var key =
                         context.Database.SqlQuery<long>("SELECT SEQ_EMS_RS_AWARD.NEXTVAL FROM DUAL").First().ToInt();
+                    var planOverride =
+                        context.BS__EMS_STOCK_OPTION_PLANS.FirstOrDefault(
+                            x => (int) x.STOCKOPTIONPLANID == model.PlanId);
                     entity = new EMS_RS_AWARD();
                     entity.RSAWARDID = key;
                     entity.PERFTREATMENTTYPEID = 0;
@@ -3961,7 +3964,7 @@ namespace EM.Entities.Repositories
                     entity.ORIGINALRSTYPECODE = awardCode;
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
                     entity.PAYTAXESWITHPROCEEDS = "N"; // default. updated elsewhere
-
+                    entity.PARTICIPATEINEARNINGS = planOverride != null ? planOverride.PARTICIPATEINEARNINGS : "N";
                     context.EMS_RS_AWARDS.Add(entity);
                 }
                 else
@@ -3973,6 +3976,7 @@ namespace EM.Entities.Repositories
                         result.Errors.Add("Cannot locate award");
                         return result;
                     }
+                    entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipateInEarnings ? "Y" : "N";
                 }
 
 
@@ -5390,6 +5394,7 @@ namespace EM.Entities.Repositories
                 LinkedRegrantId = x.REGRANTAWARDID,
                 AccelFlag = x.ACCELERATEVESTOVERRIDE,
                 AccelYears = x.ACCELERATEVESTADDITIONALYEARS,
+                ParticipateInEarnings = x.PARTICIPATEINEARNINGS,
                 DeferRounding = x.ROUNDINGRULETODEFER,
                 DeferPercent = x.PERCENTTODEFER,
                 OriginalSharesAwarded = x.ORIGINALSHARESAWARDED,
@@ -5530,6 +5535,7 @@ namespace EM.Entities.Repositories
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
                 award.PlanProvisionOverride.AccelerateVesting = entity.AccelFlag == "Y";
+                award.PlanProvisionOverride.ParticipateInEarnings = entity.ParticipateInEarnings == "Y";
                 award.PlanProvisionOverride.AccelerateCalendarYears = entity.AccelYears.ToInt();
                 award.DeferralRoundingRule = planTranslator.TranslateRoundingRule(entity.DeferRounding);
                 award.PercentToDefer = entity.DeferPercent;

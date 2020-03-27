@@ -130,6 +130,9 @@ namespace EM.Entities.Awards
         [StringLength(1)]
         public string ACCELERATEVESTOVERRIDE { get; set; }
 
+        [StringLength(1)]
+        public string PARTICIPATEINEARNINGS { get; set; }
+
         public decimal? ACCELERATEVESTADDITIONALYEARS { get; set; }
 
         public decimal? CANCELLEDAWARDID { get; set; }
