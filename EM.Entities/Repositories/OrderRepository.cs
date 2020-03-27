@@ -650,8 +650,7 @@ namespace EM.Entities.Repositories
 
         public virtual string ValidateMaxTransactionLimitForNewOrders(CompanyBroker broker, decimal requestedShares, decimal? limitPrice, double? fmv)
         {
-            decimal maxTrxAmount = broker?.MaxTransactionAmount ?? 0;
-            if (maxTrxAmount < 1)
+            if (broker == null)
             {
                 return null;
             }
@@ -659,14 +658,14 @@ namespace EM.Entities.Repositories
             if (broker.UserDollarForMaxAmount)
             {
                 decimal expectedProceeds = requestedShares * Math.Max(limitPrice.GetValueOrDefault(), (decimal)fmv.GetValueOrDefault());
-                if (expectedProceeds > maxTrxAmount)
+                if (expectedProceeds > broker.MaxTransactionAmount)
                 {
                     return OrderServiceConstProvider.MaxDollarAmountExceeded;
                 }
             }
             else
             {
-                if (requestedShares > maxTrxAmount)
+                if (requestedShares > broker.MaxTransactionAmount)
                 {
                     return OrderServiceConstProvider.MaxShareAmountExceeded;
                 }
