@@ -1,9 +1,7 @@
-﻿using System.Net;
-using EM.BusinessLogic.Brokers;
+﻿using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.Companies;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -19,7 +17,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         Address GetCompanyAddress(int companyId);
 
-
         ISaveResult Create(Company company, int userId);
         ISaveResult Update(Company company, int userId);
 
@@ -28,7 +25,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsPublicCompany(int companyId);
         int GetAccessCount(int userId);
         BrokerPartner GetBrokerPartnerByCompanyId(int companyId);
-        ISaveResult UpdateCompanyBroker(CompanyBrokerSettings companyBrokerSettings, int userId);
+        ISaveResult UpdateCompanyAndBrokerSettings(Company company, int userId, int roleId);
         int GetMaxPlanSharePrecision(int companyId);
         
         ISaveResult UploadLogo(int companyId, int userId, string fileName, byte[] imageAsByteArray);

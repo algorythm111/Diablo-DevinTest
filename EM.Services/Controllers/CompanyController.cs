@@ -145,37 +145,21 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage UpdateCompany(CompanyDTO companyDTO)
         {
-            ISaveResult result = null;
-            if (SessionVars.CompanyID != companyDTO.Id)
-            {
-                var errors = new List<string> { "Company ID mismatch" };
-                    return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
+            if (SessionVars.CompanyID != companyDTO.Id) {
+                //var errors = new List<string> { "Company ID mismatch" };
+                return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
 
-            if(SessionVars.RoleID == (int)RoleEnum.NewAdvisor)
-            {
-                //should have access to only one company broker which is self
-                if(companyDTO.CompanyBrokers.Count() == 1)
-                {
-                    var companyBrokerSettings = Mapper.Map<CompanyBrokerSettings>(companyDTO.CompanyBrokers.FirstOrDefault());
-                    result = _companyRepository.UpdateCompanyBroker(companyBrokerSettings, SessionVars.UserID);
-                }
+            var company = Mapper.Map<Company>(companyDTO);
+            var validationResult = company.Validate();
+            if (!validationResult.IsValid) {
+                var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
+                return CreateErrorResponse(errors);
             }
-            else
-            {
-                var company = Mapper.Map<Company>(companyDTO);
-                var validationResult = company.Validate();
-                if (!validationResult.IsValid)
-                {
-                    var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
-                    return CreateErrorResponse(errors);
-                }
 
-                result = _companyRepository.Update(company, SessionVars.UserID);
-
-
-                //return PersistBO<Company>(_companyRepository.Update, companyDTO);
-            }
+            var result = SessionVars.RoleID == (int)RoleEnum.NewAdvisor
+                ? _companyRepository.UpdateCompanyAndBrokerSettings(company, SessionVars.UserID, SessionVars.RoleID)
+                : _companyRepository.Update(company, SessionVars.UserID);
 
             if (!result.Successful)
             {
