@@ -193,35 +193,43 @@ namespace EM.Services.Providers
                     new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext)), legacyRepo, new WorkflowRepository(oracleContext)))
                 {
                     var userSession = userRepo.FindUserSessionDetailBySUID(suid);
-                    var availableRoles = userRepo.GetAvailableRoles(userSession.UserId);
-                    if (availableRoles.Count == 1)
+                    try
                     {
-                        if (availableRoles.First().Id == 2)
+                        var availableRoles = userRepo.GetAvailableRoles(userSession.UserId);
+                        if (availableRoles.Count == 1)
                         {
-                            var companyResult = userSession.AssignParticipantCompanyRole(null);
-                            if (companyResult != "Success")
+                            if (availableRoles.First().Id == 2)
                             {
-                                if (companyResult == "CompanySuspended")
+                                var companyResult = userSession.AssignParticipantCompanyRole(null);
+                                if (companyResult != "Success")
                                 {
-                                    context.SetError(SignInError.CompanySuspended, "Your company is currently suspended. Please contact Certent Customer Support.");
-                                    return;
-                                }
-                                if (companyResult == "NoAccess")
-                                {
-                                    context.SetError(SignInError.NoAccess, "Invalid user sesson.");
-                                    return;
-                                }
-                                if (companyResult == "MissingRole")
-                                {
-                                    context.SetError(SignInError.MissingRole, "Unable to set participant settings.");
-                                    return;
+                                    if (companyResult == "CompanySuspended")
+                                    {
+                                        context.SetError(SignInError.CompanySuspended, "Your company is currently suspended. Please contact Certent Customer Support.");
+                                        return;
+                                    }
+                                    if (companyResult == "NoAccess")
+                                    {
+                                        context.SetError(SignInError.NoAccess, "Invalid user sesson.");
+                                        return;
+                                    }
+                                    if (companyResult == "MissingRole")
+                                    {
+                                        context.SetError(SignInError.MissingRole, "Unable to set participant settings.");
+                                        return;
+                                    }
                                 }
                             }
+                            else
+                            {
+                                userSession.AssignRole(availableRoles.First().Id);
+                            }
                         }
-                        else
-                        {
-                            userSession.AssignRole(availableRoles.First().Id);
-                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("Unable to get user available roles", ex);
+                        throw;
                     }
                 }
             }
