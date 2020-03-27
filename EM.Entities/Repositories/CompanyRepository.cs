@@ -2086,10 +2086,6 @@ namespace EM.Entities.Repositories
             var pp = company.ParticipantPortalConfiguration.PortfolioPageSettings;
             entity.PPT_PRT_SHOWCANCELEDGRANTS = pp.ShowAllCanceledGrants ? "Y" : "N";
             entity.PPT_PRT_SHOWREPRICEDGRANTS = pp.ShowAllRepricedGrants ? "Y" : "N";
-            //TODO Leave alone or remove?
-            // SOA shouldn't be able to set this flag anymore but it should remain visible
-            // Only New Advisor role should be able to set it.
-            //entity.PPT_PRT_SHOWLONGSHARES = pp.ShowLongShares ? "Y" : "N";
             entity.PPT_PRT_SHOWWARRANTS = pp.ShowWarrants ? "Y" : "N";
             entity.PPT_SHOWREVIEWESTIMATEDTAXES = pp.ShowReviewEstimatedTaxes ? "Y" : "N";
             entity.PPT_GRANT_DETAILS_SHOW_FMV = pp.ShowFMVPortfolioInDetailsSummary ? "Y" : "N";
