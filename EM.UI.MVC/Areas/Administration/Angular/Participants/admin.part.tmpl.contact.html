@@ -5,20 +5,22 @@
             <div class="card card-default">
                 <div class="card-heading">Contact Information</div>
                 <div class="card-body">
-                    
+
                     <div class="row">
                         <div class="col-sm-5">
                             <div class="form form-group">
                                 <label class="control-label" for="raddressLine1">EMAIL</label>
                                 <input type="text" class="form-control input-sm" name="emailAddress" id="emailAddress" element-modifier="inputValModifier"
+                                       maxlength="150"
                                        ng-disabled="ctrl.particiantInfoDisabled"
-                                       ng-model="ctrl.participantService.equityHolder.emailAddress"/>
+                                       ng-model="ctrl.participantService.equityHolder.emailAddress" />
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="raddressLine2">HOME PHONE</label>
                                 <input type="text" class="form-control input-sm" id="rPhone" name="rPhone" element-modifier="inputValModifier"
+                                       maxlength="50"
                                        ng-disabled="ctrl.particiantInfoDisabled"
                                        ng-model="ctrl.participantService.equityHolder.residentialAddress.phone" ng-change="ctrl.ctSvc.register('residentialAddress')" />
                             </div>
@@ -27,13 +29,14 @@
                             <div class="form form-group">
                                 <label class="control-label" for="raddressLine2">WORK PHONE</label>
                                 <input type="text" class="form-control input-sm" name="bPhone" id="bPhone" element-modifier="inputValModifier"
+                                       maxlength="50"
                                        ng-disabled="ctrl.particiantInfoDisabled"
                                        ng-model="ctrl.participantService.equityHolder.businessAddress.phone" ng-change="ctrl.ctSvc.register('businessAddress')" />
 
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="row">
                         <label></label>
                     </div>
@@ -56,6 +59,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="raddressLine1">ADDRESS LINE 1</label>
                                         <input type="text" class="form-control input-sm" name="raddressLine1" id="raddressLine1" element-modifier="inputValModifier"
+                                               maxlength="100"
                                                ng-disabled="ctrl.particiantInfoDisabled"
                                                ng-model="ctrl.participantService.equityHolder.residentialAddress.addressLine1" ng-change="ctrl.ctSvc.register('residentialAddress')" />
                                     </div>
@@ -66,6 +70,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="raddressLine2">ADDRESS LINE 2</label>
                                         <input type="text" class="form-control input-sm" name="raddressLine2" id="raddressLine2" element-modifier="inputValModifier"
+                                               maxlength="100"
                                                ng-disabled="ctrl.particiantInfoDisabled"
                                                ng-model="ctrl.participantService.equityHolder.residentialAddress.addressLine2" ng-change="ctrl.ctSvc.register('residentialAddress')" />
                                     </div>
@@ -76,6 +81,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="raddressLine3">ADDRESS LINE 3</label>
                                         <input type="text" class="form-control input-sm" name="raddressLine3" id="raddressLine3" element-modifier="inputValModifier"
+                                               maxlength="100"
                                                ng-disabled="ctrl.particiantInfoDisabled"
                                                ng-model="ctrl.participantService.equityHolder.residentialAddress.addressLine3" ng-change="ctrl.ctSvc.register('residentialAddress')" />
                                     </div>
@@ -86,6 +92,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="raddressLine4">ADDRESS LINE 4</label>
                                         <input type="text" class="form-control input-sm" name="raddressLine4" id="raddressLine4" element-modifier="inputValModifier"
+                                               maxlength="100"
                                                ng-disabled="ctrl.particiantInfoDisabled"
                                                ng-model="ctrl.participantService.equityHolder.residentialAddress.addressLine4" ng-change="ctrl.ctSvc.register('residentialAddress')" />
                                     </div>
@@ -95,20 +102,22 @@
                                 <div class="col-sm-6">
                                     <label class="control-label" for="rcity">CITY</label>
                                     <input type="text" class="form-control input-sm" name="rcity" id="rcity" element-modifier="inputValModifier"
+                                           maxlength="100"
                                            ng-disabled="ctrl.particiantInfoDisabled"
                                            ng-model="ctrl.participantService.equityHolder.residentialAddress.city" ng-change="ctrl.ctSvc.register('residentialAddress')" />
                                 </div>
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="rstate">STATE</label>
-                                        <select name="rstate" id="rstate" ng-model="ctrl.participantService.equityHolder.residentialAddress.state" class="form-control input-sm" 
+                                        <select name="rstate" id="rstate" ng-model="ctrl.participantService.equityHolder.residentialAddress.state" class="form-control input-sm"
                                                 ng-change="ctrl.ctSvc.register('residentialAddress'); ctrl.participantService.updateDropdownsBasedOnSelection()" ng-disabled="ctrl.participantService.contactOptions.addressStates.length === 0 || ctrl.particiantInfoDisabled"
                                                 element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.addressStates | orderBy: 'value'"></select>
                                     </div>
                                 </div>
                                 <div class="col-sm-3">
                                     <label class="control-label" for="rzip">ZIP CODE</label>
-                                    <input type="text" class="form-control input-sm" name="rzip" id="rzip" element-modifier="inputValModifier"  ng-disabled="ctrl.particiantInfoDisabled"
+                                    <input type="text" class="form-control input-sm" name="rzip" id="rzip" element-modifier="inputValModifier" ng-disabled="ctrl.particiantInfoDisabled"
+                                           maxlength="25"
                                            ng-model="ctrl.participantService.equityHolder.residentialAddress.postalCode" ng-change="ctrl.ctSvc.register('residentialAddress')" />
                                 </div>
                             </div>
@@ -149,7 +158,8 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="baddressLine1">ADDRESS LINE 1</label>
                                         <input type="text" class="form-control input-sm" name="baddressLine1" id="baddressLine1" element-modifier="inputValModifier"
-                                              ng-disabled="ctrl.particiantInfoDisabled"
+                                               maxlength="100"
+                                               ng-disabled="ctrl.particiantInfoDisabled"
                                                ng-model="ctrl.participantService.equityHolder.businessAddress.addressLine1" ng-change="ctrl.ctSvc.register('businessAddress')" />
                                     </div>
                                 </div>
@@ -159,6 +169,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="baddressLine2">ADDRESS LINE 2</label>
                                         <input type="text" class="form-control input-sm" name="baddressLine2" id="baddressLine2" element-modifier="inputValModifier"
+                                               maxlength="100"
                                                ng-disabled="ctrl.particiantInfoDisabled"
                                                ng-model="ctrl.participantService.equityHolder.businessAddress.addressLine2" ng-change="ctrl.ctSvc.register('businessAddress')" />
                                     </div>
@@ -169,6 +180,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="baddressLine3">ADDRESS LINE 3</label>
                                         <input type="text" class="form-control input-sm" name="baddressLine3" id="baddressLine3" element-modifier="inputValModifier"
+                                               maxlength="100"
                                                ng-disabled="ctrl.particiantInfoDisabled"
                                                ng-model="ctrl.participantService.equityHolder.businessAddress.addressLine3" ng-change="ctrl.ctSvc.register('businessAddress')" />
                                     </div>
@@ -178,19 +190,21 @@
                                 <div class="col-sm-6">
                                     <label class="control-label" for="bcity">CITY</label>
                                     <input type="text" class="form-control input-sm" name="bcity" id="bcity" element-modifier="inputValModifier"
+                                           maxlength="100"
                                            ng-disabled="ctrl.particiantInfoDisabled"
                                            ng-model="ctrl.participantService.equityHolder.businessAddress.city" ng-change="ctrl.ctSvc.register('businessAddress')" />
                                 </div>
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="bstate">STATE</label>
-                                        <select name="bstate" id="bstate" ng-model="ctrl.participantService.equityHolder.businessAddress.state"  ng-change="ctrl.ctSvc.register('businessAddress'); ctrl.participantService.updateWorkAddressDropdowns()" ng-disabled="ctrl.participantService.contactOptions.workAddressStates.length === 0 || ctrl.particiantInfoDisabled"
+                                        <select name="bstate" id="bstate" ng-model="ctrl.participantService.equityHolder.businessAddress.state" ng-change="ctrl.ctSvc.register('businessAddress'); ctrl.participantService.updateWorkAddressDropdowns()" ng-disabled="ctrl.participantService.contactOptions.workAddressStates.length === 0 || ctrl.particiantInfoDisabled"
                                                 class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.workAddressStates | orderBy: 'value'"></select>
                                     </div>
                                 </div>
                                 <div class="col-sm-3">
                                     <label class="control-label" for="bzip">ZIP CODE</label>
                                     <input type="text" class="form-control input-sm" name="bzip" id="bzip" element-modifier="inputValModifier"
+                                           maxlength="25"
                                            ng-disabled="ctrl.particiantInfoDisabled"
                                            ng-model="ctrl.participantService.equityHolder.businessAddress.postalCode" ng-change="ctrl.ctSvc.register('businessAddress')" />
                                 </div>
@@ -208,7 +222,7 @@
                                         <label class="control-label" for="bcountry">COUNTRY</label>
                                         <select name="bcountry" id="bcountry" ng-model="ctrl.participantService.equityHolder.businessAddress.country" ng-change="ctrl.ctSvc.register('businessAddress'); ctrl.participantService.updateWorkAddressDropdowns()"
                                                 ng-disabled="ctrl.particiantInfoDisabled"
-                                                 class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.workAddressCountries | orderBy: 'value'"></select>
+                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.workAddressCountries | orderBy: 'value'"></select>
                                     </div>
                                 </div>
                             </div>
@@ -225,7 +239,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
 
 
 
