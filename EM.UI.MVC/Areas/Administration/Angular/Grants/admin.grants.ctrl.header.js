@@ -1030,6 +1030,7 @@
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
                 me.grantService.isInitialized.initialized = true;
+                shouldExitAfterwards = false;
             });
             updatePromise.finally(function () {
                 if (shouldExitAfterwards)
