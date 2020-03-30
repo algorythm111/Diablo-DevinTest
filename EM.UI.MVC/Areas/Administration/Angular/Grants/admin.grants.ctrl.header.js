@@ -1020,26 +1020,17 @@
             updatePromise.then(function (result) {
                 uiAlertsService.clearAlerts();
                 if (result.successful) { $scope.getAwardType({ AwardType: grantType }); }
-
-                //uiAlertsService.alerts.push({
-                //    type: result.successful ? "success" : "warning",
-                //    message: result.successful ? 'Grant updated successfully.' : 'Unable to update grant'
-                //});
                 uiAlertsService.alerts.push({
                     type: result.successful ? (!result.successfulWithWarnings ? "success" : "warning") : "warning",
                     message: result.successful ? (!result.successfulWithWarnings ? 'Grant updated successfully.' : result.warnings[0]) : 'Unable to update grant'
                 });
-                // check if ISO is compliance
-                if (me.grantType === "ISO" && result.warnings.length > 0) {
-
-                    uiAlertsService.createWarningAlerts(result.warnings);
-                }
 
             });
             updatePromise.catch(function (err) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
                 me.grantService.isInitialized.initialized = true;
+                shouldExitAfterwards = false;
             });
             updatePromise.finally(function () {
                 if (shouldExitAfterwards)

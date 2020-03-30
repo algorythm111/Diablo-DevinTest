@@ -43,7 +43,7 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <div class="checkbox checkbox-primary">
-                            <input type="checkbox" id="textitem.isFICAMedicare" ng-model="ctrl.taxItem.isFICAMedicare" ng-disabled="ctrl.ficaMedicareDisabled"/>
+                            <input type="checkbox" id="textitem.isFICAMedicare" ng-model="ctrl.taxItem.isFICAMedicare" ng-disabled="ctrl.ficaMedicareDisabled" ng-change="ctrl.updateTypeBasedOnSelection()"/>
                             <label for="textitem.isFICAMedicare" class="form-label">FICA Medicare</label>
                         </div>
                     </div>
