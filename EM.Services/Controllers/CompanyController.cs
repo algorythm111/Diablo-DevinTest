@@ -167,7 +167,6 @@ namespace EM.Services.Controllers
                 return CreateErrorResponse(errors);
             }
             var response = Request.CreateResponse(result);
-            //var response = Request.CreateResponseMessage(result);
             return response;
         }
 

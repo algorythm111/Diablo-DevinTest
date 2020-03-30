@@ -825,72 +825,6 @@ namespace EM.Entities.Repositories
             return CombineSaveResults(brokerSettingsSaveResult, companyExtendedSaveResult);
         }
 
-        //public ISaveResult UpdateCompanyBroker(CompanyBrokerSettings companyBrokerSettings, int userId)
-        //{
-        //    //setup translator 
-        //    ExerciseEnumTranslator translator = new ExerciseEnumTranslator();
-        //    string commissionBasisPerShareString = translator.TranslateCommissionBasis(CommissionBasis.PerShare);
-
-        //    var result = new SaveResult();
-        //    try
-        //    {
-        //        //TODO(Dheeraj): Add validations
-        //        if (companyBrokerSettings.CompanyBrokerTierSchedules.Any())
-        //        {
-        //            decimal PreviousTierUbound = (decimal)0;
-        //            foreach (CompanyBrokerTierSchedule tier in companyBrokerSettings.CompanyBrokerTierSchedules)
-        //            {
-        //                if (companyBrokerSettings.CommissionBasis == commissionBasisPerShareString && !(tier.TierLBound % 1 == 0) || !(tier.TierUBound % 1 == 0))
-        //                {
-        //                    result.Errors.Add("Please correct the tier range. Range values should be whole numbers only for shared based tiers.");
-        //                }
-        //                if (tier.Cost == null)
-        //                {
-        //                    result.Errors.Add("Cost Cannot be empty");
-        //                }
-
-        //                if (tier.TierLBound < 0 || tier.TierUBound <= 0 || tier.Cost <= 0)
-        //                {
-        //                    result.Errors.Add("Tier ranges or the tier amount cannot be zero or a negative number.");
-        //                }
-
-        //                if (!(tier.TierLBound < tier.TierUBound))
-        //                {
-        //                    result.Errors.Add("Tier Upper bound should be greater than lower bound.");
-        //                }
-
-        //                if (tier.TierLBound != PreviousTierUbound + GetBrokerTierIncrementCounter(companyBrokerSettings.CommissionBasis))
-        //                {
-        //                    result.Errors.Add("Tier ranges are invalid. They should be sequential.");
-        //                    if (companyBrokerSettings.CommissionBasis == commissionBasisPerShareString)
-        //                    {
-        //                        result.Errors.Add("Tiers are share based so the tier incrementer should be 1.");
-        //                    }
-        //                    else
-        //                    {
-        //                        result.Errors.Add("Tiers are currency based so the tier incrementer should be 0.01.");
-        //                    }
-        //                }
-        //                PreviousTierUbound = tier.TierUBound;
-        //            }
-        //            if (result.Errors.Count > 0)
-        //            {
-        //                return result;
-        //            }
-        //        }
-
-        //        result = UpdateCompanyBrokerSetting(companyBrokerSettings, userId);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        Log.Error("Failed to update company broker settings for brokerid: " + companyBrokerSettings.BrokerId + ", companyId:" + companyBrokerSettings.CompanyId, ex);
-        //        result.Errors.Add("Database error during update operation");
-
-        //        throw;
-        //    }
-        //    return result;
-        //}
-
         private decimal GetBrokerTierIncrementCounter(string commissionBasis)
         {
             //setup translator 
@@ -1102,14 +1036,16 @@ namespace EM.Entities.Repositories
         private SaveResult UpdateCompanyBrokerSetting(CompanyBrokerSettings companyBrokerSettings, int userId)
         {
             var commissionBasisPerShareString = new ExerciseEnumTranslator().TranslateCommissionBasis(CommissionBasis.PerShare);
-            var result                        = new SaveResult();
+            var result = new SaveResult();
 
             //TODO(Dheeraj): Add validations
             if (companyBrokerSettings.CompanyBrokerTierSchedules.Any()) {
                 decimal previousTierUbound = 0;
                 foreach (CompanyBrokerTierSchedule tier in companyBrokerSettings.CompanyBrokerTierSchedules) {
-                    if (companyBrokerSettings.CommissionBasis == commissionBasisPerShareString && !(tier.TierLBound % 1 == 0) || !(tier.TierUBound % 1 == 0)) {
-                        result.Errors.Add("Please correct the tier range. Range values should be whole numbers only for shared based tiers.");
+                    if (companyBrokerSettings.CommissionBasis == commissionBasisPerShareString && !(tier.TierLBound % 1 == 0) ||
+                        !(tier.TierUBound % 1 == 0)) {
+                        result.Errors.Add(
+                            "Please correct the tier range. Range values should be whole numbers only for shared based tiers.");
                     }
 
                     if (tier.Cost == null) {
@@ -1140,21 +1076,23 @@ namespace EM.Entities.Repositories
             }
 
             var commissionTierTypeString = new TierScheduleTypeEnumTranslator().TranslateTierScheduleType(TierScheduleType.Commission);
-            var tierScheduleType         = context.EMS_TIER_SCHEDULE_TYPES.FirstOrDefault(t => t.TIERTYPECODE == commissionTierTypeString);
-            var tierTypeId               = tierScheduleType?.TIERTYPEID.ToInt() ?? 0;
+            var tierScheduleType = context.EMS_TIER_SCHEDULE_TYPES.FirstOrDefault(t => t.TIERTYPECODE == commissionTierTypeString);
+            var tierTypeId = tierScheduleType?.TIERTYPEID.ToInt() ?? 0;
 
-            using (var trans = context.Database.BeginTransaction())
-            {
+            using (var trans = context.Database.BeginTransaction()) {
                 EMS_COMPANY_BROKER entity = context.EMS_COMPANY_BROKERS
                     .FirstOrDefault(x => x.BROKERID == companyBrokerSettings.BrokerId &&
                                          x.COMPANYID == companyBrokerSettings.CompanyId);
 
                 if (entity == null) {
-                    Log.Error("No company Broker Found for companyId:" + companyBrokerSettings.CompanyId + " brokerId: " + companyBrokerSettings.BrokerId);
+                    Log.Error("No company Broker Found for companyId:" + companyBrokerSettings.CompanyId + " brokerId: " +
+                              companyBrokerSettings.BrokerId);
                     throw new Exception();
                 }
 
-                entity.COMMISSIONBASIS = string.IsNullOrEmpty(companyBrokerSettings.CommissionBasis) ? "A" : companyBrokerSettings.CommissionBasis;
+                entity.COMMISSIONBASIS = string.IsNullOrEmpty(companyBrokerSettings.CommissionBasis)
+                    ? "A"
+                    : companyBrokerSettings.CommissionBasis;
 
                 entity.MINIMUMCOMMISSIONAMOUNT = companyBrokerSettings.MinimumCommissionAmount;
                 entity.MAXIMUMCOMMISSIONAMOUNT = companyBrokerSettings.MaximumCommissionAmount;
@@ -1165,13 +1103,11 @@ namespace EM.Entities.Repositories
                 var existingTier = context.EMS_COMPANY_BROKER_TIERS.FirstOrDefault(t => t.COMPANYBROKERID == entity.COMPANYBROKERID);
 
                 //Remove all tiers first
-                if (existingTier != null)
-                {
+                if (existingTier != null) {
                     var existingTierSchedules = context.EMS_TIER_SCHEDULES.Where(t => t.TIERSCHEDULEID == existingTier.TIERSCHEDULEID);
                     context.EMS_TIER_SCHEDULES.RemoveRange(existingTierSchedules);
 
-                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules)
-                    {
+                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules) {
                         var EmsTierScheduleEntity = new EMS_TIER_SCHEDULE()
                                                     {
                                                         TIERSCHEDULEID = existingTier.TIERSCHEDULEID,
@@ -1183,8 +1119,7 @@ namespace EM.Entities.Repositories
                         context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
                     }
 
-                    if (companyBrokerSettings.CompanyBrokerTierSchedules.Any())
-                    {
+                    if (companyBrokerSettings.CompanyBrokerTierSchedules.Any()) {
                         var EmsTierScheduleLastEntity = new EMS_TIER_SCHEDULE()
                                                         {
                                                             TIERSCHEDULEID = existingTier.TIERSCHEDULEID,
@@ -1196,14 +1131,11 @@ namespace EM.Entities.Repositories
                         context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleLastEntity);
                     }
 
-                    if (EntityAddedOrHasChanges(existingTier))
-                    {
+                    if (EntityAddedOrHasChanges(existingTier)) {
                         entity.LASTMODDATETIME = DateTime.Now;
                         entity.LASTMODUSERID = userId;
                     }
-                }
-                else if (existingTier == null && companyBrokerSettings.CompanyBrokerTierSchedules.Any())
-                {
+                } else if (existingTier == null && companyBrokerSettings.CompanyBrokerTierSchedules.Any()) {
                     var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_TIER_SCHEDULE.NEXTVAL FROM DUAL").First();
                     var companyBrokerTierEntity = new EMS_COMPANY_BROKER_TIER()
                                                   {
@@ -1215,8 +1147,7 @@ namespace EM.Entities.Repositories
                                                   };
                     context.EMS_COMPANY_BROKER_TIERS.Add(companyBrokerTierEntity);
 
-                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules)
-                    {
+                    foreach (var tierSchedule in companyBrokerSettings.CompanyBrokerTierSchedules) {
                         var EmsTierScheduleEntity = new EMS_TIER_SCHEDULE()
                                                     {
                                                         TIERSCHEDULEID = key,
@@ -1228,15 +1159,12 @@ namespace EM.Entities.Repositories
                         context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
                     }
                 }
-                try
-                {
+                try {
                     // saves for methods called, those with lastmoddatetime updated in method
                     context.SaveChanges();
                     trans.Commit();
                     result.CreatedIds.Add(entity.COMPANYID.ToInt());
-                }
-                catch (Exception ex)
-                {
+                } catch (Exception ex) {
                     Log.Error("Failed to save company", ex);
                     result.Errors.Add("Database error during save operation");
 
