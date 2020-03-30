@@ -1161,22 +1161,28 @@ namespace EM.Entities.Repositories
                 {
                     trx.EMPLOYEETRANSACTIONID,
                     trx.ESPP_PURCHASE.PURCHASEDATE,
-                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.DISCOUNTRATE,
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.QUALIFIED423PLAN,
                     trx.ESPP_PURCHASE_PERIOD.PERIODBEGINDATE,
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE,
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.GRANTDATEDEF,
-                    // Ordinary Income data
-                    trx.ESPP_PURCHASE.FMVONPURCHDATE,
-                    trx.PURCHASEPRICE,
                     EnrollmentDate = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
                         .Where(ee => ee.ENROLLMENTSTATUS == "Y" && ee.EQUITYHOLDERID == trx.EQUITYHOLDERID)
                         .Select(ee => ee.GRANTDATE)
                         .FirstOrDefault(),
+                    // Ordinary Income data
+                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.PRICEBASISCODE,
+                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.DISCOUNTRATE,
                     FmvAtGrant = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
                         .Where(ee => ee.ENROLLMENTSTATUS == "Y" && ee.EQUITYHOLDERID == trx.EQUITYHOLDERID)
                         .Select(ee => ee.FMVATGRANT)
-                        .FirstOrDefault()
+                        .FirstOrDefault(),
+                    PurchaseDateFmv = trx.ESPP_PURCHASE_PERIOD.PURCHASEDATE.HasValue &&
+                        trx.ESPP_PURCHASE_PERIOD.PURCHASEDATE.Value <= DateTime.Now ?
+                            OracleFunctions.F_WRAP_GET_MARKET_PRICE(
+                            trx.ESPP_PURCHASE_PERIOD.PURCHASEDATE.Value,
+                            trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPPPLANID.Value,
+                            "PURCHASEDATE",
+                            1) : 0
                 });
 
             var grantQry = context.BS__EMS_STOCK_OPTION_EXERCISES
@@ -1323,8 +1329,7 @@ namespace EM.Entities.Repositories
                         FmvExercise = trx.GrantData?.MARKETPRICE,
                         GrantPrice = trx.GrantData?.GRANTPRICE,
                         GrantType = grantType,
-                        FmvOnPurchaseDate = trx.EsppData?.FMVONPURCHDATE,
-                        PurchasePrice = trx.EsppData?.PURCHASEPRICE,
+                        PurchaseDateFmv = trx.EsppData?.PurchaseDateFmv,
                         Qualified423Plan = trx.EsppData?.QUALIFIED423PLAN,
                         EsppGrantDefinition = esppGrantDef,
                         OfferingPeriodBeginDate = trx.EsppData?.OFFERINGBEGINDATE,
@@ -1332,7 +1337,8 @@ namespace EM.Entities.Repositories
                         EnrollmentDate = trx.EsppData?.EnrollmentDate,
                         FmvAtGrant = trx.EsppData?.FmvAtGrant,
                         PurchaseDate = trx.EsppData?.PURCHASEDATE,
-                        DiscountRate = trx.EsppData?.DISCOUNTRATE
+                        DiscountRate = trx.EsppData?.DISCOUNTRATE,
+                        PriceBasis = _esppEnumTranslator.TranslatePlanPurchasePriceBasis(trx.EsppData.PRICEBASISCODE)
                     };
                     ProcessLongShareSaleDispositions(saleInfo);
                 }
@@ -4298,7 +4304,20 @@ namespace EM.Entities.Repositories
             switch (qualifiedLotSourceType)
             {
                 case "espp":
-                    totalIncome = CalculateEsppDispositionOrdinaryIncome(sale.FmvOnPurchaseDate, sale.PurchasePrice, sale.Transaction.SHARESFILLED, sale.Transaction.SALEPRICE, sale.FmvAtGrant, isQualifiedDisposition);
+                    decimal discountRate = sale.DiscountRate.GetValueOrDefault() / 100;
+                    decimal purchasePrice = GetEsppPurchasePrice(
+                        sale.FmvAtGrant.GetValueOrDefault(),
+                        sale.PurchaseDateFmv.GetValueOrDefault(),
+                        discountRate,
+                        sale.PriceBasis);
+                    totalIncome = CalculateEsppDispositionOrdinaryIncome(
+                        purchasePrice,
+                        sale.Transaction.SHARESFILLED.GetValueOrDefault(),
+                        sale.FmvAtGrant.GetValueOrDefault(),
+                        sale.PurchaseDateFmv.GetValueOrDefault(),
+                        sale.Transaction.SALEPRICE.GetValueOrDefault(),
+                        discountRate,
+                        isQualifiedDisposition);
                     var newEsppDD = new ESPPDisposition
                     {
                         Id = 0,
@@ -4320,12 +4339,12 @@ namespace EM.Entities.Repositories
                                 OrdinaryIncome = totalIncome,
                                 LotShares = sale.Transaction.SHARESFILLED,
                                 Qualified423Plan = sale.Qualified423Plan,
-                                PurchasePrice = sale.PurchasePrice,
-                                PurchaseDateFMV = sale.FmvOnPurchaseDate,
+                                PurchasePrice = purchasePrice,
+                                PurchaseDateFMV = sale.PurchaseDateFmv,
                                 GrantDateFMV = sale.FmvAtGrant,
                                 EnrollmentGrantDate = sale.EnrollmentDate,
                                 PurchaseDate = sale.PurchaseDate.Value,
-                                DiscountRate = sale.DiscountRate                                
+                                DiscountRate = sale.DiscountRate
                             }
                         },
                         TotalLotShares = sale.Transaction.SHARESFILLED.GetValueOrDefault(),
@@ -4367,24 +4386,50 @@ namespace EM.Entities.Repositories
             }
         }
 
+        public virtual decimal GetEsppPurchasePrice(decimal fmvAtGrant, decimal purchaseDateFmv, decimal discountRate, ESPPPurchasePriceBasis priceBasis)
+        {
+            decimal purchasePrice = 0;
+            switch (priceBasis)
+            {
+                case ESPPPurchasePriceBasis.LowerOfGrantDateFMVorPurchaseDateFMV:
+                    purchasePrice = Math.Min(fmvAtGrant, purchaseDateFmv) * (1 - discountRate);
+                    break;
+                case ESPPPurchasePriceBasis.PurchaseDateFMV:
+                    purchasePrice = purchaseDateFmv * (1 - discountRate);
+                    break;
+                case ESPPPurchasePriceBasis.BeginningOfOfferingPeriodFMV:
+                    purchasePrice = fmvAtGrant * (1 - discountRate);
+                    break;
+            }
+            return purchasePrice;
+        }
+
         /// <summary>
-        /// (market price on purchase date - actual price paid) * shares sold
+        /// Calculate ordinary income for ESPP disposition
         /// </summary>
         /// <param name="mktPriceOnPurchaseDate"></param>
         /// <param name="purchasePrice"></param>
         /// <param name="sharesSold"></param>
         /// <returns></returns>
-        public virtual decimal CalculateEsppDispositionOrdinaryIncome(decimal? mktPriceOnPurchaseDate, decimal? purchasePrice, decimal? sharesSold, decimal? salePrice, decimal? fmvAtGrant, bool isQualifiedDisposition)
+        public virtual decimal CalculateEsppDispositionOrdinaryIncome(
+            decimal purchasePrice,
+            decimal sharesSold,
+            decimal grantDateFmv,
+            decimal purchaseDateFmv,
+            decimal salePrice,
+            decimal discountRate,
+            bool isQualifiedDisposition)
         {
             decimal income;
             if (isQualifiedDisposition)
             {
-                income = Math.Min(((fmvAtGrant.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()),
-                                  ((salePrice.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()));
+                income = Math.Min(
+                    grantDateFmv * (1-discountRate) * sharesSold,
+                    (salePrice - purchasePrice) * sharesSold);
             }
             else
             {
-                income = (mktPriceOnPurchaseDate.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault();
+                income = (purchaseDateFmv - purchasePrice) * sharesSold;
             }
 
             return Math.Max(0, income);
@@ -4470,14 +4515,14 @@ namespace EM.Entities.Repositories
             public decimal? GrantPrice { get; set; }
 
             public string Qualified423Plan { get; set; }
-            public decimal? FmvOnPurchaseDate { get; set; }
-            public decimal? PurchasePrice { get; set; }
             public DateTime? PurchasePeriodBeginDate { get; set; }
             public DateTime? OfferingPeriodBeginDate { get; set; }
             public DateTime? EnrollmentDate { get; set; }
             public decimal? FmvAtGrant { get; set; }
+            public decimal? PurchaseDateFmv { get; set; }
             public DateTime? PurchaseDate { get; set; }
             public decimal? DiscountRate { get; set; }
+            public ESPPPurchasePriceBasis PriceBasis { get; set; }
             public ESPPPlanGrantDateDefinition? EsppGrantDefinition { get; set; }
 
             public bool IsQualified423Plan()
