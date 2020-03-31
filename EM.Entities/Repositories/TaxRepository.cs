@@ -20,9 +20,9 @@ namespace EM.Entities.Repositories
     public class TaxRepository : SessionInfoRepository, ITaxRepository
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-        private readonly ILongSharesQuery lsQuery;
+        private readonly ILongSharesQueryFactory lsQuery;
 
-        public TaxRepository(IOracleContext dbContext, ILongSharesQuery lsQuery) : base(dbContext)
+        public TaxRepository(IOracleContext dbContext, ILongSharesQueryFactory lsQuery) : base(dbContext)
         {
             this.lsQuery = lsQuery;
         }
@@ -406,7 +406,7 @@ namespace EM.Entities.Repositories
 
         public List<TaxableEvent> GetTaxEventsByAward(int companyId, int awardId)
         {
-            var lotsQry = lsQuery.GetActiveLotsQuery(LotSource.RSRelease);
+            var lotsQry = lsQuery.GetActiveLotsQueryUntracked(LotSource.RSRelease);
             var entities = context.EMS_RS_TAXABLE_EVENTS
                 .Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId)
                 .LeftJoin(

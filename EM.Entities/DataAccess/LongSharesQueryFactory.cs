@@ -11,18 +11,18 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.DataAccess
 {
-    public class LongSharesQuery : ILongSharesQuery
+    public class LongSharesQueryFactory : ILongSharesQueryFactory
     {
         private readonly IOracleContext context;
         private readonly LongSharesEnumTranslator lsEnumTranslator;
 
-        public LongSharesQuery(IOracleContext context, LongSharesEnumTranslator lsEnumTranslator)
+        public LongSharesQueryFactory(IOracleContext context, LongSharesEnumTranslator lsEnumTranslator)
         {
             this.context = context;
             this.lsEnumTranslator = lsEnumTranslator;
         }
 
-        public IQueryable<EMS_LONG_SHARES_LOT> GetActiveLotsQuery(LotSource lotSourceCode)
+        public IQueryable<EMS_LONG_SHARES_LOT> GetActiveLotsQueryUntracked(LotSource lotSourceCode)
         {
             var activeLotStatuses = new[] { LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive }
                 .Select(s => lsEnumTranslator.TranslateLotStatus(s).ToUpper())

@@ -8,8 +8,8 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.DataAccess.Interfaces
 {
-    public interface ILongSharesQuery
+    public interface ILongSharesQueryFactory
     {
-        IQueryable<EMS_LONG_SHARES_LOT> GetActiveLotsQuery(LotSource lotSourceCode);
+        IQueryable<EMS_LONG_SHARES_LOT> GetActiveLotsQueryUntracked(LotSource lotSourceCode);
     }
 }

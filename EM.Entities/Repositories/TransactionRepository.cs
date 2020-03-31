@@ -44,11 +44,11 @@ namespace EM.Entities.Repositories
         private readonly ISecuritiesRepository _securityRepo;
         private readonly IBrokerRepository _brokerRepo;
         private readonly ISeedCapitalRepository _seedCapRepo;
-        private readonly ILongSharesQuery _longSharesQuery;
+        private readonly ILongSharesQueryFactory _longSharesQuery;
 
         public TransactionRepository(IOracleContext databaseContext, IAwardRepository awardRepo, ITaxRepository taxRepo,
             IEquityHolderRepository equityHolderRepo, ISecuritiesRepository securityRepo, IBrokerRepository brokerRepo,
-            ISeedCapitalRepository seedCapRepo, ILongSharesQuery longSharesQuery)
+            ISeedCapitalRepository seedCapRepo, ILongSharesQueryFactory longSharesQuery)
             : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -167,7 +167,7 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildRSEventFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
             }
-            var lotsQry = _longSharesQuery.GetActiveLotsQuery(BusinessLogic.LongShares.Enums.LotSource.RSRelease);
+            var lotsQry = _longSharesQuery.GetActiveLotsQueryUntracked(BusinessLogic.LongShares.Enums.LotSource.RSRelease);
             var entities = context.EMS_RS_TAXABLE_EVENTS.AsExpandable()
                 .Where(predicate)
                 .LeftJoin(
@@ -214,7 +214,7 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildExerciseFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
             }
-            var lotsQry = _longSharesQuery.GetActiveLotsQuery(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
+            var lotsQry = _longSharesQuery.GetActiveLotsQueryUntracked(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
             var entities = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable()
                 .Where(predicate)
                 .LeftJoin(
@@ -2203,7 +2203,7 @@ namespace EM.Entities.Repositories
             Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, bool>> predicate, int? grantId = null,
             int? exerciseId = null, string sortColumn = "Id", bool sortDescending = false)
         {
-            var lotQry = _longSharesQuery.GetActiveLotsQuery(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
+            var lotQry = _longSharesQuery.GetActiveLotsQueryUntracked(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
 
             var entities = context.BS__EMS_STOCK_OPTION_EXERCISES
                 .AsExpandable()
