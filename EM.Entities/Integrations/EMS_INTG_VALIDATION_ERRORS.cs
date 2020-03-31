@@ -17,7 +17,7 @@ namespace EM.Entities.Integrations
 
         public DateTime? TIMESTAMP { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string ERRORTEXT { get; set; }
 
         [StringLength(100)]

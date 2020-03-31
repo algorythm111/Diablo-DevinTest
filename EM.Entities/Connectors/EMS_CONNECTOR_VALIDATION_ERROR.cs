@@ -23,7 +23,7 @@ namespace EM.Entities.Connectors
         [StringLength(100)]
         public string KEYVALUE { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string MESSAGE { get; set; }
 
         [StringLength(20)]

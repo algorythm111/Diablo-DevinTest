@@ -21,7 +21,7 @@ namespace EM.Entities.Users
         [StringLength(100)]
         public string DATAKEY { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string DATAVALUE { get; set; }
 
         [Key]

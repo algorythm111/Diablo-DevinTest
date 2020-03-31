@@ -57,7 +57,7 @@ namespace EM.Entities.Exercises
         [StringLength(25)]
         public string BROKERSTATUS { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string STATUSMESSAGE { get; set; }
 
         public decimal? BROKERID { get; set; }

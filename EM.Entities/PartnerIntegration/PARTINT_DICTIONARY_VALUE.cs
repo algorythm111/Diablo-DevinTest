@@ -12,7 +12,7 @@ namespace EM.Entities.PartnerIntegration
         [Key, ForeignKey("PARTINT_DICTIONARY_KEY")]
         public decimal PARTINTDICTIONARYKEYID { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string VALUE { get; set; }
 
         public DateTime LASTMODIFIEDDATE { get; set; }

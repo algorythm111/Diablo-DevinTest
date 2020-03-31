@@ -14,7 +14,7 @@ namespace EM.Entities.Workflow
 
         public decimal USERSCHEDULEID { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string ERRORMSG { get; set; }
 
         [StringLength(100)]

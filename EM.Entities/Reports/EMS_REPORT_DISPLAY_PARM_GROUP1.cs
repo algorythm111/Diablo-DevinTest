@@ -29,16 +29,16 @@ namespace EM.Entities.Reports
         [StringLength(400)]
         public string TXTBOXTYPE { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string ITEMS { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string KEYS { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string SQL { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string STOREDPROCEDURE { get; set; }
 
         [StringLength(1)]
@@ -85,10 +85,10 @@ namespace EM.Entities.Reports
         [StringLength(400)]
         public string DDBOXPARENTID { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string SELECTEDVALUESQL { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string FILTERVISIBLESP { get; set; }
 
         public virtual EMS_REPORT EMS_REPORT { get; set; }

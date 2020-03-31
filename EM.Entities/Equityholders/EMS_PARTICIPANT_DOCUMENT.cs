@@ -28,7 +28,7 @@ namespace EM.Entities.Equityholders
         [StringLength(200)]
         public string DOCTITLE { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string DESCR { get; set; }
 
         [StringLength(300)]

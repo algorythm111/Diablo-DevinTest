@@ -15,7 +15,7 @@ namespace EM.Entities.Connectors
         [StringLength(256)]
         public string KEY { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string VALUE { get; set; }
 
         public decimal? LASTMODUSERID { get; set; }

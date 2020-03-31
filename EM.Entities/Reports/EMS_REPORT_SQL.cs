@@ -17,7 +17,7 @@ namespace EM.Entities.Reports
         public decimal SEQUENCENBR { get; set; }
 
         [Required]
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string SQLSEGMENT { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }

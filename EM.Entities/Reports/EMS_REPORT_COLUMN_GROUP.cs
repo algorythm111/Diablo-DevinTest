@@ -21,7 +21,7 @@ namespace EM.Entities.Reports
         public string GROUPNAME { get; set; }
 
         [Required]
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string COLUMNLIST { get; set; }
 
         public virtual ICollection<EMS_REPORT_ROLE_VISIBILITY> EMS_REPORT_ROLE_VISIBILITY { get; set; }

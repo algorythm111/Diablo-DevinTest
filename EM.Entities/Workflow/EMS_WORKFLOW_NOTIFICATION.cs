@@ -26,7 +26,7 @@ namespace EM.Entities.Workflow
         public string SUBJECT { get; set; }
 
         [Required]
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string MESSAGE { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }

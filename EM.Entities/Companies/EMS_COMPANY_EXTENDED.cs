@@ -34,7 +34,7 @@ namespace EM.Entities.Companies
 
         public decimal? TRANSFERAPPROVALUSERID { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string EMPEXERCISEMESSAGE { get; set; }
 
         [StringLength(1)]
@@ -58,13 +58,13 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string SHOWESPPWIZARD { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string ESPP_INITIAL_ENR_ELECTION_MSG { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string ESPP_CHANGE_ELECTION_MSG { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string ESPP_DECLINE_ELECTION_MSG { get; set; }
 
         [StringLength(1)]
@@ -200,7 +200,7 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_ENBL_EXER_MULTI_PENDING { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string PPT_LABELS { get; set; }
 
         [StringLength(1)]
@@ -742,10 +742,10 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string PPT_EC_HDESTPROCEED { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string SIGNATUREAGREEMENTTEXT { get; set; }
 
-        [StringLength(2000)]
+        [StringLength(4000)]
         public string PPT_DECIMALIZATION { get; set; }
 
         [StringLength(1)]
