@@ -3,8 +3,8 @@
 
     angular.module("settings.company").controller("settingsCompanyHeaderController", headerControlFunction);
 
-    headerControlFunction.$inject = ["companySvc", "acctProfileSvc", "$scope", "uiAlertsService", "$confirm", "$localStorage", "profileState"];
-    function headerControlFunction(companySvc, acctProfileSvc, $scope, uiAlertsService, $confirm, $localStorage, profileState) {
+    headerControlFunction.$inject = ["companySvc", "acctProfileSvc", "$scope", "uiAlertsService", "$confirm", "$localStorage", "profileState", "roleEnum"];
+    function headerControlFunction(companySvc, acctProfileSvc, $scope, uiAlertsService, $confirm, $localStorage, profileState, roleEnum) {
 
         var me = this;
         //me.hkSvc = hotKeyService;
@@ -29,6 +29,15 @@
 
         me.closeAlert = function (index) {
             uiAlertsService.closeAlert(index);
+        };
+
+        me.displayConfigurePptTab = function() {
+            return this.accessibleMenus.indexOf("SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL") > 0 &&
+                !this.isNewAdvisorRole();
+        };
+
+        me.isNewAdvisorRole = function() {
+            return this.localStorage.roleId === roleEnum.NewAdvisor;
         };
 
         //me.isNewCompany = isNewCompany(me.companySvc.companyId);
