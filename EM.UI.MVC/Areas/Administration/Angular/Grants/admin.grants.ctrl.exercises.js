@@ -4,9 +4,9 @@
 
     angular.module('admin.grants').controller('adminGrantsExercisesController', controllerFn);
 
-    controllerFn.$inject = ["grantService", "$scope", "$window", "$q", "uiAlertsService", "$confirm", "$localStorage"];
+    controllerFn.$inject = ["grantService", "$scope", "$window", "$q", "uiAlertsService", "$confirm", "$localStorage", "uiMessageProvider"];
 
-    function controllerFn(grantService, $scope, $window, $q, uiAlertsService, $confirm, $localStorage) {
+    function controllerFn(grantService, $scope, $window, $q, uiAlertsService, $confirm, $localStorage, uiMessageProvider) {
 
         var vm = this;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
@@ -54,9 +54,35 @@
             $window.open(url, '_self');
         };
 
+        vm.isLongSharesEnabled = function () {
+            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
+                $localStorage.userProfileLocal.enableLongShares;
+        };
+
         vm.deleteExercise = function () {
             uiAlertsService.clearAlerts();
-            $confirm({ text: 'Deleting exercise(s). Continue?' }, { size: 'sm' }).then(function () {
+
+            var hasActiveLots = vm.selectedExercises
+                .filter(function (t) {
+                    return t.hasLongSharesLots === true;
+                })
+                .length > 0;
+
+            uiAlertsService.clearAlerts();
+            if (hasActiveLots) {
+                uiAlertsService.addNewAlert({
+                    type: 'warning',
+                    message: uiMessageProvider.ActiveLotsWarning
+                });
+                return;
+            }
+
+            var confirmMessage = 'Deleting exercise(s). Continue?';
+            if (vm.isLongSharesEnabled()) {
+                confirmMessage = 'Deleting exercise(s). Long Share lots associated with this transaction will also be deleted. Continue?';
+            }
+
+            $confirm({ text: confirmMessage }, { size: 'sm' }).then(function () {
                 vm.isInitialized = false;
 
                 var alert = {};

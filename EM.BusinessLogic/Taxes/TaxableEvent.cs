@@ -25,6 +25,7 @@ namespace EM.BusinessLogic.Taxes
         public decimal ResidualCashPaid { get; set; }
         //public ShareElectionMethod ShareElectionMethod { get; set; }
         public TaxPaymentMethod TaxPaymentMethod { get; set; }
+        public bool HasLongSharesLots { get; set; }
 
         public ValidationResult Validate()
         {

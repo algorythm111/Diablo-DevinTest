@@ -216,6 +216,7 @@ namespace EM.Tests
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
             container.Register<ESPPEnumTranslator, ESPPEnumTranslator>(Lifestyle.Scoped);
+            container.Register<ILongSharesQuery, LongSharesQuery>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));
