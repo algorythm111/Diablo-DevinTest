@@ -39,16 +39,14 @@
             { field: 'straightLineExpensingMethod', displayName: 'STRAIGHT LINE EXPENSING METHOD', visible: false },
             { field: 'calculateVolatilityDynamically', displayName: 'CALCULATE VOLATILITY DYNAMICALLY', visible: false },
             { field: 'volatilityLookbackYears ', displayName: 'VOLATILITY LOOKBACK YEARS', type: 'number', visible: false },
-            { field: 'calculateSharesGrantedFromSalary ', displayName: 'CALC SHARES GRANTED FROM SALARY', visible: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', type: 'number' },
-            { field: 'ruleForSharesGrantedFromSalary ', displayName: 'RULE FOR SHARES CALC FROM SALARY', visible: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', type: 'number' },
             { field: 'companyPlanId', displayName: 'COMPANY PLAN ID', visible: false },
             { field: 'computeFairValueForPerformanceAwardsAsOf ', displayName: 'COMPUTE FAIR VALUE PERF AWARDS AS OF', visible: false },
             { field: 'amortizeExpenseAsOf', displayName: 'AMORTIZE EXPENSE AS OF', visible: false },
             { field: 'approvedByShareholders', displayName: 'APPROVED BY SHAREHOLDERS', visible: false },
             { field: 'grantDateMarketPriceType', displayName: 'GRANT DATE MARKET PRICE TYPE', visible: false },
             { field: 'defaultGrantActionSetup', displayName: 'DEFAULT GRANT ACTION SETUP', visible: false },
-            { field: 'participateInEarnings', displayName: 'PARTICIPATE IN EARNINGS', visible: false }
-
+            { field: 'participateInEarnings', displayName: 'PARTICIPATE IN EARNINGS', visible: false },
+            { field: 'sharePrecision', displayName: 'SHARE PRESISION', visible: false }
         ];
 
         // functions MUST appear above the action list due to hoisting issues
