@@ -46,7 +46,7 @@
             { field: 'grantDateMarketPriceType', displayName: 'GRANT DATE MARKET PRICE TYPE', visible: false },
             { field: 'defaultGrantActionSetup', displayName: 'DEFAULT GRANT ACTION SETUP', visible: false },
             { field: 'participateInEarnings', displayName: 'PARTICIPATE IN EARNINGS', visible: false },
-            { field: 'sharePrecision', displayName: 'SHARE PRESISION', visible: false }
+            { field: 'sharePrecision', displayName: 'SHARE PRECISION', visible: false }
         ];
 
         // functions MUST appear above the action list due to hoisting issues
