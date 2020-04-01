@@ -52,7 +52,7 @@
                     }
             },
             onEnter: function() {
-                currentContext.set('SETTINGS.UTILITIES.LOOKUPTABLES.DETAIL');
+                currentContext.set('SETTINGS.UTILITIES.LOOKUPTABLES.DETAILS');
             }
         });
 
