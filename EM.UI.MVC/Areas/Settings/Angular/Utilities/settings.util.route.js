@@ -178,6 +178,9 @@
                         '/EM/Areas/Settings/Angular/Utilities/PerformanceCycles/settings.util.tmpl.newPerfcycle.html',
                     controller: 'settingsNewPerformanceCycleController as ctrl'
                 }
+            },
+            onEnter: function() {
+                currentContext.set('SETTINGS.UTILITIES.PERFORMANCECYCLES.DETAILS');
             }
         });
 
