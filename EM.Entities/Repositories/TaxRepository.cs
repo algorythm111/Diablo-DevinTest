@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
@@ -18,9 +20,11 @@ namespace EM.Entities.Repositories
     public class TaxRepository : SessionInfoRepository, ITaxRepository
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly ILongSharesQueryFactory lsQuery;
 
-        public TaxRepository(IOracleContext dbContext) : base(dbContext)
+        public TaxRepository(IOracleContext dbContext, ILongSharesQueryFactory lsQuery) : base(dbContext)
         {
+            this.lsQuery = lsQuery;
         }
         public List<TaxItem> GetTaxItems(int companyId)
         {
@@ -402,44 +406,52 @@ namespace EM.Entities.Repositories
 
         public List<TaxableEvent> GetTaxEventsByAward(int companyId, int awardId)
         {
-            var entities =
-                context.EMS_RS_TAXABLE_EVENTS.Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId)
-                    .Select(x => new
+            var lotsQry = lsQuery.GetActiveLotsQueryUntracked(LotSource.RSRelease);
+            var entities = context.EMS_RS_TAXABLE_EVENTS
+                .Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId)
+                .LeftJoin(
+                    lotsQry,
+                    e => e.RSTAXABLEEVENTID,
+                    l => l.RSTAXABLEEVENTID,
+                    (e, l) => new
                     {
                         EventCodeTranslated = "",
-                        Id = x.RSTAXABLEEVENTID,
-                        EventCode = x.RSTAXEVENTTYPECODE,
-                        ProcessDate = x.EVENTDATE,
-                        SchedDate = x.EVENTSCHEDULEDDATE,
-                        x.SHARESTAXED,
-                        x.DESHARESTAXED,
-                        x.MARKETPRICEATTAXABLEEVENT,
-                        x.TRADEPRICE,
-                        PurchPrice = x.EMS_RS_AWARD.PURCHASEPRICE,
-                        x.SHARESWITHHELDFORTAXES,
+                        Id = e.RSTAXABLEEVENTID,
+                        EventCode = e.RSTAXEVENTTYPECODE,
+                        ProcessDate = e.EVENTDATE,
+                        SchedDate = e.EVENTSCHEDULEDDATE,
+                        e.SHARESTAXED,
+                        e.DESHARESTAXED,
+                        e.MARKETPRICEATTAXABLEEVENT,
+                        e.TRADEPRICE,
+                        PurchPrice = e.EMS_RS_AWARD.PURCHASEPRICE,
+                        e.SHARESWITHHELDFORTAXES,
                         TaxableComp =
-                            OracleFunctions.F_EMS_TRANSACTION_TAXABLE_GAIN(x.RSAWARDID.Value,
-                                OracleFunctions.F_EMS_GET_TRX_TYPE_RS(x.RSTAXABLEEVENTID),
-                                x.SHARESTAXED + x.DESHARESTAXED, null, null, x.EVENTDATE, null,
-                                x.MARKETPRICEATTAXABLEEVENT, null, null, null, 0, x.RSTAXABLEEVENTID),
+                            OracleFunctions.F_EMS_TRANSACTION_TAXABLE_GAIN(e.RSAWARDID.Value,
+                                OracleFunctions.F_EMS_GET_TRX_TYPE_RS(e.RSTAXABLEEVENTID),
+                                e.SHARESTAXED + e.DESHARESTAXED, null, null, e.EVENTDATE, null,
+                                e.MARKETPRICEATTAXABLEEVENT, null, null, null, 0, e.RSTAXABLEEVENTID),
                         TaxAmount =
-                            OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(x.RSTAXABLEEVENTID,
-                                x.RSTAXEVENTTYPECODE == "83b"
+                            OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(e.RSTAXABLEEVENTID,
+                                e.RSTAXEVENTTYPECODE == "83b"
                                     ? "83bElection"
-                                    : x.RSTAXEVENTTYPECODE == "NV"
+                                    : e.RSTAXEVENTTYPECODE == "NV"
                                         ? "FullRSTax"
-                                        : x.RSTAXEVENTTYPECODE == "DV"
+                                        : e.RSTAXEVENTTYPECODE == "DV"
                                             ? "RSTaxAtDeferral"
-                                            : x.RSTAXEVENTTYPECODE == "DR"
+                                            : e.RSTAXEVENTTYPECODE == "DR"
                                                 ? "RSTaxAtRelease"
-                                                : x.RSTAXEVENTTYPECODE),
-                        x.ADDITIONALTAX,
-                        x.BROKERFEES,
-                        x.SHARESSOLD,
-                        x.RESIDUALCASHPAID,
-                        ShareElectionCode = x.SHPAYRESCODE,
-                        TaxPaymentCode = x.TAXPAYMENTMETHOD
-                    }).OrderBy(a=>a.ProcessDate).ThenBy(a=>a.SchedDate);
+                                                : e.RSTAXEVENTTYPECODE),
+                        e.ADDITIONALTAX,
+                        e.BROKERFEES,
+                        e.SHARESSOLD,
+                        e.RESIDUALCASHPAID,
+                        ShareElectionCode = e.SHPAYRESCODE,
+                        TaxPaymentCode = e.TAXPAYMENTMETHOD,
+                        HasLongSharesLots = l != null
+                    })
+                .OrderBy(a=>a.ProcessDate)
+                .ThenBy(a=>a.SchedDate);
 
             var taxTranslator = new TaxEnumTranslator();
             var taxEvents = new List<TaxableEvent>();
@@ -464,6 +476,7 @@ namespace EM.Entities.Repositories
                 taxEvent.ResidualCashPaid = entity.RESIDUALCASHPAID ?? 0;
                 //taxEvent.ShareElectionMethod = awardTranslator.TranslateShareElectionMethod(entity.ShareElectionCode);
                 taxEvent.TaxPaymentMethod = taxTranslator.TranslateTaxPaymentMethod(entity.TaxPaymentCode ?? string.Empty);
+                taxEvent.HasLongSharesLots = entity.HasLongSharesLots;
                 taxEvents.Add(taxEvent);
             }
             return taxEvents;

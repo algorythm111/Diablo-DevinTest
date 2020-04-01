@@ -379,11 +379,5 @@
             var createLotPromise = gatewaySvc.createResourceWithParams("/em/api/longshares/lot", { equityholderId: equityHolderId, sourceId: sourceId, sourceEvent: sourceEvent });
             return createLotPromise.set().$promise;
         };
-
-        vm.hasActiveLots = function (equityHolderId, sourceId) {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/longshares/hasActiveLots',
-                { equityholderId: equityHolderId, sourceId: sourceId });
-            return resource.query().$promise;
-        };
     }
 })();
