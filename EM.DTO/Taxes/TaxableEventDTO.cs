@@ -22,5 +22,6 @@ namespace EM.DTO.Taxes
         public decimal ResidualCashPaid { get; set; }
         //public string ShareElectionMethod { get; set; } // enum
         public string TaxPaymentMethod { get; set; } // enum
+        public bool HasLongSharesLots { get; set; }
     }
 }
