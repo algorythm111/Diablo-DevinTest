@@ -136,6 +136,9 @@
                         }]
                     }
                 }
+            },
+            onEnter: function() {
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY.DETAILS');
             }
         });
     }

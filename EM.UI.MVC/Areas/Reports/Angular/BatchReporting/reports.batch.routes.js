@@ -35,6 +35,9 @@
                         }]
                     }
                 }
+            },
+            onEnter: function() {
+                currentContext.set('REPORTS.BATCHREPORTING.BATCHADMINISTRATION.DETAILS');
             }
         });       
 
