@@ -50,6 +50,9 @@
                             '/EM/Areas/Settings/Angular/Utilities/Lookups/settings.util.tmpl.lookkupdetails.html',
                         controller: 'settingsLookupDetailsController as ctrl'
                     }
+            },
+            onEnter: function() {
+                currentContext.set('SETTINGS.UTILITIES.LOOKUPTABLES.DETAIL');
             }
         });
 

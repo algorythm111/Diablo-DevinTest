@@ -424,6 +424,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.longshares.html",
                     controller: "adminTransactionsLongSharesController as ctrl"
                 }
+            },
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.LONGSHARES");
             }
         });
 
@@ -434,6 +437,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.longsharesDetails.html",
                     controller: "adminTransactionsLongSharesDetailController as ctrl"
                 }
+            },
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.LONGSHARESDETAILS");
             }
         });
 
