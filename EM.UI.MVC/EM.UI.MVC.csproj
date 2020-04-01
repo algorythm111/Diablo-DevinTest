@@ -174,8 +174,8 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.js" />
-    <Content Include="Areas\AdminHeader\Angular\adminHeader.module.js" />
+    <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
+    <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
     <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.module.js" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.svc.docLibGateway.js" />
@@ -1095,7 +1095,7 @@
     <Content Include="Areas\DeveloperOperations\Content\developeroptions.css" />
     <Content Include="Areas\DeveloperOperations\Models\deleteme.txt" />
     <Content Include="Areas\DeveloperOperations\Views\TFSDashboard\Index.cshtml" />
-    <Content Include="Areas\Navigation\Angular\em.nav.module.js" />
+    <TypeScriptCompile Include="Areas\Navigation\Angular\em.nav.module.ts" />
     <Content Include="Areas\Navigation\Content\nav.css" />
     <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.ctrl.batchReportDetails.js" />
     <Content Include="Areas\Reports\Angular\BatchReporting\reports.batch.ctrl.batchReports.js" />
@@ -1501,11 +1501,11 @@
     <Content Include="Areas\DmTemplates\Angular\templates\Reports\_relatedFiles.html" />
     <Content Include="Areas\DmTemplates\Angular\templates\Reports\_reportDetails.html" />
     <Content Include="Areas\DmTemplates\Angular\templates\Reports\_reportDetailsBreadcrumbs.html" />
-    <Content Include="Areas\Home\Angular\home.ctrl.userMsgModalCtrl.js" />
-    <Content Include="Areas\Home\Angular\home.ctrl.alertModalCtrl.js" />
-    <Content Include="Areas\Home\Angular\home.ctrl.homeAlertCtrl.js" />
-    <Content Include="Areas\Home\Angular\home.module.js" />
-    <Content Include="Areas\Home\Angular\home.svc.homeAlertSvc.js" />
+    <TypeScriptCompile Include="Areas\Home\Angular\home.ctrl.userMsgModalCtrl.ts" />
+    <TypeScriptCompile Include="Areas\Home\Angular\home.ctrl.alertModalCtrl.ts" />
+    <TypeScriptCompile Include="Areas\Home\Angular\home.ctrl.homeAlertCtrl.ts" />
+    <TypeScriptCompile Include="Areas\Home\Angular\home.module.ts" />
+    <TypeScriptCompile Include="Areas\Home\Angular\home.svc.homeAlertSvc.ts" />
     <Content Include="Areas\Reports\Angular\reports.ctrl.all.js" />
     <Content Include="Areas\Reports\Angular\reports.ctrl.favorite.js" />
     <Content Include="Areas\Reports\Angular\reports.ctrl.launcher.js" />
@@ -1523,13 +1523,13 @@
     <Content Include="Areas\Reports\Content\QuickLook.png" />
     <Content Include="Areas\Reports\Content\reports.css" />
     <Content Include="Areas\Reports\Models\deleteme.txt" />
-    <Content Include="Areas\SessionProfile\Angular\sessionProfile.ctrl.profileCtrl.js" />
-    <Content Include="Areas\SessionProfile\Angular\sessionProfile.module.js" />
-    <Content Include="Areas\SessionProfile\Angular\sessionProfile.module.spec.js" />
-    <Content Include="Areas\SessionProfile\Angular\sessionProfile.route.js" />
-    <Content Include="Areas\SessionProfile\Angular\sessionProfile.svc.profileSvc.js" />
-    <Content Include="Areas\SessionProfile\Angular\sessionProfile.svc.profileGatewaySvc.js" />
-    <Content Include="Areas\SessionProfile\Angular\sessionProfile.svc.profileSvc.spec.js" />
+    <TypeScriptCompile Include="Areas\SessionProfile\Angular\sessionProfile.ctrl.profileCtrl.ts" />
+    <TypeScriptCompile Include="Areas\SessionProfile\Angular\sessionProfile.module.ts" />
+    <TypeScriptCompile Include="Areas\SessionProfile\Angular\sessionProfile.module.spec.ts" />
+    <TypeScriptCompile Include="Areas\SessionProfile\Angular\sessionProfile.route.ts" />
+    <TypeScriptCompile Include="Areas\SessionProfile\Angular\sessionProfile.svc.profileSvc.ts" />
+    <TypeScriptCompile Include="Areas\SessionProfile\Angular\sessionProfile.svc.profileGatewaySvc.ts" />
+    <TypeScriptCompile Include="Areas\SessionProfile\Angular\sessionProfile.svc.profileSvc.spec.ts" />
     <Content Include="Areas\SessionProfile\Angular\sessionProfile.tmpl.companySelection.html" />
     <Content Include="Areas\SessionProfile\Angular\sessionProfile.tmpl.proxyCompanySelection.html" />
     <Content Include="Areas\SessionProfile\Angular\sessionProfile.tmpl.proxyEquityholderSelection.html" />
@@ -1613,9 +1613,9 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.authshares.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.prices.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.general.html" />
-    <Content Include="Areas\StyleGuide\Angular\StyleGuide.ctrl.StyleGuideCtrl.js" />
-    <Content Include="Areas\StyleGuide\Angular\StyleGuide.module.js" />
-    <Content Include="Areas\StyleGuide\Angular\StyleGuide.route.js" />
+    <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.ctrl.StyleGuideCtrl.ts" />
+    <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.module.ts" />
+    <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.route.ts" />
     <Content Include="Areas\StyleGuide\Angular\StyleGuide.tmpl.main.html" />
     <Content Include="Content\assets\certent\announcement.png" />
     <Content Include="Content\assets\certent\exercise.png" />
@@ -2482,7 +2482,7 @@
     <Content Include="Content\newprimary.scss" />
     <Content Include="Areas\DmTemplates\Views\web.config" />
     <Content Include="Areas\AdminHeader\Views\web.config" />
-    <Content Include="Areas\AdminHeader\Angular\adminHeader.svc.menuDataSvc.js" />
+    <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.svc.menuDataSvc.ts" />
     <Content Include="Content\primary-mustbeless.css">
       <DependentUpon>primary-mustbeless.less</DependentUpon>
     </Content>

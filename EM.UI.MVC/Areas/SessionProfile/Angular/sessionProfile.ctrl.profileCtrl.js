@@ -1,7 +1,7 @@
-﻿(function () {
+"use strict";
+(function () {
     angular.module("sessionProfile")
-    .controller("profileCtrl", ctrlFn);
-    
+        .controller("profileCtrl", ctrlFn);
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["profileSvc", "$log"];
     function ctrlFn(profileSvc, $log) {
@@ -11,3 +11,4 @@
         profileSvc.initBasedOnState();
     }
 })();
+//# sourceMappingURL=sessionProfile.ctrl.profileCtrl.js.map

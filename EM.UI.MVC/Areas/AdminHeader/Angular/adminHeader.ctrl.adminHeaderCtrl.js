@@ -1,7 +1,7 @@
-﻿(function () {
+"use strict";
+(function () {
     angular.module("adminHeader")
-    .controller("adminHeaderCtrl", ctrlFn);
-    
+        .controller("adminHeaderCtrl", ctrlFn);
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["$log", 'menuDataSvc'];
     function ctrlFn($log, menuDataSvc) {
@@ -12,3 +12,4 @@
         });
     }
 })();
+//# sourceMappingURL=adminHeader.ctrl.adminHeaderCtrl.js.map

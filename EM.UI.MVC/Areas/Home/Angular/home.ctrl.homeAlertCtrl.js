@@ -1,6 +1,6 @@
-﻿(function() {
+"use strict";
+(function () {
     angular.module("home").controller("homeAlertCtrl", ctrlFn);
-
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["$uibModal", "homeAlertSvc"];
     function ctrlFn($uibModal, homeAlertSvc) {
@@ -8,9 +8,8 @@
         var data = document.getElementById("data-for-angular");
         var showAlerts = data.getAttribute("showalerts").toUpperCase() === "TRUE";
         var showUserMsgs = data.getAttribute("showusermsgs").toUpperCase() === "TRUE";
-
         if (showAlerts && (!homeAlertSvc.hasAckedCompanyError() && !homeAlertSvc.hasAckedEsppError())) {
-            (function() {
+            (function () {
                 me.alertModal = $uibModal.open({
                     animation: true,
                     controller: "alertModalCtrl as theAlertModalCtrl",
@@ -31,7 +30,6 @@
                 });
             })();
         }
-
-     }
-
+    }
 })();
+//# sourceMappingURL=home.ctrl.homeAlertCtrl.js.map

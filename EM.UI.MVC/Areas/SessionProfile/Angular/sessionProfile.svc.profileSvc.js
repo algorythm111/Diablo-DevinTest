@@ -1,22 +1,18 @@
-﻿
+"use strict";
 ///<reference path="~/Scripts/Angular/modules/account/account.module.js"/>
 ///<reference path="~/Scripts/Angular/modules/account/account.svc.accountSvc.js"/>
-
 ///<reference path="~/Areas/SessionProfile/Angular/sessionProfile.module.js"/>
 ///<reference path="~/Areas/SessionProfile/Angular/sessionProfile.svc.profileGatewaySvc.js"/>
-
 /*
 SessionProfile service: used to manage the requirements between the controller and the data gateway layer.
 */
 (function () {
     angular.module("sessionProfile")
-    .service("profileSvc", svcFn);
-
+        .service("profileSvc", svcFn);
     //Injection notation needed for proper minification
     svcFn.$inject = ["profileGatewaySvc", "$state", "$window", "accountSvc", "$sessionStorage", "$log", "$q", "$filter", 'menuDataSvc', 'profileState'];
     function svcFn(profileGatewaySvc, $state, $window, accountSvc, $sessionStorage, $log, $q, $filter, menuDataSvc, profileState) {
         var me = this;
-
         // Spinner setup
         me.spinner = {};
         me.spinner.role = { active: true };
@@ -24,25 +20,21 @@ SessionProfile service: used to manage the requirements between the controller a
         me.spinner.proxyCompany = { active: true };
         me.spinner.proxyEquityholder = { active: true };
         me.spinner.startProfileSetup = { active: true };
-
         me.roleInfo = null;
         me.state = profileState;
-
         profileGatewaySvc.isRoleListDirty = true;
         profileGatewaySvc.isCompanyListDirty = true;
         profileGatewaySvc.isProxyCompanyListDirty = true;
-        
         /****************************************************************
          * Function Definitions below:
          */
-
         /**
-         * Because all of the selections should in the future be one page, keep all state logic here instead of 
+         * Because all of the selections should in the future be one page, keep all state logic here instead of
          *  individual controllers.  Should only really be called on the initialization of the service.
-         * 
-         * @returns {} 
+         *
+         * @returns {}
          */
-        me.initBasedOnState =  function() {
+        me.initBasedOnState = function () {
             accountSvc.getAccountPromise().then(function (acct) {
                 var stateName = $state.current.name;
                 if (stateName === "startProfileSetup") {
@@ -53,31 +45,37 @@ SessionProfile service: used to manage the requirements between the controller a
                             $state.transitionTo("roleSelection");
                         }
                     });
-                } else if (stateName === "roleSelection") {
+                }
+                else if (stateName === "roleSelection") {
                     me.initRoleLists();
-                } else if (stateName === "companySelection") {
+                }
+                else if (stateName === "companySelection") {
                     if (acct.role.id === 0) {
                         $log.debug("Preconditions not met, bouncing back to start");
                         $state.transitionTo("startProfileSetup");
-                    } else {
+                    }
+                    else {
                         me.roleChoice = acct.role.id;
                     }
                     me.initCompanyLists();
-
-                } else if (stateName === "proxyCompanySelection") {
+                }
+                else if (stateName === "proxyCompanySelection") {
                     if (acct.role.id === 0 || acct.company.id === 0) {
                         $log.debug("Preconditions not met, bouncing back to start");
                         $state.transitionTo("startProfileSetup");
-                    } else {
+                    }
+                    else {
                         me.roleChoice = acct.role.id;
                         me.companyChoice = acct.company.id;
                     }
                     me.initProxyCompanyList();
-                } else if (stateName === "proxyEquityholderSelection") {
+                }
+                else if (stateName === "proxyEquityholderSelection") {
                     if (acct.role.id === 0 || acct.company.id === 0 || acct.proxyCompany.id === 0) {
                         $log.debug("Preconditions not met, bouncing back to start");
                         $state.transitionTo("startProfileSetup");
-                    } else {
+                    }
+                    else {
                         me.roleChoice = acct.role.id;
                         me.companyChoice = acct.company.id;
                         me.proxyCompanyChoice = acct.proxyCompany.id;
@@ -86,15 +84,13 @@ SessionProfile service: used to manage the requirements between the controller a
                     $log.debug("Init ProxyholderSelection not needed");
                 }
             });
-        }
-        
+        };
         me.resetUserAcks = function () {
             // nuke acknownledgement of messages when arriving here in case we are changing role/company
             $sessionStorage.homeAlertAckedUserMessage = false;
             $sessionStorage.homeAlertAckedEsppErrors = false;
             $sessionStorage.homeAlertAckedCompanyErrors = false;
-        }
-
+        };
         me.initCompanyLists = function () {
             me.spinner.company.active = true;
             var coPrms = profileGatewaySvc.getCompaniesPromise(me.roleChoice);
@@ -107,67 +103,61 @@ SessionProfile service: used to manage the requirements between the controller a
                 }
                 me.spinner.company.active = false;
             });
-            coPrms.catch(function(errResp) {
+            coPrms.catch(function (errResp) {
                 if (errResp.status === 418) {
                     $log.error("No Companies returned.  Redirecting to login to reset session.");
                     me.redirectToLogin();
-                } else {
+                }
+                else {
                     $log.warn(getErrorString(errResp));
                     $state.transitionTo("roleSelection");
                 }
             });
             return coPrms;
-        }
-
+        };
         me.initRoleLists = function () {
             me.spinner.role.active = true;
-
             // Get all the role data from the gateway
             var rolePromises = profileGatewaySvc.getRolesLookupPromises();
-
             // rolePromise is the list of roles the current user has access to
             var rolePromise = rolePromises.roleListPromise;
-
             // roleLookup promise is the definition of all those roles.
             var roleLookupPromise = rolePromises.roleLookupPromise;
-
             $q.all([rolePromise, roleLookupPromise]).then(function (values) {
                 me.roleList = values[0];
                 me.roleLookup = values[1];
-
                 // if we only have 1 role, automatically select it
                 if (me.roleList.length === 1) {
                     me.roleChoice = me.roleList[0].id;
                     me.selectRole();
-                } else {
+                }
+                else {
                     me.roleLoading = false; // used to show the role page
-                };
+                }
+                ;
                 me.spinner.role.active = false;
             });
-
             rolePromise.catch(function (errResp) {
                 me.spinner.role.active = false;
                 if (errResp.status === 418) {
                     $log.error("No Roles returned.  Redirecting to login to reset session.");
-                } else {
+                }
+                else {
                     $log.warn(getErrorString(errResp));
                 }
                 me.redirectToLogin();
-
             });
             return rolePromises;
         };
-
         function getErrorString(errResp) {
             return "Encountered error code:" + errResp.status + ": " + JSON.stringify(errResp.data);
-        };
-
+        }
+        ;
         me.selectRole = function () {
             me.spinner.role.active = true;
             menuDataSvc.clearMenuData();
             me.resetUserAcks();
             me.roleInfo = me.roleLookup[me.roleChoice];
-            
             var selectRolePrms = profileGatewaySvc.setRole(me.roleChoice);
             selectRolePrms.then(function () {
                 if (me.roleInfo.companyRequired === true) {
@@ -178,12 +168,14 @@ SessionProfile service: used to manage the requirements between the controller a
                             $state.transitionTo("companySelection");
                         }
                     });
-                } else {
+                }
+                else {
                     me.spinner.role.active = false;
                     // Special redirect for SA
                     if (me.roleChoice === 1) {
                         me.redirectToSA();
-                    } else {
+                    }
+                    else {
                         me.redirectToHome();
                     }
                 }
@@ -192,11 +184,9 @@ SessionProfile service: used to manage the requirements between the controller a
                 $log.error(err);
             });
         };
-
         me.redirectToHome = function () {
             $window.location.href = '/EM/home/index';
         };
-
         me.redirectToSA = function () {
             accountSvc.getAccountPromise().then(function (acct) {
                 var url = '/sys/system_admin/companylist.aspx?SUID=' + acct.suid;
@@ -204,14 +194,14 @@ SessionProfile service: used to manage the requirements between the controller a
                 $window.location.href = url;
             });
         };
-
         me.redirectToPortal = function () {
             profileGatewaySvc.getAccountUiPromise().then(function (acctUi) {
                 var url = "";
                 if (!acctUi.useLegacyParticipantPortal) {
                     url = '/sys/ParticipantPortal2?suid=' + acctUi.suid;
                     $window.location.href = url;
-                } else {
+                }
+                else {
                     url = '/sys/participant/default.aspx?suid=' + acctUi.suid;
                     $window.location.href = url;
                 }
@@ -219,14 +209,12 @@ SessionProfile service: used to manage the requirements between the controller a
         };
         me.redirectToLogin = function () {
             $window.location.href = '/EM/Account/Login';
-        }
-
+        };
         me.selectCompany = function () {
             me.spinner.company.active = true;
             menuDataSvc.clearMenuData();
             me.resetUserAcks();
             me.clearAlerts();
-
             var coPrms = profileGatewaySvc.setCompany(me.companyChoice);
             coPrms.then(function () {
                 accountSvc.getAccountPromise().then(function (acct) {
@@ -235,12 +223,14 @@ SessionProfile service: used to manage the requirements between the controller a
                         me.initProxyCompanyList();
                         $state.transitionTo("proxyCompanySelection");
                         me.spinner.company.active = false;
-                    } else {
+                    }
+                    else {
                         //Check if employee role, if so, redirect to portal
                         me.state.reload(true);
                         if (acct.role.id === 2) {
                             me.redirectToPortal();
-                        } else {
+                        }
+                        else {
                             // deactivating spinner doesn't matter since we're doing a full redirect
                             me.redirectToHome();
                         }
@@ -256,22 +246,18 @@ SessionProfile service: used to manage the requirements between the controller a
                 me.addAlert(msg);
             });
         };
-
         me.closeAlert = function (index) {
             me.alerts.splice(index, 1);
         };
-
         me.clearAlerts = function () {
             me.alerts = [];
         };
-
         me.addAlert = function (msg) {
             if (!me.alerts) {
                 me.alerts = [];
             }
             me.alerts.push({ type: 'danger', msg: msg });
         };
-
         me.selectProxyCompany = function () {
             me.spinner.proxyCompany.active = true;
             menuDataSvc.clearMenuData();
@@ -294,17 +280,14 @@ SessionProfile service: used to manage the requirements between the controller a
                 me.addAlert(msg);
             });
         };
-
         me.initProxyCompanyList = function () {
             me.spinner.proxyCompany.active = true;
-
             profileGatewaySvc.getProxyCompanies().then(function (result) {
                 me.proxyCompanyList = result;
                 me.proxyCompanyList = $filter("orderBy")(me.proxyCompanyList, "value");
                 me.spinner.proxyCompany.active = false;
             });
         };
-
         me.selectProxyEquityholder = function () {
             me.spinner.proxyEquityholder.active = true;
             profileGatewaySvc.setProxyEquityHolder(me.proxyEquityholderChoice).then(function () {
@@ -314,13 +297,11 @@ SessionProfile service: used to manage the requirements between the controller a
         };
         me.initProxyEquityholderList = function () {
             me.spinner.proxyEquityholder.active = true;
-
             profileGatewaySvc.getProxyEquityholders().then(function (result) {
                 me.proxyEquityholders = result;
                 me.spinner.proxyEquityholder.active = false;
             });
         };
-
         me.getProxyEqList = function (searchText) {
             $log.debug("Searching for " + searchText);
             var eqPrms = profileGatewaySvc.getProxyEquityholders(searchText);
@@ -336,10 +317,8 @@ SessionProfile service: used to manage the requirements between the controller a
                 }
                 me.addAlertMsg(msg);
             });
-
             return eqPrms;
         };
-
         me.equityholderTypeAheadFormat = function (model) {
             if (me.proxyEquityholder && me.proxyEquityholder.constructor === Array) {
                 for (var i = 0; i < me.proxyEquityholder.length; i++) {
@@ -351,7 +330,6 @@ SessionProfile service: used to manage the requirements between the controller a
             }
             return model;
         };
-
-
     }
 })();
+//# sourceMappingURL=sessionProfile.svc.profileSvc.js.map

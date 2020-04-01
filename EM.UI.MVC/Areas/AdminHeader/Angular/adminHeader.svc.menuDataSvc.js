@@ -1,7 +1,7 @@
-﻿(function () {
+"use strict";
+(function () {
     angular.module("adminHeader")
-    .service("menuDataSvc", svcFn);
-
+        .service("menuDataSvc", svcFn);
     //Injection notation needed for proper minification
     svcFn.$inject = ["gatewaySvc", "$q", "$sessionStorage"];
     function svcFn(gatewaySvc, $q, $sessionStorage) {
@@ -9,21 +9,15 @@
             "MENUDATAKEY": "MenuData",
             "HEADERSTORAGEKEY": "AdminHeader"
         };
-
         var me = this;
         var menuRsc = gatewaySvc.createResource('/EM/api/menu');
-
         me.$storage = $sessionStorage;
-
         if (!me.$storage[ADMIN_HEADER_CONSTANTS.HEADERSTORAGEKEY]) {
-            me.$storage[ADMIN_HEADER_CONSTANTS.HEADERSTORAGEKEY] = {
-            };
+            me.$storage[ADMIN_HEADER_CONSTANTS.HEADERSTORAGEKEY] = {};
         }
-
         me.clearMenuData = function () {
             delete {};
-            };
-
+        };
         me.getMenuDataPromise = function () {
             var menuDataDf = $q.defer();
             var menuData = _getMenuData();
@@ -33,12 +27,12 @@
                     _setMenuData = result.data;
                     menuDataDf.resolve(result.data);
                 });
-            } else {
+            }
+            else {
                 menuDataDf.resolve(menuData);
             }
             return menuDataDf.promise;
         };
-
         function _setMenuData(newVal) {
             me.$storage[ADMIN_HEADER_CONSTANTS.HEADERSTORAGEKEY][ADMIN_HEADER_CONSTANTS.MENUDATAKEY] = newVal;
         }
@@ -50,8 +44,8 @@
                 if (obj.hasOwnProperty(prop))
                     return false;
             }
-
             return true;
         }
     }
 })();
+//# sourceMappingURL=adminHeader.svc.menuDataSvc.js.map
