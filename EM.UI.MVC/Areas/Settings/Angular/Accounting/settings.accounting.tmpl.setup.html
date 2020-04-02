@@ -43,6 +43,17 @@
                     </div>
                 </div>
             </div>
+            <div class="row">
+                <div class="col-sm-12" ng-if="!ctrl.esppRole">
+                    <div class="form form-group form-inline">
+                        <label>APPLY FORFEITURE CREDIT AFTER SERVICE PERIOD END DATE</label>
+                        <div class="checkbox checkbox-primary">
+                            <input class="checkbox-primary" type="checkbox" id="returnForfCreditAfterSPO" ng-model="ctrl.setup.returnForfCreditAfterSPO" />
+                            <label for="returnForfCreditAfterSPO"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <div class="row">
                 <div class="col-sm-9">
@@ -170,7 +181,7 @@
             </div>
 
             <div class="row" ng-if="!ctrl.esppRole">
-                <div class="col-sm-12" >
+                <div class="col-sm-12">
                     <div class="form form-group form-inline">
                         <label>IGNORE CE TAX BENEFIT OR DEFICIENCY</label>
                         <div class="checkbox checkbox-primary">
