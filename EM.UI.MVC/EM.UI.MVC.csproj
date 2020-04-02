@@ -1325,6 +1325,7 @@
     <Content Include="Scripts\Angular\modules\util\util.roleEnum.js" />
     <Content Include="Scripts\Angular\modules\util\util.routeManager.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.removeHTMLTags.js" />
+    <Content Include="Scripts\Angular\modules\util\util.uiMessageProvider.js" />
     <Content Include="Scripts\contivio.js" />
     <Content Include="Scripts\csh.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.statisticalVolatilityCalculation.html" />
