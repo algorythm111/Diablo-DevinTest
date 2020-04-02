@@ -15,6 +15,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public int CompanyId { get; set; }
         public DateTime? SFAS123REffectiveDate { get; set; }
         public Pre123RForfeitureMethod? Pre123RForfeitureMethod { get; set; }
+        public bool ReturnForfCreditAfterSPO { get; set; }
         public TransitionMethod? TransitionMethod { get; set; }
         public bool PreAdoptionExpenseRecognized { get; set; }
         public PreAdoptionExpenseMethod? CalculatedValueMethod { get; set; }

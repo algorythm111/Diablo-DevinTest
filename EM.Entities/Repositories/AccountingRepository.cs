@@ -2446,6 +2446,7 @@ namespace EM.Entities.Repositories
                 {
                     SFAS123REffectiveDate = x.SFAS123REFFECTIVEDATE,
                     Pre123RForfeitureMethod = x.PRE123RFORFEITURETREATMENT,
+                    ReturnForfCreditAfterSPO = x.RETURNFORFCREDITAFTERSPO,
                     TransitionMethod = x.TRANSITIONMETHOD,
                     CalculatedValueMethod = x.PREFASEXPVALMETHOD,
                     ApicPoolCalculationMethod = x.APICCALCMETHOD,
@@ -2468,6 +2469,7 @@ namespace EM.Entities.Repositories
                 accountingSetup.SFAS123REffectiveDate = entity.SFAS123REffectiveDate;
                 accountingSetup.Pre123RForfeitureMethod = entity.Pre123RForfeitureMethod != null ?
                     (Pre123RForfeitureMethod? )translator.TranslatePre123RForfeitureMethod(entity.Pre123RForfeitureMethod) : Pre123RForfeitureMethod.Actual;
+                accountingSetup.ReturnForfCreditAfterSPO = entity.ReturnForfCreditAfterSPO == "Y";
                 accountingSetup.TransitionMethod = entity.TransitionMethod != null ?
                     (TransitionMethod?) translator.TranslateTransitionMethod(entity.TransitionMethod) : TransitionMethod.ModifiedProspectiveApplication;
                 accountingSetup.PreAdoptionExpenseRecognized = entity.CalculatedValueMethod != null;
@@ -2508,6 +2510,7 @@ namespace EM.Entities.Repositories
             }
             entity.SFAS123REFFECTIVEDATE = accountingSetupDetails.SFAS123REffectiveDate;
             entity.PRE123RFORFEITURETREATMENT = translator.TranslatePre123RForfeitureMethod(accountingSetupDetails.Pre123RForfeitureMethod);
+            entity.RETURNFORFCREDITAFTERSPO = accountingSetupDetails.ReturnForfCreditAfterSPO ? "Y" : "N";
             entity.TRANSITIONMETHOD = translator.TranslateTransitionMethod(accountingSetupDetails.TransitionMethod);
             //entity.EXPENSENETILLSETTLED = accountingSetupDetails.PreAdoptionExpenseRecognized ? "Y" : "N";
             entity.PREFASEXPVALMETHOD = accountingSetupDetails.CalculatedValueMethod != null ?
