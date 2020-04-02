@@ -373,12 +373,9 @@
         }
 
         function updateFicaMedicare() {
-            vm.ficaMedicareDisabled = vm.taxItem.taxItemRates.some(function (rate) {
+            vm.ficaMedicareDisabled = !vm.taxItem.isFICAMedicare && vm.taxItem.taxItemRates.some(function (rate) {
                 return rate.rateOrAmountCode === "Amount";
             });
-            if (vm.ficaMedicareDisabled) {
-                vm.isFICAMedicare = false;
-            }
         }
     }
 })();

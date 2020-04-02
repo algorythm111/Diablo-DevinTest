@@ -13,7 +13,9 @@ namespace EM.BusinessLogic.Taxes.Validation
             RuleFor(x => x.Code).NotEmpty();
             RuleFor(x => x.Country).NotEmpty();
             RuleFor(x => x).Must(x => IsNameUnique(repo, x.Name, x.companyId)).When(x => x.Id == 0);
-            RuleFor(x => x.IsFICAMedicare).Equal(false).When(x => x.TaxItemRates.Any(r => r.RateOrAmountCode == TaxItemType.Amount));
+            RuleFor(x => x.IsFICAMedicare).Equal(false)
+                .When(x => x.TaxItemRates.Any(r => r.RateOrAmountCode == TaxItemType.Amount))
+                .WithMessage("Amount tax type is not allowed for FICA Medicare tax items");
         }
 
         public bool IsNameUnique(ITaxValidationRepository repo, string name, int companyId)
