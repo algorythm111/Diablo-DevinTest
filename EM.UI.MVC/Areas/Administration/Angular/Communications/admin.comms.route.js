@@ -57,7 +57,7 @@
                 }
             },
             onEnter: function () {
-                currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER');
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER.HISTORY');
             }
         });
 
@@ -70,7 +70,7 @@
                 }
             },
             onEnter: function () {
-                currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER');
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER.PROFILE');
             }
         });
 
@@ -81,6 +81,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.administration.html",
                     controller: "notificationAdministrationController as ctrl"
                 }
+            },
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER.ADMINISTRATION');
             }
         });
 
