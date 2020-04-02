@@ -91,6 +91,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.activationNotifications.html",
                     controller: "activationNotificationsController as ctrl"
                 }
+            },
+            onEnter: function() {
+                currentContext.set('ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.ACTIVATIONNOTIFICATIONS');
             }
         });
 
@@ -101,6 +104,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.notificationStatus.html",
                     controller: "notificationStatusController as ctrl"
                 }
+            },
+            onEnter: function() {
+                currentContext.set('ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.NOTIFICATIONSTATUS');
             }
         });
 
@@ -111,6 +117,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Communications/NotificationCenter/admin.comms.tmpl.automatedNotifications.html",
                     controller: "automatedNotificationsController as ctrl"
                 }
+            },
+            onEnter: function() {
+                currentContext.set('ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS');
             }
         });
 
@@ -136,6 +145,9 @@
                         }]
                     }
                 }
+            },
+            onEnter: function() {
+                currentContext.set('ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY.DETAILS');
             }
         });
     }
