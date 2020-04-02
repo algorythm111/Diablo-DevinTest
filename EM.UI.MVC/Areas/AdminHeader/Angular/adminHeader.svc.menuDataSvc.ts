@@ -1,6 +1,6 @@
-﻿(function () {
+﻿(function() {
     angular.module("adminHeader")
-    .service("menuDataSvc", svcFn);
+        .service("menuDataSvc", svcFn);
 
     //Injection notation needed for proper minification
     svcFn.$inject = ["gatewaySvc", "$q", "$sessionStorage"];
@@ -20,17 +20,19 @@
             };
         }
 
-        me.clearMenuData = function () {
-            delete {};
-            };
+        me.clearMenuData = function() {
+            // DEVNOTE: This was essentially a no-op in JS, but TS doesn't like it.
+            //          No idea what the original intent was.
+            //delete {};
+        };
 
-        me.getMenuDataPromise = function () {
+        me.getMenuDataPromise = function() {
             var menuDataDf = $q.defer();
             var menuData = _getMenuData();
             if (!menuData || isEmpty(menuData)) {
                 var actualPromise = menuRsc.query().$promise;
-                actualPromise.then(function (result) {
-                    _setMenuData = result.data;
+                actualPromise.then(function(result) {
+                    me._setMenuData = result.data;
                     menuDataDf.resolve(result.data);
                 });
             } else {

@@ -16,7 +16,9 @@
             me.$storage[ADMIN_HEADER_CONSTANTS.HEADERSTORAGEKEY] = {};
         }
         me.clearMenuData = function () {
-            delete {};
+            // DEVNOTE: This was essentially a no-op in JS, but TS doesn't like it.
+            //          No idea what the original intent was.
+            //delete {};
         };
         me.getMenuDataPromise = function () {
             var menuDataDf = $q.defer();
@@ -24,7 +26,7 @@
             if (!menuData || isEmpty(menuData)) {
                 var actualPromise = menuRsc.query().$promise;
                 actualPromise.then(function (result) {
-                    _setMenuData = result.data;
+                    me._setMenuData = result.data;
                     menuDataDf.resolve(result.data);
                 });
             }

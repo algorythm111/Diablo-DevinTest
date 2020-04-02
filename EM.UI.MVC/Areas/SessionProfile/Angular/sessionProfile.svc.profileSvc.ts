@@ -1,9 +1,9 @@
 ﻿
-///<reference path="~/Scripts/Angular/modules/account/account.module.js"/>
-///<reference path="~/Scripts/Angular/modules/account/account.svc.accountSvc.js"/>
+/////<reference path="../../../Scripts/Angular/modules/account/account.module.js"/>
+/////<reference path="../../../Scripts/Angular/modules/account/account.svc.accountSvc.js"/>
 
-///<reference path="~/Areas/SessionProfile/Angular/sessionProfile.module.js"/>
-///<reference path="~/Areas/SessionProfile/Angular/sessionProfile.svc.profileGatewaySvc.js"/>
+/////<reference path="../../../Areas/SessionProfile/Angular/sessionProfile.module.js"/>
+/////<reference path="../../../Areas/SessionProfile/Angular/sessionProfile.svc.profileGatewaySvc.js"/>
 
 /*
 SessionProfile service: used to manage the requirements between the controller and the data gateway layer.
