@@ -1076,10 +1076,10 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\HrpcActivity\developerOperations.ctrl.hrpcActivity.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\HrpcActivity\developerOperations.PM.tmpl.hrpcActivity.html" />
-    <Content Include="Areas\DeveloperOperations\Angular\SchemaProperties\devops.schemaProperties.ctrl.list.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\SchemaProperties\devops.schemaProperties.svc.schemaPropertiesService.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\SchemaProperties\devops.schemaproperties.svc.gateway.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\SchemaProperties\devops.schemaproperties.module.js" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\SchemaProperties\devops.schemaProperties.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\SchemaProperties\devops.schemaProperties.svc.schemaPropertiesService.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\SchemaProperties\devops.schemaproperties.svc.gateway.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\SchemaProperties\devops.schemaproperties.module.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\TFSDashboard\devops.tfsdashboard.ctrl.headerCtrl.js" />
     <Content Include="Areas\DeveloperOperations\Angular\TFSDashboard\devops.tfsdashboard.ctrl.overview.js" />
     <Content Include="Areas\DeveloperOperations\Angular\TFSDashboard\devops.tfsdashboard.dataService.js" />
