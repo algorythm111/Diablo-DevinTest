@@ -128,7 +128,14 @@ namespace EM.Entities.Repositories
             foreach (var record in raw)
             {
                 plan = new ESPPPlanShallow();
-                plan.AccountingChoice = translator.TranslatePlanAccounting(record.ACCOUNTINGCHOICE);
+                if ("S".Equals(record.ACCOUNTINGCHOICE?.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    plan.AccountingChoice = translator.TranslatePlanAccounting(record.STRAIGHTLINEMETHOD);
+                }
+                else
+                {
+                    plan.AccountingChoice = translator.TranslatePlanAccounting(record.ACCOUNTINGCHOICE);
+                }
                 plan.AllowAmountContrib = string.IsNullOrWhiteSpace(record.ALLOW_AMOUNT_CONTRIB) ? (bool?)null : record.ALLOW_AMOUNT_CONTRIB.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
                 plan.AllowPercentContrib = string.IsNullOrWhiteSpace(record.ALLOW_PERCENT_CONTRIB) ? (bool?)null : record.ALLOW_PERCENT_CONTRIB.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
                 plan.AllowReset = string.IsNullOrWhiteSpace(record.ALLOWRESET) ? false : record.ALLOWRESET.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
