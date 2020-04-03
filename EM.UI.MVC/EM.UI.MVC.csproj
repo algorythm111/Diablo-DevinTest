@@ -5,7 +5,8 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion></ProductVersion>
+    <ProductVersion>
+    </ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>{883CDE04-B89A-4223-80C5-3315A91C29D1}</ProjectGuid>
     <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
@@ -25,7 +26,8 @@
     <SccProvider>SAK</SccProvider>
     <UseGlobalApplicationHostFile />
     <MvcBuildViews>True</MvcBuildViews>
-    <NuGetPackageImportStamp></NuGetPackageImportStamp>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
     <Use64BitIISExpress />
     <TargetFrameworkProfile />
   </PropertyGroup>
@@ -1049,7 +1051,7 @@
     <Content Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.tmpl.auditDetail.html" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\BrokerActivityDailyDetail\developerOperations.ctrl.brokerActivityDailyDetail.js" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\BrokerActivityDailyDetail\developerOperations.PM.tmpl.brokerActivityDailyDetail.html" />
-    <Content Include="Areas\DeveloperOperations\Angular\CompanyInformation\devops.companyinformation.module.js" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\CompanyInformation\devops.companyinformation.module.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.svc.auditTableService.ts" />
@@ -2764,7 +2766,6 @@
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
     <Content Include="Content\Styles\_wizard.scss" />
     <Content Include="Content\Styles\_report-builder.scss" />
-    <Content Include="Content\tsconfig.json" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
@@ -3202,7 +3203,8 @@
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
   <ItemGroup>
-    <Compile Include="$(GeneratedFileOrFiles)"></Compile>
+    <Compile Include="$(GeneratedFileOrFiles)">
+    </Compile>
     <FileWrites Include="@(GeneratedFileOrFiles)" />
   </ItemGroup>
   <ItemGroup>
@@ -3219,7 +3221,8 @@
           <IISUrl>http://localhost/em</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
-          <CustomServerUrl></CustomServerUrl>
+          <CustomServerUrl>
+          </CustomServerUrl>
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>

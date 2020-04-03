@@ -1,3 +1,20 @@
 {
-  "extends": "./Content/tsconfig.json"
+  "compileOnSave": true,
+  "compilerOptions": {
+    "allowSyntheticDefaultImports": true,
+    "alwaysStrict": true,
+    "lib": [
+      "DOM",
+      "ES2015"
+    ],
+    "typeRoots": [ "Content/node_modules/@types" ],
+    "module": "None",
+    "moduleResolution": "Node",
+    "sourceMap": true,
+    "target": "es5"
+  },
+  "include": [
+    "Areas/**/*",
+    "Scripts/**/*"
+  ]
 }
