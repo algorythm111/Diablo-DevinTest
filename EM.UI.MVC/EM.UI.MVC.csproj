@@ -5,8 +5,7 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>
-    </ProductVersion>
+    <ProductVersion></ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>{883CDE04-B89A-4223-80C5-3315A91C29D1}</ProjectGuid>
     <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
@@ -26,8 +25,7 @@
     <SccProvider>SAK</SccProvider>
     <UseGlobalApplicationHostFile />
     <MvcBuildViews>True</MvcBuildViews>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
+    <NuGetPackageImportStamp></NuGetPackageImportStamp>
     <Use64BitIISExpress />
     <TargetFrameworkProfile />
   </PropertyGroup>
@@ -1046,17 +1044,17 @@
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.milestones.html" />
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.esppMilestones.html" />
     <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.esppUploadStatus.html" />
-    <Content Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.ctrl.auditDetail.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.route.js" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.ctrl.auditDetail.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.route.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.tmpl.auditDetail.html" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\BrokerActivityDailyDetail\developerOperations.ctrl.brokerActivityDailyDetail.js" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\BrokerActivityDailyDetail\developerOperations.PM.tmpl.brokerActivityDailyDetail.html" />
     <Content Include="Areas\DeveloperOperations\Angular\CompanyInformation\devops.companyinformation.module.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.ctrl.header.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.ctrl.list.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.svc.auditTableService.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.svc.gateway.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.module.js" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.svc.auditTableService.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.svc.gateway.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.module.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.dailyGraphs.js" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.PM.tmpl.dailyGraphs.html" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperationsDisabledButton.js" />
@@ -3204,8 +3202,7 @@
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
   <ItemGroup>
-    <Compile Include="$(GeneratedFileOrFiles)">
-    </Compile>
+    <Compile Include="$(GeneratedFileOrFiles)"></Compile>
     <FileWrites Include="@(GeneratedFileOrFiles)" />
   </ItemGroup>
   <ItemGroup>
@@ -3222,8 +3219,7 @@
           <IISUrl>http://localhost/em</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
-          <CustomServerUrl>
-          </CustomServerUrl>
+          <CustomServerUrl></CustomServerUrl>
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
