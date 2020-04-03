@@ -5,8 +5,7 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>
-    </ProductVersion>
+    <ProductVersion></ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>{883CDE04-B89A-4223-80C5-3315A91C29D1}</ProjectGuid>
     <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
@@ -26,8 +25,7 @@
     <SccProvider>SAK</SccProvider>
     <UseGlobalApplicationHostFile />
     <MvcBuildViews>True</MvcBuildViews>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
+    <NuGetPackageImportStamp></NuGetPackageImportStamp>
     <Use64BitIISExpress />
     <TargetFrameworkProfile />
   </PropertyGroup>
@@ -1088,9 +1086,9 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\TFSDashboard\devops.tfsdashboard.module.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\TFSDashboard\devops.tfsdashboard.routes.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\TFSDashboard\devops.tfsdashboard.tmpl.overview.html" />
-    <Content Include="Areas\DeveloperOperations\Angular\Tools\developerOperations.ctrl.ssoTesterTool.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\Tools\developerOperations.tools.module.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\Tools\developerOperations.tools.route.js" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\developerOperations.ctrl.ssoTesterTool.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\developerOperations.tools.module.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\Tools\developerOperations.tools.route.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\developerOperations.tools.tmpl.SSOTesterTool.html" />
     <Content Include="Areas\DeveloperOperations\Content\developeroptions.css" />
     <Content Include="Areas\DeveloperOperations\Models\deleteme.txt" />
@@ -3204,8 +3202,7 @@
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
   <ItemGroup>
-    <Compile Include="$(GeneratedFileOrFiles)">
-    </Compile>
+    <Compile Include="$(GeneratedFileOrFiles)"></Compile>
     <FileWrites Include="@(GeneratedFileOrFiles)" />
   </ItemGroup>
   <ItemGroup>
@@ -3222,8 +3219,7 @@
           <IISUrl>http://localhost/em</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
-          <CustomServerUrl>
-          </CustomServerUrl>
+          <CustomServerUrl></CustomServerUrl>
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
