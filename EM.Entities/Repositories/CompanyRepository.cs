@@ -756,6 +756,12 @@ namespace EM.Entities.Repositories
             return enableAuditUI?.ToUpper() == "Y";
         }
 
+        public bool IsPIUEnabled(int companyId)
+        {
+            var showPIU = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.SHOWPIU).FirstOrDefault();
+            return showPIU?.ToUpper() == "Y";
+        }
+
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
         {
             return context.PARTINT_ISSUERS

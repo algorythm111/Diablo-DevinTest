@@ -32,5 +32,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteLogo(int companyID, int userID);
         bool IsSeedCapitalEnabled(int companyId, bool hasSeedCapitalSetup);
         bool IsAuditUIEnabled(int companyId);
+        bool IsPIUEnabled(int companyId);
     }
 }
