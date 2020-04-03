@@ -5,8 +5,7 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>
-    </ProductVersion>
+    <ProductVersion></ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>{883CDE04-B89A-4223-80C5-3315A91C29D1}</ProjectGuid>
     <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
@@ -26,8 +25,7 @@
     <SccProvider>SAK</SccProvider>
     <UseGlobalApplicationHostFile />
     <MvcBuildViews>True</MvcBuildViews>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
+    <NuGetPackageImportStamp></NuGetPackageImportStamp>
     <Use64BitIISExpress />
     <TargetFrameworkProfile />
   </PropertyGroup>
@@ -1049,7 +1047,7 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.ctrl.auditDetail.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.route.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.tmpl.auditDetail.html" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\BrokerActivityDailyDetail\developerOperations.ctrl.brokerActivityDailyDetail.js" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\BrokerActivityDailyDetail\developerOperations.ctrl.brokerActivityDailyDetail.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\BrokerActivityDailyDetail\developerOperations.PM.tmpl.brokerActivityDailyDetail.html" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\CompanyInformation\devops.companyinformation.module.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.ctrl.header.ts" />
@@ -1057,26 +1055,26 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.svc.auditTableService.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.module.ts" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.dailyGraphs.js" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.dailyGraphs.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.PM.tmpl.dailyGraphs.html" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperationsDisabledButton.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.lineChart.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.brokerActivityDateRange.js" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperationsDisabledButton.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.lineChart.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.brokerActivityDateRange.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.PM.tmpl.brokerActivityDateRange.html" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.PM.tmpl.dailyDetail.html" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.PM.tmpl.dailySummary.html" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.PM.tmpl.fileTransfers.html" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.PM.tmpl.cacheLoads.html" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.dailyDetail.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.fileTransfers.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.cacheLoads.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.dailySummary.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.PM.route.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.svc.devopsService.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperation.svc.devopsgateway.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.module.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.header.js" />
-    <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\HrpcActivity\developerOperations.ctrl.hrpcActivity.js" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.dailyDetail.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.fileTransfers.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.cacheLoads.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.dailySummary.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.PM.route.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.svc.devopsService.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperation.svc.devopsgateway.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.module.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\HrpcActivity\developerOperations.ctrl.hrpcActivity.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\HrpcActivity\developerOperations.PM.tmpl.hrpcActivity.html" />
     <Content Include="Areas\DeveloperOperations\Angular\SchemaProperties\devops.schemaProperties.ctrl.list.js" />
     <Content Include="Areas\DeveloperOperations\Angular\SchemaProperties\devops.schemaProperties.svc.schemaPropertiesService.js" />
@@ -3203,8 +3201,7 @@
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
   <ItemGroup>
-    <Compile Include="$(GeneratedFileOrFiles)">
-    </Compile>
+    <Compile Include="$(GeneratedFileOrFiles)"></Compile>
     <FileWrites Include="@(GeneratedFileOrFiles)" />
   </ItemGroup>
   <ItemGroup>
@@ -3221,8 +3218,7 @@
           <IISUrl>http://localhost/em</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
-          <CustomServerUrl>
-          </CustomServerUrl>
+          <CustomServerUrl></CustomServerUrl>
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
