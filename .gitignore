@@ -162,6 +162,8 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Navigation/Angular/*.js
 /EM.UI.MVC/Areas/SessionProfile/Angular/*.js
 /EM.UI.MVC/Areas/StyleGuide/Angular/*.js
+/EM.UI.MVC/Areas/DeveloperOperations/Angular/**/*.js
+
 *.js.map
 
 # Help Files
