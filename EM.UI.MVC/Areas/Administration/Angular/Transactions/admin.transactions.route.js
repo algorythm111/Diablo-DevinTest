@@ -30,6 +30,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.equitytransactions.html",
                     controller: "adminTransactionsListController as ctrl"
                 }
+            },
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSACTIONLIST");
             }
         });
 
@@ -53,6 +56,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.newtransaction.html",
                     controller: "adminTransactionsNewTransactionsController as ctrl"
                 }
+            },
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.NEWEQUITYTRANSACTION");
             }
         });
 
@@ -230,6 +236,9 @@
                         "/EM/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.tmpl.dividends.html",
                     controller: "adminTransactionsDividendsListController as ctrl"
                 }
+            },
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSUMMARY");
             },
             params: {
             successfulCreate: null
