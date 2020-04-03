@@ -759,7 +759,8 @@ namespace EM.Entities.Repositories
         public bool IsPIUEnabled(int companyId)
         {
             var showPIU = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.SHOWPIU).FirstOrDefault();
-            return showPIU?.ToUpper() == "Y";
+            var checkSchemaProperty = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PIU");
+            return showPIU?.ToUpper() == "Y" && checkSchemaProperty?.ToUpper() == "ON";
         }
 
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
