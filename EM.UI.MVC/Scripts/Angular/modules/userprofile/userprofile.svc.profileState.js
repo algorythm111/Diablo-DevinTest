@@ -53,6 +53,7 @@
         me.sharePrecision = 0;
         me.brokerPartner = null;
         me.enableAuditUI = false;
+        me.showPIU = false;
 
         me.clear = function() {
             me.userName = "";
@@ -101,6 +102,7 @@
             me.sharePrecision = 0;
             me.brokerPartner = null;
             me.enableAuditUI = false;
+            me.showPIU = false;
         }
 
         me.reload = function (forceReload) {
@@ -182,6 +184,7 @@
                     me.brokerPartner = result.brokerPartner;
                     me.certentSupport = result.certentSupport;
                     me.enableAuditUI = result.enableAuditUI;
+                    me.showPIU = result.showPIU;
                     saveToCache();
                     me.initializing = false;
                     me.initialized = true;
@@ -244,6 +247,7 @@
             me.brokerPartner = me.storage["brokerPartner"];
             me.certentSupport = me.storage["certentSupport"];
             me.enableAuditUI = me.storage["enableAuditUI"];
+            me.showPIU = me.storage["showPIU"];
         }
 
         function saveToCache() {
@@ -298,6 +302,7 @@
             me.storage["brokerPartner"] = me.brokerPartner;
             me.storage["certentSupport"] = me.certentSupport;
             me.storage["enableAuditUI"] = me.enableAuditUI;
+            me.storage["showPIU"] = me.showPIU;
         }
 
     }
