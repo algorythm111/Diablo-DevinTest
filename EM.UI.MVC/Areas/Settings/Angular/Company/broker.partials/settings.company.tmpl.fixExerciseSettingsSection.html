@@ -5,7 +5,7 @@
             <div class="form form-group">
                 <label>&nbsp;</label>
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" name="companyAttestation" id="companyAttestation" element-modifier="inputValModifier" ng-disabled="ctrl.companySvc.company.fixExerciseSettings.companyAttestation"
+                    <input type="checkbox" name="companyAttestation" id="companyAttestation" element-modifier="inputValModifier" ng-disabled="ctrl.companySvc.company.fixExerciseSettings.companyAttestation || headerCtrl.isNewAdvisorRole()"
                            ng-model="ctrl.companySvc.company.fixExerciseSettings.companyAttestation" />
                     <label class="control-label" for="companyAttestation"> Company Attestation </label>
                 </div>
@@ -26,6 +26,7 @@
                 <label> &nbsp; </label>
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="allowElectionSDSFixOrdersWhenExchClosed" id="allowElectionSDSFixOrdersWhenExchClosed" element-modifier="inputValModifier"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
                            ng-model="ctrl.companySvc.company.fixExerciseSettings.allowElectionSDSFixOrdersWhenExchClosed" />
                     <label class="control-label" for="allowElectionSDSFixOrdersWhenExchClosed"> Allow election of SDS FIX orders when exchange is closed. </label>
                 </div>
@@ -44,6 +45,7 @@
                                ng-model="ctrl.companySvc.company.fixExerciseSettings.allowExerciseOnCurrentDate"/>-->
                 <label class="control-label" for="exerciseDateNonSaleMarketClosedRule"> Exercises without sale when market is closed. </label>
                 <select name="exerciseDateNonSaleMarketClosedRule" id="exerciseDateNonSaleMarketClosedRule" class="input-sm form-control" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.fixExerciseSettings.exerciseDateNonSaleMarketClosedRule"
                         ng-options="item.id.toLowerCase() as item.value for item in ctrl.companySvc.options.exerciserule | orderBy:'value'" required ></select>
             </div>
@@ -56,12 +58,14 @@
                 <br />
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="sale_RequireSOAReleaseForSettlement" id="sale_RequireSOAReleaseForSettlement" element-modifier="inputValModifier"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
                            ng-model="ctrl.companySvc.company.fixExerciseSettings.sale_RequireSOAReleaseForSettlement" />
                     <label class="control-label" for="sale_RequireSOAReleaseForSettlement">Sale</label>
                 </div>
                 <br />
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" name="nonSale_RequireSOAReleaseForSettlement" id="nonSale_RequireSOAReleaseForSettlement" element-modifier="inputValModifier"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
                            ng-model="ctrl.companySvc.company.fixExerciseSettings.nonSale_RequireSOAReleaseForSettlement" />
                     <label class="control-label" for="nonSale_RequireSOAReleaseForSettlement">Non-Sale</label>
                 </div>
@@ -78,6 +82,7 @@
             <div class="form form-group">
                 <label class="control-label" for="sale_MinTransactionSpreadAmt">SALE</label>
                 <input type="text" class="form-control input-sm" name="sale_MinTransactionSpreadAmt" id="sale_MinTransactionSpreadAmt" element-modifier="inputValModifier"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.fixExerciseSettings.sale_MinTransactionSpreadAmt" />
             </div>
         </div>
@@ -85,6 +90,7 @@
             <div class="form form-group">
                 <label class="control-label" for="nonSale_MinTransactionSpreadAmt">NON-SALE</label>
                 <input type="text" class="form-control input-sm" name="nonSale_MinTransactionSpreadAmt" id="nonSale_MinTransactionSpreadAmt" element-modifier="inputValModifier"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.fixExerciseSettings.nonSale_MinTransactionSpreadAmt" />
             </div>
         </div>
@@ -94,13 +100,14 @@
             <div class="form form-group">
                 <label class="control-label" for="sale_MinSaleProceedsAmt">MINIMUM SALE PROCEEDS</label>
                 <input type="text" class="form-control input-sm" name="sale_MinSaleProceedsAmt" id="sale_MinSaleProceedsAmt" element-modifier="inputValModifier"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.fixExerciseSettings.sale_MinSaleProceedsAmt"/>
             </div>
         </div>
         <div class="col-sm-2">
             <div class="form form-group">
                 <label class="control-label">&nbsp;</label>
-                <input disabled type="text" class="form-control input-sm" name="" id="" element-modifier="inputValModifier"/>
+                <input ng-disabled="headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="" id="" element-modifier="inputValModifier"/>
             </div>
         </div>
     </div>

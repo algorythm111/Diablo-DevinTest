@@ -150,12 +150,12 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
 
-            var company = Mapper.Map<Company>(companyDTO);
-            var validationResult = company.Validate();
-            if (!validationResult.IsValid) {
-                var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
-                return CreateErrorResponse(errors);
-            }
+                var company = Mapper.Map<Company>(companyDTO);
+                var validationResult = company.Validate();
+                if (!validationResult.IsValid) {
+                    var errors = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
+                    return CreateErrorResponse(errors);
+                }
 
             var result = SessionVars.RoleID == (int)RoleEnum.NewAdvisor
                 ? _companyRepository.UpdateCompanyAndBrokerSettings(company, SessionVars.UserID, SessionVars.RoleID)

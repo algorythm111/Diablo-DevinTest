@@ -5,11 +5,13 @@
             <div class="form form-group">
                 <label class="control-label" for="grantUDF1">GRANT LABEL 1</label>
                 <input type="text" class="form-control input-sm" name="grantUDF1" id="grantUDF1"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.grantLabelInfo.label1" element-modifier="inputValModifier" maxlength="250" />
             </div>
             <div class="form form-group vertical-align-checkbox">
                 <div class="attachedCheckbox checkbox checkbox-primary">
                     <input type="checkbox" id="grantFlagUDF1"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
                            ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag1"/>
                     <label class="control-label" for="grantFlagUDF1">Check if above field is a checkbox type</label>
                 </div>
@@ -19,12 +21,13 @@
             <div class="form form-group">
                 <label class="control-label" for="grantUDF2">GRANT LABEL 2</label>
                 <input type="text" class="form-control input-sm" name="grantUDF2" id="grantUDF2"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.grantLabelInfo.label2" element-modifier="inputValModifier" maxlength="250" />
             </div>
             <div class="form form-group vertical-align-checkbox">
                 <div class="attachedCheckbox checkbox checkbox-primary">
                     <input type="checkbox" id="grantFlagUDF2"
-                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag2" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label2" />
+                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag2" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label2 || headerCtrl.isNewAdvisorRole()" />
                     <label class="control-label" for="grantFlagUDF2">Check if above field is a checkbox type</label>
                 </div>
             </div>
@@ -33,12 +36,13 @@
             <div class="form form-group">
                 <label class="control-label" for="grantUDF3">GRANT LABEL 3</label>
                 <input type="text" class="form-control input-sm" name="grantUDF3" id="grantUDF3"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.grantLabelInfo.label3" element-modifier="inputValModifier" maxlength="250" />
             </div>
             <div class="form form-group vertical-align-checkbox">
                 <div class="attachedCheckbox checkbox checkbox-primary">
                     <input type="checkbox" id="grantFlagUDF3"
-                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag3" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label3" />
+                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag3" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label3 || headerCtrl.isNewAdvisorRole()" />
                     <label class="control-label" for="grantFlagUDF3">Check if above field is a checkbox type</label>
                 </div>
             </div>
@@ -47,12 +51,13 @@
             <div class="form form-group">
                 <label class="control-label" for="grantUDF4">GRANT LABEL 4</label>
                 <input type="text" class="form-control input-sm" name="grantUDF4" id="grantUDF4"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.grantLabelInfo.label4" element-modifier="inputValModifier" maxlength="250" />
             </div>
             <div class="form form-group vertical-align-checkbox">
                 <div class="attachedCheckbox checkbox checkbox-primary">
                     <input type="checkbox" id="grantFlagUDF4"
-                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag4" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label4" />
+                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag4" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label4 || headerCtrl.isNewAdvisorRole()" />
                     <label class="control-label" for="grantFlagUDF4">Check if above field is a checkbox type</label>
                 </div>
             </div>
@@ -63,12 +68,13 @@
             <div class="form form-group">
                 <label class="control-label" for="grantUDF5">GRANT LABEL 5</label>
                 <input type="text" class="form-control input-sm" name="grantUDF5" id="grantUDF5"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.grantLabelInfo.label5" element-modifier="inputValModifier" maxlength="250" />
             </div>
             <div class="form form-group vertical-align-checkbox">
                 <div class="attachedCheckbox checkbox checkbox-primary">
                     <input type="checkbox" id="grantFlagUDF5"
-                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag5" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label5" />
+                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag5" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label5 || headerCtrl.isNewAdvisorRole()" />
                     <label class="control-label" for="grantFlagUDF5">Check if above field is a checkbox type</label>
                 </div>
             </div>
@@ -77,12 +83,13 @@
             <div class="form form-group">
                 <label class="control-label" for="grantUDF6">GRANT LABEL 6</label>
                 <input type="text" class="form-control input-sm" name="grantUDF6" id="grantUDF6"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.grantLabelInfo.label6" element-modifier="inputValModifier" maxlength="250" />
             </div>
             <div class="form form-group vertical-align-checkbox">
                 <div class="attachedCheckbox checkbox checkbox-primary">
                     <input type="checkbox" id="grantFlagUDF6"
-                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag6" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label6" />
+                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag6" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label6 || headerCtrl.isNewAdvisorRole()" />
                     <label class="control-label" for="grantFlagUDF6">Check if above field is a checkbox type</label>
                 </div>
             </div>
@@ -91,12 +98,13 @@
             <div class="form form-group">
                 <label class="control-label" for="grantUDF7">GRANT LABEL 7</label>
                 <input type="text" class="form-control input-sm" name="grantUDF7" id="grantUDF7"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.grantLabelInfo.label7" element-modifier="inputValModifier" maxlength="250" />
             </div>
             <div class="form form-group vertical-align-checkbox">
                 <div class="attachedCheckbox checkbox checkbox-primary">
                     <input type="checkbox" id="grantFlagUDF7"
-                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag7" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label7" />
+                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag7" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label7 || headerCtrl.isNewAdvisorRole()" />
                     <label class="control-label" for="grantFlagUDF7">Check if above field is a checkbox type</label>
                 </div>
             </div>
@@ -105,12 +113,13 @@
             <div class="form form-group">
                 <label class="control-label" for="grantUDF8">GRANT LABEL 8</label>
                 <input type="text" class="form-control input-sm" name="grantUDF8" id="grantUDF8"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.grantLabelInfo.label8" element-modifier="inputValModifier" maxlength="250" />
             </div>
             <div class="form form-group vertical-align-checkbox">
                 <div class="attachedCheckbox checkbox checkbox-primary">
                     <input type="checkbox" id="grantFlagUDF8"
-                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag8" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label8" />
+                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag8" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label8 || headerCtrl.isNewAdvisorRole()" />
                     <label class="control-label" for="grantFlagUDF8">Check if above field is a checkbox type</label>
                 </div>
             </div>
@@ -121,12 +130,13 @@
             <div class="form form-group">
                 <label class="control-label" for="grantUDF9">GRANT LABEL 9</label>
                 <input type="text" class="form-control input-sm" name="grantUDF9" id="grantUDF9"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.grantLabelInfo.label9" element-modifier="inputValModifier" maxlength="250" />
             </div>
             <div class="form form-group vertical-align-checkbox">
                 <div class="attachedCheckbox checkbox checkbox-primary">
                     <input type="checkbox" id="grantFlagUDF9"
-                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag9" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label9" />
+                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag9" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label9 || headerCtrl.isNewAdvisorRole()" />
                     <label class="control-label" for="grantFlagUDF9">Check if above field is a checkbox type</label>
                 </div>
             </div>
@@ -135,12 +145,13 @@
             <div class="form form-group">
                 <label class="control-label" for="grantUDF10">GRANT LABEL 10</label>
                 <input type="text" class="form-control input-sm" name="grantUDF10" id="grantUDF10"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.grantLabelInfo.label10" element-modifier="inputValModifier" maxlength="250" />
             </div>
             <div class="form form-group vertical-align-checkbox">
                 <div class="attachedCheckbox checkbox checkbox-primary">
                     <input type="checkbox" id="grantFlagUDF10"
-                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag10" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label10" />
+                           ng-model="ctrl.companySvc.company.grantLabelInfo.labelFlag10" ng-disabled="!ctrl.companySvc.company.grantLabelInfo.label10 || headerCtrl.isNewAdvisorRole()" />
                     <label class="control-label" for="grantFlagUDF10">Check if above field is a checkbox type</label>
                 </div>
             </div>
