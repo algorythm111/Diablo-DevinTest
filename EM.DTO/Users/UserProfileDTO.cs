@@ -34,5 +34,6 @@ namespace EM.DTO.Users
         public BrokerPartnerDTO BrokerPartner { get; set; }
         public bool CertentSupport { get; set; }
         public bool EnableAuditUI { get; set; }
+        public bool ShowPIU { get; set; }
     }
 }
