@@ -709,7 +709,7 @@ namespace EM.Entities.Repositories
             options.PossibleMinPriceIncrement = GetPossibleMinPriceIncrement();
             return options;
         }
-        public Dictionary<string, string> GetPossibleMinPriceIncrement()
+        private static Dictionary<string, string> GetPossibleMinPriceIncrement()
         {
             var data = new Dictionary<string,string>();
             data.Add("0.05", "0.05");
