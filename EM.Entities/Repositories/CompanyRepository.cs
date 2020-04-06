@@ -706,7 +706,16 @@ namespace EM.Entities.Repositories
             options.PossibleBrokers = GetPossibleBrokers(companyId);
             options.ExerciseRule = GetExerciseRules();
             options.HasSeedCapital = IsSeedCapitalEnabled(companyId, hasSeedCapitalSetup);
+            options.PossibleMinPriceIncrement = GetPossibleMinPriceIncrement();
             return options;
+        }
+        private static Dictionary<string, string> GetPossibleMinPriceIncrement()
+        {
+            var data = new Dictionary<string,string>();
+            data.Add("0.05", "0.05");
+            data.Add("0.10", "0.10");
+            data.Add("0.25", "0.25");
+            return data;
         }
 
         public int GetMaxPlanSharePrecision(int companyId)
@@ -821,7 +830,7 @@ namespace EM.Entities.Repositories
                 }
 
                 entity.PPT_PRT_SHOWLONGSHARES = company.ParticipantPortalConfiguration.PortfolioPageSettings.ShowLongShares ? "Y" : "N";
-
+                
                 companyExtendedSaveResult.RecordsChanged = context.SaveChanges();
             } catch (Exception exception) {
                 companyExtendedSaveResult.Errors.Add("Database error during company extended settings update operation");
@@ -1105,8 +1114,66 @@ namespace EM.Entities.Repositories
                 entity.MAXIMUMCOMMISSIONAMOUNT = companyBrokerSettings.MaximumCommissionAmount;
                 entity.PRORATECOMMISSIONONPARTIALFILL = (companyBrokerSettings.ProrateCommissionOnPartialFill == false) ? "N" : "Y";
 
+                entity.MAXVALUEFIXTRANSACTION = companyBrokerSettings.MaxValueFixTransaction;
+                entity.SHAREORDOLLARAMOUNTCODE = companyBrokerSettings.ShareOrDollarAmountCode;
+                entity.DWACREQUESTTIMING = companyBrokerSettings.DWACRequestTiming.ToString();
+                entity.DWACNUMBER = companyBrokerSettings.DWACNumber.ToString();
+                entity.DWACELIGIBLEFLAG = companyBrokerSettings.DWACEligible ? "Y" : "N";
+                entity.MINIMUMCOMMISSIONAMOUNT = companyBrokerSettings.MinimumCommissionAmount;
+                entity.MAXIMUMCOMMISSIONAMOUNT = companyBrokerSettings.MaximumCommissionAmount;
+                entity.SECFEEFLAG = companyBrokerSettings.CalculateSECSection31Fee ? "Y" : "N";
+                entity.GTCLIMITORDERSUPPORTEDFLAG = companyBrokerSettings.GTCLimitOrderSupported ? "Y" : "N";
+                entity.GTCDAYSUNTILEXPIRE = companyBrokerSettings.GTCDaysToExpire;
+                entity.GTCMONTHSUNTILEXPIRE = companyBrokerSettings.GTCMonthsToExpire;
+                entity.DAYLIMITORDERSUPPORTEDFLAG = companyBrokerSettings.DayLimitOrdersSupported ? "Y" : "N";
+                entity.STOPFIXEXPIRELIMITCANCELORDMSG = companyBrokerSettings.StopFixExpireLimitCancelOrdMsg ? "Y" : "N";
+                entity.SUPPORTMINPRICEINCREMENTFLAG = companyBrokerSettings.SupportMinPriceIncrementFlag ? "Y" : "N";
+                entity.MINPRICEINCREMENT = companyBrokerSettings.MinPriceIncrement;
+                entity.MINPRICEINCREMENTERRORMSG = companyBrokerSettings.MinPriceIncrementErrorMsg;
+                entity.FACILITATIONACCOUNTNBR = companyBrokerSettings.FacilitationAccountNbr;
+                entity.SUPPORTFIXSELLALLFLAG = companyBrokerSettings.SupportFixSellAll ? "Y" : "N";
+                entity.CHGMARGININTERESTSALEFLAG = companyBrokerSettings.ChargeForSameDaySale ? "Y" : "N";
+                entity.CHGMARGININTERESTNONSALEFLAG = companyBrokerSettings.ChgMarginInterestNonSale ? "Y" : "N";
 
-
+                var brokercompanyfeeEntity = context.EMS_COMPANY_BROKER_FEES.Where(t => t.COMPANYBROKERID == entity.COMPANYBROKERID).ToList();
+                if(brokercompanyfeeEntity != null)
+                {
+                    foreach (var record in brokercompanyfeeEntity)
+                    {
+                        foreach (var brokerfee in companyBrokerSettings.BrokerFees)
+                        {
+                            if (record.BROKERFEEID == brokerfee.BrokerFeeId)
+                            {
+                                record.FEEAMOUNT = brokerfee.FeeAmount;
+                                record.CHARGEPARTICIPANTFLAG = brokerfee.ChargeParticipant ? "Y" : "N";
+                                record.APPLIESTONONSDSORDER = brokerfee.AppliesToNonSameDaySale ? "Y" : "N";
+                                record.APPLIESTOSDSORDER = brokerfee.AppliesToSameDaySale ? "Y" : "N";
+                                record.LASTMODDATETIME = DateTime.Now;
+                                record.LASTMODUSERID = userId;
+                            };
+                        }
+                    }
+                }
+                else if (brokercompanyfeeEntity == null && companyBrokerSettings.BrokerFees.Any())
+                {
+                    var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_COBRKR_FEES_ID.NEXTVAL FROM DUAL").First();
+                    foreach (var brokerFee in companyBrokerSettings.BrokerFees)
+                    {
+                        var brokerFeeEntity = new EMS_COMPANY_BROKER_FEE()
+                        {
+                            COMPANYBROKERFEEID = key,
+                            COMPANYBROKERID = entity.COMPANYBROKERID,
+                            BROKERFEEID = brokerFee.BrokerFeeId,
+                            FEEAMOUNT = brokerFee.FeeAmount,
+                            CHARGEPARTICIPANTFLAG = brokerFee.ChargeParticipant ? "Y" : "N",
+                            APPLIESTONONSDSORDER = brokerFee.AppliesToNonSameDaySale ? "Y" : "N",
+                            APPLIESTOSDSORDER = brokerFee.AppliesToSameDaySale ? "Y" : "N",
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = userId
+                        };
+                        context.EMS_COMPANY_BROKER_FEES.Add(brokerFeeEntity);
+                    }
+                }
                 var existingTier = context.EMS_COMPANY_BROKER_TIERS.FirstOrDefault(t => t.COMPANYBROKERID == entity.COMPANYBROKERID);
 
                 //Remove all tiers first
@@ -1531,13 +1598,10 @@ namespace EM.Entities.Repositories
                 entity.DWACREQUESTTIMING = cb.DWACRequestTiming.ToString();
                 entity.MAXVALUEFIXTRANSACTION = cb.MaxValueFixTransaction;
                 entity.SHAREORDOLLARAMOUNTCODE = String.IsNullOrEmpty(cb.ShareOrDollarAmountCode) ? "D" : cb.ShareOrDollarAmountCode;
-
                 entity.MINIMUMCOMMISSIONAMOUNT = cb.MinimumCommissionAmount;
                 entity.MAXIMUMCOMMISSIONAMOUNT = cb.MaximumCommissionAmount;
                 entity.SECFEEFLAG = cb.CalculateSECSection31Fee ? "Y" : "N";
                 entity.PRORATECOMMISSIONONPARTIALFILL = cb.ProrateCommissionOnPartialFill ? "Y" : "N";
-                //DEVNOTE: SUPPORTMINPRICEINCREMENTFLAG is defaulted because there is no UI/requirements for it yet. Bug fix 50886 
-                entity.SUPPORTMINPRICEINCREMENTFLAG = "N";
                 entity.GTCLIMITORDERSUPPORTEDFLAG = cb.GTCLimitOrderSupported ? "Y" : "N";
                 entity.DAYLIMITORDERSUPPORTEDFLAG = cb.DayLimitOrdersSupported ? "Y" : "N";
                 entity.GTCMONTHSUNTILEXPIRE = cb.GTCMonthsToExpire;
@@ -1548,6 +1612,11 @@ namespace EM.Entities.Repositories
                 entity.SUPPORTFIXSELLALLFLAG = cb.SupportFixSellAll ? "Y" : "N";
                 entity.SUPPORTFIXSELLREMAININGFLAG = cb.SupportFixSellRemaining ? "Y" : "N";
                 entity.SUPPORTFIXSELLTOCOVERFLAG = cb.SupportFixSellToCover ? "Y" : "N";
+                entity.SUPPORTMINPRICEINCREMENTFLAG = cb.SupportMinPriceIncrementFlag ? "Y" : "N";
+                entity.STOPFIXEXPIRELIMITCANCELORDMSG = cb.StopFixExpireLimitCancelOrdMsg ? "Y" : "N";
+                entity.FACILITATIONACCOUNTNBR = cb.FacilitationAccountNbr;
+                entity.MINPRICEINCREMENT = cb.MinPriceIncrement;
+                entity.MINPRICEINCREMENTERRORMSG = cb.MinPriceIncrementErrorMsg;
 
                 UpdateBrokerRelations(entity.COMPANYBROKERID, cb, userId);
                 //UpdateLimitOrder(entity.COMPANYBROKERID, cb);

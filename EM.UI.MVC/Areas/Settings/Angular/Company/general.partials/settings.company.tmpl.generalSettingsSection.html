@@ -5,6 +5,7 @@
             <div class="form form-group">
                 <label class="control-label" for="dateFormat">DATE FORMAT</label>
                 <select name="dateFormat" id="dateFormat" class="input-sm form-control" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.dateFormat"
                         ng-options="item.value as item.value for item in ctrl.companySvc.options.dateformats | orderBy: 'value'" required></select>
             </div>
@@ -13,6 +14,7 @@
             <div class="form form-group">
                 <label class="control-label" for="currency">CURRENCY</label>
                 <select name="currency" id="currency" class="input-sm form-control" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.currency"
                         ng-options="item.id.toUpperCase() as item.value for item in ctrl.companySvc.options.currencies | orderBy:'value'" required>
                 </select>
@@ -22,6 +24,7 @@
             <div class="form form-group">
                 <label class="control-label" for="transferAgentId">TRANSFER AGENT</label>
                 <select name="transferAgent" id="transferAgentId" class="input-sm form-control" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.transferAgentId"
                         ng-options="item.id*1 as item.value for item in ctrl.companySvc.options.transferagents | orderBy: 'value'"></select>
             </div>
@@ -30,6 +33,7 @@
             <div class="form form-group">
                 <label class="control-label" for="dtcIdentifier">DTC IDENTIFIER</label>
                 <input type="text" class="form-control input-sm" name="dtcIdentifier" id="dtcIdentifier" element-modifier="inputValModifier"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.dtcIdentifier" />
             </div>
         </div>
@@ -37,6 +41,7 @@
             <div class="form form-group">
                 <label class="control-label" for="cusip">CUSIP</label>
                 <input type="text" class="form-control input-sm" name="cusip" id="cusip" element-modifier="inputValModifier"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.cusip" />
             </div>
         </div>
@@ -44,6 +49,7 @@
             <div class="form form-group">
                 <label class="control-label" for="stateOfIncorporation">STATE OF INCORPORATION</label>
                 <select name="stateOfIncorporation" id="stateOfIncorporation" class="input-sm form-control" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.stateOfIncorporation"
                         ng-options="item.id*1 as item.value for item in ctrl.companySvc.options.statesofincorporation | orderBy: 'value'"></select>
             </div>
@@ -52,6 +58,7 @@
             <div class="form form-group">
                 <label class="control-label" for="country">COUNTRY OF INCORPORATION</label>
                 <select name="country" id="country" class="input-sm form-control" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.companyAddress.country"
                         ng-options="item.id.toUpperCase() as item.value for item in ctrl.companySvc.options.countriesofincorporation | orderBy: 'value'"></select>
             </div>
@@ -60,6 +67,7 @@
             <div class="form form-group">
                 <label class="control-label" for="taxId">TAX ID</label>
                 <input type="tel" class="form-control input-sm" name="taxId" id="taxId" element-modifier="inputValModifier" pattern="[0-9]{2}-[0-9]{7}"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.taxId" />
             </div>
         </div>
@@ -67,6 +75,7 @@
             <div class="form form-group">
                 <label class="control-label" for="useBankingForIncremental"> USE BANKING FOR INCREMENTAL </label>
                 <select name="useBankingForIncremental" id="useBankingForIncremental" class="input-sm form-control" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.useBankingForIncremental"
                         ng-options="item.id as item.value for item in ctrl.companySvc.options.useBankingForIncremental"></select>
             </div>
@@ -75,6 +84,7 @@
             <div class="form form-group">
                 <label class="control-label" for="fixTicker">FIX SECURITY ID</label>
                 <select name="fixTicker" id="fixTicker" class="input-sm form-control short-select" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.fixSettings.fixTickerSymbol"
                         ng-options="item.value.toString() as item.value for item in ctrl.companySvc.options.fixtickers | orderBy:'value'"></select>
             </div>
@@ -83,6 +93,7 @@
             <div class="form form-group">
                 <label class="control-label" for="participantTaxLocation">PARTICIPANT TAX LOCATION</label>
                 <select name="participantTaxLocation" id="participantTaxLocation" class="input-sm form-control short-select" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.fixSettings.participantTaxLocation"
                         ng-options="item.value as item.value for item in ctrl.companySvc.options.participanttaxlocations | orderBy:'value'" required></select>
             </div>
@@ -91,6 +102,7 @@
             <div class="form form-group">
                 <label class="control-label" for="reportParametersOnCsv">REPORT PARAMETERS ON CSV</label>
                 <select name="reportParametersOnsCsv" id="reportParametersOnCsv" class="input-sm form-control" element-modifier="inputValModifier"
+                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.reportParametersOnCsv"
                         ng-options="key as value for (key, value) in ctrl.companySvc.options.reportParametersOnCsv"></select>
             </div>
@@ -99,6 +111,7 @@
             <div class="form form-group">
                 <label class="control-label" for="cusip">DECIMAL PRECISION FOR FRACTIONAL DEs</label>
                 <input class="form-control input-sm" name="deuPrecision" id="deuPrecision" min="0" max="6" step="1"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.deuPrecision" ng-pattern="/^[0-6]?$/" element-modifier="inputValModifier" custom-error="Input must be a whole number between 0 and 6" required />
             </div>
         </div>
@@ -106,6 +119,7 @@
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" id="revertSSOonTermination"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
                            ng-model="ctrl.companySvc.company.revertSSOonTermination" />
                     <label class="control-label" for="revertSSOonTermination"> UPON TERMINATION REVERT SSO TO STANDARD LOGIN </label>
                 </div>
@@ -115,6 +129,7 @@
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" id="createZeroLimitReached"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
                            ng-model="ctrl.companySvc.company.createZeroLimitReached" />
                     <label class="control-label" for="createZeroLimitReached"> ALLOW CREATION OF ZERO TAX ITEMS </label>
                 </div>

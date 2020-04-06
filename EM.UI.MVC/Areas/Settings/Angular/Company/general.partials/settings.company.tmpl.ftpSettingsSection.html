@@ -5,13 +5,15 @@
             <div class="form form-group">
                 <label class="control-label" for="ftp_password">SET FTP PASSWORD</label>
                 <input type="text" class="form-control input-sm" name="ftp_password" id="ftp_password" element-modifier="inputValModifier"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.ftpProfile.newPassword"/>
             </div>
         </div>
         <div class="col-sm-3">
             <div class="form form-group" ng-if="ctrl.companySvc.company.ftpProfile.expirationDate">
                 <label class="control-label" for="ftp_expiration">EXPIRATION DATE</label>
-                <input disabled type="text" datetime="MM-dd-yyyy" class="form-control input-sm" name="ftp_expiration" id="ftp_expiration" element-modifier="inputValModifier"
+                <input type="text" datetime="MM-dd-yyyy" class="form-control input-sm" name="ftp_expiration" id="ftp_expiration" element-modifier="inputValModifier"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.ftpProfile.expirationDate"/>
             </div>
         </div>
