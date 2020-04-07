@@ -2757,7 +2757,8 @@ namespace EM.Entities.Repositories
                     Security = new
                     {
                         SecurityId = x.SECURITYID,
-                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME, 
+                        SecuritySeries = x.BS__EMS_SECURITIES.SERIES,
                         Ticker = x.BS__EMS_SECURITIES.TICKERSYMBOL,
                         NextCertNum = x.BS__EMS_SECURITIES.NEXTCERTIFICATENUMBER,
                         CertificatePrefix = x.BS__EMS_SECURITIES.CERTIFICATEPREFIX
@@ -2799,6 +2800,7 @@ namespace EM.Entities.Repositories
                     NextCertificateNumber = entity.Security.NextCertNum.ToInt(),
                     TickerSymbol = entity.Security.Ticker,
                     SecurityName = entity.Security.SecurityName,
+                    Series = entity.Security.SecuritySeries,
                     CertificatePrefix = entity.Security.CertificatePrefix
                 };
                 issue.SharePrice = entity.SHAREPRICE ?? 0;
