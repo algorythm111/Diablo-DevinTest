@@ -358,7 +358,7 @@ namespace EM.Entities.Repositories
                 for (int i = 0; i < tierSchedules.Count() - 1; i++)
                 {
 
-                    if (i != tierSchedules.Count() - 1)
+                    if (i != tierSchedules.Count() - 2)
                     {
                         var tierToAdd = new CompanyBrokerTierSchedule
                         {
