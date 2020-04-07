@@ -1012,7 +1012,21 @@
 
         }
 
-        function updateAwards(shouldExitAfterwards, grant, grantType) {
+        function updateAwards(shouldExitAfterwards, grant, grantType, saveflag = false) {
+
+            // check if ISO is compliance
+            if (me.grantType === "ISO" && checkISOGrants(grant) && !saveflag) {
+                // confirmation pop up
+                var confirm = $confirm(
+                    { text: 'Grant Price is less than Fair Market Value this is in violation of IRS rule 422(b). Click OK to continue or Back to return without saving.' },
+                    { size: 'sm' }
+                );
+                confirm.then(function () {
+                    updateAwards(shouldExitAfterwards, grant, grantType, true);
+                });
+                return;
+            }
+
             // updating 
             uiAlertsService.clearAndSaving();
             me.grantService.isInitialized.initialized = false;
@@ -1036,6 +1050,10 @@
                 if (shouldExitAfterwards)
                     window.location.href = '/em/Administration/Grants/Index';
             });
+        };
+
+        function checkISOGrants(grant) {
+            return grant.grantPrice < grant.marketPriceAtAward;
         };
 
         function isAnyNonemployee() {
