@@ -17,7 +17,7 @@
         me.datasource = { data: [] };
         me.spinnerStatus = { active: true };
 
-        setTimeout(function () { currentContext.set("SETTINGS.SECURITIES") }, 10);
+        setTimeout(function() { currentContext.set("SETTINGS.SECURITIES.LIST"); }, 10);
 
         // name of the page to be passed into the list page directive
         me.pageName = "Securities";
