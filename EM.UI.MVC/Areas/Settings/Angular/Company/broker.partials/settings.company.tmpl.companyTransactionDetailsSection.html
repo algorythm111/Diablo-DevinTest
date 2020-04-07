@@ -68,13 +68,13 @@
             </div>
         </div>
     </div>
-    <div class="row">
+    <div class="row" ng-if="headerCtrl.isNewAdvisorRole()">
         <div class="col-sm-3">
             <label class="control-label" for="minCommissionAmount">MINIMUM COMMISSION AMOUNT</label>
             <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="minCommissionAmount" id="minCommissionAmount" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.minimumCommissionAmount"/>
         </div>
-        <div class="col-sm-3">
+        <div class="col-sm-3" ng-if="headerCtrl.isNewAdvisorRole()">
             <label class="control-label" for="maxCommissionAmount">MAX COMMISSION AMOUNT</label>
             <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="maxComissionAmount" id="maxCommissionAmount" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.maximumCommissionAmount"/>
@@ -150,7 +150,7 @@
                    ng-model="ctrl.companySvc.selectedBroker.minPriceIncrementErrorMsg" />
         </div>
         <div class="col-sm-3">
-            <label class="control-label" for="Facilitation Account">Invalid Increment Message</label>
+            <label class="control-label" for="Facilitation Account">Facilitation Account</label>
             <input ng-disabled="!headerCtrl.isNewAdvisorRole()" type="text" class="form-control input-sm" name="Facilitation Account" id="Facilitation Account" element-modifier="inputValModifier"
                    ng-model="ctrl.companySvc.selectedBroker.facilitationAccountNbr" />
         </div>
