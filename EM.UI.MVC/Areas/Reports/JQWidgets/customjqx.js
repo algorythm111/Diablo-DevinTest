@@ -1337,10 +1337,6 @@ var subModuleG = (function (jqxGrid, window) {
             CustomJQX.renameColNames(customSaveState.customJqxState.headertext);
         }
 
-        if (customSaveState.customJqxState.formatData.length !== 0) {
-            subModuleJ.setFormattedData(ctrls, customSaveState.customJqxState.formatData);
-        }
-
         if (customSaveState.customJqxState.aggregation.length !== 0) {
             subModuleJ.setSavedAggregation(ctrls, customSaveState.customJqxState.aggregation);
         }
@@ -1367,7 +1363,7 @@ var subModuleG = (function (jqxGrid, window) {
             subModuleJ.toggleTempDNR(ctrls, true);
         }
 
-        subModuleJ.calcColWidth(); //TODO calcColWidth method is slow
+        CustomJQX.getNewColumnHeight();
         subModuleJ.setTableHeaderAggr();
 
         console.timeEnd('_customFormatting');
@@ -2273,7 +2269,7 @@ var subModuleG = (function (jqxGrid, window) {
         }
         ctrls.grid.jqxGrid('endupdate');
         if (chkcondforgroup !== undefined && chkcondforgroup == true) {
-            subModuleJ.calcColWidth();
+            CustomJQX.getNewColumnHeight();
             subModuleJ.setTableHeaderAggr();
         }
         console.timeEnd('_applysorting');
@@ -5497,7 +5493,7 @@ var subModuleG = (function (jqxGrid, window) {
             setTimeout(function () {
                 _setcustomhiddencolum(ctrls);
                 subModuleJ.applyAggregation(ctrls);
-                subModuleJ.calcColWidth();
+                CustomJQX.getNewColumnHeight();
                 subModuleJ.setTableHeaderAggr();
                 ctrls.grid.jqxGrid('hideloadelement');
             }, 10);
@@ -6295,1200 +6291,6 @@ var subModuleJ = (function (jqxGrid, window) {
             }]
     }
 
-    /**@type {ComputedCategoryDefinition[]} */
-    var computedCategory = [
-        {
-            category: 'Select',
-            datatype: 'all',
-            subFunc: [
-                {
-                    funcName: 'Select',
-                    helptext: '',
-                    formElements: []
-                }
-            ]
-        },
-        {
-            category: 'Financial',
-            datatype: 'number',
-            subFunc: [
-                {
-                    funcName: 'Advanced',
-                    helptext: '<h4>This option enables you to customize a function expression.</h4><p>Examples:</p><p>[LastName]&","&[FirstName]<br>[price]*0.10</p><h4>NOTE: Do not start your expression with "=" in an advanced formula</h4>',
-                    formElements: [
-                        {
-                            "name": "cc_txtadvanced",
-                            "id": "cc_txtadvanced",
-                            "caption": "Enter expression",
-                            "type": "textarea"
-                        },
-                        {
-                            "name": "cc_lnkValidate",
-                            "id": "cc_lnkValidate",
-                            "type": "label",
-                            "html": "&nbsp;",
-                            "class": 'cc_lnkValidate'
-                        }
-                    ],
-                    formula: "Advanced"
-                },
-                {
-                    funcName: '% OF',
-                    helptext: '<h4>% OF, Column1/Column2</h4><p>Calculates the percent for the selected column value in the scope of the selected base group. For the selected column value, the base group can be other column values, Aggregations like Group Total, Grand Total.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_drpColumn01",
-                            "id": "cc_drpColumn01",
-                            "caption": "Column 01",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 01",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_drpColumn02",
-                            "id": "cc_drpColumn02",
-                            "caption": "Column 02",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 02",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "(cc_drpColumn01/cc_drpColumn02)"
-                },
-                {
-                    funcName: '% OF DIFFERENCE',
-                    helptext: '<h4>% OF DIFFERENCE, ((Column2 - Column1)/Column1) * 100%</h4><p>Calculates the percent of the difference between values in two numbers number1 and number2 as , ((number2 - number1)/number1)*100%.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_drpColumn01",
-                            "id": "cc_drpColumn01",
-                            "caption": "Column 01",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 01",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_drpColumn02",
-                            "id": "cc_drpColumn02",
-                            "caption": "Column 02",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 02",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "(((cc_drpColumn02 - cc_drpColumn01)/cc_drpColumn01)*100)/100"
-                },
-                {
-                    funcName: 'RUNNING SUM',
-                    helptext: '<h4>RUNNING SUM</h4><p>	Calculates the running total for the selected Column at the specified base group level.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_drpColumn01",
-                            "id": "cc_drpColumn01",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 01",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_drpColumn02",
-                            "id": "cc_drpColumn02",
-                            "caption": "Group Level",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Group Level",
-                            "class": "columnbox_group"
-                        }
-                    ],
-                    formula: "RUNNING_SUM(cc_drpColumn01)"
-                }
-            ]
-        },
-        {
-            category: 'Text',
-            datatype: 'string',
-            subFunc: [
-                {
-                    funcName: 'Advanced',
-                    helptext: '<h4>This option enables you to customize a function expression.</h4><p>Examples:</p><p>[LastName]&","&[FirstName]<br>[price]*0.10</p><h4>NOTE: Do not start your expression with "=" in an advanced formula</h4>',
-                    formElements: [
-                        {
-                            "name": "cc_txtadvanced",
-                            "id": "cc_txtadvanced",
-                            "caption": "Enter expression",
-                            "type": "textarea"
-                        },
-                        {
-                            "name": "cc_lnkValidate",
-                            "id": "cc_lnkValidate",
-                            "type": "label",
-                            "html": "&nbsp;",
-                            "class": 'cc_lnkValidate'
-                        }
-                    ],
-                    formula: "Advanced"
-                },
-                {
-                    funcName: 'FIND',
-                    helptext: '<h4>FIND, FIND( strToFind, string, startPosition )</h4><p>Finds the location of a substring in a string.</p><p>NOTE: FIND is case sensitive</p>',
-                    formElements: [
-                        {
-                            "name": "cc_find_txtStringToFind",
-                            "id": "cc_find_txtStringToFind",
-                            "caption": "String to find",
-                            "type": "text",
-                            "class": "jqx-widget-content jqx-widget-content-light jqx-input-widget jqx-input-widget-light jqx-input jqx-input-light jqx-widget jqx-widget-light jqx-rc-all jqx-rc-all-light"
-                        },
-                        {
-                            "name": "cc_find_drpColumn",
-                            "id": "cc_find_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 02",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_find_txtStartPosition",
-                            "id": "cc_find_txtStartPosition",
-                            "caption": "Start Position",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "FIND(cc_find_txtStringToFind, cc_find_drpColumn, cc_find_txtStartPosition )"
-                },
-                {
-                    funcName: 'LEFT',
-                    helptext: '<h4>LEFT, LEFT( string, n )</h4><p>Extracts a substring from a string, starting from the left-most, or first, character.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_left_drpColumn",
-                            "id": "cc_left_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_left_txtLength",
-                            "id": "cc_left_txtLength",
-                            "caption": "Length",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "LEFT (cc_left_drpColumn, cc_left_txtLength)"
-                },
-                {
-                    funcName: 'LEN',
-                    helptext: '<h4>LEN, LEN( string )</h4><p>Counts the number of characters in a string.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_len_drpColumn",
-                            "id": "cc_len_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "LEN(cc_len_drpColumn)"
-                },
-                {
-                    funcName: 'LOWER',
-                    helptext: '<h4>LOWER, LOWER( string )</h4><p>Converts all letters in a string to lowercase.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_lower_drpColumn",
-                            "id": "cc_lower_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "LOWER(cc_lower_drpColumn)"
-                },
-                {
-                    funcName: 'RIGHT',
-                    helptext: '<h4>RIGHT, RIGHT( string, n )	TRIMLEFT, TRIMLEFT( string )</h4><p>Removes the leading blanks from a specified string. Extracts a substring from a string, starting from the right-most, or last, character.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_right_drpColumn",
-                            "id": "cc_right_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_right_txtLength",
-                            "id": "cc_right_txtLength",
-                            "caption": "Length",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "RIGHT(cc_right_drpColumn, cc_right_txtLength)"
-                },
-                {
-                    funcName: 'SEARCH',
-                    helptext: '<h4>SEARCH, SEARCH( pattern, string, startPosition )</h4><p>Finds the location of a substring in a string. The substring can contain wildcard characters.</p><p>NOTE: SEARCH is not case sensitive</p>',
-                    formElements: [
-                        {
-                            "name": "cc_search_txtPattern",
-                            "id": "cc_search_txtPattern",
-                            "caption": "Pattern",
-                            "type": "text"
-                        },
-                        {
-                            "name": "cc_search_drpColumn",
-                            "id": "cc_search_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_search_txtStartPosition",
-                            "id": "cc_search_StartPosition",
-                            "caption": "Start Position",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "SEARCH(cc_search_txtPattern, cc_search_drpColumn, cc_search_txtStartPosition)"
-                },
-                {
-                    funcName: 'TRIM',
-                    helptext: '<h4>TRIM, TRIM( string )</h4><p>Removes the leading and trailing blanks from a specified string. TRIM( ) does not remove blank characters between words.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_trim_drpColumn",
-                            "id": "cc_trim_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "TRIM(cc_trim_drpColumn)"
-                },
-                {
-                    funcName: 'TRIMLEFT',
-                    helptext: '<h4>TRIMLEFT, TRIMLEFT( string )</h4><p>Removes the leading blanks from a specified string.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_trimleft_drpColumn",
-                            "id": "cc_trimleft_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "TRIMLEFT(cc_trimleft_drpColumn)"
-                },
-                {
-                    funcName: 'TRIMRIGHT',
-                    helptext: '<h4>TRIMRIGHT, TRIMRIGHT( string )</h4><p>Removes the trailing blanks from a specified string.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_trimright_drpColumn",
-                            "id": "cc_trimright_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "TRIMRIGHT(cc_trimright_drpColumn)"
-                },
-                {
-                    funcName: 'UPPER',
-                    helptext: '<h4>UPPER, UPPER( string )</h4><p>Converts all letters in a string to uppercase.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_upper_drpColumn",
-                            "id": "cc_upper_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "UPPER(cc_upper_drpColumn)"
-                }
-            ]
-        },
-        {
-            category: 'Date &amp; Time',
-            datatype: 'date',
-            subFunc: [
-                {
-                    funcName: 'Advanced',
-                    helptext: '<h4>This option enables you to customize a function expression.</h4><p>Examples:</p><p>[LastName]&","&[FirstName]<br>[price]*0.10</p><h4>NOTE: Do not start your expression with "=" in an advanced formula</h4>',
-                    formElements: [
-                        {
-                            "name": "cc_txtadvanced",
-                            "id": "cc_txtadvanced",
-                            "caption": "Enter expression",
-                            "type": "textarea"
-                        },
-                        {
-                            "name": "cc_lnkValidate",
-                            "id": "cc_lnkValidate",
-                            "type": "label",
-                            "html": "&nbsp;",
-                            "class": 'cc_lnkValidate'
-                        }
-                    ],
-                    formula: "Advanced"
-                },
-                {
-                    funcName: 'ADD_DAY',
-                    helptext: '<h4>ADD_DAY, ADD_DAY( date, daysToAdd )</h4><p>Adds a specified number of days to a date value.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_addday_drpColumn",
-                            "id": "cc_addday_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_addday_txtday",
-                            "id": "cc_addday_txtday",
-                            "caption": "Days",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "ADD_DAY(cc_addday_drpColumn, cc_addday_txtday)"
-                },
-                {
-                    funcName: 'ADD_MONTH',
-                    helptext: '<h4>ADD_MONTH, ADD_MONTH( date, monthsToAdd )</h4><p>Adds a specified number of months to a date value.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_addmonth_drpColumn",
-                            "id": "cc_addmonth_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_addmonth_txtMonth",
-                            "id": "cc_addmonth_txtMonth",
-                            "caption": "Months",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "ADD_MONTH(cc_addmonth_drpColumn, cc_addmonth_txtMonth)"
-                },
-                {
-                    funcName: 'ADD_QUARTER',
-                    helptext: '<h4>ADD_QUARTER, ADD_QUARTER( date, quartersToAdd )</h4><p>Adds a specified number of quarters to a date value.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_addquarter_drpColumn",
-                            "id": "cc_addquarter_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_addquarter_txtQuarter",
-                            "id": "cc_addquarter_txtQuarter",
-                            "caption": "Quarters",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "ADD_QUARTER(cc_addquarter_drpColumn, cc_addquarter_txtQuarter)"
-                },
-                {
-                    funcName: 'ADD_WEEK',
-                    helptext: '<h4>ADD_WEEK, ADD_WEEK( date, weeksToAdd )</h4><p>Adds a specified number of weeks to a date value.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_addweek_drpColumn",
-                            "id": "cc_addweek_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_addweek_txtweek",
-                            "id": "cc_addweek_txtweek",
-                            "caption": "Weeks",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "ADD_WEEK (cc_addweek_drpColumn, cc_addweek_txtweek)"
-                },
-                {
-                    funcName: 'ADD_YEAR',
-                    helptext: '<h4>ADD_YEAR, ADD_YEAR( date, yearsToAdd )</h4><p>Adds a specified number of years to a date value.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_addyear_drpColumn",
-                            "id": "cc_addyear_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_addyear_txtyear",
-                            "id": "cc_addyear_txtyear",
-                            "caption": "Years",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "ADD_YEAR(cc_addyear_drpColumn, cc_addyear_txtyear)"
-                },
-                {
-                    funcName: 'DAY',
-                    helptext: '<h4>DAY, DAY( date )</h4><p>Returns a number from 1 to 31 representing the day of the month.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_day_drpColumn",
-                            "id": "cc_day_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "DAY(cc_day_drpColumn)"
-                },
-                {
-                    funcName: 'DIFF_DAY',
-                    helptext: '<h4>DIFF_DAY, DIFF_DAY( date1, date2 )</h4><p>Calculates the number of days between two date values.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_diffday_drpColumn1",
-                            "id": "cc_diffday_drpColumn1",
-                            "caption": "Column 1",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_diffday_drpColumn2",
-                            "id": "cc_diffday_drpColumn2",
-                            "caption": "Column 2",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "DIFF_DAY(cc_diffday_drpColumn1, cc_diffday_drpColumn2)"
-                },
-                {
-                    funcName: 'DIFF_MONTH',
-                    helptext: '<h4>DIFF_MONTH, DIFF_MONTH( date1, date2 )</h4><p>Calculates the number of months between two date values.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_diffmonth_drpColumn1",
-                            "id": "cc_diffmonth_drpColumn1",
-                            "caption": "Column 1",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_diffmonth_drpColumn2",
-                            "id": "cc_diffmonth_drpColumn2",
-                            "caption": "Column 2",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "DIFF_MONTH(cc_diffmonth_drpColumn1, cc_diffmonth_drpColumn2)"
-                },
-                {
-                    funcName: 'DIFF_QUARTER',
-                    helptext: '<h4>DIFF_QUARTER, DIFF_QUARTER( date1, date2 )</h4><p>Calculates the number of quarters between two date values.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_diffquarter_drpColumn1",
-                            "id": "cc_diffquarter_drpColumn1",
-                            "caption": "Column 1",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_diffquarter_drpColumn2",
-                            "id": "cc_diffquarter_drpColumn2",
-                            "caption": "Column 2",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "DIFF_QUARTER(cc_diffquarter_drpColumn1, cc_diffquarter_drpColumn2)"
-                },
-                {
-                    funcName: 'DIFF_WEEK',
-                    helptext: '<h4>DIFF_WEEK, DIFF_WEEK( date1, date2 )</h4><p>Calculates the number of weeks between two date values.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_diffweek_drpColumn1",
-                            "id": "cc_diffweek_drpColumn1",
-                            "caption": "Column 1",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_diffweek_drpColumn2",
-                            "id": "cc_diffweek_drpColumn2",
-                            "caption": "Column 2",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "DIFF_WEEK(cc_diffweek_drpColumn1, cc_diffweek_drpColumn2)"
-                },
-                {
-                    funcName: 'DIFF_YEAR',
-                    helptext: '<h4>DIFF_YEAR, DIFF_YEAR( date1, date2 )</h4><p>Calculates the number of years between two date values.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_diffyear_drpColumn1",
-                            "id": "cc_diffyear_drpColumn1",
-                            "caption": "Column 1",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_diffyear_drpColumn2",
-                            "id": "cc_diffyear_drpColumn2",
-                            "caption": "Column 2",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "DIFF_YEAR(cc_diffyear_drpColumn1, cc_diffyear_drpColumn2)"
-                },
-                {
-                    funcName: 'TODAY',
-                    helptext: '<h4>TODAY, TODAY( )</h4><p>Returns the current date.</p>',
-                    formElements: [],
-                    formula: "TODAY()"
-                },
-                {
-                    funcName: 'WEEK',
-                    helptext: '<h4>WEEK, WEEK( date )</h4><p>Returns a number from 1 to 52 representing the week of the year.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_week_drpColumn",
-                            "id": "cc_week_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "WEEK(cc_week_drpColumn)"
-                },
-                {
-                    funcName: 'WEEKDAY',
-                    helptext: '<h4>WEEKDAY, WEEKDAY( date, option )</h4><p>Returns the day of the week for a specified date value.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_weekday_drpColumn",
-                            "id": "cc_weekday_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_weekday_option",
-                            "id": "cc_weekday_option",
-                            "caption": "Option",
-                            "type": "select",
-                            "options": {
-                                "1": "1 to get the day as a number from 1 (Sunday) to 7 (Saturday).",
-                                "2": "2 to get the day as a number from 1 (Monday) to 7 (Sunday).",
-                                "3": "3 to get the day as a number from 0 (Monday) to 6 (Sunday).",
-                                "4": "4 to get the full weekday name, for example, Wednesday. The result is locale-specific.",
-                                "5": "5 to get the abbreviated weekday name, for example, Wed. The result is locale-specific.",
-                            },
-                            "placeholder": "Select Option",
-                            "class": "columnbox_2"
-                        }
-                    ],
-                    formula: "WEEKDAY(cc_weekday_drpColumn, cc_weekday_option)"
-                },
-                {
-                    funcName: 'YEAR',
-                    helptext: '<h4>YEAR, YEAR( date )</h4><p>Returns the four-digit year value for a specified date value</p>',
-                    formElements: [
-                        {
-                            "name": "cc_year_drpColumn",
-                            "id": "cc_year_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "YEAR(cc_year_drpColumn)"
-                },
-                {
-                    funcName: 'MONTH',
-                    helptext: '<h4>MONTH, MONTH( date, option )</h4><p>Returns the month for a specified date value.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_month_drpColumn",
-                            "id": "cc_month_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_month_option",
-                            "id": "cc_month_option",
-                            "caption": "Option",
-                            "type": "select",
-                            "options": {
-                                "1": "To get the month as a number from 1 to 12.",
-                                "2": "To get the full month name, for example, January. The result is locale-specific.",
-                                "3": "To get the abbreviated month name, for example, Jan. The result is locale-specific."
-                            },
-                            "placeholder": "Select Option",
-                            "class": "columnbox_2"
-                        }
-                    ],
-                    formula: "MONTH(cc_month_drpColumn, cc_month_option)"
-                },
-                {
-                    funcName: 'NOW',
-                    helptext: '<h4>NOW, NOW( )</h4><p>Returns the current date and time.</p>',
-                    formElements: [],
-                    formula: "NOW()"
-                },
-                {
-                    funcName: 'QUARTER',
-                    helptext: '<h4>QUARTER, QUARTER( date )</h4><p>Returns the quarter number for a specified date value.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_year_drpColumn",
-                            "id": "cc_year_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "QUARTER(cc_year_drpColumn)"
-                }
-            ]
-        },
-        {
-            category: 'Math',
-            datatype: 'number',
-            subFunc: [
-                {
-                    funcName: 'Advanced',
-                    helptext: '<h4>This option enables you to customize a function expression.</h4><p>Examples:</p><p>[LastName]&","&[FirstName]<br>[price]*0.10</p><h4>NOTE: Do not start your expression with "=" in an advanced formula</h4>',
-                    formElements: [
-                        {
-                            "name": "cc_txtadvanced",
-                            "id": "cc_txtadvanced",
-                            "caption": "Enter expression",
-                            "type": "textarea"
-                        },
-                        {
-                            "name": "cc_lnkValidate",
-                            "id": "cc_lnkValidate",
-                            "type": "label",
-                            "html": "&nbsp;",
-                            "class": 'cc_lnkValidate'
-                        }
-                    ],
-                    formula: "Advanced"
-                },
-                {
-                    funcName: 'ADD',
-                    helptext: '<h4>ADD, Column1 + Column2</h4><p>Calculates the sum, number 1 + number 2.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_m_add_drpColumn1",
-                            "id": "cc_m_add_drpColumn1",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 1",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_m_add_drpColumn2",
-                            "id": "cc_m_add_drpColumn2",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 1",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "[cc_m_add_drpColumn1] + [cc_m_add_drpColumn2]"
-                },
-                {
-                    funcName: 'ABS',
-                    helptext: '<h4>Absolute value, ABS( number )</h4><p>Returns the absolute value of a number without regard to its sign. For example, 6 is the absolute value of 6 and -6.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_m_abs_drpColumn",
-                            "id": "cc_m_abs_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "ABS(cc_m_abs_drpColumn)"
-                },
-                {
-                    funcName: 'CEILING',
-                    helptext: '<h4>CEILING, CEILING( number, significance )</h4><p>Rounds a number to the nearest specified multiple of significance, away from zero.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_m_ceiling_drpColumn",
-                            "id": "cc_m_ceiling_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_m_ceiling_txtsignificance",
-                            "id": "cc_m_ceiling_txtsignificance",
-                            "caption": "Significance",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "CEILING(cc_m_ceiling_drpColumn, cc_m_ceiling_txtsignificance)"
-                },
-                {
-                    funcName: 'DIFFERENCE',
-                    helptext: '<h4>DIFFERENCE, Column1 - Column2</h4><p>Calculates the difference, number1 - number2.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_m_diff_drpColumn1",
-                            "id": "cc_m_diff_drpColumn1",
-                            "caption": "Column 1",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 1",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_m_diff_drpColumn2",
-                            "id": "cc_m_diff_drpColumn2",
-                            "caption": "Column 2",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 2",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "[cc_m_diff_drpColumn1] - [cc_m_diff_drpColumn2]"
-                },
-                {
-                    funcName: 'MOD',
-                    helptext: '<h4>MOD, MOD( number, divisor )</h4><p>Calculates the remainder value of number divided by divisor. The remainder displays the same sign as the divisor.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_m_mod_drpColumn",
-                            "id": "cc_m_mod_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_m_mod_txtdivisor",
-                            "id": "cc_m_mod_txtdivisor",
-                            "caption": "Divisor",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "MOD(cc_m_mod_drpColumn, cc_m_mod_txtdivisor)"
-                },
-                {
-                    funcName: 'PRODUCT',
-                    helptext: '<h4>PRODUCT, Column1 * Column2</h4><p>Calculates the product, number 1 * number 2.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_m_product_drpColumn1",
-                            "id": "cc_m_product_drpColumn1",
-                            "caption": "Column 1",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 1",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_m_product_drpColumn2",
-                            "id": "cc_m_product_drpColumn2",
-                            "caption": "Column 2",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 2",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "cc_m_product_drpColumn1 * cc_m_product_drpColumn2"
-                },
-                {
-                    funcName: 'RATIO',
-                    helptext: '<h4>RATIO, Column1 / Column2</h4><p>Calculates the ratio, number 1 / number 2.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_m_ratio_drpColumn1",
-                            "id": "cc_m_ratio_drpColumn1",
-                            "caption": "Column 1",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 1",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_m_ratio_drpColumn2",
-                            "id": "cc_m_ratio_drpColumn2",
-                            "caption": "Column 2",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column 2",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "cc_m_ratio_drpColumn1 / cc_m_ratio_drpColumn2"
-                },
-                {
-                    funcName: 'ROUND',
-                    helptext: '<h4>ROUND, ROUND( number, decimal )</h4><p>Rounds the number to the specified number of decimal digits. Decimal is an integer and can be negative. The default value for decimal is 0</p>',
-                    formElements: [
-                        {
-                            "name": "cc_m_round_drpColumn",
-                            "id": "cc_m_round_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_m_round_txtdecimal",
-                            "id": "cc_m_round_txtdecimal",
-                            "caption": "Decimal",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "ROUND(cc_m_round_drpColumn, cc_m_round_txtdecimal)"
-                },
-                {
-                    funcName: 'ROUNDDOWN',
-                    helptext: '<h4>ROUNDDOWN, ROUNDDOWN( number, decimal )</h4><p>A number rounded down to a specified number of digits.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_m_rounddwn_drpColumn",
-                            "id": "cc_m_rounddwn_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_m_rounddwn_txtdecimal",
-                            "id": "cc_m_rounddwn_txtdecimal",
-                            "caption": "Decimal",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "ROUNDDOWN(cc_m_rounddwn_drpColumn, cc_m_rounddwn_txtdecimal)"
-                },
-                {
-                    funcName: 'ROUNDUP',
-                    helptext: '<h4>ROUNDUP, ROUNDUP( number, decimal )</h4><p>A number rounded up to a specified number of digits.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_m_roundup_drpColumn",
-                            "id": "cc_m_roundup_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_m_roundup_txtdecimal",
-                            "id": "cc_m_roundup_txtdecimal",
-                            "caption": "Decimal",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "ROUNDUP(cc_m_roundup_drpColumn, cc_m_roundup_txtdecimal)"
-                },
-                {
-                    funcName: 'SQRT',
-                    helptext: '<h4>SQRT, SQRT( number )</h4><p>Calculates the square root of a number.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_m_sqrt_drpColumn",
-                            "id": "cc_m_sqrt_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "SQRT(cc_m_sqrt_drpColumn)"
-                }
-            ]
-        },
-        {
-            category: 'Comparison',
-            datatype: 'all',
-            subFunc: [
-                {
-                    funcName: 'Advanced',
-                    helptext: '<h4>This option enables you to customize a function expression.</h4><p>Examples:</p><p>[LastName]&","&[FirstName]<br>[price]*0.10</p><h4>NOTE: Do not start your expression with "=" in an advanced formula</h4>',
-                    formElements: [
-                        {
-                            "name": "cc_txtadvanced",
-                            "id": "cc_txtadvanced",
-                            "caption": "Enter expression",
-                            "type": "textarea"
-                        },
-                        {
-                            "name": "cc_lnkValidate",
-                            "id": "cc_lnkValidate",
-                            "type": "label",
-                            "html": "&nbsp;",
-                            "class": 'cc_lnkValidate'
-                        }
-                    ],
-                    formula: "Advanced"
-                },
-                {
-                    funcName: 'BETWEEN',
-                    helptext: '<h4>BETWEEN, BETWEEN( value, upperBound, lowerBound )</h4><p>Tests if a value is between two specified values (Including upper bound & lower bound).</p>',
-                    formElements: [
-                        {
-                            "name": "cc_com_between_drpColumn",
-                            "id": "cc_com_between_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_com_between_txtlower",
-                            "id": "cc_com_between_txtlower",
-                            "caption": "Lower Bound",
-                            "type": "text"
-                        },
-                        {
-                            "name": "cc_com_between_txtupper",
-                            "id": "cc_com_between_txtupper",
-                            "caption": "Upper Bound",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "BETWEEN(cc_com_between_drpColumn, cc_com_between_txtupper, cc_com_between_txtlower)"
-                },
-                {
-                    funcName: 'IN',
-                    helptext: '<h4>IN, IN( value, check )</h4><p>Tests if a value is equal to a value in a list.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_com_in_drpColumn",
-                            "id": "cc_com_in_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_com_in_txtcheck",
-                            "id": "cc_com_in_txtcheck",
-                            "caption": "Check",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "IN(cc_com_in_drpColumn, cc_com_in_txtcheck)"
-                },
-                {
-                    funcName: 'ISNULL',
-                    helptext: '<h4>ISNULL, ISNULL( value )</h4><p>Tests if a value in a specified data field is a null value. A null value means no value exists.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_com_isnull_drpColumn",
-                            "id": "cc_com_isnull_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "ISNULL(cc_com_isnull_drpColumn)"
-                },
-                {
-                    funcName: 'LIKE',
-                    helptext: '<h4>LIKE, LIKE( string, pattern )</h4><p>Tests if a string matches a pattern.</p>',
-                    formElements: [
-                        {
-                            "name": "cc_com_like_drpColumn",
-                            "id": "cc_com_like_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        },
-                        {
-                            "name": "cc_com_like_txtpattern",
-                            "id": "cc_com_like_txtpattern",
-                            "caption": "Pattern",
-                            "type": "text"
-                        }
-                    ],
-                    formula: "LIKE(cc_com_like_drpColumn, cc_com_like_txtpattern)"
-                },
-                {
-                    funcName: 'NOTNULL',
-                    helptext: '<h4>NOTNULL, NOTNULL( value )</h4><p>Tests if a value in a specified data field is a non-null value</p>',
-                    formElements: [
-                        {
-                            "name": "cc_com_notnull_drpColumn",
-                            "id": "cc_com_notnull_drpColumn",
-                            "caption": "Column",
-                            "type": "select",
-                            "options": {},
-                            "placeholder": "Select Column",
-                            "class": "columnbox"
-                        }
-                    ],
-                    formula: "NOTNULL(cc_com_notnull_drpColumn)"
-                }
-            ]
-        }
-    ];
-
-    var customComputedFunctions = [
-        { name: 'ABS(num)', value: 'ABS(num)' },
-        { name: 'ADD_DAY(date, days_To_Add)', value: 'ADD_DAY(date, days_To_Add)' },
-        // { name: 'ADD_HOUR(date, hours_To_Add)', value: 'ADD_HOUR(date, hours_To_Add)' },
-        // { name: 'ADD_MINUTE(date, minutes_To_Add)', value: 'ADD_MINUTE(date, minutes_To_Add)' },
-        { name: 'ADD_MONTH(date, months_To_Add)', value: 'ADD_MONTH(date, months_To_Add)' },
-        { name: 'ADD_QUARTER(date, quarters_To_Add)', value: 'ADD_QUARTER(date, quarters_To_Add)' },
-        // { name: 'ADD_SECOND(date, seconds_To_Add)', value: 'ADD_SECOND(date, seconds_To_Add)' },
-        { name: 'ADD_WEEK(date, weeks_To_Add)', value: 'ADD_WEEK(date, weeks_To_Add)' },
-        { name: 'ADD_YEAR(date, years_To_Add)', value: 'ADD_YEAR(date, years_To_Add)' },
-        { name: 'BETWEEN(value, upper_Bound, lower_Bound)', value: 'BETWEEN(value, upper_Bound, lower_Bound)' },
-        { name: 'CEILING(num, significance)', value: 'CEILING(num, significance)' },
-        { name: 'DAY(date)', value: 'DAY(date)' },
-        { name: 'DIFF_DAY(date1, date2)', value: 'DIFF_DAY(date1, date2)' },
-        //{ name: 'DIFF_HOUR(date1, date2)', value: 'DIFF_HOUR(date1, date2)' },
-        //{ name: 'DIFF_MINUTE(date1, date2)', value: 'DIFF_MINUTE(date1, date2)' },
-        { name: 'DIFF_MONTH(date1, date2)', value: 'DIFF_MONTH(date1, date2)' },
-        { name: 'DIFF_QUARTER(date1, date2)', value: 'DIFF_QUARTER(date1, date2)' },
-        //{ name: 'DIFF_SECOND(date1, date2)', value: 'DIFF_SECOND(date1, date2)' },
-        { name: 'DIFF_WEEK(date1, date2)', value: 'DIFF_WEEK(date1, date2)' },
-        { name: 'DIFF_YEAR(date1, date2)', value: 'DIFF_YEAR(date1, date2)' },
-        { name: 'FIND((string_to_find, string, start_Position)', value: 'FIND(string_to_find, string, start_Position)' },
-        { name: 'IF(condition, do_If_True, do_If_False)', value: 'IF(condition, do_If_True, do_If_False)' },
-        { name: 'IN(value, checkN)', value: 'IN(value, checkN)' },
-        { name: 'ISNULL(value)', value: 'ISNULL(value)' },
-        { name: 'LEFT(string, n)', value: 'LEFT(string, n)' },
-        { name: 'LEN(string)', value: 'LEN(string)' },
-        { name: 'LIKE(string, pattern)', value: 'LIKE(string, pattern)' },
-        { name: 'LOWER(string)', value: 'LOWER(string)' },
-        { name: 'MOD(number, divisor)', value: 'MOD(number, divisor)' },
-        { name: 'MONTH(date, option)', value: 'MONTH(date, option)' },
-        { name: 'NOTNULL(value)', value: 'NOTNULL(value)' },
-        { name: 'NOW()', value: 'NOW( )' },
-        { name: 'QUARTER(date)', value: 'QUARTER(date)' },
-        { name: 'RIGHT(string,n)', value: 'RIGHT(string,n)' },
-        { name: 'ROUND(num, decimal)', value: 'ROUND(num, decimal)' },
-        { name: 'ROUNDDOWN(num, decimal)', value: 'ROUNDDOWN(num, decimal)' },
-        { name: 'ROUNDUP(num, decimal)', value: 'ROUNDUP(num, decimal)' },
-        { name: 'SEARCH(pattern, string, start_Position)', value: 'SEARCH(pattern, string, start_Position)' },
-        { name: 'SQRT(num)', value: 'SQRT(num)' },
-        { name: 'TODAY()', value: 'TODAY( )' },
-        { name: 'TRIM(string)', value: 'TRIM(string)' },
-        { name: 'UPPER(string)', value: 'UPPER(string)' },
-        { name: 'WEEK(date)', value: 'WEEK(date)' },
-        { name: 'WEEKDAY(date, option)', value: 'WEEKDAY(date, option)' },
-        { name: 'YEAR(date)', value: 'YEAR(date)' },
-        // { name: 'Mode', value: 'Mode' },
-        { name: '/', value: '/' },
-        { name: '^', value: '^' },
-        { name: '%', value: '%' },
-        { name: '=', value: '=' },
-        { name: '> ', value: '> ' },
-        { name: '< ', value: '< ' },
-        { name: '>=', value: '>=' },
-        { name: '<=', value: '<=' },
-        { name: '<> ', value: '<> ' },
-        { name: 'AND', value: 'AND' },
-        { name: 'OR', value: 'OR' },
-        { name: '&', value: '&' }
-    ];
     var _defaultFontSetting = {
         "fontfamily": "Calibri",
         "fontsize": '12',
@@ -7688,10 +6490,6 @@ var subModuleJ = (function (jqxGrid, window) {
         { "label": "Fourth Quartile", "value": "100" }
     ];
 
-    var headFlg = false;
-    var inEditComputedMode = false;
-
-    var columnVal = [];
     var columnDataType = '';
     var _agcountelements = [];
 
@@ -8502,590 +7300,6 @@ var subModuleJ = (function (jqxGrid, window) {
             _currentFontSetting['backgroundcolor'] = selectedFormat.style['backgroundcolor'] == "White/Gray" ? "white" : selectedFormat.style['backgroundcolor'];
             _currentFontSetting['textdecorationline'] = selectedFormat.style['textdecorationline'];
         }
-    }
-
-    /***** Computed Column Context Menu *****/
-
-    /* Get options for function names by category */
-    var _getFunctionByCategory = function (srcArr, targ) {
-        var temp = [];
-        temp = $.map(srcArr, function (value, index) {
-            if (targ === value.category) {
-                return $.map(value.subFunc, function (value, index) {
-                    return { 'name': value.funcName, 'value': value.formula }
-                })
-            }
-        });
-        return temp;
-    }
-
-    /**
-     * Create computed column window
-     * @param {any} ctrls Controls
-     */
-    var callComputedColumnBox = function (ctrls) {
-        var frmCC_post = $('#frmCC_post');
-        var cc_txtColumnLabel = $('#cc_txtColumnLabel');
-        var cc_drpCategory = $('#cc_drpCategory');
-        var cc_drpFunctions = $('#cc_drpFunctions');
-        var cc_ok = $('#cc_ok');
-        var cc_cancel = $('#cc_cancel');
-
-        var categories = computedCategory.map(function (x) { return x.category; });
-
-        /**@type {number} */
-        var currentCategoryIndex;
-
-        /**@type {ComputedCategoryDefinition} */
-        var currentComputedCategory;
-
-        /**@type {ComputedCategoryDataType} */
-        var currentDataType;
-
-        ctrls.createComputedColumns.jqxWindow({
-            maxWidth: 500, minHeight: 30, minWidth: 350, height: 'auto', width: 500,
-            resizable: false, isModal: true, autoOpen: false, modalOpacity: 0.2,
-            cancelButton: cc_cancel, /*okButton: cc_ok,*/
-            initContent: function () {
-                cc_ok.jqxButton({ width: '65px' });
-                cc_cancel.jqxButton({ width: '65px' });
-                cc_txtColumnLabel.jqxInput({ placeHolder: "Enter Column Label", height: 32, width: 217, minLength: 3 });
-                cc_drpCategory.jqxDropDownList({ source: categories, width: '100%', height: 32, selectedIndex: 0 });
-                cc_drpFunctions.jqxDropDownList({ source: ['Select'], width: '100%', height: 32, selectedIndex: 0 });
-
-                frmCC_post.jqxValidator({
-                    animation: 'none',
-                    rules: getValidationRules()
-                });
-            }
-        });
-
-        ctrls.createComputedColumns.on('moving close', function (event) {
-            frmCC_post.jqxValidator('hide');
-
-            var cc_txtadvancedTextArea = $('#cc_txtadvancedTextArea');
-            if (cc_txtadvancedTextArea.length) {
-                cc_txtadvancedTextArea.jqxTextArea('close');
-            }
-        });
-
-        cc_ok.on('click', function (event) {
-            if (!frmCC_post.jqxValidator('validate')) {
-                return;
-            }
-
-            ctrls.createComputedColumns.jqxWindow('close');
-            ctrls.grid.jqxGrid('showloadelement');
-
-            var columnLabel = cc_txtColumnLabel.val();
-            var selectedCategory = cc_drpCategory.jqxDropDownList('getSelectedItem').value;
-            var selectedFunction = cc_drpFunctions.jqxDropDownList('getSelectedItem').value;
-            var selectedFunctionLabel = cc_drpFunctions.jqxDropDownList('getSelectedItem').label;
-
-            var formula = selectedFunction;
-            var queryString = $('.ui-dform-form').serializeArray();
-            if (selectedFunction === 'Advanced') {
-                var advancedFormula = $('#cc_txtadvancedTextArea').val();
-                formula = commonFunctions.sanitize(advancedFormula);
-            } else {
-                for (var i = 0; i < queryString.length; i++) {
-                    formula = formula.replace(new RegExp(queryString[i].name, "g"), queryString[i].value);
-                }
-            }
-
-            var computedColumn = CustomJQX.getComputedColumn(columnLabel);
-
-            if (computedColumn) {
-                computedColumn.ColumnOrder = subModuleG.setcustomreorder();
-                computedColumn.ColumnName = columnLabel;
-                computedColumn.CategoryName = selectedCategory;
-                computedColumn.FunctionName = selectedFunction;
-                computedColumn.FunctionLabel = selectedFunctionLabel;
-                computedColumn.FormElem = queryString;
-                computedColumn.Formula = formula;
-                computedColumn.IsEdit = true;
-            } else {
-                computedColumn = {
-                    ColumnOrder: subModuleG.setcustomreorder(),
-                    ColumnName: columnLabel,
-                    CategoryName: selectedCategory,
-                    FunctionName: selectedFunction,
-                    FunctionLabel: selectedFunctionLabel,
-                    FormElem: queryString,
-                    Formula: formula,
-                    SqlColumnName: '',
-                    posIndex: CustomJQX.columnheaderindex,
-                    IsEdit: false
-                };
-
-                CustomJQX.addOrUpdateComputedColumn(computedColumn);
-            }
-
-            interactiveReport.generateComputedColumn(computedColumn, ctrls);
-
-            var state = CustomJQX.getCustomSaveStateObj();
-            state.defaultJqxState = ctrls.grid.jqxGrid('savestate');
-            localStorage.setItem("tempCustState", JSON.stringify(state));
-        });
-
-        cc_drpCategory.on('select', function (event) {
-            currentCategoryIndex = event.args.item.index;
-            currentComputedCategory = computedCategory[currentCategoryIndex];
-            currentDataType = currentComputedCategory.datatype;
-
-            cc_drpFunctions.jqxDropDownList({
-                source: currentComputedCategory.subFunc,
-                displayMember: 'funcName',
-                valueMember: 'formula',
-                selectedIndex: 0
-            });
-        });
-
-        cc_drpFunctions.on('select', function (event) {
-            var currentFunctionIndex = event.args.item.index;
-            var currentFunction = currentComputedCategory.subFunc[currentFunctionIndex];
-
-            $("#helptxtbox").html(currentFunction.helptext).show();
-            $("#frmComputeColumns").html('').show().dform({
-                html: currentFunction.formElements
-            });
-
-            var vCol = CustomJQX.getallreportColumns();
-            var selectOptions = $.map(vCol, function (v, k) {
-                if (v.datafield !== null) {
-                    v.type === 'float' ? v.type = 'number' : v.type = v.type;
-                    if (v.datafield !== CustomJQX.columnheadercell || inEditComputedMode !== true) {
-                        if (currentDataType === v.type || currentDataType === 'all') {
-                            var colDispName = v.text.replace(/<br *\/?>/gi, ' ') + ' (' + v.datafield.toUpperCase() + ')';
-                            return $("<option>").val(v.datafield).text(colDispName);
-                        }
-                    }
-                }
-            });
-
-            var selectedCategory = cc_drpCategory.jqxDropDownList('getSelectedItem');
-
-            if ($(".columnbox").parents("#frmComputeColumns").length === 1) {
-                $(".columnbox").append(selectOptions);
-                $(".columnbox").jqxDropDownList({ width: '57%', height: 32, selectedIndex: 0 });
-            }
-
-            if ($(".columnbox_2").parents("#frmComputeColumns").length === 1) {
-                $(".columnbox_2").jqxDropDownList({ width: '57%', height: 32 });
-            }
-
-            if ($(".columnbox_group").parents("#frmComputeColumns").length === 1) {
-                var groups = ctrls.grid.jqxGrid('groups').slice();
-                groups.unshift("All Groups");
-                var selectedgroup = $.map(groups, function (v, k) {
-                    if (inEditComputedMode !== true) {
-                        var colDispName = v.replace(/<br *\/?>/gi, ' ');
-                        return $("<option>").val(colDispName).text(colDispName);
-                    }
-                });
-                $(".columnbox_group").append(selectedgroup);
-                $(".columnbox_group").jqxDropDownList({ width: '57%', height: 32, selectedIndex: 0 });
-            }
-
-            if ($(".ui-dform-text").parents("#frmComputeColumns").length === 1) {
-                $(".ui-dform-text").jqxInput({ height: 32, minLength: 3 });
-                if (selectedCategory.value.toLowerCase() === 'math') {
-                    $(".ui-dform-text").attr('type', 'number');
-                }
-                if (selectedCategory.value.toLowerCase() === 'date &amp; time') {
-                    $(".ui-dform-text").attr('type', 'number');
-                }
-            }
-
-            // Expression text area
-            if ($(".ui-dform-textarea").parents("#frmComputeColumns").length === 1) {
-                var autocompleteSource = getExpressionAutocompleteSource();
-                AutoCompleteCC($(".ui-dform-textarea"), autocompleteSource);
-            }
-
-            $(".columnbox").off('select').on('select', function (event) {
-                var selectedCol = event.args.item.value;
-                var _reportcolumns = CustomJQX.getreportColumns();
-                var cc_ColumnType = '';
-
-                $.each(_reportcolumns, function (i, l) {
-                    if (l.datafield === selectedCol) {
-                        l.type === 'float' ? l.type = 'number' : l.type = l.type;
-                        cc_ColumnType = l.type;
-                    }
-                });
-                if (cc_ColumnType === 'string') {
-                    cc_ColumnType = 'text';
-                }
-                if (cc_ColumnType === 'number') {
-                    $(".ui-dform-text").attr('pattern', '[-+]?[0-9]*[.,]?[0-9]+');
-                    $(".ui-dform-text").attr('step', 'any');
-                }
-                if (cc_ColumnType === 'date') {
-                    $(".ui-dform-text").attr('pattern', '(?:19|20)[0-9]{2}-(?:(?:0[1-9]|1[0-2])-(?:0[1-9]|1[0-9]|2[0-9])|(?:(?!02)(?:0[1-9]|1[0-2])-(?:30))|(?:(?:0[13578]|1[02])-31))');
-                }
-
-                if (selectedCategory.value.toLowerCase() === 'math' || selectedCategory.value.toLowerCase() === 'date &amp; time') {
-                    $(".ui-dform-text").attr('type', 'number');
-                } else {
-                    $(".ui-dform-text").attr('type', cc_ColumnType);
-                }
-
-                frmCC_post.jqxValidator('hide');
-            });
-
-            frmCC_post.jqxValidator('hide');
-            frmCC_post.jqxValidator({ rules: getValidationRules() });
-        });
-
-        /**@type {XMLHttpRequest} */
-        var xhr;
-
-        /**@type {number} */
-        var timeoutId;
-
-        /**@type {string} */
-        var validatedFormula;
-
-        /**
-         * Schedule formula validation after given delay and cancel the previous validation request if exist
-         * @param {string} formula An expression to validate
-         * @param {number} delay A delay in milliseconds until validation starts
-         */
-        var scheduleValidateExpression = function (formula, delay) {
-            if (formula !== validatedFormula) {
-                validatedFormula = formula;
-
-                clearTimeout(timeoutId);
-
-                if (xhr) {
-                    xhr.abort();
-                }
-
-                timeoutId = setTimeout(function () {
-                    xhr = validateExpression(formula);
-                }, delay);
-            }
-        };
-
-        /**
-         * 
-         * @param {string} formula An expression to validate
-         * @returns {XMLHttpRequest} An XMLHttpRequest instance
-         */
-        var validateExpression = function (formula) {
-            var cc_lnkValidate = $('#cc_lnkValidate');
-
-            var handleInvalidExpression = function () {
-                cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-invalid");
-                cc_lnkValidate.text('Invalid expression');
-            };
-
-            var handleValidExpression = function () {
-                cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-valid");
-                cc_lnkValidate.text('Valid expression');
-            };
-
-            var handleValidationError = function (error) {
-                cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-unknown");
-                cc_lnkValidate.html('&nbsp');
-            };
-
-            if (!validateExpressionOffline(formula)) {
-                handleInvalidExpression();
-                return;
-            }
-
-            var success = function (data) {
-                var isValid = data.toLowerCase().indexOf('true') > -1;
-
-                if (isValid) {
-                    handleValidExpression();
-                }
-                else {
-                    handleInvalidExpression();
-                }
-            };
-
-            cc_lnkValidate.attr("class", "cc_lnkValidate cc_lnkValidate-unknown");
-            cc_lnkValidate.text('Validating...');
-            return interactiveReport.validateExpression(formula, success, handleValidationError);
-        };
-
-        /**
-         * @param {string} formula An expression to validate
-         * @returns {boolean} A value indicating whether given formula successfully passed offline validation
-         */
-        var validateExpressionOffline = function (formula) {
-            if (!formula || typeof formula !== 'string' || !formula.trim()) {
-                return false;
-            }
-
-            if (formula.indexOf('=') === 0) {
-                return false;
-            }
-
-            var startsqbracket = (formula.match(/[[]/g) || []).length;
-            var endbsqracket = (formula.match(/]/g) || []).length;
-            var startbracket = (formula.match(/[(]/g) || []).length;
-            var endbracket = (formula.match(/[)]/g) || []).length;
-            var startbrcount = formula.match(/"[(]*?"/g) !== null ? formula.match(/"[(]*?"/g).length : 0;
-            var endbrcount = formula.match(/"[)]*?"/g) !== null ? formula.match(/"[)]*?"/g).length : 0;
-
-            return startsqbracket === endbsqracket && startbracket - startbrcount === endbracket - endbrcount;
-        };
-
-        /**
-         * @returns {{name:string, value:string}[]} An array of autocomplete suggestions
-         * */
-        var getExpressionAutocompleteSource = function () {
-            var columns = CustomJQX.getallreportColumns();
-
-            var result = columns.map(function (x) {
-                var datafield = x.datafield ? x.datafield.toUpperCase() : '';
-                var name = '[' + x.displaytext + ' (' + datafield + ')' + ']';
-                var value = '[' + x.datafield + ']';
-                return { name: name, value: value };
-            });
-
-            return customComputedFunctions.concat(result);
-        };
-
-        /**
-         * Create validation rules for visible inputs
-         * @returns {{input:(string|JQuery<HTMLElement>), message:string, action:string, rule:(string|Function)}} Validation rules
-         */
-        var getValidationRules = function () {
-            var rules = [
-                {
-                    input: cc_txtColumnLabel,
-                    message: 'Column label is required',
-                    action: 'keyup, blur',
-                    rule: 'required'
-                },
-                {
-                    input: cc_txtColumnLabel,
-                    message: 'Duplicate column names not allowed',
-                    action: 'keyup, blur',
-                    rule: function (input, commit) {
-                        if ($(input).jqxInput('disabled') || $(input).attr('readOnly')) {
-                            return true;
-                        }
-
-                        var currInput = input.val().toLowerCase();
-                        return !CustomJQX.getreportColumns().some(function (x) {
-                            return x.displaytext.toLowerCase() === currInput;
-                        });
-                    }
-                },
-                {
-                    input: cc_drpCategory,
-                    message: 'Select category',
-                    action: 'change',
-                    rule: function (input, commit) {
-                        return input.val() !== 'Select';
-                    }
-                }
-            ];
-
-            var cc_com_between_txtlower = $('#cc_com_between_txtlower');
-            var cc_com_between_txtupper = $('#cc_com_between_txtupper');
-
-            if (cc_com_between_txtlower.is(':visible') && cc_com_between_txtupper.is(':visible')) {
-                var validateHandler = function (event) {
-                    frmCC_post.jqxValidator('validateInput', '#cc_com_between_txtlower');
-                    frmCC_post.jqxValidator('validateInput', '#cc_com_between_txtupper');
-                };
-
-                var hideHintHandler = function (event) {
-                    frmCC_post.jqxValidator('hideHint', '#cc_com_between_txtlower');
-                    frmCC_post.jqxValidator('hideHint', '#cc_com_between_txtupper');
-                };
-
-                cc_com_between_txtlower.on('blur', validateHandler);
-                cc_com_between_txtupper.on('blur', validateHandler);
-                cc_com_between_txtlower.on('keyup', hideHintHandler);
-                cc_com_between_txtupper.on('keyup', hideHintHandler);
-
-                var ruleFunc = function () {
-                    var lowerBound = cc_com_between_txtlower.val();
-                    var upperBound = cc_com_between_txtupper.val();
-
-                    switch (cc_com_between_txtlower.attr('type')) {
-                        case 'number':
-                            return parseFloat(lowerBound) <= parseFloat(upperBound);
-                        case 'date':
-                            return Date.parse(lowerBound) <= Date.parse(upperBound);
-                        case 'text':
-                            return true; // TODO find out what how we would like to compare text
-                        default:
-                            return true;
-                    }
-                };
-
-                var lowerBoundRule = {
-                    input: '#cc_com_between_txtlower',
-                    message: 'Lower bound should be not greater than upper bound',
-                    action: 'keyup, valuechanged, blur, change',
-                    rule: ruleFunc
-                };
-
-                var upperBoundRule = {
-                    input: '#cc_com_between_txtupper',
-                    message: 'Upper bound should be not less than lower bound',
-                    action: 'keyup, valuechanged, blur, change',
-                    rule: ruleFunc
-                };
-
-                rules.push(lowerBoundRule);
-                rules.push(upperBoundRule);
-            } else {
-                var inputs = $(".ui-dform-text");
-                if (inputs.parents("#frmComputeColumns").length === 1 && inputs.length) {
-                    inputs.each(function (i, e) {
-                        var rule = {
-                            input: $(e),
-                            message: 'Field is mandatory',
-                            action: 'keyup, blur',
-                            rule: 'required'
-                        };
-
-                        rules.push(rule);
-                    });
-
-                    inputs.on('focus', function (event) {
-                        frmCC_post.jqxValidator('hideHint', $(event.target));
-                    });
-                }
-            }
-
-            return rules;
-        };
-
-        /**
-         * 
-         * @param {JQuery<HTMLElement>} textArea A TextArea element
-         * @param {{name:string, value:string}[]} source Autocomplete list
-         */
-        var AutoCompleteCC = function (textArea, source) {
-            var filterString = '';
-            var pos = '';
-            var curstrg = '';
-
-            /**@type {string} */
-            var lastKeyPressed;
-
-            textArea.jqxTextArea({
-                placeHolder: "Enter your expression",
-                height: 80,
-                width: '100%',
-                displayMember: 'name',
-                items: 100,
-                valueMember: 'value',
-                source: source, // As of jqxTextArea 6.0.6, source must be an instance of Array
-                searchMode: 'startswithignorecase',
-                renderer: function (itemValue, inputValue) {
-                    var txtvalue = inputValue;
-                    var trimStr = txtvalue.substring(0, pos - filterString.length);
-                    txtvalue = trimStr + itemValue + txtvalue.substring(pos, txtvalue.length);
-                    curstrg = '';
-                    return txtvalue;
-                }
-            });
-
-            textArea.on('input', function (event) {
-
-                if (!event) /* For IE. */ {
-                    event = window.event;
-                }
-                var currChar = event.originalEvent.data;
-
-                if (typeof currChar === 'undefined') {
-                    currChar = lastKeyPressed;
-                }
-
-                pos = textArea.getCursorPosition();
-                if (currChar !== null) {
-                    curstrg += currChar;
-                }
-
-                if (curstrg.lastIndexOf('(') !== -1) {
-                    curstrg = curstrg.substr(curstrg.lastIndexOf('(') + 1, pos - 2);
-                }
-                if (curstrg.lastIndexOf(')') !== -1) {
-                    if (curstrg.lastIndexOf(')') === curstrg.length - 1) {
-                        curstrg = curstrg.replace(')', '');
-                    }
-                }
-                if (currChar !== null) {
-                    filterString = curstrg;
-                } else {
-                    filterString = ' ';
-                }
-                if (event.originalEvent.inputType === 'deleteContentBackward') {
-                    const start = textArea.selectionStart - 1;
-                    if (currChar === null) {
-                        curstrg = curstrg.substring(0, curstrg.length - 1);
-                        if (curstrg === '') {
-                            filterString = ' ';
-                        } else {
-                            filterString = curstrg;
-                        }
-                    }
-                }
-                var regex = /^[0-9-+()]*$/;
-                var isValid = regex.test(curstrg);
-                if (isValid) {
-                    filterString = ' ';
-                    curstrg = '';
-                }
-                if (currChar === '[') {
-                    filterString = '[';
-                    curstrg = '[';
-                } else if (currChar === ' ') {
-                    filterString = ' ';
-                    curstrg = '';
-                }
-
-                textArea.jqxTextArea({
-                    source: function (query, response) {
-                        textArea.jqxTextArea({ query: filterString });
-                        response(source);
-                    }
-                });
-            });
-
-            textArea.on('keydown', function (event) {
-                lastKeyPressed = String.fromCharCode(event.key);
-                var key = event.keyCode || event.charCode;
-
-                // Delete
-                if (key === 46) {
-                    filterString = '';
-                    curstrg = '';
-                }
-
-                // Enter
-                if (key === 13) {
-                    curstrg = '';
-                }
-            });
-
-            textArea.on('keyup input propertychange change select', function (event) {
-                var formula = event.target.value;
-                scheduleValidateExpression(formula, 500);
-            });
-
-            textArea.on('open', function (event) {
-                $('.advancedpopup-textarea').css('width', '');
-            });
-
-            textArea.on('close', function (event) {
-                setTimeout(function () {
-                    $('.advancedpopup-textarea').css('width', 0);
-                });
-            });
-        };
     };
 
     /* Call the created Format Data box function and attach events */
@@ -9236,112 +7450,79 @@ var subModuleJ = (function (jqxGrid, window) {
                 $("#fd_txtCustomCode").attr('autocomplete', 'off');
                 break;
         }
-    }
-
-    // var _getFormatType = function (columnType) {
-    //     var temp = [];
-    //     return temp = $.map(formatData[columnType], function (value, index) {
-    //         return value.format;
-    //     });
-    // }
+    };
 
     /* Sets the Format Data Column with the selected format type */
-    var _setFormattedColumn = function (ctrls, col) {
+    var _setFormattedColumn = function (_currentFormatDataSetting) {
         var ft = _currentFormatDataSetting.formatType;
         var fv = _currentFormatDataSetting.formValues !== '' ? _currentFormatDataSetting.formValues : '';
         switch (ft) {
             case "uppercase":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
-                    value = value.toUpperCase();
-                    return customCellRenderer(value, columnproperties);
-                });
-                break;
+                return ['cellsrenderer',
+                    function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+                        value = value.toUpperCase();
+                        return customCellRenderer(value, columnproperties);
+                    }];
             case "lowercase":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
-                    value = value.toLowerCase();
-                    return customCellRenderer(value, columnproperties);
-                });
-                break;
+                return ['cellsrenderer',
+                    function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+                        value = value.toLowerCase();
+                        return customCellRenderer(value, columnproperties);
+                    }];
             case "stringUnformatted":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+                return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
                     return customCellRenderer(value, columnproperties);
-                });
-                break;
+                }];
             case "MMMM dd, YYYY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MMMM dd, yyyy');
-                break;
+                return ['cellsformat', 'MMMM dd, yyyy'];
             case "MMM dd, yyyy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MMM dd, yyyy');
-                break;
+                return ['cellsformat', 'MMM dd, yyyy'];
             case "MM/dd/yyyy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MM/dd/yyyy');
-                break;
+                return ['cellsformat', 'MM/dd/yyyy'];
             case "m/dd/yy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/dd/yy');
-                break;
+                return ['cellsformat', 'M/dd/yy'];
             case "m/d/yyyy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yyyy');
-                break;
+                return ['cellsformat', 'M/d/yyyy'];
             case "mm/dd/yy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MM/dd/yy');
-                break;
+                return ['cellsformat', 'MM/dd/yy'];
             case "m/d/yy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'M/d/yy');
-                break;
+                return ['cellsformat', 'M/d/yy'];
             case "dd MMMM YYYY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM yyyy');
-                break;
+                return [ 'cellsformat', 'dd MMMM yyyy'];
             case "d MMMM YYYY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM yyyy');
-                break;
+                return ['cellsformat', 'd MMMM yyyy'];
             case "d MMMM YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMMM yy');
-                break;
+                return ['cellsformat', 'd MMMM yy'];
             case "dd MMMM YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMMM yy');
-                break;
+                return ['cellsformat', 'dd MMMM yy'];
             case "dd MMM YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd MMM yy');
-                break;
+                return ['cellsformat', 'dd MMM yy'];
             case "d MMM YY":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd MMM yy');
-                break;
+                return ['cellsformat', 'd MMM yy'];
             case "d/m/yy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd/M/yy');
-                break;
+                return ['cellsformat', 'd/M/yy'];
             case "d/m/yyyy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'd/M/yyyy');
-                break;
+                return ['cellsformat', 'd/M/yyyy'];
             case "dd/mm/yyyy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd/MM/yyyy');
-                break;
+                return ['cellsformat', 'dd/MM/yyyy'];
             case "dd/mm/yy":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'dd/MM/yy');
-                break;
-            case "generalNumber":
-                //ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'n');                
-                _setGeneralNumber(ctrls, col);
-                break;
+                return ['cellsformat', 'dd/MM/yy'];
+            case "generalNumber":            
+                return _setGeneralNumber();
             case "currency":
-                _setCurrency(ctrls, col, fv);
-                break;
+                return _setCurrency(fv);
             case "fixed":
-                _setFixed(ctrls, col, fv);
-                break;
+                return _setFixed(fv);
             case "percentage":
-                _setPercent(ctrls, col, fv);
-                break;
+                return _setPercent(fv);
             case "scientific":
-                _setScientific(ctrls, col, fv);
-                break;
+                return _setScientific(fv);
             case "dateUnformated":
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', 'MM/dd/yyyy');
-                break;
+                return ['cellsformat', 'MM/dd/yyyy'];
             case "numberUnformatted":
-                var column = $("#grid").jqxGrid('getcolumn', col);
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+                return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
                     var editedval;
-                    if (row == -1) {
+                    if (row === -1) {
                         editedval = value;
                     } else {
                         if (value !== '') {
@@ -9351,24 +7532,18 @@ var subModuleJ = (function (jqxGrid, window) {
                         }
                     }
                     return customCellRenderer(editedval, columnproperties);
-                });
-                break;
+                }];
             case "dateCustom":
                 var fcode = _currentFormatDataSetting.custCode;
                 var fresultcode = _setCustomDateFormat(fcode);
-                ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsformat', fresultcode);
-                break;
+                return ['cellsformat', fresultcode];
             case "stringCustom":
-                var fcode = _currentFormatDataSetting.custCode;
-                _setCustomString(ctrls, col, fv);
-                break;
+                return _setCustomString(fv);
             case "numberCustom":
-                var fcode = _currentFormatDataSetting.custCode;
-                _setCustomNumber(ctrls, col, fv);
-                break;
+                return _setCustomNumber(fv);
 
         }
-    }
+    };
     /* Sets the aggregated column with the selected column format type */
     var _setFormattedAggrData = function (ctrls, col, value, coltype) {
 
@@ -9630,7 +7805,7 @@ var subModuleJ = (function (jqxGrid, window) {
 
 
     /* Sets the custom number format */
-    var _setCustomNumber = function (ctrls, col, formValues) {
+    var _setCustomNumber = function (formValues) {
         //var newObj = formValues; // changes made for extra 0 issue
         var newObj = $.extend({}, formValues); // changes made for extra 0 issue
         var eVal = newObj.fd_txtCustomCode;
@@ -9680,7 +7855,7 @@ var subModuleJ = (function (jqxGrid, window) {
         if (commaIndex !== -1) {
             newObj.fd_thousandsSeparator = 'thousands';
         }
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             if (value !== '') {
                 if (row == -1) {
                     return customCellRenderer(value, columnproperties);
@@ -9723,17 +7898,17 @@ var subModuleJ = (function (jqxGrid, window) {
 
             }
 
-        });
-    }
+        }];
+    };
     /* Sets the custom string format */
-    var _setCustomString = function (ctrls, col, formValues) {
+    var _setCustomString = function (formValues) {
         var newObj = formValues;
         var eVal = newObj.fd_txtCustomCode;
         if (eVal.indexOf('@') !== -1) {
             eVal = eVal.split("").reverse().join("");
         }
 
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             var valLen = value.length;
 
             if (eVal.indexOf('@') !== -1) {
@@ -9776,8 +7951,8 @@ var subModuleJ = (function (jqxGrid, window) {
             } else {
                 return edVal;
             }*/
-        });
-    }
+        }];
+    };
 
     var _setLowerCase = function (ctrls, col) {
         var rows = ctrls.grid.jqxGrid('getrows');
@@ -9789,19 +7964,17 @@ var subModuleJ = (function (jqxGrid, window) {
             }
             ctrls.grid.jqxGrid('setcellvalue', i, col, value);
         }
-    }
-    var _setGeneralNumber = function (ctrls, col) {
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+    };
+    var _setGeneralNumber = function () {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             var editedval = value;
             return customCellRenderer(editedval, columnproperties);
-        });
-
+        }];
     };
 
-    var _setCurrency = function (ctrls, col, formValues) {
+    var _setCurrency = function (formValues) {
         var newObj = formValues;
-        var column = $("#grid").jqxGrid('getcolumn', col);
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             if (value !== '') {
                 if (row == -1) {
                     return customCellRenderer(value, columnproperties);
@@ -9829,13 +8002,13 @@ var subModuleJ = (function (jqxGrid, window) {
                 edVal = edVal + newObj.fd_drpSymbol;
                 return customCellRenderer(edVal, columnproperties);
             }
-        });
+        }];
 
     };
 
-    var _setFixed = function (ctrls, col, formValues) {
+    var _setFixed = function (formValues) {
         var newObj = formValues;
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             if (value !== '') {
 
                 if (row == -1) {
@@ -9858,15 +8031,12 @@ var subModuleJ = (function (jqxGrid, window) {
                 edVal = '(' + commonFunctions.numberWithOutNegSign(edVal) + ')';
             }
             return customCellRenderer(edVal, columnproperties);
-        });
-
+        }];
     };
 
-    var _setPercent = function (ctrls, col, formValues) {
+    var _setPercent = function (formValues) {
         var newObj = formValues;
-        var column = $("#grid").jqxGrid('getcolumn', col);
-
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
 
             if (value !== '') {
 
@@ -9900,14 +8070,12 @@ var subModuleJ = (function (jqxGrid, window) {
                 return customCellRenderer(edVal, columnproperties);
             }
 
-        });
+        }];
     };
 
-    var _setScientific = function (ctrls, col, formValues) {
+    var _setScientific = function (formValues) {
         var newObj = formValues;
-        var column = $("#grid").jqxGrid('getcolumn', col);
-
-        ctrls.grid.jqxGrid('setcolumnproperty', col, 'cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
+        return ['cellsrenderer', function (row, columnfield, value, defaulthtml, columnproperties, rowdata) {
             var v;
             if (value !== '') {
                 if (row == -1) {
@@ -9927,7 +8095,7 @@ var subModuleJ = (function (jqxGrid, window) {
             }
             var edVal = v;
             return customCellRenderer(edVal, columnproperties);
-        });
+        }];
     };
 
     var _setFormatDataObj = function (ctrls) {
@@ -9981,9 +8149,8 @@ var subModuleJ = (function (jqxGrid, window) {
         }
         _currentFormatDataSetting = {};
         CustomJQX.setCustomSaveStateObj(customState);
-
-
-    }
+        return hIndex === -1 ? customState.customJqxState.formatData[customState.customJqxState.formatData.length-1] : fdArr[hIndex];
+    };
 
     var _setCustomDateFormat = function (format) {
         format = format.replace(/m/g, 'M');
@@ -10008,17 +8175,6 @@ var subModuleJ = (function (jqxGrid, window) {
             obj[item.name] = item.value; return obj;
         }, {});
         return newObj;
-    }
-
-    var setFormattedData = function (ctrls, arr) {
-        ctrls.grid.jqxGrid('beginupdate');
-        $.each(arr, function (index, value) {
-            _currentFormatDataSetting = {};
-            _currentFormatDataSetting = value;
-            _setFormattedColumn(ctrls, _currentFormatDataSetting.elName);
-
-        });
-        ctrls.grid.jqxGrid('endupdate');
     };
 
     /* Call the copy Format Data box function and attach events */
@@ -10085,10 +8241,11 @@ var subModuleJ = (function (jqxGrid, window) {
     }
 
     var _copyFormat = function (ctrls) {
-        var targetColumns = ctrls.cf_listcolumns.jqxListBox('getSelectedItems');
+        var targetColumns = ctrls.cf_listcolumns.jqxListBox('getSelectedItems')[0];
         var srcColumn = CustomJQX.columnheadercell;
         var _customState = CustomJQX.getCustomSaveStateObj();
         var formatDataArr = _customState.customJqxState.formatData;
+        var colName = targetColumns.originalItem.datafield;
         var hIndex;
         if (/*@cc_on!@*/false || !!document.documentMode) {
             hIndex = formatDataArr.indexOf(formatDataArr.filter(function (newobj) { return newobj.elName === srcColumn; })[0]);
@@ -10097,17 +8254,16 @@ var subModuleJ = (function (jqxGrid, window) {
         }
         if (hIndex !== -1) {
             _currentFormatDataSetting = {};
-            for (var index = 0; index < targetColumns.length; index++) {
-                _currentFormatDataSetting.formatType = formatDataArr[hIndex].formatType;
-                _currentFormatDataSetting.formValues = formatDataArr[hIndex].formValues;
-                _currentFormatDataSetting.custCode = formatDataArr[hIndex].custCode;
-                let newTargetCol = $.extend({}, _currentFormatDataSetting);
-                newTargetCol.elName = targetColumns[index].originalItem.datafield;
-                _setFormattedColumn(ctrls, newTargetCol.elName);
-                _saveFormatDataCustomState(newTargetCol.elName);
-            }
+            _currentFormatDataSetting.formatType = formatDataArr[hIndex].formatType;
+            _currentFormatDataSetting.formValues = formatDataArr[hIndex].formValues;
+            _currentFormatDataSetting.custCode = formatDataArr[hIndex].custCode;
+            let newTargetCol = $.extend({}, _currentFormatDataSetting);            
+            newTargetCol.elName = colName;
+            var arrFormattedColumn = _setFormattedColumn(newTargetCol);
+            ctrls.grid.jqxGrid('setcolumnproperty', colName, arrFormattedColumn[0], arrFormattedColumn[1]);
+            _saveFormatDataCustomState(colName);
         }
-    }
+    };
 
     var validateFD = function (ctrls) {
         var status = true;
@@ -11050,10 +9206,7 @@ var subModuleJ = (function (jqxGrid, window) {
         if (sizePBStr > 0) {
             lastPage = sizePBStr;
         }
-
-        $('#grid').jqxGrid({ 'showstatusbartop': false });
-        $('.jqx-grid-statusbar-top').remove();
-
+        
         var footlen = $('#statusrowgrid').find('.foot').length;
 
         if (footlen > 0 && currPage == lastPage) {
@@ -11265,63 +9418,6 @@ var subModuleJ = (function (jqxGrid, window) {
         ctrls.grid.jqxGrid('endupdate');
 
         console.timeEnd('setSavedAggregation');
-    };
-
-    var openEditComputedColumn = function (ctrls) {
-        var currcol = CustomJQX.columnheadercell;
-        var customState = CustomJQX.getCustomSaveStateObj();
-        inEditComputedMode = true;
-        var currCCData = '';
-        // Below code is only for testing edit computed column
-        //var tempData = {
-        //    ColumnName: 'Edited Column',
-        //    CategoryName: 'Text',
-        //    FunctionName: 'LEFT (cc_left_drpColumn, cc_left_txtLength)',
-        //    FormElem: [{ "name": "cc_left_drpColumn", "value": "descr" }, { "name": "cc_left_txtLength", "value": "10" }],
-        //    Formula: 'LEFT (cc_left_drpColumn, cc_left_txtLength)',
-        //    ComputedColumnNames: [],
-        //    SqlColumnName: currcol
-        //}
-        //customState.customJqxState.computedColumns.push(tempData);
-        //CustomJQX.setCustomSaveStateObj(customState);
-        // Above code is only for testing edit computed column
-
-
-        var ccArr = customState.customJqxState.computedColumns;
-
-        if (customState != undefined && ccArr != undefined) {
-            var ccIndex;
-            if (/*@cc_on!@*/false || !!document.documentMode) {
-                ccIndex = ccArr.indexOf(ccArr.filter(function (newobj) { return newobj.SqlColumnName === currcol; })[0]);
-            } else {
-                ccIndex = ccArr.findIndex(function (newobj) { return newobj.SqlColumnName === currcol; });
-            }
-            if (ccIndex !== -1) {
-                // var currCCData = ccArr[ccIndex];
-                currCCData = $.extend({}, ccArr[ccIndex]);
-            }
-        }
-
-        ctrls.createComputedColumns.jqxWindow({ title: 'Edit Computed Column' });
-        ctrls.createComputedColumns.jqxWindow('open');
-        ctrls.cc_txtColumnLabel.attr('readOnly', true);
-        ctrls.cc_txtColumnLabel.css('background', '#cccccc');
-        if (currCCData !== undefined) {
-            ctrls.cc_txtColumnLabel.val(currCCData.ColumnName);
-            var preFunc = _getFunctionByCategory(computedCategory, currCCData.CategoryName);
-            ctrls.cc_drpFunctions.jqxDropDownList({ source: preFunc, displayMember: 'name', valueMember: 'value', width: '100%', height: 32 });
-            ctrls.cc_drpCategory.jqxDropDownList('selectItem', currCCData.CategoryName);
-            ctrls.cc_drpFunctions.jqxDropDownList('selectItem', currCCData.FunctionName);
-
-            $.each(currCCData.FormElem, function (i, el) {
-                $('#' + el.name).val(el.value);
-            });
-
-            if (currCCData.FunctionName === 'Advanced') {
-                $('#cc_txtadvancedTextArea').val(currCCData.Formula);
-            }
-
-        }
     };
 
     var commonFunctions = {
@@ -11858,19 +9954,10 @@ var subModuleJ = (function (jqxGrid, window) {
             $('.modalbox').show();
         });
         ctrls.lnkComputedColumns.off('click').on('click', function (e) {
-            inEditComputedMode = false;
-            ctrls.cc_txtColumnLabel.jqxInput('val', '');
-            ctrls.cc_txtColumnLabel.removeAttr('readOnly');
-            ctrls.cc_txtColumnLabel.css('background', '');
-            $("#frmComputeColumns").hide();
-            ctrls.cc_drpCategory.jqxDropDownList('selectIndex', 0);
-            ctrls.cc_drpFunctions.jqxDropDownList('selectIndex', 0);
-            ctrls.createComputedColumns.jqxWindow({ title: 'New Computed Column' });
-            ctrls.createComputedColumns.jqxWindow('open');
+            ComputedColumnWindow.open(ctrls);
         });
         ctrls.lnkEditComputedColumns.off('click').on('click', function (e) {
-            openEditComputedColumn(ctrls);
-
+            ComputedColumnWindow.open(ctrls, CustomJQX.columnheadercell);
         });
         ctrls.lnkFormatData.off('click').on('click', function (e) {
             _openFormatDataWindow(ctrls);
@@ -11915,8 +10002,10 @@ var subModuleJ = (function (jqxGrid, window) {
             var validstatus = validateFD(ctrls);
             if (validstatus) {
                 _setFormatDataObj(ctrls);
-                _setFormattedColumn(ctrls, CustomJQX.columnheadercell);
-                _saveFormatDataCustomState(CustomJQX.columnheadercell);
+                var colName = CustomJQX.columnheadercell;
+                var _currentFormatDataSetting = _saveFormatDataCustomState(colName);
+                var arrFormattedColumn = _setFormattedColumn(_currentFormatDataSetting);
+                ctrls.grid.jqxGrid('setcolumnproperty', colName, arrFormattedColumn[0], arrFormattedColumn[1]);
                 ctrls.grid.jqxGrid('refreshdata');
                 setTableHeaderAggr();
                 ctrls.createFormatData.jqxWindow('close');
@@ -12809,13 +10898,12 @@ var subModuleJ = (function (jqxGrid, window) {
     });
     return {
         bindContextMenu: bindContextMenu,
-        callComputedColumnBox: callComputedColumnBox,
         callFontStyleBox: callFontStyleBox,
         callGrandTotalBox: callGrandTotalBox,
         callFormatDataBox: callFormatDataBox,
         callCopyFormatBox: callCopyFormatBox,
         callPageBreakBox: callPageBreakBox,
-        setFormattedData: setFormattedData,
+        setFormattedColumn: _setFormattedColumn,
         setSavedAggregation: setSavedAggregation,
         setDoNotRepeat: setDoNotRepeat,
         formatStyle: _formatStyle,
@@ -13137,6 +11225,21 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     };
 
     /**
+     * 
+     * @param {string} datafield Datafield
+     * @returns {ReportColumn} ReportColumn
+     */
+    var getColumn = function (datafield) {
+        var columns = getreportColumns() || [];
+        for (var i = 0, l = columns.length; i < l; i++) {
+            var column = columns[i];
+            if (column.datafield === datafield) {
+                return column;
+            }
+        }
+    };
+
+    /**
      * Gets cell aligment
      * @param {string} datafield datafield
      * @returns {'left'|'center'|'right'} cell alignment
@@ -13407,6 +11510,24 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         return rptData && rptData.Report && rptData.Report.StandardReport;
     };
 
+    /**
+    * Returns format data for current column
+    * @param {string} columnName name for current column
+    * @returns {FormatDataItem|undefined} format for column
+    */
+    var getFormatData = function (columnName) {
+        var formatData = CustomJQX.getCustomSaveStateObj().customJqxState.formatData;
+        var _currentFormatDataSetting;
+        if (/*@cc_on!@*/false || !!document.documentMode) {
+            _currentFormatDataSetting = formatData.filter(function (newobj) {
+                return newobj.elName === columnName;
+            })[0];
+        } else {
+            _currentFormatDataSetting = formatData.find(function (newobj) { return newobj.elName === columnName; });
+        }    
+        return _currentFormatDataSetting;
+    };
+
     // Create the general report information block
     var createGeneralDOMElements = function () {
         var _appendHTML = '';
@@ -13423,12 +11544,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var createdeleteconfirmpopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div id="jqxDeleteColumnconfirm" style="display:none"><div>Delete Column</div><div style="text-align:center; padding-top:10px;"><div id="deleteboxcontent"><h3 class="customh3">Are you sure?</h3><div style="margin-top: 30px; margin-bottom: 30px;"><input type="button" id="btndeleteok" value="Yes" style="margin-right: 10px" /><input type="button" id="btndeletecancel" value="No" /></div></div><div id="nodeletecontent"><p>This column is a referenced column. Kindly first delete this column from formulas.</p><div style="margin-top: 30px;"><input type="button" id="btnnodeleteok" value="OK" style="margin-right: 10px" /></div></div></div></div>';
-        $('body').append(_appendHTML);
-    };
-
-    var createcomputedcolumnpopup = function () {
-        var _appendHTML = '';
-        _appendHTML = '<div style="display: none;" id="jqxComputedColumnpopup"><div id="newComputedColumn"><div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /-->New Computed Column</div><div><form id="frmCC_post"><div class="cc_form"><div class="row"> <label>Column Label</label><div class="control"> <input id="cc_txtColumnLabel" type="text" /></div></div><div class="row"><div class="inline"> <label>Select Category</label><div class="control"><div id="cc_drpCategory"></div></div></div><div class="inline"> <label>Select Functions</label><div class="control"><div id="cc_drpFunctions"></div> <span class="lbl_help"></span></div></div></div><div id="helptxtbox"></div><div class="customerrormsg" id="errtxtbox"></div><div class="frmComputeColumns" id="frmComputeColumns"></div></div></form><div><div style="float: right; margin-top: 15px; margin-bottom: 15px;"> <input type="button" id="cc_ok" value="OK" style="margin-right: 10px" /> <input type="button" id="cc_cancel" value="Cancel" /></div></div></div></div></div>';
         $('body').append(_appendHTML);
     };
 
@@ -13478,12 +11593,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
     var createpagebreakpopup = function () {
         var _appendHTML = '';
         _appendHTML = '<div style="display: none;" id="jqxpagebreakpopup"> <div id="divpagebreakpopup"> <div> <!--img width="14" height="14" src="styles/images/help.png" alt="" /-->Page Break </div> <div> <div class="customerrormsg" id="errmsg_pb"></div><div> <label>Interval</label> <input type="number" min="1" max="999" id="txtpagebreak" name="txtpagebreak" /> <div class="clearAll" style="margin:20px 0px;"><div class="cdf_floatright"> <div> <input type="button" id="btnPB_Ok" value="OK" style="margin-right: 10px" /> <input type="button" id="btnPB_Cancel" value="Cancel" /> </div> </div> </div> </div> </div> </div> </div>';
-        $('body').append(_appendHTML);
-    };
-
-    var createAdvTextareaBox = function () {
-        var _appendHTML = '';
-        _appendHTML = '<div class="advancedpopup-textarea"></div>';
         $('body').append(_appendHTML);
     };
 
@@ -13576,10 +11685,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
         self.lnkComputedColumns = $('#divComputedColumn');
         self.lnkEditComputedColumns = $('#divEditComputedColumn');
-        self.createComputedColumns = $('#newComputedColumn');
-        self.cc_txtColumnLabel = $('#cc_txtColumnLabel');
-        self.cc_drpCategory = $('#cc_drpCategory');
-        self.cc_drpFunctions = $('#cc_drpFunctions');
         self.sg_menushowdetails = $('#divShowDetails');
         self.sg_menuhidedetails = $('#divHideDetails');
         self.sg_menusortgroup = $('#divSortGroup');
@@ -13836,7 +11941,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         var columns = data.ColumnInformation.map(function (o) {
             var datafield = o.SqlColumnName.toLowerCase();
             var align = CustomJQX.getAlignment(datafield) || getAlignment(o);
-            return {
+            var _currentFormatDataSetting = getFormatData(datafield);
+            var data = {
                 text: _getupdatecolumngeader(datafield, o.ColumnHeading),
                 datafield: datafield,
                 rendered: rendered,
@@ -13857,6 +11963,11 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
                 //aggregatesrenderer: function (aggregates) { },
                 //filter: $.jqx.filter object
             };
+            if (_currentFormatDataSetting) {
+                var arrFormattedColumn = subModuleJ.setFormattedColumn(_currentFormatDataSetting);
+                data[arrFormattedColumn[0]] = arrFormattedColumn[1];
+            }            
+            return data;
         });
 
         var ready = function () {
@@ -13968,8 +12079,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
 
                 if (newData != 'failed' && typeof (newData) == 'object') {
 
-                    ctrls.createComputedColumns.jqxWindow('close');
-
                     var actualCompColumn = newData.ColumnInformation.filter(function (t) {
                         if (t.ColumnHeading == targetCompColumn.ColumnName)
                             return t;
@@ -14017,7 +12126,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             subModuleG.deleteFormatting(ctrls);
             ctrls.grid.jqxGrid('setcolumnproperty', CustomJQX.columnheadercell, 'hidden', true);
             CustomJQX.removereportColumns(CustomJQX.columnheadercell);
-            subModuleJ.calcColWidth();
+            CustomJQX.getNewColumnHeight();
             subModuleJ.setTableHeaderAggr();
             if (isComputed === true) {
                 CustomJQX.deleteColumn(CustomJQX.columnheadercell);
@@ -14062,24 +12171,13 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         var grid = $("#grid");
         var headers = $('div[role=columnheader]:visible');
         var height = 40;
-
-        grid.jqxGrid('beginupdate');
         headers.each(function () {
             var gridheader = $(this).find(".gridheader-column");
             var outerHeight = gridheader.outerHeight();
-            var outerWidth = gridheader.outerWidth();
-
             if (outerHeight > height) {
                 height = outerHeight;
-            }
-
-            var id = gridheader.attr('id');
-            if (id !== undefined) {
-                var datafield = id.replace('gridheader-', '');
-                grid.jqxGrid('setcolumnproperty', datafield, 'width', outerWidth);
-            }
+            }            
         });
-        grid.jqxGrid('endupdate');
 
         if (grid.jqxGrid('columnsheight') !== height) {
             // setting columnsheight inside the beginupdate/endupdate block rises an error as of jqxGrid v6.0.6
@@ -14109,8 +12207,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         createfontformatpopup();
         // create delete conformation window
         createdeleteconfirmpopup();
-        // create computed column popup
-        createcomputedcolumnpopup();
         // create format data popup
         createformatdatapopup();
         // create copy format popup
@@ -14127,8 +12223,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         createaggregatepopup();
         // generate page break popup
         createpagebreakpopup();
-        // generate advanced textarea box for scroll issue
-        createAdvTextareaBox();
         // generate general menu
         subModuleG.generateMenu('general');
         // generate grid menu
@@ -14154,7 +12248,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         // instantiate computed column jqxwindow
         subModuleJ.callFontStyleBox(_UIControls);
         subModuleJ.callGrandTotalBox(_UIControls);
-        subModuleJ.callComputedColumnBox(_UIControls);
         subModuleJ.callFormatDataBox(_UIControls);
         subModuleG.callgroupingsortingBox(_UIControls);
         subModuleJ.callCopyFormatBox(_UIControls);
@@ -14215,7 +12308,8 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         getState: getState,
         getAlignment: getAlignment,
         getHeaderText: getHeaderText,
-        getColumnWidthArray: getColumnWidthArray
+        getColumnWidthArray: getColumnWidthArray,
+        getColumn: getColumn
     };
 
 

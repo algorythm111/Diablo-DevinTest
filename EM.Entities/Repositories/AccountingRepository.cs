@@ -65,7 +65,7 @@ namespace EM.Entities.Repositories
         {
             return QueryDividendRates(companyId);
         }
-        
+
         public List<VolatilityRate> GetVolatilityRatesList(int companyId)
         {
             return QueryVolatilityRates(companyId, null);
@@ -141,7 +141,7 @@ namespace EM.Entities.Repositories
             return QueryTaxEntityRates(taxEntityId);
         }
 
-#region Forfeiture Percentage
+        #region Forfeiture Percentage
         public decimal CalculateStatisticalForfeitureExperiencePercentage(ForfeiturePercentage forfeiturePercentage, DateTime beginDate, int companyId)
         {
             var experienceGroupId = -1;
@@ -165,7 +165,7 @@ namespace EM.Entities.Repositories
                 new OracleParameter("in_expgroupid",OracleDbType.Decimal).Value = experienceGroupId
             };
 
-            var statisticalValue = new OracleParameter("out_statistical_value", OracleDbType.Decimal, ParameterDirection.Output); 
+            var statisticalValue = new OracleParameter("out_statistical_value", OracleDbType.Decimal, ParameterDirection.Output);
             var sharesGranted = new OracleParameter("out_sharesgranted", OracleDbType.Decimal, ParameterDirection.Output);
             var sharesForfeited = new OracleParameter("out_sharesforfeited", OracleDbType.Decimal, ParameterDirection.Output);
             var sharesExpired = new OracleParameter("out_sharesexpired", OracleDbType.Decimal, ParameterDirection.Output);
@@ -205,14 +205,14 @@ namespace EM.Entities.Repositories
                 {
                     awardType = "ALL";
                 }
-                predicate = predicate.And(x => x.COMPANYID == forfeiturePercentage.CompanyId 
-                                            && x.ASOFDATE == forfeiturePercentage.AsOfDate 
+                predicate = predicate.And(x => x.COMPANYID == forfeiturePercentage.CompanyId
+                                            && x.ASOFDATE == forfeiturePercentage.AsOfDate
                                             && x.AWARDTYPE == awardType);
-                predicate = !string.IsNullOrEmpty(forfeiturePercentage.ExperienceGroup)? 
-                            predicate.And(x => x.EXPERIENCEGROUPID == experienceGroupLookupId) : 
+                predicate = !string.IsNullOrEmpty(forfeiturePercentage.ExperienceGroup)?
+                            predicate.And(x => x.EXPERIENCEGROUPID == experienceGroupLookupId) :
                             predicate.And(x => x.ALLEXPERIENCEGROUPS == "Y");
-                predicate = forfeiturePercentage.VestingPeriod > 0 ? 
-                            predicate.And(x => x.VESTINGYEARS == forfeiturePercentage.VestingPeriod) : 
+                predicate = forfeiturePercentage.VestingPeriod > 0 ?
+                            predicate.And(x => x.VESTINGYEARS == forfeiturePercentage.VestingPeriod) :
                             predicate.And(x => x.ALLVESTINGYEARS == "Y");
                 if (!createNew)
                 {
@@ -357,7 +357,7 @@ namespace EM.Entities.Repositories
 
         #endregion
 
-#region Pricing Term Expected Life
+        #region Pricing Term Expected Life
         public ISaveResult SavePricingTermExpectedLife(PricingTermExpectedLife expectedLife)
         {
             var result = new SaveResult();
@@ -368,9 +368,9 @@ namespace EM.Entities.Repositories
                         true,
                         expectedLife.CompanyId).Select(x => x.LOOKUPID).FirstOrDefault();
                 var entity =
-                    context.EMS_OPTION_EXPECTED_LIVES.FirstOrDefault(x => x.COMPANYID == expectedLife.CompanyId && x.ASOFDATE == expectedLife.AsOfDate 
+                    context.EMS_OPTION_EXPECTED_LIVES.FirstOrDefault(x => x.COMPANYID == expectedLife.CompanyId && x.ASOFDATE == expectedLife.AsOfDate
                         && x.VESTINGYEARS == expectedLife.VestingYears && x.EXPERIENCEGROUPID == (experienceGroupId == 0 ? null : experienceGroupId));
-                    result = PersistExpectedLives(expectedLife, entity == null);
+                result = PersistExpectedLives(expectedLife, entity == null);
             }
             catch (Exception ex)
             {
@@ -491,7 +491,7 @@ namespace EM.Entities.Repositories
             {
                 Log.Error("Database error occured" + ex);
             }
-            
+
         }
 
         public ISaveResult DeletePricingTermExpectedLife(int expectedLifeId)
@@ -565,11 +565,11 @@ namespace EM.Entities.Repositories
             var entities = context.BS__EMS_VESTING_TEMPLATES.AsExpandable().Where(predicate3).Select(x => new {VestingYears = x.VESTINGYEARS}).Distinct();
             predicate1 = predicate1.And(x => x.VESTINGYEARS != null && x.COMPANYID == companyId);
             predicate1 = predicate1.And(
-                x => x.ASOFDATE == 
+                x => x.ASOFDATE ==
                     context.BS__EMS_VESTING_SCHEDULES.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).Select(y => y.ASOFDATE).Min());
 
             entities = entities.Union(context.BS__EMS_VESTING_SCHEDULES.Where(predicate1).Select(x =>new {VestingYears = x.VESTINGYEARS}).Distinct());
-            
+
 
             if (expectedLifeId.HasValue)
             {
@@ -599,9 +599,9 @@ namespace EM.Entities.Repositories
             return expectedLifeVestingSchedulesList;
         }
 
-#endregion
+        #endregion
 
-#region Dividend Rates
+        #region Dividend Rates
         public ISaveResult SaveDividendRate(DividendRate dividendRate)
         {
             var result = new SaveResult();
@@ -651,12 +651,12 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-        
+
         private List<DividendRate> QueryDividendRates(int companyId)
         {
             var dividendRates = new List<DividendRate>();
             var entities = context.BS__EMS_DIVIDENDS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(
-                    x => new 
+                    x => new
                     {
                         SecurityId = x.SECURITYID,
                         AsOfDate = x.DIVIDENDDATE,
@@ -674,11 +674,11 @@ namespace EM.Entities.Repositories
                 dividendRate.Rate = entity.Rate.ToDecimal();
                 dividendRates.Add(dividendRate);
             }
-            return dividendRates; 
+            return dividendRates;
         }
-#endregion
+        #endregion
 
-#region Volatility Rates
+        #region Volatility Rates
         public ISaveResult SaveVolatilityRate(VolatilityRate volatilityRate, bool createFlag)
         {
             var result = new SaveResult();
@@ -900,7 +900,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-#region Peer Group Volatility
+        #region Peer Group Volatility
 
         public List<PeerGroupProfile> GetPeerGroupProfile(int companyId)
         {
@@ -973,7 +973,7 @@ namespace EM.Entities.Repositories
             // uppercase ticker and exchange
             newTickerSymbol = newTickerSymbol.ToUpper().Trim();
             newXIExchangeId = newXIExchangeId.ToUpper().Trim();
-            
+
             // user wants to find best stock exchange 
             if (newXIExchangeId == "FIND")
                 newXIExchangeId = string.Empty;
@@ -1035,7 +1035,7 @@ namespace EM.Entities.Repositories
             // Add ticker to profile
             parameters = new[]
             {
-                new OracleParameter("InCompanyId", OracleDbType.Varchar2).Value = companyId, 
+                new OracleParameter("InCompanyId", OracleDbType.Varchar2).Value = companyId,
                 new OracleParameter("InTickerSymbol", OracleDbType.Varchar2).Value =_xignite.Combine(verifiedTickerSymbol, verifiedXIExchangeID),
                 new OracleParameter("InTickerName", OracleDbType.Varchar2).Value = securityName,
                 new OracleParameter("InUserId", OracleDbType.Varchar2).Value = userId
@@ -1088,7 +1088,7 @@ namespace EM.Entities.Repositories
             var p1 = new OracleParameter("companyid", companyId);
             object[] parameters = { p1 };
 
-            const string sql = 
+            const string sql =
                     @"select pgt.TickerSymbol, pgt.PeerGroupTickerID
                         from ems_peer_group_profile pgp, ems_peer_group_tickers pgt, ems_stock_exchange x
                     where pgp.companyid =:companyid
@@ -1310,74 +1310,79 @@ namespace EM.Entities.Repositories
         public ISaveResult SavePeerGroupCalculation(PeerGroupVolatility peerGroupVolatility, int userId, int sessionId)
         {
             var result = new SaveResult();
-            var accountingTranslator = new AccountingEnumTranslator();
             int peerGroupVolatilityId;
-            object[] parameters;
+            var frequency = new AccountingEnumTranslator().TranslateVolatilityCalculationFrequency(peerGroupVolatility.Frequency);
+            var durationYears = (peerGroupVolatility.CalculationEndDate - peerGroupVolatility.CalculationStartDate).TotalDays.ToDecimal() / 365;
+
             if (peerGroupVolatility.Id == 0)
             {
-                var companyIdParam = new OracleParameter("InCompanyID", peerGroupVolatility.CompanyId);
-                var endDateParam = new OracleParameter("InCalculationAsOfDate", peerGroupVolatility.CalculationEndDate);
-                var durationYearsParam = new OracleParameter("InLookBackPeriod", peerGroupVolatility.DurationYears);
-                var frequencyParam = new OracleParameter("InFrequency",
-                    accountingTranslator.TranslateVolatilityCalculationFrequency(peerGroupVolatility.Frequency));
-                var userIdParam = new OracleParameter("InUserId", userId);
-                var peerGroupVolatilityIdParam = new OracleParameter("OutPeerGroupVolCalcId", OracleDbType.Int32, ParameterDirection.Output);
-                parameters = new object[]{ companyIdParam, endDateParam, durationYearsParam, frequencyParam, userIdParam, peerGroupVolatilityIdParam};
+                peerGroupVolatilityId = context.Database.SqlQuery<long>("SELECT SEQ_PeerGroupVolCalcID.Nextval from dual").FirstOrDefault().ToInt();
+
+                context.EMS_PEER_GROUP_VOL_CALC.Add(new EMS_PEER_GROUP_VOL_CALC()
+                {
+                    COMPANYID = peerGroupVolatility.CompanyId,
+                    BEGINDATE = peerGroupVolatility.CalculationStartDate,
+                    ENDDATE = peerGroupVolatility.CalculationEndDate,
+                    LOOKBACKPERIOD = durationYears,
+                    FREQUENCY = frequency,
+                    LASTMODUSERID = userId,
+                    PEERGROUPVOLCALCID = peerGroupVolatilityId
+                });
+
+                var profile = context.EMS_PEER_GROUP_PROFILES.First(x => x.COMPANYID == peerGroupVolatility.CompanyId);
+
+                context.EMS_PEER_GRP_CALC_TICKERS.Add(new EMS_PEER_GRP_CALC_TICKERS()
+                {
+                    PEERGRPCALCTICKERSID = context.Database.SqlQuery<long>("SELECT SEQ_PeerGrpCalcTickersID.Nextval from dual").FirstOrDefault().ToInt(),
+                    PEERGROUPVOLCALCID = peerGroupVolatilityId,
+                    PEERGROUPTICKERID = profile.PEERGROUPTICKERID,
+                    TICKERWEIGHTINGPERCENT = profile.TICKERWEIGHTINGPERCENT,
+                    PERIODVOLATILITY = 0,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = userId
+                });
+
                 try
                 {
-                    context.Database.ExecuteSqlCommand("BEGIN " +
-                                                       "pkg_ems_peer_group_volatility.AddVolatilityCalc(" +
-                                                       "InCompanyId => :InCompanyId, " +
-                                                       "InCalculationAsOfDate => :InCalculationAsOfDate, " +
-                                                       "InLookBackPeriod => :InLookBackPeriod, " +
-                                                       "InFrequency => :InFrequency, " +
-                                                       "InUserId => :InUserId," +
-                                                       "OutPeerGroupVolCalcId => :OutPeerGroupVolCalcId);" +
-                                                       "END;", parameters);
-                    peerGroupVolatilityId = peerGroupVolatilityIdParam.Value.ToInt();
-
+                    result.CreatedIds.Add(peerGroupVolatilityId);
+                    result.RecordsChanged += context.SaveChanges();
                 }
                 catch (Exception ex)
                 {
                     Log.Error("Error creating calculation.", ex);
-                    var errorResult = new SaveResult();
-                    errorResult.Errors.Add("Error creating calculation.");
-                    return errorResult;
+                    result.AddError("Error creating calculation.");
+                    return result;
                 }
             }
-            else 
+            else
             {
                 peerGroupVolatilityId = peerGroupVolatility.Id;
-                parameters = new[]
+                var existingEntity = context.EMS_PEER_GROUP_VOL_CALC
+                    .FirstOrDefault(x => x.COMPANYID == peerGroupVolatility.CompanyId && x.PEERGROUPVOLCALCID == peerGroupVolatility.Id);
+
+                if (existingEntity == null)
                 {
-                    new OracleParameter("InCompanyID", OracleDbType.Int32).Value = peerGroupVolatility.CompanyId,
-                    new OracleParameter("InPeerGroupVolCalcId", OracleDbType.Int32).Value = peerGroupVolatility.Id, 
-                    new OracleParameter("InCalculationAsOfDate", OracleDbType.Date).Value =
-                        peerGroupVolatility.CalculationEndDate,
-                    new OracleParameter("InLookBackPeriod", OracleDbType.Int32).Value =
-                        peerGroupVolatility.DurationYears,
-                    new OracleParameter("InFrequency", OracleDbType.Char).Value =
-                        accountingTranslator.TranslateVolatilityCalculationFrequency(peerGroupVolatility.Frequency),
-                    new OracleParameter("InUserId", OracleDbType.Decimal).Value = userId,
-                };
+                    Log.Error("Cannot find Peer Group Volatility record.");
+                    result.AddError("Cannot find Peer Group Volatility record.");
+                    return result;
+                }
+
+                existingEntity.CALCULATIONASOFDATE = peerGroupVolatility.CalculationEndDate;
+                existingEntity.LOOKBACKPERIOD = durationYears;
+                existingEntity.FREQUENCY = frequency;
+                existingEntity.BEGINDATE = peerGroupVolatility.CalculationStartDate;
+                existingEntity.ENDDATE = peerGroupVolatility.CalculationEndDate;
+                existingEntity.LASTMODDATETIME = DateTime.Now;
+                existingEntity.LASTMODUSERID = userId;
+
                 try
                 {
-                    context.Database.ExecuteSqlCommand("BEGIN " +
-                                                       "pkg_ems_peer_group_volatility.UpdateVolatilityCalc(" +
-                                                       "InCompanyId => :InCompanyId, " +
-                                                       "InPeerGroupVolCalcId => :InPeerGroupVolCalcid, " +
-                                                       "InCalculationAsOfDate => :InCalculationAsOfDate, " +
-                                                       "InLookBackPeriod => :InLookBackPeriod, " +
-                                                       "InFrequency => :InFrequency, " +
-                                                       "InUserId => :InUserId);" +
-                                                       "END;", parameters);
-
+                    result.RecordsChanged += context.SaveChanges();
                 }
                 catch (Exception ex)
                 {
                     Log.Error("Error creating calculation.", ex);
-                    var errorResult = new SaveResult();
-                    errorResult.Errors.Add("Error creating calculation.");
+                    result.AddError("Error creating calculation.");
                     return result;
                 }
             }
@@ -1412,13 +1417,13 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            parameters = new[]
+            var parameters = new[]
             {
                 new OracleParameter("InCompanyId", OracleDbType.Int32).Value = peerGroupVolatility.CompanyId,
                 new OracleParameter("InPeerGroupVolCalcID", OracleDbType.Int32).Value = peerGroupVolatilityId,
                 new OracleParameter("InUserId", OracleDbType.Int32).Value = userId
             };
-            try { 
+            try {
                 context.Database.ExecuteSqlCommand("BEGIN " +
                                                    "pkg_ems_peer_group_volatility.CalculateVolatility(" +
                                                    "InCompanyId => :InCompanyId," +
@@ -1852,8 +1857,8 @@ namespace EM.Entities.Repositories
                     context.EMS_EXPECTED_VEST_FACTORS.Where(
                         x =>
                             x.COMPANYID == performanceFactor.CompanyId && x.ASOFDATE == performanceFactor.GrantDate &&
-                            x.ASOFDATE == performanceFactor.AsOfDate && 
-                            x.AWARDTYPE == awardType && 
+                            x.ASOFDATE == performanceFactor.AsOfDate &&
+                            x.AWARDTYPE == awardType &&
                             x.GRANTPACKAGECODEID == performanceFactor.GrantPackageCodeId
                             ).Select(x => x.EXPECTEDVESTFACTORID).FirstOrDefault().ToInt();
                 if (EVFId > 0 && performanceFactor.Id == 0)
@@ -1870,20 +1875,20 @@ namespace EM.Entities.Repositories
             {
                 result = PersistEVFPerformanceFactor(performanceFactor, true);
             }
-            
+
             return result;
         }
 
         private int GetAwardId(int companyId, string awardNumber, DateTime awardDate, string awardType)
         {
-            int awardId; 
+            int awardId;
             if (awardType == "PNQ" || awardType == "N")
             {
                 awardId =
                     context.BS__EMS_OPTION_GRANTS.Where(
                         x =>
                             x.COMPANYID == companyId &&
-                            x.GRANTNUMBER == awardNumber && 
+                            x.GRANTNUMBER == awardNumber &&
                             x.GRANTDATE == awardDate &&
                             x.OPTIONTYPECODE == awardType).Select(x => x.GRANTID).FirstOrDefault().ToInt();
             }
@@ -2011,7 +2016,7 @@ namespace EM.Entities.Repositories
                 EVFPerformanceFactor.GrantDate = entity.GrantDate.ToDateTime();
                 EVFPerformanceFactor.AsOfDate = entity.ASOfDate.ToDateTime();
                 EVFPerformanceFactor.AwardNumber = entity.AwardNumber;
-                EVFPerformanceFactor.ExpectedVestFactor = entity.ExpectedVestFactor.ToDecimal(); 
+                EVFPerformanceFactor.ExpectedVestFactor = entity.ExpectedVestFactor.ToDecimal();
                 EVFPerformanceFactor.Plan = entity.StockIncetivePlanId.ToInt();
                 EVFPerformanceFactor.PlanName = planName;
                 EVFPerformanceFactor.GrantPackageCodeId = entity.GrantPackageCodeId.ToInt();
@@ -2024,7 +2029,7 @@ namespace EM.Entities.Repositories
 
         #endregion
 
-#region Expected Performance Factors
+        #region Expected Performance Factors
 
         public ISaveResult SaveExpectedPerformanceFactor(ExpectedPerformanceFactor expectedPerformanceFactor)
         {
@@ -2250,7 +2255,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-#region Performance Flags
+        #region Performance Flags
 
         public ISaveResult SavePerformanceFlag(PerformanceFlag performanceFlag)
         {
@@ -2278,7 +2283,7 @@ namespace EM.Entities.Repositories
                 result.Errors.Add("Please enter a valid award number along with award type.");
                 return result;
             }
-            
+
 
             if (performanceFlag.Id > 0)
             {
@@ -2408,7 +2413,7 @@ namespace EM.Entities.Repositories
                         PlanName = context.BS__EMS_STOCK_OPTION_PLANS.Where(y => y.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID).Select(y => y.STOCKOPTIONPLANNAME).FirstOrDefault()
                     }
                 );
-            
+
             foreach (var entity in entities.ToList())
             {
                 var performanceFlag = new PerformanceFlag();
@@ -2430,17 +2435,18 @@ namespace EM.Entities.Repositories
 
         #endregion
 
-#region FAS123R Setup
+        #region FAS123R Setup
 
         public AccountingSetup GetAccountingSetupDetails(int companyId)
         {
             var accountingSetup = new AccountingSetup();
-            
+
             var entity = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(
                 x => new
                 {
                     SFAS123REffectiveDate = x.SFAS123REFFECTIVEDATE,
                     Pre123RForfeitureMethod = x.PRE123RFORFEITURETREATMENT,
+                    ReturnForfCreditAfterSPO = x.RETURNFORFCREDITAFTERSPO,
                     TransitionMethod = x.TRANSITIONMETHOD,
                     CalculatedValueMethod = x.PREFASEXPVALMETHOD,
                     ApicPoolCalculationMethod = x.APICCALCMETHOD,
@@ -2463,6 +2469,7 @@ namespace EM.Entities.Repositories
                 accountingSetup.SFAS123REffectiveDate = entity.SFAS123REffectiveDate;
                 accountingSetup.Pre123RForfeitureMethod = entity.Pre123RForfeitureMethod != null ?
                     (Pre123RForfeitureMethod? )translator.TranslatePre123RForfeitureMethod(entity.Pre123RForfeitureMethod) : Pre123RForfeitureMethod.Actual;
+                accountingSetup.ReturnForfCreditAfterSPO = entity.ReturnForfCreditAfterSPO == "Y";
                 accountingSetup.TransitionMethod = entity.TransitionMethod != null ?
                     (TransitionMethod?) translator.TranslateTransitionMethod(entity.TransitionMethod) : TransitionMethod.ModifiedProspectiveApplication;
                 accountingSetup.PreAdoptionExpenseRecognized = entity.CalculatedValueMethod != null;
@@ -2479,8 +2486,8 @@ namespace EM.Entities.Repositories
                 accountingSetup.UseHyperbolicForfCalc = entity.UseHyperbolicForfCalc == "Y";
                 accountingSetup.DefaultEffectiveTaxRate = entity.DefaultEffectiveTaxRate.ToDecimal();
                 accountingSetup.UseSalePriceOnExcerciseReporting = entity.UseSalePriceOnExcerciseReporting == "Y";
-                accountingSetup.DtaTaxReversalAsOf = entity.DtaTaxReversalAsOf != null 
-                    ? (DTAReversalCalculation?) translator.TranslateDTAReversalCalculation(entity.DtaTaxReversalAsOf) 
+                accountingSetup.DtaTaxReversalAsOf = entity.DtaTaxReversalAsOf != null
+                    ? (DTAReversalCalculation?) translator.TranslateDTAReversalCalculation(entity.DtaTaxReversalAsOf)
                     : DTAReversalCalculation.TaxRateAsOfPeriodEndDate;
                 accountingSetup.AsuAdoptionDate = entity.AsuAdoptionDate;
                 accountingSetup.Asu201807Date = entity.Asu201807Date;
@@ -2503,6 +2510,7 @@ namespace EM.Entities.Repositories
             }
             entity.SFAS123REFFECTIVEDATE = accountingSetupDetails.SFAS123REffectiveDate;
             entity.PRE123RFORFEITURETREATMENT = translator.TranslatePre123RForfeitureMethod(accountingSetupDetails.Pre123RForfeitureMethod);
+            entity.RETURNFORFCREDITAFTERSPO = accountingSetupDetails.ReturnForfCreditAfterSPO ? "Y" : "N";
             entity.TRANSITIONMETHOD = translator.TranslateTransitionMethod(accountingSetupDetails.TransitionMethod);
             //entity.EXPENSENETILLSETTLED = accountingSetupDetails.PreAdoptionExpenseRecognized ? "Y" : "N";
             entity.PREFASEXPVALMETHOD = accountingSetupDetails.CalculatedValueMethod != null ?
@@ -2535,7 +2543,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-#region Fiscal Period Setup
+        #region Fiscal Period Setup
 
         public ISaveResult SaveFiscalPeriod(FiscalPeriod fiscalPeriod, int companyId, bool createNew)
         {
@@ -2644,12 +2652,12 @@ namespace EM.Entities.Repositories
         #endregion
 
 
-#region Tax Entity Setup
+        #region Tax Entity Setup
 
         public ISaveResult SaveTaxEntity(TaxEntity taxEntity, int companyId, bool createNew)
         {
             var result = new SaveResult();
-            
+
             var entity = context.EMS_TAX_ENTITIES.FirstOrDefault(
                 x => x.COMPANYID == companyId && x.TAXENTITYID == taxEntity.Id);
             if (createNew)
@@ -2702,7 +2710,7 @@ namespace EM.Entities.Repositories
                 Log.Error("Database error adding while saving tax entity" + ex);
                 return result;
             }
-            
+
             return result;
         }
 
@@ -2720,13 +2728,13 @@ namespace EM.Entities.Repositories
                 context.EMS_TAX_ENTITIES.Remove(entity);
                 result.RecordsChanged = context.SaveChanges();
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 result.Errors.Add("Database error while deleting tax entity.");
                 Log.Error("Database error while deleting tax entity." + ex);
                 return result;
             }
-            
+
             return result;
         }
 
@@ -2888,8 +2896,8 @@ namespace EM.Entities.Repositories
             }
             return taxEntityRates;
         }
-        
-#endregion
+
+        #endregion
 
         public AccountingOptions GetAccountingOptions(int companyId)
         {
@@ -2902,7 +2910,7 @@ namespace EM.Entities.Repositories
                 var item = new Dictionary<int, string>
                 {
                     {experienceGroup.LOOKUPID.ToInt(), experienceGroup.VALUE}
-                
+
                 };
                 experienceGroupList.Add(item);
             }
@@ -2941,7 +2949,7 @@ namespace EM.Entities.Repositories
                 var item = new Dictionary<string, string>
                 {
                     {awardType.value, awardType.awardType}
-                
+
                 };
                 awardTypeList.Add(item);
             }
@@ -3023,7 +3031,7 @@ namespace EM.Entities.Repositories
                     var item = new Dictionary<decimal, string>
                     {
                         {
-                            term.key.ToDecimal(), 
+                            term.key.ToDecimal(),
                             term.value.ToString()
                         }
                     };
@@ -3169,19 +3177,19 @@ namespace EM.Entities.Repositories
         {
             var exerciseMarketValues = new List<ExerciseMarketValue>();
             var count = 0;
-            
+
             var entities = (from emv in context.EMS_RECHARGE_EXER_MARKET_VAL
                             join ar in context.EMS_RECHARGE_ALLOC_RULE on emv.COUNTRYCODE equals ar.COUNTRYCODE
                             join lv in context.BS__LOOKUP_VALUES on new { ar.COMPANYID, CC = ar.COUNTRYCODE, CID = (decimal?)companyId } equals new {lv.COMPANYID, CC = lv.VALUE, CID = lv.COMPANYID }
                             join lc in context.BS__LOOKUP_CATEGORIES on new { lv.LOOKUPCATEGORYID, CAT = "Countries" } equals new {lc.LOOKUPCATEGORYID, CAT = lc.LOOKUPCATEGORY}
-                select new
-                {
-                    emv.EXERMKTVALUEID,
-                    emv.COUNTRYCODE,
-                    emv.EFFECTIVEDATE,
-                    emv.EXERMARKETVALUE,
-                    lv.DESCRIPTION
-                }).Sort(sortColumn.ToUpper(), sortDescending);
+                            select new
+                            {
+                                emv.EXERMKTVALUEID,
+                                emv.COUNTRYCODE,
+                                emv.EFFECTIVEDATE,
+                                emv.EXERMARKETVALUE,
+                                lv.DESCRIPTION
+                            }).Sort(sortColumn.ToUpper(), sortDescending);
 
             if (filters != null && filters.Count > 0)
             {
@@ -3213,7 +3221,7 @@ namespace EM.Entities.Repositories
 
                 }
             }
-            
+
             count = entities.Count();
 
             var materializedEntities = entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList();
@@ -3242,30 +3250,30 @@ namespace EM.Entities.Repositories
         public Dictionary<string, string> GetEmvCountries(int companyId)
         {
             var result = (from ar in context.EMS_RECHARGE_ALLOC_RULE
-                join lv in context.BS__LOOKUP_VALUES on new
-                    {
-                        ar.COMPANYID,
-                        CC = ar.COUNTRYCODE,
-                        CID = ar.COMPANYID,
-                        LCID = (decimal) 6
-                    }
-                    equals new
-                    {
-                        lv.COMPANYID,
-                        CC = lv.VALUE,
-                        CID = (decimal?) companyId,
-                        LCID = lv.LOOKUPCATEGORYID
-                    }
-                select new
-                {
-                    ar.COUNTRYCODE,
-                    lv.DESCRIPTION
-                }).OrderBy(lv => lv.DESCRIPTION)
+                          join lv in context.BS__LOOKUP_VALUES on new
+                          {
+                              ar.COMPANYID,
+                              CC = ar.COUNTRYCODE,
+                              CID = ar.COMPANYID,
+                              LCID = (decimal) 6
+                          }
+                              equals new
+                              {
+                                  lv.COMPANYID,
+                                  CC = lv.VALUE,
+                                  CID = (decimal?) companyId,
+                                  LCID = lv.LOOKUPCATEGORYID
+                              }
+                          select new
+                          {
+                              ar.COUNTRYCODE,
+                              lv.DESCRIPTION
+                          }).OrderBy(lv => lv.DESCRIPTION)
                 .ToDictionary(ar => ar.COUNTRYCODE.ToUpper(), lv => lv.DESCRIPTION);
 
             return !result.Any() ? new Dictionary<string, string>() : result;
         }
-        
+
         /// <summary>
         /// Gets all available legal entities
         /// </summary>
@@ -3279,8 +3287,8 @@ namespace EM.Entities.Repositories
             var badListQuery = context.EMS_RECHARGE_ENTITIES.Where(lid => lid.RECHARGEELIGIGLE == "Y").Select(lid => new { lid.LOOKUPID }).ToList();
             badListQuery.ForEach(t => badList.Add(t.LOOKUPID));
 
-            var query = context.BS__LOOKUP_VALUES.Where(t => t.COMPANYID == companyId 
-                 && t.LOOKUPCATEGORYID == 4 
+            var query = context.BS__LOOKUP_VALUES.Where(t => t.COMPANYID == companyId
+                 && t.LOOKUPCATEGORYID == 4
                  && !String.IsNullOrEmpty(t.DESCRIPTION)
                  && !badList.Contains(t.LOOKUPID)
                  ).Select(t =>
@@ -3291,16 +3299,16 @@ namespace EM.Entities.Repositories
                         t.DESCRIPTION
                     }
             ).ToList();
-            
+
             query.ForEach(t => result.Add(new LegalEntity
             {
                 LookupId = (int)t.LOOKUPID,
                 Description = $"{t.VALUE}-{t.DESCRIPTION}"
             }));
-            
+
             return result;
         }
-        
+
         /// <summary>
         /// Gets All Eligible Entitites
         /// </summary>
@@ -3368,26 +3376,26 @@ namespace EM.Entities.Repositories
             var values = (from t in context.EMS_RECHARGE_COUNTRY_RULE
                           join ar in context.EMS_RECHARGE_ALLOC_RULE on t.ALLOCID equals ar.ALLOCID
                           join lv in context.BS__LOOKUP_VALUES on new
-                              {
-                                  CID = (decimal?)t.COMPANYID,
-                                  INCID = (decimal?)companyId,
-                                  CC = ar.COUNTRYCODE,
-                                  LCID = (decimal)6
-                              } equals new
-                              {
-                                  CID = lv.COMPANYID,
-                                  INCID = lv.COMPANYID,
-                                  CC = lv.VALUE,
-                                  LCID = lv.LOOKUPCATEGORYID
-                              }
-                  select new
-                  {
-                      lv.DESCRIPTION,
-                      ar.COUNTRYCODE,
-                      t.RULEID,
-                      t.PRICEDATEBASIS,
-                      t.ALLOCID
-                  }).ToList();
+                          {
+                              CID = (decimal?)t.COMPANYID,
+                              INCID = (decimal?)companyId,
+                              CC = ar.COUNTRYCODE,
+                              LCID = (decimal)6
+                          } equals new
+                          {
+                              CID = lv.COMPANYID,
+                              INCID = lv.COMPANYID,
+                              CC = lv.VALUE,
+                              LCID = lv.LOOKUPCATEGORYID
+                          }
+                          select new
+                          {
+                              lv.DESCRIPTION,
+                              ar.COUNTRYCODE,
+                              t.RULEID,
+                              t.PRICEDATEBASIS,
+                              t.ALLOCID
+                          }).ToList();
 
             values.ForEach(v =>
             {
@@ -3415,13 +3423,13 @@ namespace EM.Entities.Repositories
         public Dictionary<string, string> GetTaxationRules()
         {
             var result = (from tr in context.EMS_TAXABLE_GAIN_RULE
-                    select new
-                    {
-                        tr.RULEID,
-                        tr.DESCRIPTION,
-                        tr.LASTMODDATETIME,
-                        tr.LASTMODUSERID
-                    }).OrderBy(t => t.RULEID)
+                          select new
+                          {
+                              tr.RULEID,
+                              tr.DESCRIPTION,
+                              tr.LASTMODDATETIME,
+                              tr.LASTMODUSERID
+                          }).OrderBy(t => t.RULEID)
                 .ToDictionary(a => a.RULEID.ToString(CultureInfo.InvariantCulture), a => "Rule " + a.RULEID);
 
             return !result.Any() ? new Dictionary<string, string>() : result;
@@ -3499,7 +3507,7 @@ namespace EM.Entities.Repositories
         /// <param name="allocId"></param>
         /// <returns></returns>
         public ISaveResult DeleteCountryRule(int allocId)
-        { 
+        {
             var result = new SaveResult();
             object[] parameters = {
                 new OracleParameter("p_allocid", OracleDbType.Int32).Value = allocId

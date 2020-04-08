@@ -293,8 +293,10 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="DataAccess\Interfaces\ILongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationDal.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationQualifierDal.cs" />
+    <Compile Include="DataAccess\LongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\NotificationDal.cs" />
     <Compile Include="DataAccess\NotificationQualifierDal.cs" />
     <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
@@ -317,8 +319,10 @@
     <Compile Include="ESPP\ESPP_EMPLOYEE_DATA.cs" />
     <Compile Include="ESPP\ESPP_ENROLLMENT_PERIOD_CNTR.cs" />
     <Compile Include="ESPP\ESPP_EQUITYHOLDER_PAYROLL_DATA.cs" />
+    <Compile Include="Exercises\Configurations\EMS_EXERCISE_TRANSACTION_Configuration.cs" />
     <Compile Include="Exercises\Configurations\EMS_FIX_ORDER_Configuration.cs" />
     <Compile Include="Exercises\Configurations\EMS_FIX_ORDER_LOG_Configuration.cs" />
+    <Compile Include="Exercises\EMS_EXERCISE_TRANSACTION.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER_LOG.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_COMPANY_Configuration.cs" />
@@ -361,7 +365,9 @@
     <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEM_COST_Convention.cs" />
     <Compile Include="Functions\F_PART_BROKERAGE_ACCT_COUNT_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EQH_QUALIFIEDSTATUS_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_GET_MARKET_PRICE_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PAYROLL_SITE_ID_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_EXER_NET_PROCEEDS_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_ESPP_ELECTIONAMT_Convention.cs" />
@@ -399,6 +405,7 @@
     <Compile Include="Helpers\IntegrationEnumTranslator.cs" />
     <Compile Include="Helpers\IntervalEnumTranslator.cs" />
     <Compile Include="Helpers\SeedCapitalSecurityTransactionExtensions.cs" />
+    <Compile Include="Helpers\SemiNumericComparer.cs" />
     <Compile Include="Helpers\StateEnumTranslator.cs" />
     <Compile Include="Helpers\TierScheduleTypeEnumTranslator.cs" />
     <Compile Include="Helpers\TokenEnumTranslator.cs" />
@@ -952,10 +959,12 @@
     <Compile Include="Users\EMS_CERTENT_INTERNAL_USER.cs" />
     <Compile Include="Users\EMS_SSO_FEDERATIONID_MAP.cs" />
     <Compile Include="Users\EMS_VIEW_ROUTE_SECURITY.cs" />
+    <Compile Include="Views\Configurations\V_EMS_ALL_AWARDS_CALC_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_AWARDS_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_STATUS_AWARDS_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_P_DOC_LINK_Configuration.cs" />
     <Compile Include="Views\V_EMS_ALL_AWARDS.cs" />
+    <Compile Include="Views\V_EMS_ALL_AWARDS_CALCS.cs" />
     <Compile Include="Views\V_EMS_ALL_STATUS_AWARDS.cs" />
     <Compile Include="Views\V_EMS_P_DOC_LINK.cs" />
     <Compile Include="Workflow\Configurations\EMS_COMPANY_NOTIFICATION_Configuration.cs" />

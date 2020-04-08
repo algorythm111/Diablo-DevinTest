@@ -50,6 +50,9 @@
                             '/EM/Areas/Settings/Angular/Utilities/Lookups/settings.util.tmpl.lookkupdetails.html',
                         controller: 'settingsLookupDetailsController as ctrl'
                     }
+            },
+            onEnter: function() {
+                currentContext.set('SETTINGS.UTILITIES.LOOKUPTABLES.DETAILS');
             }
         });
 
@@ -94,8 +97,10 @@
                 "main@TaxItems": {
                     templateUrl: '/EM/Areas/Settings/Angular/Utilities/Taxitems/settings.util.taxitems.tmpl.taxitemsdetail.html',
                     controller: 'settingsUtilTaxItemDetailController as ctrl'
-
                 }
+            },
+            onEnter: function() {
+                currentContext.set('SETTINGS.UTILITIES.TAXITEMS.DETAILS');
             }
         });
 
@@ -108,6 +113,9 @@
                         '/EM/Areas/Settings/Angular/Utilities/Taxitems/settings.util.taxitems.tmpl.taxitemtransactions.html',
                     controller: 'settingsUtilTaxItemTransactionsController as ctrl'
                 }
+            },
+            onEnter: function() {
+                currentContext.set('SETTINGS.UTILITIES.TAXITEMS.TRANSACTIONS');
             }
         });
 
@@ -130,6 +138,9 @@
                         '/EM/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.tmpl.vestingtemplatedetails.html',
                     controller: 'settingsVestingTemplateDetailsController as ctrl'
                 }
+            },
+            onEnter: function() {
+                currentContext.set('SETTINGS.UTILITIES.VESTINGSCHEDULES.DETAILS');
             }
         });
 
@@ -152,6 +163,9 @@
                         '/EM/Areas/Settings/Angular/Utilities/PerformanceCycles/settings.util.tmpl.perfcycleDetail.html',
                     controller: 'settingsPerfcycleDetailController as ctrl'
                 }
+            },
+            onEnter: function() {
+                currentContext.set('SETTINGS.UTILITIES.PERFORMANCECYCLES.DETAILS');
             }
         });
 
@@ -164,6 +178,9 @@
                         '/EM/Areas/Settings/Angular/Utilities/PerformanceCycles/settings.util.tmpl.newPerfcycle.html',
                     controller: 'settingsNewPerformanceCycleController as ctrl'
                 }
+            },
+            onEnter: function() {
+                currentContext.set('SETTINGS.UTILITIES.PERFORMANCECYCLES.DETAILS');
             }
         });
 

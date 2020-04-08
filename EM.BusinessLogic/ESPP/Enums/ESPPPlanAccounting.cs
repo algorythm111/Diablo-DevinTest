@@ -5,11 +5,11 @@ namespace EM.BusinessLogic.ESPP.Enums
     public enum ESPPPlanAccounting
     {
         [Description("Graded Amortization")]
-        GradedAmort,
-        [Description("Pure Straight-Line Amortization")]
-        PureStraightLine,
+        GradedAmort,        
         [Description("Modified Straight-Line Amortization")]
-        ModifiedStraightLine
+        ModifiedStraightLine,
+        [Description("Pure Straight-Line Amortization")]
+        PureStraightLine
     }
 
 }

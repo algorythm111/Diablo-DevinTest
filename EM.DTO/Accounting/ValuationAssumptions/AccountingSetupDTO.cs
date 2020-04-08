@@ -7,6 +7,7 @@ namespace EM.DTO.Accounting.ValuationAssumptions
         public int CompanyId { get; set; }
         public DateTime? SFAS123REffectiveDate { get; set; }
         public string Pre123RForfeitureMethod { get; set; }
+        public bool ReturnForfCreditAfterSPO { get; set; }
         public string TransitionMethod { get; set; }
         public bool PreAdoptionExpenseRecognized { get; set; }
         public string CalculatedValueMethod { get; set; }

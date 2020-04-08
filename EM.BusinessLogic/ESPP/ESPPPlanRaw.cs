@@ -7,6 +7,7 @@ namespace EM.BusinessLogic.ESPP
         public string ACCOUNTINGCHOICE { get; set; }
         public string ALLOWRESET { get; set; }
         public string ALLOW_AMOUNT_CONTRIB { get; set; }
+        public string ALLOW_FRACTIONAL_PENNY_TRANS { get; set; }
         public string ALLOW_PERCENT_CONTRIB { get; set; }
         public decimal? AMOUNT_CONTRIB_MAX { get; set; }
         public decimal? AMOUNT_CONTRIB_MIN { get; set; }
@@ -59,6 +60,7 @@ namespace EM.BusinessLogic.ESPP
         public string SEL_GROUP3_WITHDRAW_TEXT { get; set; }
         public decimal? SEL_GROUP4_WITHDRAW_DAYS { get; set; }
         public decimal? SINGLECONTRIBUTIONLIMIT { get; set; }
+        public string STRAIGHTLINEMETHOD { get; set; }
         public string TERM_CONTRIB_TREATMENT { get; set; }
         public decimal? TOTALCASHCONTRIBUTIONLIMIT { get; set; }
         public string USEEASIFORELIGIBILITY { get; set; }

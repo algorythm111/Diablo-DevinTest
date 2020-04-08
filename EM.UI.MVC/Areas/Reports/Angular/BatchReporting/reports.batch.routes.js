@@ -16,7 +16,7 @@
             templateUrl: '/EM/Areas/Reports/Angular/BatchReporting/reports.batch.tmpl.batchAdmin.html',
             controller: 'batchAdminCtrl as ctrl',
             onEnter: function () {
-                currentContext.set('REPORTS.BATCHREPORTING.BATCHADMINSTRATION');
+                currentContext.set('REPORTS.BATCHREPORTING.BATCHADMINISTRATION');
             }
         });
         
@@ -31,10 +31,13 @@
                     controller: 'batchReportDetailsCtrl as ctrl',
                     resolve: {
                         batchReportId: ["$stateParams", function ($stateParams) {
-                            return $stateParams.id
+                            return $stateParams.id;
                         }]
                     }
                 }
+            },
+            onEnter: function() {
+                currentContext.set('REPORTS.BATCHREPORTING.BATCHADMINISTRATION.DETAILS');
             }
         });       
 

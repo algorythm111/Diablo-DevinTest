@@ -132,6 +132,49 @@
         </div>
     </div>
 
+    @*Computed Column Window*@
+    <div style="display: none;" id="jqxComputedColumnpopup">
+        <div id="newComputedColumn">
+            <div>New Computed Column</div>
+            <div>
+                <form id="frmCC_post">
+                    <div class="cc_form">
+                        <div class="row">
+                            <label>Column Label</label>
+                            <div class="control">
+                                <input id="cc_txtColumnLabel" type="text" />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="inline">
+                                <label>Select Category</label>
+                                <div class="control">
+                                    <div id="cc_drpCategory"></div>
+                                </div>
+                            </div>
+                            <div class="inline">
+                                <label>Select Functions</label>
+                                <div class="control">
+                                    <div id="cc_drpFunctions"></div>
+                                    <span class="lbl_help"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="helptxtbox"></div>
+                        <div class="frmComputeColumns" id="frmComputeColumns"></div>
+                    </div>
+                </form>
+                <div>
+                    <div style="float: right; margin-top: 15px; margin-bottom: 15px;">
+                        <input type="button" id="cc_ok" value="OK" style="margin-right: 10px" />
+                        <input type="button" id="cc_cancel" value="Cancel" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="advancedpopup-textarea"></div>
+
     @*Edit Grand Total popup*@
     <div style="display: none;" id="gt_jqxgrandtotalpopup">
         <div id="gt_divstylepopup">
@@ -497,7 +540,8 @@
             var _unsaved = function () {
                 var stateObj = CustomJQX.getCustomSaveStateObj();
                 var state = JSON.stringify(stateObj);
-                return _state !== state;
+
+                return _state !== state || !!(window.opener && window.opener.reportBuilderModel);
             }
             var _init = function () {
                 if (initialized) {
@@ -667,7 +711,7 @@
             function validateexpression(formula, success, error) {
                 var definition = {
                     ColumnName: '',
-                    FunctionName: '',
+                    FunctionName: 'Advanced',
                     Formula: formula,
                     ReportCode: vm.reportCode
                 };
@@ -713,7 +757,7 @@
 
             };
 
-            
+
             function saveReport(createNew) {
                 if (vm.isKeepAlive) {
                     window.scrollTo(0, 0);

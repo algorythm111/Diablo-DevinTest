@@ -113,7 +113,7 @@
             };
 
             vm._getActiveStepIndex = function() {
-                return vm.activeStep ? vm.steps.findIndex(function(step) {
+                return vm.activeStep ? _.findIndex(vm.steps, function(step) {
                     return vm.activeStep === step;
                 }) : -1;
             };

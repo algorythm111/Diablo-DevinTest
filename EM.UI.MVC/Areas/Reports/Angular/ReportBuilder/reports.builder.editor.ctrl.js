@@ -66,14 +66,25 @@
             ctrl.isLoading = true;
             window.reportBuilderModel = undefined;
             ctrl.interactiveReportPromise.then(function() {
-                var filteredInteractiveReport = Object.assign({}, ctrl.interactiveReport);
-                filteredInteractiveReport.ColumnInformation = ctrl.interactiveReport.ColumnInformation.map(function(columnInfo){
-                    var filteredColumnInfo = Object.assign({}, columnInfo);
-                    filteredColumnInfo.ShowOnReport = !!ctrl.model.selectedColumns.find(function (selectedColumn) {
-                        return selectedColumn === columnInfo.ColumnHeading;
-                    });
+                var filteredInteractiveReport = _.clone(ctrl.interactiveReport);
+                filteredInteractiveReport.ColumnInformation = ctrl.model.selectedColumns.map(function(selectedColumn, index){
+                    var filteredColumnInfo = _.clone(ctrl.interactiveReport.ColumnInformation.find(function(columnInfo){
+                       return columnInfo.ColumnHeading === selectedColumn;
+                    }));
+                    filteredColumnInfo.ShowOnReport = true;
                     return filteredColumnInfo;
                 });
+                ctrl.interactiveReport.ColumnInformation
+                    .filter(function(columnInfo){
+                        return !ctrl.model.selectedColumns.find(function(selectedColumn){
+                            return columnInfo.ColumnHeading === selectedColumn;
+                        });
+                    })
+                    .forEach(function(columnInfo){
+                        var filteredColumnInfo = _.clone(columnInfo);
+                        filteredColumnInfo.ShowOnReport = false;
+                        filteredInteractiveReport.ColumnInformation.push(filteredColumnInfo);
+                    });
                 window.reportBuilderModel = ctrl.model;
                 reportBuilderService.createInteractivePopupWindow(filteredInteractiveReport, ctrl.subCategories);
                 ctrl.isLoading = false;
@@ -98,7 +109,7 @@
 
         ctrl.wizardSteps = [
             {
-                name: "Main",
+                name: "REPORT TITLE",
                 template: "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.step1.template.html",
                 isDisabled: false,
                 onInit: function() {
@@ -128,7 +139,7 @@
                 }
             },
             {
-                name: "Columns",
+                name: "SELECT COLUMNS",
                 template: "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.step2.template.html",
                 isDisabled: false,
                 onActivate: function() {
@@ -157,7 +168,7 @@
                 }
             },
             {
-                name: "Customization",
+                name: "CONFIRM REPORT",
                 template: "/em/Areas/Reports/Angular/ReportBuilder/reports.builder.step3.template.html",
                 isDisabled: false
             }

@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Accounting.Validations
             RuleFor(x => x.CalculationStartDate).NotEmpty().When(x => x.Id != 0);
             RuleFor(x => x.CalculationEndDate).NotEmpty();
             RuleFor(x => x.Frequency).NotNull();
-            RuleFor(x => x.CalculationStartDate.Date).LessThanOrEqualTo(x => x.CalculationEndDate.Date).WithMessage("Start Date must be less than or equal to End Date.");
+            RuleFor(x => x.CalculationStartDate.Date).LessThan(x => x.CalculationEndDate.Date).WithMessage("Calculation Start Date must be less than Calculation End Date.");
             RuleFor(x => x)
                 .Must(x => ProfileWeightedAverageMustAddToHundred(x.CompanyId, repo))
                 .WithMessage("The Weighting Percent of your Peer Companies must total 100.");

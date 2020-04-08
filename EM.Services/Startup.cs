@@ -269,12 +269,15 @@ namespace EM.Services
             container.Register<ExerciseEnumTranslator>(Lifestyle.Scoped);
             container.Register<FeatureCodeEnumTranslator>(Lifestyle.Scoped);
             container.Register<LongSharesEnumTranslator>(Lifestyle.Scoped);
+            container.Register<SecurityEnumTranslator>(Lifestyle.Scoped);
             container.Register<NotificationEnumTranslator>(Lifestyle.Scoped);
             container.Register<TaxEnumTranslator>(Lifestyle.Scoped);
             container.Register<TransactionEnumTranslator>(Lifestyle.Scoped);
+            container.Register<WorkflowEnumTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
+            container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

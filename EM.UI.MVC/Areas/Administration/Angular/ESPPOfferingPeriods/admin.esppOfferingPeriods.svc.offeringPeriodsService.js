@@ -227,6 +227,10 @@
             return me.gateway.getSharesAvailable(offeringPeriodId, purchasePeriodId, esppPlanId, purchaseDate);
         }
 
+        me.residualsUsedInNextPurchase = function(purchasePeriodId){
+            return me.gateway.residualsUsedInNextPurchase(purchasePeriodId);
+        }
+
         me.getFiscalCalendarYear = function (offeringPeriodId, purchaseDate) {
             return me.gateway.getFiscalCalendarYear(offeringPeriodId, purchaseDate);
         }

@@ -7,5 +7,6 @@
         public string AuditTableName { get; set; }
         public string DefaultSelect { get; set; }
         public string Join { get; set; }
+        public string OverrideAuditJoin { get; set; }
     }
 }

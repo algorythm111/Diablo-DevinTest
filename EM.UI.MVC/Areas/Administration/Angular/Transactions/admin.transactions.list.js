@@ -3,7 +3,7 @@
     angular.module('admin.transactions').controller('adminTransactionsListController', ctrlFn);
     ctrlFn.$inject = [
         "transactionSvc", "transactionsGatewaySvc", "$state", "$stateParams", "$q", "deleteService", "uiAlertsService",
-        "$confirm", "$scope", "$sessionStorage", "$window", "$timeout", "$localStorage", "roleEnum"
+        "$confirm", "$scope", "$sessionStorage", "$window", "$timeout", "$localStorage", "roleEnum", "uiMessageProvider"
     ];
 
     function ctrlFn(transactionSvc,
@@ -19,7 +19,8 @@
         $window,
         $timeout,
         $localStorage,
-        roleEnum) {
+        roleEnum,
+        uiMessageProvider) {
 
         uiAlertsService.clearAlerts();
 
@@ -34,7 +35,6 @@
         vm.isLoaded = true;
         vm.storage = $sessionStorage;
         vm.selectedTransactions = [];
-        vm.transactionWithActiveLot = [];
         vm.justAddedGrantIdsToStorage = false;
         var fixedAwardTypes = [
             'NQSO', 'ISO', 'CSAR', 'SSAR', 'PNQ', 'RSU', 'RSA', 'RSP', 'CRSU', 'PSSB', 'PSSM', 'CPSUB', 'CPSUM', 'PSUB',
@@ -93,37 +93,29 @@
                 $localStorage.userProfileLocal.enableLongShares;
         };
 
-        vm.hasActiveLots = function (id) {
-            if (vm.transactionWithActiveLot.indexOf(id) >= 0) {
-                uiAlertsService.clearAlerts();
+        vm.beforeDeleteSelected = function () {
+            var hasActiveLots = vm.selectedTransactions
+                .filter(function(t) {
+                    return t.hasLongSharesLots === true;
+                })
+                .length > 0;
+
+            uiAlertsService.clearAlerts();
+            if (hasActiveLots) {
                 uiAlertsService.addNewAlert({
                     type: 'warning',
-                    message: 'Some selected transaction(s) is assoicated with queued, pending or active long shares lots.  The lots must be deleted first to complete this action.'
+                    message: uiMessageProvider.ActiveLotsWarning
                 });
-                return true;
-            } else {
-                return false;
             }
-        };
-
-        vm.beforeDeleteSelected = function () {
-            var proceed = true;
-            for (var i = 0; i < vm.selectedTransactions.length; i++) {
-                var transaction = vm.selectedTransactions[i];
-                if (vm.hasActiveLots(transaction.id) === true) {
-                    proceed = false;
-                    break;
-                }
-            }
-            if (proceed) {
+            else {
                 vm.deleteSelected();
             }
         };
 
         vm.deleteSelected = function () {
-            var confirmMessage = "Deleting the selected transaction(s) cannot be reversed. Continue?";
+            var confirmMessage = 'Deleting the selected transaction(s) cannot be reversed. Continue?';
             if (vm.isLongSharesEnabled()) {
-                confirmMessage = "Deleting the selected transaction(s) cannot be reversed. Long Share lots associated with this transaction will also be deleted.";
+                confirmMessage = 'Deleting the selected transaction(s) cannot be reversed. Long Share lots associated with this transaction will also be deleted.';
             }
 
             $confirm(
@@ -261,24 +253,12 @@
             }
         }
 
-        vm.dataTransformer = function (data) {
-            data.forEach(function (transaction) {
-                var hasActiveLotsPromise = vm.transactionSvc.hasActiveLots(transaction.equityHolder.id, transaction.id);
-                hasActiveLotsPromise.then(function (result) {
-                    if (result.value === true) {
-                        vm.transactionWithActiveLot.push(transaction.id);
-                    }
-                });
-            });
-            return data;
-        };
-
         function getDataPager() {
             return function(pageSize, pageNum, asOfDate, filters, sort) {
                 var deferredValue = $q.defer();
                 vm.equityHolderIds = vm.equityHolderIds ? vm.equityHolderIds : vm.storage["participant_ids"];
                 if (angular.isUndefined(filters) || filters === null) {
-                    filters = {}
+                    filters = {};
                 }
                 if (vm.equityHolderIds && vm.equityHolderIds.length > 0) {
                     filters["equityHolderId"] = vm.equityHolderIds;

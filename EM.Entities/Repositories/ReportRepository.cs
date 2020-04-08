@@ -2706,6 +2706,7 @@ namespace EM.Entities.Repositories
             var CompanyData = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).ToList();
 
             var cBlockESPPFinancialReports = CompanyData[0].BLOCKESPPFINANCIALREPORTS;
+            var cSelection16FilerFlag = CompanyData[0].SECTION16FILERFLAG;
             //predicate = predicate.And(x => x.COMPANYID == 0 || x.COMPANYID == companyId);
             predicate = predicate.And(x => goodReportCodes.Contains(x.REPORTCODE));
             if (cBlockESPPFinancialReports == "Y")
@@ -2734,6 +2735,8 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => recentReportCodes.Contains(x.REPORTCODE));
             }
 
+            if(cSelection16FilerFlag == "N")
+                predicate = predicate.And(x => x.SECTION16RELATIVEFLAG == "N");
             bool isReportBatchable = false;
             if (!string.IsNullOrEmpty(reportCode))
             {
@@ -8905,7 +8908,8 @@ namespace EM.Entities.Repositories
             reportDetails.ReportTitle = report.REPORTTITLE;
             reportDetails.ReportCode = report.REPORTCODE;
 
-            var reportColumns = context.EMS_REPORT_COLUMNS.Where(repComp => repComp.REPORTCODE == reportCode).ToList();
+            var reportColumns = context.EMS_REPORT_COLUMNS.Where(repComp => repComp.REPORTCODE == reportCode 
+                && repComp.HIDEINBUILDER == "N").ToList().OrderBy(o => o.COLUMNHEADING, new SemiNumericComparer()).ToList();
 
             reportDetails.AvailableColumns = reportColumns.Select(reportCol => new ReportColumnInformation {
                 Id = reportCol.COLUMNID.ToInt(),

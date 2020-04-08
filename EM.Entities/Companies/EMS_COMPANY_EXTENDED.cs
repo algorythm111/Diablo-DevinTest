@@ -273,6 +273,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_SONETSHARES { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_SONETSHAREVALUES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_SOSHARESWTHELDFTAXES { get; set; }
 
         [StringLength(1)]
@@ -319,6 +322,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_RANETSHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_RANETSHAREVALUES { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_RASHARESWTHELDFTAXES { get; set; }
@@ -413,6 +419,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PANETSHARES { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PANETSHAREVALUES { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_PASHARESWTHELDFTAXES { get; set; }
 
         [StringLength(1)]
@@ -447,6 +456,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PONETSHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PONETSHAREVALUES { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_POSHARESWTHELDFTAXES { get; set; }
@@ -759,6 +771,10 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string ENABLEAUDITUI { get; set; }
+
+        [StringLength(1)]
+        public string SHOWPIU { get; set; }
+
         /// <summary>
         /// allow the creation of 0 tax items when annual salary limit reached
         /// </summary>

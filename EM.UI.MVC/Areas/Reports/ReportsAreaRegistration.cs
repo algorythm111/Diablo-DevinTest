@@ -50,6 +50,7 @@ namespace EM.UI.MVC.Areas.Reports
                 .IncludeDirectory("~/Areas/Reports/JQWidgets/scripts", "*.js", true)
                 .Include("~/Areas/Reports/JQWidgets/jqxinitilization.js")
                 .Include("~/Areas/Reports/JQWidgets/customjqx.js")
+                .Include("~/Areas/Reports/JQWidgets/customjqx.cc.js")
                 .Include("~/Areas/Reports/JQWidgets/gateway.js")
                 );
 

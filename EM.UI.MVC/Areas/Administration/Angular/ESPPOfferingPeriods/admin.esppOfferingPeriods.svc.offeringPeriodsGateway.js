@@ -389,6 +389,13 @@
             return resource.query().$promise;;
         };
 
+        me.residualsUsedInNextPurchase = function (purchasePeriodId) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/espp/offeringperiods/purchaseperiods/:purchasePeriodId/purchases/areResidualsUsedInNextPurchase',
+                { purchasePeriodId: purchasePeriodId }, false);
+            return resource.query().$promise;
+        };
+
+
         me.getFiscalCalendarYear = function (offeringPeriodId, purchaseDate) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/purchases/validateFiscalCalendarYear',
                 { offeringPeriodId: offeringPeriodId, purchaseDate: purchaseDate }, false);

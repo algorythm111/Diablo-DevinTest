@@ -4,9 +4,9 @@
 
     angular.module('admin.grants').controller('adminGrantsTaxEventsController', controllerFn);
 
-    controllerFn.$inject = ["grantService", "$scope", "uiAlertsService", "$q", "$window", "$confirm", "$localStorage"];
+    controllerFn.$inject = ["grantService", "$scope", "uiAlertsService", "$q", "$window", "$confirm", "$localStorage", "uiMessageProvider"];
 
-    function controllerFn(grantService, $scope, uiAlertsService, $q, $window, $confirm, $localStorage) {
+    function controllerFn(grantService, $scope, uiAlertsService, $q, $window, $confirm, $localStorage, uiMessageProvider) {
 
         var vm = this;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
@@ -54,10 +54,34 @@
         function formatNumber() {
             return 'formatNumberLocale:' + precision;
         }
-        vm.deleteTaxableEvents = function () {
-            uiAlertsService.clearAlerts();
 
-            $confirm({ text: 'Deleting taxable event(s). Continue?' }, { size: 'sm' }).then(function () {
+        vm.isLongSharesEnabled = function () {
+            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
+                $localStorage.userProfileLocal.enableLongShares;
+        };
+
+        vm.deleteTaxableEvents = function () {
+            var hasActiveLots = vm.selectedTaxableEvents
+                .filter(function (t) {
+                    return t.hasLongSharesLots === true;
+                })
+                .length > 0;
+
+            uiAlertsService.clearAlerts();
+            if (hasActiveLots) {
+                uiAlertsService.addNewAlert({
+                    type: 'warning',
+                    message: uiMessageProvider.ActiveLotsWarning
+                });
+                return;
+            }
+
+            var confirmMessage = 'Deleting taxable event(s). Continue?';
+            if (vm.isLongSharesEnabled()) {
+                confirmMessage = 'Deleting taxable event(s). Long Share lots associated with this transaction will also be deleted. Continue?';
+            }
+
+            $confirm({ text: confirmMessage }, { size: 'sm' }).then(function () {
                 vm.isInitialized = false;
                 var alert = {};
                 alert.type = "info";

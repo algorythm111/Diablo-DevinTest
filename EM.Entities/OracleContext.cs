@@ -115,7 +115,9 @@ namespace EM.Entities
             // Turn this off ONLY if you plan on serializing an entity. There shouldn't be a scenario where you need to that.
             Configuration.LazyLoadingEnabled = true;
 
+#if !DEBUG
             Database.Connection.StateChange += Connection_StateChange;
+#endif
 
 #if DEBUG
             Database.Log = s => Debug.WriteLine(s);
@@ -427,6 +429,7 @@ namespace EM.Entities
         public DbSet<EMS_ORDER_TYPE> EMS_ORDER_TYPES { get; set; }
         public DbSet<EMS_FIX_ORDER> EMS_FIX_ORDERS { get; set; }
         public DbSet<EMS_FIX_ORDER_LOG> EMS_FIX_ORDER_LOG { get; set; }
+        public DbSet<EMS_EXERCISE_TRANSACTION> EMS_EXERCISE_TRANSACTIONS { get; set; }
 
 
         // plans
@@ -618,6 +621,7 @@ namespace EM.Entities
         // views
         public DbSet<V_EMS_P_DOC_LINK> V_EMS_P_DOC_LINK { get; set; }
         public DbSet<V_EMS_ALL_AWARDS> V_EMS_ALL_AWARDS { get; set; }
+        public DbSet<V_EMS_ALL_AWARDS_CALCS> V_EMS_ALL_AWARDS_CALCS { get; set; }
         public DbSet<V_EMS_ALL_STATUS_AWARDS> V_EMS_ALL_STATUS_AWARDS { get; set; }
 
         //home
@@ -763,6 +767,8 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EXER_NET_PROCEEDS_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EMS_GET_SHARES_VESTED_Convention());
             modelBuilder.Conventions.Add(new F_PART_BROKERAGE_ACCT_COUNT_Convention());
+            modelBuilder.Conventions.Add(new F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention());
+            modelBuilder.Conventions.Add(new F_WRAP_GET_MARKET_PRICE_Convention());
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
             modelBuilder.Configurations.Add(new IdentityUserLoginConfiguration());
@@ -1015,6 +1021,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_ORDER_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_FIX_ORDER_Configuration());
             modelBuilder.Configurations.Add(new EMS_FIX_ORDER_LOG_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EXERCISE_TRANSACTION_Configuration());
 
 
             // plans
@@ -1205,6 +1212,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new V_EMS_P_DOC_LINK_Configuration());
             modelBuilder.Configurations.Add(new V_EMS_ALL_AWARDS_Configuration());
             modelBuilder.Configurations.Add(new V_EMS_ALL_STATUS_AWARDS_Configuration());
+            modelBuilder.Configurations.Add(new V_EMS_ALL_AWARDS_CALC_Configuration());
 
             //home
             modelBuilder.Configurations.Add(new EMS_HOMEPAGE_MESSAGE_Configuration());

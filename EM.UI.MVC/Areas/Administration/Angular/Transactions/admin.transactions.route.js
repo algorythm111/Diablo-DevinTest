@@ -30,6 +30,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.equitytransactions.html",
                     controller: "adminTransactionsListController as ctrl"
                 }
+            },
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSACTIONLIST");
             }
         });
 
@@ -53,6 +56,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.newtransaction.html",
                     controller: "adminTransactionsNewTransactionsController as ctrl"
                 }
+            },
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.NEWEQUITYTRANSACTION");
             }
         });
 
@@ -160,12 +166,18 @@
         $stateProvider.state("Transactions.SecurityTransactions.NewTransaction.CompleteDetails",
         {
             parent: "Transactions.SecurityTransactions.NewTransaction",
-            url: "/CompleteDetails"
+            url: "/CompleteDetails",
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.SECURITYTRANSACTIONS.NEWTRANSACTION.DETAIL");
+            }
         });
         $stateProvider.state("Transactions.SecurityTransactions.NewTransaction.SelectSecurityOwner",
         {
             parent: "Transactions.SecurityTransactions.NewTransaction",
-            url: "/SelectSecurityOwner"
+            url: "/SelectSecurityOwner",
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.SECURITYTRANSACTIONS.NEWTRANSACTION.OWNER");
+            }
         });
 
         $stateProvider.state("Transactions.SecurityTransactions.RepurchaseShares", {
@@ -178,6 +190,9 @@
             },
             params: {
                 selectedTransactions: null
+            },
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.SECURITYTRANSACTIONS.REPURCHASESHARES");
             }
         });
 
@@ -191,6 +206,9 @@
             },
             params: {
                 selectedTransaction: null
+            },
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.SECURITYTRANSACTIONS.TRANSFERSHARES");
             }
         });
 
@@ -218,6 +236,9 @@
                         "/EM/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.tmpl.dividends.html",
                     controller: "adminTransactionsDividendsListController as ctrl"
                 }
+            },
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSUMMARY");
             },
             params: {
             successfulCreate: null
@@ -247,6 +268,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.tmpl.newDividend.html",
                     controller: "adminTransactionsCreateDividend as ctrl"
                 }
+            },
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS.DIVIDENDANDDEU.NEW");
             }
         });
 
@@ -329,12 +353,18 @@
         $stateProvider.state("Transactions.Warrants.NewWarrant.Details",
         {
             parent: "Transactions.Warrants.NewWarrant",
-            url: "/CompleteDetails"
+            url: "/CompleteDetails",
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.WARRANTS.NEW.DETAILS");
+            }
         });
         $stateProvider.state("Transactions.Warrants.NewWarrant.SelectOwner",
         {
             parent: "Transactions.Warrants.NewWarrant",
-            url: "/SelectSecurityOwner"
+            url: "/SelectSecurityOwner",
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.WARRANTS.NEW.OWNER");
+            }
         });
 
         //Banking cycle event routing
@@ -424,6 +454,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.longshares.html",
                     controller: "adminTransactionsLongSharesController as ctrl"
                 }
+            },
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.LONGSHARES");
             }
         });
 
@@ -434,6 +467,9 @@
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.longsharesDetails.html",
                     controller: "adminTransactionsLongSharesDetailController as ctrl"
                 }
+            },
+            onEnter: function() {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.LONGSHARESDETAILS");
             }
         });
 

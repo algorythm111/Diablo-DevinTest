@@ -7568,8 +7568,8 @@ namespace EM.Entities.Repositories
                                     : entity.W8ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
                                 W9OnFile = string.IsNullOrWhiteSpace(entity.W9ONFILEFLAG) ? false
                                     : entity.W9ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                                DateOpened = entity.DATEOPENED.ToDateTime(),
-                                DateClosed = entity.DATECLOSED.ToDateTime(),
+                                DateOpened = entity.DATEOPENED?.Date,
+                                DateClosed = entity.DATECLOSED?.Date,
                                 WireRoutingNumber = entity.WIREROUTINGNUMBER?.ToString(),
                                 DefaultFixBroker = defFixBroker
                             };
@@ -7621,7 +7621,6 @@ namespace EM.Entities.Repositories
                 }
 
                 participantAdvisor.Id = entity.PARTICIPANTADVISORID.ToInt();
-                entity.ACCOUNTNUMBER = System.Text.Encoding.UTF8.GetBytes(participantAdvisor.AccountNumber);
                 entity.ACCOUNTACTIVEFLAG = participantAdvisor.AccountActive ? "Y" : "N";
                 entity.ACCOUNTASSOCIATIONCODE = participantAdvisor.AccountAssociationCode;
                 entity.ACCOUNTTYPECODE = participantAdvisor.AccountTypeCode;
