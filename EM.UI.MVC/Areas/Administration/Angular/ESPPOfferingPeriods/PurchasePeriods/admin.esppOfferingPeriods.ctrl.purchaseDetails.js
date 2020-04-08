@@ -157,7 +157,7 @@
                 vm.offeringPeriodsSvc.settlementDate,
                 100, 1);
             modalAlertService.createSavingAlert();
-            promise.then(function (result) {                
+            promise.then(function (result) {
                 var residualsUsedPromise = vm.offeringPeriodsSvc.residualsUsedInNextPurchase(vm.offeringPeriodsSvc.selectedPurchasePeriodId);
                 residualsUsedPromise.then(function (result) {
                     if (result.value == true) {
@@ -183,6 +183,7 @@
             promise.finally(function () {
                 vm.isLoadingModal = false;
             });
+        }
 
 
         vm.cancel = function () {
