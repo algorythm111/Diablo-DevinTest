@@ -52,8 +52,7 @@
 
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TERMINATION') > 0"><a href="#" role="tab" ui-sref="Termination" ui-sref-active="tab-title-active">Termination</a></li>
 
-                        <!-- TODO(DJ): consider company-level PIU flag -->
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST') > 0"><a href="#" role="tab" ui-sref="ProfitInterest" ui-sref-active="tab-title-active">Profit Interest</a></li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST') > 0 && headerCtrl.showPiuTab"><a href="#" role="tab" ui-sref="ProfitInterest" ui-sref-active="tab-title-active">Profit Interest</a></li>
                     </ul>
 
                 </div>

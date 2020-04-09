@@ -15,6 +15,8 @@
         }
         me.localStorage = $localStorage["userProfileLocal"];
         me.accessibleMenus = me.localStorage["accessibleMenus"];
+        me.showPiuTab =  me.localStorage.showPIU;
+
         // TODO: update this to use state params
         var pathArray = window.location.pathname.split('/');
         var planId = pathArray.pop();
