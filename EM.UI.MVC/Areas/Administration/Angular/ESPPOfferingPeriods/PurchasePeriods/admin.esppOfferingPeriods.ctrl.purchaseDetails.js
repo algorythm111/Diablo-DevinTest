@@ -162,7 +162,7 @@
                 residualsUsedPromise.then(function (result) {
                     if (result.value == true) {
                         modalAlertService.clearAlerts();
-                        modalAlertService.createErrorAlert( "Error: Residual balances from this purchase are already used. Delete the purchases in the next offering/purchase period then process the purchase again. ")
+                        modalAlertService.createErrorAlert("Error: Residual balances from this purchase are already used. Delete the purchases in the next offering/purchase period then process the purchase again. ");
                     }
                     else {
                         modalAlertService.clearAlerts();
