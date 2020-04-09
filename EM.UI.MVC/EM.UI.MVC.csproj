@@ -5,7 +5,8 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion></ProductVersion>
+    <ProductVersion>
+    </ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>{883CDE04-B89A-4223-80C5-3315A91C29D1}</ProjectGuid>
     <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
@@ -25,7 +26,8 @@
     <SccProvider>SAK</SccProvider>
     <UseGlobalApplicationHostFile />
     <MvcBuildViews>True</MvcBuildViews>
-    <NuGetPackageImportStamp></NuGetPackageImportStamp>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
     <Use64BitIISExpress />
     <TargetFrameworkProfile />
   </PropertyGroup>
@@ -941,6 +943,7 @@
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.modal.messageNew.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.Images.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.messages.html" />
+    <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.profitInterest.html" />
     <Content Include="Content\assets\baml\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\baml\icon-alert-hover.svg" />
     <Content Include="Content\assets\baml\icon-help-on.svg" />
@@ -1596,7 +1599,8 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profile.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.route.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profitInterest.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.route.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.svc.planGateway.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.svc.planService.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.fmv.html" />
@@ -3202,7 +3206,8 @@
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
   <ItemGroup>
-    <Compile Include="$(GeneratedFileOrFiles)"></Compile>
+    <Compile Include="$(GeneratedFileOrFiles)">
+    </Compile>
     <FileWrites Include="@(GeneratedFileOrFiles)" />
   </ItemGroup>
   <ItemGroup>
@@ -3219,7 +3224,8 @@
           <IISUrl>http://localhost/em</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
-          <CustomServerUrl></CustomServerUrl>
+          <CustomServerUrl>
+          </CustomServerUrl>
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
