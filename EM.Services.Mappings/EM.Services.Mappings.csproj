@@ -98,9 +98,11 @@
     <Compile Include="FromDTO\Awards\FromPerformanceMetricSegmentDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceRestrictedAwardDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceStockOptionDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromPIUDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPlanProvisionOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPNQDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromProcessedBankingEventDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromProfitInterestDTO.cs" />
     <Compile Include="FromDTO\Awards\FromPSSBDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPSSMDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPSUBDTOProfile.cs" />
@@ -389,9 +391,11 @@
     <Compile Include="ToDTO\Awards\ToPerformanceMetricSegmentDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPerformanceRestrictedAwardDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPerformanceStockOptionDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToPIUDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPlanProvisionOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPNQDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToProcessedBankingEventDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToProfitInterestDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPSSBDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPSSMDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPSUBDTOProfile.cs" />

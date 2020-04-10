@@ -23,7 +23,7 @@ namespace EM.Tests.MappingTests
             AutomapperFixture.Initialize();
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void AwardInheritenceMappingTest()
         {
@@ -41,7 +41,7 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleToDTOMappingTest()
         {
@@ -94,7 +94,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleToDTOMappingLockAllIsTrueBecauseAwardIsLockedTest()
         {
@@ -147,7 +147,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleToDTOMappingLockAllIsTrueBecauseAllProcessIsTrueTest()
         {
@@ -200,7 +200,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(schedule.GrantType.GetDescription(), dto.GrantType);
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleFromDTOMappingTest()
         {
@@ -253,7 +253,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(VestGrantType.StockOptions, bo.GrantType);
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleFromDTOMappingLockAllIsTrueBecauseAwardIsLockedTest()
         {
@@ -306,7 +306,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(VestGrantType.StockOptions, bo.GrantType);
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void VestingScheduleFromDTOMappingLockAllIsTrueBecauseAllProcessIsTrueTest()
         {
@@ -359,7 +359,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal(VestGrantType.PerformanceRestrictedAwards, bo.GrantType);
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void VestingSegmentToDTOMappingTest()
         {
@@ -384,7 +384,7 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void VestingSegmentFromDTOMappingTest()
         {
@@ -410,7 +410,7 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void VestingTemplateSegmentDTOMapping()
         {
@@ -451,7 +451,7 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void VestingTemplateSegmenFromDTOMapping()
         {
@@ -495,7 +495,7 @@ namespace EM.Tests.MappingTests
 
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void AwardProcessingDefaultsToMappingTest()
         {
@@ -517,7 +517,7 @@ namespace EM.Tests.MappingTests
         }
 
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void AwardProcessingDefaultsFromMappingTest()
         {
@@ -538,7 +538,27 @@ namespace EM.Tests.MappingTests
             Assert.Equal(ShareElectionMethod.HoldAll, bo.ShareElection);
         }
 
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void PIUAwardInheritenceMappingTest()
+        {
+            var awardPIU = new PIU();
+            awardPIU.GrantPrice = new decimal(0.1);
+            awardPIU.VestingType = "PerformanceBased";
 
+            var piuDTO = Mapper.Map<PIUDTO>(awardPIU);
+
+            var piu = Mapper.Map<PIU>(piuDTO);
+
+            Assert.Equal(piu.GrantPrice, piuDTO.GrantPrice);
+            Assert.Equal(piu.VestingType, piuDTO.VestingType);
+
+            Assert.Equal(piu.GrantPrice, awardPIU.GrantPrice);
+            Assert.Equal(piu.VestingType, awardPIU.VestingType);
+
+            Assert.Equal(piuDTO.GrantPrice, awardPIU.GrantPrice);
+            Assert.Equal(piuDTO.VestingType, awardPIU.VestingType);
+        }
     }
 
 }

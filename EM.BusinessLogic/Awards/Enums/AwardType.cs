@@ -29,6 +29,8 @@
         PSUM,
         PSUB,
 
+        PIU, // Profits Intrest Units 
+
         // are these dead?
         SEC,
         SAR,

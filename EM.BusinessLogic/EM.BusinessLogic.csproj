@@ -171,11 +171,14 @@
     <Compile Include="Awards\Enums\VestFrequency.cs" />
     <Compile Include="Awards\Enums\VestGrantType.cs" />
     <Compile Include="Awards\Helpers\AwardEnumHelper.cs" />
+    <Compile Include="Awards\IProfitInterest.cs" />
     <Compile Include="Awards\IPurchaseable.cs" />
     <Compile Include="Awards\ISupportsDEU.cs" />
     <Compile Include="Awards\LongShare.cs" />
     <Compile Include="Awards\PerformanceCycleParameter.cs" />
+    <Compile Include="Awards\PIU.cs" />
     <Compile Include="Awards\ProcessedBankingEvent.cs" />
+    <Compile Include="Awards\ProfitInterest.cs" />
     <Compile Include="Awards\StockOptionCancellation.cs" />
     <Compile Include="Awards\RestrictedAwardCancellation.cs" />
     <Compile Include="Awards\BaseCancellation.cs" />
@@ -186,6 +189,8 @@
     <Compile Include="Awards\Validation\DeuCancellationValidator.cs" />
     <Compile Include="Awards\Validation\DividendEquivalentValidator.cs" />
     <Compile Include="Awards\Validation\PerformanceCycleParameterValidator.cs" />
+    <Compile Include="Awards\Validation\PIUValidator.cs" />
+    <Compile Include="Awards\Validation\ProfitInterestValidator.cs" />
     <Compile Include="Awards\Validation\RestrictedAwardCancellationValidator.cs" />
     <Compile Include="Awards\Validation\StockOptionCancellationValidator.cs" />
     <Compile Include="Awards\Validation\VestingScheduleValidator.cs" />

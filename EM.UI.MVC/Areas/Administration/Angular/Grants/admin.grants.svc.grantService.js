@@ -27,6 +27,9 @@
 
         //setting fixed options
         vm.awardOptions.grantTypes = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"];
+        if ($localStorage.userProfileLocal.showPIU) {
+            vm.awardOptions.grantTypes.push("PIU");
+        }
         vm.awardOptions.grantActionSetup = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"];
         vm.awardOptions.specialInstructions = ["None", "Bypass", "No Reporting", "Special Process"];
         vm.awardOptions.performanceTreatmentTypes = ["Market", "Performance"];
