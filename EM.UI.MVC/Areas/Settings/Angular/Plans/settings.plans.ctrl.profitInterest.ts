@@ -12,6 +12,7 @@
         class ProfitInterestController implements ng.IController {
 
             enableControls: boolean;
+            showWarning: boolean
 
             constructor(
                 private $scope: ng.IScope,
@@ -19,11 +20,15 @@
                 $q: ng.IQService,
                 private planSvc: IPlanService) {
 
+                this.enableControls = false;
+                this.showWarning = false;
+
                 let pathArray = $window.location.pathname.split('/');
                 let planId = pathArray.pop();
 
                 if (planId === "Detail") {
                     this.planSvc.loadDefaults();
+                    this.setControllerState();
                 }
                 else {
                     let planIdNum = parseInt(planId);
@@ -37,13 +42,9 @@
                         this.setControllerState();
                     }
                 }
-
-                this.enableControls = false;
             }
 
             private setControllerState() {
-                this.enableControls = true;
-
                 // Find the security in the list of available securities
                 let security = _.filter(this.planSvc.securityList, sec => sec.id === this.planSvc.planDetail.security.id);
 
@@ -56,9 +57,11 @@
                     ];
 
                     this.enableControls = _.contains(allowedSecurityTypes, security[0].securityType);
+                    this.showWarning = !this.enableControls;
                 } else {
                     // This shouldn't happen
                     this.enableControls = false;
+                    this.showWarning = true;
                 }
             }
         }

@@ -1,3 +1,4 @@
-﻿<h1>Profit interest!</h1>
+﻿<div ng-if="ctrl.showWarning">
+    <div uib-alert class="warning"><i class="fa fa-exclamation-triangle"></i> Profit Interest is only applicable for plans using Common or Preferred stock.</div>
+</div>
 
-<span>{{ctrl.data | json}}</span>
