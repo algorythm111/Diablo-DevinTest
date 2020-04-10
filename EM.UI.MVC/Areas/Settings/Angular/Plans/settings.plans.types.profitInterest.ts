@@ -1,25 +1,116 @@
 ﻿namespace settings.plans.types.profitInterest {
     // TODO: The plan service needs to converted to TypeScript and expose an interface for other TS files to consume.
-    //       Adding this local type definition for now.
+    //       Incomplete type
     export interface IPlanService {
         /// Properties
         planId: number;
-        planDetail: IPlanDetail;
-        securityList: ISecurity[];
+        planDetail: IStockIncentivePlanDTO;
+        securityList: ISecurityDTO[];
 
         // Functions
         loadDefaults: () => void;
         initializeData: (planId: number) => ng.IPromise<never> | boolean;
     }
 
-    // TODO: incomplete type
-    export interface IPlanDetail {
+    export interface IStockIncentivePlanDTO {
         id: number;
         companyId: number;
         planName: string;
-        security: {
-            id: number
-        }
+        planExpirationYears: number;
+        currentReserveShares: number;
+        security: ISecurityDTO;
+        effectiveDate: Date;
+        pricingModel: string;
+        useDividendsInPricing: boolean;
+        preAdoptionExpenseAllocation: string;
+        postAdoptionExpenseAllocationNonPerformanceAwards: string;
+        postAdoptionExpenseAllocationPerformanceAwards: string;
+        grantLifeModel: string;
+        straightLineExpensingMethod: string;
+        grantNumberLevel: string;
+        grantNumberPrefixLevel: string;
+        grantNumberSuffixLevel: string;
+        planLevelGrantPrefix: string;
+        planLevelNextGrantNumber: number;
+        planlevelGrantSuffix: string;
+        calculateVolatilityDynamically: boolean;
+        volatilityLookbackYears?: number;
+        companyPlanId: string;
+        computeFairValueForPerformanceAwardsAsOf: string;
+        amortizeExpenseAsOf: string;
+        approvedByShareholders: boolean;
+        grantDateMarketPriceType: string;
+        defaultGrantActionSetup: string;
+        participateInEarnings: boolean;
+        whenToApplyDefaultRSTaxPaymentMethod: string;
+        releaseTerm: IReleaseTermDTO;
+        useSalePriceToCalcTaxableCompForSellAll: boolean;
+        useSalePriceToCalcTaxableCompForSellToCover: boolean;
+        terminationShouldAccelerateVesting: boolean;
+        terminationAccelerationYears: number;
+        sequenceNumber: number;
+        taxElectionText: ITaxElectionTextDTO;
+        linkedAwardTypes: string[];
+        exercisePackage: string;
+        sharePrecision: number;
+        reserveShares: IReserveSharesDTO[];
+        reserveSharesParameters: IReserveSharesParameterDTO[];
+        grantNamingRules: IGrantNamingRuleDTO[];
+        planProvisions: IPlanProvisionDTO[];
+        fairMarketValueDefinitions: IFairMarketValueDefinitionDTO[];
+        roundingRuleDefinitions: IRoundingRuleDefinitionDTO[];
+        taxPaymentConfigurations: ITaxPaymentConfigurationDTO[];
+        dividendEquivalentConfigurations: IDividendEquivalentConfigurationDTO[];
+        terminationConfigurations: IAwardTerminationConfigurationDTO[];
+        exercisePaymentShareElections: IExercisePaymentShareElectionConfigurationDTO[];
+    }
+
+    interface IReleaseTermDTO {
+        // TODO
+    }
+
+    interface ITaxElectionTextDTO {
+        // TODO
+    }
+
+    interface IReserveSharesDTO {
+        // TODO
+    }
+
+    interface IReserveSharesParameterDTO {
+        // TODO
+    }
+
+    interface IGrantNamingRuleDTO {
+        // TODO
+    }
+
+    interface IPlanProvisionDTO {
+        // TODO
+    }
+
+    interface IFairMarketValueDefinitionDTO {
+        // TODO
+    }
+
+    interface IRoundingRuleDefinitionDTO {
+        // TODO
+    }
+
+    interface ITaxPaymentConfigurationDTO {
+        // TODO
+    }
+
+    interface IDividendEquivalentConfigurationDTO {
+        // TODO
+    }
+
+    interface IAwardTerminationConfigurationDTO {
+        // TODO
+    }
+
+    interface IExercisePaymentShareElectionConfigurationDTO {
+        // TODO
     }
 
     interface IStockExchangeDTO {
@@ -31,7 +122,7 @@
         Name: string
     }
 
-    export interface ISecurity {
+    export interface ISecurityDTO {
         id: number;
         securityType: string;
         series: string;
