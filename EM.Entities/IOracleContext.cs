@@ -188,6 +188,7 @@ namespace EM.Entities
         DbSet<BS__EMS_STOCK_OPTION_EXERCISE> BS__EMS_STOCK_OPTION_EXERCISES { get; set; }
         DbSet<BS__EMS_SAR_EXERCISE> BS__EMS_SAR_EXERCISES { get; set; }
         DbSet<EMS_LOAN_EXERCISE> EMS_LOAN_EXERCISES { get; set; }
+        DbSet<EMS_EXERCISE_TRANSACTION> EMS_EXERCISE_TRANSACTIONS { get; set; }
         DbSet<EMS_LTEIP_PLAN> EMS_LTEIP_PLANS { get; set; }
         DbSet<EMS_LTEIP_PERF_PERIOD> EMS_LTEIP_PERF_PERIODS { get; set; }
         DbSet<EMS_LTEIP_PLAN_PAYOUT> EMS_LTEIP_PLAN_PAYOUTS { get; set; }

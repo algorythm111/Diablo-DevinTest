@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Companies
             PossibleBrokers = new Dictionary<int, string>();
             ExerciseRule = new Dictionary<string, string>();
             bool HasSeedCapital = false;
+            PossibleMinPriceIncrement = new Dictionary< string,string>();
         }
 
         //company
@@ -44,5 +45,6 @@ namespace EM.BusinessLogic.Companies
         public Dictionary<int, string> PossibleBrokers { get; set; }
         public Dictionary<string, string> ExerciseRule { get; set; }
         public bool HasSeedCapital { get; set; }
+        public Dictionary< string , string> PossibleMinPriceIncrement { get; set; }
     }
 }

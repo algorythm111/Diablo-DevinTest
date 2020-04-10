@@ -3574,7 +3574,7 @@ namespace EM.Entities.Repositories
                     entity.PERFTREATMENTTYPEID = 0;
                     entity.SYSENTRYDATE = DateTime.Now;
                     entity.TREATASPERFAWARD = "N";
-                    entity.EXPIRATIONDATE = GetGrantExpirationDate(model.GrantDate, model.AwardType, model.PlanId);
+                    entity.EXPIRATIONDATE = model.OptionExpirationDate != DateTime.MinValue ? model.OptionExpirationDate : GetGrantExpirationDate(model.GrantDate, model.AwardType, model.PlanId);
                     context.BS__EMS_OPTION_GRANTS.Add(entity);
                 }
                 else

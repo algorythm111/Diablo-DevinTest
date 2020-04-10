@@ -165,12 +165,12 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         /// <response code="200">OK</response>
         [HttpGet]
-        [Route("hasCashBalance/{exerciseId}")]
+        [Route("hasCashBalance")]
         [ResponseType(typeof(bool))]
-        public HttpResponseMessage HasCashBalance(int exerciseId)
+        public HttpResponseMessage HasCashBalance([FromUri] decimal[] exerciseIds)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-            bool hasCashBalance = _longSharesRepository.HasCashBalance(companyId, SessionVars.ProxyEquityHolderID, exerciseId);
+            bool hasCashBalance = _longSharesRepository.HasCashBalance(companyId, SessionVars.ProxyEquityHolderID, exerciseIds);
             return Request.CreateResponse(hasCashBalance);
         }
 

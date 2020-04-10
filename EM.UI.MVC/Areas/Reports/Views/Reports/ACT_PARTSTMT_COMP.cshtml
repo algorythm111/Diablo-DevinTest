@@ -226,13 +226,20 @@
                             // This one has some weird conditions
                             // If (RoleID = Role.Stock_Option_Admin Or RoleID = Role.ESPP_Plan_Admin) Or ZeroMarketPriceFlag = "N" Then
                             decimal marketValue = 0;
-                            decimal unrealizedGain = 0;
-                            if (true)
+                            string marketValueString;
+                            if (grantType == "SSAR" || grantType == "CSAR")
+                            {
+                                marketValueString = "N/A";
+                            }
+                            else
                             {
                                 marketValue = ReportHelper.GetField<decimal>(row, "MarketValue");
-                                unrealizedGain = ReportHelper.GetField<decimal>(row, "UnrealizedGain");
-                                unrealizedGain = (unrealizedGain > 0) ? unrealizedGain : 0;
+                                marketValueString = marketValue.ToString();
                             }
+
+                            decimal unrealizedGain = 0;
+                            unrealizedGain = ReportHelper.GetField<decimal>(row, "UnrealizedGain");
+                            unrealizedGain = (unrealizedGain > 0) ? unrealizedGain : 0;
 
                             var balance = "N/A";
                             if (ReportHelper.GetField<string>(row, "OORR") == "O")
@@ -254,7 +261,7 @@
                                 <td>@(ReportHelper.GetDisplay(row, "grantdate", ReportHelper.DisplayType.Date))</td>
                                 <td>@(ReportHelper.GetDisplay(row, "grantprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
                                 <td>@(ReportHelper.GetDisplay(costBasisString, ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                <td>@(ReportHelper.GetDisplay(marketValue, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(marketValueString, ReportHelper.DisplayType.Currency, currencySymbol))</td>
                                 <td>@(ReportHelper.GetDisplay(unrealizedGain, ReportHelper.DisplayType.Currency, currencySymbol))</td>
                                 <td>@(ReportHelper.GetDisplay(balance, ReportHelper.DisplayType.Integer))</td>
                                 <td>@(ReportHelper.GetDisplay(row, "unvOutBal", ReportHelper.DisplayType.Integer))</td>
@@ -564,7 +571,7 @@
                                 <td>@(ReportHelper.GetDisplay(unvOutBal, ReportHelper.DisplayType.Integer))</td>
                                 <td>@(ReportHelper.GetDisplay(sharesExercisedUnvested, ReportHelper.DisplayType.Integer) + " / " + ReportHelper.GetDisplay(sharesExercisedRepurchased, ReportHelper.DisplayType.Integer) + "   Repurchasable/Repurchased")</td>
                                 <td>@(ReportHelper.GetDisplay(costBasis, ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                <td>@(ReportHelper.GetDisplay(unvOutBal * marketPrice, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(((optionType != "SSAR" && optionType != "CSAR") ? (unvOutBal * marketPrice).ToString() : "N/A"), ReportHelper.DisplayType.Currency, currencySymbol))</td>
                                 <td>@(ReportHelper.GetDisplay(unrealizedGain, ReportHelper.DisplayType.Currency, currencySymbol))</td>
                             </tr>
                             <tr>
@@ -572,7 +579,7 @@
                                 <td>@(ReportHelper.GetDisplay(optExBalance, ReportHelper.DisplayType.Integer))</td>
                                 <td>@(ReportHelper.GetDisplay(sharesExercisedVested, ReportHelper.DisplayType.Integer))</td>
                                 <td>@(ReportHelper.GetDisplay(vestedCostBasis, ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                <td>@(ReportHelper.GetDisplay(optExBalance * marketPrice, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(((optionType != "SSAR" && optionType != "CSAR") ? (optExBalance * marketPrice).ToString() : "N/A"), ReportHelper.DisplayType.Currency, currencySymbol))</td>
                                 <td>@(ReportHelper.GetDisplay(realizedGain, ReportHelper.DisplayType.Currency, currencySymbol))</td>
                             </tr>
                             <tr>
@@ -580,7 +587,7 @@
                                 <td style="text-align: center;">Total:</td>
                                 <td>@(ReportHelper.GetDisplay(sharesExercisedRepurchased + sharesExercisedUnvested + sharesExercisedVested, ReportHelper.DisplayType.Integer))</td>
                                 <td>@(ReportHelper.GetDisplay(((optionType != "SSAR" && optionType != "CSAR") ? (dCostBasisDec + dVestedCostBasisDec).ToString() : "N/A"), ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                <td>@(ReportHelper.GetDisplay((unvOutBal + optExBalance) * marketPrice, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td>@(ReportHelper.GetDisplay(((optionType != "SSAR" && optionType != "CSAR") ? ((unvOutBal + optExBalance) * marketPrice).ToString() : "N/A"), ReportHelper.DisplayType.Currency, currencySymbol))</td>
                                 <td>@(ReportHelper.GetDisplay(unrealizedGain + realizedGain, ReportHelper.DisplayType.Currency, currencySymbol))</td>
                             </tr>
                         </table>

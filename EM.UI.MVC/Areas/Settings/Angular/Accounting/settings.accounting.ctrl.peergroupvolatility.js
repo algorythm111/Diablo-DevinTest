@@ -126,7 +126,8 @@
                     displayName: 'Duration Years',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    cellClass: 'grid-align-right'
+                    cellClass: 'grid-align-right',
+                    cellFilter: 'number: 4'
                 },
                 {
                     field: 'frequency',
@@ -152,7 +153,7 @@
             uiAlertsService.clearAlerts();
             vm.isInitialized = false;
             var volatility = {
-                durationYears: vm.peerGroupVolatility.lookbackYears,
+                calculationStartDate: vm.peerGroupVolatility.startDate,
                 calculationEndDate: vm.peerGroupVolatility.asOfDate,
                 frequency: vm.peerGroupVolatility.frequency
             }

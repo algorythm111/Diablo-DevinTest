@@ -1161,22 +1161,28 @@ namespace EM.Entities.Repositories
                 {
                     trx.EMPLOYEETRANSACTIONID,
                     trx.ESPP_PURCHASE.PURCHASEDATE,
-                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.DISCOUNTRATE,
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.QUALIFIED423PLAN,
                     trx.ESPP_PURCHASE_PERIOD.PERIODBEGINDATE,
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE,
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.GRANTDATEDEF,
-                    // Ordinary Income data
-                    trx.ESPP_PURCHASE.FMVONPURCHDATE,
-                    trx.PURCHASEPRICE,
                     EnrollmentDate = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
                         .Where(ee => ee.ENROLLMENTSTATUS == "Y" && ee.EQUITYHOLDERID == trx.EQUITYHOLDERID)
                         .Select(ee => ee.GRANTDATE)
                         .FirstOrDefault(),
+                    // Ordinary Income data
+                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.PRICEBASISCODE,
+                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.DISCOUNTRATE,
                     FmvAtGrant = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
                         .Where(ee => ee.ENROLLMENTSTATUS == "Y" && ee.EQUITYHOLDERID == trx.EQUITYHOLDERID)
                         .Select(ee => ee.FMVATGRANT)
-                        .FirstOrDefault()
+                        .FirstOrDefault(),
+                    PurchaseDateFmv = trx.ESPP_PURCHASE_PERIOD.PURCHASEDATE.HasValue &&
+                        trx.ESPP_PURCHASE_PERIOD.PURCHASEDATE.Value <= DateTime.Now ?
+                            OracleFunctions.F_WRAP_GET_MARKET_PRICE(
+                            trx.ESPP_PURCHASE_PERIOD.PURCHASEDATE.Value,
+                            trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPPPLANID.Value,
+                            "PURCHASEDATE",
+                            1) : 0
                 });
 
             var grantQry = context.BS__EMS_STOCK_OPTION_EXERCISES
@@ -1323,8 +1329,7 @@ namespace EM.Entities.Repositories
                         FmvExercise = trx.GrantData?.MARKETPRICE,
                         GrantPrice = trx.GrantData?.GRANTPRICE,
                         GrantType = grantType,
-                        FmvOnPurchaseDate = trx.EsppData?.FMVONPURCHDATE,
-                        PurchasePrice = trx.EsppData?.PURCHASEPRICE,
+                        PurchaseDateFmv = trx.EsppData?.PurchaseDateFmv,
                         Qualified423Plan = trx.EsppData?.QUALIFIED423PLAN,
                         EsppGrantDefinition = esppGrantDef,
                         OfferingPeriodBeginDate = trx.EsppData?.OFFERINGBEGINDATE,
@@ -1332,7 +1337,8 @@ namespace EM.Entities.Repositories
                         EnrollmentDate = trx.EsppData?.EnrollmentDate,
                         FmvAtGrant = trx.EsppData?.FmvAtGrant,
                         PurchaseDate = trx.EsppData?.PURCHASEDATE,
-                        DiscountRate = trx.EsppData?.DISCOUNTRATE
+                        DiscountRate = trx.EsppData?.DISCOUNTRATE,
+                        PriceBasis = _esppEnumTranslator.TranslatePlanPurchasePriceBasis(trx.EsppData.PRICEBASISCODE)
                     };
                     ProcessLongShareSaleDispositions(saleInfo);
                 }
@@ -1707,15 +1713,20 @@ namespace EM.Entities.Repositories
             return coverResponse;
         }
 
-        public bool HasCashBalance(int companyId, int equityHolderId, int exerciseId)
+        public bool HasCashBalance(int companyId, int equityHolderId, params decimal[] exerciseIds)
         {
+            if (exerciseIds == null || !exerciseIds.Any())
+            {
+                return false;
+            }
+
             var ticker = GetTickerSymbol(companyId);
             var brokerId = GetBrokerId(companyId);
             var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
             var client = new PartnerAPIClient(partnerDictionary);
-            var totalCost = GetTotalFeesForExercise(companyId, exerciseId, equityHolderId);
+            var totalCost = GetTotalFeesForExercise(companyId, equityHolderId, exerciseIds);
 
             if (totalCost == null)
             {
@@ -4069,69 +4080,63 @@ namespace EM.Entities.Repositories
             return saleInfo;
         }
 
-        private decimal? GetTotalFeesForExercise(int companyId, int exerciseId, int equityHolderId)
+        public virtual ExerciseCostData[] GetExerciseCostData(int companyId, int equityHolderId, params decimal[] exerciseIds)
         {
-            try
-            {
-                var exercise = context.BS__EMS_STOCK_OPTION_EXERCISES
-                    .Where(ex => ex.EXERCISEID == exerciseId
-                              && ex.BS__EMS_OPTION_GRANT.COMPANYID == companyId
-                              && ex.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId)
-                    .Select(ex => new
-                    {
-                        TaxPaymentMethod = ex.TAXPAYMENTMETHOD,
-                        GrantPaymentMethod = ex.GRANTPRICEPAYMENTMETHOD,
-                        TotalGrantPrice = OracleFunctions.F_WRAP_PKG_EXER_EXERCISE_COST(ex.EXERCISEID),
-                        TotalTaxesDue = OracleFunctions.F_WRAP_EXER_TAX_AMOUNT(ex.EXERCISEID)
-                    })
-                    .FirstOrDefault();
-                if (exercise != null)
+            return context.BS__EMS_STOCK_OPTION_EXERCISES
+                .Where(ex => exerciseIds.Contains(ex.EXERCISEID)
+                    && ex.BS__EMS_OPTION_GRANT.COMPANYID == companyId
+                    && ex.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId)
+                .Select(ex => new ExerciseCostData
                 {
-                    string[] qualifiedGrantPaymentMethods = new string[]
-                    {
-                        _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.CashCheck),
-                        _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.FromAccount)
-                    };
+                    TaxPaymentMethod = ex.TAXPAYMENTMETHOD,
+                    GrantPaymentMethod = ex.GRANTPRICEPAYMENTMETHOD,
+                    TotalGrantPrice = OracleFunctions.F_WRAP_PKG_EXER_EXERCISE_COST(ex.EXERCISEID),
+                    TotalTaxesDue = OracleFunctions.F_WRAP_EXER_TAX_AMOUNT(ex.EXERCISEID)
+                })
+                .ToArray();
+        }
 
-                    string[] qualifiedTaxPaymentMethods = new string[]
-                    {
-                        _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.CashCheck),
-                        _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount)
-                    };
+        public virtual decimal? GetTotalFeesForExercise(int companyId, int equityHolderId, params decimal[] exerciseIds)
+        {
+            var exercises = GetExerciseCostData(companyId, equityHolderId, exerciseIds);
 
+            // all or nothing
+            if (exercises.Length != exerciseIds.Length) { return null; }
+
+            string[] qualifiedGrantPaymentMethods = new string[]
+            {
+                _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.CashCheck),
+                _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.FromAccount)
+            };
+
+            string[] qualifiedTaxPaymentMethods = new string[]
+            {
+                _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.CashCheck),
+                _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount)
+            };
+
+            var exerciseCosts = exercises
+                .Select(exercise =>
+                {
                     // TotalExerciseCost is computed as TotalGrantPrice + TotalTaxesDue (See EM.BusinessLogic\Transactions\OptionExercise.cs)
                     // TotalGrantPrice is the same as the ExerciseCost
-                    // The formula in the User Story 46742 for Total Cost = Exercise Cost + Taxes;                    
-                    // If both GrantPaymentMethod and TaxPaymentMethod is in ('CASH/CHECK', 'FROMACCOUNT')
-                    // then return the TotalCost = exercise.TotalGrantPrice + exercise.TotalTaxesDue
-                    if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod)
-                    && qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
+                    // The formula in the User Story 46742 for Total Cost = Exercise Cost + Taxes;
+                    // Exercise Cost and Taxes are only applicable if corresponding payment methods are Cash/check or FromAccount
+                    decimal? totalCost = null;
+                    if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod))
                     {
-                        return (exercise.TotalGrantPrice + exercise.TotalTaxesDue);
+                        totalCost = totalCost.HasValue ? totalCost + exercise.TotalGrantPrice.GetValueOrDefault() : exercise.TotalGrantPrice;
                     }
-                    // If GrantPaymentMethod is in ('CASH/CHECK', 'FROMACCOUNT'),
-                    // but the TaxPaymentMethod is not in ('CASH/CHECK', 'FROMACCOUNT')
-                    // Total Cost = exercise.TotalGrantPrice
-                    else if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod)
-                         && !qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
+                    if (qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
                     {
-                        return exercise.TotalGrantPrice;
+                        totalCost = totalCost.HasValue ? totalCost + exercise.TotalTaxesDue.GetValueOrDefault() : exercise.TotalTaxesDue;
                     }
-                    // If TaxPaymentMethod is in ('CASH/CHECK', 'FROMACCOUNT'),
-                    // but the GrantPaymentMethod is not in ('CASH/CHECK', 'FROMACCOUNT')
-                    // Total Cost = exercise.TotalTaxesDue
-                    else if (qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod)
-                         && !qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod))
-                    {
-                        return exercise.TotalTaxesDue;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Error("An error occurred when getting the exercise record.", ex);
-            }
-            return null;
+                    return totalCost;
+                })
+                .Where(c => c.HasValue)
+                .ToArray();
+
+            return exerciseCosts.Any() ? exerciseCosts.Sum() : null;
         }
 
         private void RecalculateAvailableShares(IEnumerable<LongSharesLot> lots)
@@ -4299,7 +4304,20 @@ namespace EM.Entities.Repositories
             switch (qualifiedLotSourceType)
             {
                 case "espp":
-                    totalIncome = CalculateEsppDispositionOrdinaryIncome(sale.FmvOnPurchaseDate, sale.PurchasePrice, sale.Transaction.SHARESFILLED, sale.Transaction.SALEPRICE, sale.FmvAtGrant, isQualifiedDisposition);
+                    decimal discountRate = sale.DiscountRate.GetValueOrDefault() / 100;
+                    decimal purchasePrice = GetEsppPurchasePrice(
+                        sale.FmvAtGrant.GetValueOrDefault(),
+                        sale.PurchaseDateFmv.GetValueOrDefault(),
+                        discountRate,
+                        sale.PriceBasis);
+                    totalIncome = CalculateEsppDispositionOrdinaryIncome(
+                        purchasePrice,
+                        sale.Transaction.SHARESFILLED.GetValueOrDefault(),
+                        sale.FmvAtGrant.GetValueOrDefault(),
+                        sale.PurchaseDateFmv.GetValueOrDefault(),
+                        sale.Transaction.SALEPRICE.GetValueOrDefault(),
+                        discountRate,
+                        isQualifiedDisposition);
                     var newEsppDD = new ESPPDisposition
                     {
                         Id = 0,
@@ -4321,12 +4339,12 @@ namespace EM.Entities.Repositories
                                 OrdinaryIncome = totalIncome,
                                 LotShares = sale.Transaction.SHARESFILLED,
                                 Qualified423Plan = sale.Qualified423Plan,
-                                PurchasePrice = sale.PurchasePrice,
-                                PurchaseDateFMV = sale.FmvOnPurchaseDate,
+                                PurchasePrice = purchasePrice,
+                                PurchaseDateFMV = sale.PurchaseDateFmv,
                                 GrantDateFMV = sale.FmvAtGrant,
                                 EnrollmentGrantDate = sale.EnrollmentDate,
                                 PurchaseDate = sale.PurchaseDate.Value,
-                                DiscountRate = sale.DiscountRate                                
+                                DiscountRate = sale.DiscountRate
                             }
                         },
                         TotalLotShares = sale.Transaction.SHARESFILLED.GetValueOrDefault(),
@@ -4368,24 +4386,50 @@ namespace EM.Entities.Repositories
             }
         }
 
+        public virtual decimal GetEsppPurchasePrice(decimal fmvAtGrant, decimal purchaseDateFmv, decimal discountRate, ESPPPurchasePriceBasis priceBasis)
+        {
+            decimal purchasePrice = 0;
+            switch (priceBasis)
+            {
+                case ESPPPurchasePriceBasis.LowerOfGrantDateFMVorPurchaseDateFMV:
+                    purchasePrice = Math.Min(fmvAtGrant, purchaseDateFmv) * (1 - discountRate);
+                    break;
+                case ESPPPurchasePriceBasis.PurchaseDateFMV:
+                    purchasePrice = purchaseDateFmv * (1 - discountRate);
+                    break;
+                case ESPPPurchasePriceBasis.BeginningOfOfferingPeriodFMV:
+                    purchasePrice = fmvAtGrant * (1 - discountRate);
+                    break;
+            }
+            return purchasePrice;
+        }
+
         /// <summary>
-        /// (market price on purchase date - actual price paid) * shares sold
+        /// Calculate ordinary income for ESPP disposition
         /// </summary>
         /// <param name="mktPriceOnPurchaseDate"></param>
         /// <param name="purchasePrice"></param>
         /// <param name="sharesSold"></param>
         /// <returns></returns>
-        public virtual decimal CalculateEsppDispositionOrdinaryIncome(decimal? mktPriceOnPurchaseDate, decimal? purchasePrice, decimal? sharesSold, decimal? salePrice, decimal? fmvAtGrant, bool isQualifiedDisposition)
+        public virtual decimal CalculateEsppDispositionOrdinaryIncome(
+            decimal purchasePrice,
+            decimal sharesSold,
+            decimal grantDateFmv,
+            decimal purchaseDateFmv,
+            decimal salePrice,
+            decimal discountRate,
+            bool isQualifiedDisposition)
         {
             decimal income;
             if (isQualifiedDisposition)
             {
-                income = Math.Min(((fmvAtGrant.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()),
-                                  ((salePrice.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()));
+                income = Math.Min(
+                    grantDateFmv * (1-discountRate) * sharesSold,
+                    (salePrice - purchasePrice) * sharesSold);
             }
             else
             {
-                income = (mktPriceOnPurchaseDate.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault();
+                income = (purchaseDateFmv - purchasePrice) * sharesSold;
             }
 
             return Math.Max(0, income);
@@ -4471,14 +4515,14 @@ namespace EM.Entities.Repositories
             public decimal? GrantPrice { get; set; }
 
             public string Qualified423Plan { get; set; }
-            public decimal? FmvOnPurchaseDate { get; set; }
-            public decimal? PurchasePrice { get; set; }
             public DateTime? PurchasePeriodBeginDate { get; set; }
             public DateTime? OfferingPeriodBeginDate { get; set; }
             public DateTime? EnrollmentDate { get; set; }
             public decimal? FmvAtGrant { get; set; }
+            public decimal? PurchaseDateFmv { get; set; }
             public DateTime? PurchaseDate { get; set; }
             public decimal? DiscountRate { get; set; }
+            public ESPPPurchasePriceBasis PriceBasis { get; set; }
             public ESPPPlanGrantDateDefinition? EsppGrantDefinition { get; set; }
 
             public bool IsQualified423Plan()
@@ -4494,5 +4538,13 @@ namespace EM.Entities.Repositories
             Cancel,
             CancelPending
         }
+    }
+
+    public class ExerciseCostData
+    {
+        public string TaxPaymentMethod { get; set; }
+        public string GrantPaymentMethod { get; set; }
+        public decimal? TotalGrantPrice { get; set; }
+        public decimal? TotalTaxesDue { get; set; }
     }
 }

@@ -966,6 +966,8 @@ namespace EM.Tests.RepositoryTests
         [InlineData(false, 1000, 10000, 1000, 0)]
         [InlineData(false, 1000, 10000, 0, 0)]
         [InlineData(false, 1000, 10000, 0, 1000)]
+        [InlineData(false, 0, 1, 0, 1)]
+        [InlineData(true, 0, 1, 0, 1)]
         public void ValidateMaxTransactionLimitForNewOrders_Invalid(bool useDollarForMaxAmount, decimal maxTransactionAmount, decimal requestedShares, decimal limitPrice, double fmv)
         {
             // arrange
