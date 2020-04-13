@@ -75,6 +75,7 @@
                         includePlanFasParamReport: false,
                         includeDateInName: false,
                         ftpReport: false,
+                        suppressReportParametersOnCSV: false,
                         ftpUserName: "",
                         ftpDomain: "",
                         ftpPassword: "",
