@@ -356,7 +356,6 @@ namespace EM.Entities.Repositories
                 br.FtpReport = e.FtpReports;
                 br.SuppressReportParametersOnCSV = e.SuppressReportParametersOnCSV;
                 br.FtpProfile = new FtpProfile
-                //
                 {
                     FtpDomain = e.FtpDomain,
                     Username = e.FtpUserName,
@@ -3646,7 +3645,6 @@ namespace EM.Entities.Repositories
                 IncludeFiscalPeriodInName = false,
                 IncludeDateInName = false,
                 SuppressReportParametersOnCSV = false
-
             };
 
             var saveBatchReportResult = PersistBatchReport(batch);
