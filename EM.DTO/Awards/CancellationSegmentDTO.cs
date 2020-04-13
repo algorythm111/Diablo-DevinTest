@@ -25,5 +25,6 @@ namespace EM.DTO.Awards
         public decimal CancelCashInterest { get; set; }
         public decimal ContinueToVest { get; set; }
         public string CancellationReason { get; set; } // enum
+        public string ExpenseTreatment { get; set; } // enum
     }
 }

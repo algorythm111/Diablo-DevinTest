@@ -2325,7 +2325,7 @@ namespace EM.Services.Controllers
 
 
         ///<summary>
-        ///check if the resuals from purchase period has already been used in a purchase in the next purchase period.
+        ///check if the residuals from purchase period has already been used in a purchase in the next purchase period.
         ///<returns>boolean</returns>
         ///</summary>
         [HttpGet]

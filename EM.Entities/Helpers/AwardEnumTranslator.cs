@@ -476,21 +476,34 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        public CancellationReason TranslateCancellationReason(string code)
+        public CancellationReason TranslateCancellationReason(string code, string comment = null)
         {
             if (code.ToUpper().Trim() == "CANT") return CancellationReason.Termination;
             if (code.ToUpper().Trim() == "CANP") return CancellationReason.Performance;
-            if (code.ToUpper().Trim() == "EXP") return CancellationReason.Expiration;
+            if (code.ToUpper().Trim() == "EXP" && comment.ToLower().Equals("manual cancellation")) return CancellationReason.Cancellation;
+            if (code.ToUpper().Trim() == "EXP" && !comment.ToLower().Equals("manual cancellation")) return CancellationReason.Expiration;
             if (code.ToUpper().Trim() == "MOD") return CancellationReason.Modification;
+            if (code.ToUpper().Trim() == "CANA" || code.ToUpper().Trim() == "CANC") return CancellationReason.Cancellation;
             throw new ArgumentException("Cannot translate " + code + " to a CancellationReason enum");
         }
 
-        public string TranslateCancellationReason(CancellationReason code)
+        public ExpenseTreatment? TranslateExpenseTreatment(string code)
+        {
+            if (code.ToUpper().Trim() == "CANT" || code.ToUpper().Trim() == "CANP" || code.ToUpper().Trim() == "EXP" || code.ToUpper().Trim() == "MOD") return null;
+            if (code.ToUpper().Trim() == "CANA") return ExpenseTreatment.Accelerate;
+            if (code.ToUpper().Trim() == "CANC") return ExpenseTreatment.Reverse;
+            throw new ArgumentException("Cannot translate " + code + " to a ExpenseTreatment enum");
+        }
+
+        public string TranslateCancellationReason(CancellationReason code, ExpenseTreatment? expenseTreatment = null)
         {
             if (code == CancellationReason.Termination) return "CANT";
             if (code == CancellationReason.Performance) return "CANP";
             if (code == CancellationReason.Expiration) return "EXP";
             if (code == CancellationReason.Modification) return "MOD";
+            if (code == CancellationReason.Cancellation && expenseTreatment == null) return "EXP";
+            if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.Accelerate) return "CANA";
+            if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.Reverse) return "CANC";
             throw new ArgumentException("Unsupported value for " + code);
         }
 

@@ -5,6 +5,7 @@
         Termination,
         Performance,
         Expiration,
-        Modification
+        Modification,
+        Cancellation
     }
 }

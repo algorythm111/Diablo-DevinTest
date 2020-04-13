@@ -69,7 +69,7 @@
             </div>
         </div><!-- End title bar -->
 
-        <div class="container static-header-view-container" ng-class="(headerCtrl.useExpandedSize && headerCtrl.currentState.current.name === 'PerformanceEarning') || headerCtrl.currentState.current.name === 'Transactions' ? 'full-width' : ''">
+        <div class="container static-header-view-container" ng-class="(headerCtrl.useExpandedSize && headerCtrl.currentState.current.name === 'PerformanceEarning') || headerCtrl.currentState.current.name === 'Transactions'  || headerCtrl.currentState.current.name === 'Cancellations'? 'full-width' : ''">
             
             <treasure-overlay-spinner active="!headerCtrl.grantService.isInitialized.initialized">
                 <div class="row">
