@@ -202,6 +202,8 @@
     <Compile Include="Brokers\Advisor.cs" />
     <Compile Include="Brokers\BrokerPartner.cs" />
     <Compile Include="Brokers\BrokerRelation.cs" />
+    <Compile Include="Brokers\CompanyBrokerTierSchedule.cs" />
+    <Compile Include="Brokers\Enums\TierScheduleType.cs" />
     <Compile Include="Brokers\Schedule.cs" />
     <Compile Include="Brokers\CompanyBrokerSettings.cs" />
     <Compile Include="CapControls\CapTableInfo.cs" />
@@ -384,6 +386,7 @@
     <Compile Include="ESPP\Validation\ESPPPurchasePeriodValidator.cs" />
     <Compile Include="ESPP\Validation\ESPPPurchaseValidator.cs" />
     <Compile Include="ESPP\Validation\ESPPVolatilityRateValidator.cs" />
+    <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />
     <Compile Include="Features\Feature.cs" />
     <Compile Include="Features\IsFeatureEnabledResult.cs" />
@@ -465,8 +468,10 @@
     <Compile Include="Integrations\Validation\IssuerIntegrationTransferStatusValidator.cs" />
     <Compile Include="Interfaces\ICustomCodes.cs" />
     <Compile Include="Interfaces\IFIXService.cs" />
+    <Compile Include="Interfaces\IPartnerAPIClient.cs" />
     <Compile Include="Interfaces\ISendgrid.cs" />
     <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
+    <Compile Include="Interfaces\Persistence\INotificationQualifierRepository.cs" />
     <Compile Include="Interfaces\Persistence\IOrderRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISeedCapitalPaymentsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureRepository.cs" />
@@ -565,6 +570,7 @@
     <Compile Include="LongShares\LotTransactionDetails.cs" />
     <Compile Include="LongShares\LotTransactionDetailsPptDto.cs" />
     <Compile Include="LongShares\LotTransactionSummary.cs" />
+    <Compile Include="LongShares\TdaQuote.cs" />
     <Compile Include="LongShares\TransferIntoOrOutOfLotResponse.cs" />
     <Compile Include="LongShares\RSSaleConfirmationResult.cs" />
     <Compile Include="LongShares\RSSaleRequests.cs" />
@@ -670,7 +676,6 @@
     <Compile Include="Securities\Enums\Extensions\FractionalPayoutMethodType.cs" />
     <Compile Include="Securities\Enums\Extensions\InterestCalculationFrequencyTypeExtensions.cs" />
     <Compile Include="Securities\Enums\Extensions\InterestPaymentMethodTypeExtensions.cs" />
-    <Compile Include="Securities\SecurityPriorDateFmv.cs" />
     <Compile Include="Securities\SeedCapital.cs" />
     <Compile Include="Securities\Enums\AccrualDaysType.cs" />
     <Compile Include="Securities\Enums\InterestCalculationFrequencyType.cs" />
@@ -964,6 +969,7 @@
     <Compile Include="Transactions\Validation\SecurityTransferValidator.cs" />
     <Compile Include="Transactions\Validation\WarrantValidator.cs" />
     <Compile Include="Transactions\Warrant.cs" />
+    <Compile Include="Users\Enums\CompanyAccessResult.cs" />
     <Compile Include="Users\Enums\UserAccountStatus.cs" />
     <Compile Include="Users\Enums\UserAccountsYesNo.cs" />
     <Compile Include="Users\FederationMap.cs" />
@@ -975,6 +981,11 @@
     <Compile Include="Users\Validation\UserAccountValidator.cs" />
     <Compile Include="Users\Validation\UserValidator.cs" />
     <Compile Include="Vendors\Vendor.cs" />
+    <Compile Include="Web References\xiBATSRealTime\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.map</DependentUpon>
+    </Compile>
     <Compile Include="Web References\xiGlobalHistoricalV3\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -1093,6 +1104,7 @@
       <DependentUpon>Reference.map</DependentUpon>
     </Compile>
     <Compile Include="Workflow\Enums\JobStatus.cs" />
+    <Compile Include="Workflow\Enums\WorkFlowItemCode.cs" />
     <Compile Include="Workflow\ImportData.cs" />
     <Compile Include="Workflow\ImportDataRow.cs" />
     <Compile Include="Workflow\ImportError.cs" />
@@ -1287,6 +1299,29 @@
     <None Include="Web References\com.netsuite.webservices\WriteResponse.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
+    <None Include="Web References\xiBATSRealTime\EquityChartBars.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiBATSRealTime\GlobalBar.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiBATSRealTime\GlobalBars.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiBATSRealTime\GlobalExtendedQuote.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiBATSRealTime\RealQuote.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiBATSRealTime\Reference.map">
+      <Generator>MSDiscoCodeGenerator</Generator>
+      <LastGenOutput>Reference.cs</LastGenOutput>
+    </None>
+    <None Include="Web References\xiBATSRealTime\SymbolList.datasource">
+      <DependentUpon>Reference.map</DependentUpon>
+    </None>
+    <None Include="Web References\xiBATSRealTime\xBATSRealTime.wsdl" />
     <None Include="Web References\xiGlobalHistoricalV3\AdjustmentFactors1.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>
@@ -1343,6 +1378,17 @@
     <WebReferences Include="Web References\" />
   </ItemGroup>
   <ItemGroup>
+    <WebReferenceUrl Include="http://batsrealtime.xignite.com/xBATSRealTime.asmx%3fwsdl">
+      <UrlBehavior>Dynamic</UrlBehavior>
+      <RelPath>Web References\xiBATSRealTime\</RelPath>
+      <UpdateFromURL>http://batsrealtime.xignite.com/xBATSRealTime.asmx%3fwsdl</UpdateFromURL>
+      <ServiceLocationURL>
+      </ServiceLocationURL>
+      <CachedDynamicPropName>
+      </CachedDynamicPropName>
+      <CachedAppSettingsObjectName>Settings</CachedAppSettingsObjectName>
+      <CachedSettingsPropName>EM_BusinessLogic_xiBATSRealTime_XigniteBATSRealTime</CachedSettingsPropName>
+    </WebReferenceUrl>
     <WebReferenceUrl Include="https://globalhistorical.xignite.com/v3/xGlobalHistorical.asmx%3fwsdl">
       <UrlBehavior>Dynamic</UrlBehavior>
       <RelPath>Web References\xiGlobalHistoricalV3\</RelPath>

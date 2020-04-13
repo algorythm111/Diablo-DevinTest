@@ -1408,6 +1408,28 @@ namespace EM.Entities.Repositories
             return matchedAny;
         }
 
+        public CompanyAccessResult GetCompanyAccess(int userId, int roleId, string tickerSymbol, out int companyId)
+        {
+            if (string.IsNullOrWhiteSpace(tickerSymbol))
+            {
+                companyId = default;
+                return CompanyAccessResult.NotFound;
+            }
+            companyId = context.BS__EMS_COMPANIES
+                .Where(x => x.TICKERSYMBOL != null && x.TICKERSYMBOL.Trim().ToUpper() == tickerSymbol.Trim().ToUpper())
+                .Select(x => x.COMPANYID)
+                .FirstOrDefault().ToInt();
+            if (companyId == default) return CompanyAccessResult.NotFound;
+            return IsCompanyAvailable(userId, roleId, companyId) ? CompanyAccessResult.Authorized : CompanyAccessResult.Forbidden;
+        }
+
+        public CompanyAccessResult GetCompanyAccess(int userId, int roleId, int equityHolderId, out int? companyId)
+        {
+            companyId = context.EMS_EQUITYHOLDERS.Where(x => x.EQUITYHOLDERID == equityHolderId).Select(x => x.COMPANYID).FirstOrDefault()?.ToInt();
+            if (!companyId.HasValue) return CompanyAccessResult.NotFound;
+            return IsCompanyAvailable(userId, roleId, companyId.Value) ? CompanyAccessResult.Authorized : CompanyAccessResult.Forbidden;
+        }
+
 
         public ICollection<Company> GetAvailableProxyCompaniesBySUID(string suid, int roleId)
         {

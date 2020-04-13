@@ -12,6 +12,7 @@ namespace EM.BusinessLogic.Brokers
          {
             LimitPriceChange = new Dictionary<bool, string>();
             BrokerFees = new List<CompanyBrokerFees>();
+            CompanyBrokerTierSchedules = new List<CompanyBrokerTierSchedule>();
          }
         public int BrokerId { get; set; }
         public int CompanyId { get; set; }
@@ -66,14 +67,19 @@ namespace EM.BusinessLogic.Brokers
         public bool MarginInterestBasisTaxes { get; set; }
         public bool MarginInterestBasisFees { get; set; }
         public bool StopFixExpireLimitCancelOrdMsg { get; set; }
+        public bool SupportMinPriceIncrementFlag { get; set; }
+        public decimal? MinPriceIncrement { get; set; }
+        public string MinPriceIncrementErrorMsg { get; set; }
+        public byte[] FacilitationAccountNbr { get; set; }
         // FacilitationAccountNBR
         public bool ProrateCommissionOnPartialFill { get; set; }
         //public bool SuppressFIXTransmissionsExpiredDayLimit { get; set; }
         public string ShareOrDollarAmountCode { get; set; }
         public Dictionary<bool, string> LimitPriceChange { get; set; }
         public List<CompanyBrokerFees> BrokerFees { get; set; }
-        
- 
+        public List<CompanyBrokerTierSchedule> CompanyBrokerTierSchedules { get; set; }
+
+
         public CompanyBrokerSettings(int brokerId, int companyId, string brokerName, bool chargeForSameDaySale, bool chargeForNonSameDaySale, bool nonSection16BrokerNonSDS, bool section16DefaultBroker, bool section16DedicatedFixBroker, bool section16FAFacilitatesSDS, 
                                      bool section16FAFacilitatesNonSDS, bool section16BrokerSDS, bool section16BrokerNonSDS, bool supportFixSellAll,
                                      bool supportFixSellRemaining, bool supportFixSellToCover, decimal maxValueFixTransaction, decimal dWACRequestTiming, 
@@ -81,10 +87,12 @@ namespace EM.BusinessLogic.Brokers
                                      bool chgMarginInterestSale, bool chgMarginInterestNonSale, bool gTCLimitOrderSupported, bool dayLimitOrdersSupported, 
                                      int gTCMonthsToExpire, int gTCDaysToExpire, bool calculateSECSection31Fee, int sTCPaddingsHRAmount, int maxFixSSTCSHRAmount, 
                                      string commissionBasis, int marginIntYearDays, int marginIntLoanOutDays, bool marginInterestBasisGrantPrice, bool marginInterestBasisTaxes, 
-                                     bool marginInterestBasisFees, bool stopFixExpireLimitCancelOrdMsg, string shareordollaramountcode)
+                                     bool marginInterestBasisFees, bool stopFixExpireLimitCancelOrdMsg, string shareordollaramountcode, bool supportMinPriceIncrementFlag,decimal? minPriceIncrement,
+                                     string minPriceIncrementErrorMsg, byte[] facilitationAccountNbr)
         {
             LimitPriceChange = new Dictionary<bool, string>();
             BrokerFees = new List<CompanyBrokerFees>();
+            CompanyBrokerTierSchedules = new List<CompanyBrokerTierSchedule>();
 
             BrokerId = brokerId;
             CompanyId = companyId;
@@ -130,6 +138,10 @@ namespace EM.BusinessLogic.Brokers
             MarginInterestBasisFees = marginInterestBasisFees;
             StopFixExpireLimitCancelOrdMsg = stopFixExpireLimitCancelOrdMsg;
             ShareOrDollarAmountCode = shareordollaramountcode;
+            SupportMinPriceIncrementFlag = supportMinPriceIncrementFlag;
+            MinPriceIncrement = minPriceIncrement;
+            MinPriceIncrementErrorMsg = minPriceIncrementErrorMsg;
+            FacilitationAccountNbr = facilitationAccountNbr;
 
         }
         public ValidationResult Validate()

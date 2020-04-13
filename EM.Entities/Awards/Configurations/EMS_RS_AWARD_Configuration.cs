@@ -240,7 +240,12 @@ namespace EM.Entities.Awards.Configurations
                 Property(e => e.STRAIGHTLINEMETHOD)
                 .IsUnicode(false);
 
-            
+               
+                Property(e => e.PARTICIPATEINEARNINGS)
+                    .IsFixedLength()
+                    .IsUnicode(false);
+
+
                 HasMany(e => e.BS__EMS_SECURITY_ISSUE)
                 .WithOptional(e => e.EMS_RS_AWARD)
                 .WillCascadeOnDelete();

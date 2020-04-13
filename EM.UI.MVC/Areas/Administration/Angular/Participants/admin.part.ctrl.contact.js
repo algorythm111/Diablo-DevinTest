@@ -3,19 +3,23 @@
     .controller("adminParticipantContactController", ctrlFn);
 
 	//Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "$scope", "validationService", "$uibModal", "$location", "participantGatewaySvc", "pptChangeTrackerSvc"];
-    function ctrlFn(participantSvc, $scope, validationService, $uibModal, $location, participantGatewaySvc, pptChangeTrackerSvc) {
+	ctrlFn.$inject = ["participantSvc", "$scope", "validationService", "$uibModal", "$location", "participantGatewaySvc", "pptChangeTrackerSvc", "$localStorage", "roleEnum", "$q"];
+	function ctrlFn(participantSvc, $scope, validationService, $uibModal, $location, participantGatewaySvc, pptChangeTrackerSvc, $localStorage, roleEnum, $q) {
         var me = this;
         me.valSvc = validationService;
         me.participantService = participantSvc;
         me.participantService.validationContext.activeForm = 'Contact';
         me.participantGateway = participantGatewaySvc;
         me.ctSvc = pptChangeTrackerSvc;
-
+        me.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
         // template locator
         var protocol = $location.protocol();
         var host = $location.host();
         var historyTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Participants/admin.part.modal.addressHistory.html";
+
+        if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
+            me.particiantInfoDisabled = true;
+        }
 
 		me.residenceAddressHistory = function() {
 		    var modalInstance = $uibModal.open({
@@ -38,19 +42,23 @@
 		        }
 		    });
 
-		    modalInstance.result.then(function (result) {
+			modalInstance.result.then(function (result) {
+				var deferred = $q.defer();
+				var promises = [];
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            me.participantGateway.deleteResidenceAddressHistory(me.participantService.equityHolderId, item.asOfDate);
+		            promises.push(me.participantGateway.deleteResidenceAddressHistory(me.participantService.equityHolderId, item.asOfDate));
 		        });
 
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            me.participantGateway.updateResidenceAddressHistory(me.participantService.equityHolderId, item);
+		            promises.push(me.participantGateway.updateResidenceAddressHistory(me.participantService.equityHolderId, item));
+				});
+				$q.all(promises).then(function () {
+					deferred.resolve();
+					me.participantService.reloadAndReinitializeData();
+					me.participantService.isInitialized.initialized = false;
 		        });
-
-		        me.participantService.equityHolder.residentialAddress = result.currentItem;
-		        me.participantService.equityHolder.residentialAddress.addressType = 'residential';
 		    });
 		}
 
@@ -75,19 +83,23 @@
 		        }
 		    });
 
-		    modalInstance.result.then(function (result) {
+			modalInstance.result.then(function (result) {
+				var deferred = $q.defer();
+				var promises = [];
 		        // process deleted items first
 		        result.deletedItems.forEach(function (item) {
-		            me.participantGateway.deleteBusinessAddressHistory(me.participantService.equityHolderId, item.asOfDate);
+		            promises.push(me.participantGateway.deleteBusinessAddressHistory(me.participantService.equityHolderId, item.asOfDate));
 		        });
 
 		        // process updates in chronological order (sorted on the modal)
 		        result.changedItems.forEach(function (item) {
-		            me.participantGateway.updateBusinessAddressHistory(me.participantService.equityHolderId, item);
+		            promises.push(me.participantGateway.updateBusinessAddressHistory(me.participantService.equityHolderId, item));
+				});
+				$q.all(promises).then(function () {
+					deferred.resolve();
+					me.participantService.reloadAndReinitializeData();
+					me.participantService.isInitialized.initialized = false;
 		        });
-
-		        me.participantService.equityHolder.businessAddress = result.currentItem;
-		        me.participantService.equityHolder.businessAddress.addressType = 'work';
 		    });
 		}
 
@@ -105,7 +117,7 @@
 
 		$scope.$on("manualValidation", function (event, data) {
 		    me.valSvc.setFormDirty($scope.contactForm);
-		});
+        });
 
 
 	}

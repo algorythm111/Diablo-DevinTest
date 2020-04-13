@@ -52,6 +52,10 @@
             me.userId = userProfile["userId"];
         }
 
+        me.isTdaBrand = function () {
+            return $window.document.body.classList.contains('tda');
+        };
+
         me.caseNumberModal = function () {
             GetAvailableAgents(me.authKey, me.AvailabilityCallBack, me.serviceID, me.queueID);
         };

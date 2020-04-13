@@ -1,13 +1,18 @@
 ﻿using AutoMapper;
+using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.ESPP;
-using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Users.Enums;
 using EM.DTO;
+using EM.DTO.Awards;
 using EM.DTO.Common;
+using EM.DTO.Communications;
 using EM.DTO.Equityholders;
 using EM.DTO.ESPP;
+using EM.DTO.Workflow;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
@@ -21,13 +26,6 @@ using System.Net.Http;
 using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
-using System.Linq;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Communications;
-using EM.DTO.Communications;
-using EM.DTO.Workflow;
-using EM.DTO.Awards;
-using EM.BusinessLogic.Awards;
 
 namespace EM.Services.Controllers
 {
@@ -60,6 +58,7 @@ namespace EM.Services.Controllers
         private readonly IESPPNotificationPreferenceRepository _esppNotificationPreferenceRepository;
         private readonly ICommunicationRepository _communicationRepository;
         private readonly IWorkflowRepository _workflowRepository;
+        private readonly IUserRepository _userRepository;
 
         /// <summary>
         /// Default ctor
@@ -82,16 +81,18 @@ namespace EM.Services.Controllers
         /// <param name="esppPurchasePeriodRepository">Purchase period repository for ESPP</param>
         /// <param name="esppPurchaseRepository">Purchase repository for ESPP</param>
         /// <param name="equityHolderRepository">Equity holder repository</param>
+        /// <param name="esppTransactionsMoneyAmountRepository">Equity holder repository</param>
         /// <param name="esppNotificationPreferenceRepository">Notification Preference repository for ESPP</param>
         /// <param name="communicationRepository">Communication repository</param>
         /// <param name="workflowRepository">Workflow repository</param>
+        /// <param name="userRepository">Workflow repository</param>
         public ESPPController(ICompanyRepository companyRepository, IESPPRepository esppRepository, IESPPPlansRepository esppPlansRepository, IESPPOfferingPeriodsRepository esppOfferingPeriodsRepository,
             IESPPDispositionsRepository esppDispositionsRepository, IESPPValidationRepository validationRepository, IESPPVolatilityRateRepository esppVolatilityRateRepository, IESPPForfeitureExpPercentRepository esppForfeitureExpPercentRepository,
             IESPPEquityholderPayrollDataRepository esppEquityholderPayrollDataRepository, IESPPParticipantPortalConfigRepository esppParticipantPortalConfigRepository, IESPPEligibilityRepository esppEligibilityRepository,
             IESPPEnrollmentRepository esppEnrollmentRepository, IESPPEnrollmentPeriodRepository esppEnrollmentPeriodRepository, IESPPEmployeeTransactionRepository esppEmployeeTransactionRepository,
             IESPPPayrollElectionRepository esppPayrollElectionRepository, IESPPPurchasePeriodRepository esppPurchasePeriodRepository, IESPPPurchaseRepository esppPurchaseRepository, IEquityHolderRepository equityHolderRepository,
             IESPPTransactionsMoneyAmountRepository esppTransactionsMoneyAmountRepository, IESPPNotificationPreferenceRepository esppNotificationPreferenceRepository, ICommunicationRepository communicationRepository,
-            IWorkflowRepository workflowRepository)
+            IWorkflowRepository workflowRepository, IUserRepository userRepository)
         {
             _companyRepository = companyRepository;
             _esppRepository = esppRepository;
@@ -115,6 +116,7 @@ namespace EM.Services.Controllers
             _esppNotificationPreferenceRepository = esppNotificationPreferenceRepository;
             _communicationRepository = communicationRepository;
             _workflowRepository = workflowRepository;
+            _userRepository = userRepository;
         }
 
         /// <summary>
@@ -2322,6 +2324,21 @@ namespace EM.Services.Controllers
         }
 
 
+        ///<summary>
+        ///check if the residuals from purchase period has already been used in a purchase in the next purchase period.
+        ///<returns>boolean</returns>
+        ///</summary>
+        [HttpGet]
+        [Route("offeringperiods/purchaseperiods/{purchasePeriodId:int}/purchases/areResidualsUsedInNextPurchase")]
+        [ResponseType(typeof(bool))]
+        public HttpResponseMessage AreResidualsUsedInNextPurchase(int purchasePeriodId)
+        {
+            var areResidualsUsed = _esppOfferingPeriodsRepository.AreResidualsUsedInNextPurchase(purchasePeriodId);
+            var dto = new PrimitiveDTO() { Value = areResidualsUsed };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
         /// <summary>
         /// Get the shares available
         /// </summary>
@@ -2338,6 +2355,8 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(HttpStatusCode.OK, dto);
             return response;
         }
+
+        
 
         /// <summary>
         /// delete a purchase
@@ -2931,6 +2950,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(List<EquityHolderESPPPurchaseDTO>))]
         public HttpResponseMessage GetEquityHolderEsppPurchases(int equityHolderId)
         {
+            //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
+            var result = _userRepository.GetCompanyAccess(SessionVars.UserID, SessionVars.RoleID, equityHolderId, out _);
+            if (result != CompanyAccessResult.Authorized) return Request.CreateResponse(result == CompanyAccessResult.NotFound ? HttpStatusCode.NotFound : HttpStatusCode.Forbidden);
+
             List<EquityHolderESPPPurchase> equityHolderEsppPurchases = _esppRepository.GetEquityHolderEsppPurchases(equityHolderId);
             var dtos = Mapper.Map<List<EquityHolderESPPPurchaseDTO>>(equityHolderEsppPurchases);
             HttpResponseMessage response = Request.CreateResponse(dtos);

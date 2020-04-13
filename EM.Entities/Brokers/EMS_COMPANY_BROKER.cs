@@ -27,6 +27,9 @@ namespace EM.Entities.Brokers
         [StringLength(1)]
         public string SUPPORTFIXSELLALLFLAG { get; set; }
 
+        [StringLength(1)]
+        public string PRORATECOMMISSIONONPARTIALFILL { get; set; }
+
         [Required]
         [StringLength(1)]
         public string SUPPORTFIXSELLREMAININGFLAG { get; set; }
@@ -104,13 +107,13 @@ namespace EM.Entities.Brokers
         public string STOPFIXEXPIRELIMITCANCELORDMSG { get; set; }
 
         [MaxLength(256)]
-        public byte[] FACILITATIONACCOUNTNBR { get; set; }
+        public byte[] FACILITATIONACCOUNTNBR { get; set; } 
 
         [StringLength(1)]
         public string SHAREORDOLLARAMOUNTCODE { get; set; }
 
         [StringLength(1)]
-        public string SUPPORTMINPRICEINCREMENTFLAG { get; set; }
+        public string SUPPORTMINPRICEINCREMENTFLAG { get; set; } 
 
         public decimal? MINPRICEINCREMENT { get; set; }
 

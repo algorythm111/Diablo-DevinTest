@@ -11,5 +11,6 @@ namespace EM.BusinessLogic.Interfaces
         bool IsTickerISINComboValid(string xigniteUsername, string xignitePassword, string tickerSymbol, string isin, string exchangeId, ref string tickerName, ref string marketName);
         string Combine(string tickerSymbol, string exchangeId);
         xiGlobalHistoricalV3.GlobalHistoricalQuotes GetPricesForTickerUsingV3(string xigniteUsername, string xignitePassword, string tickerSymbol, DateTime beginDate, DateTime endDate);
+        xiBATSRealTime.RealQuote GetRealQuote(string xigniteUsername, string xignitePassword, string tickerSymbol);
     }
 }

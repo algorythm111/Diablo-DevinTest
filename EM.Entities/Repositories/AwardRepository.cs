@@ -40,10 +40,12 @@ namespace EM.Entities.Repositories
             log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         private readonly IEquityHolderRepository _equityHolderRepository;
+        private readonly AwardEnumTranslator _awardEnumTranslator;
 
-        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository) : base(databaseContext)
+        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, AwardEnumTranslator awardEnumTranslator) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
+            _awardEnumTranslator = awardEnumTranslator;
         }
 
         public void VoidPendingGrants(int companyId, int equityHolderId, int userId)
@@ -3660,7 +3662,7 @@ namespace EM.Entities.Repositories
                     entity.PERFTREATMENTTYPEID = 0;
                     entity.SYSENTRYDATE = DateTime.Now;
                     entity.TREATASPERFAWARD = "N";
-                    entity.EXPIRATIONDATE = GetGrantExpirationDate(model.GrantDate, model.AwardType, model.PlanId);
+                    entity.EXPIRATIONDATE = model.OptionExpirationDate != DateTime.MinValue ? model.OptionExpirationDate : GetGrantExpirationDate(model.GrantDate, model.AwardType, model.PlanId);
                     context.BS__EMS_OPTION_GRANTS.Add(entity);
                 }
                 else
@@ -4009,6 +4011,9 @@ namespace EM.Entities.Repositories
                 {
                     var key =
                         context.Database.SqlQuery<long>("SELECT SEQ_EMS_RS_AWARD.NEXTVAL FROM DUAL").First().ToInt();
+                    var planOverride =
+                        context.BS__EMS_STOCK_OPTION_PLANS.FirstOrDefault(
+                            x => (int) x.STOCKOPTIONPLANID == model.PlanId);
                     entity = new EMS_RS_AWARD();
                     entity.RSAWARDID = key;
                     entity.PERFTREATMENTTYPEID = 0;
@@ -4019,7 +4024,7 @@ namespace EM.Entities.Repositories
                     entity.ORIGINALRSTYPECODE = awardCode;
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
                     entity.PAYTAXESWITHPROCEEDS = "N"; // default. updated elsewhere
-
+                    entity.PARTICIPATEINEARNINGS = planOverride != null ? planOverride.PARTICIPATEINEARNINGS : "N";
                     context.EMS_RS_AWARDS.Add(entity);
                 }
                 else
@@ -4031,6 +4036,7 @@ namespace EM.Entities.Repositories
                         result.Errors.Add("Cannot locate award");
                         return result;
                     }
+                    entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipateInEarnings ? "Y" : "N";
                 }
 
 
@@ -5415,6 +5421,7 @@ namespace EM.Entities.Repositories
                 LinkedRegrantId = x.REGRANTAWARDID,
                 AccelFlag = x.ACCELERATEVESTOVERRIDE,
                 AccelYears = x.ACCELERATEVESTADDITIONALYEARS,
+                ParticipateInEarnings = x.PARTICIPATEINEARNINGS,
                 DeferRounding = x.ROUNDINGRULETODEFER,
                 DeferPercent = x.PERCENTTODEFER,
                 OriginalSharesAwarded = x.ORIGINALSHARESAWARDED,
@@ -5555,6 +5562,7 @@ namespace EM.Entities.Repositories
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
                 award.PlanProvisionOverride.AccelerateVesting = entity.AccelFlag == "Y";
+                award.PlanProvisionOverride.ParticipateInEarnings = entity.ParticipateInEarnings == "Y";
                 award.PlanProvisionOverride.AccelerateCalendarYears = entity.AccelYears.ToInt();
                 award.DeferralRoundingRule = planTranslator.TranslateRoundingRule(entity.DeferRounding);
                 award.PercentToDefer = entity.DeferPercent;
@@ -8485,24 +8493,27 @@ namespace EM.Entities.Repositories
         public List<EquityHolderOption> GetEquityHolderOptions(int equityHolderId)
         {
             var badExerCodes = new[] { "M", "P", "C" };
+            var activeStatus = _awardEnumTranslator.TranslateGrantStatus(GrantStatus.Active).ToUpper();
 
             var asOfDate = DateTime.Now;
-            var entities = context.BS__EMS_OPTION_GRANTS.Where(g => g.EQUITYHOLDERID == equityHolderId).Select(x => new EquityHolderOption()
-            {
-                GrantNumber = x.GRANTNUMBER,
-                GrantDate = x.GRANTDATE,
-                Type = x.OPTIONTYPECODE,
-                GrantDateFMV = x.MARKETPRICEATAWARD, 
-                Price = x.GRANTPRICE,
-                SharesGranted = x.SHARESGRANTED,
-                SharesVested =  OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y"),
-                SharesUnvested = (x.SHARESGRANTED - OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y")), 
-                SharesExercised = 
-                        x.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER" && y.EXERCISEDATE <= asOfDate).Sum(y => y.SHARESEXERCISED),
-                SharesExercisable = OracleFunctions.F_WRAP_MAX_SHARES_FOR_EXERCISE(x.GRANTID, asOfDate),
-                SharesCancelled = OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.GRANTID, asOfDate, "ALL"),
-                SharesOutStanding = OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) 
-            });
+            var entities = context.BS__EMS_OPTION_GRANTS
+                .Where(g => g.EQUITYHOLDERID == equityHolderId && g.STATUS != null && g.STATUS.Trim().ToUpper() == activeStatus)
+                .Select(x => new EquityHolderOption()
+                {
+                    GrantNumber = x.GRANTNUMBER,
+                    GrantDate = x.GRANTDATE,
+                    Type = x.OPTIONTYPECODE,
+                    GrantDateFMV = x.MARKETPRICEATAWARD, 
+                    Price = x.GRANTPRICE,
+                    SharesGranted = x.SHARESGRANTED,
+                    SharesVested =  OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y"),
+                    SharesUnvested = (x.SHARESGRANTED - OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y")), 
+                    SharesExercised = 
+                            x.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER" && y.EXERCISEDATE <= asOfDate).Sum(y => y.SHARESEXERCISED),
+                    SharesExercisable = OracleFunctions.F_WRAP_MAX_SHARES_FOR_EXERCISE(x.GRANTID, asOfDate),
+                    SharesCancelled = OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.GRANTID, asOfDate, "ALL"),
+                    SharesOutStanding = OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) 
+                });
 
             return entities.ToList();
         }
@@ -8511,18 +8522,21 @@ namespace EM.Entities.Repositories
         {
             var badExerCodes = new[] { "M", "P", "C" };
             var asOfDate = DateTime.Now;
+            var activeStatus = _awardEnumTranslator.TranslateAwardStatus(GrantStatus.Active).ToUpper();
 
-            var entities = context.EMS_RS_AWARDS.Where(g => g.EQUITYHOLDERID == equityHolderId).Select(x => new EquityHolderRSGrant()
-            {
-                AwardNumber = x.AWARDNUMBER,
-                AwardDate = x.AWARDDATE,
-                Type = x.RESTRICTEDSTOCKTYPECODE,
-                AwardDateFMV = x.MARKETPRICEATAWARD,
-                SharesAwarded = x.SHARESORUNITSISSUED,
-                SharesVested = OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
-                SharesCancelled = (decimal?)OracleFunctions.F_WRAP_RS_SHARES_CANCELLED(x.RSAWARDID, x.VESTINGSTOPDATE ?? asOfDate, "ALL"), 
-                SharesUnvested = x.SHARESORUNITSISSUED - (OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate)) - (decimal?)OracleFunctions.F_WRAP_RS_SHARES_CANCELLED(x.RSAWARDID, x.VESTINGSTOPDATE ?? asOfDate, "ALL"),
-            });
+            var entities = context.EMS_RS_AWARDS
+                .Where(g => g.EQUITYHOLDERID == equityHolderId && g.STATUS != null && g.STATUS.Trim().ToUpper() == activeStatus)
+                .Select(x => new EquityHolderRSGrant()
+                {
+                    AwardNumber = x.AWARDNUMBER,
+                    AwardDate = x.AWARDDATE,
+                    Type = x.RESTRICTEDSTOCKTYPECODE,
+                    AwardDateFMV = x.MARKETPRICEATAWARD,
+                    SharesAwarded = x.SHARESORUNITSISSUED,
+                    SharesVested = OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
+                    SharesCancelled = (decimal?)OracleFunctions.F_WRAP_RS_SHARES_CANCELLED(x.RSAWARDID, x.VESTINGSTOPDATE ?? asOfDate, "ALL"), 
+                    SharesUnvested = x.SHARESORUNITSISSUED - (OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate)) - (decimal?)OracleFunctions.F_WRAP_RS_SHARES_CANCELLED(x.RSAWARDID, x.VESTINGSTOPDATE ?? asOfDate, "ALL"),
+                });
 
             return entities.ToList();
         }

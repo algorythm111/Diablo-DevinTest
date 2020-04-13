@@ -14,6 +14,8 @@ using EM.Services.Providers;
 using EM.Entities.Helpers;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.Entities.Repositories.Infrastructure;
+using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.DataAccess;
 
 namespace EM.Tests
 {
@@ -82,6 +84,9 @@ namespace EM.Tests
         public IESPPTransactionsMoneyAmountRepository EsppTransactionsMoneyAmountRepository =>
             _container.GetInstance<IESPPTransactionsMoneyAmountRepository>();
         public INotificationRepository NotificationRepository => _container.GetInstance<INotificationRepository>();
+        public INotificationDal NotificationDal => _container.GetInstance<INotificationDal>();
+        public INotificationQualifierRepository NotificationQualifierRepository => _container.GetInstance<INotificationQualifierRepository>();
+        public INotificationQualifierDal NotificationQualifierDal => _container.GetInstance<INotificationQualifierDal>();
         public ISendgrid Sendgrid => _container.GetInstance<ISendgrid>();
         public ITokenStoreRepository TokenStoreRepository => _container.GetInstance<ITokenStoreRepository>();
         public IPartnerIntegrationRepository PartnerIntegrationRepository => _container.GetInstance<IPartnerIntegrationRepository>();
@@ -98,8 +103,11 @@ namespace EM.Tests
         public ExerciseEnumTranslator ExerciseEnumTranslator => _container.GetInstance<ExerciseEnumTranslator>();
         public FeatureCodeEnumTranslator FeatureCodeEnumTranslator => _container.GetInstance<FeatureCodeEnumTranslator>();
         public LongSharesEnumTranslator LongSharesEnumTranslator => _container.GetInstance<LongSharesEnumTranslator>();
+        public SecurityEnumTranslator SecurityEnumTranslator => _container.GetInstance<SecurityEnumTranslator>();
+        public NotificationEnumTranslator NotificationEnumTranslator => _container.GetInstance<NotificationEnumTranslator>();
         public TaxEnumTranslator TaxEnumTranslator => _container.GetInstance<TaxEnumTranslator>();
         public TransactionEnumTranslator TransactionEnumTranslator => _container.GetInstance<TransactionEnumTranslator>();
+        public WorkflowEnumTranslator WorkflowEnumTranslator => _container.GetInstance<WorkflowEnumTranslator>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -187,6 +195,9 @@ namespace EM.Tests
             container.Register<ICapControlsRepository, CapControlsRepository>(Lifestyle.Scoped);
             container.Register<ISeedCapitalRepository, SeedCapitalRepository>(Lifestyle.Scoped);
             container.Register<INotificationRepository, NotificationRepository>(Lifestyle.Scoped);
+            container.Register<INotificationDal, NotificationDal>(Lifestyle.Scoped);
+            container.Register<INotificationQualifierRepository, NotificationQualifierRepository>(Lifestyle.Scoped);
+            container.Register<INotificationQualifierDal, NotificationQualifierDal>(Lifestyle.Scoped);
             container.Register<ISendgrid, Sendgrid>(Lifestyle.Scoped);
             container.Register<ITokenStoreRepository, TokenStoreRepository>(Lifestyle.Scoped);
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
@@ -196,12 +207,16 @@ namespace EM.Tests
             container.Register<ExerciseEnumTranslator, ExerciseEnumTranslator>(Lifestyle.Scoped);
             container.Register<FeatureCodeEnumTranslator, FeatureCodeEnumTranslator>(Lifestyle.Scoped);
             container.Register<LongSharesEnumTranslator, LongSharesEnumTranslator>(Lifestyle.Scoped);
+            container.Register<SecurityEnumTranslator, SecurityEnumTranslator>(Lifestyle.Scoped);
+            container.Register<NotificationEnumTranslator, NotificationEnumTranslator>(Lifestyle.Scoped);
             container.Register<TaxEnumTranslator, TaxEnumTranslator>(Lifestyle.Scoped);
             container.Register<TransactionEnumTranslator, TransactionEnumTranslator>(Lifestyle.Scoped);
+            container.Register<WorkflowEnumTranslator, WorkflowEnumTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
             container.Register<ESPPEnumTranslator, ESPPEnumTranslator>(Lifestyle.Scoped);
+            container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));

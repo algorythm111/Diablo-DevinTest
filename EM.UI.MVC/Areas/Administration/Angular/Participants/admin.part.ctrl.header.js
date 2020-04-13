@@ -147,60 +147,100 @@
 
             var combinedParticipant = {};
             combinedParticipant = vm.participantService.equityHolder;
-            if (combinedParticipant.equityHolderCompanyInfo.isOver10PercentOwner) {
-                combinedParticipant.equityHolderCompanyInfo.ownershipPercent = 10.5;
-            } else {
-                combinedParticipant.equityHolderCompanyInfo.ownershipPercent = 0;
-            }
-            //combinedParticipant.equityHolderCompanyInfo.taxEntityID = matchTaxEntityId(combinedParticipant.equityHolderCompanyInfo.taxEntityID);
 
-            var promise = vm.participantService.updateParticipant(combinedParticipant);
-            promise.then(function result(resp) {
-                if (!resp.successful) {
-                    uiAlertsService.createErrorAlert(resp.errors[0]);
-                    return;
+            if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
+                var promise = vm.participantService.saveBrokerageInformation(combinedParticipant.participantAdvisor)
+                promise.then(function result(resp) {
+                    if (!resp.successful) {
+                        uiAlertsService.createErrorAlert(resp.errors[0]);
+                        return;
+                    }
+
+                    if (useTotango) {
+                        totango.track("Update Participant", totangoModules.participant);
+                        if (vm.participantService.equityHolder.participantAdvisor.id === 0) {
+                            totango.track("Processing New Brokerage Information", totangoModules.participant)
+                        }
+                        else {
+                            totango.track("Processing Update Brokerage Information", totangoModules.participant)
+                        }
+                    }
+
+                    if (vm.shouldExitAfterOperation) {
+                        if (hasNoId()) {
+                            window.location.href = './Index';
+                        } else {
+                            window.location.href = '../Index';
+                        }
+                    }
+                    if (vm.participantService.equityHolder.participantAdvisor.id == 0) {
+                        vm.participantService.equityHolder.participantAdvisor.id = resp.createdIds[0];
+                    }
+                    var alert = {};
+                    alert.type = "success";
+                    alert.message = "Update successful";
+                    uiAlertsService.addNewAlert(alert);
+                });
+             }
+            else
+            {
+                if (combinedParticipant.equityHolderCompanyInfo.isOver10PercentOwner) {
+                    combinedParticipant.equityHolderCompanyInfo.ownershipPercent = 10.5;
+                } else {
+                    combinedParticipant.equityHolderCompanyInfo.ownershipPercent = 0;
                 }
+                //combinedParticipant.equityHolderCompanyInfo.taxEntityID = matchTaxEntityId(combinedParticipant.equityHolderCompanyInfo.taxEntityID);
 
-                // totango tacking
-                if (useTotango) {
-                    totango.track("Update Participant", totangoModules.participant);
-                    if (vm.participantService.equityHolder.equityHolderCompanyInfo.status &&
+                var promise = vm.participantService.updateParticipant(combinedParticipant);
+                promise.then(function result(resp) {
+                    if (!resp.successful) {
+                        uiAlertsService.createErrorAlert(resp.errors[0]);
+                        return;
+                    }
+
+                    // totango tacking
+                    if (useTotango) {
+                        totango.track("Update Participant", totangoModules.participant);
+                        if (vm.participantService.equityHolder.equityHolderCompanyInfo.status &&
                             vm.participantService.equityHolder.equityHolderCompanyInfo.status.toUpperCase() === "TERMINATED" &&
                             vm.participantService.participantLoadedStatus.toUpperCase() === "ACTIVE") {
-                        totango.track("Processing Termination", totangoModules.participant);
+                            totango.track("Processing Termination", totangoModules.participant);
+                        }
                     }
-                }
 
-                if (vm.shouldExitAfterOperation) {
-                    if (hasNoId()) {
-                        window.location.href = './Index';
+                    if (vm.shouldExitAfterOperation) {
+                        if (hasNoId()) {
+                            window.location.href = './Index';
+                        } else {
+                            window.location.href = '../Index';
+                        }
+                    }
+                    var alert = {};
+                    alert.type = "success";
+                    alert.message = "Update successful";
+                    uiAlertsService.addNewAlert(alert);
+
+                    // the code below could be replaced by querying the participant data after saving
+                    var latestEquityHolderCompanyInfo = vm.participantService.equityHolder.equityHolderCompanyInfo;
+                    if (latestEquityHolderCompanyInfo.status === "Active") {
+                        vm.participantService.statusReportButtonLabel = "TERMINATION PREVIEW";
                     } else {
-                        window.location.href = '../Index';
+                        vm.participantService.statusReportButtonLabel = "CLOSING STATEMENT";
                     }
-                }
-                var alert = {};
-                alert.type = "success";
-                alert.message = "Update successful";
-                uiAlertsService.addNewAlert(alert);
 
-                // the code below could be replaced by querying the participant data after saving
-                var latestEquityHolderCompanyInfo = vm.participantService.equityHolder.equityHolderCompanyInfo;
-                if (latestEquityHolderCompanyInfo.status === "Active") {
-                    vm.participantService.statusReportButtonLabel = "TERMINATION PREVIEW";
-                } else {
-                    vm.participantService.statusReportButtonLabel = "CLOSING STATEMENT";
-                }
+                    vm.participantService.latestStatus = latestEquityHolderCompanyInfo.status;
+                    vm.participantService.latestStatusAsOf = new Date(latestEquityHolderCompanyInfo.statusAsOf);
 
-                vm.participantService.latestStatus = latestEquityHolderCompanyInfo.status;
-                vm.participantService.latestStatusAsOf = new Date(latestEquityHolderCompanyInfo.statusAsOf);
+                    // This takes care of the case that the participant was never terminated and now is terminated. The statusAsOf field should never be disabled.
+                    if (latestEquityHolderCompanyInfo.status === "Terminated") {
+                        vm.participantService.neverBeTerminated = false;
+                    }
+                    vm.participantService.isEmployee = vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Employee";
 
-                // This takes care of the case that the participant was never terminated and now is terminated. The statusAsOf field should never be disabled.
-                if (latestEquityHolderCompanyInfo.status === "Terminated") {
-                    vm.participantService.neverBeTerminated = false;
-                }
-                vm.participantService.isEmployee = vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Employee";
-
-            });
+                });
+            }
+           
+           
             promise.catch(function (err) {
                 uiAlertsService.createErrorAlert(err);                
             });

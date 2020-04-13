@@ -14,7 +14,10 @@
         $stateProvider.state('Profile', {
             url: '/Profile',
             templateUrl: '/EM/Areas/Administration/Angular/Grants/admin.grants.tmpl.profile.html',
-            controller: 'adminGrantsProfileController as ctrl'
+            controller: 'adminGrantsProfileController as ctrl',
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.GRANTS.PROFILE");
+            }
         });
 
         $stateProvider.state('Cancellations', {
@@ -117,13 +120,19 @@
         $stateProvider.state('RS', {
             url: '/RS',
             templateUrl: '/EM/Areas/Administration/Angular/Grants/admin.grants.tmpl.processRSEvents.html',
-            controller: 'adminGrantsProcessRSEventsController as ctrl'
+            controller: 'adminGrantsProcessRSEventsController as ctrl',
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.GRANTS.GRANTDETAILS.RSVIEWPROCESS');
+            }
         });
 
         $stateProvider.state('Performance', {
             url: '/Performance',
             templateUrl: '/EM/Areas/Administration/Angular/Grants/admin.grants.tmpl.processPerformanceEvents.html',
-            controller: 'adminGrantsProcessPerformanceEventsController as ctrl'
+            controller: 'adminGrantsProcessPerformanceEventsController as ctrl',
+            onEnter: function () {
+                currentContext.set('ADMINISTRATION.GRANTS.GRANTDETAILS.PROCESSPREFORMANCE');
+            }
         });
 
     }

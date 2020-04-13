@@ -203,6 +203,14 @@
                              
             }
 
+            vm.getCellTemplateValue = function (cellTemplate, field) {
+                return angular.isUndefined(cellTemplate)
+                    ? '<div class="ui-grid-cell-contents" ng-click="grid.appScope.onColClick(row, col, $event)">{{row.entity.' + field + '}}</div>'
+                    : cellTemplate.toLowerCase().indexOf('<div ') === 0
+                    ? cellTemplate = '<div ng-click="grid.appScope.onColClick(row, col, $event)" ' + cellTemplate.substring(5)
+                    : cellTemplate;
+            }
+
             // external parameter - default columns to show
             vm.columnDefs = this.columndefs;
 
@@ -294,11 +302,7 @@
                     vm.columnDefs
                         .filter(function (def) { return def.onClick; })
                         .forEach(function (def) {
-                            def.cellTemplate = angular.isUndefined(def.cellTemplate)
-                                ? '<div class="ui-grid-cell-contents" ng-click="grid.appScope.onColClick(row, col, $event)">{{row.entity.' + def.field + '}}</div>'
-                                : def.cellTemplate.toLowerCase().indexOf('<div ') === 0
-                                    ? def.cellTemplate = '<div ng-click="grid.appScope.onColClick(row, col, $event)" ' + def.cellTemplate.substring(5)
-                                    : def.cellTemplate;
+                            def.cellTemplate = vm.getCellTemplateValue(def.cellTemplate, def.field); 
                         });
                 }
 
@@ -1307,21 +1311,50 @@
                 var columnDefs = [];
                 var originalCols = vm.columnDefs;
                 var sessionCols = getFromLocalStorage("columnDefs");
-                if (sessionCols && sessionCols.length > 0) {
+                var isColsUnchanged = true;
+                if (sessionCols && sessionCols.length > 0 && sessionCols.length === originalCols.length) {
                     for (var i = 0; i < sessionCols.length; i++) {
+                        var foundCol = false;
                         var sessionColumn = sessionCols[i];
                         for (var j = 0; j < originalCols.length; j++) {
                             var col = originalCols[j];
-                            if (sessionColumn.displayName === col.displayName) {
+                            // Since values are now stored using browser local storage we need to add validation for any dev changes to column configuration.
+                            // Note: Visible config is left off intentionally because it will be user configured 
+                            // Note: headerCellClass is left off intentionally because it always gets overritten by default on line 479
+                            if (sessionColumn.displayName === col.displayName &&
+                                sessionColumn.field === col.field && 
+                                (sessionColumn.type === col.type || (sessionColumn.type === "string" && col.type === undefined)) &&
+                                (sessionColumn.sort === col.sort || (sessionColumn.sort !== undefined && col.sort !== undefined && sessionColumn.sort.direction === col.sort.direction)) && 
+                                (sessionColumn.filter === col.filter || (sessionColumn.filter !== undefined && col.filter !== undefined && sessionColumn.filter.type === col.filter.type)) && 
+                                sessionColumn.cellFilter === col.cellFilter && 
+                                sessionColumn.cellClass === col.cellClass && 
+                                (sessionColumn.cellTemplate === col.cellTemplate || (col.cellTemplate !== undefined && sessionColumn.cellTemplate === vm.getCellTemplateValue(col.cellTemplate, col.field))) &&
+                                sessionColumn.filterCellFiltered === col.filterCellFiltered &&
+                                sessionColumn.enableCellEdit === col.enableCellEdit &&
+                                (sessionColumn.enableColumnMenu === col.enableColumnMenu || (sessionColumn.enableColumnMenu === false && col.enableColumnMenu === undefined)) &&
+                                sessionColumn.width === col.width &&
+                                (sessionColumn.minWidth === col.minWidth || (sessionColumn.minWidth === 150 && col.minWidth === undefined) || (col.displayName.length > 15 && sessionColumn.minWidth == col.displayName.length * 9.5)) &&
+                                sessionColumn.maxWidth === col.maxWidth)
+                            {
                                 col.visible = sessionColumn.visible;
                                 columnDefs.push(col);
+                                foundCol = true;
                                 break;
-                            }
+                            } 
+                        }
+                        if (!foundCol) {
+                            isColsUnchanged = false;
+                            break;
                         }
                     }
                 } else {
                     columnDefs = vm.columnDefs;
                 }
+
+                if (!isColsUnchanged) {
+                    columnDefs = vm.columnDefs;
+                }
+
                 return columnDefs;
             }
 

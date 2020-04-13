@@ -405,6 +405,7 @@
     <Compile Include="DataGeneration\SecurityGenerator.cs" />
     <Compile Include="DataGeneration\VestingTemplateGenerator.cs" />
     <Compile Include="DataGeneration\WarrantGenerator.cs" />
+    <Compile Include="DomainServiceTests\PartnerAPIClientIntegrationTests.cs" />
     <Compile Include="EntityTests\EntityFrameworkTests.cs" />
     <Compile Include="ExtensionTests\ComparisonTests.cs" />
     <Compile Include="ExtensionTests\ConversionTests.cs" />
@@ -430,6 +431,7 @@
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
     <Compile Include="RepositoryTests\LongSharesRepositoryIntegrationTests.cs" />
     <Compile Include="RepositoryTests\LongSharesRepositoryUnitTests.cs" />
+    <Compile Include="RepositoryTests\NotificationQualifierRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\OrderRepositoryTests.cs" />
     <Compile Include="RepositoryTests\PartnerItegrationRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FeatureRepositoryTests.cs" />

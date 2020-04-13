@@ -55,8 +55,12 @@ namespace EM.Entities.Reports.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.FTPDOMAIN)
+                Property(e => e.SUPPRESSREPORTPARAMETERSONCSV)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+
+            Property(e => e.FTPDOMAIN)
                 .IsUnicode(false);
 
             

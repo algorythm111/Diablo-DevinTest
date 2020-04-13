@@ -59,12 +59,16 @@ namespace EM.DTO.Brokers
         public bool MarginInterestBasisTaxes { get; set; }
         public bool MarginInterestBasisFees { get; set; }
         public bool StopFixExpireLimitCancelOrdMsg { get; set; }
-        // FacilitationAccountNBR
+        public bool SupportMinPriceIncrementFlag { get; set; }
+        public decimal? MinPriceIncrement { get; set; }
+        public string MinPriceIncrementErrorMsg { get; set; }
+        public byte[] FacilitationAccountNbr { get; set; }
         public bool ProrateCommissionOnPartialFill { get; set; }
 
         public string ShareOrDollarAmountCode { get; set; }
 
         public Dictionary<bool, string> LimitPriceChange { get; set; }
         public List<CompanyBrokerFeesDTO> BrokerFees { get; set; }
+        public List<CompanyBrokerTierScheduleDTO> CompanyBrokerTierSchedules { get; set; }
     }
 }

@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Dictionary<string, string> GetPartnerDictionary(int partnerId);
         int? GetPartnerIdByUserId(int userId);
         bool HasPartnerRelationShip(int companyId, int partnerId);
-        bool TryGetNotificationPartnerId(int typetemplateid, out int? partnerId);
+        bool TryGetNotificationPartnerId(decimal typetemplateid, out Partner partner);
         bool ValidatePartnership(int userId, int companyId, out IList<string> errorMessages);
     }
 }

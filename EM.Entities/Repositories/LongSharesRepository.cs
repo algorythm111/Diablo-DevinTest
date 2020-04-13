@@ -12,6 +12,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
+using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Orders;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
@@ -47,7 +48,6 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepository;
         private readonly ITransactionRepository _transactionRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
-        private readonly IXignite _xignite;
         private readonly ExerciseEnumTranslator _exerciseEnumTranslator;
         private readonly FeatureCodeEnumTranslator _featureCodeEnumTranslator;
         private readonly TransactionEnumTranslator _transactionEnumTranslator;
@@ -56,6 +56,7 @@ namespace EM.Entities.Repositories
         private readonly ILongSharesLotUpdateManagerFactory _lsLotUpdateFactory;
         private readonly IESPPDispositionsRepository _esppDDRepo;
         private readonly IAwardRepository _awardRepo;
+        private readonly INotificationRepository _notificationRepository;
 
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
@@ -71,12 +72,13 @@ namespace EM.Entities.Repositories
         public LongSharesRepository(IOracleContext databaseContext, IBrokerRepository brokerRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IFeatureRepository featureRepository,
             ITransactionRepository transactionRepository, LongSharesEnumTranslator longSharesEnumTranslator,
-            IXignite xignite, AwardEnumTranslator awardEnumTranslator,
+            AwardEnumTranslator awardEnumTranslator,
             ExerciseEnumTranslator exerciseEnumTranslator, FeatureCodeEnumTranslator featureCodeEnumTranslator,
             TaxEnumTranslator taxEnumTranslator, TransactionEnumTranslator transactionEnumTranslator,
             IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac,
             IESPPDispositionsRepository esppDDRepo, IAwardRepository awardRepo,
-            ESPPEnumTranslator esppTrans) : base(databaseContext)
+            ESPPEnumTranslator esppTrans,
+            INotificationRepository notificationRepository) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -85,7 +87,6 @@ namespace EM.Entities.Repositories
             _featureRepository = featureRepository;
             _transactionRepository = transactionRepository;
             _lsEnumTranslator = longSharesEnumTranslator;
-            _xignite = xignite;
             _exerciseEnumTranslator = exerciseEnumTranslator;
             _featureCodeEnumTranslator = featureCodeEnumTranslator;
             _transactionEnumTranslator = transactionEnumTranslator;
@@ -94,6 +95,7 @@ namespace EM.Entities.Repositories
             _esppDDRepo = esppDDRepo;
             _awardRepo = awardRepo;
             _esppEnumTranslator = esppTrans;
+            _notificationRepository = notificationRepository;
         }
 
         /// <summary>
@@ -379,10 +381,12 @@ namespace EM.Entities.Repositories
                 #endregion
 
                 #region TransactionType TransferIntoPartnerAccount
+
+                List<(decimal companyId, decimal equityHolderId)> participantsInfo = new List<(decimal companyId, decimal equityHolderId)>();
+
                 // Create LOT record for Transfer Into Partner Account if lotId not specified
                 if (bo.LotId == null && transactionType == LSTransactionType.TransferIntoPartnerAccount) 
                 {
-
                     // Get Security ID
                     var sec = context.BS__EMS_SECURITIES.
                               Where(s => s.TICKERSYMBOL == bo.TickerSymbol && s.COMPANYID == companyId).
@@ -410,6 +414,10 @@ namespace EM.Entities.Repositories
                     LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject(lotId, bo.NumberOfShares);
                     lotsOutstandingShares.Add(lotOutstandingShares);
                     context.SaveChanges();
+
+                    // Add to participantInfo list for queue notification later
+                    participantsInfo.Add((companyId, equityHolderId));
+
                 }
                 //if lot already exists, then create transaction
                 else if (lsLot != null && transactionType == LSTransactionType.TransferIntoPartnerAccount)
@@ -419,6 +427,9 @@ namespace EM.Entities.Repositories
                     {
                         lsLot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
                         context.SaveChanges();
+
+                        // Add to participantInfo list for queue notification later
+                        participantsInfo.Add((lsLot.COMPANYID.Value, lsLot.EQUITYHOLDERID.Value));
                     }
 
                     EMS_LONG_SHARES_TRANSACTION newTrx = CreateTransactionObject(LSTransactionStatus.Completed, bo.NumberOfShares, lsLot.LOTID, bo.CostBasis, bo.TransactionDateTime, userId, DateTime.Now);
@@ -432,6 +443,12 @@ namespace EM.Entities.Repositories
                     LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject((int)lsLot.LOTID, sharesOutstanding);
                     lotsOutstandingShares.Add(lotOutstandingShares);
                     context.SaveChanges();
+                }
+
+                if (participantsInfo.Any())
+                {
+                    // Queue the list of lotIds for Shares Deposited Notifications
+                    _notificationRepository.QueueNotifications(participantsInfo, _partnerIntegrationRepository.GetPartnerByUserId(userId), NotificationTypeCode.SharesDeposited, false);
                 }
                 #endregion
 
@@ -680,12 +697,13 @@ namespace EM.Entities.Repositories
             // TODO add access validation
             // Check if caller, in this case partner role 564, has access to requested eqHolderId
             // to be handled in the follow up stories
+            var activeStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active).Trim().ToUpper();
 
             var projector = GetTrxProjector();
             var lotData = context.EMS_LONG_SHARES_LOTS
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(l => l.EQUITYHOLDERID == equityHolderId)
+                .Where(l => l.EQUITYHOLDERID == equityHolderId && l.STATUS != null && l.STATUS.Trim().ToUpper() == activeStatus)
                 .Select(x => new
                 {
                     lot = new LongShare()
@@ -725,9 +743,12 @@ namespace EM.Entities.Repositories
             var lotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
             var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
             var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
+            var withholdtocover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.WithholdToCover);
+            var settled = _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Settled);
 
             //Get all long shares lots with status of 'Created' for OptionExercise source only
             IQueryable<EMS_LONG_SHARES_LOT> entities = context.EMS_LONG_SHARES_LOTS
+                .Include(l => l.BS__EMS_STOCK_OPTION_EXERCISE)
                 .Where(n => n.STATUS == lotStatus
                          && n.ACQUISITIONSOURCE == lotSource
                          && !context.EMS_LONG_SHARES_EVENT_LOG.Any(l => l.LOTID == n.LOTID
@@ -738,8 +759,34 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
+                    // Skip/Delay shares deposit request for lot(s) created from exercise(s) 
+                    // that has a taxpayment method of 'WHTC', and exercise status of not 'S' (Settled).
+                    if (entity.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD == withholdtocover
+                    &&  entity.BS__EMS_STOCK_OPTION_EXERCISE.STATUS != settled)
+                    {
+                        continue;
+                    }
+
+                   // Check if the lot created from exercise has a taxpayment method of 'WHTC'
+                   if (entity.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD == withholdtocover
+                   &&  entity.BS__EMS_STOCK_OPTION_EXERCISE.STATUS == settled)
+                   {
+                        /* Re-Compute for net shares */
+                        var netshares = entity.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED
+                                      - entity.BS__EMS_STOCK_OPTION_EXERCISE.SHARESSWAPTOTAL
+                                      - entity.BS__EMS_STOCK_OPTION_EXERCISE.SHARESWHTOTAL;
+
+                        // Update the lot created from exercise with the latest netshares and marketprice
+                        entity.NUMBEROFSHARES = netshares;
+                        entity.COSTBASIS = entity.BS__EMS_STOCK_OPTION_EXERCISE.MARKETPRICE;
+                        entity.LASTMODUSERID = entity.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODUSERID;
+                        entity.LASTMODDATETIME = entity.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODDATETIME;
+                    }
+
                     // Queue Long Shares Lot Deposit Transaction
                     QueueLongSharesLots(entity, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit));
+
+                    // Set lot status to 'Queued'
                     entity.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Queued);
                     context.SaveChanges();
                 }
@@ -960,14 +1007,12 @@ namespace EM.Entities.Repositories
 
                 var brokerId = GetBrokerId(companyId);
                 CompanyBroker orderSettings = _orderRepository.GetBrokerSetupForOrders(companyId, brokerId);
-
-                string ticker = GetTickerSymbol(companyId);
-                double marketPrice = GetCurrentMarketPrice(ticker);
+                (double lastPrice, string ticker) = GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, brokerId);
 
                 return new GetLongSharesForSaleResult()
                 {
                     CompanyTicker = ticker,
-                    CurrentMarketPrice = marketPrice,
+                    CurrentMarketPrice = lastPrice,
                     LongShares = lots,
                     OrderSettings = orderSettings
                 };
@@ -1116,22 +1161,28 @@ namespace EM.Entities.Repositories
                 {
                     trx.EMPLOYEETRANSACTIONID,
                     trx.ESPP_PURCHASE.PURCHASEDATE,
-                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.DISCOUNTRATE,
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.QUALIFIED423PLAN,
                     trx.ESPP_PURCHASE_PERIOD.PERIODBEGINDATE,
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE,
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.GRANTDATEDEF,
-                    // Ordinary Income data
-                    trx.ESPP_PURCHASE.FMVONPURCHDATE,
-                    trx.PURCHASEPRICE,
                     EnrollmentDate = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
                         .Where(ee => ee.ENROLLMENTSTATUS == "Y" && ee.EQUITYHOLDERID == trx.EQUITYHOLDERID)
                         .Select(ee => ee.GRANTDATE)
                         .FirstOrDefault(),
+                    // Ordinary Income data
+                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.PRICEBASISCODE,
+                    trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.DISCOUNTRATE,
                     FmvAtGrant = trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_EMPLOYEE_ENROLLMENT
                         .Where(ee => ee.ENROLLMENTSTATUS == "Y" && ee.EQUITYHOLDERID == trx.EQUITYHOLDERID)
                         .Select(ee => ee.FMVATGRANT)
-                        .FirstOrDefault()
+                        .FirstOrDefault(),
+                    PurchaseDateFmv = trx.ESPP_PURCHASE_PERIOD.PURCHASEDATE.HasValue &&
+                        trx.ESPP_PURCHASE_PERIOD.PURCHASEDATE.Value <= DateTime.Now ?
+                            OracleFunctions.F_WRAP_GET_MARKET_PRICE(
+                            trx.ESPP_PURCHASE_PERIOD.PURCHASEDATE.Value,
+                            trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPPPLANID.Value,
+                            "PURCHASEDATE",
+                            1) : 0
                 });
 
             var grantQry = context.BS__EMS_STOCK_OPTION_EXERCISES
@@ -1278,8 +1329,7 @@ namespace EM.Entities.Repositories
                         FmvExercise = trx.GrantData?.MARKETPRICE,
                         GrantPrice = trx.GrantData?.GRANTPRICE,
                         GrantType = grantType,
-                        FmvOnPurchaseDate = trx.EsppData?.FMVONPURCHDATE,
-                        PurchasePrice = trx.EsppData?.PURCHASEPRICE,
+                        PurchaseDateFmv = trx.EsppData?.PurchaseDateFmv,
                         Qualified423Plan = trx.EsppData?.QUALIFIED423PLAN,
                         EsppGrantDefinition = esppGrantDef,
                         OfferingPeriodBeginDate = trx.EsppData?.OFFERINGBEGINDATE,
@@ -1287,7 +1337,8 @@ namespace EM.Entities.Repositories
                         EnrollmentDate = trx.EsppData?.EnrollmentDate,
                         FmvAtGrant = trx.EsppData?.FmvAtGrant,
                         PurchaseDate = trx.EsppData?.PURCHASEDATE,
-                        DiscountRate = trx.EsppData?.DISCOUNTRATE
+                        DiscountRate = trx.EsppData?.DISCOUNTRATE,
+                        PriceBasis = _esppEnumTranslator.TranslatePlanPurchasePriceBasis(trx.EsppData.PRICEBASISCODE)
                     };
                     ProcessLongShareSaleDispositions(saleInfo);
                 }
@@ -1378,19 +1429,17 @@ namespace EM.Entities.Repositories
 
         public ILotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto dto, int companyId, int equityHolderId)
         {
-            string ticker = GetTickerSymbol(companyId);
             int brokerId = GetBrokerId(companyId);
             string accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
-            return GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountNumber, brokerId);
+            return GetLotSaleReviewData(dto, companyId, equityHolderId, accountNumber, brokerId);
         }
 
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId, int userId, string webserviceHost)
         {
-            string ticker = GetTickerSymbol(companyId);
             int brokerId = GetBrokerId(companyId);
             EquityHolderAccountAndAdvisorId accountAndAdvisor = GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
 
-            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, ticker, accountAndAdvisor.AccountNumber, brokerId);
+            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, accountAndAdvisor.AccountNumber, brokerId);
             if (review == null)
             {
                 return new LotSaleSubmittedResult();
@@ -1442,7 +1491,7 @@ namespace EM.Entities.Repositories
                 brokerId,
                 fixBrokerId,
                 accountAndAdvisor.AdvisorId,
-                ticker,
+                review.CompanyTicker,
                 accountAndAdvisor.AccountNumber,
                 companyId,
                 equityHolderId,
@@ -1576,11 +1625,8 @@ namespace EM.Entities.Repositories
                 return errorResult;
             }
 
-            string tickerSymbol = lsSaleInfo.SaleRecords.First().EMS_ORDER.EMS_FIX_ORDER.TICKERSYMBOL;
-            double? currentMarketPrice = GetCurrentMarketPrice(tickerSymbol);
-
             var changeResult = _orderRepository.ChangeLimitOrder(
-                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice, currentMarketPrice);
+                webserviceHost, suid, dto.OrderId, companyId, equityHolderId, role, dto.NewLimitPrice);
             if (!changeResult.Success)
             {
                 var errMsg = $"Validation: {changeResult.ValidationError}, Fix code: {changeResult.FixErrorCode}, Fix error: {changeResult.FixErrorMessage}";
@@ -1667,15 +1713,20 @@ namespace EM.Entities.Repositories
             return coverResponse;
         }
 
-        public bool HasCashBalance(int companyId, int equityHolderId, int exerciseId)
+        public bool HasCashBalance(int companyId, int equityHolderId, params decimal[] exerciseIds)
         {
+            if (exerciseIds == null || !exerciseIds.Any())
+            {
+                return false;
+            }
+
             var ticker = GetTickerSymbol(companyId);
             var brokerId = GetBrokerId(companyId);
             var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
             var client = new PartnerAPIClient(partnerDictionary);
-            var totalCost = GetTotalFeesForExercise(companyId, exerciseId, equityHolderId);
+            var totalCost = GetTotalFeesForExercise(companyId, equityHolderId, exerciseIds);
 
             if (totalCost == null)
             {
@@ -2038,31 +2089,49 @@ namespace EM.Entities.Repositories
                    response.Securities.Sum(s => s.Quantity) >= totalRequestedShares;
         }
 
-        public virtual XIgnieCredentials GetXIgniteCredentials()
+        public virtual (double lastPrice, string ticker) GetCurrentMarketPriceTdaQuote(int companyId, int equityHolderId, int? brokerId = null)
         {
-            return this.context.Database
-                .SqlQuery<XIgnieCredentials>("SELECT USERNAME, PASSWORD FROM EMS_PRICE_FEED_CONFIG")
-                .FirstOrDefault();
-        }
-
-        public virtual double GetCurrentMarketPrice(string tickerSymbol)
-        {
-            var creds = this.GetXIgniteCredentials();
-            if (creds == null)
+            string ticker = GetTickerSymbol(companyId);
+            if (string.IsNullOrEmpty(ticker))
             {
-                return 0;
+                Log.Warn($"Failed to get TDA quote for companyid ${companyId}. Ticker is null");
+                return (0, null);
             }
+
+            // Get Partner Info
+            PartnerAPIClient partnerAPIClient = null;
+            var partner = GetPartner(companyId);
+            if (partner == null)
+            {
+                Log.Warn($"Failed to get TDA quote for companyid ${companyId}. Not a TDA partner");
+                return (0, ticker);
+            }
+
+            var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
+            if (partnerDictionary == null)
+            {
+                Log.Warn($"Failed to get TDA quote for companyid ${companyId}. TDA partner misconfiguration");
+                return (0, ticker);
+            }
+            partnerAPIClient = new PartnerAPIClient(partnerDictionary);
+
+            // get user account
+            int companyBrokerId = brokerId.GetValueOrDefault(GetBrokerId(companyId));
+            string accountNumber = GetAccountNumberAndAdvisorId(companyBrokerId, equityHolderId).AccountNumber;
             try
             {
-                DateTime date = DateTime.Now.Date;
-                var xResp = _xignite.GetPricesForTickerUsingV3(creds.USERNAME, creds.PASSWORD, tickerSymbol, date.AddDays(-1), date);
-                return xResp.HistoricalQuotes.Select(q => q.Close).FirstOrDefault();
+                var quotesTask = partnerAPIClient.GetTdaRealtimeQuote(accountNumber, ticker);
+                quotesTask.ConfigureAwait(false);
+                quotesTask.Wait();
+
+                double lastPrice = quotesTask.Result.Select(kvp => kvp.Value?.LastPrice).FirstOrDefault().GetValueOrDefault();
+                return (lastPrice, ticker);
             }
             catch (Exception ex)
             {
-                Log.Error($"Failed to get xIgnite price for ${tickerSymbol}", ex);
+                Log.Error($"Failed to get xIgnite price for ${ticker}", ex);
             }
-            return 0;
+            return (0, ticker);
         }
 
         /// <summary>
@@ -2568,12 +2637,12 @@ namespace EM.Entities.Repositories
                 lotDetails.grantNumber,
                 lotDetails.awardNumber);
 
-            if (lotDetails.brokerId.HasValue && lotDetails.equityHolderId.HasValue)
-            {
-                lotDetails.tdaaccount = this.GetAccountNumberAndAdvisorId(
-                    (int)lotDetails.brokerId.Value, lotDetails.equityHolderId.Value)
-                    .AccountNumber;
-            }
+            //if (lotDetails.brokerId.HasValue && lotDetails.equityHolderId.HasValue)
+            //{
+            //    lotDetails.tdaaccount = Convert.ToBase64String(Encoding.UTF8.GetBytes(this.GetAccountNumberAndAdvisorId(
+            //        (int)lotDetails.brokerId.Value, lotDetails.equityHolderId.Value)
+            //        .AccountNumber));
+            //}
 
             var sum = CategorizeLSTransactionShares(lotDetails.transactions.ToList());
             lotDetails.sharessold = sum.Sold;
@@ -2864,6 +2933,8 @@ namespace EM.Entities.Repositories
 
         private DepositConfResult ProcessDepositConfirmation(int userId, Deposit d)
         {
+            List<(decimal companyId, decimal equityHolderId)> participantsInfo = new List<(decimal companyId, decimal equityHolderId)>();
+
             var depositConfirmedResult = new DepositConfResult
             {
                 DepositID = d.DepositID,
@@ -2956,9 +3027,18 @@ namespace EM.Entities.Repositories
                                 // Check and update if the exercise status needs to be set to 'Settled'
                                 CheckUpdateExerciseStatus(lsLot.COMPANYID.ToInt(), lsLot.EXERCISEID.ToInt(), ExerciseStatus.Settled);
                             }
+
+                            // Add to participantInfo list for queue notification later
+                            participantsInfo.Add((lsLot.COMPANYID.Value, lsLot.EQUITYHOLDERID.Value));
                         }
                     }
                     context.SaveChanges();
+
+                    if (participantsInfo.Any())
+                    {
+                        // Queue the list of lotIds for Shares Deposited Notifications
+                        _notificationRepository.QueueNotifications(participantsInfo, _partnerIntegrationRepository.GetPartnerByUserId(userId), NotificationTypeCode.SharesDeposited, false);
+                    }
                 }
                 else
                 {
@@ -3055,7 +3135,7 @@ namespace EM.Entities.Repositories
                 depositReq.TickerSymbol = GetTickerSymbol((int)eventLog.EMS_LONG_SHARES_LOT.COMPANYID);
                 depositReq.NumberOfShares = eventLog.NUMBEROFSHARES;
                 depositReq.CostBasis = eventLog.COSTBASIS;
-                depositReq.DateAcquired = eventLog.DATEACQUIRED.Value;
+                depositReq.AcquisitionDate = eventLog.DATEACQUIRED.Value;
                 depositReq.ShareSource = eventLog.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE;
                 depositReq.TaxSource = eventLog.TAXSOURCE;
                 depositReq.PurchaseSource = eventLog.PURCHASESOURCE;
@@ -3445,7 +3525,6 @@ namespace EM.Entities.Repositories
             LotSaleRequestDto dto,
             int companyId,
             int equityHolderId,
-            string ticker,
             string accountNumber,
             int brokerId)
         {
@@ -3493,9 +3572,9 @@ namespace EM.Entities.Repositories
             OrderActionType orderActionType = _lsEnumTranslator.TranslateSaleOrderTypeToOrderAction(dto.orderType);
             decimal totalSharesToSell = lotSales.Sum(ls => ls.RequestedShares);
 
-            double marketPrice = GetCurrentMarketPrice(ticker);
+            (double lastPrice, string ticker) = GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, brokerId);
             string orderRequestValidation = _orderRepository.ValidateNewOrderRequest(
-                dto.limitPrice, orderActionType, companyId, brokerId, totalSharesToSell, marketPrice);
+                dto.limitPrice, orderActionType, companyId, brokerId, totalSharesToSell, lastPrice);
             if (!string.IsNullOrEmpty(orderRequestValidation))
             {
                 return new LotSaleReviewResult(orderRequestValidation);
@@ -3512,12 +3591,12 @@ namespace EM.Entities.Repositories
             }
 
             // get market price for a ticker
-            decimal? fees = this.GetLotSaleFees(totalSharesToSell, marketPrice, companyId);
+            decimal? fees = this.GetLotSaleFees(totalSharesToSell, lastPrice, companyId);
 
             return new LotSaleReviewResult
             {
                 CompanyTicker = ticker,
-                CurrentMarketPrice = marketPrice,
+                CurrentMarketPrice = lastPrice,
                 TotalFeesAndCommissions = fees,
                 LotsToReview = lotSales
                     .Select(l => new LongSharesSaleLot
@@ -4001,69 +4080,63 @@ namespace EM.Entities.Repositories
             return saleInfo;
         }
 
-        private decimal? GetTotalFeesForExercise(int companyId, int exerciseId, int equityHolderId)
+        public virtual ExerciseCostData[] GetExerciseCostData(int companyId, int equityHolderId, params decimal[] exerciseIds)
         {
-            try
-            {
-                var exercise = context.BS__EMS_STOCK_OPTION_EXERCISES
-                    .Where(ex => ex.EXERCISEID == exerciseId
-                              && ex.BS__EMS_OPTION_GRANT.COMPANYID == companyId
-                              && ex.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId)
-                    .Select(ex => new
-                    {
-                        TaxPaymentMethod = ex.TAXPAYMENTMETHOD,
-                        GrantPaymentMethod = ex.GRANTPRICEPAYMENTMETHOD,
-                        TotalGrantPrice = OracleFunctions.F_WRAP_PKG_EXER_EXERCISE_COST(ex.EXERCISEID),
-                        TotalTaxesDue = OracleFunctions.F_WRAP_EXER_TAX_AMOUNT(ex.EXERCISEID)
-                    })
-                    .FirstOrDefault();
-                if (exercise != null)
+            return context.BS__EMS_STOCK_OPTION_EXERCISES
+                .Where(ex => exerciseIds.Contains(ex.EXERCISEID)
+                    && ex.BS__EMS_OPTION_GRANT.COMPANYID == companyId
+                    && ex.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId)
+                .Select(ex => new ExerciseCostData
                 {
-                    string[] qualifiedGrantPaymentMethods = new string[]
-                    {
-                        _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.CashCheck),
-                        _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.FromAccount)
-                    };
+                    TaxPaymentMethod = ex.TAXPAYMENTMETHOD,
+                    GrantPaymentMethod = ex.GRANTPRICEPAYMENTMETHOD,
+                    TotalGrantPrice = OracleFunctions.F_WRAP_PKG_EXER_EXERCISE_COST(ex.EXERCISEID),
+                    TotalTaxesDue = OracleFunctions.F_WRAP_EXER_TAX_AMOUNT(ex.EXERCISEID)
+                })
+                .ToArray();
+        }
 
-                    string[] qualifiedTaxPaymentMethods = new string[]
-                    {
-                        _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.CashCheck),
-                        _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount)
-                    };
+        public virtual decimal? GetTotalFeesForExercise(int companyId, int equityHolderId, params decimal[] exerciseIds)
+        {
+            var exercises = GetExerciseCostData(companyId, equityHolderId, exerciseIds);
 
+            // all or nothing
+            if (exercises.Length != exerciseIds.Length) { return null; }
+
+            string[] qualifiedGrantPaymentMethods = new string[]
+            {
+                _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.CashCheck),
+                _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.FromAccount)
+            };
+
+            string[] qualifiedTaxPaymentMethods = new string[]
+            {
+                _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.CashCheck),
+                _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount)
+            };
+
+            var exerciseCosts = exercises
+                .Select(exercise =>
+                {
                     // TotalExerciseCost is computed as TotalGrantPrice + TotalTaxesDue (See EM.BusinessLogic\Transactions\OptionExercise.cs)
                     // TotalGrantPrice is the same as the ExerciseCost
-                    // The formula in the User Story 46742 for Total Cost = Exercise Cost + Taxes;                    
-                    // If both GrantPaymentMethod and TaxPaymentMethod is in ('CASH/CHECK', 'FROMACCOUNT')
-                    // then return the TotalCost = exercise.TotalGrantPrice + exercise.TotalTaxesDue
-                    if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod)
-                    && qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
+                    // The formula in the User Story 46742 for Total Cost = Exercise Cost + Taxes;
+                    // Exercise Cost and Taxes are only applicable if corresponding payment methods are Cash/check or FromAccount
+                    decimal? totalCost = null;
+                    if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod))
                     {
-                        return (exercise.TotalGrantPrice + exercise.TotalTaxesDue);
+                        totalCost = totalCost.HasValue ? totalCost + exercise.TotalGrantPrice.GetValueOrDefault() : exercise.TotalGrantPrice;
                     }
-                    // If GrantPaymentMethod is in ('CASH/CHECK', 'FROMACCOUNT'),
-                    // but the TaxPaymentMethod is not in ('CASH/CHECK', 'FROMACCOUNT')
-                    // Total Cost = exercise.TotalGrantPrice
-                    else if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod)
-                         && !qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
+                    if (qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
                     {
-                        return exercise.TotalGrantPrice;
+                        totalCost = totalCost.HasValue ? totalCost + exercise.TotalTaxesDue.GetValueOrDefault() : exercise.TotalTaxesDue;
                     }
-                    // If TaxPaymentMethod is in ('CASH/CHECK', 'FROMACCOUNT'),
-                    // but the GrantPaymentMethod is not in ('CASH/CHECK', 'FROMACCOUNT')
-                    // Total Cost = exercise.TotalTaxesDue
-                    else if (qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod)
-                         && !qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod))
-                    {
-                        return exercise.TotalTaxesDue;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Error("An error occurred when getting the exercise record.", ex);
-            }
-            return null;
+                    return totalCost;
+                })
+                .Where(c => c.HasValue)
+                .ToArray();
+
+            return exerciseCosts.Any() ? exerciseCosts.Sum() : null;
         }
 
         private void RecalculateAvailableShares(IEnumerable<LongSharesLot> lots)
@@ -4231,7 +4304,20 @@ namespace EM.Entities.Repositories
             switch (qualifiedLotSourceType)
             {
                 case "espp":
-                    totalIncome = CalculateEsppDispositionOrdinaryIncome(sale.FmvOnPurchaseDate, sale.PurchasePrice, sale.Transaction.SHARESFILLED, sale.Transaction.SALEPRICE, sale.FmvAtGrant, isQualifiedDisposition);
+                    decimal discountRate = sale.DiscountRate.GetValueOrDefault() / 100;
+                    decimal purchasePrice = GetEsppPurchasePrice(
+                        sale.FmvAtGrant.GetValueOrDefault(),
+                        sale.PurchaseDateFmv.GetValueOrDefault(),
+                        discountRate,
+                        sale.PriceBasis);
+                    totalIncome = CalculateEsppDispositionOrdinaryIncome(
+                        purchasePrice,
+                        sale.Transaction.SHARESFILLED.GetValueOrDefault(),
+                        sale.FmvAtGrant.GetValueOrDefault(),
+                        sale.PurchaseDateFmv.GetValueOrDefault(),
+                        sale.Transaction.SALEPRICE.GetValueOrDefault(),
+                        discountRate,
+                        isQualifiedDisposition);
                     var newEsppDD = new ESPPDisposition
                     {
                         Id = 0,
@@ -4253,12 +4339,12 @@ namespace EM.Entities.Repositories
                                 OrdinaryIncome = totalIncome,
                                 LotShares = sale.Transaction.SHARESFILLED,
                                 Qualified423Plan = sale.Qualified423Plan,
-                                PurchasePrice = sale.PurchasePrice,
-                                PurchaseDateFMV = sale.FmvOnPurchaseDate,
+                                PurchasePrice = purchasePrice,
+                                PurchaseDateFMV = sale.PurchaseDateFmv,
                                 GrantDateFMV = sale.FmvAtGrant,
                                 EnrollmentGrantDate = sale.EnrollmentDate,
                                 PurchaseDate = sale.PurchaseDate.Value,
-                                DiscountRate = sale.DiscountRate                                
+                                DiscountRate = sale.DiscountRate
                             }
                         },
                         TotalLotShares = sale.Transaction.SHARESFILLED.GetValueOrDefault(),
@@ -4300,24 +4386,50 @@ namespace EM.Entities.Repositories
             }
         }
 
+        public virtual decimal GetEsppPurchasePrice(decimal fmvAtGrant, decimal purchaseDateFmv, decimal discountRate, ESPPPurchasePriceBasis priceBasis)
+        {
+            decimal purchasePrice = 0;
+            switch (priceBasis)
+            {
+                case ESPPPurchasePriceBasis.LowerOfGrantDateFMVorPurchaseDateFMV:
+                    purchasePrice = Math.Min(fmvAtGrant, purchaseDateFmv) * (1 - discountRate);
+                    break;
+                case ESPPPurchasePriceBasis.PurchaseDateFMV:
+                    purchasePrice = purchaseDateFmv * (1 - discountRate);
+                    break;
+                case ESPPPurchasePriceBasis.BeginningOfOfferingPeriodFMV:
+                    purchasePrice = fmvAtGrant * (1 - discountRate);
+                    break;
+            }
+            return purchasePrice;
+        }
+
         /// <summary>
-        /// (market price on purchase date - actual price paid) * shares sold
+        /// Calculate ordinary income for ESPP disposition
         /// </summary>
         /// <param name="mktPriceOnPurchaseDate"></param>
         /// <param name="purchasePrice"></param>
         /// <param name="sharesSold"></param>
         /// <returns></returns>
-        public virtual decimal CalculateEsppDispositionOrdinaryIncome(decimal? mktPriceOnPurchaseDate, decimal? purchasePrice, decimal? sharesSold, decimal? salePrice, decimal? fmvAtGrant, bool isQualifiedDisposition)
+        public virtual decimal CalculateEsppDispositionOrdinaryIncome(
+            decimal purchasePrice,
+            decimal sharesSold,
+            decimal grantDateFmv,
+            decimal purchaseDateFmv,
+            decimal salePrice,
+            decimal discountRate,
+            bool isQualifiedDisposition)
         {
             decimal income;
             if (isQualifiedDisposition)
             {
-                income = Math.Min(((fmvAtGrant.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()),
-                                  ((salePrice.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()));
+                income = Math.Min(
+                    grantDateFmv * (1-discountRate) * sharesSold,
+                    (salePrice - purchasePrice) * sharesSold);
             }
             else
             {
-                income = (mktPriceOnPurchaseDate.GetValueOrDefault() - purchasePrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault();
+                income = (purchaseDateFmv - purchasePrice) * sharesSold;
             }
 
             return Math.Max(0, income);
@@ -4403,14 +4515,14 @@ namespace EM.Entities.Repositories
             public decimal? GrantPrice { get; set; }
 
             public string Qualified423Plan { get; set; }
-            public decimal? FmvOnPurchaseDate { get; set; }
-            public decimal? PurchasePrice { get; set; }
             public DateTime? PurchasePeriodBeginDate { get; set; }
             public DateTime? OfferingPeriodBeginDate { get; set; }
             public DateTime? EnrollmentDate { get; set; }
             public decimal? FmvAtGrant { get; set; }
+            public decimal? PurchaseDateFmv { get; set; }
             public DateTime? PurchaseDate { get; set; }
             public decimal? DiscountRate { get; set; }
+            public ESPPPurchasePriceBasis PriceBasis { get; set; }
             public ESPPPlanGrantDateDefinition? EsppGrantDefinition { get; set; }
 
             public bool IsQualified423Plan()
@@ -4426,5 +4538,13 @@ namespace EM.Entities.Repositories
             Cancel,
             CancelPending
         }
+    }
+
+    public class ExerciseCostData
+    {
+        public string TaxPaymentMethod { get; set; }
+        public string GrantPaymentMethod { get; set; }
+        public decimal? TotalGrantPrice { get; set; }
+        public decimal? TotalTaxesDue { get; set; }
     }
 }

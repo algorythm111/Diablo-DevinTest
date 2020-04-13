@@ -115,7 +115,7 @@ namespace EM.Tests.RepositoryTests
         {
             int companyId = 106371;
             bool hasSeedCapitalSetup = true;
-            var companyOptions = CompanyRepository.GetCompanyOptions(companyId, hasSeedCapitalSetup);
+            var companyOptions = CompanyRepository.GetCompanyOptions(companyId, hasSeedCapitalSetup,null);
 
             Assert.Equal(106371, 106371);
             Assert.False(companyOptions.HasSeedCapital);

@@ -30,9 +30,11 @@ namespace EM.BusinessLogic.Transactions
         public string ExerciseStatusString { get; set; } // To get the string value from DB 
         public ExerciseStatus? ExerciseStatus { get; set; } // Enum conversion for the ExerciseStatuString
         public string ClientSequenceNumber { get; set; }
+        public decimal? TransactionReferenceId { get; set; }
         public DateTime? EventDate { get; set; }
         public decimal? EventShares { get; set; }
         public bool IsEvent { get; set; }
         public decimal GrantId { get; set; }
+        public bool HasLongSharesLots { get; set; }
     }
 }

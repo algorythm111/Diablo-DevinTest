@@ -33,6 +33,12 @@
             return vm.validationContext.taxItemDetailForm;
         }
 
+        vm.updateTypeBasedOnSelection = function () {
+            if (vm.taxItem.isFICAMedicare && vm.newTaxItemRate.rateOrAmountCode === "Amount") {
+                vm.newTaxItemRate.rateOrAmountCode = "Rate";
+            }
+        }
+
         vm.updateDropdownsBasedOnSelection = function() {
             var currentCountry = vm.taxItem.country;
             var currentState = vm.taxItem.stateOrProvince;
@@ -119,6 +125,7 @@
                 vm.taxItem.brokerJurisdictionDesc = GetBrokerJurisdiction(vm.taxItem.brokerJurisdictionId);
                 vm.taxItemRateGridOptions.data = result.data.taxItemRates;
                 vm.getOptions();
+                updateFicaMedicare();
             });
             getTaxItemDetailsPromise.finally(function () {
                 vm.utilitiesMainService.isInitialized.intialized = true;
@@ -150,6 +157,7 @@
                     vm.taxItem.taxItemRates.push(vm.newTaxItemRate);
                     vm.newTaxItemRate = {};
                     $scope.newTaxRateForm.$setPristine();
+                    updateFicaMedicare();
                 }
             } else {
                 uiAlertsService.clearAlerts();
@@ -178,6 +186,7 @@
                             i++;
                         });
                     });
+                    updateFicaMedicare();
                 });
         }
 
@@ -361,6 +370,12 @@
                     break;
             }
             return brokerJurisdictionId;
+        }
+
+        function updateFicaMedicare() {
+            vm.ficaMedicareDisabled = !vm.taxItem.isFICAMedicare && vm.taxItem.taxItemRates.some(function (rate) {
+                return rate.rateOrAmountCode === "Amount";
+            });
         }
     }
 })();

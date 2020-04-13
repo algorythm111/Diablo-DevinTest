@@ -1,23 +1,23 @@
-﻿using System;
+﻿using AutoMapper;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Users.Enums;
+using EM.DTO;
+using EM.DTO.Common;
+using EM.DTO.Securities;
+using EM.Entities.Results;
+using EM.Services.Attributes;
+using EM.Services.Helpers;
+using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Security.Principal;
 using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
-using AutoMapper;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO;
-using EM.DTO.Securities;
-using EM.Services.Attributes;
-using EM.Services.Helpers;
-using EM.BusinessLogic.Securities;
-using EM.DTO.Common;
-using EM.Entities.Results;
-using Newtonsoft.Json;
 
 namespace EM.Services.Controllers
 {
@@ -29,13 +29,15 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ISecuritiesRepository _securitiesRepository;
+        private readonly IUserRepository _userRepository;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public SecuritiesController(ISecuritiesRepository securitiesRepository)
+        public SecuritiesController(ISecuritiesRepository securitiesRepository, IUserRepository userRepository)
         {
             _securitiesRepository = securitiesRepository;
+            _userRepository = userRepository;
         }
 
 
@@ -558,16 +560,26 @@ namespace EM.Services.Controllers
         /// <param name="tickerSymbol"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
-        /// <response code="500">Errors getting Prior date FMV from ticker symbol.</response>
+        /// <response code="500">Errors getting common stock last close price for ticker symbol.</response>
+        /// <response code="404">Common stock last close price for ticker symbol not found.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         [HttpGet]
-        [Route("priorDateFMV")]
-        [ResponseType(typeof(SecurityPriorDateFmvDTO))]
-        public HttpResponseMessage GetPriorDayFMVByTickerSymbol(string tickerSymbol)
+        [Route("commonStockLastClosePrice")]
+        [ResponseType(typeof(decimal?))]
+        public HttpResponseMessage GetCommonStockLastClosePriceByTickerSymbol(string tickerSymbol)
         {
-            SecurityPriorDateFmv priorDateFmvData = _securitiesRepository.GetPriorDateFMV(tickerSymbol);
-            SecurityPriorDateFmvDTO securityPriorDateFmvDTO = Mapper.Map<SecurityPriorDateFmvDTO>(priorDateFmvData);
-            var response = Request.CreateResponse(HttpStatusCode.OK, securityPriorDateFmvDTO);
+            //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
+            var result = _userRepository.GetCompanyAccess(SessionVars.UserID, SessionVars.RoleID, tickerSymbol, out int companyid);
+            if (result == CompanyAccessResult.Forbidden) return Request.CreateResponse(HttpStatusCode.Forbidden);
+            if (result == CompanyAccessResult.NotFound)
+            {
+                Log.Warn($"Ticker symbol not found (Ticker Symbol: {tickerSymbol ?? "null"}).");
+                return Request.CreateResponse(HttpStatusCode.NotFound);
+            }
+
+            var price = _securitiesRepository.GetCommonStockLastClosePrice(companyid);
+            if (!price.HasValue) return Request.CreateResponse(HttpStatusCode.NotFound);
+            var response = Request.CreateResponse(HttpStatusCode.OK, price);
             return response;
         }
     }

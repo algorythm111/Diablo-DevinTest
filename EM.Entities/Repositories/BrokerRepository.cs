@@ -1,7 +1,9 @@
 ﻿using EM.BusinessLogic.Brokers;
+using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Brokers;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
@@ -9,6 +11,8 @@ using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Data;
+using System.Data.Entity;
 
 namespace EM.Entities.Repositories
 {
@@ -26,9 +30,9 @@ namespace EM.Entities.Repositories
             return QueryBrokers();
         }
 
-        public List<CompanyBrokerSettings> GetAvailableBrokerSettings(int companyId)
+        public List<CompanyBrokerSettings> GetAvailableBrokerSettings(int companyId, int? brokerId)
         {
-            return QueryCompanyBrokers(null, companyId);
+            return QueryCompanyBrokers(brokerId, companyId);
         }
 
         public Advisor GetAdvisorById(int advisorId)
@@ -220,6 +224,11 @@ namespace EM.Entities.Repositories
       
         private List<CompanyBrokerSettings> QueryCompanyBrokers(int? brokerId = null, int? companyId = null)
         {
+            //setup translator 
+            var translator = new TierScheduleTypeEnumTranslator();
+            string commisssionTierTypeString = translator.TranslateTierScheduleType(TierScheduleType.Commission);
+            EMS_TIER_SCHEDULE_TYPE tierType = context.EMS_TIER_SCHEDULE_TYPES.Where(t => t.TIERTYPECODE == commisssionTierTypeString).FirstOrDefault();
+
             var predicate = PredicateBuilder.True<EMS_COMPANY_BROKER>();
             if (brokerId.HasValue) predicate = predicate.And(x => x.BROKERID == brokerId.Value);
             if (companyId.HasValue) predicate = predicate.And(x => x.COMPANYID == companyId.Value);
@@ -235,6 +244,8 @@ namespace EM.Entities.Repositories
                 DWACRequestTiming = b.DWACREQUESTTIMING,
                 MaxValueAllowedForFix = b.MAXVALUEFIXTRANSACTION,
                 ShareOrDollarAmountCode = b.SHAREORDOLLARAMOUNTCODE,
+                CommissionBasis = b.COMMISSIONBASIS,
+                ProrateCommissionOnPartialFill = b.PRORATECOMMISSIONONPARTIALFILL,
                 MinimumCommissionAmount = b.MINIMUMCOMMISSIONAMOUNT,
                 MaximumCommissionAmount = b.MAXIMUMCOMMISSIONAMOUNT,
                 CalculateSECSection31Fee = b.SECFEEFLAG,
@@ -248,8 +259,14 @@ namespace EM.Entities.Repositories
 
                 ChgMarginInterestSale = b.CHGMARGININTERESTSALEFLAG,
                 ChgMarginInterestNonSale = b.CHGMARGININTERESTNONSALEFLAG,
-                //LimitPriceChange = b.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.
+
+                SupportMinPriceIncrementFlag = b.SUPPORTMINPRICEINCREMENTFLAG,
+                MinPriceIncrement = b.MINPRICEINCREMENT,
+                MinPriceIncrementErrorMsg = b.MINPRICEINCREMENTERRORMSG,
+                FacilitationAccountNbr = b.FACILITATIONACCOUNTNBR,
                 StopFixExpireLimitCancelOrdMsg = b.STOPFIXEXPIRELIMITCANCELORDMSG,
+
+                //LimitPriceChange = b.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.
                 NonSection16DefaultBroker = b.EMS_COMP_BROKER_REL_SETTING.Where(rs => rs.BROKERPARTICIPANTGROUPID == 1).Max(rs => rs.DEFAULTBROKER),
                 NonSection16DedicatedFixBroker = b.EMS_COMP_BROKER_REL_SETTING.Where(rs => rs.BROKERPARTICIPANTGROUPID == 1).Max(rs => rs.FIXTRANSACTIONBROKER),
                 NonSection16FAFacilitatesSDS = b.EMS_COMP_BROKER_REL_SETTING.Where(rs => rs.BROKERPARTICIPANTGROUPID == 1).Max(rs => rs.FAFACILITATESSDSEXERCISE),
@@ -280,6 +297,8 @@ namespace EM.Entities.Repositories
                     DWACRequestTiming = entity.DWACRequestTiming.ToDecimal(),
                     MaxValueFixTransaction = entity.MaxValueAllowedForFix,
                     ShareOrDollarAmountCode = entity.ShareOrDollarAmountCode,
+                    CommissionBasis = entity.CommissionBasis,
+                    ProrateCommissionOnPartialFill = (entity.ProrateCommissionOnPartialFill == "N")? false : true,
                     MinimumCommissionAmount = entity.MinimumCommissionAmount,
                     MaximumCommissionAmount = entity.MaximumCommissionAmount ?? 0,
                     CalculateSECSection31Fee = entity.CalculateSECSection31Fee == "Y",
@@ -289,13 +308,17 @@ namespace EM.Entities.Repositories
                     GTCDaysToExpire = entity.GTCDaysToExpire.ToInt(),
                     StopFixExpireLimitCancelOrdMsg = entity.StopFixExpireLimitCancelOrdMsg == "Y",
 
+                    SupportMinPriceIncrementFlag = entity.SupportMinPriceIncrementFlag == "Y",
+                    MinPriceIncrement = entity.MinPriceIncrement,
+                    MinPriceIncrementErrorMsg = entity.MinPriceIncrementErrorMsg,
+                    FacilitationAccountNbr = entity.FacilitationAccountNbr,
+
                     SupportFixSellAll = entity.SupportFixSellAll == "Y",
                     SupportFixSellRemaining = entity.SupportFixSellRemaining == "Y",
                     SupportFixSellToCover = entity.SupportFixSellToCover == "Y",
 
                     ChgMarginInterestSale = entity.ChgMarginInterestSale == "Y",
                     ChgMarginInterestNonSale = entity.ChgMarginInterestNonSale == "Y",
-                    //
                     NonSection16DefaultBroker = entity.NonSection16DefaultBroker == "Y",
                     NonSection16DedicatedFixBroker = entity.NonSection16DedicatedFixBroker == "Y",
                     NonSection16FAFacilitatesSDS = entity.NonSection16FAFacilitatesSDS == "Y",
@@ -310,14 +333,78 @@ namespace EM.Entities.Repositories
                     Section16BrokerSDS = entity.Section16BrokerSDS == "Y",
                     Section16BrokerNonSDS = entity.Section16BrokerNonSDS == "Y",
 
-
-                    //
                     LimitPriceChange = GetLimitPriceChange(entity.Id.ToInt()),
-                    BrokerFees = GetTransactionFees(entity.Id.ToDecimal())
+                    BrokerFees = GetTransactionFees(entity.Id.ToDecimal()),
+                    CompanyBrokerTierSchedules = GetCompanyBrokerTierSchedules(entity.Id.ToInt(), tierType.TIERTYPEID.ToInt())
                 };
                 brokers.Add(broker);
             }
             return brokers;
+        }
+
+        private List<CompanyBrokerTierSchedule> GetCompanyBrokerTierSchedules(int companyBrokerId, int tierTypeId)
+        {
+            //DEVNOTE: Logic translated from pkg_ems_broker.get_broker_tier_schedule into diablo
+            EMS_COMPANY_BROKER_TIER companyBrokerTier = context.EMS_COMPANY_BROKER_TIERS
+                .Where(c => c.COMPANYBROKERID == companyBrokerId && c.TIERTYPEID == tierTypeId).FirstOrDefault();
+
+            List<CompanyBrokerTierSchedule> tierSchedulesToReturn = new List<CompanyBrokerTierSchedule>();
+
+            if (companyBrokerTier != null)
+            {
+                List<EMS_TIER_SCHEDULE> tierSchedules = context.EMS_TIER_SCHEDULES
+                    .Where(c => c.TIERSCHEDULEID == companyBrokerTier.TIERSCHEDULEID).ToList();
+
+                for (int i = 0; i < tierSchedules.Count() - 1; i++)
+                {
+
+                    if (i != tierSchedules.Count() - 2)
+                    {
+                        var tierToAdd = new CompanyBrokerTierSchedule
+                        {
+                            CompanyBrokerId = companyBrokerId,
+                            Cost = tierSchedules[i].COST,
+                            TierLBound = tierSchedules[i].TIERLBOUND,
+                            TierScheduleId = (int)tierSchedules[i].TIERSCHEDULEID,
+                            TierTypeId = (int)companyBrokerTier.TIERTYPEID,
+                            TierUBound = Decimal.Subtract(tierSchedules[i + 1].TIERLBOUND, GetBrokerTierIncrementCounter(companyBrokerTier.COMPANYBROKERID))
+                        };
+                        tierSchedulesToReturn.Add(tierToAdd);
+                    }
+                    else
+                    {
+                        var lastTier = new CompanyBrokerTierSchedule
+                        {
+                            CompanyBrokerId = companyBrokerId,
+                            Cost = tierSchedules[i].COST,
+                            TierLBound = tierSchedules[i].TIERLBOUND,
+                            TierScheduleId = (int)tierSchedules[i].TIERSCHEDULEID,
+                            TierTypeId = (int)companyBrokerTier.TIERTYPEID,
+                            TierUBound = tierSchedules[i + 1].TIERLBOUND
+                        };
+                        tierSchedulesToReturn.Add(lastTier);
+                    }
+                }
+            }
+            return tierSchedulesToReturn;
+        }
+
+        private decimal GetBrokerTierIncrementCounter(decimal companyBrokerId)
+        {
+            //setup translator 
+            ExerciseEnumTranslator translator = new ExerciseEnumTranslator();
+
+            //DEVNOTE: Logic translated from pkg_ems_broker.get_broker_tier_incr_counter into diablo
+            //For percentage
+            decimal incrCounter = (decimal)0.01;
+            string commissionBasisPerShareString = translator.TranslateCommissionBasis(CommissionBasis.PerShare);
+            var companyBroker = context.EMS_COMPANY_BROKERS.FirstOrDefault(c => c.COMPANYBROKERID == companyBrokerId);
+            if(companyBroker.COMMISSIONBASIS == commissionBasisPerShareString)
+            {
+                //for shares
+                return 1; 
+            }
+            return incrCounter;
         }
 
         private List<CompanyBrokerFees> GetTransactionFees(decimal? companyBrokerId = null)

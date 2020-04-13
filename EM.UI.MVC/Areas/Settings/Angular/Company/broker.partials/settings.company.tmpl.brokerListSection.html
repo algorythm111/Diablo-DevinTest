@@ -17,6 +17,7 @@
 
                             <select name="brokerSelected" id="brokerSelected" class="input-sm form-control short-select"
                                     ng-model="ctrl.selectedBroker"
+                                    ng-disabled="headerCtrl.isNewAdvisorRole()"
                                     ng-options="item.id as item.value for item in ctrl.companySvc.options.possiblebrokers | orderBy:'value'">
                                 <option value=""></option>
                             </select>
@@ -29,9 +30,9 @@
         </div>
         <div class="col-sm-4 col-md-offset-4">
             <span class="pull-right" ng-if="ctrl.safeForReadOnly">
-                <button type="button" ng-click="ctrl.companySvc.removeSelectedBrokers()" class="btn btn-default active">Remove selected</button> &nbsp;
-                <button ng-show="!ctrl.showBrokerTable" type="button" ng-click="ctrl.addNewBrokerTable()" class="btn btn-primary">Add broker</button>
-                <button ng-show="ctrl.showBrokerTable" type="button" ng-click="ctrl.closeBrokerTable()" class="btn btn-primary">Cancel</button>
+                <button type="button" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-click="ctrl.companySvc.removeSelectedBrokers()" class="btn btn-default active">Remove selected</button> &nbsp;
+                <button ng-show="!ctrl.showBrokerTable" ng-disabled="headerCtrl.isNewAdvisorRole()" type="button" ng-click="ctrl.addNewBrokerTable()" class="btn btn-primary">Add broker</button>
+                <button ng-show="ctrl.showBrokerTable"  ng-disabled="headerCtrl.isNewAdvisorRole()" type="button" ng-click="ctrl.closeBrokerTable()" class="btn btn-primary">Cancel</button>
             </span>
         </div>
     </div>
@@ -56,7 +57,7 @@
                     <tr>
                         <td rowspan="2" class="vertical-align-middle">
                             <div class="checkbox checkbox-primary">
-                                <input type="checkbox" name="brokerId" id="delete-{{broker.brokerId}}" ng-model="broker.toDelete"/>
+                                <input type="checkbox"  ng-disabled="headerCtrl.isNewAdvisorRole()" name="brokerId" id="delete-{{broker.brokerId}}" ng-model="broker.toDelete"/>
                                 <label class="control-label" for="delete-{{broker.brokerId}}"></label>
                             </div>
                         </td>
@@ -64,25 +65,25 @@
                         <td>Non-Section 16</td>
                         <td>
                             <div class="checkbox checkbox-primary">
-                                <input type="checkbox" ng-change="ctrl.companySvc.updateDefaultBrokerSelection(broker.brokerId, broker.nonSection16DefaultBroker, 'nonSection16DefaultBroker')" name="dbns-defaultNon16" id="dbns-{{broker.brokerId}}" ng-model="broker.nonSection16DefaultBroker" ng-checked="{{broker.nonSection16DefaultBroker}}" />
+                                <input type="checkbox"  ng-disabled="headerCtrl.isNewAdvisorRole()" ng-change="ctrl.companySvc.updateDefaultBrokerSelection(broker.brokerId, broker.nonSection16DefaultBroker, 'nonSection16DefaultBroker')" name="dbns-defaultNon16" id="dbns-{{broker.brokerId}}" ng-model="broker.nonSection16DefaultBroker" ng-checked="{{broker.nonSection16DefaultBroker}}" />
                                 <label class="control-label" for="dbns-{{broker.brokerId}}">&nbsp;</label>
                             </div>
                         </td>
                         <td>
                             <div class="checkbox checkbox-primary">
-                                <input ng-disabled="ctrl.companySvc.company.dedicatedFixBrokerId != 0" type="checkbox" ng-change="ctrl.companySvc.updateDefaultBrokerSelection(broker.brokerId, broker.nonSection16DedicatedFixBroker, 'nonSection16DedicatedFixBroker')" name="fbns-fixNon16" id="fbns-{{broker.id}}" ng-model="broker.nonSection16DedicatedFixBroker" ng-checked="{{broker.nonSection16DedicatedFixBroker}}"/>
+                                <input ng-disabled="ctrl.companySvc.company.dedicatedFixBrokerId != 0 || headerCtrl.isNewAdvisorRole()" type="checkbox" ng-change="ctrl.companySvc.updateDefaultBrokerSelection(broker.brokerId, broker.nonSection16DedicatedFixBroker, 'nonSection16DedicatedFixBroker')" name="fbns-fixNon16" id="fbns-{{broker.id}}" ng-model="broker.nonSection16DedicatedFixBroker" ng-checked="{{broker.nonSection16DedicatedFixBroker}}"/>
                                 <label class="control-label" for="fbns-{{broker.id}}">&nbsp;</label>
                             </div>
                         </td>
                         <td>
                             <div class="checkbox checkbox-primary">
-                                <input type="checkbox" name="nsfasds-{{broker.brokerId}}" id="nsfasds-{{broker.brokerId}}" ng-model="broker.nonSection16FAFacilitatesSDS" ng-checked="{{broker.nonSection16FAFacilitatesSDS}}" />
+                                <input type="checkbox" name="nsfasds-{{broker.brokerId}}" id="nsfasds-{{broker.brokerId}}" ng-model="broker.nonSection16FAFacilitatesSDS" ng-checked="{{broker.nonSection16FAFacilitatesSDS}}" ng-disabled="headerCtrl.isNewAdvisorRole()" />
                                 <label class="control-label" for="nsfasds-{{broker.brokerId}}">&nbsp;</label>
                             </div>
                         </td>
                         <td>
                             <div class="checkbox checkbox-primary">
-                                <input type="checkbox" name="nsfanonsds-{{broker.brokerId}}" id="nsfanonsds-{{broker.brokerId}}" ng-model="broker.nonSection16FAFacilitatesNonSDS" ng-checked="{{broker.nonSection16FAFacilitatesNonSDS}}" />
+                                <input type="checkbox" name="nsfanonsds-{{broker.brokerId}}" id="nsfanonsds-{{broker.brokerId}}" ng-model="broker.nonSection16FAFacilitatesNonSDS" ng-checked="{{broker.nonSection16FAFacilitatesNonSDS}}" ng-disabled="headerCtrl.isNewAdvisorRole()"/>
                                 <label class="control-label" for="nsfanonsds-{{broker.brokerId}}">&nbsp;</label>
                             </div>
                         </td>
@@ -101,25 +102,25 @@
                         <td>Section 16</td>
                         <td>
                             <div class="checkbox checkbox-primary">
-                                <input type="checkbox" ng-change="ctrl.companySvc.updateDefaultBrokerSelection(broker.brokerId, broker.section16DefaultBroker,'section16DefaultBroker')" name="dbs-default16" id="dbs-{{broker.brokerId}}" ng-model="broker.section16DefaultBroker" ng-checked="{{broker.section16DefaultBroker}}" />
+                                <input type="checkbox" ng-change="ctrl.companySvc.updateDefaultBrokerSelection(broker.brokerId, broker.section16DefaultBroker,'section16DefaultBroker')" name="dbs-default16" id="dbs-{{broker.brokerId}}" ng-model="broker.section16DefaultBroker" ng-checked="{{broker.section16DefaultBroker}}" ng-disabled="headerCtrl.isNewAdvisorRole()" />
                                 <label class="control-label" for="dbs-{{broker.brokerId}}">&nbsp;</label>
                             </div>
                         </td>
                         <td>
                             <div class="checkbox checkbox-primary">
-                                <input type="checkbox" ng-change="ctrl.companySvc.updateDefaultBrokerSelection(broker.brokerId, broker.section16DedicatedFixBroker, 'section16DedicatedFixBroker')"  name="fbs-fix16" id="fbs-{{broker.id}}" ng-model="broker.section16DedicatedFixBroker" ng-checked="{{broker.section16DedicatedFixBroker}}" />
+                                <input type="checkbox" ng-change="ctrl.companySvc.updateDefaultBrokerSelection(broker.brokerId, broker.section16DedicatedFixBroker, 'section16DedicatedFixBroker')"  name="fbs-fix16" id="fbs-{{broker.id}}" ng-model="broker.section16DedicatedFixBroker" ng-checked="{{broker.section16DedicatedFixBroker}}" ng-disabled="headerCtrl.isNewAdvisorRole()" />
                                 <label class="control-label" for="fbs-{{broker.id}}">&nbsp;</label>
                             </div>
                         </td>
                         <td>
                             <div class="checkbox checkbox-primary">
-                                <input type="checkbox" name="fasds-{{broker.brokerId}}" id="fasds-{{broker.brokerId}}" ng-model="broker.section16FAFacilitatesSDS" ng-checked="{{broker.section16FAFacilitatesSDS}}" />
+                                <input type="checkbox" name="fasds-{{broker.brokerId}}" id="fasds-{{broker.brokerId}}" ng-model="broker.section16FAFacilitatesSDS" ng-checked="{{broker.section16FAFacilitatesSDS}}" ng-disabled="headerCtrl.isNewAdvisorRole()" />
                                 <label class="control-label" for="fasds-{{broker.brokerId}}">&nbsp;</label>
                             </div>
                         </td>
                         <td>
                             <div class="checkbox checkbox-primary">
-                                <input type="checkbox" name="s16fanonsds-{{broker.brokerId}}" id="s16fanonsds-{{broker.brokerId}}" ng-model="broker.section16FAFacilitatesNonSDS" ng-checked="{{broker.section16FAFacilitatesNonSDS}}" />
+                                <input type="checkbox" name="s16fanonsds-{{broker.brokerId}}" id="s16fanonsds-{{broker.brokerId}}" ng-model="broker.section16FAFacilitatesNonSDS" ng-checked="{{broker.section16FAFacilitatesNonSDS}}" ng-disabled="headerCtrl.isNewAdvisorRole()"/>
                                 <label class="control-label" for="s16fanonsds-{{broker.brokerId}}">&nbsp;</label>
                             </div>
                         </td>

@@ -47,6 +47,9 @@ namespace EM.Entities.Reports
         [StringLength(1)]
         public string FTPFLAG { get; set; }
 
+        [StringLength(1)]
+        public string SUPPRESSREPORTPARAMETERSONCSV { get; set; }
+
         [StringLength(200)]
         public string FTPDOMAIN { get; set; }
 

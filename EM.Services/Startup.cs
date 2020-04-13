@@ -32,6 +32,8 @@ using log4net.Core;
 using Hangfire.Storage;
 using System.Linq;
 using EM.Entities.Repositories.Infrastructure;
+using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.DataAccess;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -255,20 +257,27 @@ namespace EM.Services
             container.Register<ISeedCapitalPaymentsRepository, SeedCapitalPaymentsRepository>(Lifestyle.Scoped);
             container.Register<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>(Lifestyle.Scoped);
             container.Register<INotificationRepository, NotificationRepository>(Lifestyle.Scoped);
+            container.Register<INotificationDal, NotificationDal>(Lifestyle.Scoped);
+            container.Register<INotificationQualifierRepository, NotificationQualifierRepository>(Lifestyle.Scoped);
+            container.Register<INotificationQualifierDal, NotificationQualifierDal>(Lifestyle.Scoped);
             container.Register<ITokenStoreRepository, TokenStoreRepository>(Lifestyle.Scoped);
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
             container.Register<AwardEnumTranslator>(Lifestyle.Scoped);
+            container.Register<ESPPEnumTranslator>(Lifestyle.Scoped);
             container.Register<ExerciseEnumTranslator>(Lifestyle.Scoped);
             container.Register<FeatureCodeEnumTranslator>(Lifestyle.Scoped);
             container.Register<LongSharesEnumTranslator>(Lifestyle.Scoped);
+            container.Register<SecurityEnumTranslator>(Lifestyle.Scoped);
+            container.Register<NotificationEnumTranslator>(Lifestyle.Scoped);
             container.Register<TaxEnumTranslator>(Lifestyle.Scoped);
             container.Register<TransactionEnumTranslator>(Lifestyle.Scoped);
+            container.Register<WorkflowEnumTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
-            container.Register<ESPPEnumTranslator>(Lifestyle.Scoped);
+            container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

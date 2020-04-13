@@ -103,6 +103,9 @@ namespace EM.Entities
         DbSet<EMS_BROKER_ONLINE_TEXT> EMS_BROKER_ONLINE_TEXT { get; set; }
         DbSet<EMS_BROKER_FIX_TAG> EMS_BROKER_FIX_TAGS { get; set; }
         DbSet<EMS_COMPANY_BROKER> EMS_COMPANY_BROKERS { get; set; }
+        DbSet<EMS_TIER_SCHEDULE_TYPE> EMS_TIER_SCHEDULE_TYPES { get; set; }
+        DbSet<EMS_COMPANY_BROKER_TIER> EMS_COMPANY_BROKER_TIERS { get; set; }
+        DbSet<EMS_TIER_SCHEDULE> EMS_TIER_SCHEDULES { get; set; }
         DbSet<EMS_BROKER_DIST_METHOD> EMS_BROKER_DIST_METHODS { get; set; }
         DbSet<EMS_BROKER_SUPPORT> EMS_BROKER_SUPPORTS { get; set; }
         DbSet<EMS_COMPANY_BROKER_FEE> EMS_COMPANY_BROKER_FEES { get; set; }
@@ -185,6 +188,7 @@ namespace EM.Entities
         DbSet<BS__EMS_STOCK_OPTION_EXERCISE> BS__EMS_STOCK_OPTION_EXERCISES { get; set; }
         DbSet<BS__EMS_SAR_EXERCISE> BS__EMS_SAR_EXERCISES { get; set; }
         DbSet<EMS_LOAN_EXERCISE> EMS_LOAN_EXERCISES { get; set; }
+        DbSet<EMS_EXERCISE_TRANSACTION> EMS_EXERCISE_TRANSACTIONS { get; set; }
         DbSet<EMS_LTEIP_PLAN> EMS_LTEIP_PLANS { get; set; }
         DbSet<EMS_LTEIP_PERF_PERIOD> EMS_LTEIP_PERF_PERIODS { get; set; }
         DbSet<EMS_LTEIP_PLAN_PAYOUT> EMS_LTEIP_PLAN_PAYOUTS { get; set; }
@@ -400,6 +404,7 @@ namespace EM.Entities
         DbSet<CDI_CACHE_TABLE> CDI_CACHE_TABLE { get; set; }
         DbSet<V_EMS_P_DOC_LINK> V_EMS_P_DOC_LINK { get; set; }
         DbSet<V_EMS_ALL_AWARDS> V_EMS_ALL_AWARDS { get; set; }
+        DbSet<V_EMS_ALL_AWARDS_CALCS> V_EMS_ALL_AWARDS_CALCS { get; set; }
         DbSet<V_EMS_ALL_STATUS_AWARDS> V_EMS_ALL_STATUS_AWARDS { get; set; }
         DbSet<EMS_COMPANY_FILE_FILTER> EMS_COMPANY_FILE_FILTERS { get; set; }
         DbSet<BS__EMS_USER_PASSWORDS> BS__EMS_USER_PASSWORDS { get; set; }
