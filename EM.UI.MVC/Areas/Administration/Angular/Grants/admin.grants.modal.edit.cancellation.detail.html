@@ -1,0 +1,66 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Cancellation Detail</h3>
+    <div class="row">
+        <modal-alert class="borderless"></modal-alert>
+    </div>
+</div>
+
+<div class="card" ng-form="updateCancellationDetailForm">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label class="control-label" for="vestDate">VEST DATE</label>
+                    <input type="text" name="vestDate" id="vestDate" class="form-control input-sm" readonly ng-value="ctrl.cancellationInfo.cancellationDetail.vestDate | date:'MM/dd/yyyy'" />
+                </div>
+            </div>
+            <!--</div>
+        <div class="row">-->
+            <div class="col-sm-6">
+                <div class="form form-group">
+                    <label class="control-label" for="cancellationDate">CANCELLATION DATE</label>
+                    <input type="text" id="cancellationDate" name="cancellationDate" class="form-control input-sm" readonly ng-value="ctrl.cancellationInfo.cancellationDetail.cancellationDate | date:'MM/dd/yyyy'" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="form form-group">
+                    <label class="control-label" for="reason">REASON</label>
+                    <input type="text" id="reason" name="reason" class="form-control input-sm" readonly ng-value="ctrl.cancellationInfo.cancellationDetail.cancellationReason" />
+                </div>
+            </div>
+            <!--</div>
+        <div class="row">-->
+            <div class="col-sm-6">
+                <div class="form form-group">
+                    <label class="control-label" for="expenseTreatment">EXPENSE TREATMENT</label>
+                    <input type="text" id="expenseTreatment" name="expenseTreatment" class="form-control input-sm" readonly ng-value="ctrl.cancellationInfo.cancellationDetail.expenseTreatment" />
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="ctrl.cancellationInfo.baseType === ctrl.constants.baseGrantType.option">
+            <div class="col-sm-offset-1 col-sm-9">
+                <div class="form form-group">
+                    <label class="control-label" for="clientSequenceNumber">CLIENT SEQUENCE NUMBER</label>
+                    <input type="text" id="clientSequenceNumber" name="clientSequenceNumber" class="form-control input-sm" ng-model="ctrl.cancellationInfo.cancellationDetail.clientSequenceNumber" maxlength="30" element-modifier="inputValModifier" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-offset-1 col-sm-9">
+                <div class="form form-group">
+                    <label class="control-label" for="effectiveDate">EFFECTIVE DATE</label>
+                    <date-picker-input input-id="effectiveDate" input-name="effectiveDate" date-model="ctrl.cancellationInfo.cancellationDetail.effectiveDate" is-required="true"></date-picker-input>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.saveAndClose()">
+        SAVE
+    </button>
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">CANCEL</button>
+</div>

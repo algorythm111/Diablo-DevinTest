@@ -25,5 +25,6 @@ namespace EM.BusinessLogic.Awards
         public decimal CancelCashInterest { get; set; }
         public decimal ContinueToVest { get; set; }
         public CancellationReason? CancellationReason { get; set; }
+        public ExpenseTreatment? ExpenseTreatment { get; set; }
     }
 }

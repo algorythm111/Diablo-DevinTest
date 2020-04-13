@@ -367,6 +367,8 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.performance.perfcyclesegments.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.perfCycleSegmentDetails.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grtants.ctrl.warningForIso422Cancellation.js" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.edit.cancellation.detail.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.edit.cancellationDetail.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.cancellationNotification.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.employmentRelationConfirmController.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.cancellationNotificaton.html" />

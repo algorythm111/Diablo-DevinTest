@@ -70,6 +70,7 @@
     <Compile Include="Awards\AwardOptionsDTO.cs" />
     <Compile Include="Awards\AwardProcessingDefaultDTO.cs" />
     <Compile Include="Awards\BaseAwardDTO.cs" />
+    <Compile Include="Awards\BasicCancellationDTO.cs" />
     <Compile Include="Awards\BasicVestingSegmentDTO.cs" />
     <Compile Include="Awards\CancellationDTO.cs" />
     <Compile Include="Awards\CancellationSegmentDTO.cs" />
