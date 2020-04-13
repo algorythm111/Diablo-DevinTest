@@ -1,7 +1,4 @@
-﻿// DEBT: tell typescript to trust that this exists in the global context
-declare var currentContext;
-
-(function() {
+﻿(function() {
     'use strict';
 
     angular

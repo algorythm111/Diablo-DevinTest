@@ -164,6 +164,8 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/StyleGuide/Angular/*.js
 /EM.UI.MVC/Areas/DeveloperOperations/Angular/**/*.js
 
+/EM.UI.MVC/Scripts/currentContext.js
+
 # PIU stuff that's in TypeScript
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.route.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/*profitinterest*.js

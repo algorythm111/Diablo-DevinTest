@@ -2740,7 +2740,7 @@
     <Content Include="Scripts\Angular\modules\util\util.filterifyObject.js" />
     <Content Include="Scripts\Angular\modules\util\util.hotKeysSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
-    <Content Include="Scripts\currentContext.js" />
+    <TypeScriptCompile Include="Scripts\currentContext.ts" />
     <Content Include="App.config">
       <SubType>Designer</SubType>
     </Content>
@@ -3000,6 +3000,7 @@
     <Content Include="Views\Account\ServerError.cshtml" />
     <Content Include="tsconfig.json" />
     <TypeScriptCompile Include="Areas\Globals\global.d.ts" />
+    <TypeScriptCompile Include="Scripts\MadCap.d.ts" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
