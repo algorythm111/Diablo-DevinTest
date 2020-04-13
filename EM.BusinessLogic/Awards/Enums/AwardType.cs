@@ -29,7 +29,8 @@
         PSUM,
         PSUB,
 
-        PIU, // Profits Intrest Units 
+        PIU,  // Profits Interest Units Time Type
+        PPIU, // Profits Interest Units Performance Type 
 
         // are these dead?
         SEC,

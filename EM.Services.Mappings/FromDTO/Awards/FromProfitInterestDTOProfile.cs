@@ -7,14 +7,16 @@ namespace EM.Services.Mappings.FromDTO.Awards
     /// <summary>
     /// ProfitInterestDTO to ProfitInterest
     /// </summary>
-    public class FromProfitInterestDTO : Profile
+    public class FromProfitInterestDTOProfile : Profile
     {
         /// <summary
         /// Automapper configuration
         /// </summary>
         protected override void Configure()
         {
-            Mapper.CreateMap<ProfitInterestDTO, ProfitInterest>().IncludeBase<RestrictedAwardDTO, RestrictedAward>();
+            Mapper.CreateMap<ProfitInterestDTO, ProfitInterest>()
+                .ForMember(dest => dest.VestingType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapProfitInterestVestingType(x.VestingType)))
+                .IncludeBase<RestrictedAwardDTO, RestrictedAward>();
         }
     }
 }
