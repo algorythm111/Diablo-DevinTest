@@ -10,6 +10,7 @@ namespace EM.Entities.Helpers
             string trimmedFeatureCode = featureCode.ToUpper().Trim();
             if (trimmedFeatureCode == "ONBOARDING") return FeatureCode.Onboarding;
             if (trimmedFeatureCode == "LONGSHARES") return FeatureCode.LongShares;
+            if (trimmedFeatureCode == "DOCUMENTMANAGEMENT") return FeatureCode.DocumentManagement;
             throw new ArgumentException("Cannot translate " + featureCode + " to a FeatureCode enum");
         }
 

@@ -34,6 +34,8 @@ using System.Linq;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.DataAccess;
+using EM.BusinessLogic.Features.Interface;
+using EM.BusinessLogic.Features;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -278,6 +280,7 @@ namespace EM.Services
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
             container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>(Lifestyle.Scoped);
+            container.Register<IFeatureService, FeatureService>();
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
@@ -285,7 +288,7 @@ namespace EM.Services
                 log.Info("Sendgrid sandboxmode registered");
                 container.Register<ISendgrid, SendgridSandbox>(Lifestyle.Scoped);
             }
-            else 
+            else
             {
                 container.Register<ISendgrid, Sendgrid>(Lifestyle.Scoped);
             }

@@ -4,6 +4,7 @@
     {
         None,
         LongShares,
-        Onboarding
+        Onboarding,
+        DocumentManagement // TODO: Valdiate this with Jody's changes for feature flag
     }
 }

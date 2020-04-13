@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
+using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
@@ -29,16 +30,18 @@ namespace EM.Services.Controllers
 
         private readonly ILookupRepository _lookupRepository;
         private readonly ILookupValidationRepository _lookupValidationRepository;
+        private readonly IFeatureService _featureService;
 
         /// <summary>
         /// default ctor for assigning dependencies
         /// </summary>
         /// <param name="lookupRepository"></param>
         /// <param name="lookupValidationRepository"></param>
-        public LookupController(ILookupRepository lookupRepository, ILookupValidationRepository lookupValidationRepository)
+        public LookupController(ILookupRepository lookupRepository, ILookupValidationRepository lookupValidationRepository, IFeatureService featureService)
         {
             _lookupRepository = lookupRepository;
             _lookupValidationRepository = lookupValidationRepository;
+            _featureService = featureService;
         }
 
         /// <summary>
@@ -57,6 +60,8 @@ namespace EM.Services.Controllers
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest);
             }
+
+            categories = _featureService.FilterLookupTableCategories(SessionVars.CompanyID, categories);
 
             var dtos = Mapper.Map<List<LookupCategoryDTO>>(categories);
             var response = Request.CreateResponseMessage(dtos);
