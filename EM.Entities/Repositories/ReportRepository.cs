@@ -225,6 +225,7 @@ namespace EM.Entities.Repositories
             entity.PREFIXCLIENTCOMPANYIDFLAG = batchReport.PrefixClientCompanyIdInName ? "Y" : "N";
             entity.INCLUDEFISCALPERIODCODEFLAG = batchReport.IncludeFiscalPeriodInName ? "Y" : "N";
             entity.INCLUDEDATEFLAG = batchReport.IncludeDateInName ? "Y" : "N";
+            entity.SUPPRESSREPORTPARAMETERSONCSV = batchReport.SuppressReportParametersOnCSV ? "Y" : "N";
             entity.LASTMODDATETIME = DateTime.Now;
             entity.LASTMODUSERID = batchReport.UserId;
 
@@ -327,6 +328,7 @@ namespace EM.Entities.Repositories
                 IncludeFiscalPeriod = b.INCLUDEFISCALPERIODCODEFLAG == "Y",
                 IncludeDate = b.INCLUDEDATEFLAG == "Y",
                 FtpReports = b.FTPFLAG == "Y",
+                SuppressReportParametersOnCSV = b.SUPPRESSREPORTPARAMETERSONCSV == "Y",
                 FtpUserName = b.FTPUSERNAME,
                 FtpPassword = b.FTPPASSWORD,
                 FtpDomain = b.FTPDOMAIN,
@@ -352,6 +354,7 @@ namespace EM.Entities.Repositories
                 br.IncludeFiscalPeriodInName = e.IncludeFiscalPeriod;
                 br.IncludeDateInName = e.IncludeDate;
                 br.FtpReport = e.FtpReports;
+                br.SuppressReportParametersOnCSV = e.SuppressReportParametersOnCSV;
                 br.FtpProfile = new FtpProfile
                 {
                     FtpDomain = e.FtpDomain,
@@ -3640,7 +3643,8 @@ namespace EM.Entities.Repositories
                 // BatchID will be appended to the filename, however the UI does not recognize the BatchID
                 PrefixClientCompanyIdInName = false,
                 IncludeFiscalPeriodInName = false,
-                IncludeDateInName = false
+                IncludeDateInName = false,
+                SuppressReportParametersOnCSV = false
             };
 
             var saveBatchReportResult = PersistBatchReport(batch);
@@ -4448,7 +4452,8 @@ namespace EM.Entities.Repositories
                 // BatchID will be appended to the filename, however the UI does not recognize the BatchID
                 PrefixClientCompanyIdInName = false,
                 IncludeFiscalPeriodInName = false,
-                IncludeDateInName = false
+                IncludeDateInName = false,
+                SuppressReportParametersOnCSV = false
             };
 
             var saveBatchReportResult = PersistBatchReport(batch);
