@@ -227,5 +227,19 @@ namespace EM.Services.Mappings.FromDTO.Awards
             }
             return null;
         }
+
+        /// <summary>
+        /// Map Profit Interest Vesting type string to Vesting Type enum
+        /// </summary>
+        /// <param name="vestingType"></param>
+        /// <returns></returns>
+        public static ProfitInterestVestingType? MapProfitInterestVestingType(string vestingType)
+        {
+            if (!string.IsNullOrEmpty(vestingType))
+            {
+                return vestingType.GetValueFromDescription<ProfitInterestVestingType>();
+            }
+            return null;
+        }
     }
 }

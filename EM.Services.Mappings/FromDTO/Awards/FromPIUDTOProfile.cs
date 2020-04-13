@@ -14,7 +14,9 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         protected override void Configure()
         {
-            Mapper.CreateMap<PIUDTO, PIU>().IncludeBase<ProfitInterestDTO, ProfitInterest>();
+            Mapper.CreateMap<PIUDTO, PIU>()
+                .ForMember(dest => dest.VestingType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapProfitInterestVestingType(x.VestingType)))
+                .IncludeBase<ProfitInterestDTO, ProfitInterest>();
         }
     }
 }

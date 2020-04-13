@@ -1171,6 +1171,9 @@ namespace EM.Services.Controllers
                 case AwardType.CRSU:
                     response = Request.CreateResponse(Mapper.Map<CRSUDTO>(award));
                     break;
+                case AwardType.PIU:
+                    response = Request.CreateResponse(Mapper.Map<PIUDTO>(award));
+                    break;
                 default:
                     response = Request.CreateResponse(Mapper.Map<RestrictedAwardDTO>(award));
                     break;

@@ -89,7 +89,9 @@
     <Compile Include="Awards\ForfeitureRateOverrideDTO.cs" />
     <Compile Include="Awards\LongShareDTO.cs" />
     <Compile Include="Awards\PerformanceCycleParameterDTO.cs" />
+    <Compile Include="Awards\PerformanceProfitInterestDTO.cs" />
     <Compile Include="Awards\PIUDTO.cs" />
+    <Compile Include="Awards\PPIUDTO.cs" />
     <Compile Include="Awards\ProcessedBankingEventDTO.cs" />
     <Compile Include="Awards\ProfitInterestDTO.cs" />
     <Compile Include="Awards\VestingTemplateOptionDTO.cs" />

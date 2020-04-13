@@ -1,5 +1,4 @@
-﻿
-namespace EM.DTO.Awards
+﻿namespace EM.DTO.Awards
 {
     public class PIUDTO : ProfitInterestDTO
     {
