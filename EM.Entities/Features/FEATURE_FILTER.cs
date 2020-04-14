@@ -12,10 +12,10 @@ namespace EM.Entities.Features
     public class FEATURE_FILTER
     {
         [Key]
-        public decimal Id { get; set; }
+        public decimal ID { get; set; }
         [Required]
         [StringLength(255)]
-        public string Key { get; set; }
-        public int ReferenceId { get; set; }
+        public string KEY { get; set; }
+        public decimal REFERENCEID { get; set; }
     }
 }

@@ -14,10 +14,10 @@ namespace EM.BusinessLogic.Features
         private readonly IFeatureRepository _featureRepository;
         private readonly IEnumerable<IFeature> _features;
 
-        public FeatureService(IFeatureRepository featureRepository, IEnumerable<IFeature> features)
+        public FeatureService(IFeatureRepository featureRepository, IFeature feature)
         {
             _featureRepository = featureRepository;
-            _features = features;
+            _features = new List<IFeature>() { feature };
         }
 
         public IList<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IList<LookupCategoryDomain> categories)

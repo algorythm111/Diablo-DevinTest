@@ -387,6 +387,7 @@
     <Compile Include="Features\FeatureService.cs" />
     <Compile Include="Features\Interface\IFeature.cs" />
     <Compile Include="Features\Interface\IFeatureService.cs" />
+    <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />
     <Compile Include="Features\Feature.cs" />

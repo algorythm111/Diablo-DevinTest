@@ -1223,6 +1223,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_FEATURE_Configuration());
             modelBuilder.Configurations.Add(new EMS_FEATURE_PARTNER_Configuration());
             modelBuilder.Configurations.Add(new EMS_FEATURE_PARTNER_ISSUER_Configuration());
+            modelBuilder.Configurations.Add(new FEATUREFILTER_Configuration());
 
             //metrics
             modelBuilder.Configurations.Add(new METRICS_BDBI_DAILYDETAILS_Configuration());
