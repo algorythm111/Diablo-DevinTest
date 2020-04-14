@@ -37,17 +37,4 @@ namespace EM.BusinessLogic.Features
             return lookups.ToList();
         }
     }
-
-    public interface IFeature
-    {
-        IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(IEnumerable<LookupCategoryDomain> categories);
-    }
-
-    public class DocumentManagementFeature : IFeature
-    {
-        public IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(IEnumerable<LookupCategoryDomain> categories)
-        {
-            return categories.Where(c => c.Category != "Distribution Group");
-        }
-    }
 }

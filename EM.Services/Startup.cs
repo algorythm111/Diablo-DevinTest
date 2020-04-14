@@ -281,6 +281,7 @@ namespace EM.Services
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
             container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>(Lifestyle.Scoped);
             container.Register<IFeatureService, FeatureService>();
+            container.Register<IFeature, DocumentManagementFeature>();
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

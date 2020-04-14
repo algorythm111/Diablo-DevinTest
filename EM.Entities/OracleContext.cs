@@ -632,6 +632,7 @@ namespace EM.Entities
         public DbSet<EMS_FEATURE_COMPANY> EMS_FEATURE_COMPANIES { get; set; }
         public DbSet<EMS_FEATURE_PARTNER> EMS_FEATURE_PARTNERS { get; set; }
         public DbSet<EMS_FEATURE_PARTNER_ISSUER> EMS_FEATURE_PARTNER_ISSUERS { get; set; }
+        public DbSet<FEATURE_FILTER> FEATURE_FILTERS { get; set; }
 
         //metrics 
         public DbSet<METRICS_BDBI_CACHELOADS> METRICS_BDBI_CACHELOADS { get; set; }
@@ -671,11 +672,11 @@ namespace EM.Entities
         public DbSet<EMS_SCHEMA_PROPERTY_MAST_VALUE> EMS_SCHEMA_PROPERTY_MAST_VALUE { get; set; }
 
         //seed capital
-        public DbSet<EmsSeedCapital>                 SeedCapital               { get; set; }
-        public DbSet<EMS_SEEDCAPITAL_CONVERSIONS>    SeedCapitalConversions    { get; set; }
-        public DbSet<EmsVariableInterestRate>        VariableInterestRates     { get; set; }
+        public DbSet<EmsSeedCapital> SeedCapital { get; set; }
+        public DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
+        public DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
         public DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
-        public DbSet<EMS_SEEDCAPITAL_PAYMENT>        SeedCapitalPayments       { get; set; }
+        public DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
 
         //token store
         public DbSet<TOKEN_STORE> TOKEN_STORE { get; set; }
