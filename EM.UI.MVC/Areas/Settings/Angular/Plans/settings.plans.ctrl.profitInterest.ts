@@ -9,10 +9,34 @@
                 "planSvc",
                 ($scope, $window, $q, planSvc) => new ProfitInterestController($scope, $window, $q, planSvc)]);
 
+        interface ICardCollection {
+            general: ICardProperties<IGeneralSettings>;
+        };
+
+        interface ICardProperties<T> {
+            isOpen: boolean,
+            settings: T
+        }
+
+        interface IGeneralSettings {
+            vestingMethod: VestingMethod;
+            distributionMethod: DistributionMethod;
+            require100PctVesting: boolean;
+            stockDistributionRounding: StockDistributionRounding;
+            includeInCapTable: boolean;
+            withholdDistributionAtPayout: boolean;
+        }
+
+        type VestingMethod = "Time Based" | "Performance Based";
+        type DistributionMethod = "" | "Cash" | "Stock";
+        type StockDistributionRounding = "Down" | "Standard 5/4" | "Up";
+
         class ProfitInterestController implements ng.IController {
 
             enableControls: boolean;
             showWarning: boolean
+            cards: ICardCollection;
+            expandAll: boolean;
 
             constructor(
                 private $scope: ng.IScope,
@@ -22,6 +46,22 @@
 
                 this.enableControls = false;
                 this.showWarning = false;
+                this.expandAll = true;
+
+                // TODO: MOVE THIS SOMEWHERE ELSE!!!
+                this.cards = {
+                    general: {
+                        isOpen: this.expandAll,
+                        settings: {
+                            vestingMethod: "Time Based",
+                            distributionMethod: "",
+                            includeInCapTable: false,
+                            withholdDistributionAtPayout: false,
+                            require100PctVesting: false,
+                            stockDistributionRounding: "Standard 5/4"
+                        }
+                    }
+                };
 
                 let pathArray = $window.location.pathname.split('/');
                 let planId = pathArray.pop();
@@ -63,6 +103,16 @@
                     this.enableControls = false;
                     this.showWarning = true;
                 }
+            }
+
+            getToggleText(): string {
+                return this.expandAll ? "Collapse All" : "Expand All";
+            }
+
+            toggleAllCards(): void {
+                this.expandAll = !this.expandAll;
+
+                this.cards.general.isOpen = this.expandAll;
             }
         }
 
