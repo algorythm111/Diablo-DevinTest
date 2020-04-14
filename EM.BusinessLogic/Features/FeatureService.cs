@@ -12,12 +12,10 @@ namespace EM.BusinessLogic.Features
     public class FeatureService : IFeatureService
     {
         private readonly IFeatureRepository _featureRepository;
-        private readonly IEnumerable<IFeature> _features;
 
-        public FeatureService(IFeatureRepository featureRepository, IEnumerable<IFeature> features)
+        public FeatureService(IFeatureRepository featureRepository)
         {
             _featureRepository = featureRepository;
-            _features = features;
         }
 
         public IList<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IList<LookupCategoryDomain> categories)
@@ -28,26 +26,7 @@ namespace EM.BusinessLogic.Features
                 return categories;
             }
 
-            IEnumerable<LookupCategoryDomain> lookups = categories;
-            foreach (IFeature feature in _features)
-            {
-                lookups = feature.FilterLookupTableCategories(lookups);
-            }
-
-            return lookups.ToList();
-        }
-    }
-
-    public interface IFeature
-    {
-        IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(IEnumerable<LookupCategoryDomain> categories);
-    }
-
-    public class DocumentManagementFeature : IFeature
-    {
-        public IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(IEnumerable<LookupCategoryDomain> categories)
-        {
-            return categories.Where(c => c.Category != "Distribution Group");
+            return categories.Where(c => c.Category != "Distribution Group").ToList();
         }
     }
 }
