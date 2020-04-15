@@ -2,8 +2,13 @@
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
+    public enum FeatureFilterKey
+    {
+        DocumentManagementLookupTable = 1
+    }
+
     public interface IFeatureFilterRepository
     {
-        List<string> GetFilteredLookupTableCategories(string filterKey);
+        List<string> GetFilteredLookupTableCategories(FeatureFilterKey filterKey);
     }
 }

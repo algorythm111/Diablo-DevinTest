@@ -1,0 +1,38 @@
+﻿using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Lookup;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Features
+{
+    public class DocumentManagementFeature : BaseFeature
+    {
+        private readonly IFeatureRepository _featureRepository;
+        private readonly IFeatureFilterRepository _featureFilterRepository;
+        private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
+
+        public DocumentManagementFeature(IFeatureRepository featureRepository, IFeatureFilterRepository featureFilterRepository, ISchemaPropertiesRepository schemaPropertiesRepository)
+        {
+            _featureRepository = featureRepository;
+            _featureFilterRepository = featureFilterRepository;
+            _schemaPropertiesRepository = schemaPropertiesRepository;
+        }
+
+        public override IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
+        {
+            // RESOLVE: Should this be behind an environment flag for Private Market?
+            IsFeatureEnabledResult featureResult = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId);
+            if (featureResult.Enabled)
+            {
+                return categories;
+            }
+
+            var filteredLookupTableCategories = new HashSet<string>(_featureFilterRepository.GetFilteredLookupTableCategories(FeatureFilterKey.DocumentManagementLookupTable));
+            return categories.Where(c => !filteredLookupTableCategories.Contains(c.Category));
+        }
+    }
+}

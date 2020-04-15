@@ -5,6 +5,6 @@
         None,
         LongShares,
         Onboarding,
-        DocumentManagement // TODO: Valdiate this with Jody's changes for feature flag
+        DocumentManagement
     }
 }

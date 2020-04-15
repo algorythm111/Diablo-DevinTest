@@ -8,6 +8,11 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.Features
 {
+    /// <summary>
+    /// The purpose of this table is to provide ids of records that should be removed if the feature is not enabled.
+    /// The key is used to indicate which feature we are referencing. The consumer must determine which record types
+    /// the ids belong to base on the key.
+    /// </summary>
     [Table("FEATURE_FILTER")]
     public class FEATURE_FILTER
     {
