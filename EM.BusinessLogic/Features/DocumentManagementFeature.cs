@@ -24,9 +24,11 @@ namespace EM.BusinessLogic.Features
 
         public override IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
         {
-            // RESOLVE: Should this be behind an environment flag for Private Market?
-            IsFeatureEnabledResult featureResult = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId);
-            if (featureResult.Enabled)
+            const string off = "OFF";
+            bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", off) == "ON";
+            IsFeatureEnabledResult documentManagementEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId);
+
+            if (privateMarketFeature && documentManagementEnabled.Enabled)
             {
                 return categories;
             }
