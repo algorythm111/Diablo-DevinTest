@@ -1602,7 +1602,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profitInterest.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.route.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.svc.planGateway.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.svc.planService.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.svc.planService.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.fmv.html" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.rounding.html" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.dividendEquivalents.html" />

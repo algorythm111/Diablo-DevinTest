@@ -10,16 +10,17 @@
                 ($scope, $window, $q, planSvc) => new ProfitInterestController($scope, $window, $q, planSvc)]);
 
         interface ICardCollection {
-            general: ICardProperties<IGeneralSettings>;
+            general: ICard<IGeneralSettings>;
         };
 
-        interface ICardProperties<T> {
+        interface ICard<T> {
             isOpen: boolean,
-            settings: T
+            settings: T,
+            defaults: Readonly<T>
         }
 
         interface IGeneralSettings {
-            vestingMethod: VestingMethod;
+            vestingType: VestingType;
             distributionMethod: DistributionMethod;
             require100PctVesting: boolean;
             stockDistributionRounding: StockDistributionRounding;
@@ -27,9 +28,22 @@
             withholdDistributionAtPayout: boolean;
         }
 
-        type VestingMethod = "Time Based" | "Performance Based";
-        type DistributionMethod = "" | "Cash" | "Stock";
-        type StockDistributionRounding = "Down" | "Standard 5/4" | "Up";
+        enum VestingType {
+            TimeBased = "Time Based",
+            PerformanceBased = "Performance Based"
+        }
+
+        enum DistributionMethod {
+            Unspecified = "",
+            Cash = "Cash",
+            Stock = "Stock"
+        }
+
+        enum StockDistributionRounding {
+            Down = "Down",
+            Standard54 = "Standard 5/4",
+            Up = "Up"
+        }
 
         class ProfitInterestController implements ng.IController {
 
@@ -48,18 +62,18 @@
                 this.showWarning = false;
                 this.expandAll = true;
 
-                // TODO: MOVE THIS SOMEWHERE ELSE!!!
                 this.cards = {
                     general: {
                         isOpen: this.expandAll,
-                        settings: {
-                            vestingMethod: "Time Based",
-                            distributionMethod: "",
+                        defaults: {
+                            vestingType: VestingType.TimeBased,
+                            distributionMethod: DistributionMethod.Unspecified,
+                            stockDistributionRounding: StockDistributionRounding.Standard54,
                             includeInCapTable: false,
                             withholdDistributionAtPayout: false,
-                            require100PctVesting: false,
-                            stockDistributionRounding: "Standard 5/4"
-                        }
+                            require100PctVesting: false
+                        },
+                        settings: {} as IGeneralSettings
                     }
                 };
 
@@ -103,6 +117,12 @@
                     this.enableControls = false;
                     this.showWarning = true;
                 }
+
+                // Apply defaults where needed
+                for (let cardKey in this.cards) {
+                    let card: ICard<object> = this.cards[cardKey];
+                    card.settings = { ...card.defaults, ...card.settings };
+                }
             }
 
             getToggleText(): string {
@@ -113,6 +133,18 @@
                 this.expandAll = !this.expandAll;
 
                 this.cards.general.isOpen = this.expandAll;
+            }
+
+            get stockDistRoundingOptions(): string[] {
+                return Object.values(StockDistributionRounding);
+            }
+
+            get vestingTypeOptions(): string[] {
+                return Object.values(VestingType);
+            }
+
+            get distributionMethodOptions(): string[] {
+                return Object.values(DistributionMethod);
             }
         }
 

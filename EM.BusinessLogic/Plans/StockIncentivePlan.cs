@@ -89,6 +89,12 @@ namespace EM.BusinessLogic.Plans
         public List<AwardType> LinkedAwardTypes { get; set; }
         public string ExercisePackage { get; set; }
         public int SharePrecision { get; set; }
+        public PiuVestingType PiuVestingType { get; set; } // enum
+        public PiuDistributionMethod PiuDistributionMethod { get; set; } // enum
+        public RoundingRule PiuStockDistRounding { get; set; } // enum
+        public bool PiuIncludeInCapTable { get; set; }
+        public bool PiuWithholdDistAtPayout { get; set; }
+        public bool PiuReq100PctVesting { get; set; }
 
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }
