@@ -63,8 +63,9 @@
         }
 
         vm.deleteSelected = function () {
-
-            $confirm({ text: 'Deleting the Tax Item cannot be reversed. Continue?' }, { size: 'sm' }).then(function () {
+            var confirmMessage = "Deleting the Tax Item cannot be reversed.\n* Deleting this tax item will delete this tax from\n   all existing taxable event transactions.\nContinue?";
+            $confirm({ text: confirmMessage },
+                { size: 'sm' }).then(function () {
                 uiAlertsService.clearAlerts();
                 vm.spinner.active = true;
 
