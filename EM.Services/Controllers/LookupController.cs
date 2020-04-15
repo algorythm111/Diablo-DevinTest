@@ -37,6 +37,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="lookupRepository"></param>
         /// <param name="lookupValidationRepository"></param>
+        /// <param name="featureService"></param>
         public LookupController(ILookupRepository lookupRepository, ILookupValidationRepository lookupValidationRepository, IFeatureService featureService)
         {
             _lookupRepository = lookupRepository;

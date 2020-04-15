@@ -36,6 +36,7 @@ using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.DataAccess;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Features;
+using System.Collections.Generic;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -281,7 +282,7 @@ namespace EM.Services
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
             container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>(Lifestyle.Scoped);
             container.Register<IFeatureService, FeatureService>(Lifestyle.Scoped);
-            container.Register<IFeature, DocumentManagementFeature>(Lifestyle.Scoped);
+            container.Collection.Register(typeof(IFeature), new List<Type>() { typeof(DocumentManagementFeature) });
             container.Register<IFeatureFilterRepository, FeatureFilterRepository>(Lifestyle.Scoped);
 
             //conditional registration

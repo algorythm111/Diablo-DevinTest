@@ -12,12 +12,12 @@ namespace EM.BusinessLogic.Features
     public class FeatureService : IFeatureService
     {
         private readonly IFeatureRepository _featureRepository;
-        private readonly IEnumerable<IFeature> _features;
+        private readonly IReadOnlyList<IFeature> _features;
 
-        public FeatureService(IFeatureRepository featureRepository, IFeature feature)
+        public FeatureService(IFeatureRepository featureRepository, IReadOnlyList<IFeature> features)
         {
             _featureRepository = featureRepository;
-            _features = new List<IFeature>() { feature };
+            _features = features;
         }
 
         public IList<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IList<LookupCategoryDomain> categories)
