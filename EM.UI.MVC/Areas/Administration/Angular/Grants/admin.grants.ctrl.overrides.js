@@ -216,7 +216,7 @@
                 field: "riskFreeInterestRate", displayName: "Risk Free Rate", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "dividendRate", displayName: "Dividend Rate", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+                field: "dividendRate", displayName: "Dividend Yield", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
                 field: "trancheEndDate", displayName: "Tranche Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 100
