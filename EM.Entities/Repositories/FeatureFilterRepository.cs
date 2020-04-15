@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,9 +11,7 @@ namespace EM.Entities.Repositories
     public class FeatureFilterRepository : IFeatureFilterRepository
     {
         private readonly IOracleContext _oracleContext;
-        private static Lazy<Dictionary<FeatureFilterKey, string>> filterKeyLookup = new Lazy<Dictionary<FeatureFilterKey, string>>(() => Enum.GetValues(typeof(FeatureFilterKey))
-            .OfType<FeatureFilterKey>()
-            .ToDictionary(f => f, f => Enum.GetName(typeof(FeatureFilterKey), f)));
+        private static Lazy<Dictionary<FeatureFilterKey, string>> _filterKeyLookup = new LazyEnumNameLookup<FeatureFilterKey>();
 
         public FeatureFilterRepository(IOracleContext oracleContext)
         {
@@ -21,7 +20,7 @@ namespace EM.Entities.Repositories
 
         public List<string> GetFilteredLookupTableCategories(FeatureFilterKey filterKey)
         {
-            return _oracleContext.FEATURE_FILTERS.Where(f => f.KEY == filterKeyLookup.Value[filterKey])
+            return _oracleContext.FEATURE_FILTERS.Where(f => f.KEY == _filterKeyLookup.Value[filterKey])
                 .Join(_oracleContext.BS__LOOKUP_CATEGORIES,
                     f => f.REFERENCEID,
                     l => l.LOOKUPCATEGORYID,

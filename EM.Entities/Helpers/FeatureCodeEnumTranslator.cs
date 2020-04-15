@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Features.Enums;
+using EM.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,9 +8,7 @@ namespace EM.Entities.Helpers
 {
     public class FeatureCodeEnumTranslator
     {
-        private static Lazy<Dictionary<string, FeatureCode>> _featureCodeLookup = new Lazy<Dictionary<string, FeatureCode>>(() => Enum.GetValues(typeof(FeatureCode))
-            .OfType<FeatureCode>()
-            .ToDictionary(f => Enum.GetName(typeof(FeatureCode), f).ToUpper()));
+        private static Lazy<Dictionary<string, FeatureCode>> _featureCodeLookup = new LazyEnumLookup<FeatureCode>();
 
         public FeatureCode TranslateFeatureCode(string featureCode)
         {
