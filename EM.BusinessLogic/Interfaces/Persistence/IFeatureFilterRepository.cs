@@ -4,6 +4,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IFeatureFilterRepository
     {
-        List<string> GetFilteredLookupTableCategories();
+        List<string> GetFilteredLookupTableCategories(string filterKey);
     }
 }

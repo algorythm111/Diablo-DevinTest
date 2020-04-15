@@ -10,21 +10,29 @@ namespace EM.BusinessLogic.Features.Interface
 {
     public interface IFeature
     {
-        IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(IEnumerable<LookupCategoryDomain> categories);
+        IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories);
     }
 
     public class DocumentManagementFeature : IFeature
     {
+        private readonly IFeatureRepository _featureRepository;
         private readonly IFeatureFilterRepository _featureFilterRepository;
 
-        public DocumentManagementFeature(IFeatureFilterRepository featureFilterRepository)
+        public DocumentManagementFeature(IFeatureRepository featureRepository, IFeatureFilterRepository featureFilterRepository)
         {
+            _featureRepository = featureRepository;
             _featureFilterRepository = featureFilterRepository;
         }
 
-        public IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(IEnumerable<LookupCategoryDomain> categories)
+        public IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
         {
-            var filteredLookupTableCategories = new HashSet<string>(_featureFilterRepository.GetFilteredLookupTableCategories());
+            IsFeatureEnabledResult featureResult = _featureRepository.IsFeatureEnabled(Enums.FeatureCode.DocumentManagement, companyId);
+            if (featureResult.Enabled)
+            {
+                return categories;
+            }
+
+            var filteredLookupTableCategories = new HashSet<string>(_featureFilterRepository.GetFilteredLookupTableCategories("DocumentManagementLookupTable"));
             return categories.Where(c => !filteredLookupTableCategories.Contains(c.Category));
         }
     }

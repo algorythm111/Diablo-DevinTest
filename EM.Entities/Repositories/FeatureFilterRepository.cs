@@ -16,9 +16,9 @@ namespace EM.Entities.Repositories
             _oracleContext = oracleContext;
         }
 
-        public List<string> GetFilteredLookupTableCategories()
+        public List<string> GetFilteredLookupTableCategories(string filterKey)
         {
-            return _oracleContext.FEATURE_FILTERS.Where(f => f.KEY == "DocumentManagementLookupTable")
+            return _oracleContext.FEATURE_FILTERS.Where(f => f.KEY == filterKey)
                 .Join(_oracleContext.BS__LOOKUP_CATEGORIES,
                     f => f.REFERENCEID,
                     l => l.LOOKUPCATEGORYID,
