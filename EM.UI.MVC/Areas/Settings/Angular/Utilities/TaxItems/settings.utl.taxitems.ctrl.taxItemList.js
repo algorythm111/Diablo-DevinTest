@@ -63,9 +63,17 @@
         }
 
         vm.deleteSelected = function () {
+
             var confirmMessage = "Deleting the Tax Item cannot be reversed.\n* Deleting this tax item will delete this tax from\n   all existing taxable event transactions.\nContinue?";
             $confirm({ text: confirmMessage },
-                { size: 'sm' }).then(function () {
+                {
+                    size: 'sm', template: '<div class="modal-header"><h3 class="modal-title">{{data.title}}</h3></div>' +
+                        '<div class="modal-body" style="white-space: pre-wrap;">{{data.text}}</div>' +
+                        '<div class="modal-footer">' +
+                        '<button class="btn btn-primary" ng-click="ok()">{{data.ok}}</button>' +
+                        '<button class="btn btn-default" ng-click="cancel()">{{data.cancel}}</button>' +
+                        '</div>'
+                }).then(function () {
                 uiAlertsService.clearAlerts();
                 vm.spinner.active = true;
 
