@@ -1329,18 +1329,20 @@ namespace EM.Entities.Repositories
                     PEERGROUPVOLCALCID = peerGroupVolatilityId
                 });
 
-                var profile = context.EMS_PEER_GROUP_PROFILES.First(x => x.COMPANYID == peerGroupVolatility.CompanyId);
-
-                context.EMS_PEER_GRP_CALC_TICKERS.Add(new EMS_PEER_GRP_CALC_TICKERS()
+                var profiles = context.EMS_PEER_GROUP_PROFILES.Where(x => x.COMPANYID == peerGroupVolatility.CompanyId);
+                foreach (var profile in profiles)
                 {
-                    PEERGRPCALCTICKERSID = context.Database.SqlQuery<long>("SELECT SEQ_PeerGrpCalcTickersID.Nextval from dual").FirstOrDefault().ToInt(),
-                    PEERGROUPVOLCALCID = peerGroupVolatilityId,
-                    PEERGROUPTICKERID = profile.PEERGROUPTICKERID,
-                    TICKERWEIGHTINGPERCENT = profile.TICKERWEIGHTINGPERCENT,
-                    PERIODVOLATILITY = 0,
-                    LASTMODDATETIME = DateTime.Now,
-                    LASTMODUSERID = userId
-                });
+                    context.EMS_PEER_GRP_CALC_TICKERS.Add(new EMS_PEER_GRP_CALC_TICKERS()
+                    {
+                        PEERGRPCALCTICKERSID = context.Database.SqlQuery<long>("SELECT SEQ_PeerGrpCalcTickersID.Nextval from dual").FirstOrDefault().ToInt(),
+                        PEERGROUPVOLCALCID = peerGroupVolatilityId,
+                        PEERGROUPTICKERID = profile.PEERGROUPTICKERID,
+                        TICKERWEIGHTINGPERCENT = profile.TICKERWEIGHTINGPERCENT,
+                        PERIODVOLATILITY = 0,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId
+                    });
+                }
 
                 try
                 {
