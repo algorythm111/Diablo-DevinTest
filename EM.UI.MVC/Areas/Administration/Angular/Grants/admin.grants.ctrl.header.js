@@ -1013,7 +1013,7 @@
         }
 
         function updateAwards(shouldExitAfterwards, grant, grantType, saveflag) {
-            saveflag = typeof saveflag !== 'undefined';
+            saveflag = saveflag !== undefined && saveflag;
             // check if ISO is compliance
             if (me.grantType === "ISO" && checkISOGrants(grant) && !saveflag) {
                 // confirmation pop up
