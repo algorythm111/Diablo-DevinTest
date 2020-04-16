@@ -16,6 +16,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         {
             Mapper.CreateMap<PerformanceProfitInterestDTO, PerformanceProfitInterest>()
                 .ForMember(dest => dest.VestingType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapProfitInterestVestingType(x.VestingType)))
+                .ForMember(dest => dest.DistributionType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapProfitInterestDistributionType(x.DistributionType)))
                 .IncludeBase<PerformanceRestrictedAwardDTO, PerformanceRestrictedAward>();
         }
     }

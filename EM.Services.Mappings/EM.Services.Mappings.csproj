@@ -363,6 +363,7 @@
     <Compile Include="ToDTO\Awards\Enums\ToGrantStatusEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToPerformanceAwardTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToPerformanceTypeEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\Enums\ToProfitInterestVestingTypeDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToShareElectionMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToSpecialInstructionsEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToVestFrequencyEnumDTOProfile.cs" />
