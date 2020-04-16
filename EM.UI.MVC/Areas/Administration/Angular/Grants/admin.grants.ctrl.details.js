@@ -1,9 +1,7 @@
-﻿(function () {
-
+"use strict";
+(function () {
     'use strict';
-
     angular.module('admin.grants').controller('adminGrantsDetailsController', ctrlFn);
-
     ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$timeout", "grantGateway", "$state"];
     function ctrlFn(grantService, grantValidationService, $scope, validationService, $timeout, grantGateway, $state) {
         var me = this;
@@ -12,48 +10,42 @@
         me.valSvc = grantValidationService;
         me.loadingMarketPrice = false;
         me.isPerformanceCycleDisabled = true;
-
         me.newGrant = {};
         me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
-
         me.show = function () {
             console.log(me.grantService);
-        }
-
-        me.nextStep = function() {
+        };
+        me.nextStep = function () {
             me.grantService.persistAward(false);
-        }
-
-        me.previousStep = function() {
+        };
+        me.previousStep = function () {
             $state.go("Grantees");
-        }
-
+        };
         me.asOfDateBuffer = new Date();
-        
         me.loadMarketPrice = function () {
             var planField = $scope.newGrantDetailsForm.stockIncentivePlan;
             var grantDateField = $scope.newGrantDetailsForm.grantDate;
             if (planField.$valid && grantDateField.$valid) {
-                    me.loadingMarketPrice = true;
-                    var marketPricePromise = grantService
-                        .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId, me.grantService.grant.awardType);
-                    marketPricePromise.then(function (result) {
-                        me.grantService.grant.marketPriceAtAward = result.value;
-                        me.grantService.grant.grantPrice = result.value;
-                    });
+                me.loadingMarketPrice = true;
+                var marketPricePromise = grantService
+                    .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId, me.grantService.grant.awardType);
+                marketPricePromise.then(function (result) {
+                    me.grantService.grant.marketPriceAtAward = result.value;
+                    me.grantService.grant.grantPrice = result.value;
+                });
                 marketPricePromise.finally(function () {
                     me.loadingMarketPrice = false;
                 });
-            } else {
+            }
+            else {
                 validationService.setFieldDirty(planField);
                 validationService.setFieldDirty(grantDateField);
             }
-        }
-
-        me.loadDefaultGrantAction = function() {
+        };
+        me.loadDefaultGrantAction = function () {
             if (me.grantService.grant.planId !== 0) {
                 var planPromise = me.grantGateway.getPlan(me.grantService.grant.planId);
-                planPromise.then(function(result) {
+                planPromise.then(function (result) {
                     var plan = result;
                     if (plan && plan.amortizeExpenseAsOf) {
                         me.grantService.grant.expenseStartType = plan.amortizeExpenseAsOf;
@@ -67,37 +59,29 @@
                     me.grantService.grant.grantActionSetup = plan.defaultGrantActionSetup;
                 });
             }
-        }
-
+        };
         me.filterForSelectedPlan = function () {
-            return function(cycle) {
+            return function (cycle) {
                 if (!me.grantService.grant.planId) {
                     return true;
                 }
                 return Object.keys(cycle.stockOptionPlans).indexOf(me.grantService.grant.planId.toString()) > -1;
-            }
-        }
-
-        me.performanceCycleSelector = function() {
-
+            };
+        };
+        me.performanceCycleSelector = function () {
             var templateId = me.grantService.grant.vestingTemplateId;
             var invalidTemplateId = true;
             var invalidPerformanceScheduleId = true;
-
             if (me.grantService.grant.performanceAwardType === 'Multiplier' && templateId == null) {
                 me.isPerformanceCycleDisabled = true;
                 me.grantService.grant.vestingTemplateId = me.grantService.grant.performanceScheduleId;
             }
-
             if (me.grantService.grant.performanceAwardType === 'Multiplier' && templateId >= 0) {
-
                 me.isPerformanceCycleDisabled = true;
                 me.grantService.grant.performanceScheduleId = templateId;
             }
             else if (me.grantService.grant.performanceAwardType === 'Banking') {
-                
                 me.isPerformanceCycleDisabled = false;
-
                 // reset vesting template id if the id is not in the current option list. Doing so triggers the validation when click save.
                 for (var i = 0, j = me.grantService.awardOptions.singleSegmentVestingTemplates.length; i < j; i++) {
                     if (me.grantService.grant.vestingTemplateId ===
@@ -106,11 +90,9 @@
                         break;
                     }
                 }
-
                 if (invalidTemplateId) {
                     me.grantService.grant.vestingTemplateId = null;
                 }
-
                 // reset performance schedule(cycle) id if the id is not in the current option list. Doing so triggers the validation when click save.
                 for (var k = 0, m = me.grantService.awardOptions.performanceSchedules.length; k < m; k++) {
                     if (me.grantService.grant.performanceScheduleId ===
@@ -119,43 +101,35 @@
                         break;
                     }
                 }
-
                 if (invalidPerformanceScheduleId) {
                     me.grantService.grant.performanceScheduleId = null;
                 }
             }
-        }
-
+        };
         me.resettingDates = function () {
             $timeout(function () {
                 me.grantService.grant.vestingStartDate = angular.copy(me.grantService.grant.grantDate);
                 me.grantService.grant.accountingCreateDate = angular.copy(me.grantService.grant.grantDate);
-            },0);
-        }
-
-        me.resettingFields = function() {
+            }, 0);
+        };
+        me.resettingFields = function () {
             me.grantService.grant.performanceAwardType = null;
             me.grantService.grant.performanceScheduleId = null;
             me.grantService.grant.vestingTemplateId = null;
-        }
-
+        };
         // validation
         $scope.$watch('newGrantDetailsForm.$valid', function (value) {
-
             if (angular.isDefined(value)) {
                 me.valSvc.validationContext.newGrantDetailsForm = value;
-
                 //Force the field validation
                 if (me.valSvc.validationContext.persistTabErrors) {
                     validationService.setFormDirty($scope.newGrantDetailsForm);
                 }
             }
         });
-
         $scope.$on("manualValidation", function () {
             validationService.setFormDirty($scope.newGrantDetailsForm);
         });
-
     }
-
 })();
+//# sourceMappingURL=admin.grants.ctrl.details.js.map

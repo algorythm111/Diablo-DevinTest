@@ -171,7 +171,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Plans/*profitinterest*.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.types.js
-
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.details.js
 
 *.js.map
 
