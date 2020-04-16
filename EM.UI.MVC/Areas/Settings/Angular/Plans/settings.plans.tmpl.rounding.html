@@ -47,7 +47,7 @@
                             </div>
                         </div>
 
-                        <div ng-repeat="rule in ctrl.planService.planRoundingRules | filter: {roundingCategory: 'Share Calculation'} | orderBy: 'roundingPurpose'">
+                        <div ng-repeat="rule in ctrl.planService.planRoundingRules | filter: {roundingCategory: 'Share Calculation', roundingPurpose : '!PIU Stock Distribution'} | orderBy: 'roundingPurpose'">
                             <div class="row bottom-buffer">
                                 <div class="col-sm-4">
                                     <label>{{::rule.roundingPurpose}}</label>

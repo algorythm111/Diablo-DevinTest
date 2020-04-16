@@ -181,9 +181,6 @@ namespace EM.Entities.Plans
         [StringLength(1)]
         public string PIUDISTRIBUTIONMETHOD { get; set; } // C = Cash, S = Stock
 
-        [StringLength(5)]
-        public string PIUSTOCKDISTROUNDING { get; set; } // CEIL, FLOOR, FIVE4
-
         [StringLength(1)]
         public string PIUINCLUDEINCAPTABLE { get; set; } // Y/N
 

@@ -91,7 +91,6 @@ namespace EM.BusinessLogic.Plans
         public int SharePrecision { get; set; }
         public PiuVestingType PiuVestingType { get; set; } // enum
         public PiuDistributionMethod PiuDistributionMethod { get; set; } // enum
-        public RoundingRule PiuStockDistRounding { get; set; } // enum
         public bool PiuIncludeInCapTable { get; set; }
         public bool PiuWithholdDistAtPayout { get; set; }
         public bool PiuReq100PctVesting { get; set; }

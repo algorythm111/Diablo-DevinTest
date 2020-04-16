@@ -1617,7 +1617,7 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.authshares.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.prices.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.general.html" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.types.profitInterest.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.types.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.ctrl.StyleGuideCtrl.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.module.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.route.ts" />

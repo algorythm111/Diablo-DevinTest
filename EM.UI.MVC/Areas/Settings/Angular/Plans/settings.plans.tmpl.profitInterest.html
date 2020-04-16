@@ -7,7 +7,7 @@
 </div>
 
 <!-- TODO(DJ): REMOVE -->
-<pre>{{ ctrl.cards.general.settings | json }}</pre>
+<pre>{{ ctrl.planSvc.planRoundingRules | json }}</pre>
 
 <div>
     <div class="row">
@@ -40,7 +40,7 @@
                             <div class="col-sm-3 top-buffer10">Vesting Type</div>
                             <div class="col-sm-2">
                                 <select id="selPiuVestType" class="form-control input-sm" 
-                                        ng-model="ctrl.cards.general.settings.vestingType"
+                                        ng-model="ctrl.planSvc.planDetail.piuVestingType"
                                         ng-options="vm for vm in ctrl.vestingTypeOptions"
                                         ng-disabled="!ctrl.enableControls">
                                 </select>
@@ -52,7 +52,7 @@
                             <div class="col-sm-3 top-buffer10">Distribution Method</div>
                             <div class="col-sm-2">
                                 <select id="selPiuDistMethod" class="form-control input-sm"
-                                        ng-model="ctrl.cards.general.settings.distributionMethod"
+                                        ng-model="ctrl.planSvc.planDetail.piuDistributionMethod"
                                         ng-options="dm for dm in ctrl.distributionMethodOptions"
                                         ng-disabled="!ctrl.enableControls">
                                 </select>
@@ -60,7 +60,7 @@
                             <div class="col-sm-6">
                                 <div class="checkbox checkbox-primary">
                                     <input id="cbReq100PctVesting" type="checkbox" 
-                                           ng-model="ctrl.cards.general.settings.require100PctVesting" 
+                                           ng-model="ctrl.planSvc.planDetail.piuReq100PctVesting" 
                                            ng-disabled="!ctrl.enableControls"/>
                                     <label class="control-label" for="cbReq100PctVesting">
                                         Require 100% Vesting for Distribution
@@ -74,7 +74,8 @@
                             <div class="col-sm-3 top-buffer10">PIU - Stock Distribution Rounding</div>
                             <div class="col-sm-2">
                                 <select id="selPiuStockDistRounding" class="form-control input-sm"
-                                        ng-model="ctrl.cards.general.settings.stockDistributionRounding"
+                                        ng-model="ctrl.piuRoundingRule"
+                                        ng-change="ctrl.updatePiuRounding()"
                                         ng-options="sdr for sdr in ctrl.stockDistRoundingOptions"
                                         ng-disabled="!ctrl.enableControls">
                                 </select>
@@ -87,7 +88,7 @@
                             <div class="col-sm-8">
                                 <div class="checkbox checkbox-primary">
                                     <input id="cbIncludePiuInCapTable" type="checkbox" 
-                                           ng-model="ctrl.cards.general.settings.includeInCapTable"
+                                           ng-model="ctrl.planSvc.planDetail.piuIncludeInCapTable"
                                            ng-disabled="!ctrl.enableControls"/>
                                     <label class="control-label" for="cbIncludePiuInCapTable">
                                         Include PIUs in Capitalization Table Reports
@@ -102,7 +103,7 @@
                             <div class="col-sm-8">
                                 <div class="checkbox checkbox-primary">
                                     <input id="cbWithholdTaxDistAtPayout" type="checkbox"
-                                           ng-model="ctrl.cards.general.settings.withholdDistributionAtPayout"
+                                           ng-model="ctrl.planSvc.planDetail.piuWithholdDistributionAtPayout"
                                            ng-disabled="!ctrl.enableControls"/>
                                     <label class="control-label" for="cbWithholdTaxDistAtPayout">
                                         Withhold Tax Distribution at Payout

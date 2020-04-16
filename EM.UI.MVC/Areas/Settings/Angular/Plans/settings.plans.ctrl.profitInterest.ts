@@ -1,4 +1,4 @@
-﻿namespace settings.plans.types.profitInterest {
+﻿namespace settings.plans {
     (function() {
 
         angular.module("settings.plans")
@@ -10,39 +10,11 @@
                 ($scope, $window, $q, planSvc) => new ProfitInterestController($scope, $window, $q, planSvc)]);
 
         interface ICardCollection {
-            general: ICard<IGeneralSettings>;
+            general: ICard;
         };
 
-        interface ICard<T> {
-            isOpen: boolean,
-            settings: T,
-            defaults: Readonly<T>
-        }
-
-        interface IGeneralSettings {
-            vestingType: VestingType;
-            distributionMethod: DistributionMethod;
-            require100PctVesting: boolean;
-            stockDistributionRounding: StockDistributionRounding;
-            includeInCapTable: boolean;
-            withholdDistributionAtPayout: boolean;
-        }
-
-        enum VestingType {
-            TimeBased = "Time Based",
-            PerformanceBased = "Performance Based"
-        }
-
-        enum DistributionMethod {
-            Unspecified = "",
-            Cash = "Cash",
-            Stock = "Stock"
-        }
-
-        enum StockDistributionRounding {
-            Down = "Down",
-            Standard54 = "Standard 5/4",
-            Up = "Up"
+        interface ICard {
+            isOpen: boolean
         }
 
         class ProfitInterestController implements ng.IController {
@@ -51,6 +23,7 @@
             showWarning: boolean
             cards: ICardCollection;
             expandAll: boolean;
+            piuRoundingRule: RoundingRule;
 
             constructor(
                 private $scope: ng.IScope,
@@ -64,16 +37,7 @@
 
                 this.cards = {
                     general: {
-                        isOpen: this.expandAll,
-                        defaults: {
-                            vestingType: VestingType.TimeBased,
-                            distributionMethod: DistributionMethod.Unspecified,
-                            stockDistributionRounding: StockDistributionRounding.Standard54,
-                            includeInCapTable: false,
-                            withholdDistributionAtPayout: false,
-                            require100PctVesting: false
-                        },
-                        settings: {} as IGeneralSettings
+                        isOpen: this.expandAll
                     }
                 };
 
@@ -118,11 +82,7 @@
                     this.showWarning = true;
                 }
 
-                // Apply defaults where needed
-                for (let cardKey in this.cards) {
-                    let card: ICard<object> = this.cards[cardKey];
-                    card.settings = { ...card.defaults, ...card.settings };
-                }
+                this.piuRoundingRule = this.getPiuRoundingRule()?.roundingRule || RoundingRule.Standard54
             }
 
             getToggleText(): string {
@@ -135,16 +95,41 @@
                 this.cards.general.isOpen = this.expandAll;
             }
 
+            updatePiuRounding(): void {
+                let piuRoundingRule = this.getPiuRoundingRule();
+
+                if (piuRoundingRule === null) {
+                    this.planSvc.planRoundingRules.push({
+                        roundingPurpose: "PIU Stock Distribution",
+                        roundingRule: this.piuRoundingRule,
+                        roundingCategory: RoundingCategory.ShareCalculation,
+                        roundingResidualTreatment: RoundingResidualTreatment.Ignore,
+                        displayName: ""
+                    });
+                } else {
+                    piuRoundingRule.roundingRule = this.piuRoundingRule
+                }
+            }
+
+            getPiuRoundingRule(): IRoundingRuleOption {
+                let piuRoundingRule = this.planSvc.planRoundingRules.filter(rule => rule.roundingPurpose === "PIU Stock Distribution");
+                if (piuRoundingRule.length === 0) {
+                    return null;
+                } else {
+                    return piuRoundingRule[0];
+                }
+            }
+
             get stockDistRoundingOptions(): string[] {
-                return Object.values(StockDistributionRounding);
+                return Object.values(RoundingRule);
             }
 
             get vestingTypeOptions(): string[] {
-                return Object.values(VestingType);
+                return Object.values(PiuVestingType);
             }
 
             get distributionMethodOptions(): string[] {
-                return Object.values(DistributionMethod);
+                return Object.values(PiuDistributionMethod);
             }
         }
 
