@@ -223,12 +223,12 @@ namespace EM.Entities.Plans.Configurations
             .HasPrecision(38, 0);
 
 
-            Property(e => e.PIUVESTINGMETHOD)
+            Property(e => e.PIUVESTINGTYPE)
                 .IsFixedLength()
                 .IsUnicode(false);
 
 
-            Property(e => e.PIUDISTRIBUTIONTYPE)
+            Property(e => e.PIUDISTRIBUTIONMETHOD)
                 .IsFixedLength()
                 .IsUnicode(false);
 
