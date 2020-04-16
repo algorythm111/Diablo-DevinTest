@@ -24,10 +24,11 @@
         
         vm.grantPackageModels = {};
         vm.retirementEligibilityDateHolder = null;
+        vm.showPIU = $localStorage.userProfileLocal.showPIU;
 
         //setting fixed options
         vm.awardOptions.grantTypes = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"];
-        if ($localStorage.userProfileLocal.showPIU) {
+        if (vm.showPIU) {
             vm.awardOptions.grantTypes.push("PIU");
         }
         vm.awardOptions.grantActionSetup = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"];
@@ -37,6 +38,7 @@
         vm.awardOptions.terminationActions = ["Forfeit", "Accelerate", "Continue Vest"];
         vm.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
         vm.awardOptions.isoddSources = ["At Exercise (SDS)", "At Exercise (WHTC)", "At Exercise (SDS/WHTC)", "Sale", "Gift", "Other"];
+        vm.awardOptions.piuVestingTypes = ["Time", "Performance"];
 
         vm.schedule = {};
         vm.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
@@ -632,6 +634,7 @@
             vm.grant.validationMessage = "";
             vm.grant.originalSharesGranted = 0;
             vm.grant.originalSharesAwarded = 0;
+            vm.grant.piuVestingType = "Time";
         }
 
         function setAwardType(awardType) {

@@ -58,6 +58,12 @@
                     if (plan && plan.amortizeExpenseAsOf) {
                         me.grantService.grant.expenseStartType = plan.amortizeExpenseAsOf;
                     }
+                    if (plan && plan.piuVestingType) {
+                        me.grantService.grant.piuVestingType = plan.piuVestingType;
+                    }
+                    if (plan && plan.piuDistributionMethod) {
+                        me.grantService.grant.piuDistributionMethod = plan.piuDistributionMethod;
+                    }
                     me.grantService.grant.grantActionSetup = plan.defaultGrantActionSetup;
                 });
             }

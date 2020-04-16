@@ -808,8 +808,8 @@
                     alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
                 } else if (!isValidAccountingCreateDate) {
                     alert.message = "Accounting create date cannot be prior to Grant Date.";
-                //} else if (!isValidVestStartDate) {
-                //    alert.message = "Vesting start date cannot be prior to Grant Date.";
+                    //} else if (!isValidVestStartDate) {
+                    //    alert.message = "Vesting start date cannot be prior to Grant Date.";
                 } else if (grant.sharesGranted <= 0) {
                     alert.message = "Shares Granted must be greater than 0.";
                 } else if ((grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') && grant.grantPrice <= 0) {
@@ -830,6 +830,9 @@
                 }
                 else if (grantType === 'ISO' && isAnyNonemployee()) {
                     alert.message = "ISO cannot be granted to a non-employee. Please re-select participant(s).";
+                }
+                else if (grantType === 'PIU' && !grant.piuDistributionMethod) {
+                    alert.message = "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan";
                 }
                 //else if (isGrantDateAfterAnyTerminationDate()) {//TODO: need more clarification on this
                 //    alert.message = "Grant date cannot be after termination date.";
