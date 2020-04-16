@@ -18,6 +18,7 @@ namespace EM.Tests.UtilityTests
         }
 
         [Fact]
+        [Trait("TestCategory", "UnitTest")]
         public void Ctor_Should_MapNameToEnum()
         {
             // Act

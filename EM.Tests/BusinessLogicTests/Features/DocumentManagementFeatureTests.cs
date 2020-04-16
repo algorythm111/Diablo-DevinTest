@@ -15,6 +15,7 @@ namespace EM.Tests.BusinessLogicTests.Features
     public class DocumentManagementFeatureTests
     {
         [Fact]
+        [Trait("TestCategory", "UnitTest")]
         public void FilterLookupTableCategories_Should_FilterLookupTablesIfPrivateMarketTurnedOff()
         {
             // Arrange
@@ -42,6 +43,7 @@ namespace EM.Tests.BusinessLogicTests.Features
         }
 
         [Fact]
+        [Trait("TestCategory", "UnitTest")]
         public void FilterLookupTableCategories_Should_FilterLookupTablesIfFeatureNotEnabledForCompany()
         {
             // Arrange
@@ -70,6 +72,7 @@ namespace EM.Tests.BusinessLogicTests.Features
         }
 
         [Fact]
+        [Trait("TestCategory", "UnitTest")]
         public void FilterLookupTableCategories_Should_NotFilterIfFeatureEnabledForCompany()
         {
             // Arrange

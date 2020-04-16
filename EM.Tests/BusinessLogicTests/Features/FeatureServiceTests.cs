@@ -10,6 +10,7 @@ namespace EM.Tests.BusinessLogicTests.Features
     public class FeatureServiceTests
     {
         [Fact]
+        [Trait("TestCategory", "UnitTest")]
         public void FilterLookupTableCategories_Should_NotThrowIfNoFeatures()
         {
             // Arrange
@@ -23,6 +24,7 @@ namespace EM.Tests.BusinessLogicTests.Features
         }
 
         [Fact]
+        [Trait("TestCategory", "UnitTest")]
         public void FilterLookupTableCategories_Should_IterateAllFeatures()
         {
             // Arrange

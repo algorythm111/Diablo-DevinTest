@@ -17,6 +17,7 @@ namespace EM.Tests.RepositoryTests
     public class FeatureFilterRepositoryTests
     {
         [Fact]
+        [Trait("TestCategory", "UnitTest")]
         public void GetFilteredLookupTableCategories_Should_JoinLookupTable()
         {
             // Arrange
