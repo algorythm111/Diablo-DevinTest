@@ -773,7 +773,7 @@ namespace EM.Tests.RepositoryTests
 
         // performance general create has been relegated to the PNQTests as there is only 1 kind of performance option. same with update
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GeneralCreateRSTest()
         {
@@ -832,7 +832,6 @@ namespace EM.Tests.RepositoryTests
             {
                 AsOfDate = DateTime.Now.Date,
                 RecognizeUnamortizedExpenseStraightline = true,
-                ServicePeriodBeginDate = DateTime.Now.Date.AddMonths(1),
                 ServicePeriodEndDate = DateTime.Now.Date.AddMonths(9).AddYears(4)
             });
 
@@ -897,7 +896,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(award.ForfeitureRateOverrides.First().VestingYears, reload.ForfeitureRateOverrides.First().VestingYears);
                 Assert.Equal(award.ServicePeriodOverrides.First().AsOfDate, reload.ServicePeriodOverrides.First().AsOfDate);
                 Assert.Equal(award.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline, reload.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline);
-                Assert.Equal(award.ServicePeriodOverrides.First().ServicePeriodBeginDate, reload.ServicePeriodOverrides.First().ServicePeriodBeginDate);
+                Assert.Equal(award.ServicePeriodOverrides.First().AsOfDate, reload.ServicePeriodOverrides.First().ServicePeriodBeginDate);
                 Assert.Equal(award.ServicePeriodOverrides.First().ServicePeriodEndDate, reload.ServicePeriodOverrides.First().ServicePeriodEndDate);
             }
             finally

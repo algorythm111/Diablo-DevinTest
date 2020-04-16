@@ -325,6 +325,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToRSPDTOProfile());
                 config.AddProfile(new ToRSUDTOProfile());
                 config.AddProfile(new ToSSARDTOProfile());
+                config.AddProfile(new ToPIUDTOProfile());
+                config.AddProfile(new ToPPIUDTOProfile());
                 config.AddProfile(new ToStockOptionCancellationDTOProfile());
                 config.AddProfile(new ToRestrictedAwardCancellationDTOProfile());
                 config.AddProfile(new ToDividendEquivalentDTOProfile());
@@ -348,6 +350,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDispositionSourceEnumDTOProfile());
                 config.AddProfile(new ToVestFrequencyEnumDTOProfile());
                 config.AddProfile(new ToCancellationReasonEnumDTOProfile());
+                config.AddProfile(new ToPerformanceTypeEnumDTOProfile());
                 config.AddProfile(new ToPerformanceCycleParameterDTOProfile());
                 config.AddProfile(new ToVestingTemplateOptionDTOProfile());
                 config.AddProfile(new ToProcessedBankingEventDTOProfile());
@@ -357,6 +360,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToEquityHolderRSGrantDTOProfile());
                 config.AddProfile(new ToEquityHolderESPPPurchaseDTOProfile());
                 config.AddProfile(new ToEquityHolderLongShareDTOProfile());
+                config.AddProfile(new ToProfitInterestDTOProfile());
+                config.AddProfile(new ToPerformanceProfitInterestDTOProfile());
+                config.AddProfile(new ToProfitInterestVestingTypeDTOProfile());
 
 
                 // users
@@ -719,6 +725,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromRSPDTOProfile());
                 config.AddProfile(new FromRSUDTOProfile());
                 config.AddProfile(new FromSSARDTOProfile());
+                config.AddProfile(new FromPIUDTOProfile());
+                config.AddProfile(new FromPPIUDTOProfile());
                 config.AddProfile(new FromPerformanceCycleParameterDTOProfile());
                 config.AddProfile(new FromStockOptionCancellationDTOProfile());
                 config.AddProfile(new FromVestingScheduleSegmentDTOProfile());
@@ -733,6 +741,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromCancellationSegmentDTOProfile());
                 config.AddProfile(new FromCancellationDTOProfile());
                 config.AddProfile(new FromBasicCancellationDTOProfile());
+                config.AddProfile(new FromProfitInterestDTOProfile());
+                config.AddProfile(new FromPerformanceProfitInterestDTOProfile());
 
                 //user
                 config.AddProfile(new FromUserDTOProfile());

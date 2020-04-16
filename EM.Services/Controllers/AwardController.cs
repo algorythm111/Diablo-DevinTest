@@ -1219,6 +1219,9 @@ namespace EM.Services.Controllers
                 case AwardType.CRSU:
                     response = Request.CreateResponse(Mapper.Map<CRSUDTO>(award));
                     break;
+                case AwardType.PIU:
+                    response = Request.CreateResponse(Mapper.Map<PIUDTO>(award));
+                    break;
                 default:
                     response = Request.CreateResponse(Mapper.Map<RestrictedAwardDTO>(award));
                     break;
@@ -1749,6 +1752,88 @@ namespace EM.Services.Controllers
         {
             var result = _awardRepository.DeleteOptionCancellation(id, cancellationId);
             return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Gets profit interest units details 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("pi/piu/{id}")]
+        [ResponseType(typeof(MetaData<List<PIUDTO>>))]
+        public HttpResponseMessage GetPIUDetails(int id)
+        {
+            try
+            {
+                var PIUDetails = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
+                var response = Request.CreateResponseMessage(Mapper.Map<PIUDTO>(PIUDetails));
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error retrieveing PIU details for ID " + id, ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing PIU details");
+            }
+        }
+
+        /// <summary>
+        /// Updates an existing PIU award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("pi/piu/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdatePIUAward(int id, PIUDTO model)
+        {
+            var bo = Mapper.Map<PIU>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Saves profit interest units details 
+        /// </summary>
+        /// <param name="id">Award ID</param>
+        /// <param name="dto">PIU details</param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("pi/piu")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreatePIUAward(PIUDTO dto)
+        {
+            var bo = Mapper.Map<PIU>(dto);
+            var result = _awardRepository.CreateRestrictedAward(SessionVars.CompanyID, SessionVars.UserID, bo);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Deletes an existing profit interest units 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("pi/piu/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeletePIU(int id)
+        {
+            var result = _awardRepository.DeleteRestrictedAward(SessionVars.CompanyID, id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
         }
 
         /// <summary>
