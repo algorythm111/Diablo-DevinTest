@@ -30,6 +30,8 @@ namespace EM.Services.Mappings.FromDTO.Plans
                 .ForMember(dest => dest.GrantDateMarketPriceType, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapGrantDateMarketPriceType(x.GrantDateMarketPriceType)))
                 .ForMember(dest => dest.DefaultGrantActionSetup, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapGrantActionSetup(x.DefaultGrantActionSetup)))
                 .ForMember(dest => dest.WhenToApplyDefaultRSTaxPaymentMethod, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapRSTaxPaymentMethodTiming(x.WhenToApplyDefaultRSTaxPaymentMethod)))
+                .ForMember(dest => dest.PiuVestingType, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuVestingMethod(x.PiuVestingType)))
+                .ForMember(dest => dest.PiuDistributionMethod, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuDistributionMethod(x.PiuDistributionMethod)))
                 .Ignore(dest => dest.LinkedAwardTypes)
                 .IgnoreAllNonExisting();
         }

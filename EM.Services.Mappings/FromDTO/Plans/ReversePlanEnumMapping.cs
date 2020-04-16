@@ -225,5 +225,27 @@ namespace EM.Services.Mappings.FromDTO.Plans
         {
             return rsTaxPaymentMethodTiming.GetValueFromDescription<RSTaxPaymentMethodTiming>();
         }
+
+        // TODO(DJ): unit test
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="piuVestingMethod"></param>
+        /// <returns></returns>
+        public static PiuVestingType MapPiuVestingMethod(string piuVestingMethod)
+        {
+            return piuVestingMethod.GetValueFromDescription<PiuVestingType>();
+        }
+
+        // TODO(DJ): unit test
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="piuDistributionMethod"></param>
+        /// <returns></returns>
+        public static PiuDistributionMethod MapPiuDistributionMethod(string piuDistributionMethod)
+        {
+            return piuDistributionMethod.GetValueFromDescription<PiuDistributionMethod>();
+        }
     }
 }

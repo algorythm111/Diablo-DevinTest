@@ -1,4 +1,4 @@
-﻿namespace settings.plans.types.profitInterest {
+﻿namespace settings.plans {
     // TODO: The plan service needs to converted to TypeScript and expose an interface for other TS files to consume.
     //       Incomplete type
     export interface IPlanService {
@@ -6,6 +6,7 @@
         planId: number;
         planDetail: IStockIncentivePlanDTO;
         securityList: ISecurityDTO[];
+        planRoundingRules: IRoundingRuleOption[]
 
         // Functions
         loadDefaults: () => void;
@@ -191,5 +192,41 @@
 
     interface IAuthorizedSharesDTO {
         // TODO
+    }
+
+    export enum RoundingRule {
+        Down = "Down",
+        Standard54 = "Standard 5/4",
+        Up = "Up"
+    }
+
+    export enum RoundingCategory {
+        ShareCalculation = "Share Calculation",
+        SharePayment = "Share Payment"
+    }
+
+    export enum RoundingResidualTreatment {
+        Ignore = "Ignore",
+        Collect = "Collect",
+        PayOut = "Pay Out"
+    }
+
+    export interface IRoundingRuleOption {
+        roundingPurpose: string;
+        roundingRule: RoundingRule;
+        roundingCategory: RoundingCategory;
+        roundingResidualTreatment: RoundingResidualTreatment;
+        displayName: string;
+    }
+
+    export enum PiuDistributionMethod {
+        Unspecified = "",
+        Cash = "Cash",
+        Stock = "Stock"
+    }
+
+    export enum PiuVestingType {
+        TimeBased = "Time Based",
+        PerformanceBased = "Performance Based"
     }
 }
