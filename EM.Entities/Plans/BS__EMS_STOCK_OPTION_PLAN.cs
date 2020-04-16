@@ -179,7 +179,7 @@ namespace EM.Entities.Plans
         public string PIUVESTINGMETHOD { get; set; } // T = time based, P = performance based
 
         [StringLength(1)]
-        public string PIUDISTRIBUTIONMETHOD { get; set; } // C = Cash, S = Stock
+        public string PIUDISTRIBUTIONTYPE { get; set; } // C = Cash, S = Stock
 
         [StringLength(1)]
         public string PIUINCLUDEINCAPTABLE { get; set; } // Y/N
