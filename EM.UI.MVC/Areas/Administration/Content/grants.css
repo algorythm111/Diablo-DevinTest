@@ -186,6 +186,13 @@
     text-align: center;
 }
 
+.grant-header-cancellation-list {
+    font-size: 12px;
+    color: #FF0000;
+    font-weight: 400;
+    font-family: "Open Sans";
+}
+
 .grant-grid-align-number-header {
     padding-right: 15px;
     text-align: right;
@@ -244,7 +251,55 @@ input[type="text"].grants-new-errorinfo {
 
 .grant-col-sm-1-3 {
     width: 10.833329%;
+    padding-left: 5px;
+    padding-right: 5px;
+    float: left;
 }
 .grant-col-sm-1-7 {
     width: 14.861111833333333333333333333333%;
+    padding-left: 5px;
+    padding-right: 5px;
+    float: left;
+}
+
+.grant-col-sm-1-8 {
+    width: 10.833329%;
+    padding-left: 5px;
+    padding-right: 5px;
+    float: left;
+}
+
+.grant-col-sm-7-8 {
+    width: 12.738095857142857142857142857143%;
+    padding-left: 5px;
+    padding-right: 5px;
+    float: left;
+}
+
+.grant-col-8-8 {
+    width: 12.5%;
+    padding-left: 10px;
+    padding-right: 10px;
+    float: left;
+}
+
+.grant-col-10-10 {
+    width: 10%;
+    padding-left: 4px;
+    padding-right: 4px;
+    float: left;
+}
+
+.grant-col-1-10 {
+    width: 6%;
+    padding-left: 5px;
+    padding-right: 5px;
+    float: left;
+}
+
+.grant-col-2-10 {
+    width: 11%;
+    padding-left: 5px;
+    padding-right: 5px;
+    float: left;
 }

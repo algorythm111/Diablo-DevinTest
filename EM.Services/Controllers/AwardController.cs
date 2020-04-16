@@ -1094,6 +1094,54 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Update Restricted Award cancellation Details
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("rs/{id}/cancel/detail")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateAwardCancellationDetail(int id, BasicCancellationDTO dto)
+        {
+            var bo = Mapper.Map<BasicCancellation>(dto);
+            var result = _awardRepository.UpdateAwardCancellationDetails(id, bo, SessionVars.UserID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Update Performance Restricted Award cancellation Details
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("perfrs/{id}/cancel/detail")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdatePerformanceAwardCancellationDetail(int id, BasicCancellationDTO dto)
+        {
+            var bo = Mapper.Map<BasicCancellation>(dto);
+            var result = _awardRepository.UpdateAwardCancellationDetails(id, bo, SessionVars.UserID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Update options and performance options cancellation Details
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("option/{id}/cancel/detail")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateOptionsCancellationDetail(int id, BasicCancellationDTO dto)
+        {
+            var bo = Mapper.Map<BasicCancellation>(dto);
+            var result = _awardRepository.UpdateOptionCancellationDetails(id, bo, SessionVars.UserID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
         /// Gets all non-performance restricted stock 
         /// </summary>
         /// <returns></returns>
@@ -1653,6 +1701,54 @@ namespace EM.Services.Controllers
             }
             var response = Request.CreateResponse(result);
             return response;
+        }
+
+
+        /// <summary>
+        /// delete restricted award cancellation
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="cancellationId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("rs/{id}/cancel/{cancellationId}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteRestrictedAwardCancellation(int id, int cancellationId)
+        {
+            var result = _awardRepository.DeleteAwardCancellation(id, cancellationId, SessionVars.UserID);
+            return ProcessResponse(result);
+        }
+
+
+        /// <summary>
+        /// delete performance award cancellation
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="cancellationId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("perfrs/{id}/cancel/{cancellationId}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeletePerformanceAwardCancellation(int id, int cancellationId)
+        {
+            var result = _awardRepository.DeleteAwardCancellation(id, cancellationId, SessionVars.UserID);
+            return ProcessResponse(result);
+        }
+
+
+        /// <summary>
+        /// delete otion and performance option cancellation
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="cancellationId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("options/{id}/cancel/{cancellationId}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteOptionCancellation(int id, int cancellationId)
+        {
+            var result = _awardRepository.DeleteOptionCancellation(id, cancellationId);
+            return ProcessResponse(result);
         }
 
         /// <summary>

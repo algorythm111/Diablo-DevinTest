@@ -40,7 +40,7 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(termConfig.awardType) > -1">
+                                <div ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(termConfig.awardType) > -1 && config.terminationAction !== 'Continue Vest'">
                                     <div class="col-sm-1 no-padding-right">
                                         <input type="number" class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationType}}PeriodNumber" ng-model="config.terminationExercisePeriodUnits"
                                                name="{{termConfig.awardType}}{{config.terminationType}}PeriodNumber" min="0">

@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Awards.Validation
         {
             RuleFor(x => x.GrantStatus).Must(x => x == GrantStatus.Pending).When(x => x.Id == 0).WithMessage("New grants must initialize to a pending status");
             RuleFor(x => x.AwardNumber).NotEmpty().When(x=>x.Id != 0);
-            RuleFor(x => x.AccountingCreateDate.Date).GreaterThanOrEqualTo(x => x.GrantDate.Date).When(x => x.Id == 0).WithMessage("Accounting create date must not be before grant date");
+            RuleFor(x => x.AccountingCreateDate.Date).GreaterThanOrEqualTo(x => x.GrantDate.Date).WithMessage("Accounting create date must not be before grant date");
             RuleFor(x => x.VestingStartDate).NotEmpty();
             //RuleFor(x => x.VestingStopDate).NotEmpty().When(x => x.Id != 0);            
             RuleFor(x => x.PlanId).NotEmpty().WithMessage("Grants must be associated with a plan");
