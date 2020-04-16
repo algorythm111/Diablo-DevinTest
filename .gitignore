@@ -169,6 +169,8 @@ EM.Services/EM.Services.XML
 # PIU stuff that's in TypeScript
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.route.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/*profitinterest*.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.types.js
 
 
 *.js.map

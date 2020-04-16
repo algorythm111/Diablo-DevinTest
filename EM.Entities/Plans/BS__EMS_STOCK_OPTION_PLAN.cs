@@ -175,6 +175,21 @@ namespace EM.Entities.Plans
 
         public decimal SHAREPRECISION { get; set; }
 
+        [StringLength(1)]
+        public string PIUVESTINGMETHOD { get; set; } // T = time based, P = performance based
+
+        [StringLength(1)]
+        public string PIUDISTRIBUTIONTYPE { get; set; } // C = Cash, S = Stock
+
+        [StringLength(1)]
+        public string PIUINCLUDEINCAPTABLE { get; set; } // Y/N
+
+        [StringLength(1)]
+        public string PIUWITHHOLDDISTATPAYOUT { get; set; } // Y/N
+
+        [StringLength(1)]
+        public string PIUREQ100PCTVESTING { get; set; } // Y/N
+
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }
 
         public virtual ICollection<BS__EMS_OPTION_GRANT_NEXT_NUM> BS__EMS_OPTION_GRANT_NEXT_NUM { get; set; }

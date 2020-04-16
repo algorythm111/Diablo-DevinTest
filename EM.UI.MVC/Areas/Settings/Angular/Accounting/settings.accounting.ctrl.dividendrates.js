@@ -45,7 +45,7 @@
                                         "</div>"
                     , filter: { type: 'select' }
                 },
-                { field: 'rate', displayName: 'Dividend Rate', enableColumnMenu: false, enableCellEdit: true },
+                { field: 'rate', displayName: 'Dividend Yield', enableColumnMenu: false, enableCellEdit: true },
                 { field: 'originalSecurityId', displayName: '', visible: false }
             ]
         }
