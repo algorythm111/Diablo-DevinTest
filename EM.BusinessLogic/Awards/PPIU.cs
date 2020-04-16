@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Awards
 {
     public class PPIU : PerformanceProfitInterest
     {
-        public override AwardType AwardType => AwardType.PPIU;
+        public override AwardType AwardType => AwardType.PIU;
 
         public override ValidationResult Validate(IAwardValidationRepository repo)
         {

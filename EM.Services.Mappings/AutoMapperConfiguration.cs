@@ -362,6 +362,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToEquityHolderLongShareDTOProfile());
                 config.AddProfile(new ToProfitInterestDTOProfile());
                 config.AddProfile(new ToPerformanceProfitInterestDTOProfile());
+                config.AddProfile(new ToProfitInterestVestingTypeDTOProfile());
 
 
                 // users
