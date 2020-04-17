@@ -454,9 +454,11 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToStraightLineExpensingMethodEnumDTOProfile());
                 config.AddProfile(new ToTerminationActionEnumDTOProfile());
                 config.AddProfile(new ToTerminationTypeEnumDTOProfile());
+                config.AddProfile(new ToPiuVestingTypeEnumDTOProfile());
+                config.AddProfile(new ToPiuDistributionMethodEnumDTO());
 
                 // reports
-                
+
                 config.AddProfile(new ToReportDTOProfile());
                 config.AddProfile(new ToReportDetailsDTOProfile());
                 config.AddProfile(new ToReportFilterDTOProfile());

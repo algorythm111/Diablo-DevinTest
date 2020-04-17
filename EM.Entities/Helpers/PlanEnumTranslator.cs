@@ -410,5 +410,22 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        // TODO(DJ): unit test
+        internal PiuDistributionMethod TranslatePiuDistributionMethod(string code)
+        {
+            if (code == "C") return PiuDistributionMethod.Cash;
+            if (code == "S") return PiuDistributionMethod.Stock;
+            if (code == null || code == string.Empty)
+                return PiuDistributionMethod.Unspecified;
+            throw new ArgumentException($"Could not translate {code} to {nameof(PiuDistributionMethod)}");
+        }
+
+        // TODO(DJ): unit test
+        internal PiuVestingType TranslatePiuVestingType(string code)
+        {
+            if (code == "T") return PiuVestingType.TimeBased;
+            if (code == "P") return PiuVestingType.PerformanceBased;
+            throw new ArgumentException($"Could not translate {code} to {nameof(PiuVestingType)}");
+        }
     }
 }

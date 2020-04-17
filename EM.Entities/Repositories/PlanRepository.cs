@@ -1606,7 +1606,12 @@ namespace EM.Entities.Repositories
                     SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
                     ReserveShares = x.BS__EMS_PLAN_RESERVE_SHARES,
                     ExercisePackage = context.BS__LOOKUP_VALUES.Where(y=>y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y=>y.VALUE),
-                    SharePrecision = x.SHAREPRECISION
+                    SharePrecision = x.SHAREPRECISION,
+                    PiuVestingType = x.PIUVESTINGTYPE ?? "T",
+                    PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD ?? "",
+                    PiuReq100PctVesting = x.PIUREQ100PCTVESTING ?? "N",
+                    PiuIncludeInCapTable = x.PIUINCLUDEINCAPTABLE ?? "N",
+                    PiuWithholdDistAtPayout = x.PIUWITHHOLDDISTATPAYOUT ?? "N"
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -1651,6 +1656,11 @@ namespace EM.Entities.Repositories
                 plan.TerminationAccelerationYears = entity.TerminationAccelerationYears.ToInt();
                 plan.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
                 plan.ExercisePackage = entity.ExercisePackage;
+                plan.PiuVestingType = translator.TranslatePiuVestingType(entity.PiuVestingType);
+                plan.PiuDistributionMethod = translator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod);
+                plan.PiuIncludeInCapTable = entity.PiuIncludeInCapTable.ToBoolean();
+                plan.PiuReq100PctVesting = entity.PiuReq100PctVesting.ToBoolean();
+                plan.PiuWithholdDistAtPayout = entity.PiuWithholdDistAtPayout.ToBoolean();
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {
