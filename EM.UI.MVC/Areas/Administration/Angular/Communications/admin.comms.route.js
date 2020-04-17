@@ -8,7 +8,7 @@
     function routeConfig($stateProvider, $urlRouterProvider) {
 
         // default route
-        $urlRouterProvider.when("", "DocumentLibrary");
+        $urlRouterProvider.when("", "NotificationCenter");
 
         // OGC routing
         $stateProvider.state("OnlineGrantCommunications", {

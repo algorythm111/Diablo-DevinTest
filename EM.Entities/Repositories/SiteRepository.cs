@@ -18,19 +18,22 @@ using EM.Entities.Home;
 using EM.Entities.Results;
 using EM.Entities.Companies;
 using System.Configuration;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.Entities.Repositories
 {
     public class SiteRepository : SessionInfoRepository, ISiteRepository
     {
         private readonly IUserRepository _userRepository;
+        private readonly IFeatureRepository _featureRepository;
         private static readonly log4net.ILog Log =
             log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-        public SiteRepository(IOracleContext databaseContext, IUserRepository userRepository)
+        public SiteRepository(IOracleContext databaseContext, IUserRepository userRepository, IFeatureRepository featureRepository)
             : base(databaseContext)
         {
             _userRepository = userRepository;
+            _featureRepository = featureRepository;
         }
 
         public List<string> GetAccessibleMenus(int roleId, int companyId)
@@ -49,6 +52,16 @@ namespace EM.Entities.Repositories
             {
                 var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.ACCOUNTING.RECHARGEDETAILS");
                 paths.Remove(itemToRemove);
+            }
+
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled)
+            {
+                paths.RemoveAll(p => p.Contains("ADMINISTRATION.DOCUMENTMANAGEMENT"));
+            }
+            else 
+            {
+                paths.RemoveAll(p => p.Contains("COMMUNICATIONS.DOCUMENTLIBRARY"));
+                paths.RemoveAll(p => p.Contains("COMMUNICATIONS.ONLINEGRANTCOMMUNICATIONS"));
             }
 
             return paths;
