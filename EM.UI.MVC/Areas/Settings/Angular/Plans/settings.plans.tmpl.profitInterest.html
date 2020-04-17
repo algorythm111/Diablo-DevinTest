@@ -6,12 +6,7 @@
     </div>
 </div>
 
-<!-- TODO(DJ): REMOVE -->
-<!--
-    <pre>{{ ctrl.planSvc.planRoundingRules | json }}</pre>
--->
-
-<div>
+<div ng-form="profitInterestForm">
     <div class="row">
         <div class="bottom-buffer col-sm-1 pull-right">
             <button class="btn btn-default pull-right" ng-click="ctrl.toggleAllCards()">{{ctrl.getToggleText()}}</button>
@@ -40,8 +35,9 @@
                         <div class="row bottom-buffer-lg">
                             <div class="col-sm-1 top-buffer10"></div>
                             <div class="col-sm-3 top-buffer10">Vesting Type</div>
-                            <div class="col-sm-2">
-                                <select id="selPiuVestType" class="form-control input-sm" 
+                            <div class="col-sm-2 form-group">
+                                <select id="selPiuVestType" class="form-control input-sm"
+                                        name="piuVestType" required
                                         ng-model="ctrl.planSvc.planDetail.piuVestingType"
                                         ng-options="vm for vm in ctrl.vestingTypeOptions"
                                         ng-disabled="!ctrl.enableControls">
@@ -52,14 +48,15 @@
                         <div class="row bottom-buffer-lg">
                             <div class="col-sm-1 top-buffer10"></div>
                             <div class="col-sm-3 top-buffer10">Distribution Method</div>
-                            <div class="col-sm-2">
+                            <div class="col-sm-2 form-group">
                                 <select id="selPiuDistMethod" class="form-control input-sm"
+                                        name="piuDistMethod" required
                                         ng-model="ctrl.planSvc.planDetail.piuDistributionMethod"
                                         ng-options="dm for dm in ctrl.distributionMethodOptions"
                                         ng-disabled="!ctrl.enableControls">
                                 </select>
                             </div>
-                            <div class="col-sm-6">
+                            <div class="col-sm-6 form-group">
                                 <div class="checkbox checkbox-primary">
                                     <input id="cbReq100PctVesting" type="checkbox" 
                                            ng-model="ctrl.planSvc.planDetail.piuReq100PctVesting" 
@@ -74,8 +71,9 @@
                         <div class="row bottom-buffer-lg">
                             <div class="col-sm-1 top-buffer10"></div>
                             <div class="col-sm-3 top-buffer10">PIU - Stock Distribution Rounding</div>
-                            <div class="col-sm-2">
+                            <div class="col-sm-2 form-group">
                                 <select id="selPiuStockDistRounding" class="form-control input-sm"
+                                        name="piuStockDistRounding" required
                                         ng-model="ctrl.piuRoundingRule"
                                         ng-change="ctrl.updatePiuRounding()"
                                         ng-options="sdr for sdr in ctrl.stockDistRoundingOptions"
@@ -87,9 +85,10 @@
                         <div class="row bottom-buffer-lg">
                             <div class="col-sm-1 top-buffer10"></div>
                             <div class="col-sm-3 top-buffer10"></div>
-                            <div class="col-sm-8">
+                            <div class="col-sm-8 form-group">
                                 <div class="checkbox checkbox-primary">
-                                    <input id="cbIncludePiuInCapTable" type="checkbox" 
+                                    <input id="cbIncludePiuInCapTable" type="checkbox"
+                                           name="includePiuInCapTable"
                                            ng-model="ctrl.planSvc.planDetail.piuIncludeInCapTable"
                                            ng-disabled="!ctrl.enableControls"/>
                                     <label class="control-label" for="cbIncludePiuInCapTable">
@@ -105,7 +104,8 @@
                             <div class="col-sm-8">
                                 <div class="checkbox checkbox-primary">
                                     <input id="cbWithholdTaxDistAtPayout" type="checkbox"
-                                           ng-model="ctrl.planSvc.planDetail.piuWithholdDistributionAtPayout"
+                                           name="withholdTaxDistAtPayout"
+                                           ng-model="ctrl.planSvc.planDetail.piuWithholdDistAtPayout"
                                            ng-disabled="!ctrl.enableControls"/>
                                     <label class="control-label" for="cbWithholdTaxDistAtPayout">
                                         Withhold Tax Distribution at Payout

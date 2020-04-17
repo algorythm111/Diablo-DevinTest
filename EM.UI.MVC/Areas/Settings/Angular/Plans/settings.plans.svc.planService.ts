@@ -38,8 +38,14 @@
             me.validationContext.roundingForm = true;
             me.validationContext.transactionsForm = true;
             me.validationContext.accountingForm = true;
+            me.validationContext.profitInterestForm = true;
             me.validationContext.isValid = function() {
-                return me.validationContext.profileForm && me.validationContext.fmvForm && me.validationContext.roundingForm && me.validationContext.transactionsForm && me.validationContext.accountingForm;
+                return me.validationContext.profileForm
+                    && me.validationContext.fmvForm
+                    && me.validationContext.roundingForm
+                    && me.validationContext.transactionsForm
+                    && me.validationContext.accountingForm
+                    && me.validationContext.profitInterestForm;
             }
             me.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
             me.formatShareNumber = function() {
