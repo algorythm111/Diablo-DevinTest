@@ -42,6 +42,8 @@ namespace EM.UI.MVC.Areas.Administration
                 .IncludeDirectory("~/Areas/Administration/Angular/Status", "*.js", true)
                          .Include("~/Areas/Administration/Angular/Participants/admin.part.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/Participants", "*.js", true)
+                           .Include("~/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement", "*.js", true)
                         .Include("~/Areas/Administration/Angular/ESPPDispositions/admin.esppDispositions.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/ESPPDispositions", "*.js", true)
                         .Include("~/Areas/Administration/Angular/ESPPTransactions/admin.esppTransactions.module.js")

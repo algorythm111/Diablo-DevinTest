@@ -428,6 +428,15 @@ namespace EM.UI.MVC.Controllers
                 Controller = "ESPPProviders",
                 Action = "Index"
             };
+            var documentManagement = new NavigationLinkViewModel
+            {
+                Caption = "DOCUMENT MANAGEMENT",
+                SortOrder = 4,
+                IsVisible = whiteList.Contains("ADMINISTRATION.DOCUMENTMANAGEMENT"),
+                Area = "Administration",
+                Controller = "DocumentManagement",
+                Action = "Index"
+            };
 
             administration.SubLinks.Add(participants);
             administration.SubLinks.Add(esppOfferingPeriods);
@@ -440,6 +449,7 @@ namespace EM.UI.MVC.Controllers
             administration.SubLinks.Add(esppEnrollments);
             administration.SubLinks.Add(esppNotifications);
             administration.SubLinks.Add(providerList);
+            administration.SubLinks.Add(documentManagement);
             //administration.SubLinks.Add(transferStatus);
 
             // Reports
