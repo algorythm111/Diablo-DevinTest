@@ -639,6 +639,8 @@
     <Compile Include="ToDTO\Plans\Enums\ToGrantDateMarketPriceTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToGrantLifeModelEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToGrantNumberLevelEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Plans\Enums\ToPiuDistributionMethodEnumDTO.cs" />
+    <Compile Include="ToDTO\Plans\Enums\ToPiuVestingTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToPriceDayEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToPricingModelEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToReleaseTermTypeEnumDTOProfile.cs" />

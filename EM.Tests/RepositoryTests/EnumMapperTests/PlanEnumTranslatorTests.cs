@@ -618,7 +618,51 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             Assert.Throws<ArgumentException>(() => translator.TranslateReleaseTermType(null));
         }
         
-        
+        [Theory]
+        [InlineData("T", PiuVestingType.TimeBased)]
+        [InlineData("P", PiuVestingType.PerformanceBased)]
+        [Trait("TestCategory", "UnitTest")]
+        public void TranslatePiuVestingTypeWorks(string code, PiuVestingType expectedEnum)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(expectedEnum, translator.TranslatePiuVestingType(code));
+        }
 
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData(" ")]
+        [InlineData("X")]
+        [InlineData("!")]
+        [Trait("TestCategory", "UnitTest")]
+
+        public void TranslatePiuVestinTypeThrows(string invalidCode)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslatePiuVestingType(invalidCode));
+        }
+
+        [Theory]
+        [InlineData("C", PiuDistributionMethod.Cash)]
+        [InlineData("S", PiuDistributionMethod.Stock)]
+        [InlineData("", PiuDistributionMethod.Unspecified)]
+        [Trait("TestCategory", "UnitTest")]
+        public void TranslatePiuDistributionMethodWorks(string code, PiuDistributionMethod expectedEnum)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(expectedEnum, translator.TranslatePiuDistributionMethod(code));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData(" ")]
+        [InlineData("X")]
+        [InlineData("!")]
+        [Trait("TestCategory", "UnitTest")]
+        public void TranslatePiuDistributionMethodThrows(string invalidCode)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslatePiuDistributionMethod(invalidCode));
+        }
     }
 }
