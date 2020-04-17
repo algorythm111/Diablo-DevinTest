@@ -1290,6 +1290,8 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "UnitTest")]
         [InlineData(true, "test", "T", "CASH", "CASH", "I", false, false)]
         [InlineData(true, "test", "T", "CASH", "LOAN", "I", false, false)]
+        [InlineData(true, "test", "T", "PAYROLL", "LOAN", "I", false, false)]
+        //[InlineData(true, "test", "T", "CASH", "CASH", "CSAR", false, false)] // doesn't create lot or error might be an existing bug
         public void CreateLotFromPptExercise_Success(
             bool featureEnabled, string accNum, string status, string gpm, string tpm, string optCode, bool hasLot, bool prohibitLs)
         {
@@ -1341,6 +1343,69 @@ namespace EM.Tests.RepositoryTests
             Assert.Empty(actual.Messages);
             Assert.Empty(actual.Warnings);
             dbCtx.Received(1).SaveChanges();
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(true, "test", "T", "WHTC", "WHTC", "I", false, false)]
+        [InlineData(true, "test", "T", "CASH", "WHTC", "I", false, false)]
+        [InlineData(true, "test", "T", "WHTC", "CASH", "I", false, false)]
+        [InlineData(true, "test", "T", "PROCEEDS", "PROCEEDS", "I", false, false)]
+        [InlineData(false, "test", "T", "CASH", "CASH", "I", false, false)]
+        [InlineData(true, null, "T", "CASH", "CASH", "I", false, false)]
+        [InlineData(true, "test", "E", "CASH", "CASH", "I", false, false)]
+        [InlineData(true, "test", "T", "CASH", "CASH", "I", true, false)]
+        [InlineData(true, "test", "T", "CASH", "CASH", "I", false, true)]
+        public void CreateLotFromPptExercise_Failure(
+            bool featureEnabled, string accNum, string status, string gpm, string tpm, string optCode, bool hasLot, bool prohibitLs)
+        {
+            decimal companyId = 1;
+            int? brokerId = 2;
+            int savedRecords = 1;
+            decimal newLotId = 1000;
+            int equityHolderId = 123;
+            string prohibitLongShares = prohibitLs ? "Y" : "N";
+            int exerciseId = 10;
+
+            EMS_LONG_SHARES_LOT lot = hasLot ? new EMS_LONG_SHARES_LOT { LOTID = 555 } : null;
+            var exerData = new ExerciseDataForLotCreation(
+                lot, exerciseId, DateTime.Now, 100, 50, null, 1, status, 10, 10, "HA", companyId, equityHolderId, prohibitLongShares, optCode, 1, gpm, tpm);
+
+
+            var brokerRepoSub = Substitute.For<IBrokerRepository>();
+            brokerRepoSub.GetBrokerRelation(decimal.ToInt32(companyId))
+                .Returns(new BusinessLogic.Brokers.BrokerRelation() { DefaultBrokerId = brokerId });
+            var dbCtx = Substitute.For<IOracleContext>();
+            dbCtx.SaveChanges().Returns(savedRecords);
+
+            var featureRepoSub = Substitute.For<IFeatureRepository>();
+            featureRepoSub.IsFeatureEnabled(BusinessLogic.Features.Enums.FeatureCode.LongShares, companyId.ToInt())
+                .Returns(new BusinessLogic.Features.IsFeatureEnabledResult(null, featureEnabled, true, new List<int>()));
+
+            var uut = CreateLongSharesRepoPartialMock(brokerRepository: brokerRepoSub, dbCtx: dbCtx, featureRepo: featureRepoSub);
+            uut.WhenForAnyArgs(ls => ls.AddLot(Arg.Any<EMS_LONG_SHARES_LOT>())).DoNotCallBase();
+            uut.AddLot(Arg.Any<EMS_LONG_SHARES_LOT>()).Returns(newLotId);
+
+            uut.WhenForAnyArgs(ls => ls.GetAccountNumberAndAdvisorId(Arg.Any<int>(), Arg.Any<decimal>())).DoNotCallBase();
+            uut.GetAccountNumberAndAdvisorId(brokerId.GetValueOrDefault(), equityHolderId)
+                .Returns(new EquityHolderAccountAndAdvisorId
+                {
+                    AccountNumber = accNum
+                });
+
+            uut.WhenForAnyArgs(ls => ls.GetExerciseDataForLotCreation(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>())).DoNotCallBase();
+            uut.GetExerciseDataForLotCreation(decimal.ToInt32(companyId), equityHolderId, exerciseId).Returns(exerData);
+
+            var actual = uut.CreateLotFromPptExercise(new CreateLongShareLotDto { ExerciseId = exerciseId }, companyId.ToInt(), equityHolderId);
+
+            Assert.NotNull(actual);
+            Assert.False(actual.Successful);
+            Assert.Equal(0, actual.RecordsChanged);
+            Assert.Empty(actual.CreatedIds);
+            Assert.NotEmpty(actual.Errors);
+            Assert.Empty(actual.Messages);
+            Assert.Empty(actual.Warnings);
+            dbCtx.Received(0).SaveChanges();
         }
     }
 }

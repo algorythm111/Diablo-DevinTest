@@ -1428,7 +1428,7 @@ namespace EM.Entities.Repositories
                 return GetErrorResult("Exercise is in non-transacted status");
             }
 
-            if (!IsMatchingPaymentMethodForLotCreation(exerciseData.GrantPaymentMethod) &&
+            if (!IsMatchingPaymentMethodForLotCreation(exerciseData.GrantPaymentMethod) ||
                 !IsMatchingPaymentMethodForLotCreation(exerciseData.TaxPaymentMethod))
             {
                 return GetErrorResult("Exercise payment is not eligible for lot creation");
