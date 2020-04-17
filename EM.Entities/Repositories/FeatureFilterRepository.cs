@@ -1,0 +1,34 @@
+﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.Entities.Helpers;
+using EM.Utilities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.Entities.Repositories
+{
+    public class FeatureFilterRepository : IFeatureFilterRepository
+    {
+        private readonly IOracleContext _oracleContext;
+        private readonly FeatureFilterKeyEnumTranslator _featureFilterKeyEnumTranslator;
+
+        public FeatureFilterRepository(IOracleContext oracleContext, FeatureFilterKeyEnumTranslator featureFilterKeyEnumTranslator)
+        {
+            _oracleContext = oracleContext;
+            _featureFilterKeyEnumTranslator = featureFilterKeyEnumTranslator;
+        }
+
+        public List<string> GetFilteredLookupTableCategories(FeatureFilterKey filterKey)
+        {
+            string filter = _featureFilterKeyEnumTranslator.GetName(filterKey);
+            return _oracleContext.FEATURE_FILTERS.Where(f => f.KEY == filter)
+                .Join(_oracleContext.BS__LOOKUP_CATEGORIES,
+                    f => f.REFERENCEID,
+                    l => l.LOOKUPCATEGORYID,
+                    (f, l) => l.LOOKUPCATEGORY)
+                .ToList();
+        }
+    }
+}
