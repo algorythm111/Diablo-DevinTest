@@ -3139,7 +3139,7 @@ namespace EM.Entities.Repositories
                 context.Database.ExecuteSqlCommand(sql, parameters);
                 if (p2.Value.ToString().Length > 0 && p2.Value.ToString() != "null")
                 {
-                    result.Errors.Add(p2.Value.ToString());
+                    result.Warnings.Add(p2.Value.ToString());                    
                 }
             }
             catch (Exception ex)

@@ -326,6 +326,8 @@
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
+    <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
+    <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalPaymentsRepository.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalTransactionRepository.cs" />
@@ -429,6 +431,7 @@
     <Compile Include="MappingTests\LookupMapperTests.cs" />
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
+    <Compile Include="RepositoryTests\FeatureFilterRepositoryTests.cs" />
     <Compile Include="RepositoryTests\LongSharesRepositoryIntegrationTests.cs" />
     <Compile Include="RepositoryTests\LongSharesRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\NotificationQualifierRepositoryUnitTests.cs" />
@@ -515,6 +518,8 @@
     <Compile Include="SecurityTests\TokenTests.cs" />
     <Compile Include="UtilityTests\DateTimeExtensionTests.cs" />
     <Compile Include="UtilityTests\FileSystemTests.cs" />
+    <Compile Include="UtilityTests\LazyEnumLookupTests.cs" />
+    <Compile Include="UtilityTests\LazyEnumNameLookupTests.cs" />
     <Compile Include="WebReferenceTests\XigniteTests.cs" />
   </ItemGroup>
   <ItemGroup>
