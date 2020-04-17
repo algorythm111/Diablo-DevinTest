@@ -176,10 +176,10 @@ namespace EM.Entities.Plans
         public decimal SHAREPRECISION { get; set; }
 
         [StringLength(1)]
-        public string PIUVESTINGMETHOD { get; set; } // T = time based, P = performance based
+        public string PIUVESTINGTYPE { get; set; } // T = time based, P = performance based
 
         [StringLength(1)]
-        public string PIUDISTRIBUTIONTYPE { get; set; } // C = Cash, S = Stock
+        public string PIUDISTRIBUTIONMETHOD { get; set; } // C = Cash, S = Stock
 
         [StringLength(1)]
         public string PIUINCLUDEINCAPTABLE { get; set; } // Y/N
