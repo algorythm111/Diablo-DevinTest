@@ -128,6 +128,7 @@
                 me.options.possiblebrokers = gatewaySvc.propToArray(result.possibleBrokers);
                 me.options.companybrokers = result.companyBrokers;
                 me.options.hasSeedCapital = result.hasSeedCapital;
+                me.options.possibleMinPriceIncrement = gatewaySvc.propToArray(result.possibleMinPriceIncrement);
                 me.options.useBankingForIncremental = [{
                     id: true,
                     value: "Banking  Processing Date"
@@ -253,7 +254,8 @@
 
 	    me.changeSelectedBroker = function () {
 	        me.selectedBroker = getSelectedBroker();
-	    }
+        }
+      
 
 	    function getSelectedBroker() {
 	        return $.grep(me.options.companybrokers, function (e) { return e.brokerId == me.company.brokerId; })[0];
@@ -284,7 +286,8 @@
                 participanttaxlocations : [],
                 companybrokers: [],
                 possiblebrokers: [],
-                reportParametersOnCsv : []
+                reportParametersOnCsv: [],
+                possibleMinPriceIncrement: []
             }
         }
 	}

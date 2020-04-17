@@ -384,6 +384,7 @@
     <Compile Include="ESPP\Validation\ESPPPurchasePeriodValidator.cs" />
     <Compile Include="ESPP\Validation\ESPPPurchaseValidator.cs" />
     <Compile Include="ESPP\Validation\ESPPVolatilityRateValidator.cs" />
+    <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />
     <Compile Include="Features\Feature.cs" />
     <Compile Include="Features\IsFeatureEnabledResult.cs" />

@@ -25,6 +25,7 @@ using System.Linq;
 using Xunit;
 using static EM.Entities.Repositories.LongSharesRepository;
 using EM.BusinessLogic.ESPP.Enums;
+using EM.BusinessLogic.Taxes.Enums;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -555,7 +556,7 @@ namespace EM.Tests.RepositoryTests
              */
             var uut = Substitute.ForPartsOf<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
-                new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac,
+                new AwardEnumTranslator(), null, null, new TaxEnumTranslator(), null, orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null);
             return uut;
         }
@@ -1027,17 +1028,20 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [InlineData(2015, 1, 1, 150000, true)]
-        [InlineData(2018, 12, 1, 50000, false)]
+        [InlineData(2015, 1, 1, 270000, true)]
+        [InlineData(2018, 12, 1, 10000, false)]
         [Trait("TestCategory", "UnitTest")]
         public void ProcessLongShareSaleDispositions_DD_QD_ESPP(int ppYear, int ppMonth, int ppDay, int expectedIncome, bool isQD)
         {
             // arrange
-            decimal fmv = 100;
-            decimal purPrice = 50;
+            decimal purDateFmv = 100;
             decimal sharesSold = 1000;
-            decimal salePrice = 200;
+            decimal salePrice = 400;
             decimal fmvAtGrant = 300;
+            decimal discountRate = 10;
+            decimal eqHolderId = 1;
+            int userId = 1;
+            ESPPPurchasePriceBasis priceBasis = ESPPPurchasePriceBasis.PurchaseDateFMV;
             var sale = new LSSaleDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
@@ -1048,63 +1052,70 @@ namespace EM.Tests.RepositoryTests
                     {
                         LOTDATE = new DateTime(2018, 12, 31),
                         ACQUISITIONSOURCE = "ESPP",
-                        COMPANYID = 2
+                        COMPANYID = 2,
+                        EQUITYHOLDERID = eqHolderId,
                     },
                     FULFILLDATETIME = new DateTime(2020, 1, 1),
-                    LASTMODUSERID = 1,
+                    LASTMODUSERID = userId,
                     SALEPRICE = salePrice,
                     SHARESFILLED = sharesSold,
                     SHARESREQUESTED = 2000
                 },
 
                 Qualified423Plan = "Y",
-                FmvOnPurchaseDate = fmv,
-                PurchasePrice = purPrice,
+                PurchaseDateFmv = purDateFmv,
                 EsppGrantDefinition = ESPPPlanGrantDateDefinition.BeginningofPurchasePeriod,
                 PurchasePeriodBeginDate = new DateTime(ppYear, ppMonth, ppDay),
                 EnrollmentDate = new DateTime(ppYear, ppMonth, ppDay),
                 FmvAtGrant = fmvAtGrant,
                 PurchaseDate = new DateTime(ppYear, ppMonth, ppDay),
-                DiscountRate = 10
+                DiscountRate = discountRate,
+                PriceBasis = priceBasis
             };
 
             // sub
             var awardSub = Substitute.For<IAwardRepository>();
             var esppDispSub = Substitute.For<IESPPDispositionsRepository>();
+            ESPPDisposition newDdRecord = null;
+            esppDispSub.SaveEsppDispositionNoTransaction(userId, Arg.Do<ESPPDisposition>(x => newDdRecord = x));
             var uut = CreateLongSharesRepoPartialMock(awardRepository: awardSub, esppDispRepsitory: esppDispSub);
 
             // act
             uut.ProcessLongShareSaleDispositions(sale);
 
             // assert
-            uut.Received().CalculateEsppDispositionOrdinaryIncome(fmv, purPrice, sharesSold, salePrice, fmvAtGrant, isQD);
-            esppDispSub.Received().SaveEsppDispositionNoTransaction(
-                sale.Transaction.LASTMODUSERID.GetValueOrDefault().ToInt(),
-                Arg.Is<ESPPDisposition>(x =>
-                    x.Id == 0 && 
-                    x.DispositionNumber == sale.Transaction.TRANSACTIONID.ToString() && 
-                    x.DispositionDate == sale.Transaction.FULFILLDATETIME.GetValueOrDefault() &&
-                    x.DispositionPrice == sale.Transaction.SALEPRICE &&
-                    x.Shares == sale.Transaction.SHARESFILLED.GetValueOrDefault() &&
-                    x.DispositionType == ESPPDispositionType.Sale &&
-                    x.EquityHolder != null &&
-                    x.EquityHolder.EquityHolderId == sale.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt() &&
-                    x.EquityHolder.Id == sale.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt() &&
-                    x.DispositionPurchaseLots != null &&
-                    x.DispositionPurchaseLots.Count == 1 &&
-                    x.DispositionPurchaseLots[0].EmployeeTransactionid == sale.Transaction.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID &&
-                    x.DispositionPurchaseLots[0].OrdinaryIncome == expectedIncome &&
-                    x.DispositionPurchaseLots[0].LotShares == sale.Transaction.SHARESFILLED &&
-                    x.DispositionPurchaseLots[0].Qualified423Plan == sale.Qualified423Plan &&
-                    x.DispositionPurchaseLots[0].PurchasePrice == sale.PurchasePrice &&
-                    x.DispositionPurchaseLots[0].PurchaseDateFMV == sale.FmvOnPurchaseDate &&
-                    x.DispositionPurchaseLots[0].GrantDateFMV == sale.FmvAtGrant &&
-                    x.DispositionPurchaseLots[0].EnrollmentGrantDate == sale.EnrollmentDate &&
-                    x.DispositionPurchaseLots[0].PurchaseDate == sale.PurchaseDate.Value &&
-                    x.DispositionPurchaseLots[0].DiscountRate == sale.DiscountRate &&
-                    x.TotalLotShares == sale.Transaction.SHARESFILLED.GetValueOrDefault() &&
-                    x.TotalOrdinaryIncome == expectedIncome
-                ));
+            decimal discount = discountRate / 100;
+            decimal purchasePrice = purDateFmv * (1 - discount);
+            uut.Received().GetEsppPurchasePrice(fmvAtGrant, purDateFmv, discount, priceBasis);
+            uut.Received().CalculateEsppDispositionOrdinaryIncome(purchasePrice, sharesSold, fmvAtGrant, purDateFmv, salePrice, discount, isQD);
+
+            // check if save dd record was called. we'll assert actual record later.
+            esppDispSub.Received().SaveEsppDispositionNoTransaction(userId, Arg.Any<ESPPDisposition>());
+            Assert.NotNull(newDdRecord);
+
+            Assert.Equal(0, newDdRecord.Id);
+            Assert.Equal(sale.Transaction.TRANSACTIONID.ToString(), newDdRecord.DispositionNumber);
+            Assert.Equal(sale.Transaction.FULFILLDATETIME.GetValueOrDefault(), newDdRecord.DispositionDate);
+            Assert.Equal(sale.Transaction.SALEPRICE, newDdRecord.DispositionPrice);
+            Assert.Equal(sale.Transaction.SHARESFILLED.GetValueOrDefault(), newDdRecord.Shares);
+            Assert.Equal(ESPPDispositionType.Sale, newDdRecord.DispositionType);
+            Assert.NotNull(newDdRecord.EquityHolder);
+            Assert.Equal(sale.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt(), newDdRecord.EquityHolder.EquityHolderId);
+            Assert.Equal(sale.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt(), newDdRecord.EquityHolder.Id);
+            Assert.NotNull(newDdRecord.DispositionPurchaseLots);
+            Assert.Single(newDdRecord.DispositionPurchaseLots);
+            Assert.Equal(sale.Transaction.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID, newDdRecord.DispositionPurchaseLots[0].EmployeeTransactionid);
+            Assert.Equal(expectedIncome, newDdRecord.DispositionPurchaseLots[0].OrdinaryIncome);
+            Assert.Equal(sale.Transaction.SHARESFILLED, newDdRecord.DispositionPurchaseLots[0].LotShares);
+            Assert.Equal(sale.Qualified423Plan, newDdRecord.DispositionPurchaseLots[0].Qualified423Plan);
+            Assert.Equal(purchasePrice, newDdRecord.DispositionPurchaseLots[0].PurchasePrice);
+            Assert.Equal(sale.PurchaseDateFmv, newDdRecord.DispositionPurchaseLots[0].PurchaseDateFMV);
+            Assert.Equal(sale.FmvAtGrant, newDdRecord.DispositionPurchaseLots[0].GrantDateFMV);
+            Assert.Equal(sale.EnrollmentDate, newDdRecord.DispositionPurchaseLots[0].EnrollmentGrantDate);
+            Assert.Equal(sale.PurchaseDate.Value, newDdRecord.DispositionPurchaseLots[0].PurchaseDate);
+            Assert.Equal(sale.DiscountRate, newDdRecord.DispositionPurchaseLots[0].DiscountRate);
+            Assert.Equal(sale.Transaction.SHARESFILLED.GetValueOrDefault(), newDdRecord.TotalLotShares);
+            Assert.Equal(expectedIncome, newDdRecord.TotalOrdinaryIncome);
 
             awardSub.DidNotReceive().CreateISODisqualifyingDisposition(
                 Arg.Any<int>(),
@@ -1178,13 +1189,15 @@ namespace EM.Tests.RepositoryTests
 
         [Theory]
         [Trait("TestCategory", "UnitTest")]
-        [InlineData(10, 5, 1, 10, 5, 5)]
-        [InlineData(10, 0, 10, 10, 5, 100)]
-        [InlineData(0, 10, 10, 10, 5, 0)]
-        public void CalculateEsppDDOrdinaryIncome(decimal mktPrice, decimal purchPrice, decimal sharesSold, decimal salePrice, decimal fmvAtGrant, decimal expected)
+        [InlineData(10, 5, 1, 10, 5, 10, 5)]
+        [InlineData(10, 0, 10, 10, 5, 10, 100)]
+        [InlineData(0, 10, 10, 10, 5, 10, 0)]
+        public void CalculateEsppDDOrdinaryIncome(
+            decimal purchaseDateFmv, decimal purchPrice, decimal sharesSold, decimal salePrice, decimal fmvAtGrant, decimal dRate, decimal expected)
         {
+            decimal discountRate = dRate / 100;
             var uut = CreateLongSharesRepoPartialMock();
-            var actual = uut.CalculateEsppDispositionOrdinaryIncome(mktPrice, purchPrice, sharesSold, salePrice, fmvAtGrant, false);
+            var actual = uut.CalculateEsppDispositionOrdinaryIncome(purchPrice, sharesSold, fmvAtGrant, purchaseDateFmv, salePrice, discountRate, false);
             Assert.Equal(expected, actual);
         }
 
@@ -1215,6 +1228,60 @@ namespace EM.Tests.RepositoryTests
             };
             var actual = lsOrder.GetOrderStatusForDisplay();
             Assert.Equal(expected, actual);
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        // basic cases
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, "1", "1", 1, "2")]
+        [InlineData(AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount, "1", "1", 1, "2")]
+        // multi-exercise cases
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, "1", "1", 2, "4")]
+        // multi-exercise null cases
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, null, "1", 2, "2")]
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, "1", null, 2, "2")]
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, null, null, 2, null)]
+        [InlineData(AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.PayrollWithholding, "1", "1", 1, null)]
+        // partially accepted payment method cases
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.PayrollWithholding, "1", "1", 1, "1")]
+        [InlineData(AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.CashCheck, "1", "1", 1, "1")]
+        public void GetExerciseCostData(AwardPaymentMethod gpm, TaxPaymentMethod tpm, string grantCostStr, string taxDueStr, int numOfExercises, string expectedStr)
+        {
+            var gpmStr = new AwardEnumTranslator().TranslateAwardPaymentMethod(gpm);
+            var tpmStr = new TaxEnumTranslator().TranslateTaxPaymentMethod(tpm);
+            decimal? grantCost = string.IsNullOrEmpty(grantCostStr) ? (decimal?)null : Convert.ToDecimal(grantCostStr);
+            decimal? taxDue = string.IsNullOrEmpty(taxDueStr) ? (decimal?)null : Convert.ToDecimal(taxDueStr);
+            var exerciseIds = Enumerable.Range(1, numOfExercises).Select(id => (decimal)id).ToArray();
+            var exercises = exerciseIds
+                .Select(_ => new ExerciseCostData
+                {
+                    GrantPaymentMethod = gpmStr,
+                    TaxPaymentMethod = tpmStr,
+                    TotalGrantPrice = grantCost,
+                    TotalTaxesDue = taxDue
+                })
+                .ToArray();
+
+            var uut = CreateLongSharesRepoPartialMock();
+            uut.WhenForAnyArgs(ls => ls.GetExerciseCostData(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<decimal[]>())).DoNotCallBase();
+            uut.GetExerciseCostData(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<decimal[]>()).Returns(exercises);
+
+            var actual = uut.GetTotalFeesForExercise(0, 0, exerciseIds);
+            decimal? expected = string.IsNullOrEmpty(expectedStr) ? (decimal?)null : Convert.ToDecimal(expectedStr);
+            Assert.Equal(expected, actual);
+        }
+
+        [Theory]
+        [InlineData(10, 100, ".5", ESPPPurchasePriceBasis.LowerOfGrantDateFMVorPurchaseDateFMV, "5")]
+        [InlineData(10, 100, ".5", ESPPPurchasePriceBasis.PurchaseDateFMV, "50")]
+        [InlineData(10, 100, ".5", ESPPPurchasePriceBasis.BeginningOfOfferingPeriodFMV, "5")]
+        public void GetEsppPurchasePrice(int fmvAtGrant, int purchaseDateFmv, string discountRate, ESPPPurchasePriceBasis priceBasis, string expected)
+        {
+            decimal rate = Convert.ToDecimal(discountRate);
+            decimal expectedPurchasePrice = Convert.ToDecimal(expected);
+            var uut = CreateLongSharesRepoPartialMock();
+            decimal actual = uut.GetEsppPurchasePrice(fmvAtGrant, purchaseDateFmv, rate, priceBasis);
+            Assert.Equal(expectedPurchasePrice, actual);
         }
     }
 }

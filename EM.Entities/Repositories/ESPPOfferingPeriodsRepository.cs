@@ -3043,6 +3043,15 @@ namespace EM.Entities.Repositories
             return shares;
         }
 
+        public bool AreResidualsUsedInNextPurchase(int purchasePeriodId)
+        {
+            var p0 = new OracleParameter("InPurchasePeriodID", purchasePeriodId);
+            var parameters = new object[] { p0 };
+            string areResidualsUsed = context.Database.SqlQuery<string>("select PKG_ESPP_OFFERINGPERIODS.F_ESPP_HAS_RESID_USEDNEXTPP(:InPurchasePeriodID) from dual", parameters).FirstOrDefault();
+            if (areResidualsUsed == "Y") return true;
+            return false;
+        }
+
 
         public DateTime? GetFiscalCalendarYear(int offeringPeriodId, DateTime purchaseDate)
         {

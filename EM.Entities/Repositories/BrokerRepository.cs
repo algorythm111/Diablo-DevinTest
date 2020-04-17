@@ -259,8 +259,14 @@ namespace EM.Entities.Repositories
 
                 ChgMarginInterestSale = b.CHGMARGININTERESTSALEFLAG,
                 ChgMarginInterestNonSale = b.CHGMARGININTERESTNONSALEFLAG,
-                //LimitPriceChange = b.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.
+
+                SupportMinPriceIncrementFlag = b.SUPPORTMINPRICEINCREMENTFLAG,
+                MinPriceIncrement = b.MINPRICEINCREMENT,
+                MinPriceIncrementErrorMsg = b.MINPRICEINCREMENTERRORMSG,
+                FacilitationAccountNbr = b.FACILITATIONACCOUNTNBR,
                 StopFixExpireLimitCancelOrdMsg = b.STOPFIXEXPIRELIMITCANCELORDMSG,
+
+                //LimitPriceChange = b.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.
                 NonSection16DefaultBroker = b.EMS_COMP_BROKER_REL_SETTING.Where(rs => rs.BROKERPARTICIPANTGROUPID == 1).Max(rs => rs.DEFAULTBROKER),
                 NonSection16DedicatedFixBroker = b.EMS_COMP_BROKER_REL_SETTING.Where(rs => rs.BROKERPARTICIPANTGROUPID == 1).Max(rs => rs.FIXTRANSACTIONBROKER),
                 NonSection16FAFacilitatesSDS = b.EMS_COMP_BROKER_REL_SETTING.Where(rs => rs.BROKERPARTICIPANTGROUPID == 1).Max(rs => rs.FAFACILITATESSDSEXERCISE),
@@ -302,13 +308,17 @@ namespace EM.Entities.Repositories
                     GTCDaysToExpire = entity.GTCDaysToExpire.ToInt(),
                     StopFixExpireLimitCancelOrdMsg = entity.StopFixExpireLimitCancelOrdMsg == "Y",
 
+                    SupportMinPriceIncrementFlag = entity.SupportMinPriceIncrementFlag == "Y",
+                    MinPriceIncrement = entity.MinPriceIncrement,
+                    MinPriceIncrementErrorMsg = entity.MinPriceIncrementErrorMsg,
+                    FacilitationAccountNbr = entity.FacilitationAccountNbr,
+
                     SupportFixSellAll = entity.SupportFixSellAll == "Y",
                     SupportFixSellRemaining = entity.SupportFixSellRemaining == "Y",
                     SupportFixSellToCover = entity.SupportFixSellToCover == "Y",
 
                     ChgMarginInterestSale = entity.ChgMarginInterestSale == "Y",
                     ChgMarginInterestNonSale = entity.ChgMarginInterestNonSale == "Y",
-                    //
                     NonSection16DefaultBroker = entity.NonSection16DefaultBroker == "Y",
                     NonSection16DedicatedFixBroker = entity.NonSection16DedicatedFixBroker == "Y",
                     NonSection16FAFacilitatesSDS = entity.NonSection16FAFacilitatesSDS == "Y",
@@ -348,7 +358,7 @@ namespace EM.Entities.Repositories
                 for (int i = 0; i < tierSchedules.Count() - 1; i++)
                 {
 
-                    if (i != tierSchedules.Count() - 1)
+                    if (i != tierSchedules.Count() - 2)
                     {
                         var tierToAdd = new CompanyBrokerTierSchedule
                         {

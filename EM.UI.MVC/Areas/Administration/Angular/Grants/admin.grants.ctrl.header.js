@@ -1012,7 +1012,21 @@
 
         }
 
-        function updateAwards(shouldExitAfterwards, grant, grantType) {
+        function updateAwards(shouldExitAfterwards, grant, grantType, saveflag) {
+            saveflag = saveflag !== undefined && saveflag;
+            // check if ISO is compliance
+            if (me.grantType === "ISO" && checkISOGrants(grant) && !saveflag) {
+                // confirmation pop up
+                var confirm = $confirm(
+                    { text: 'Grant Price is less than Fair Market Value this is in violation of IRS rule 422(b). Click OK to continue or Back to return without saving.' },
+                    { size: 'sm' }
+                );
+                confirm.then(function () {
+                    updateAwards(shouldExitAfterwards, grant, grantType, true);
+                });
+                return;
+            }
+
             // updating 
             uiAlertsService.clearAndSaving();
             me.grantService.isInitialized.initialized = false;
@@ -1020,31 +1034,26 @@
             updatePromise.then(function (result) {
                 uiAlertsService.clearAlerts();
                 if (result.successful) { $scope.getAwardType({ AwardType: grantType }); }
-
-                //uiAlertsService.alerts.push({
-                //    type: result.successful ? "success" : "warning",
-                //    message: result.successful ? 'Grant updated successfully.' : 'Unable to update grant'
-                //});
                 uiAlertsService.alerts.push({
                     type: result.successful ? (!result.successfulWithWarnings ? "success" : "warning") : "warning",
                     message: result.successful ? (!result.successfulWithWarnings ? 'Grant updated successfully.' : result.warnings[0]) : 'Unable to update grant'
                 });
-                // check if ISO is compliance
-                if (me.grantType === "ISO" && result.warnings.length > 0) {
-
-                    uiAlertsService.createWarningAlerts(result.warnings);
-                }
 
             });
             updatePromise.catch(function (err) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
                 me.grantService.isInitialized.initialized = true;
+                shouldExitAfterwards = false;
             });
             updatePromise.finally(function () {
                 if (shouldExitAfterwards)
                     window.location.href = '/em/Administration/Grants/Index';
             });
+        };
+
+        function checkISOGrants(grant) {
+            return grant.grantPrice < grant.marketPriceAtAward;
         };
 
         function isAnyNonemployee() {

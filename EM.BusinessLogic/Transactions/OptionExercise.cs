@@ -176,6 +176,7 @@ namespace EM.BusinessLogic.Transactions
 
         public bool RequireSoaReleaseForSettlementOfSale { get; set; }
         public bool RequireSoaReleaseForSettlementOfNonSale { get; set; }
+        public bool HasLongSharesLots { get; set; }
 
         public OptionExercise()
         {

@@ -77,6 +77,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult SavePurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int userId, int isTrial, DateTime? settlementDate, int[] equityholderIds);
         int GetAvailableShares(int planId, DateTime purchaseDate);
 
+        bool AreResidualsUsedInNextPurchase(int purchasePeriodId);
+
         DateTime? GetFiscalCalendarYear(int offeringPeriodId, DateTime purchaseDate);
         Tuple<int, List<ESPPPurchase>> PreviewPurchase(int companyId, int planId, int offeringPeriodId,
             int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice,

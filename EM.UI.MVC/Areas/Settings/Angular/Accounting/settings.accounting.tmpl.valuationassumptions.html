@@ -323,15 +323,14 @@
                                     <div class="panel-body">
                                         <div class="row" ng-if="ctrl.safeForReadOnly">
                                             <div class="form form-group col-sm-3">
-                                                <label class="control-label">AS-OF DATE</label>
+                                                <label class="control-label">CALCULATION START DATE</label>
+                                                <date-picker-input input-id="peerGroupVolatility.startDate" input-name="peerGroupVolatility.startDate" is-required="true"
+                                                                   date-model="ctrl.peerGroupVolatility.startDate"></date-picker-input>
+                                            </div>  
+                                            <div class="form form-group col-sm-3">
+                                                <label class="control-label">CALCULATION END DATE</label>
                                                 <date-picker-input input-id="peerGroupVolatility.asOfDate" input-name="peerGroupVolatility.asOfDate" is-required="true"
                                                                    date-model="ctrl.peerGroupVolatility.asOfDate"></date-picker-input>
-                                            </div>
-                                            <div class="form form-group col-sm-3">
-                                                <label class="control-label">
-                                                    LOOKBACK PERIOD (YEARS)
-                                                </label>
-                                                <input type="number" class="input-sm form-control" ng-model="ctrl.peerGroupVolatility.lookbackYears" element-modifier="inputValModifier" min="0" required />
                                             </div>
                                             <div class="col-sm-2">
                                                 <div class="form form-group">

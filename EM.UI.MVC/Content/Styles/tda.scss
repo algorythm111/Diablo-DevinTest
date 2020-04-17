@@ -749,11 +749,8 @@ body.tda {
         background-color: $tda-highlight;
         color: $tda-black;
     }
-}
 
-
-//region Support Modal
-.tda-help {
+    //region Support Modal
 
     .help-modal {
         background-color: $tda-background;
@@ -808,6 +805,8 @@ body.tda {
     .help-modal-body-tda {
         display: block !important;
     }
+
+    //endregion
 }
-//endregion
+
 

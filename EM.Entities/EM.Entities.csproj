@@ -293,8 +293,10 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="DataAccess\Interfaces\ILongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationDal.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationQualifierDal.cs" />
+    <Compile Include="DataAccess\LongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\NotificationDal.cs" />
     <Compile Include="DataAccess\NotificationQualifierDal.cs" />
     <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
@@ -317,8 +319,10 @@
     <Compile Include="ESPP\ESPP_EMPLOYEE_DATA.cs" />
     <Compile Include="ESPP\ESPP_ENROLLMENT_PERIOD_CNTR.cs" />
     <Compile Include="ESPP\ESPP_EQUITYHOLDER_PAYROLL_DATA.cs" />
+    <Compile Include="Exercises\Configurations\EMS_EXERCISE_TRANSACTION_Configuration.cs" />
     <Compile Include="Exercises\Configurations\EMS_FIX_ORDER_Configuration.cs" />
     <Compile Include="Exercises\Configurations\EMS_FIX_ORDER_LOG_Configuration.cs" />
+    <Compile Include="Exercises\EMS_EXERCISE_TRANSACTION.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER_LOG.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_COMPANY_Configuration.cs" />
@@ -363,6 +367,7 @@
     <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EQH_QUALIFIEDSTATUS_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_GET_MARKET_PRICE_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PAYROLL_SITE_ID_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_EXER_NET_PROCEEDS_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PKG_ESPP_ELECTIONAMT_Convention.cs" />

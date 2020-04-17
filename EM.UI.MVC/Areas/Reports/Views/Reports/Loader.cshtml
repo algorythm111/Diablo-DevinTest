@@ -540,7 +540,8 @@
             var _unsaved = function () {
                 var stateObj = CustomJQX.getCustomSaveStateObj();
                 var state = JSON.stringify(stateObj);
-                return _state !== state;
+
+                return _state !== state || !!(window.opener && window.opener.reportBuilderModel);
             }
             var _init = function () {
                 if (initialized) {

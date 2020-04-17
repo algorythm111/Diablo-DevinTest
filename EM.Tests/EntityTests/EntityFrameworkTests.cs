@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Data.Entity;
 using System.Linq;
+using EM.BusinessLogic.Securities.Enums;
 using EM.Entities;
+using EM.Entities.Exercises;
 using EM.Entities.Functions;
+using EM.Entities.Helpers;
 using Xunit;
 
 namespace EM.Tests.EntityTests
@@ -85,6 +88,33 @@ namespace EM.Tests.EntityTests
             {
                 var whereOAward = context.V_EMS_ALL_AWARDS.FirstOrDefault(a => a.AWARDTYPE == "o");
                 var firstAwardType = context.V_EMS_ALL_AWARDS.Select(a => a.AWARDTYPE).First();
+            }
+        }
+
+        [Fact(Skip = "DEV only")]
+        [Trait("TestCategory", "DevTest")]
+        public void FuncWrapGetMarketPrice()
+        {
+            var planIds = new[] { 14656m, 56841m };
+            var asOfDate = DateTime.Now;
+            var secEnumTranslator = new SecurityEnumTranslator();
+            var opTaxComp = secEnumTranslator.TranslateMarketPriceTransactionType(MarketPriceTransactionType.OptionTaxableCompensation);
+            var sar = secEnumTranslator.TranslateMarketPriceTransactionType(MarketPriceTransactionType.SARAppreciation);
+            var lastKnownGood = secEnumTranslator.TranslateMarketPriceTransactionType(MarketPriceTransactionType.LastKnownGood);
+            // Following statements should not throw any exceptions
+            using (var context = new OracleContext())
+            {
+                var fmvs = context.BS__EMS_STOCK_OPTION_PLANS
+                    .Where(p => planIds.Contains(p.STOCKOPTIONPLANID))
+                    .Select(p => new
+                    {
+                        p.STOCKOPTIONPLANID,
+                        opTaxComp = OracleFunctions.F_WRAP_GET_MARKET_PRICE(asOfDate, p.STOCKOPTIONPLANID, opTaxComp, 0),
+                        sar = OracleFunctions.F_WRAP_GET_MARKET_PRICE(asOfDate, p.STOCKOPTIONPLANID, sar, 0),
+                        lastKnownGood = OracleFunctions.F_WRAP_GET_MARKET_PRICE(asOfDate, p.STOCKOPTIONPLANID, lastKnownGood, 0)
+                    })
+                    .ToList();
+                Assert.Equal(planIds.Length, fmvs.Count);
             }
         }
     }

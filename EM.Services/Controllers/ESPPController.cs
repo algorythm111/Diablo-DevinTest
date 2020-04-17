@@ -2324,6 +2324,21 @@ namespace EM.Services.Controllers
         }
 
 
+        ///<summary>
+        ///check if the residuals from purchase period has already been used in a purchase in the next purchase period.
+        ///<returns>boolean</returns>
+        ///</summary>
+        [HttpGet]
+        [Route("offeringperiods/purchaseperiods/{purchasePeriodId:int}/purchases/areResidualsUsedInNextPurchase")]
+        [ResponseType(typeof(bool))]
+        public HttpResponseMessage AreResidualsUsedInNextPurchase(int purchasePeriodId)
+        {
+            var areResidualsUsed = _esppOfferingPeriodsRepository.AreResidualsUsedInNextPurchase(purchasePeriodId);
+            var dto = new PrimitiveDTO() { Value = areResidualsUsed };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
         /// <summary>
         /// Get the shares available
         /// </summary>
@@ -2340,6 +2355,8 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(HttpStatusCode.OK, dto);
             return response;
         }
+
+        
 
         /// <summary>
         /// delete a purchase

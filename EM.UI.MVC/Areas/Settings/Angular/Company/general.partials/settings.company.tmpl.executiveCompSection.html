@@ -5,6 +5,7 @@
             <label class="control-label" for="">TRANSACTION GAIN PRICE</label>
             <div class="radio radio-primary">
                 <input type="radio" name="transactionGainPrice" id="useTaxableGainFMVFromTransaction" element-modifier="inputValModifier"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-value="true"
                        ng-change="ctrl.transactionGainPriceChange()"
                        ng-model="ctrl.companySvc.company.executiveCompDisclosureInfo.useTaxableGainFMVFromTransaction"/>
@@ -12,6 +13,7 @@
             </div>
             <div class="radio radio-primary">
                 <input type="radio" name="transactionGainPrice" id="useMarketPrice" element-modifier="inputValModifier"
+                       ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-value="false"
                        ng-change="ctrl.transactionGainPriceChange()"
                        ng-model="ctrl.companySvc.company.executiveCompDisclosureInfo.useTaxableGainFMVFromTransaction"/>
@@ -24,7 +26,7 @@
             <div class="form form-group">
                 <label class="control-label" for="fmvBasis">BASIS</label>
                 <select name="fmvBasis" id="fmvBasis" class="input-sm form-control" element-modifier="inputValModifier"
-                        ng-disabled="ctrl.companySvc.company.executiveCompDisclosureInfo.useTaxableGainFMVFromTransaction"
+                        ng-disabled="ctrl.companySvc.company.executiveCompDisclosureInfo.useTaxableGainFMVFromTransaction || headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.executiveCompDisclosureInfo.fmvBasis"
                         ng-options="item.value as item.value for item in ctrl.companySvc.options.fmvbasis | orderBy:'value'"></select>
             </div>
@@ -33,7 +35,7 @@
             <div class="form form-group">
                 <label class="control-label" for="priceDay">PRICE DAY</label>
                 <select name="priceDay" id="priceDay" class="input-sm form-control" element-modifier="inputValModifier"
-                        ng-disabled="ctrl.companySvc.company.executiveCompDisclosureInfo.useTaxableGainFMVFromTransaction"
+                        ng-disabled="ctrl.companySvc.company.executiveCompDisclosureInfo.useTaxableGainFMVFromTransaction || headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.executiveCompDisclosureInfo.priceDay"
                         ng-options="item.value as item.value for item in ctrl.companySvc.options.pricedays"></select>
             </div>
@@ -42,7 +44,7 @@
             <div class="form form-group">
                 <label class="control-label" for="exchangeClosedRule">EXCHANGE CLOSED RULE</label>
                 <select name="exchangeClosedRule" id="exchangeClosedRule" class="input-sm form-control" element-modifier="inputValModifier"
-                        ng-disabled="ctrl.companySvc.company.executiveCompDisclosureInfo.useTaxableGainFMVFromTransaction"
+                        ng-disabled="ctrl.companySvc.company.executiveCompDisclosureInfo.useTaxableGainFMVFromTransaction || headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.executiveCompDisclosureInfo.exchangeClosedRule"
                         ng-options="item.value as item.value for item in ctrl.companySvc.options.exchangeclosedrules | orderBy:'value'"></select>
             </div>
