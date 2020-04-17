@@ -1389,10 +1389,81 @@ namespace EM.Entities.Repositories
             }
         }
 
+        public ISaveResult CreateLotFromPptExercise(CreateLongShareLotDto dto, int companyId, int equityHolderId)
+        {
+            if (dto == null)
+            {
+                return GetErrorResult("Invalid Dto");
+            }
+
+            bool isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled;
+            // Check if Long shares feature is enabled.
+            if (!isFeatureEnabledResult)
+            {
+                return GetErrorResult("LS Feature disabled");
+            }
+
+            // Check if participant has account number
+            var brokerId = GetBrokerId(companyId);
+            var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
+            if (string.IsNullOrEmpty(accountNumber))
+            {
+                return GetErrorResult("No account number of file was found for the equity holder");
+            }
+
+            // validate exercise lot eligibility
+            var exerciseData = this.GetExerciseDataForLotCreation(companyId, equityHolderId, dto.ExerciseId);
+            if (exerciseData == null)
+            {
+                return GetErrorResult("Exercise not found");
+            }
+            if (exerciseData.Lot != null)
+            {
+                return GetErrorResult("Lot already exists");
+            }
+
+            ExerciseStatus exerciseStatus = _exerciseEnumTranslator.TranslateExerciseStatus(exerciseData.Status);
+            if (exerciseStatus != ExerciseStatus.Transacted)
+            {
+                return GetErrorResult("Exercise is in non-transacted status");
+            }
+
+            if (!IsMatchingPaymentMethodForLotCreation(exerciseData.GrantPaymentMethod) &&
+                !IsMatchingPaymentMethodForLotCreation(exerciseData.TaxPaymentMethod))
+            {
+                return GetErrorResult("Exercise payment is not eligible for lot creation");
+            }
+
+            return CreateLotForOptionExercise(exerciseData);
+
+            bool IsMatchingPaymentMethodForLotCreation(string methodStr)
+            {
+                if (string.IsNullOrEmpty(methodStr))
+                {
+                    return false;
+                }
+                AwardPaymentMethod method = _awardEnumTranslator.TranslateAwardPaymentMethod(methodStr);
+                return method == AwardPaymentMethod.FromAccount ||
+                    method == AwardPaymentMethod.CashCheck ||
+                    method == AwardPaymentMethod.Loan ||
+                    method == AwardPaymentMethod.PayrollWithholding ||
+                    method == AwardPaymentMethod.SellToCover ||
+                    method == AwardPaymentMethod.StockSwap;
+            }
+
+            SaveResult GetErrorResult(string errorMsg)
+            {
+                return new SaveResult()
+                {
+                    Errors = new List<string> { errorMsg },
+                    RecordsChanged = 0
+                };
+            }
+        }
+
         public ISaveResult CreateLot(int companyId, int equityHolderId, int sourceId, string sourceEvent)
         {
-            string featureCode = _featureCodeEnumTranslator.TranslateFeatureCode(FeatureCode.LongShares);
-            bool isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(featureCode, companyId).Enabled;
+            bool isFeatureEnabledResult = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled;
 
             // Check if Long shares feature is enabled.
             if (!isFeatureEnabledResult)
@@ -1420,7 +1491,7 @@ namespace EM.Entities.Repositories
             switch (lotSource)
             {
                 case LotSource.OptionExercise:
-                    return (CreateLotForOptionExercise(companyId, equityHolderId, sourceId, sourceEvent));
+                    return (CreateLotForOptionExercise(companyId, equityHolderId, sourceId));
                 default:
                     result.Errors.Add($"Unsupported value for sourceEvent - {sourceEvent}");
                     return result;
@@ -2360,7 +2431,7 @@ namespace EM.Entities.Repositories
             return brokerId;
         }
 
-        private EquityHolderAccountAndAdvisorId GetAccountNumberAndAdvisorId(int brokerId, decimal equityHolderId)
+        public virtual EquityHolderAccountAndAdvisorId GetAccountNumberAndAdvisorId(int brokerId, decimal equityHolderId)
         {
             // Get AccountNumber and advisorid from ems_participant_advisor 
             // using brokerid and equityholderid
@@ -3289,44 +3360,46 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        private SaveResult CreateLotForOptionExercise(int companyId, int equityHolderId, int sourceId, string sourceEvent)
+        public virtual ExerciseDataForLotCreation GetExerciseDataForLotCreation(int companyId, int equityHolderId, int exerciseId)
+        {
+            return context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
+                .Include(soe => soe.BS__EMS_OPTION_GRANT)
+                .Include(soe => soe.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN)
+                .Include(soe => soe.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER)
+                .LeftJoin(context.EMS_LONG_SHARES_LOTS,
+                      ex => ex.EXERCISEID,
+                      lot => lot.EXERCISEID,
+                      (ex, lot) => new ExerciseDataForLotCreation(
+                        lot,
+                        ex.EXERCISEID,
+                        ex.EXERCISEDATE,
+                        ex.SHARESEXERCISED,
+                        ex.MARKETPRICE,
+                        ex.TRADEPRICE,
+                        ex.LASTMODUSERID,
+                        ex.STATUS,
+                        ex.SHARESSWAPTOTAL,
+                        ex.SHARESWHTOTAL,
+                        ex.SHAREELECTION,
+                        ex.BS__EMS_OPTION_GRANT.COMPANYID,
+                        ex.BS__EMS_OPTION_GRANT.EQUITYHOLDERID,
+                        ex.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.PROHIBITOPTIONLONGSHARES,
+                        ex.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
+                        ex.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.SECURITYID,
+                        ex.GRANTPRICEPAYMENTMETHOD,
+                        ex.TAXPAYMENTMETHOD
+                      ))
+                .Where(ex => ex.CompanyId == companyId
+                          && ex.EquityHolderId == equityHolderId
+                          && ex.ExerciseId == exerciseId)
+                .FirstOrDefault();
+        }
+
+        public virtual SaveResult CreateLotForOptionExercise(ExerciseDataForLotCreation exerciseData)
         {
             var result = new SaveResult();
-
             try
             {
-                // Retrieve the needed information
-                var exerciseData = context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
-                    .Include(soe => soe.BS__EMS_OPTION_GRANT)
-                    .Include(soe => soe.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN)
-                    .Include(soe => soe.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER)
-                    .LeftJoin(context.EMS_LONG_SHARES_LOTS,
-                          ex => ex.EXERCISEID,
-                          lot => lot.EXERCISEID,
-                          (ex, lot) => new
-                          {
-                              lot,
-                              exerciseId = ex.EXERCISEID,
-                              exerciseDate = ex.EXERCISEDATE,
-                              sharesExercised = ex.SHARESEXERCISED,
-                              marketPrice = ex.MARKETPRICE,
-                              tradePrice = ex.TRADEPRICE,
-                              lastModUserId = ex.LASTMODUSERID,
-                              status = ex.STATUS,
-                              sharesSwapTotal = ex.SHARESSWAPTOTAL,
-                              sharesWhTotal = ex.SHARESWHTOTAL,
-                              shareElection = ex.SHAREELECTION,
-                              companyId = ex.BS__EMS_OPTION_GRANT.COMPANYID,
-                              equityHolderId = ex.BS__EMS_OPTION_GRANT.EQUITYHOLDERID,
-                              prohibitLotCreation = ex.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.PROHIBITOPTIONLONGSHARES,
-                              optionTypeCode = ex.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
-                              securityId = ex.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.SECURITYID
-                          })
-                    .Where(ex => ex.companyId == companyId
-                              && ex.equityHolderId == equityHolderId
-                              && ex.exerciseId == sourceId)
-                    .FirstOrDefault();
-
                 if (exerciseData == null)
                 {
                     result.Errors.Add("Failed to create lot.  Requested exercise data not found.");
@@ -3334,7 +3407,7 @@ namespace EM.Entities.Repositories
                 }
 
                 // Check if lot creation is prohibited for the participant
-                if (exerciseData.prohibitLotCreation.Equals("Y"))
+                if ("Y".Equals(exerciseData.ProhibitLotCreation, StringComparison.OrdinalIgnoreCase))
                 {
                     result.Errors.Add("Lot creation is not allowed for the participant.");
                     return result;
@@ -3347,41 +3420,41 @@ namespace EM.Entities.Repositories
                     _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Transacted),
                     _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Settled)
                 };
-                if (exerciseData.optionTypeCode == "CSAR"
-                || !allowedExerciseStatus.Contains(exerciseData.status))
+                if (exerciseData.OptionTypeCode == "CSAR"
+                || !allowedExerciseStatus.Contains(exerciseData.Status))
                 {
                     return result;
                 }
 
                 /* Compute for net shares */
-                var netshares = exerciseData.sharesExercised - exerciseData.sharesSwapTotal - exerciseData.sharesWhTotal;
+                var netshares = exerciseData.SharesExercised - exerciseData.SharesSwapTotal - exerciseData.SharesWhTotal;
 
                 // Check if lot is already created.
                 int lotId = 0;
-                if (exerciseData.lot != null && exerciseData.lot.LOTID > 0)
+                if (exerciseData.Lot != null && exerciseData.Lot.LOTID > 0)
                 {
                     // Update Existing Lot
-                    lotId = exerciseData.lot.LOTID.ToInt();
-                    exerciseData.lot.NUMBEROFSHARES = netshares;
-                    exerciseData.lot.COSTBASIS = exerciseData.marketPrice;
-                    exerciseData.lot.LASTMODUSERID = exerciseData.lastModUserId;
-                    exerciseData.lot.LASTMODDATETIME = DateTime.Now;
+                    lotId = exerciseData.Lot.LOTID.ToInt();
+                    exerciseData.Lot.NUMBEROFSHARES = netshares;
+                    exerciseData.Lot.COSTBASIS = exerciseData.MarketPrice;
+                    exerciseData.Lot.LASTMODUSERID = exerciseData.LastModUserId;
+                    exerciseData.Lot.LASTMODDATETIME = DateTime.Now;
                 }
                 else
                 {
                     // Create a new lot
                     lotId = AddLot(new EMS_LONG_SHARES_LOT
                     {
-                        LOTDATE = exerciseData.exerciseDate,
-                        COMPANYID = exerciseData.companyId,
-                        EQUITYHOLDERID = exerciseData.equityHolderId,
-                        SECURITYID = exerciseData.securityId,
-                        EXERCISEID = exerciseData.exerciseId,
+                        LOTDATE = exerciseData.ExerciseDate,
+                        COMPANYID = exerciseData.CompanyId,
+                        EQUITYHOLDERID = exerciseData.EquityHolderId,
+                        SECURITYID = exerciseData.SecurityId,
+                        EXERCISEID = exerciseData.ExerciseId,
                         NUMBEROFSHARES = netshares,
-                        COSTBASIS = exerciseData.marketPrice,
+                        COSTBASIS = exerciseData.MarketPrice,
                         ACQUISITIONSOURCE = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise),
                         STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created),
-                        LASTMODUSERID = exerciseData.lastModUserId
+                        LASTMODUSERID = exerciseData.LastModUserId
                     }).ToInt();
                 }
                 result.RecordsChanged += context.SaveChanges();
@@ -3389,10 +3462,16 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(string.Format("Failed to create lot for option exercise for exerciseId {0}", sourceId), ex);
-                result.Errors.Add($"Failed to create lot for option exercise for exerciseId - {sourceId}");
+                Log.Error($"Failed to create lot for option exercise for exerciseId {exerciseData.ExerciseId}", ex);
+                result.Errors.Add($"Failed to create lot for option exercise for exerciseId {exerciseData.ExerciseId}");
             }
             return result;
+        }
+
+        public virtual SaveResult CreateLotForOptionExercise(int companyId, int equityHolderId, int sourceId)
+        {
+            var exerciseData = GetExerciseDataForLotCreation(companyId, equityHolderId, sourceId);
+            return CreateLotForOptionExercise(exerciseData);
         }
 
         public virtual decimal CreateLongShareTransaction(EMS_LONG_SHARES_TRANSACTION trx, LSTransactionType trxType)
@@ -3409,7 +3488,7 @@ namespace EM.Entities.Repositories
             return trxId;
         }
 
-        private decimal AddLot(EMS_LONG_SHARES_LOT lot)
+        public virtual decimal AddLot(EMS_LONG_SHARES_LOT lot)
         {
             var lotId = context.Database.SqlQuery<decimal>("select seq_ems_long_shares_lotid.nextval from dual").FirstOrDefault();
             lot.LOTID = lotId;
@@ -4489,7 +4568,7 @@ namespace EM.Entities.Repositories
             public string PASSWORD { get; set; }
         }
 
-        private class EquityHolderAccountAndAdvisorId
+        public class EquityHolderAccountAndAdvisorId
         {
             public string AccountNumber { get; set; }
             public decimal? AdvisorId { get; set; }
@@ -4546,5 +4625,111 @@ namespace EM.Entities.Repositories
         public string GrantPaymentMethod { get; set; }
         public decimal? TotalGrantPrice { get; set; }
         public decimal? TotalTaxesDue { get; set; }
+    }
+
+    public class ExerciseDataForLotCreation
+    {
+
+        public EMS_LONG_SHARES_LOT Lot { get; }
+        public decimal ExerciseId { get; }
+        public DateTime ExerciseDate { get; }
+        public decimal SharesExercised { get; }
+        public decimal MarketPrice { get; }
+        public decimal? TradePrice { get; }
+        public decimal LastModUserId { get; }
+        public string Status { get; }
+        public decimal SharesSwapTotal { get; }
+        public decimal SharesWhTotal { get; }
+        public string ShareElection { get; }
+        public decimal? CompanyId { get; }
+        public decimal? EquityHolderId { get; }
+        public string ProhibitLotCreation { get; }
+        public string OptionTypeCode { get; }
+        public decimal? SecurityId { get; }
+        public string GrantPaymentMethod { get; }
+        public string TaxPaymentMethod { get; }
+
+        public ExerciseDataForLotCreation(
+            EMS_LONG_SHARES_LOT lot,
+            decimal exerciseId,
+            DateTime exerciseDate,
+            decimal sharesExercised,
+            decimal marketPrice,
+            decimal? tradePrice,
+            decimal lastModUserId,
+            string status,
+            decimal sharesSwapTotal,
+            decimal sharesWhTotal,
+            string shareElection,
+            decimal? companyId,
+            decimal? equityHolderId,
+            string prohibitLotCreation,
+            string optionTypeCode,
+            decimal? securityId,
+            string gpm,
+            string tpm)
+        {
+            Lot = lot;
+            ExerciseId = exerciseId;
+            ExerciseDate = exerciseDate;
+            SharesExercised = sharesExercised;
+            MarketPrice = marketPrice;
+            TradePrice = tradePrice;
+            LastModUserId = lastModUserId;
+            Status = status;
+            SharesSwapTotal = sharesSwapTotal;
+            SharesWhTotal = sharesWhTotal;
+            ShareElection = shareElection;
+            CompanyId = companyId;
+            EquityHolderId = equityHolderId;
+            ProhibitLotCreation = prohibitLotCreation;
+            OptionTypeCode = optionTypeCode;
+            SecurityId = securityId;
+            GrantPaymentMethod = gpm;
+            TaxPaymentMethod = tpm;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is ExerciseDataForLotCreation other &&
+                   EqualityComparer<EMS_LONG_SHARES_LOT>.Default.Equals(Lot, other.Lot) &&
+                   ExerciseId == other.ExerciseId &&
+                   ExerciseDate == other.ExerciseDate &&
+                   SharesExercised == other.SharesExercised &&
+                   MarketPrice == other.MarketPrice &&
+                   TradePrice == other.TradePrice &&
+                   LastModUserId == other.LastModUserId &&
+                   Status == other.Status &&
+                   SharesSwapTotal == other.SharesSwapTotal &&
+                   SharesWhTotal == other.SharesWhTotal &&
+                   ShareElection == other.ShareElection &&
+                   CompanyId == other.CompanyId &&
+                   EquityHolderId == other.EquityHolderId &&
+                   ProhibitLotCreation == other.ProhibitLotCreation &&
+                   OptionTypeCode == other.OptionTypeCode &&
+                   SecurityId == other.SecurityId;
+        }
+
+        public override int GetHashCode()
+        {
+            var hashCode = 1170679398;
+            hashCode = hashCode * -1521134295 + EqualityComparer<EMS_LONG_SHARES_LOT>.Default.GetHashCode(Lot);
+            hashCode = hashCode * -1521134295 + ExerciseId.GetHashCode();
+            hashCode = hashCode * -1521134295 + ExerciseDate.GetHashCode();
+            hashCode = hashCode * -1521134295 + SharesExercised.GetHashCode();
+            hashCode = hashCode * -1521134295 + MarketPrice.GetHashCode();
+            hashCode = hashCode * -1521134295 + TradePrice.GetHashCode();
+            hashCode = hashCode * -1521134295 + LastModUserId.GetHashCode();
+            hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(Status);
+            hashCode = hashCode * -1521134295 + SharesSwapTotal.GetHashCode();
+            hashCode = hashCode * -1521134295 + SharesWhTotal.GetHashCode();
+            hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(ShareElection);
+            hashCode = hashCode * -1521134295 + CompanyId.GetHashCode();
+            hashCode = hashCode * -1521134295 + EquityHolderId.GetHashCode();
+            hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(ProhibitLotCreation);
+            hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(OptionTypeCode);
+            hashCode = hashCode * -1521134295 + SecurityId.GetHashCode();
+            return hashCode;
+        }
     }
 }

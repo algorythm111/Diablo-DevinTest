@@ -500,42 +500,10 @@ namespace EM.Tests.RepositoryTests
             IOracleContext dbCtx = null,
             IOrderRepository orderRepository = null,
             ILongSharesLotUpdateManagerFactory lsUpdFac = null,
-            IAwardRepository awardRepository = null,
-            IESPPDispositionsRepository dispositionsRepository = null,
-            IBrokerRepository brokerRepository = null)
-        {
-            /*
-             * IOracleContext databaseContext,
-             * IBrokerRepository brokerRepository,
-             * IPartnerIntegrationRepository partnerIntegrationRepository,
-             * IFeatureRepository featureRepository,
-             * ITransactionRepository transactionRepository,
-             * LongSharesEnumTranslator longSharesEnumTranslator,
-             * IXignite xignite,
-             * AwardEnumTranslator awardEnumTranslator,
-             * ExerciseEnumTranslator exerciseEnumTranslator,
-             * FeatureCodeEnumTranslator featureCodeEnumTranslator,
-             * TaxEnumTranslator taxEnumTranslator,
-             * TransactionEnumTranslator transactionEnumTranslator,
-             * IOrderRepository orderRepository
-             * ILongSharesLotUpdateManagerFactory lsUpdFac
-             * IAwardRepository awardRepository
-             * IESPPDispositionsRepository dispositionsRepository
-             */
-            var uut = Substitute.For<LongSharesRepository>(
-                dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
-                new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac,
-                dispositionsRepository, awardRepository, new ESPPEnumTranslator(), null);
-            return uut;
-        }
-
-        public LongSharesRepository CreateLongSharesRepoPartialMock(
-            IOracleContext dbCtx = null,
-            IOrderRepository orderRepository = null,
-            ILongSharesLotUpdateManagerFactory lsUpdFac = null,
             IBrokerRepository brokerRepository = null,
             IAwardRepository awardRepository = null,
-            IESPPDispositionsRepository esppDispRepsitory = null)
+            IESPPDispositionsRepository esppDispRepsitory = null,
+            IFeatureRepository featureRepo = null)
         {
             /*
              * IOracleContext databaseContext,
@@ -555,8 +523,41 @@ namespace EM.Tests.RepositoryTests
              * IESPPDispositionsRepository dispositionsRepository
              */
             var uut = Substitute.ForPartsOf<LongSharesRepository>(
-                dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
-                new AwardEnumTranslator(), null, null, new TaxEnumTranslator(), null, orderRepository, lsUpdFac,
+                dbCtx, brokerRepository, null, featureRepo, null, new LongSharesEnumTranslator(),
+                new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), null, orderRepository, lsUpdFac,
+                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null);
+            return uut;
+        }
+
+        public LongSharesRepository CreateLongSharesRepoPartialMock(
+            IOracleContext dbCtx = null,
+            IOrderRepository orderRepository = null,
+            ILongSharesLotUpdateManagerFactory lsUpdFac = null,
+            IBrokerRepository brokerRepository = null,
+            IAwardRepository awardRepository = null,
+            IESPPDispositionsRepository esppDispRepsitory = null,
+            IFeatureRepository featureRepo = null)
+        {
+            /*
+             * IOracleContext databaseContext,
+             * IBrokerRepository brokerRepository,
+             * IPartnerIntegrationRepository partnerIntegrationRepository,
+             * IFeatureRepository featureRepository,
+             * ITransactionRepository transactionRepository,
+             * LongSharesEnumTranslator longSharesEnumTranslator,
+             * AwardEnumTranslator awardEnumTranslator,
+             * ExerciseEnumTranslator exerciseEnumTranslator,
+             * FeatureCodeEnumTranslator featureCodeEnumTranslator,
+             * TaxEnumTranslator taxEnumTranslator,
+             * TransactionEnumTranslator transactionEnumTranslator,
+             * IOrderRepository orderRepository
+             * ILongSharesLotUpdateManagerFactory lsUpdFac
+             * IAwardRepository awardRepository
+             * IESPPDispositionsRepository dispositionsRepository
+             */
+            var uut = Substitute.ForPartsOf<LongSharesRepository>(
+                dbCtx, brokerRepository, null, featureRepo, null, new LongSharesEnumTranslator(),
+                new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), null, orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null);
             return uut;
         }
@@ -1272,6 +1273,7 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(10, 100, ".5", ESPPPurchasePriceBasis.LowerOfGrantDateFMVorPurchaseDateFMV, "5")]
         [InlineData(10, 100, ".5", ESPPPurchasePriceBasis.PurchaseDateFMV, "50")]
         [InlineData(10, 100, ".5", ESPPPurchasePriceBasis.BeginningOfOfferingPeriodFMV, "5")]
@@ -1282,6 +1284,63 @@ namespace EM.Tests.RepositoryTests
             var uut = CreateLongSharesRepoPartialMock();
             decimal actual = uut.GetEsppPurchasePrice(fmvAtGrant, purchaseDateFmv, rate, priceBasis);
             Assert.Equal(expectedPurchasePrice, actual);
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(true, "test", "T", "CASH", "CASH", "I", false, false)]
+        [InlineData(true, "test", "T", "CASH", "LOAN", "I", false, false)]
+        public void CreateLotFromPptExercise_Success(
+            bool featureEnabled, string accNum, string status, string gpm, string tpm, string optCode, bool hasLot, bool prohibitLs)
+        {
+            decimal companyId = 1;
+            int? brokerId = 2;
+            int savedRecords = 1;
+            decimal newLotId = 1000;
+            int equityHolderId = 123;
+            string prohibitLongShares = prohibitLs ? "Y" : "N";
+            int exerciseId = 10;
+
+            EMS_LONG_SHARES_LOT lot = hasLot ? new EMS_LONG_SHARES_LOT { LOTID = 555 } : null;
+            var exerData = new ExerciseDataForLotCreation(
+                lot, exerciseId, DateTime.Now, 100, 50, null, 1, status, 10, 10, "HA", companyId, equityHolderId, prohibitLongShares, optCode, 1, gpm, tpm);
+            
+
+            var brokerRepoSub = Substitute.For<IBrokerRepository>();
+            brokerRepoSub.GetBrokerRelation(decimal.ToInt32(companyId))
+                .Returns(new BusinessLogic.Brokers.BrokerRelation() { DefaultBrokerId = brokerId });
+            var dbCtx = Substitute.For<IOracleContext>();
+            dbCtx.SaveChanges().Returns(savedRecords);
+
+            var featureRepoSub = Substitute.For<IFeatureRepository>();
+            featureRepoSub.IsFeatureEnabled(BusinessLogic.Features.Enums.FeatureCode.LongShares, companyId.ToInt())
+                .Returns(new BusinessLogic.Features.IsFeatureEnabledResult(null, featureEnabled, true, new List<int>()));
+
+            var uut = CreateLongSharesRepoPartialMock(brokerRepository: brokerRepoSub, dbCtx: dbCtx, featureRepo: featureRepoSub);
+            uut.WhenForAnyArgs(ls => ls.AddLot(Arg.Any<EMS_LONG_SHARES_LOT>())).DoNotCallBase();
+            uut.AddLot(Arg.Any<EMS_LONG_SHARES_LOT>()).Returns(newLotId);
+            
+            uut.WhenForAnyArgs(ls => ls.GetAccountNumberAndAdvisorId(Arg.Any<int>(), Arg.Any<decimal>())).DoNotCallBase();
+            uut.GetAccountNumberAndAdvisorId(brokerId.GetValueOrDefault(), equityHolderId)
+                .Returns(new EquityHolderAccountAndAdvisorId
+                {
+                    AccountNumber = accNum
+                });
+
+            uut.WhenForAnyArgs(ls => ls.GetExerciseDataForLotCreation(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>())).DoNotCallBase();
+            uut.GetExerciseDataForLotCreation(decimal.ToInt32(companyId), equityHolderId, exerciseId).Returns(exerData);
+
+            var actual = uut.CreateLotFromPptExercise(new CreateLongShareLotDto { ExerciseId = exerciseId }, companyId.ToInt(), equityHolderId);
+
+            Assert.NotNull(actual);
+            Assert.True(actual.Successful);
+            Assert.True(actual.RecordsChanged > 0);
+            Assert.Single(actual.CreatedIds);
+            Assert.Equal(newLotId, actual.CreatedIds[0]);
+            Assert.Empty(actual.Errors);
+            Assert.Empty(actual.Messages);
+            Assert.Empty(actual.Warnings);
+            dbCtx.Received(1).SaveChanges();
         }
     }
 }
