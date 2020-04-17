@@ -218,6 +218,7 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.SeedCapitalGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentLibrary.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.header.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.module.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.route.js" />
@@ -2778,6 +2779,7 @@
     <Content Include="Content\Styles\_wizard.scss" />
     <Content Include="Content\Styles\_report-builder.scss" />
     <Content Include="Areas\Administration\Views\DocumentManagement\Index.cshtml" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackages.js" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
