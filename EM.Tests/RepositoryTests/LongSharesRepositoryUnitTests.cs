@@ -1304,9 +1304,27 @@ namespace EM.Tests.RepositoryTests
             int exerciseId = 10;
 
             EMS_LONG_SHARES_LOT lot = hasLot ? new EMS_LONG_SHARES_LOT { LOTID = 555 } : null;
-            var exerData = new ExerciseDataForLotCreation(
-                lot, exerciseId, DateTime.Now, 100, 50, null, 1, status, 10, 10, "HA", companyId, equityHolderId, prohibitLongShares, optCode, 1, gpm, tpm);
-            
+            var exerData = new ExerciseDataForLotCreation
+            {
+                Lot = lot,
+                EquityHolderId = equityHolderId,
+                ExerciseId = exerciseId,
+                ExerciseDate = DateTime.Now,
+                ShareElection = "HA",
+                CompanyId = companyId,
+                GrantPaymentMethod = gpm,
+                TaxPaymentMethod = tpm,
+                ProhibitLotCreation = prohibitLongShares,
+                OptionTypeCode = optCode,
+                LastModUserId = 1,
+                MarketPrice = 100,
+                SecurityId = 1,
+                SharesExercised = 50,
+                SharesSwapTotal = 0,
+                SharesWhTotal = 0,
+                Status = status,
+                TradePrice = 100
+            };
 
             var brokerRepoSub = Substitute.For<IBrokerRepository>();
             brokerRepoSub.GetBrokerRelation(decimal.ToInt32(companyId))
@@ -1332,7 +1350,7 @@ namespace EM.Tests.RepositoryTests
             uut.WhenForAnyArgs(ls => ls.GetExerciseDataForLotCreation(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>())).DoNotCallBase();
             uut.GetExerciseDataForLotCreation(decimal.ToInt32(companyId), equityHolderId, exerciseId).Returns(exerData);
 
-            var actual = uut.CreateLotFromPptExercise(new CreateLongShareLotDto { ExerciseId = exerciseId }, companyId.ToInt(), equityHolderId);
+            var actual = uut.CreateLotFromPptExercise(new CreateLongShareLotDto { exerciseId = exerciseId }, companyId.ToInt(), equityHolderId);
 
             Assert.NotNull(actual);
             Assert.True(actual.Successful);
@@ -1368,8 +1386,27 @@ namespace EM.Tests.RepositoryTests
             int exerciseId = 10;
 
             EMS_LONG_SHARES_LOT lot = hasLot ? new EMS_LONG_SHARES_LOT { LOTID = 555 } : null;
-            var exerData = new ExerciseDataForLotCreation(
-                lot, exerciseId, DateTime.Now, 100, 50, null, 1, status, 10, 10, "HA", companyId, equityHolderId, prohibitLongShares, optCode, 1, gpm, tpm);
+            var exerData = new ExerciseDataForLotCreation
+            {
+                Lot = lot,
+                EquityHolderId = equityHolderId,
+                ExerciseId = exerciseId,
+                ExerciseDate = DateTime.Now,
+                ShareElection = "HA",
+                CompanyId = companyId,
+                GrantPaymentMethod = gpm,
+                TaxPaymentMethod = tpm,
+                ProhibitLotCreation = prohibitLongShares,
+                OptionTypeCode = optCode,
+                LastModUserId = 1,
+                MarketPrice = 100,
+                SecurityId = 1,
+                SharesExercised = 50,
+                SharesSwapTotal = 0,
+                SharesWhTotal = 0,
+                Status = status,
+                TradePrice = 100
+            };
 
 
             var brokerRepoSub = Substitute.For<IBrokerRepository>();
@@ -1396,7 +1433,7 @@ namespace EM.Tests.RepositoryTests
             uut.WhenForAnyArgs(ls => ls.GetExerciseDataForLotCreation(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>())).DoNotCallBase();
             uut.GetExerciseDataForLotCreation(decimal.ToInt32(companyId), equityHolderId, exerciseId).Returns(exerData);
 
-            var actual = uut.CreateLotFromPptExercise(new CreateLongShareLotDto { ExerciseId = exerciseId }, companyId.ToInt(), equityHolderId);
+            var actual = uut.CreateLotFromPptExercise(new CreateLongShareLotDto { exerciseId = exerciseId }, companyId.ToInt(), equityHolderId);
 
             Assert.NotNull(actual);
             Assert.False(actual.Successful);

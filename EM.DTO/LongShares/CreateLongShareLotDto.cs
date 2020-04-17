@@ -8,6 +8,6 @@ namespace EM.DTO.LongShares
 {
     public class CreateLongShareLotDto
     {
-        public int ExerciseId { get; set; }
+        public int exerciseId { get; set; }
     }
 }

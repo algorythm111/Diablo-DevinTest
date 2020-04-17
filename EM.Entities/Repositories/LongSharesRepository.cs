@@ -1412,7 +1412,7 @@ namespace EM.Entities.Repositories
             }
 
             // validate exercise lot eligibility
-            var exerciseData = this.GetExerciseDataForLotCreation(companyId, equityHolderId, dto.ExerciseId);
+            var exerciseData = this.GetExerciseDataForLotCreation(companyId, equityHolderId, dto.exerciseId);
             if (exerciseData == null)
             {
                 return GetErrorResult("Exercise not found");
@@ -3369,29 +3369,30 @@ namespace EM.Entities.Repositories
                 .LeftJoin(context.EMS_LONG_SHARES_LOTS,
                       ex => ex.EXERCISEID,
                       lot => lot.EXERCISEID,
-                      (ex, lot) => new ExerciseDataForLotCreation(
-                        lot,
-                        ex.EXERCISEID,
-                        ex.EXERCISEDATE,
-                        ex.SHARESEXERCISED,
-                        ex.MARKETPRICE,
-                        ex.TRADEPRICE,
-                        ex.LASTMODUSERID,
-                        ex.STATUS,
-                        ex.SHARESSWAPTOTAL,
-                        ex.SHARESWHTOTAL,
-                        ex.SHAREELECTION,
-                        ex.BS__EMS_OPTION_GRANT.COMPANYID,
-                        ex.BS__EMS_OPTION_GRANT.EQUITYHOLDERID,
-                        ex.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.PROHIBITOPTIONLONGSHARES,
-                        ex.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
-                        ex.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.SECURITYID,
-                        ex.GRANTPRICEPAYMENTMETHOD,
-                        ex.TAXPAYMENTMETHOD
-                      ))
+                      (ex, lot) => new ExerciseDataForLotCreation
+                      {
+                          Lot = lot,
+                          ExerciseId = ex.EXERCISEID,
+                          ExerciseDate = ex.EXERCISEDATE,
+                          SharesExercised = ex.SHARESEXERCISED,
+                          MarketPrice = ex.MARKETPRICE,
+                          TradePrice = ex.TRADEPRICE,
+                          LastModUserId = ex.LASTMODUSERID,
+                          Status = ex.STATUS,
+                          SharesSwapTotal = ex.SHARESSWAPTOTAL,
+                          SharesWhTotal = ex.SHARESWHTOTAL,
+                          ShareElection = ex.SHAREELECTION,
+                          CompanyId = ex.BS__EMS_OPTION_GRANT.COMPANYID,
+                          EquityHolderId = ex.BS__EMS_OPTION_GRANT.EQUITYHOLDERID,
+                          ProhibitLotCreation = ex.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.PROHIBITOPTIONLONGSHARES,
+                          OptionTypeCode = ex.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
+                          SecurityId = ex.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.SECURITYID,
+                          GrantPaymentMethod = ex.GRANTPRICEPAYMENTMETHOD,
+                          TaxPaymentMethod = ex.TAXPAYMENTMETHOD
+                      })
                 .Where(ex => ex.CompanyId == companyId
-                          && ex.EquityHolderId == equityHolderId
-                          && ex.ExerciseId == exerciseId)
+                    && ex.EquityHolderId == equityHolderId
+                    && ex.ExerciseId == exerciseId)
                 .FirstOrDefault();
         }
 
@@ -4629,65 +4630,24 @@ namespace EM.Entities.Repositories
 
     public class ExerciseDataForLotCreation
     {
-
-        public EMS_LONG_SHARES_LOT Lot { get; }
-        public decimal ExerciseId { get; }
-        public DateTime ExerciseDate { get; }
-        public decimal SharesExercised { get; }
-        public decimal MarketPrice { get; }
-        public decimal? TradePrice { get; }
-        public decimal LastModUserId { get; }
-        public string Status { get; }
-        public decimal SharesSwapTotal { get; }
-        public decimal SharesWhTotal { get; }
-        public string ShareElection { get; }
-        public decimal? CompanyId { get; }
-        public decimal? EquityHolderId { get; }
-        public string ProhibitLotCreation { get; }
-        public string OptionTypeCode { get; }
-        public decimal? SecurityId { get; }
-        public string GrantPaymentMethod { get; }
-        public string TaxPaymentMethod { get; }
-
-        public ExerciseDataForLotCreation(
-            EMS_LONG_SHARES_LOT lot,
-            decimal exerciseId,
-            DateTime exerciseDate,
-            decimal sharesExercised,
-            decimal marketPrice,
-            decimal? tradePrice,
-            decimal lastModUserId,
-            string status,
-            decimal sharesSwapTotal,
-            decimal sharesWhTotal,
-            string shareElection,
-            decimal? companyId,
-            decimal? equityHolderId,
-            string prohibitLotCreation,
-            string optionTypeCode,
-            decimal? securityId,
-            string gpm,
-            string tpm)
-        {
-            Lot = lot;
-            ExerciseId = exerciseId;
-            ExerciseDate = exerciseDate;
-            SharesExercised = sharesExercised;
-            MarketPrice = marketPrice;
-            TradePrice = tradePrice;
-            LastModUserId = lastModUserId;
-            Status = status;
-            SharesSwapTotal = sharesSwapTotal;
-            SharesWhTotal = sharesWhTotal;
-            ShareElection = shareElection;
-            CompanyId = companyId;
-            EquityHolderId = equityHolderId;
-            ProhibitLotCreation = prohibitLotCreation;
-            OptionTypeCode = optionTypeCode;
-            SecurityId = securityId;
-            GrantPaymentMethod = gpm;
-            TaxPaymentMethod = tpm;
-        }
+        public EMS_LONG_SHARES_LOT Lot { get; set; }
+        public decimal ExerciseId { get; set; }
+        public DateTime ExerciseDate { get; set; }
+        public decimal SharesExercised { get; set; }
+        public decimal MarketPrice { get; set; }
+        public decimal? TradePrice { get; set; }
+        public decimal LastModUserId { get; set; }
+        public string Status { get; set; }
+        public decimal SharesSwapTotal { get; set; }
+        public decimal SharesWhTotal { get; set; }
+        public string ShareElection { get; set; }
+        public decimal? CompanyId { get; set; }
+        public decimal? EquityHolderId { get; set; }
+        public string ProhibitLotCreation { get; set; }
+        public string OptionTypeCode { get; set; }
+        public decimal? SecurityId { get; set; }
+        public string GrantPaymentMethod { get; set; }
+        public string TaxPaymentMethod { get; set; }
 
         public override bool Equals(object obj)
         {
