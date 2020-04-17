@@ -1606,7 +1606,9 @@ namespace EM.Entities.Repositories
                     SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
                     ReserveShares = x.BS__EMS_PLAN_RESERVE_SHARES,
                     ExercisePackage = context.BS__LOOKUP_VALUES.Where(y=>y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y=>y.VALUE),
-                    SharePrecision = x.SHAREPRECISION
+                    SharePrecision = x.SHAREPRECISION,
+                    PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
+                    PiuVestingType = x.PIUVESTINGTYPE
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -1651,6 +1653,8 @@ namespace EM.Entities.Repositories
                 plan.TerminationAccelerationYears = entity.TerminationAccelerationYears.ToInt();
                 plan.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
                 plan.ExercisePackage = entity.ExercisePackage;
+                plan.PiuDistributionMethod = entity.PiuDistributionMethod;
+                plan.PiuVestingType = entity.PiuVestingType;
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {

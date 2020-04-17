@@ -171,7 +171,12 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Plans/*profitinterest*.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.types.js
+
+# Grant area file that converted to TypeScript until is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.details.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.grantService.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.gateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.types.js
 
 *.js.map
 

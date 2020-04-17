@@ -336,8 +336,8 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.viewGrantPackage.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.module.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.route.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.svc.gateway.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.svc.grantService.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.gateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.grantService.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.svc.validation.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.cancellations.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.createGrantCancellation.html" />
@@ -1042,6 +1042,7 @@
     <Content Include="Areas\Administration\Content\esppDisposition.css" />
     <Content Include="Areas\Administration\Content\capControls.css" />
     <Content Include="Areas\Administration\Content\transactions.css" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.types.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppMilestones.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppUploadStatus.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.pricechart.ts" />
