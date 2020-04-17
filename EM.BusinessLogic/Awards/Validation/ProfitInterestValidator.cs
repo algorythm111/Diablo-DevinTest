@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Awards.Validation
         {
             RuleFor(x => x.GrantPrice).GreaterThanOrEqualTo(0);
             RuleFor(x => x.VestingType).NotEmpty();
-            RuleFor(x => x.VestingType).Equals(ProfitInterestVestingType.Time);
+            RuleFor(x => x.VestingType).Equals(ProfitInterestVestingType.TimeBased);
         }
     }
 }

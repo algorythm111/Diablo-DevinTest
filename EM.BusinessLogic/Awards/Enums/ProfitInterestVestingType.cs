@@ -1,8 +1,12 @@
-﻿namespace EM.BusinessLogic.Awards.Enums
+﻿using System.ComponentModel;
+
+namespace EM.BusinessLogic.Awards.Enums
 {
     public enum ProfitInterestVestingType
     {
-        Time,
-        Performance
+        [Description("Time Based")]
+        TimeBased,
+        [Description("Performance Based")]
+        PerformanceBased
     }
 }
