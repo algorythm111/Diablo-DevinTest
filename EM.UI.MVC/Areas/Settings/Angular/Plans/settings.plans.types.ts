@@ -7,6 +7,9 @@
         planDetail: IStockIncentivePlanDTO;
         securityList: ISecurityDTO[];
         planRoundingRules: IRoundingRuleOption[]
+        validationContext: {
+            profitInterestForm: boolean;
+        }
 
         // Functions
         loadDefaults: () => void;

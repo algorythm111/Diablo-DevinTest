@@ -7,7 +7,8 @@
                 "$window",
                 "$q",
                 "planSvc",
-                ($scope, $window, $q, planSvc) => new ProfitInterestController($scope, $window, $q, planSvc)]);
+                "validationService",
+                ($scope, $window, $q, planSvc, validationService) => new ProfitInterestController($scope, $window, $q, planSvc, validationService)]);
 
         interface ICardCollection {
             general: ICard;
@@ -15,6 +16,10 @@
 
         interface ICard {
             isOpen: boolean
+        }
+
+        interface IProfitInterestControllerScope extends ng.IScope {
+            profitInterestForm: ng.IFormController;
         }
 
         class ProfitInterestController implements ng.IController {
@@ -26,10 +31,11 @@
             piuRoundingRule: RoundingRule;
 
             constructor(
-                private $scope: ng.IScope,
+                private $scope: IProfitInterestControllerScope,
                 $window: ng.IWindowService,
                 $q: ng.IQService,
-                private planSvc: IPlanService) {
+                private planSvc: IPlanService,
+                validationService: any) {
 
                 this.enableControls = false;
                 this.showWarning = false;
@@ -60,6 +66,16 @@
                         this.setControllerState();
                     }
                 }
+
+                this.$scope.$watch((scope: IProfitInterestControllerScope) => scope.profitInterestForm.$valid, (value: boolean) => {
+                    if (!angular.isUndefined(value)) {
+                        this.planSvc.validationContext.profitInterestForm = value;
+                    }
+                });
+
+                this.$scope.$on("manualValidation", (event, data) => {
+                    validationService.setFormDirty(this.$scope.profitInterestForm);
+                });
             }
 
             private setControllerState() {

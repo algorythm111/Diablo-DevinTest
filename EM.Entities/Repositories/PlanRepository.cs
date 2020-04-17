@@ -955,6 +955,11 @@ namespace EM.Entities.Repositories
                         .Select(x => x.LOOKUPID)
                         .FirstOrDefault();
                 entity.SHAREPRECISION = plan.SharePrecision;
+                entity.PIUVESTINGTYPE = translator.TranslatePiuVestingType(plan.PiuVestingType);
+                entity.PIUDISTRIBUTIONMETHOD = translator.TranslatePiuDistributionMethod(plan.PiuDistributionMethod);
+                entity.PIUINCLUDEINCAPTABLE = plan.PiuIncludeInCapTable ? "Y" : "N";
+                entity.PIUREQ100PCTVESTING = plan.PiuReq100PctVesting ? "Y" : "N";
+                entity.PIUWITHHOLDDISTATPAYOUT = plan.PiuWithholdDistAtPayout ? "Y" : "N";
 
                 // vesting rounding rules have special handling
                 var vestingRule =
@@ -1608,7 +1613,7 @@ namespace EM.Entities.Repositories
                     ExercisePackage = context.BS__LOOKUP_VALUES.Where(y=>y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y=>y.VALUE),
                     SharePrecision = x.SHAREPRECISION,
                     PiuVestingType = x.PIUVESTINGTYPE ?? "T",
-                    PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD ?? "",
+                    PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                     PiuReq100PctVesting = x.PIUREQ100PCTVESTING ?? "N",
                     PiuIncludeInCapTable = x.PIUINCLUDEINCAPTABLE ?? "N",
                     PiuWithholdDistAtPayout = x.PIUWITHHOLDDISTATPAYOUT ?? "N"
@@ -1657,7 +1662,7 @@ namespace EM.Entities.Repositories
                 plan.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
                 plan.ExercisePackage = entity.ExercisePackage;
                 plan.PiuVestingType = translator.TranslatePiuVestingType(entity.PiuVestingType);
-                plan.PiuDistributionMethod = translator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod);
+                plan.PiuDistributionMethod = translator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod ?? "");
                 plan.PiuIncludeInCapTable = entity.PiuIncludeInCapTable.ToBoolean();
                 plan.PiuReq100PctVesting = entity.PiuReq100PctVesting.ToBoolean();
                 plan.PiuWithholdDistAtPayout = entity.PiuWithholdDistAtPayout.ToBoolean();
