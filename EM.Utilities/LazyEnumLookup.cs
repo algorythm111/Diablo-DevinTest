@@ -6,6 +6,10 @@ using System.Threading.Tasks;
 
 namespace EM.Utilities
 {
+    /// <summary>
+    /// This class maps the name (capitalized) of enum to the enum value
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
     public class LazyEnumLookup<T> : Lazy<Dictionary<string, T>>
         where T : Enum
     {

@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities;
 using EM.Entities.Features;
+using EM.Entities.Helpers;
 using EM.Entities.Lookups;
 using EM.Entities.Repositories;
 using NSubstitute;
@@ -64,7 +65,7 @@ namespace EM.Tests.RepositoryTests
 
         private FeatureFilterRepository CreateUnitUnderTest(IOracleContext oracleContext)
         {
-            return new FeatureFilterRepository(oracleContext);
+            return new FeatureFilterRepository(oracleContext, new FeatureFilterKeyEnumTranslator());
         }
 
         private DbSet<T> ConfigureMockDbSet<T>(IQueryable<T> data)
