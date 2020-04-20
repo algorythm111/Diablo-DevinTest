@@ -4685,48 +4685,5 @@ namespace EM.Entities.Repositories
         public decimal? SecurityId { get; set; }
         public string GrantPaymentMethod { get; set; }
         public string TaxPaymentMethod { get; set; }
-
-        public override bool Equals(object obj)
-        {
-            return obj is ExerciseDataForLotCreation other &&
-                   EqualityComparer<EMS_LONG_SHARES_LOT>.Default.Equals(Lot, other.Lot) &&
-                   ExerciseId == other.ExerciseId &&
-                   ExerciseDate == other.ExerciseDate &&
-                   SharesExercised == other.SharesExercised &&
-                   MarketPrice == other.MarketPrice &&
-                   TradePrice == other.TradePrice &&
-                   LastModUserId == other.LastModUserId &&
-                   Status == other.Status &&
-                   SharesSwapTotal == other.SharesSwapTotal &&
-                   SharesWhTotal == other.SharesWhTotal &&
-                   ShareElection == other.ShareElection &&
-                   CompanyId == other.CompanyId &&
-                   EquityHolderId == other.EquityHolderId &&
-                   ProhibitLotCreation == other.ProhibitLotCreation &&
-                   OptionTypeCode == other.OptionTypeCode &&
-                   SecurityId == other.SecurityId;
-        }
-
-        public override int GetHashCode()
-        {
-            var hashCode = 1170679398;
-            hashCode = hashCode * -1521134295 + EqualityComparer<EMS_LONG_SHARES_LOT>.Default.GetHashCode(Lot);
-            hashCode = hashCode * -1521134295 + ExerciseId.GetHashCode();
-            hashCode = hashCode * -1521134295 + ExerciseDate.GetHashCode();
-            hashCode = hashCode * -1521134295 + SharesExercised.GetHashCode();
-            hashCode = hashCode * -1521134295 + MarketPrice.GetHashCode();
-            hashCode = hashCode * -1521134295 + TradePrice.GetHashCode();
-            hashCode = hashCode * -1521134295 + LastModUserId.GetHashCode();
-            hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(Status);
-            hashCode = hashCode * -1521134295 + SharesSwapTotal.GetHashCode();
-            hashCode = hashCode * -1521134295 + SharesWhTotal.GetHashCode();
-            hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(ShareElection);
-            hashCode = hashCode * -1521134295 + CompanyId.GetHashCode();
-            hashCode = hashCode * -1521134295 + EquityHolderId.GetHashCode();
-            hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(ProhibitLotCreation);
-            hashCode = hashCode * -1521134295 + EqualityComparer<string>.Default.GetHashCode(OptionTypeCode);
-            hashCode = hashCode * -1521134295 + SecurityId.GetHashCode();
-            return hashCode;
-        }
     }
 }
