@@ -477,7 +477,7 @@
                      if (purchase.approved == "Yes")
                      {
                          selectedDeletedRows++;
-                         promises.push(adminEsppOfferingPeriodsService.deletePurchase(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, purchase.id));
+                         promises.push(adminEsppOfferingPeriodsService.deletePurchase(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, purchase.id)); 
                      }
                  });
 
@@ -511,10 +511,10 @@
                              alert.type = "danger";
                              alert.message = "Unable to delete all the selected purchase(s).";
                              if (SD != "") {
-                                 alert2.message = "Unable to delete selected purchase(s). Shares from this Purchase are associated with a Sales Disposition: " + SD.slice(0, -2) + ";";
+                                 alert2.message = "Unable to delete purchase(s) due to shares from this purchase being sold in a sales disposition:  " + SD.slice(0, -2) + ";";
                              }
                              if (RF != "") {
-                                 alert2.message = "Unable to delete selected purchase(s). Monies from this Purchase were Rolled Forward for one or more participants: " + RF.slice(0, -2) + ";";
+                                 alert2.message = "Unable to delete purchase(s) for these participants due to residual contributions from this purchase being rolled forward " + RF.slice(0, -2) + ";";
                              }
                              if (RP != "") {
                                  alert2.message = "Unable to delete purchases for these participants due to more recent purchases:  " + RP.slice(0, -2) + ";";
