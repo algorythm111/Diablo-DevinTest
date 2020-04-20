@@ -40,6 +40,13 @@
             me.validationContext.accountingForm = true;
             me.validationContext.profitInterestForm = true;
             me.validationContext.isValid = function() {
+
+                // See if profit interest data is applicable and valid
+                if ($localStorage.userProfileLocal.showPIU === true) {
+                    // Need this in case the profit interest tab was not visited
+                    me.validationContext.profitInterestForm = (me.planDetail.piuDistributionMethod !== PiuDistributionMethod.Unspecified);
+                }
+
                 return me.validationContext.profileForm
                     && me.validationContext.fmvForm
                     && me.validationContext.roundingForm

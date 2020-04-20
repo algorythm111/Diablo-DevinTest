@@ -50,6 +50,7 @@
                             <div class="col-sm-3 top-buffer10">Distribution Method</div>
                             <div class="col-sm-2 form-group">
                                 <select id="selPiuDistMethod" class="form-control input-sm"
+                                        element-modifier="inputValModifier"
                                         name="piuDistMethod" required
                                         ng-model="ctrl.planSvc.planDetail.piuDistributionMethod"
                                         ng-options="dm for dm in ctrl.distributionMethodOptions"
@@ -58,9 +59,9 @@
                             </div>
                             <div class="col-sm-6 form-group">
                                 <div class="checkbox checkbox-primary">
-                                    <input id="cbReq100PctVesting" type="checkbox" 
-                                           ng-model="ctrl.planSvc.planDetail.piuReq100PctVesting" 
-                                           ng-disabled="!ctrl.enableControls"/>
+                                    <input id="cbReq100PctVesting" type="checkbox"
+                                           ng-model="ctrl.planSvc.planDetail.piuReq100PctVesting"
+                                           ng-disabled="!ctrl.enableControls" />
                                     <label class="control-label" for="cbReq100PctVesting">
                                         Require 100% Vesting for Distribution
                                     </label>
@@ -90,7 +91,7 @@
                                     <input id="cbIncludePiuInCapTable" type="checkbox"
                                            name="includePiuInCapTable"
                                            ng-model="ctrl.planSvc.planDetail.piuIncludeInCapTable"
-                                           ng-disabled="!ctrl.enableControls"/>
+                                           ng-disabled="!ctrl.enableControls" />
                                     <label class="control-label" for="cbIncludePiuInCapTable">
                                         Include PIUs in Capitalization Table Reports
                                     </label>
@@ -106,7 +107,7 @@
                                     <input id="cbWithholdTaxDistAtPayout" type="checkbox"
                                            name="withholdTaxDistAtPayout"
                                            ng-model="ctrl.planSvc.planDetail.piuWithholdDistAtPayout"
-                                           ng-disabled="!ctrl.enableControls"/>
+                                           ng-disabled="!ctrl.enableControls" />
                                     <label class="control-label" for="cbWithholdTaxDistAtPayout">
                                         Withhold Tax Distribution at Payout
                                     </label>
