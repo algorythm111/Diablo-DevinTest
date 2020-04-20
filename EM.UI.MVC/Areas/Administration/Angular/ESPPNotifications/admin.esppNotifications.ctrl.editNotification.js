@@ -39,7 +39,8 @@
             disableDaysBeforeEvent: true,
             daysBeforeEvent: 0,
             sendNotificationType: null,
-            purchaseSelected: false
+            purchaseSelected: false,
+            enableNotification: true
         };
         
         vm.initModal = function () {
@@ -96,6 +97,12 @@
                         vm.notification.roleName = selectedData.roleName;
                         vm.notification.subject = selectedData.subject;
                         vm.notification.workflowItem = selectedData.workflowItem;
+
+                        if (selectedData.enableNotification === "Y") {
+                            vm.notification.enableNotification = true;
+                        } else {
+                            vm.notification.enableNotification = false;
+                        }
 
                         if (vm.notification.roleId === 2) {
                             vm.notification.sendNotificationType = vm.sendToType.PARTICIPANT.type;
@@ -238,6 +245,12 @@
                     vm.notification.notificationEmailAddress.endsWith(";")) {
                     vm.notification.notificationEmailAddress = vm.notification.notificationEmailAddress.slice(0, -1);
                 }
+            }
+
+            if (vm.notification.enableNotification) {
+                vm.notification.enableNotification = 'Y';
+            } else {
+                vm.notification.enableNotification = 'N';
             }
 
             modalAlertService.clearAlerts();
