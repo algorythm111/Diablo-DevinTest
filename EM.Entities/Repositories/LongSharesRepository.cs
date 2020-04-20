@@ -1391,7 +1391,7 @@ namespace EM.Entities.Repositories
 
         public ISaveResult CreateLotFromPptExercise(CreateLongShareLotDto dto, int companyId, int equityHolderId)
         {
-            if (dto == null)
+            if (dto?.exerciseIds == null)
             {
                 return GetErrorResult("Invalid Dto");
             }
