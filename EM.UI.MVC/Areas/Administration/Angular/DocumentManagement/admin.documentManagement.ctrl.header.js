@@ -2,8 +2,8 @@
     angular.module("admin.documentManagement")
         .controller("adminDocumentManagementHeaderController", ctrlFn);
 
-    ctrlFn.$inject = [ "$scope", "uiAlertsService", "$confirm", "$window", "$sessionStorage", "$localStorage", "$state", "$uibModal", "$q", "roleEnum"];
-    function ctrlFn($scope, uiAlertsService, $confirm, $window, $sessionStorage, $localStorage, $state, $uibModal, $q, roleEnum) {
+    ctrlFn.$inject = [ "$scope", "$window", "$localStorage", "$state"];
+    function ctrlFn($scope, $window, $localStorage, $state) {
         var vm = this;
 
         if ($localStorage["userProfileLocal"] == null) {
@@ -15,16 +15,6 @@
 
         vm.currentState = $state;
 
-        vm.actionList = [
-            {
-                displayName: "TEST 1 ",
-                safeForReadOnly: false
-            },
-            {
-                displayName: "Save & Exit",
-                safeForReadOnly: false
-            }
-        ];
 
     }
 })();
