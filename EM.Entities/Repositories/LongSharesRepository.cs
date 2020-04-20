@@ -743,7 +743,7 @@ namespace EM.Entities.Repositories
             var lotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
             var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
             var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
-            var withholdtocover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.WithholdToCover);
+            var whtcPaymentMethod = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.WithholdToCover);
             var settled = _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Settled);
 
             //Get all long shares lots with status of 'Created' for OptionExercise source only
@@ -751,26 +751,26 @@ namespace EM.Entities.Repositories
                 .Include(l => l.BS__EMS_STOCK_OPTION_EXERCISE)
                 .Where(n => n.STATUS == lotStatus
                          && n.ACQUISITIONSOURCE == lotSource
-                         && !context.EMS_LONG_SHARES_EVENT_LOG.Any(l => l.LOTID == n.LOTID
-                                                                     && l.EVENTTYPE == lotEventType
-                                                                     && l.EVENTSTATUS == lotEventStatus));
+                         && !context.EMS_LONG_SHARES_EVENT_LOG
+                            .Any(l =>
+                                l.LOTID == n.LOTID &&
+                                l.EVENTTYPE == lotEventType &&
+                                l.EVENTSTATUS == lotEventStatus));
 
             foreach (EMS_LONG_SHARES_LOT entity in entities)
             {
                 try
                 {
-                    // Skip/Delay shares deposit request for lot(s) created from exercise(s) 
-                    // that has a taxpayment method of 'WHTC', and exercise status of not 'S' (Settled).
-                    if (entity.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD == withholdtocover
-                    &&  entity.BS__EMS_STOCK_OPTION_EXERCISE.STATUS != settled)
+                    // Special lot processing for WHTC exercises
+                    if (entity.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD == whtcPaymentMethod ||
+                        entity.BS__EMS_STOCK_OPTION_EXERCISE.GRANTPRICEPAYMENTMETHOD == whtcPaymentMethod)
                     {
-                        continue;
-                    }
+                        // Skip/Delay shares deposit request for lots created from WHTC exercises that are not in 'Settled' (S) state
+                        if (entity.BS__EMS_STOCK_OPTION_EXERCISE.STATUS != settled)
+                        {
+                            continue;
+                        }
 
-                   // Check if the lot created from exercise has a taxpayment method of 'WHTC'
-                   if (entity.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD == withholdtocover
-                   &&  entity.BS__EMS_STOCK_OPTION_EXERCISE.STATUS == settled)
-                   {
                         /* Re-Compute for net shares */
                         var netshares = entity.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED
                                       - entity.BS__EMS_STOCK_OPTION_EXERCISE.SHARESSWAPTOTAL
