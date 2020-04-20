@@ -1,3 +1,7 @@
-﻿<div>
-    DOC PACKAGES
+﻿<div ui-view="packageLibMain">
+    <list-page name="{{ctrl.pageName}}"
+               datasourcepromise="ctrl.datasourcePromise"
+               actionlist="ctrl.actionList"
+               columndefs="ctrl.columnDefs">
+    </list-page>
 </div>

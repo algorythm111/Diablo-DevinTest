@@ -219,10 +219,12 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentLibrary.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetail.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.header.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.module.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.route.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentLibrary.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetail.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackages.html" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.ctrl.list.js" />
