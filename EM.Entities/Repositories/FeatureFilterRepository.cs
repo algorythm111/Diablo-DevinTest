@@ -20,14 +20,25 @@ namespace EM.Entities.Repositories
             _featureFilterKeyEnumTranslator = featureFilterKeyEnumTranslator;
         }
 
-        public List<string> GetFilteredLookupTableCategories(FeatureFilterKey filterKey)
+        public List<string> GetFilteredLookupTableCategories(FeatureFilterKey featureFilterKey)
         {
-            string filter = _featureFilterKeyEnumTranslator.GetName(filterKey);
+            string filter = _featureFilterKeyEnumTranslator.GetName(featureFilterKey);
             return _oracleContext.FEATURE_FILTERS.Where(f => f.KEY == filter)
                 .Join(_oracleContext.BS__LOOKUP_CATEGORIES,
                     f => f.REFERENCEID,
                     l => l.LOOKUPCATEGORYID,
                     (f, l) => l.LOOKUPCATEGORY)
+                .ToList();
+        }
+
+        public List<string> GetFilteredAccessibleMenus(FeatureFilterKey featureFilterKey)
+        {
+            string filter = _featureFilterKeyEnumTranslator.GetName(featureFilterKey);
+            return _oracleContext.FEATURE_FILTERS.Where(f => f.KEY == filter)
+                .Join(_oracleContext.EMS_VIEW_ROUTE_SECURITY,
+                    f => f.REFERENCEID,
+                    s => s.ROUTEID,
+                    (f, s) => s.ROUTE)
                 .ToList();
         }
     }

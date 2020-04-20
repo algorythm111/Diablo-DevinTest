@@ -939,6 +939,10 @@
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.participantPortalSettingsSection.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.statementSettings.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settingscompany.tmpl.companyGrantTypesSelection.html" />
+    <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.contact.js" />
+    <Content Include="Areas\Settings\Angular\Company\settings.company.svc.contactGateway.js" />
+    <Content Include="Areas\Settings\Angular\Company\settings.company.svc.contactService.js" />
+    <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.contactlist.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.imagesListController.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.messageNew.js" />

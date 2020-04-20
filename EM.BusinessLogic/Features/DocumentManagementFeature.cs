@@ -15,7 +15,10 @@ namespace EM.BusinessLogic.Features
         private readonly IFeatureFilterRepository _featureFilterRepository;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
 
-        public DocumentManagementFeature(IFeatureRepository featureRepository, IFeatureFilterRepository featureFilterRepository, ISchemaPropertiesRepository schemaPropertiesRepository)
+        public DocumentManagementFeature(IFeatureRepository featureRepository,
+            IFeatureFilterRepository featureFilterRepository,
+            ISchemaPropertiesRepository schemaPropertiesRepository)
+            : base(featureFilterRepository)
         {
             _featureRepository = featureRepository;
             _featureFilterRepository = featureFilterRepository;
@@ -24,17 +27,27 @@ namespace EM.BusinessLogic.Features
 
         public override IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
         {
-            const string off = "OFF";
-            bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", off) == "ON";
-            IsFeatureEnabledResult documentManagementEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId);
-
-            if (privateMarketFeature && documentManagementEnabled.Enabled)
+            if (this.IsFeatureEnabled(companyId))
             {
                 return categories;
             }
+            return base.FilterLookupTableCategories(FeatureFilterKey.DocumentManagementLookupTable, categories);
+        }
 
-            var filteredLookupTableCategories = new HashSet<string>(_featureFilterRepository.GetFilteredLookupTableCategories(FeatureFilterKey.DocumentManagementLookupTable));
-            return categories.Where(c => !filteredLookupTableCategories.Contains(c.Category));
+        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
+        {
+            if (this.IsFeatureEnabled(companyId))
+            {
+                return accessibleMenus;
+            }
+            return base.FilterAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenus, accessibleMenus);
+        }
+
+        private bool IsFeatureEnabled(int companyId)
+        {
+            bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF") == "ON";
+            IsFeatureEnabledResult documentManagementEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId);
+            return privateMarketFeature && documentManagementEnabled.Enabled;
         }
     }
 }

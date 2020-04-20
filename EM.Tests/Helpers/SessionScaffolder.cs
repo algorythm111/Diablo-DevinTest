@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities;
@@ -23,9 +24,11 @@ namespace EM.Tests.Helpers
         private readonly IPathProvider _pathProvider;
         private readonly ISiteRepository _siteRepository;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
+        private readonly IFeatureService _featureService;
         private readonly TokenGenerator _generator;
 
-        public SessionScaffolder(IOracleContext oracleContext, IUserRepository userRepo, ICompanyRepository companyRepo, ILegacyRepository legacyRepo, IPathProvider pathProvider, TokenGenerator generator, ISiteRepository siteRepo, ISchemaPropertiesRepository schemaPropertiesRepository)
+        public SessionScaffolder(IOracleContext oracleContext, IUserRepository userRepo, ICompanyRepository companyRepo, ILegacyRepository legacyRepo, IPathProvider pathProvider, TokenGenerator generator, ISiteRepository siteRepo, ISchemaPropertiesRepository schemaPropertiesRepository,
+            IFeatureService featureService)
         {
             _oracleContext = oracleContext;
             _userRepo = userRepo;
@@ -35,6 +38,7 @@ namespace EM.Tests.Helpers
             _generator = generator;
             _siteRepository = siteRepo;
             _schemaPropertiesRepository = schemaPropertiesRepository;
+            _featureService = featureService;
         }
 
         public SessionScaffolder()
@@ -65,10 +69,10 @@ namespace EM.Tests.Helpers
 
         public void Setup(string suid, int roleId, int companyId)
         {
-            LoginRole(suid,roleId);
-            LoginCompany(suid,companyId);
+            LoginRole(suid, roleId);
+            LoginCompany(suid, companyId);
         }
-        
+
         public void Setup(string suid, int roleId)
         {
             LoginRole(suid, roleId);
@@ -103,7 +107,7 @@ namespace EM.Tests.Helpers
 
         public void CleanupSession(string suid)
         {
- 
+
             var session = _oracleContext.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
             if (session != null)
             {
@@ -115,7 +119,7 @@ namespace EM.Tests.Helpers
                 }
                 _oracleContext.BS__EMS_WEB_SITE_SESSIONS.Remove(session);
             }
-                
+
 
             var ssoSessions = _oracleContext.BS__EMS_WEB_SITE_SESSION_SSO.Where(x => x.SUID == suid).ToList();
             foreach (var ssoSession in ssoSessions)
@@ -124,24 +128,24 @@ namespace EM.Tests.Helpers
             }
 
             _oracleContext.SaveChanges();
-            
+
         }
 
         public string GetPassword(string loginId)
         {
-                var password = _oracleContext.Database.SqlQuery<string>("SELECT DECRYPT(PASSWORD) FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID", loginId.ToUpper()).FirstOrDefault();
-                return password;
-            
-            }
+            var password = _oracleContext.Database.SqlQuery<string>("SELECT DECRYPT(PASSWORD) FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID", loginId.ToUpper()).FirstOrDefault();
+            return password;
+
+        }
         public void UpdateUser(string loginId)
         {
             _oracleContext.Database.ExecuteSqlCommand("UPDATE BS__EMS_USER SET ACCOUNTDISABLED = 'N' WHERE UPPER(LOGINID) = :LOGINID  ", loginId.ToUpper());
-           
+
         }
         public int UpdateCompanyInfo(string loginId)
         {
             int contactInfoId = _oracleContext.Database.SqlQuery<int>("SELECT CONTACTINFOID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID", loginId.ToUpper()).FirstOrDefault();
-            
+
             _oracleContext.Database.ExecuteSqlCommand("UPDATE BS__EMS_CONTACT_INFO SET COMPANYID = 8104 , EMAILADDRESS = 'RAJUL.LEUVA@CERTENT.COM' WHERE CONTACTINFOID = :ContactInfoID", contactInfoId);
 
             return contactInfoId;
@@ -149,23 +153,25 @@ namespace EM.Tests.Helpers
         }
 
         public int GetUserId(string loginId)
-        {     
-                var userId = _oracleContext.Database.SqlQuery<decimal>("SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID", loginId.ToUpper()).FirstOrDefault();
-                return userId.ToInt();
+        {
+            var userId = _oracleContext.Database.SqlQuery<decimal>("SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID", loginId.ToUpper()).FirstOrDefault();
+            return userId.ToInt();
         }
 
         public int GetSessionId(string suid)
         {
-        
-                var userId = _oracleContext.Database.SqlQuery<decimal>("SELECT SESSIONID FROM BS__EMS_WEB_SITE_SESSION WHERE SUID = :SUID", suid).FirstOrDefault();
-                return userId.ToInt();
-            
+
+            var userId = _oracleContext.Database.SqlQuery<decimal>("SELECT SESSIONID FROM BS__EMS_WEB_SITE_SESSION WHERE SUID = :SUID", suid).FirstOrDefault();
+            return userId.ToInt();
+
         }
 
         private void LoginRole(string suid, int roleId)
         {
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository,
+                _featureService)
+            { ControllerContext = context };
             controller.ChooseRole(roleId);
 
         }
@@ -173,14 +179,18 @@ namespace EM.Tests.Helpers
         private void LoginCompany(string suid, int companyId)
         {
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository,
+                _featureService)
+            { ControllerContext = context };
             controller.ChooseCompany(companyId);
         }
 
         private void LoginProxyCompany(string suid, int proxyCompanyId)
         {
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(_userRepo, _companyRepo, _legacyRepo, _pathProvider, _siteRepository, _schemaPropertiesRepository,
+                _featureService)
+            { ControllerContext = context };
             controller.ChooseProxyCompany(proxyCompanyId);
         }
 
