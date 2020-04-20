@@ -38,7 +38,7 @@ namespace EM.BusinessLogic.Features
         {
             if (this.IsFeatureEnabled(companyId))
             {
-                return accessibleMenus;
+                return base.FilterAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenusReplaced, accessibleMenus);
             }
             return base.FilterAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenus, accessibleMenus);
         }
