@@ -71,6 +71,11 @@
                     if (!angular.isUndefined(value)) {
                         this.planSvc.validationContext.profitInterestForm = value;
                     }
+
+                    //Force the field validation
+                    if (this.planSvc.validationContext.persistTabErrors) {
+                        validationService.setFormDirty(this.$scope.profitInterestForm);
+                    }
                 });
 
                 this.$scope.$on("manualValidation", (event, data) => {

@@ -8,6 +8,7 @@
         securityList: ISecurityDTO[];
         planRoundingRules: IRoundingRuleOption[]
         validationContext: {
+            persistTabErrors: boolean;
             profitInterestForm: boolean;
         }
 
