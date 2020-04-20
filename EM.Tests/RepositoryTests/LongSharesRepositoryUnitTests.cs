@@ -613,7 +613,7 @@ namespace EM.Tests.RepositoryTests
                     LotId = 1000063,
                     SharesSold = 222,
                     SalePrice = 25,
-                    RemainingSharesToBeSold = 0
+                    SaleComplete = true
                 }
             };
 
