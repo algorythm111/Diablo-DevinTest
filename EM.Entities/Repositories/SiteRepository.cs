@@ -54,16 +54,6 @@ namespace EM.Entities.Repositories
                 paths.Remove(itemToRemove);
             }
 
-            if (!_featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled)
-            {
-                paths.RemoveAll(p => p.Contains("ADMINISTRATION.DOCUMENTMANAGEMENT"));
-            }
-            else 
-            {
-                paths.RemoveAll(p => p.Contains("COMMUNICATIONS.DOCUMENTLIBRARY"));
-                paths.RemoveAll(p => p.Contains("COMMUNICATIONS.ONLINEGRANTCOMMUNICATIONS"));
-            }
-
             return paths;
         }
 

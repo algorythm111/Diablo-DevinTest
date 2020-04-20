@@ -10,5 +10,6 @@ namespace EM.BusinessLogic.Features.Interface
     public interface IFeatureService
     {
         IList<LookupCategoryDomain> FilterLookupTableCategories(int companyID, IList<LookupCategoryDomain> categories);
+        List<string> FilterAccessibleMenus(int id, List<string> accessibleMenus);
     }
 }

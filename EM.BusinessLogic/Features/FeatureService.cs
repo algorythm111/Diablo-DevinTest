@@ -18,15 +18,24 @@ namespace EM.BusinessLogic.Features
             _features = features;
         }
 
+        public List<string> FilterAccessibleMenus(int companyId, List<string> accessibleMenus)
+        {
+            return this.Filter(accessibleMenus, (f, d) => f.FilterAccessibleMenus(companyId, d)).ToList();
+        }
+
         public IList<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IList<LookupCategoryDomain> categories)
         {
-            IEnumerable<LookupCategoryDomain> lookups = categories;
+            return this.Filter(categories, (f, d) => f.FilterLookupTableCategories(companyId, d)).ToList();
+        }
+
+        private IEnumerable<T> Filter<T>(IEnumerable<T> source, Func<IFeature, IEnumerable<T>, IEnumerable<T>> filter)
+        {
+            IEnumerable<T> filtered = source;
             foreach (IFeature feature in _features)
             {
-                lookups = feature.FilterLookupTableCategories(companyId, lookups);
+                filtered = filter(feature, filtered);
             }
-
-            return lookups.ToList();
+            return filtered;
         }
     }
 }
