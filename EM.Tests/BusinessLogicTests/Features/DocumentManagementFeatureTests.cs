@@ -129,7 +129,7 @@ namespace EM.Tests.BusinessLogicTests.Features
 
         [Fact]
         [Trait("TestCategory", "UnitTest")]
-        public void FilterAccessibleMenus_Should_FilterMenusIfFeatureNotEnabledForCompany()
+        public void FilterAccessibleMenus_Should_FilterFeatureMenusIfFeatureNotEnabledForCompany()
         {
             // Arrange
             int companyId = 42;
@@ -144,6 +144,8 @@ namespace EM.Tests.BusinessLogicTests.Features
             featureRepository.IsFeatureEnabled(Arg.Any<FeatureCode>(), companyId)
                 .Returns(new IsFeatureEnabledResult(default, false, default, default));
             featureFilterRepository.GetFilteredAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenus)
+                .Returns(new List<string>() { menu1 });
+            featureFilterRepository.GetFilteredAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenusReplaced)
                 .Returns(new List<string>() { menu2 });
 
             // Act
@@ -152,13 +154,13 @@ namespace EM.Tests.BusinessLogicTests.Features
                 .ToList();
 
             // Assert
-            Assert.Collection(results, r => Assert.Equal(menu1, r));
+            Assert.Collection(results, r => Assert.Equal(menu2, r));
             featureRepository.Received(1).IsFeatureEnabled(FeatureCode.DocumentManagement, companyId);
         }
 
         [Fact]
         [Trait("TestCategory", "UnitTest")]
-        public void FilterAccessibleMenus_Should_NotFilterIfFeatureEnabledForCompany()
+        public void FilterAccessibleMenus_Should_FilterReplacedMenusIfFeatureEnabledForCompany()
         {
             // Arrange
             int companyId = 42;
@@ -172,7 +174,9 @@ namespace EM.Tests.BusinessLogicTests.Features
                 .Returns("ON");
             featureRepository.IsFeatureEnabled(Arg.Any<FeatureCode>(), companyId)
                 .Returns(new IsFeatureEnabledResult(default, true, default, default));
-            featureFilterRepository.GetFilteredLookupTableCategories(FeatureFilterKey.DocumentManagementAccessibleMenus)
+            featureFilterRepository.GetFilteredAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenus)
+                .Returns(new List<string>() { menu1 });
+            featureFilterRepository.GetFilteredAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenusReplaced)
                 .Returns(new List<string>() { menu2 });
 
             // Act
@@ -181,7 +185,7 @@ namespace EM.Tests.BusinessLogicTests.Features
                 .ToList();
 
             // Assert
-            Assert.Collection(results, r => Assert.Equal(menu1, r), r => Assert.Equal(menu2, r));
+            Assert.Collection(results, r => Assert.Equal(menu1, r));
         }
 
 
