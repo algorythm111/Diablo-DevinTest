@@ -629,7 +629,6 @@ namespace EM.Entities.Repositories
                                         _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed),
                                     SHARESSOLD = d.SharesSold,
                                     SALEPRICE = d.SalePrice,
-                                    REMAININGTOBESOLD = d.RemainingSharesToBeSold,
                                     TRANSFERDATETIME = null,
                                     LASTMODUSERID = userId
                                 };
