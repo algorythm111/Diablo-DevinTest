@@ -810,9 +810,7 @@ var subModuleG = (function (jqxGrid, window) {
      */
     var _selectgridcell = function (col) {
         if (col) {
-            if (previousselectedcell) {
-                deselectColumn(previousselectedcell);
-            }
+            deselectPreviousSelectedColumn();
             selectColumn(col);
             previousselectedcell = col;
         }
@@ -833,6 +831,12 @@ var subModuleG = (function (jqxGrid, window) {
     var deselectColumn = function (datafield) {
         $("div[data-col^='" + datafield + "-']").css({ 'background-color': '', 'color': '' });
     };
+
+    var deselectPreviousSelectedColumn = function () {
+        if (previousselectedcell) {
+            deselectColumn(previousselectedcell);
+        }
+    }
 
     ////////// Report header change event for text/////////////////////
     var _onChangeText = function (val, tid) {
@@ -5404,6 +5408,7 @@ var subModuleG = (function (jqxGrid, window) {
             var id = e.target.id;
             _setDefault(ctrls);
             $('#' + id).addClass('report-table-header-border');
+            deselectPreviousSelectedColumn();
             return false;
         })
         ctrls.genCompanyName.off('contextmenu').on('contextmenu', function (event) {
@@ -5432,6 +5437,14 @@ var subModuleG = (function (jqxGrid, window) {
         // });
         $(window).off('contextmenu').on('contextmenu', function () {
             _setDefault(ctrls);
+        });
+        $('#rptFooter, .generalbox, #pagergrid').on('click', function (event) {
+            deselectPreviousSelectedColumn();
+        });
+        $('#jqxWidget').on('click', function (event) {
+            if (this === event.target) {
+                deselectPreviousSelectedColumn();
+            }
         });
         ctrls.default.off('click').on('click', function (event) {
             _setDefault(ctrls);
@@ -7488,7 +7501,7 @@ var subModuleJ = (function (jqxGrid, window) {
             case "m/d/yy":
                 return ['cellsformat', 'M/d/yy'];
             case "dd MMMM YYYY":
-                return [ 'cellsformat', 'dd MMMM yyyy'];
+                return ['cellsformat', 'dd MMMM yyyy'];
             case "d MMMM YYYY":
                 return ['cellsformat', 'd MMMM yyyy'];
             case "d MMMM YY":
@@ -7507,7 +7520,7 @@ var subModuleJ = (function (jqxGrid, window) {
                 return ['cellsformat', 'dd/MM/yyyy'];
             case "dd/mm/yy":
                 return ['cellsformat', 'dd/MM/yy'];
-            case "generalNumber":            
+            case "generalNumber":
                 return _setGeneralNumber();
             case "currency":
                 return _setCurrency(fv);
@@ -8149,7 +8162,7 @@ var subModuleJ = (function (jqxGrid, window) {
         }
         _currentFormatDataSetting = {};
         CustomJQX.setCustomSaveStateObj(customState);
-        return hIndex === -1 ? customState.customJqxState.formatData[customState.customJqxState.formatData.length-1] : fdArr[hIndex];
+        return hIndex === -1 ? customState.customJqxState.formatData[customState.customJqxState.formatData.length - 1] : fdArr[hIndex];
     };
 
     var _setCustomDateFormat = function (format) {
@@ -8257,7 +8270,7 @@ var subModuleJ = (function (jqxGrid, window) {
             _currentFormatDataSetting.formatType = formatDataArr[hIndex].formatType;
             _currentFormatDataSetting.formValues = formatDataArr[hIndex].formValues;
             _currentFormatDataSetting.custCode = formatDataArr[hIndex].custCode;
-            let newTargetCol = $.extend({}, _currentFormatDataSetting);            
+            let newTargetCol = $.extend({}, _currentFormatDataSetting);
             newTargetCol.elName = colName;
             var arrFormattedColumn = _setFormattedColumn(newTargetCol);
             ctrls.grid.jqxGrid('setcolumnproperty', colName, arrFormattedColumn[0], arrFormattedColumn[1]);
@@ -9206,7 +9219,7 @@ var subModuleJ = (function (jqxGrid, window) {
         if (sizePBStr > 0) {
             lastPage = sizePBStr;
         }
-        
+
         var footlen = $('#statusrowgrid').find('.foot').length;
 
         if (footlen > 0 && currPage == lastPage) {
@@ -11524,7 +11537,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             })[0];
         } else {
             _currentFormatDataSetting = formatData.find(function (newobj) { return newobj.elName === columnName; });
-        }    
+        }
         return _currentFormatDataSetting;
     };
 
@@ -11847,15 +11860,15 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             tempreportdata = v;
         });
         _reportsource =
-            {
-                datatype: "json",
-                datafields: data.ColumnInformation.map(function (o) {
-                    return ({ name: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode), showGroupAggregates: o.ShowGroupAggregates == 'Y' });
-                }),
-                id: 'ProductID',
-                localdata: _reportdata,
-                totalrecords: tempreportdata.length
-            };
+        {
+            datatype: "json",
+            datafields: data.ColumnInformation.map(function (o) {
+                return ({ name: o.SqlColumnName.toLowerCase(), type: getDataType(o.ColumnTypeCode), showGroupAggregates: o.ShowGroupAggregates == 'Y' });
+            }),
+            id: 'ProductID',
+            localdata: _reportdata,
+            totalrecords: tempreportdata.length
+        };
     };
 
     // TODO callservice not used anywhere, remove?
@@ -11966,11 +11979,12 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             if (_currentFormatDataSetting) {
                 var arrFormattedColumn = subModuleJ.setFormattedColumn(_currentFormatDataSetting);
                 data[arrFormattedColumn[0]] = arrFormattedColumn[1];
-            }            
+            }
             return data;
         });
 
         var ready = function () {
+            subModuleG.bindContextMenu(_UIControls);
             subModuleG.customFormatting(_UIControls);
             subModuleG.checkShowHideDetails(_UIControls);
             subModuleJ.initGrandTotalConfig();
@@ -12176,7 +12190,7 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
             var outerHeight = gridheader.outerHeight();
             if (outerHeight > height) {
                 height = outerHeight;
-            }            
+            }
         });
 
         if (grid.jqxGrid('columnsheight') !== height) {
@@ -12231,8 +12245,6 @@ var CustomJQX = (function ($, subModuleG, subModuleJ) {
         subModuleG.generateMenu('emptygrid');
         // call the bind UI method
         _UIControls = bindUI();
-        // bind events from submodule
-        subModuleG.bindContextMenu(_UIControls);
         // bind events from submodule
         subModuleJ.bindContextMenu(_UIControls);
         // call General report data method
