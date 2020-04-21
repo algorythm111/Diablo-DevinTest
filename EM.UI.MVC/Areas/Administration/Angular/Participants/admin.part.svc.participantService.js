@@ -282,6 +282,7 @@
 
                     if (result.data.length > 0) {
                         me.neverBeTerminated = result.data.length === 1;
+                        me.hasTerminated = result.data.length === 2;
                         // set the earliest hire date here. It will be passed back to the backend for validation
                         me.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf = new Date(result.data[0].asOfDate);
 
