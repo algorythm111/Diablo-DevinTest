@@ -81,11 +81,25 @@
             <hr />
 
             <p ng-show="ctrl.grantService.grant.awardType">{{ctrl.grantService.grant.awardType}} Grant Details</p>
+            
+            <div class="row">
+                <div ng-if="ctrl.grantService.grant.awardType === 'PIU'">
+                    <!-- Profit Interest Vesting Types -->
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="vestingType">VESTING TYPE</label>
+                            <select id="veestingType" class="form-control input-sm" name="vestingType" element-modifier="inputValModifier" required
+                                    ng-model="ctrl.grantService.grant.piuVestingType"
+                                    ng-options="item as item + ' based' for item in ctrl.grantService.awardOptions.piuVestingTypes"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <div class="row ">
 
                 <div ng-if="ctrl.grantService.grant.awardType === 'RSA' || ctrl.grantService.grant.awardType === 'RSP' || ctrl.grantService.grant.awardType === 'RSU' || ctrl.grantService.grant.awardType === 'CRSU' ||
-                             ctrl.grantService.grant.awardType === 'PSS' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'CPSU'">
+                             ctrl.grantService.grant.awardType === 'PSS' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'CPSU' || ctrl.grantService.grant.awardType === 'PIU'">
 
                     <!-- Market Price at Award -->
                     <div class="col-sm-4">
@@ -123,7 +137,7 @@
                 </div>
 
 
-                <div ng-if="ctrl.grantService.grant.awardType === 'RSU' || ctrl.grantService.grant.awardType === 'PSU'">
+                <div ng-if="ctrl.grantService.grant.awardType === 'RSU' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'PIU'">
 
                     <!-- Release Date After Deferral -->
                     <div class="col-sm-4">
@@ -161,7 +175,7 @@
                     </div>
                 </div>
 
-                <div ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'PSS' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'CPSU'">
+                <div ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'PSS' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'CPSU' || (ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance')">
 
                     <!-- Performance Treatment Types -->
                     <div class="col-sm-4">

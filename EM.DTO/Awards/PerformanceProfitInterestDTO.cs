@@ -10,6 +10,6 @@ namespace EM.DTO.Awards
     {
         public decimal GrantPrice { get; set; }
         public string VestingType { get; set; }
-        public string DistributionType { get; set;  }
+        public string DistributionMethod { get; set;  }
     }
 }
