@@ -1,12 +1,12 @@
-﻿
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Plans.Enums;
+
 
 namespace EM.BusinessLogic.Awards
 {
     public interface IProfitInterest: IRestrictedAward
     {
         decimal GrantPrice { get; set; }
-        ProfitInterestVestingType VestingType { get; }
-        ProfitInterestDistributionType DistributionMethod { get; set; }
+        PiuVestingType VestingType { get; }
+        PiuDistributionMethod DistributionMethod { get; set; }
     }
 }

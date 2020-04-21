@@ -7,6 +7,7 @@ using AutoMapper;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common.Enums;
+using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Awards;
 using EM.Entities.Helpers;
@@ -546,7 +547,7 @@ namespace EM.Tests.MappingTests
             var bo = new PIU
             {
                 GrantPrice = 0.1M,
-                DistributionMethod = ProfitInterestDistributionType.Cash
+                DistributionMethod = PiuDistributionMethod.Cash
             };
 
             var dto = Mapper.Map<PIUDTO>(bo);
@@ -555,7 +556,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal("Time Based", dto.VestingType);
             Assert.Equal("Cash", dto.DistributionMethod);
 
-            bo.DistributionMethod = ProfitInterestDistributionType.Stock;
+            bo.DistributionMethod = PiuDistributionMethod.Stock;
             dto = Mapper.Map<PIUDTO>(bo);
             Assert.Equal("Stock", dto.DistributionMethod);
         }
@@ -574,12 +575,12 @@ namespace EM.Tests.MappingTests
             var bo = Mapper.Map<PIU>(dto);
             Assert.Equal(AwardType.PIU, bo.AwardType);
             Assert.Equal(dto.GrantPrice, bo.GrantPrice);
-            Assert.Equal(ProfitInterestVestingType.TimeBased, bo.VestingType);
-            Assert.Equal(ProfitInterestDistributionType.Cash, bo.DistributionMethod);
+            Assert.Equal(PiuVestingType.TimeBased, bo.VestingType);
+            Assert.Equal(PiuDistributionMethod.Cash, bo.DistributionMethod);
 
             dto.DistributionMethod = "Stock";
             bo = Mapper.Map<PIU>(dto);
-            Assert.Equal(ProfitInterestDistributionType.Stock, bo.DistributionMethod);
+            Assert.Equal(PiuDistributionMethod.Stock, bo.DistributionMethod);
         }
 
 
@@ -590,7 +591,7 @@ namespace EM.Tests.MappingTests
             var bo = new PPIU()
             {
                 GrantPrice = 0.1M,
-                DistributionMethod = ProfitInterestDistributionType.Cash
+                DistributionMethod = PiuDistributionMethod.Cash
             };
 
             var dto = Mapper.Map<PPIUDTO>(bo);
@@ -599,7 +600,7 @@ namespace EM.Tests.MappingTests
             Assert.Equal("Performance Based", dto.VestingType);
             Assert.Equal("Cash", dto.DistributionMethod);
 
-            bo.DistributionMethod = ProfitInterestDistributionType.Stock;
+            bo.DistributionMethod = PiuDistributionMethod.Stock;
             dto = Mapper.Map<PPIUDTO>(bo);
             Assert.Equal("Stock", dto.DistributionMethod);
         }
@@ -619,39 +620,14 @@ namespace EM.Tests.MappingTests
             var bo = Mapper.Map<PPIU>(dto);
             Assert.Equal(AwardType.PIU, bo.AwardType);
             Assert.Equal(dto.GrantPrice, bo.GrantPrice);
-            Assert.Equal(ProfitInterestVestingType.PerformanceBased, bo.VestingType);
-            Assert.Equal(ProfitInterestDistributionType.Cash, bo.DistributionMethod);
+            Assert.Equal(PiuVestingType.PerformanceBased, bo.VestingType);
+            Assert.Equal(PiuDistributionMethod.Cash, bo.DistributionMethod);
 
             dto.DistributionMethod = "Stock";
             bo = Mapper.Map<PPIU>(dto);
-            Assert.Equal(ProfitInterestDistributionType.Stock, bo.DistributionMethod);
+            Assert.Equal(PiuDistributionMethod.Stock, bo.DistributionMethod);
         }
 
-
-        [Fact]
-        [Trait("TestCategory", "UnitTest")]
-        public void PPIUAwardInheritenceMappingTest()
-        {
-            var awardPPIU = new PPIU();
-            awardPPIU.GrantPrice = new decimal(0.1);
-
-            var ppiuDTO = Mapper.Map<PPIUDTO>(awardPPIU);
-
-            var ppiu = Mapper.Map<PPIU>(ppiuDTO);
-
-            Assert.Equal(ppiu.GrantPrice, ppiuDTO.GrantPrice);
-            Assert.Equal(ppiu.VestingType, ReverseAwardEnumMapping.MapProfitInterestVestingType(ppiuDTO.VestingType));
-            Assert.Equal(Mapper.Map<string>(ppiu.VestingType), ppiuDTO.VestingType);
-            Assert.NotEqual(ProfitInterestVestingType.TimeBased, ppiu.VestingType);
-
-            Assert.Equal(ppiu.GrantPrice, awardPPIU.GrantPrice);
-            Assert.Equal(ppiu.VestingType, awardPPIU.VestingType);
-
-            Assert.Equal(ppiuDTO.GrantPrice, awardPPIU.GrantPrice);
-            Assert.Equal(ReverseAwardEnumMapping.MapProfitInterestVestingType(ppiuDTO.VestingType), awardPPIU.VestingType);
-            Assert.Equal(Mapper.Map<string>(ppiu.VestingType), ppiuDTO.VestingType);
-            Assert.NotEqual("Time", ppiuDTO.VestingType);
-        }
     }
 
 }

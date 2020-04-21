@@ -4131,6 +4131,15 @@ namespace EM.Entities.Repositories
                 entity.VESTINGTEMPLATEID = model.VestingTemplateId;
                 //entity.WITHHOLDSHARESFORTAXESFLAG = null; // not set in VB code for award creation
 
+                var piuModel = model as IProfitInterest;
+                if(piuModel != null)
+                {
+                    entity.GRANTPRICE = piuModel.GrantPrice;
+                    entity.PIUVESTINGTYPE = planTranslator.TranslatePiuVestingType(piuModel.VestingType);
+                    entity.PIUDISTRIBUTIONMETHOD = planTranslator.TranslatePiuDistributionMethod(piuModel.DistributionMethod);
+                }
+
+
                 var performanceModel = model as IPerformanceRestrictedAward;
 
                 // performance specific

@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Awards;
 using EM.DTO.Awards;
+using EM.Services.Mappings.FromDTO.Plans;
 
 namespace EM.Services.Mappings.FromDTO.Awards
 {
@@ -15,8 +16,8 @@ namespace EM.Services.Mappings.FromDTO.Awards
         protected override void Configure()
         {
             Mapper.CreateMap<PerformanceProfitInterestDTO, PerformanceProfitInterest>()
-                .ForMember(dest => dest.VestingType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapProfitInterestVestingType(x.VestingType)))
-                .ForMember(dest => dest.DistributionMethod, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapProfitInterestDistributionType(x.DistributionMethod)))
+                .ForMember(dest => dest.VestingType, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuVestingMethod(x.VestingType)))
+                .ForMember(dest => dest.DistributionMethod, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuDistributionMethod(x.DistributionMethod)))
                 .IncludeBase<PerformanceRestrictedAwardDTO, PerformanceRestrictedAward>();
         }
     }

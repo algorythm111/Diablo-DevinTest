@@ -1,6 +1,5 @@
-﻿using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Awards.Helpers;
-using EM.BusinessLogic.Interfaces.Validation;
+﻿using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Plans.Enums;
 using FluentValidation;
 
 namespace EM.BusinessLogic.Awards.Validation
@@ -11,7 +10,7 @@ namespace EM.BusinessLogic.Awards.Validation
         {
             RuleFor(x => x.GrantPrice).GreaterThanOrEqualTo(0);
             RuleFor(x => x.VestingType).NotEmpty();
-            RuleFor(x => x.VestingType).Equals(ProfitInterestVestingType.TimeBased);
+            RuleFor(x => x.VestingType).Equals(PiuVestingType.TimeBased);
             RuleFor(x => x.DistributionMethod).NotNull();
         }
     }
