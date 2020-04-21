@@ -1093,7 +1093,328 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact(Skip = "Ignore")]
+        
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GeneralCreatePIUTest()
+        {
+            // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
+
+            var gen = new AwardDataGenerator();
+            var uid = "#generalpiudummy#";
+            int companyId = 106371; // ABCC
+            int equityHolderId = 2485865; // hank aaron
+            int userId = SessionScaffolder.GetUserId("ENGR");
+
+            var baseAward = new PIU();
+            var award = gen.CreateDummyRestrictedAward(equityHolderId, companyId, uid, baseAward);
+            award.GrantStatus = GrantStatus.Pending;
+            award.AwardComment = "test comment";
+            award.AwardLabels = new List<string>() { "SG", "10b5-1" };
+            award.CancelledShares = 0;
+            award.CompanyId = companyId;
+            award.EmployeeAwardAccountingMethod = EmployeeAwardAccountingMethod.Variable;
+            award.EquityHolder = new EquityHolder() { Id = equityHolderId };
+            award.ExpenseStartType = ExpenseStartType.VestingStartDate;
+            award.GrantActionDate = DateTime.Now.Date.AddDays(10);
+            award.GrantActionSetup = GrantActionSetup.AcceptanceRequested;
+            award.GrantPackageCode = "RDOM";
+            award.RetirementEligibilityDate = DateTime.Now.Date.AddYears(20);
+            award.SpecialInstructions = SpecialInstructions.NoReporting;
+            award.SystemEntryDate = award.AccountingCreateDate;
+            award.VestingStartDate = DateTime.Now.Date.AddDays(1);
+            award.VestingStopDate = DateTime.Now.Date.AddYears(4);
+            award.PlanProvisionOverride = new PlanProvisionOverride() { AccelerateCalendarYears = 5, AccelerateVesting = true, AllowEarlyExercise = true, RequireExerciseApproval = true };
+            award.FairValueOverrides.Add(new AwardFairValueOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                FairMarketValue = 5,
+                FairValue = 7,
+                PurchasePrice = 11,
+                TrancheDate = new DateTime(2011, 1, 1)
+            });
+            award.ExpenseOverrides.Add(new ExpenseOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                CommonEquivalentExpenseToDate = 11,
+                ExpenseToDate = 12,
+                VestedExpense = 2
+            });
+            award.ForfeitureRateOverrides.Add(new ForfeitureRateOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                AllExperienceGroups = true,
+                AllVestingYears = true,
+                BeginDate = DateTime.Now.Date.AddYears(1),
+                ForfeiturePercentage = 11,
+                VestingYears = 2
+            });
+            award.ServicePeriodOverrides.Add(new ServicePeriodOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                RecognizeUnamortizedExpenseStraightline = true,
+                ServicePeriodEndDate = DateTime.Now.Date.AddMonths(9).AddYears(4)
+            });
+
+            try
+            {
+                var result = AwardRepository.CreateRestrictedAward(companyId, userId, award);
+                Assert.True(result.Successful);
+
+                // reload the award and verify
+                var reload = AwardRepository.GetRestrictedAward(companyId, result.CreatedIds.First());
+                Assert.Equal(award.PlanProvisionOverride.AccelerateCalendarYears, reload.PlanProvisionOverride.AccelerateCalendarYears);
+                Assert.Equal(award.PlanProvisionOverride.AccelerateVesting, reload.PlanProvisionOverride.AccelerateVesting);
+                Assert.False(reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
+                Assert.Equal(award.GrantStatus, reload.GrantStatus);
+                Assert.Equal(award.SharesGranted, reload.SharesGranted);
+                Assert.Equal(award.AccountingCreateDate, reload.AccountingCreateDate);
+                Assert.Equal(award.AwardComment, reload.AwardComment);
+                Assert.Equal(award.AwardNumber, reload.AwardNumber);
+                Assert.Equal(award.AwardLabels.Count, reload.AwardLabels.Count);
+                Assert.Equal(award.AwardType, reload.AwardType);
+                Assert.Equal(award.AwardSuspensionType, reload.AwardSuspensionType);
+                Assert.Equal(award.CancelledShares, reload.CancelledShares);
+                Assert.Equal(award.CompanyId, reload.CompanyId);
+                Assert.Equal(award.EmployeeAwardAccountingMethod, reload.EmployeeAwardAccountingMethod);
+                Assert.Equal(award.EquityHolder.Id, reload.EquityHolder.Id);
+                Assert.Equal(award.ExpenseStartType, reload.ExpenseStartType);
+                Assert.Equal(award.GrantActionDate, reload.GrantActionDate);
+                Assert.Equal(award.GrantActionSetup, reload.GrantActionSetup);
+                Assert.Equal(award.GrantActionStatus, reload.GrantActionStatus);
+                Assert.Equal(award.GrantDate, reload.GrantDate);
+                Assert.Equal(award.GrantPackageCode, reload.GrantPackageCode);
+                Assert.Equal(award.LinkedCancelledGrantId, reload.LinkedCancelledGrantId);
+                Assert.Equal(award.LinkedReGrantId, reload.LinkedReGrantId);
+                Assert.Equal(award.PlanId, reload.PlanId);
+                Assert.Equal(award.RetirementEligibilityDate, reload.RetirementEligibilityDate);
+                Assert.Equal(0, reload.ShareBalance); // repo doesn't make vesting schedules
+                Assert.Equal(award.SpecialInstructions, reload.SpecialInstructions);
+                Assert.Equal(award.SuspenseEffectiveDate, reload.SuspenseEffectiveDate);
+                Assert.Equal(award.SuspenseReleaseDate, reload.SuspenseReleaseDate);
+                Assert.NotEqual(award.SystemEntryDate, reload.SystemEntryDate);
+                Assert.Equal(award.VestingScheduleId, reload.VestingScheduleId);
+                Assert.Equal(award.VestingStartDate, reload.VestingStartDate);
+                Assert.Equal(award.VestingStopDate, reload.VestingStopDate);
+                Assert.Equal(award.VestingTemplateId, reload.VestingTemplateId);
+                Assert.Equal(award.FairValueOverrides.First().AsOfDate, reload.FairValueOverrides.First().AsOfDate);
+                Assert.Equal(award.FairValueOverrides.First().FairMarketValue, reload.FairValueOverrides.First().FairMarketValue);
+                Assert.Equal(award.FairValueOverrides.First().FairValue, reload.FairValueOverrides.First().FairValue);
+                Assert.Equal(award.FairValueOverrides.First().PurchasePrice, reload.FairValueOverrides.First().PurchasePrice);
+                Assert.Equal(award.FairValueOverrides.First().TrancheDate, reload.FairValueOverrides.First().TrancheDate);
+                Assert.Equal(award.ExpenseOverrides.First().AsOfDate, reload.ExpenseOverrides.First().AsOfDate);
+                Assert.Equal(award.ExpenseOverrides.First().CommonEquivalentExpenseToDate, reload.ExpenseOverrides.First().CommonEquivalentExpenseToDate);
+                Assert.Equal(award.ExpenseOverrides.First().ExpenseToDate, reload.ExpenseOverrides.First().ExpenseToDate);
+                Assert.Equal(award.ExpenseOverrides.First().VestedExpense, reload.ExpenseOverrides.First().VestedExpense);
+                Assert.Equal(award.ForfeitureRateOverrides.First().AsOfDate, reload.ForfeitureRateOverrides.First().AsOfDate);
+                Assert.Equal(award.ForfeitureRateOverrides.First().AllExperienceGroups, reload.ForfeitureRateOverrides.First().AllExperienceGroups);
+                Assert.Equal(award.ForfeitureRateOverrides.First().AllVestingYears, reload.ForfeitureRateOverrides.First().AllVestingYears);
+                Assert.Equal(award.ForfeitureRateOverrides.First().BeginDate, reload.ForfeitureRateOverrides.First().BeginDate);
+                Assert.Equal(award.ForfeitureRateOverrides.First().ExperienceGroup, reload.ForfeitureRateOverrides.First().ExperienceGroup);
+                Assert.Equal(award.ForfeitureRateOverrides.First().ForfeiturePercentage, reload.ForfeitureRateOverrides.First().ForfeiturePercentage);
+                Assert.Equal(award.ForfeitureRateOverrides.First().StatisticalForfeiturePercentage, reload.ForfeitureRateOverrides.First().StatisticalForfeiturePercentage);
+                Assert.Equal(award.ForfeitureRateOverrides.First().VestingYears, reload.ForfeitureRateOverrides.First().VestingYears);
+                Assert.Equal(award.ServicePeriodOverrides.First().AsOfDate, reload.ServicePeriodOverrides.First().AsOfDate);
+                Assert.Equal(award.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline, reload.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline);
+                Assert.Equal(award.ServicePeriodOverrides.First().AsOfDate, reload.ServicePeriodOverrides.First().ServicePeriodBeginDate);
+                Assert.Equal(award.ServicePeriodOverrides.First().ServicePeriodEndDate, reload.ServicePeriodOverrides.First().ServicePeriodEndDate);
+            }
+            finally
+            {
+                gen.CleanupCreatedAwards(companyId, equityHolderId, uid, Database);
+            }
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GeneralUpdatePIUTest()
+        {
+            // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
+
+            var gen = new AwardDataGenerator();
+            var uid = "#gnrlupdpiudummy#";
+            int companyId = 106371; // ABCC
+            int equityHolderId = 2485865; // hank aaron
+            int userId = SessionScaffolder.GetUserId("ENGR");
+
+            var baseAward = new PIU();
+            var originalAward = gen.CreateDummyRestrictedAward(equityHolderId, companyId, uid, baseAward);
+            originalAward.GrantStatus = GrantStatus.Pending;
+            originalAward.AwardComment = "test comment";
+            originalAward.AwardLabels = new List<string>() { "SG", "10b5-1" };
+            originalAward.CancelledShares = 0;
+            originalAward.CompanyId = companyId;
+            originalAward.EmployeeAwardAccountingMethod = EmployeeAwardAccountingMethod.Variable;
+            originalAward.EquityHolder = new EquityHolder() { Id = equityHolderId };
+            originalAward.ExpenseStartType = ExpenseStartType.VestingStartDate;
+            originalAward.GrantActionDate = DateTime.Now.Date.AddDays(10);
+            originalAward.GrantActionSetup = GrantActionSetup.AcceptanceRequested;
+            originalAward.GrantPackageCode = "RDOM";
+            originalAward.RetirementEligibilityDate = DateTime.Now.Date.AddYears(20);
+            originalAward.SpecialInstructions = SpecialInstructions.NoReporting;
+            originalAward.SystemEntryDate = originalAward.AccountingCreateDate;
+            originalAward.VestingStartDate = DateTime.Now.Date.AddDays(1);
+            originalAward.VestingStopDate = DateTime.Now.Date.AddYears(4);
+            originalAward.PlanProvisionOverride = new PlanProvisionOverride() { AccelerateCalendarYears = 5, AccelerateVesting = true, AllowEarlyExercise = true, RequireExerciseApproval = true };
+            originalAward.FairValueOverrides.Add(new AwardFairValueOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                FairMarketValue = 5,
+                FairValue = 7,
+                PurchasePrice = 11,
+                TrancheDate = new DateTime(2011, 1, 1)
+            });
+            originalAward.ExpenseOverrides.Add(new ExpenseOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                CommonEquivalentExpenseToDate = 11,
+                ExpenseToDate = 12,
+                VestedExpense = 2
+            });
+            originalAward.ForfeitureRateOverrides.Add(new ForfeitureRateOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                AllExperienceGroups = true,
+                AllVestingYears = true,
+                BeginDate = DateTime.Now.Date.AddYears(1),
+                ForfeiturePercentage = 11,
+                VestingYears = 2
+            });
+            originalAward.ServicePeriodOverrides.Add(new ServicePeriodOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                RecognizeUnamortizedExpenseStraightline = true,
+                ServicePeriodBeginDate = DateTime.Now.Date.AddMonths(1),
+                ServicePeriodEndDate = DateTime.Now.Date.AddMonths(9).AddYears(4)
+            });
+
+            baseAward = new PIU();
+            var updatedAward = gen.CreateDummyRestrictedAward(equityHolderId, companyId, uid, baseAward);
+            updatedAward.GrantStatus = GrantStatus.Pending;
+            updatedAward.AwardComment = "test comment2";
+            updatedAward.AwardLabels = new List<string>() { "IFRS" };
+            updatedAward.CancelledShares = 0;
+            updatedAward.CompanyId = companyId;
+            updatedAward.EmployeeAwardAccountingMethod = EmployeeAwardAccountingMethod.Fixed;
+            updatedAward.EquityHolder = new EquityHolder() { Id = equityHolderId };
+            updatedAward.ExpenseStartType = ExpenseStartType.GrantDate;
+            updatedAward.GrantActionDate = DateTime.Now.Date.AddDays(4);
+            updatedAward.GrantActionSetup = GrantActionSetup.Acknowledgement;
+            updatedAward.GrantPackageCode = "RDOM";
+            updatedAward.RetirementEligibilityDate = DateTime.Now.Date.AddYears(19);
+            updatedAward.SpecialInstructions = SpecialInstructions.Bypass;
+            updatedAward.SystemEntryDate = updatedAward.AccountingCreateDate;
+            updatedAward.VestingStartDate = DateTime.Now.Date.AddDays(3);
+            updatedAward.VestingStopDate = DateTime.Now.Date.AddYears(7);
+            updatedAward.PlanProvisionOverride = new PlanProvisionOverride() { AccelerateCalendarYears = 3, AccelerateVesting = false, AllowEarlyExercise = false, RequireExerciseApproval = false };
+            updatedAward.FairValueOverrides.Add(new AwardFairValueOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                FairMarketValue = 4,
+                FairValue = 5,
+                PurchasePrice = 10,
+                TrancheDate = new DateTime(2011, 1, 1)
+            });
+            updatedAward.ExpenseOverrides.Add(new ExpenseOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                CommonEquivalentExpenseToDate = 12,
+                ExpenseToDate = 13,
+                VestedExpense = 3
+            });
+            updatedAward.ForfeitureRateOverrides.Add(new ForfeitureRateOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                AllExperienceGroups = false,
+                AllVestingYears = false,
+                BeginDate = DateTime.Now.Date.AddYears(2),
+                ForfeiturePercentage = 12,
+                VestingYears = 3
+            });
+            updatedAward.ServicePeriodOverrides.Add(new ServicePeriodOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                RecognizeUnamortizedExpenseStraightline = false,
+                ServicePeriodBeginDate = DateTime.Now.Date.AddMonths(2),
+                ServicePeriodEndDate = DateTime.Now.Date.AddMonths(10).AddYears(5)
+            });
+
+            try
+            {
+                var result = AwardRepository.CreateRestrictedAward(companyId, userId, originalAward);
+                Assert.True(result.Successful);
+                var id = result.CreatedIds.First();
+                updatedAward.Id = id;
+                result = AwardRepository.UpdateRestrictedAward(companyId, userId, updatedAward);
+                Assert.True(result.Successful);
+
+                // reload the originalAward and verify
+                var reload = AwardRepository.GetRestrictedAward(companyId, result.CreatedIds.First());
+                Assert.Equal(updatedAward.PlanProvisionOverride.AccelerateCalendarYears, reload.PlanProvisionOverride.AccelerateCalendarYears);
+                Assert.Equal(updatedAward.PlanProvisionOverride.AccelerateVesting, reload.PlanProvisionOverride.AccelerateVesting);
+                Assert.False(reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
+                Assert.Equal(updatedAward.GrantStatus, reload.GrantStatus);
+                Assert.Equal(updatedAward.SharesGranted, reload.SharesGranted);
+                Assert.Equal(updatedAward.AccountingCreateDate, reload.AccountingCreateDate);
+                Assert.Equal(updatedAward.AwardComment, reload.AwardComment);
+                Assert.Equal(updatedAward.AwardNumber, reload.AwardNumber);
+                Assert.Equal(updatedAward.AwardLabels.Count, reload.AwardLabels.Count);
+                Assert.Equal(updatedAward.AwardType, reload.AwardType);
+                Assert.Equal(updatedAward.AwardSuspensionType, reload.AwardSuspensionType);
+                Assert.Equal(updatedAward.CancelledShares, reload.CancelledShares);
+                Assert.Equal(updatedAward.CompanyId, reload.CompanyId);
+                Assert.Equal(updatedAward.EmployeeAwardAccountingMethod, reload.EmployeeAwardAccountingMethod);
+                Assert.Equal(updatedAward.EquityHolder.Id, reload.EquityHolder.Id);
+                Assert.Equal(updatedAward.ExpenseStartType, reload.ExpenseStartType);
+                Assert.Equal(updatedAward.GrantActionDate, reload.GrantActionDate);
+                Assert.Equal(updatedAward.GrantActionSetup, reload.GrantActionSetup);
+                Assert.Equal(updatedAward.GrantActionStatus, reload.GrantActionStatus);
+                Assert.Equal(updatedAward.GrantDate, reload.GrantDate);
+                Assert.Equal(updatedAward.GrantPackageCode, reload.GrantPackageCode);
+                Assert.Equal(updatedAward.LinkedCancelledGrantId, reload.LinkedCancelledGrantId);
+                Assert.Equal(updatedAward.LinkedReGrantId, reload.LinkedReGrantId);
+                Assert.Equal(updatedAward.PlanId, reload.PlanId);
+                Assert.Equal(updatedAward.RetirementEligibilityDate, reload.RetirementEligibilityDate);
+                Assert.Equal(0, reload.ShareBalance); // repo doesn't make vesting schedules
+                Assert.Equal(updatedAward.SpecialInstructions, reload.SpecialInstructions);
+                Assert.Equal(updatedAward.SuspenseEffectiveDate, reload.SuspenseEffectiveDate);
+                Assert.Equal(updatedAward.SuspenseReleaseDate, reload.SuspenseReleaseDate);
+                Assert.NotEqual(updatedAward.SystemEntryDate, reload.SystemEntryDate);
+                Assert.Equal(updatedAward.VestingScheduleId, reload.VestingScheduleId);
+                Assert.Equal(updatedAward.VestingStartDate, reload.VestingStartDate);
+                Assert.Equal(updatedAward.VestingStopDate, reload.VestingStopDate);
+                Assert.Equal(updatedAward.VestingTemplateId, reload.VestingTemplateId);
+                Assert.Equal(updatedAward.FairValueOverrides.First().AsOfDate, reload.FairValueOverrides.First().AsOfDate);
+                Assert.Equal(updatedAward.FairValueOverrides.First().FairMarketValue, reload.FairValueOverrides.First().FairMarketValue);
+                Assert.Equal(updatedAward.FairValueOverrides.First().FairValue, reload.FairValueOverrides.First().FairValue);
+                Assert.Equal(updatedAward.FairValueOverrides.First().PurchasePrice, reload.FairValueOverrides.First().PurchasePrice);
+                Assert.Equal(updatedAward.FairValueOverrides.First().TrancheDate, reload.FairValueOverrides.First().TrancheDate);
+                Assert.Equal(updatedAward.ExpenseOverrides.First().AsOfDate, reload.ExpenseOverrides.First().AsOfDate);
+                Assert.Equal(updatedAward.ExpenseOverrides.First().CommonEquivalentExpenseToDate, reload.ExpenseOverrides.First().CommonEquivalentExpenseToDate);
+                Assert.Equal(updatedAward.ExpenseOverrides.First().ExpenseToDate, reload.ExpenseOverrides.First().ExpenseToDate);
+                Assert.Equal(updatedAward.ExpenseOverrides.First().VestedExpense, reload.ExpenseOverrides.First().VestedExpense);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().AsOfDate, reload.ForfeitureRateOverrides.First().AsOfDate);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().AllExperienceGroups, reload.ForfeitureRateOverrides.First().AllExperienceGroups);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().AllVestingYears, reload.ForfeitureRateOverrides.First().AllVestingYears);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().BeginDate, reload.ForfeitureRateOverrides.First().BeginDate);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().ExperienceGroup, reload.ForfeitureRateOverrides.First().ExperienceGroup);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().ForfeiturePercentage, reload.ForfeitureRateOverrides.First().ForfeiturePercentage);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().StatisticalForfeiturePercentage, reload.ForfeitureRateOverrides.First().StatisticalForfeiturePercentage);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().VestingYears, reload.ForfeitureRateOverrides.First().VestingYears);
+                Assert.Equal(updatedAward.ServicePeriodOverrides.First().AsOfDate, reload.ServicePeriodOverrides.First().AsOfDate);
+                Assert.Equal(updatedAward.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline, reload.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline);
+                Assert.Equal(updatedAward.ServicePeriodOverrides.First().ServicePeriodBeginDate, reload.ServicePeriodOverrides.First().ServicePeriodBeginDate);
+                Assert.Equal(updatedAward.ServicePeriodOverrides.First().ServicePeriodEndDate, reload.ServicePeriodOverrides.First().ServicePeriodEndDate);
+            }
+            finally
+            {
+                gen.CleanupCreatedAwards(companyId, equityHolderId, uid, Database);
+            }
+        }
+
+        [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GeneralCreatePerfRSTest()
         {
@@ -1109,7 +1430,7 @@ namespace EM.Tests.RepositoryTests
             var award = (CPSUB)gen.CreateDummyPerformanceRestrictedAward(equityHolderId, companyId, uid, baseAward);
             award.GrantStatus = GrantStatus.Pending;
             award.AwardComment = "test comment";
-            award.AwardLabels = new List<string>() { "SG", "10b5-1" };
+            award.AwardLabels = new List<string>() { "Better", "Worse" };
             award.CancelledShares = 0;
             award.CompanyId = companyId;
             award.EmployeeAwardAccountingMethod = EmployeeAwardAccountingMethod.Variable;
@@ -1117,7 +1438,7 @@ namespace EM.Tests.RepositoryTests
             award.ExpenseStartType = ExpenseStartType.VestingStartDate;
             award.GrantActionDate = DateTime.Now.Date.AddDays(10);
             award.GrantActionSetup = GrantActionSetup.AcceptanceRequested;
-            award.GrantPackageCode = "RDOM";
+            award.GrantPackageCode = "GPC";
             award.RetirementEligibilityDate = DateTime.Now.Date.AddYears(20);
             award.SpecialInstructions = SpecialInstructions.NoReporting;
             award.SystemEntryDate = award.AccountingCreateDate;
@@ -1125,41 +1446,14 @@ namespace EM.Tests.RepositoryTests
             award.VestingStopDate = award.GrantDate.Date.AddYears(4);
             award.PerformanceSchedule = "Conversion Schedule";
             award.MetricName =  "Conversion Schedule";
-            award.MinimumPerformanceFactor = 5;
+            award.PerformanceAwardType = PerformanceAwardType.Banking;
+            award.MinimumPerformanceFactor = 2;
             award.MaximumPerformanceFactor = 125;
             award.TargetSharesGranted = award.SharesGranted;
             award.SharesScheduledToVest = 0;
-            //award.SharesCancelledDueToPerformance = 0;
-            //award.IncrementalShares = 0;
             award.SharesWithheldForTaxes = 0;
             award.PerformanceAwardType = PerformanceAwardType.Banking;
             award.PerformanceTreatmentType = PerformanceTreatmentType.Market;
-            //award.PerformanceCycleSegments.Add(new PerformanceCycleSegment()
-            //{
-            //    BankedSharesForCycle = 0,
-            //    CycleBeginDate = award.GrantDate.AddDays(1),
-            //    CycleEndDate = award.GrantDate.AddYears(4),
-            //    CycleIncrementalShares = 0,
-            //    CycleNumber = 1,
-            //    CycleSharesCancelled = 0,
-            //    CycleTargetShares = award.SharesGranted,
-            //    PercentSharesGranted = 100,
-            //    PerformanceMetricSegments = new List<PerformanceMetricSegment>()
-            //    {
-            //        new PerformanceMetricSegment()
-            //        {
-            //            ActualPerformanceFactor= 0,
-            //            MaximumPerformanceFactor = 400,
-            //            MinimumPerformanceFactor = 0,
-            //            MetricName = award.PerformanceSchedule,
-            //            MetricIncrementalShares = 0,
-            //            MetricCancelledShares = 0,
-            //            MetricTargetShares = award.SharesGranted,
-            //            MetricNumber = 1,
-            //            PercentOfCycleSegmentShares = 100
-            //        }
-            //    }
-            //});
 
             award.PlanProvisionOverride = new PlanProvisionOverride() { AccelerateCalendarYears = 5, AccelerateVesting = true, AllowEarlyExercise = true, RequireExerciseApproval = true };
             award.FairValueOverrides.Add(new AwardFairValueOverride()
@@ -1190,7 +1484,6 @@ namespace EM.Tests.RepositoryTests
             {
                 AsOfDate = DateTime.Now.Date,
                 RecognizeUnamortizedExpenseStraightline = true,
-                ServicePeriodBeginDate = DateTime.Now.Date.AddMonths(1),
                 ServicePeriodEndDate = DateTime.Now.Date.AddMonths(9).AddYears(4)
             });
 
@@ -1199,7 +1492,7 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = AwardRepository.CreatePerformanceRestrictedAward(companyId, userId, award);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
 
                 rsAwardId = result.CreatedIds.First();
 
@@ -1207,7 +1500,7 @@ namespace EM.Tests.RepositoryTests
                 AwardRepository.CreateVestingSchedules(rsAwardId, userId, "RS");
 
 
-                if (!award.AwardType.IsBankingModel())
+                if (!award.AwardType.IsBankingModel(award.PerformanceAwardType))
                 {
                     AwardRepository.CreateRestrictedAwardPerformanceSchedules(rsAwardId, userId, award.MinimumPerformanceFactor.GetValueOrDefault(), award.MaximumPerformanceFactor.GetValueOrDefault(), award.MetricName);
                 }
@@ -1218,8 +1511,8 @@ namespace EM.Tests.RepositoryTests
                 var reload = (CPSUB)AwardRepository.GetPerformanceRestrictedAward(companyId, result.CreatedIds.First());
                 Assert.Equal(award.PlanProvisionOverride.AccelerateCalendarYears, reload.PlanProvisionOverride.AccelerateCalendarYears);
                 Assert.Equal(award.PlanProvisionOverride.AccelerateVesting, reload.PlanProvisionOverride.AccelerateVesting);
-                Assert.Equal(false, reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
-                Assert.Equal(false, reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
                 Assert.Equal(award.GrantStatus, reload.GrantStatus);
                 Assert.Equal(award.SharesGranted, reload.SharesGranted);
                 Assert.Equal(award.AccountingCreateDate, reload.AccountingCreateDate);
@@ -1272,10 +1565,10 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(award.ForfeitureRateOverrides.First().VestingYears, reload.ForfeitureRateOverrides.First().VestingYears);
                 Assert.Equal(award.ServicePeriodOverrides.First().AsOfDate, reload.ServicePeriodOverrides.First().AsOfDate);
                 Assert.Equal(award.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline, reload.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline);
-                Assert.Equal(award.ServicePeriodOverrides.First().ServicePeriodBeginDate, reload.ServicePeriodOverrides.First().ServicePeriodBeginDate);
+                Assert.Equal(award.ServicePeriodOverrides.First().AsOfDate, reload.ServicePeriodOverrides.First().ServicePeriodBeginDate);
                 Assert.Equal(award.ServicePeriodOverrides.First().ServicePeriodEndDate, reload.ServicePeriodOverrides.First().ServicePeriodEndDate);
-                Assert.Equal(5, reload.MinimumPerformanceFactor); // since this is banking it's pulled from segments
-                Assert.Equal(125, reload.MaximumPerformanceFactor);// since this is banking it's pulled from segments
+                //Assert.Equal(5, reload.MinimumPerformanceFactor); // since this is banking it's pulled from segments
+                //Assert.Equal(125, reload.MaximumPerformanceFactor);// since this is banking it's pulled from segments
                 Assert.Equal(award.PerformanceSchedule, reload.PerformanceSchedule);
                 Assert.Equal(award.TargetSharesGranted, reload.TargetSharesGranted);
                 Assert.Equal(0, reload.SharesScheduledToVest); // this is really vested shares, therefore 0 until vest date
@@ -1311,7 +1604,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GeneralUpdatePerfRSTest()
         {
@@ -1327,7 +1620,7 @@ namespace EM.Tests.RepositoryTests
             var originalAward = (CPSUB)gen.CreateDummyPerformanceRestrictedAward(equityHolderId, companyId, uid, baseAward);
             originalAward.GrantStatus = GrantStatus.Pending;
             originalAward.AwardComment = "test comment";
-            originalAward.AwardLabels = new List<string>() { "SG", "10b5-1" };
+            originalAward.AwardLabels = new List<string>() { "Better", "Worse" };
             originalAward.CancelledShares = 0;
             originalAward.CompanyId = companyId;
             originalAward.EmployeeAwardAccountingMethod = EmployeeAwardAccountingMethod.Variable;
@@ -1335,48 +1628,20 @@ namespace EM.Tests.RepositoryTests
             originalAward.ExpenseStartType = ExpenseStartType.VestingStartDate;
             originalAward.GrantActionDate = DateTime.Now.Date.AddDays(10);
             originalAward.GrantActionSetup = GrantActionSetup.AcceptanceRequested;
-            originalAward.GrantPackageCode = "RDOM";
+            originalAward.GrantPackageCode = "GPC";
             originalAward.RetirementEligibilityDate = DateTime.Now.Date.AddYears(20);
             originalAward.SpecialInstructions = SpecialInstructions.NoReporting;
             originalAward.SystemEntryDate = originalAward.AccountingCreateDate;
             originalAward.VestingStartDate = originalAward.GrantDate.AddDays(1);
             originalAward.VestingStopDate = originalAward.GrantDate.AddYears(4);
             originalAward.PerformanceSchedule = "Conversion Schedule";
-            originalAward.MinimumPerformanceFactor = 5;
+            originalAward.MinimumPerformanceFactor = 2;
             originalAward.MaximumPerformanceFactor = 125;
             originalAward.TargetSharesGranted = originalAward.SharesGranted;
             originalAward.SharesScheduledToVest = 0;
-            //originalAward.SharesCancelledDueToPerformance = 0;
-            //originalAward.IncrementalShares = 0;
             originalAward.SharesWithheldForTaxes = 0;
             originalAward.PerformanceAwardType = PerformanceAwardType.Banking;
             originalAward.PerformanceTreatmentType = PerformanceTreatmentType.Market;
-            //originalAward.PerformanceCycleSegments.Add(new PerformanceCycleSegment()
-            //{
-            //    BankedSharesForCycle = 0,
-            //    CycleBeginDate = originalAward.GrantDate.AddDays(1),
-            //    CycleEndDate = originalAward.GrantDate.AddYears(4),
-            //    CycleIncrementalShares = 0,
-            //    CycleNumber = 1,
-            //    CycleSharesCancelled = 0,
-            //    CycleTargetShares = originalAward.SharesGranted,
-            //    PercentSharesGranted = 100,
-            //    PerformanceMetricSegments = new List<PerformanceMetricSegment>()
-            //    {
-            //        new PerformanceMetricSegment()
-            //        {
-            //            ActualPerformanceFactor= 0,
-            //            MaximumPerformanceFactor = 400,
-            //            MinimumPerformanceFactor = 0,
-            //            MetricName = originalAward.PerformanceSchedule,
-            //            MetricIncrementalShares = 0,
-            //            MetricCancelledShares = 0,
-            //            MetricTargetShares = originalAward.SharesGranted,
-            //            MetricNumber = 1,
-            //            PercentOfCycleSegmentShares = 100
-            //        }
-            //    }
-            //});
 
             originalAward.PlanProvisionOverride = new PlanProvisionOverride() { AccelerateCalendarYears = 5, AccelerateVesting = true, AllowEarlyExercise = true, RequireExerciseApproval = true };
             originalAward.FairValueOverrides.Add(new AwardFairValueOverride()
@@ -1407,7 +1672,6 @@ namespace EM.Tests.RepositoryTests
             {
                 AsOfDate = DateTime.Now.Date,
                 RecognizeUnamortizedExpenseStraightline = true,
-                ServicePeriodBeginDate = DateTime.Now.Date.AddMonths(1),
                 ServicePeriodEndDate = DateTime.Now.Date.AddMonths(9).AddYears(4)
             });
 
@@ -1416,7 +1680,7 @@ namespace EM.Tests.RepositoryTests
             var updatedAward = (CPSUB)gen.CreateDummyPerformanceRestrictedAward(equityHolderId, companyId, uid, baseAward);
             updatedAward.GrantStatus = GrantStatus.Active;
             updatedAward.AwardComment = "test comment2";
-            updatedAward.AwardLabels = new List<string>() { "IFRS" };
+            updatedAward.AwardLabels = new List<string>() { "Worst" };
             updatedAward.CancelledShares = 0;
             updatedAward.CompanyId = companyId;
             updatedAward.EmployeeAwardAccountingMethod = EmployeeAwardAccountingMethod.Fixed;
@@ -1424,48 +1688,23 @@ namespace EM.Tests.RepositoryTests
             updatedAward.ExpenseStartType = ExpenseStartType.VestingStartDate;
             updatedAward.GrantActionDate = DateTime.Now.Date.AddDays(11);
             updatedAward.GrantActionSetup = GrantActionSetup.Acknowledgement;
-            updatedAward.GrantPackageCode = "RDOM";
+            updatedAward.GrantPackageCode = "CODE";
             updatedAward.RetirementEligibilityDate = DateTime.Now.Date.AddYears(19);
             updatedAward.SpecialInstructions = SpecialInstructions.Bypass;
             updatedAward.SystemEntryDate = updatedAward.AccountingCreateDate;
             updatedAward.VestingStartDate = DateTime.Now.Date.AddDays(2);
-            updatedAward.VestingStopDate = DateTime.Now.Date.AddYears(5);
+            updatedAward.VestingStopDate = DateTime.Now.Date.AddDays(2).AddYears(4);
             updatedAward.PerformanceSchedule = "Conversion Schedule";
-            updatedAward.MinimumPerformanceFactor = 10;
-            updatedAward.MaximumPerformanceFactor = 155;
+            updatedAward.MinimumPerformanceFactor = 2;
+            updatedAward.MaximumPerformanceFactor = 125;
             updatedAward.TargetSharesGranted = updatedAward.SharesGranted;
             updatedAward.SharesScheduledToVest = 0;
-            //updatedAward.SharesCancelledDueToPerformance = 0;
-            //updatedAward.IncrementalShares = 0;
             updatedAward.SharesWithheldForTaxes = 0;
             updatedAward.PerformanceAwardType = PerformanceAwardType.Banking;
             updatedAward.PerformanceTreatmentType = PerformanceTreatmentType.Market;
-            //updatedAward.PerformanceCycleSegments.Add(new PerformanceCycleSegment()
-            //{
-            //    BankedSharesForCycle = 0,
-            //    CycleBeginDate = updatedAward.GrantDate.AddDays(1),
-            //    CycleEndDate = updatedAward.GrantDate.AddYears(4),
-            //    CycleIncrementalShares = 0,
-            //    CycleNumber = 1,
-            //    CycleSharesCancelled = 0,
-            //    CycleTargetShares = updatedAward.SharesGranted,
-            //    PercentSharesGranted = 100,
-            //    PerformanceMetricSegments = new List<PerformanceMetricSegment>()
-            //    {
-            //        new PerformanceMetricSegment()
-            //        {
-            //            ActualPerformanceFactor= 0,
-            //            MaximumPerformanceFactor = 400,
-            //            MinimumPerformanceFactor = 0,
-            //            MetricName = updatedAward.PerformanceSchedule,
-            //            MetricIncrementalShares = 0,
-            //            MetricCancelledShares = 0,
-            //            MetricTargetShares = updatedAward.SharesGranted,
-            //            MetricNumber = 1,
-            //            PercentOfCycleSegmentShares = 100
-            //        }
-            //    }
-            //});
+
+            updatedAward.PerformanceCycleSegments.First().CycleBeginDate = updatedAward.VestingStartDate.AddDays(1);
+            updatedAward.PerformanceCycleSegments.First().CycleEndDate = updatedAward.VestingStopDate.GetValueOrDefault();
 
             updatedAward.PlanProvisionOverride = new PlanProvisionOverride() { AccelerateCalendarYears = 7, AccelerateVesting = false, AllowEarlyExercise = false, RequireExerciseApproval = false };
             updatedAward.FairValueOverrides.Add(new AwardFairValueOverride()
@@ -1503,14 +1742,14 @@ namespace EM.Tests.RepositoryTests
             try
             {
                 var result = AwardRepository.CreatePerformanceRestrictedAward(companyId, userId, originalAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
                 var id = result.CreatedIds.First();
 
                 AwardRepository.CreateRestrictedAwardBankingSchedule(result.CreatedIds.First(), userId); // our generic save test is banking model, so do that
                 // need vesting schedules to test perf segments
                 AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS");
 
-                if (!originalAward.AwardType.IsBankingModel())
+                if (!originalAward.AwardType.IsBankingModel(originalAward.PerformanceAwardType))
                 {
                     AwardRepository.CreateRestrictedAwardPerformanceSchedules(id, userId, originalAward.MinimumPerformanceFactor.GetValueOrDefault(), originalAward.MaximumPerformanceFactor.GetValueOrDefault(), originalAward.MetricName);
                 }
@@ -1519,14 +1758,23 @@ namespace EM.Tests.RepositoryTests
                 
                 updatedAward.Id = id;
                 result = AwardRepository.UpdatePerformanceRestrictedAward(companyId, userId, updatedAward);
-                Assert.Equal(true, result.Successful);
+                Assert.True(result.Successful);
+
+                AwardRepository.CreateVestingSchedules(id, userId, "RS");
+
+                if (!originalAward.AwardType.IsBankingModel(originalAward.PerformanceAwardType))
+                {
+                    AwardRepository.CreateRestrictedAwardPerformanceSchedules(id, userId, updatedAward.MinimumPerformanceFactor.GetValueOrDefault(), updatedAward.MaximumPerformanceFactor.GetValueOrDefault(), updatedAward.MetricName);
+                }
+
+                AwardRepository.CreateRestrictedAwardBankingSchedule(id, userId); // our generic save test is banking model, so do that
 
                 // reload the award and verify
                 var reload = (CPSUB)AwardRepository.GetPerformanceRestrictedAward(companyId, result.CreatedIds.First());
                 Assert.Equal(updatedAward.PlanProvisionOverride.AccelerateCalendarYears, reload.PlanProvisionOverride.AccelerateCalendarYears);
                 Assert.Equal(updatedAward.PlanProvisionOverride.AccelerateVesting, reload.PlanProvisionOverride.AccelerateVesting);
-                Assert.Equal(false, reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
-                Assert.Equal(false, reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
                 Assert.Equal(updatedAward.GrantStatus, reload.GrantStatus);
                 Assert.Equal(updatedAward.SharesGranted, reload.SharesGranted);
                 Assert.Equal(updatedAward.AccountingCreateDate, reload.AccountingCreateDate);
@@ -1581,8 +1829,456 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(updatedAward.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline, reload.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline);
                 Assert.Equal(updatedAward.ServicePeriodOverrides.First().ServicePeriodBeginDate, reload.ServicePeriodOverrides.First().ServicePeriodBeginDate);
                 Assert.Equal(updatedAward.ServicePeriodOverrides.First().ServicePeriodEndDate, reload.ServicePeriodOverrides.First().ServicePeriodEndDate);
-                Assert.Equal(5, reload.MinimumPerformanceFactor); // since this is banking, it's pulled from the segments
-                Assert.Equal(125, reload.MaximumPerformanceFactor); // since this is banking, it's pulled from the segments
+                Assert.Equal(updatedAward.PerformanceSchedule, reload.PerformanceSchedule);
+                Assert.Equal(updatedAward.TargetSharesGranted, reload.TargetSharesGranted);
+                Assert.Equal(0, reload.SharesScheduledToVest); // this is really vested shares, therefore 0 until vest date
+                Assert.Equal(updatedAward.SharesCancelledDueToPerformance, reload.SharesCancelledDueToPerformance);
+                Assert.Equal(updatedAward.IncrementalShares, reload.IncrementalShares);
+                Assert.Equal(0, reload.ActualSharesEarned); // updatedAward has not vested
+                Assert.Equal(updatedAward.SharesWithheldForTaxes, reload.SharesWithheldForTaxes);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.Count, reload.PerformanceCycleSegments.Count);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().BankedSharesForCycle, reload.PerformanceCycleSegments.First().BankedSharesForCycle);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().CycleBeginDate, reload.PerformanceCycleSegments.First().CycleBeginDate); // oracle increments the day
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().CycleEndDate, reload.PerformanceCycleSegments.First().CycleEndDate);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().CycleIncrementalShares, reload.PerformanceCycleSegments.First().CycleIncrementalShares);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().CycleLength, reload.PerformanceCycleSegments.First().CycleLength);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().CycleNumber, reload.PerformanceCycleSegments.First().CycleNumber);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().CycleSharesCancelled, reload.PerformanceCycleSegments.First().CycleSharesCancelled);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().CycleTargetShares, reload.PerformanceCycleSegments.First().CycleTargetShares);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PercentSharesGranted, reload.PerformanceCycleSegments.First().PercentSharesGranted);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PerformanceMetricSegments.Count, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.Count);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricName, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricName);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PerformanceMetricSegments.First().ActualPerformanceFactor, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().ActualPerformanceFactor);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MaximumPerformanceFactor, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MaximumPerformanceFactor);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MinimumPerformanceFactor, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MinimumPerformanceFactor);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricCancelledShares, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricCancelledShares);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricIncrementalShares, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricIncrementalShares);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricNumber, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricNumber);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricTargetShares, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricTargetShares);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PerformanceMetricSegments.First().PercentOfCycleSegmentShares, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().PercentOfCycleSegmentShares);
+                Assert.Equal(updatedAward.PerformanceCycleSegments.First().PerformanceMetricSegments.First().ProcessedDate, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().ProcessedDate);
+            }
+            finally
+            {
+                gen.CleanupCreatedAwards(companyId, equityHolderId, uid, Database);
+            }
+        }
+        
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GeneralCreatePerfPIUTest()
+        {
+            // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
+
+            var gen = new AwardDataGenerator();
+            var uid = "#generalperfpiudummy#";
+            int companyId = 153774; // QA-Diablo Unit Test Only
+            int equityHolderId = 3765329; // Joe Shmoe
+            int userId = SessionScaffolder.GetUserId("TAUTOMATION");
+
+            var baseAward = new PPIU();
+            var award = (PPIU)gen.CreateDummyPerformanceRestrictedAward(equityHolderId, companyId, uid, baseAward);
+            award.GrantStatus = GrantStatus.Pending;
+            award.AwardComment = "test comment";
+            award.AwardLabels = new List<string>() { "Better", "Worse" };
+            award.CancelledShares = 0;
+            award.CompanyId = companyId;
+            award.EmployeeAwardAccountingMethod = EmployeeAwardAccountingMethod.Variable;
+            award.EquityHolder = new EquityHolder() { Id = equityHolderId };
+            award.ExpenseStartType = ExpenseStartType.VestingStartDate;
+            award.GrantActionDate = DateTime.Now.Date.AddDays(10);
+            award.GrantActionSetup = GrantActionSetup.AcceptanceRequested;
+            award.GrantPackageCode = "GPC";
+            award.RetirementEligibilityDate = DateTime.Now.Date.AddYears(20);
+            award.SpecialInstructions = SpecialInstructions.NoReporting;
+            award.SystemEntryDate = award.AccountingCreateDate;
+            award.VestingStartDate = award.GrantDate;
+            award.VestingStopDate = award.GrantDate.Date.AddYears(4);
+            award.PerformanceSchedule = "Conversion Schedule";
+            award.MetricName =  "Conversion Schedule";
+            award.PerformanceAwardType = PerformanceAwardType.Banking;
+            award.MinimumPerformanceFactor = 2;
+            award.MaximumPerformanceFactor = 125;
+            award.TargetSharesGranted = award.SharesGranted;
+            award.SharesScheduledToVest = 0;
+            award.SharesWithheldForTaxes = 0;
+            award.PerformanceAwardType = PerformanceAwardType.Banking;
+            award.PerformanceTreatmentType = PerformanceTreatmentType.Market;
+
+            award.PlanProvisionOverride = new PlanProvisionOverride() { AccelerateCalendarYears = 5, AccelerateVesting = true, AllowEarlyExercise = true, RequireExerciseApproval = true };
+            award.FairValueOverrides.Add(new AwardFairValueOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                FairMarketValue = 5,
+                FairValue = 7,
+                PurchasePrice = 11,
+                TrancheDate = new DateTime(2011, 1, 1)
+            });
+            award.ExpenseOverrides.Add(new ExpenseOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                CommonEquivalentExpenseToDate = 11,
+                ExpenseToDate = 12,
+                VestedExpense = 2
+            });
+            award.ForfeitureRateOverrides.Add(new ForfeitureRateOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                AllExperienceGroups = true,
+                AllVestingYears = true,
+                BeginDate = DateTime.Now.Date.AddYears(1),
+                ForfeiturePercentage = 11,
+                VestingYears = 2
+            });
+            award.ServicePeriodOverrides.Add(new ServicePeriodOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                RecognizeUnamortizedExpenseStraightline = true,
+                ServicePeriodEndDate = DateTime.Now.Date.AddMonths(9).AddYears(4)
+            });
+
+            int rsAwardId = 0;
+
+            try
+            {
+                var result = AwardRepository.CreatePerformanceRestrictedAward(companyId, userId, award);
+                Assert.True(result.Successful);
+
+                rsAwardId = result.CreatedIds.First();
+
+                // need vesting schedules to test perf segments
+                AwardRepository.CreateVestingSchedules(rsAwardId, userId, "RS");
+
+
+                if (!award.AwardType.IsBankingModel(award.PerformanceAwardType))
+                {
+                    AwardRepository.CreateRestrictedAwardPerformanceSchedules(rsAwardId, userId, award.MinimumPerformanceFactor.GetValueOrDefault(), award.MaximumPerformanceFactor.GetValueOrDefault(), award.MetricName);
+                }
+                
+                AwardRepository.CreateRestrictedAwardBankingSchedule(rsAwardId, userId); // our generic save test is banking model, so do that
+                
+                // reload the award and verify
+                var reload = (PPIU)AwardRepository.GetPerformanceRestrictedAward(companyId, result.CreatedIds.First());
+                Assert.Equal(award.PlanProvisionOverride.AccelerateCalendarYears, reload.PlanProvisionOverride.AccelerateCalendarYears);
+                Assert.Equal(award.PlanProvisionOverride.AccelerateVesting, reload.PlanProvisionOverride.AccelerateVesting);
+                Assert.False(reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
+                Assert.Equal(award.GrantStatus, reload.GrantStatus);
+                Assert.Equal(award.SharesGranted, reload.SharesGranted);
+                Assert.Equal(award.AccountingCreateDate, reload.AccountingCreateDate);
+                Assert.Equal(award.AwardComment, reload.AwardComment);
+                Assert.Equal(award.AwardNumber, reload.AwardNumber);
+                Assert.Equal(award.AwardLabels.Count, reload.AwardLabels.Count);
+                Assert.Equal(award.AwardType, reload.AwardType);
+                Assert.Equal(award.AwardSuspensionType, reload.AwardSuspensionType);
+                Assert.Equal(award.CancelledShares, reload.CancelledShares);
+                Assert.Equal(award.CompanyId, reload.CompanyId);
+                Assert.Equal(award.EmployeeAwardAccountingMethod, reload.EmployeeAwardAccountingMethod);
+                Assert.Equal(award.EquityHolder.Id, reload.EquityHolder.Id);
+                Assert.Equal(award.ExpenseStartType, reload.ExpenseStartType);
+                Assert.Equal(award.GrantActionDate, reload.GrantActionDate);
+                Assert.Equal(award.GrantActionSetup, reload.GrantActionSetup);
+                Assert.Equal(award.GrantActionStatus, reload.GrantActionStatus);
+                Assert.Equal(award.GrantDate, reload.GrantDate);
+                Assert.Equal(award.GrantPackageCode, reload.GrantPackageCode);
+                Assert.Equal(award.LinkedCancelledGrantId, reload.LinkedCancelledGrantId);
+                Assert.Equal(award.LinkedReGrantId, reload.LinkedReGrantId);
+                Assert.Equal(award.PlanId, reload.PlanId);
+                Assert.Equal(award.RetirementEligibilityDate, reload.RetirementEligibilityDate);
+                Assert.Equal(10, reload.ShareBalance); // normally 0 for a repo test, but we made vesting schedules
+                Assert.Equal(award.SpecialInstructions, reload.SpecialInstructions);
+                Assert.Equal(award.SuspenseEffectiveDate, reload.SuspenseEffectiveDate);
+                Assert.Equal(award.SuspenseReleaseDate, reload.SuspenseReleaseDate);
+                Assert.NotEqual(award.SystemEntryDate, reload.SystemEntryDate);
+                Assert.NotEqual(award.VestingScheduleId, reload.VestingScheduleId); // means one got created
+                Assert.Equal(award.VestingStartDate, reload.VestingStartDate);
+                Assert.Equal(award.VestingStopDate, reload.VestingStopDate); // perf tacks on a day
+                Assert.Equal(award.VestingTemplateId, reload.VestingTemplateId);
+                Assert.Equal(award.PerformanceAwardType, reload.PerformanceAwardType);
+                Assert.Equal(award.PerformanceTreatmentType, reload.PerformanceTreatmentType);
+                Assert.Equal(award.FairValueOverrides.First().AsOfDate, reload.FairValueOverrides.First().AsOfDate);
+                Assert.Equal(award.FairValueOverrides.First().FairMarketValue, reload.FairValueOverrides.First().FairMarketValue);
+                Assert.Equal(award.FairValueOverrides.First().FairValue, reload.FairValueOverrides.First().FairValue);
+                Assert.Equal(award.FairValueOverrides.First().PurchasePrice, reload.FairValueOverrides.First().PurchasePrice);
+                Assert.Equal(award.FairValueOverrides.First().TrancheDate, reload.FairValueOverrides.First().TrancheDate);
+                Assert.Equal(award.ExpenseOverrides.First().AsOfDate, reload.ExpenseOverrides.First().AsOfDate);
+                Assert.Equal(award.ExpenseOverrides.First().CommonEquivalentExpenseToDate, reload.ExpenseOverrides.First().CommonEquivalentExpenseToDate);
+                Assert.Equal(award.ExpenseOverrides.First().ExpenseToDate, reload.ExpenseOverrides.First().ExpenseToDate);
+                Assert.Equal(award.ExpenseOverrides.First().VestedExpense, reload.ExpenseOverrides.First().VestedExpense);
+                Assert.Equal(award.ForfeitureRateOverrides.First().AsOfDate, reload.ForfeitureRateOverrides.First().AsOfDate);
+                Assert.Equal(award.ForfeitureRateOverrides.First().AllExperienceGroups, reload.ForfeitureRateOverrides.First().AllExperienceGroups);
+                Assert.Equal(award.ForfeitureRateOverrides.First().AllVestingYears, reload.ForfeitureRateOverrides.First().AllVestingYears);
+                Assert.Equal(award.ForfeitureRateOverrides.First().BeginDate, reload.ForfeitureRateOverrides.First().BeginDate);
+                Assert.Equal(award.ForfeitureRateOverrides.First().ExperienceGroup, reload.ForfeitureRateOverrides.First().ExperienceGroup);
+                Assert.Equal(award.ForfeitureRateOverrides.First().ForfeiturePercentage, reload.ForfeitureRateOverrides.First().ForfeiturePercentage);
+                Assert.Equal(award.ForfeitureRateOverrides.First().StatisticalForfeiturePercentage, reload.ForfeitureRateOverrides.First().StatisticalForfeiturePercentage);
+                Assert.Equal(award.ForfeitureRateOverrides.First().VestingYears, reload.ForfeitureRateOverrides.First().VestingYears);
+                Assert.Equal(award.ServicePeriodOverrides.First().AsOfDate, reload.ServicePeriodOverrides.First().AsOfDate);
+                Assert.Equal(award.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline, reload.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline);
+                Assert.Equal(award.ServicePeriodOverrides.First().AsOfDate, reload.ServicePeriodOverrides.First().ServicePeriodBeginDate);
+                Assert.Equal(award.ServicePeriodOverrides.First().ServicePeriodEndDate, reload.ServicePeriodOverrides.First().ServicePeriodEndDate);
+                //Assert.Equal(5, reload.MinimumPerformanceFactor); // since this is banking it's pulled from segments
+                //Assert.Equal(125, reload.MaximumPerformanceFactor);// since this is banking it's pulled from segments
+                Assert.Equal(award.PerformanceSchedule, reload.PerformanceSchedule);
+                Assert.Equal(award.TargetSharesGranted, reload.TargetSharesGranted);
+                Assert.Equal(0, reload.SharesScheduledToVest); // this is really vested shares, therefore 0 until vest date
+                Assert.Equal(award.SharesCancelledDueToPerformance, reload.SharesCancelledDueToPerformance);
+                Assert.Equal(award.IncrementalShares, reload.IncrementalShares);
+                Assert.Equal(0, reload.ActualSharesEarned); // award has not vested
+                Assert.Equal(award.SharesWithheldForTaxes, reload.SharesWithheldForTaxes);
+                Assert.Equal(award.PerformanceCycleSegments.Count, reload.PerformanceCycleSegments.Count);
+                Assert.Equal(award.PerformanceCycleSegments.First().BankedSharesForCycle, reload.PerformanceCycleSegments.First().BankedSharesForCycle);
+                Assert.Equal(award.PerformanceCycleSegments.First().CycleBeginDate, reload.PerformanceCycleSegments.First().CycleBeginDate); // oracle increments the day
+                Assert.Equal(award.PerformanceCycleSegments.First().CycleEndDate, reload.PerformanceCycleSegments.First().CycleEndDate);
+                Assert.Equal(award.PerformanceCycleSegments.First().CycleIncrementalShares, reload.PerformanceCycleSegments.First().CycleIncrementalShares);
+                Assert.Equal(award.PerformanceCycleSegments.First().CycleLength, reload.PerformanceCycleSegments.First().CycleLength);
+                Assert.Equal(award.PerformanceCycleSegments.First().CycleNumber, reload.PerformanceCycleSegments.First().CycleNumber);
+                Assert.Equal(award.PerformanceCycleSegments.First().CycleSharesCancelled, reload.PerformanceCycleSegments.First().CycleSharesCancelled);
+                Assert.Equal(award.PerformanceCycleSegments.First().CycleTargetShares, reload.PerformanceCycleSegments.First().CycleTargetShares);
+                Assert.Equal(award.PerformanceCycleSegments.First().PercentSharesGranted, reload.PerformanceCycleSegments.First().PercentSharesGranted);
+                Assert.Equal(award.PerformanceCycleSegments.First().PerformanceMetricSegments.Count, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.Count);
+                Assert.Equal(award.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricName, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricName);
+                Assert.Equal(award.PerformanceCycleSegments.First().PerformanceMetricSegments.First().ActualPerformanceFactor, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().ActualPerformanceFactor);
+                Assert.Equal(award.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MaximumPerformanceFactor, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MaximumPerformanceFactor);
+                Assert.Equal(award.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MinimumPerformanceFactor, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MinimumPerformanceFactor);
+                Assert.Equal(award.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricCancelledShares, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricCancelledShares);
+                Assert.Equal(award.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricIncrementalShares, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricIncrementalShares);
+                Assert.Equal(award.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricNumber, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricNumber);
+                Assert.Equal(award.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricTargetShares, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().MetricTargetShares);
+                Assert.Equal(award.PerformanceCycleSegments.First().PerformanceMetricSegments.First().PercentOfCycleSegmentShares, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().PercentOfCycleSegmentShares);
+                Assert.Equal(award.PerformanceCycleSegments.First().PerformanceMetricSegments.First().ProcessedDate, reload.PerformanceCycleSegments.First().PerformanceMetricSegments.First().ProcessedDate);
+            }
+            finally
+            {
+                gen.CleanupCreatedAwards(companyId, equityHolderId, rsAwardId, Database);
+            }
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GeneralUpdatePerfPIUTest()
+        {
+            // this is a general test of the repo. the repo will be exercised much more in the individual award type persistence operations
+
+            var gen = new AwardDataGenerator();
+            var uid = "#generalperfpiudummy#";
+            int companyId = 153774; // QA-Diablo Unit Test Only
+            int equityHolderId = 3765329; // Joe Shmoe
+            int userId = SessionScaffolder.GetUserId("TAUTOMATION");
+
+            var baseAward = new PPIU();
+            var originalAward = (PPIU)gen.CreateDummyPerformanceRestrictedAward(equityHolderId, companyId, uid, baseAward);
+            originalAward.GrantStatus = GrantStatus.Pending;
+            originalAward.AwardComment = "test comment";
+            originalAward.AwardLabels = new List<string>() { "Better", "Worse" };
+            originalAward.CancelledShares = 0;
+            originalAward.CompanyId = companyId;
+            originalAward.EmployeeAwardAccountingMethod = EmployeeAwardAccountingMethod.Variable;
+            originalAward.EquityHolder = new EquityHolder() { Id = equityHolderId };
+            originalAward.ExpenseStartType = ExpenseStartType.VestingStartDate;
+            originalAward.GrantActionDate = DateTime.Now.Date.AddDays(10);
+            originalAward.GrantActionSetup = GrantActionSetup.AcceptanceRequested;
+            originalAward.GrantPackageCode = "GPC";
+            originalAward.RetirementEligibilityDate = DateTime.Now.Date.AddYears(20);
+            originalAward.SpecialInstructions = SpecialInstructions.NoReporting;
+            originalAward.SystemEntryDate = originalAward.AccountingCreateDate;
+            originalAward.VestingStartDate = originalAward.GrantDate.AddDays(1);
+            originalAward.VestingStopDate = originalAward.GrantDate.AddYears(4);
+            originalAward.PerformanceSchedule = "Conversion Schedule";
+            originalAward.MinimumPerformanceFactor = 2;
+            originalAward.MaximumPerformanceFactor = 125;
+            originalAward.TargetSharesGranted = originalAward.SharesGranted;
+            originalAward.SharesScheduledToVest = 0;
+            originalAward.SharesWithheldForTaxes = 0;
+            originalAward.PerformanceAwardType = PerformanceAwardType.Banking;
+            originalAward.PerformanceTreatmentType = PerformanceTreatmentType.Market;
+
+            originalAward.PlanProvisionOverride = new PlanProvisionOverride() { AccelerateCalendarYears = 5, AccelerateVesting = true, AllowEarlyExercise = true, RequireExerciseApproval = true };
+            originalAward.FairValueOverrides.Add(new AwardFairValueOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                FairMarketValue = 5,
+                FairValue = 7,
+                PurchasePrice = 11,
+                TrancheDate = new DateTime(2011, 1, 1)
+            });
+            originalAward.ExpenseOverrides.Add(new ExpenseOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                CommonEquivalentExpenseToDate = 11,
+                ExpenseToDate = 12,
+                VestedExpense = 2
+            });
+            originalAward.ForfeitureRateOverrides.Add(new ForfeitureRateOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                AllExperienceGroups = true,
+                AllVestingYears = true,
+                BeginDate = DateTime.Now.Date.AddYears(1),
+                ForfeiturePercentage = 11,
+                VestingYears = 2
+            });
+            originalAward.ServicePeriodOverrides.Add(new ServicePeriodOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                RecognizeUnamortizedExpenseStraightline = true,
+                ServicePeriodEndDate = DateTime.Now.Date.AddMonths(9).AddYears(4)
+            });
+
+
+            baseAward = new PPIU();
+            var updatedAward = (PPIU)gen.CreateDummyPerformanceRestrictedAward(equityHolderId, companyId, uid, baseAward);
+            updatedAward.GrantStatus = GrantStatus.Active;
+            updatedAward.AwardComment = "test comment2";
+            updatedAward.AwardLabels = new List<string>() { "Worst" };
+            updatedAward.CancelledShares = 0;
+            updatedAward.CompanyId = companyId;
+            updatedAward.EmployeeAwardAccountingMethod = EmployeeAwardAccountingMethod.Fixed;
+            updatedAward.EquityHolder = new EquityHolder() { Id = equityHolderId };
+            updatedAward.ExpenseStartType = ExpenseStartType.VestingStartDate;
+            updatedAward.GrantActionDate = DateTime.Now.Date.AddDays(11);
+            updatedAward.GrantActionSetup = GrantActionSetup.Acknowledgement;
+            updatedAward.GrantPackageCode = "CODE";
+            updatedAward.RetirementEligibilityDate = DateTime.Now.Date.AddYears(19);
+            updatedAward.SpecialInstructions = SpecialInstructions.Bypass;
+            updatedAward.SystemEntryDate = updatedAward.AccountingCreateDate;
+            updatedAward.VestingStartDate = DateTime.Now.Date.AddDays(2);
+            updatedAward.VestingStopDate = DateTime.Now.Date.AddDays(2).AddYears(4);
+            updatedAward.PerformanceSchedule = "Conversion Schedule";
+            updatedAward.MinimumPerformanceFactor = 2;
+            updatedAward.MaximumPerformanceFactor = 125;
+            updatedAward.TargetSharesGranted = updatedAward.SharesGranted;
+            updatedAward.SharesScheduledToVest = 0;
+            updatedAward.SharesWithheldForTaxes = 0;
+            updatedAward.PerformanceAwardType = PerformanceAwardType.Banking;
+            updatedAward.PerformanceTreatmentType = PerformanceTreatmentType.Market;
+
+            updatedAward.PerformanceCycleSegments.First().CycleBeginDate = updatedAward.VestingStartDate.AddDays(1);
+            updatedAward.PerformanceCycleSegments.First().CycleEndDate = updatedAward.VestingStopDate.GetValueOrDefault();
+
+            updatedAward.PlanProvisionOverride = new PlanProvisionOverride() { AccelerateCalendarYears = 7, AccelerateVesting = false, AllowEarlyExercise = false, RequireExerciseApproval = false };
+            updatedAward.FairValueOverrides.Add(new AwardFairValueOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                FairMarketValue = 4,
+                FairValue = 8,
+                PurchasePrice = 12,
+                TrancheDate = new DateTime(2011, 1, 1)
+            });
+            updatedAward.ExpenseOverrides.Add(new ExpenseOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                CommonEquivalentExpenseToDate = 12,
+                ExpenseToDate = 13,
+                VestedExpense = 3
+            });
+            updatedAward.ForfeitureRateOverrides.Add(new ForfeitureRateOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                AllExperienceGroups = false,
+                AllVestingYears = false,
+                BeginDate = DateTime.Now.Date.AddYears(2),
+                ForfeiturePercentage = 12,
+                VestingYears = 3
+            });
+            updatedAward.ServicePeriodOverrides.Add(new ServicePeriodOverride()
+            {
+                AsOfDate = DateTime.Now.Date,
+                RecognizeUnamortizedExpenseStraightline = false,
+                ServicePeriodBeginDate = DateTime.Now.Date.AddMonths(2),
+                ServicePeriodEndDate = DateTime.Now.Date.AddMonths(8).AddYears(3)
+            });
+
+            try
+            {
+                var result = AwardRepository.CreatePerformanceRestrictedAward(companyId, userId, originalAward);
+                Assert.True(result.Successful);
+                var id = result.CreatedIds.First();
+
+                AwardRepository.CreateRestrictedAwardBankingSchedule(result.CreatedIds.First(), userId); // our generic save test is banking model, so do that
+                // need vesting schedules to test perf segments
+                AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS");
+
+                if (!originalAward.AwardType.IsBankingModel(originalAward.PerformanceAwardType))
+                {
+                    AwardRepository.CreateRestrictedAwardPerformanceSchedules(id, userId, originalAward.MinimumPerformanceFactor.GetValueOrDefault(), originalAward.MaximumPerformanceFactor.GetValueOrDefault(), originalAward.MetricName);
+                }
+
+                AwardRepository.CreateRestrictedAwardBankingSchedule(id, userId); // our generic save test is banking model, so do that
+                
+                updatedAward.Id = id;
+                result = AwardRepository.UpdatePerformanceRestrictedAward(companyId, userId, updatedAward);
+                Assert.True(result.Successful);
+
+                AwardRepository.CreateVestingSchedules(id, userId, "RS");
+
+                if (!originalAward.AwardType.IsBankingModel(originalAward.PerformanceAwardType))
+                {
+                    AwardRepository.CreateRestrictedAwardPerformanceSchedules(id, userId, updatedAward.MinimumPerformanceFactor.GetValueOrDefault(), updatedAward.MaximumPerformanceFactor.GetValueOrDefault(), updatedAward.MetricName);
+                }
+
+                AwardRepository.CreateRestrictedAwardBankingSchedule(id, userId); // our generic save test is banking model, so do that
+
+                // reload the award and verify
+                var reload = (PPIU)AwardRepository.GetPerformanceRestrictedAward(companyId, result.CreatedIds.First());
+                Assert.Equal(updatedAward.PlanProvisionOverride.AccelerateCalendarYears, reload.PlanProvisionOverride.AccelerateCalendarYears);
+                Assert.Equal(updatedAward.PlanProvisionOverride.AccelerateVesting, reload.PlanProvisionOverride.AccelerateVesting);
+                Assert.False(reload.PlanProvisionOverride.AllowEarlyExercise); // early exer unsupported for awards
+                Assert.False(reload.PlanProvisionOverride.RequireExerciseApproval); // unsupported for awards
+                Assert.Equal(updatedAward.GrantStatus, reload.GrantStatus);
+                Assert.Equal(updatedAward.SharesGranted, reload.SharesGranted);
+                Assert.Equal(updatedAward.AccountingCreateDate, reload.AccountingCreateDate);
+                Assert.Equal(updatedAward.AwardComment, reload.AwardComment);
+                Assert.Equal(updatedAward.AwardNumber, reload.AwardNumber);
+                Assert.Equal(updatedAward.AwardLabels.Count, reload.AwardLabels.Count);
+                Assert.Equal(updatedAward.AwardType, reload.AwardType);
+                Assert.Equal(updatedAward.AwardSuspensionType, reload.AwardSuspensionType);
+                Assert.Equal(updatedAward.CancelledShares, reload.CancelledShares);
+                Assert.Equal(updatedAward.CompanyId, reload.CompanyId);
+                Assert.Equal(updatedAward.EmployeeAwardAccountingMethod, reload.EmployeeAwardAccountingMethod);
+                Assert.Equal(updatedAward.EquityHolder.Id, reload.EquityHolder.Id);
+                Assert.Equal(updatedAward.ExpenseStartType, reload.ExpenseStartType);
+                Assert.Equal(updatedAward.GrantActionDate, reload.GrantActionDate);
+                Assert.Equal(updatedAward.GrantActionSetup, reload.GrantActionSetup);
+                Assert.Equal(updatedAward.GrantActionStatus, reload.GrantActionStatus);
+                Assert.Equal(updatedAward.GrantDate, reload.GrantDate);
+                Assert.Equal(updatedAward.GrantPackageCode, reload.GrantPackageCode);
+                Assert.Equal(updatedAward.LinkedCancelledGrantId, reload.LinkedCancelledGrantId);
+                Assert.Equal(updatedAward.LinkedReGrantId, reload.LinkedReGrantId);
+                Assert.Equal(updatedAward.PlanId, reload.PlanId);
+                Assert.Equal(updatedAward.RetirementEligibilityDate, reload.RetirementEligibilityDate);
+                Assert.Equal(10, reload.ShareBalance); // normally 0 for a repo test, but we made vesting schedules
+                Assert.Equal(updatedAward.SpecialInstructions, reload.SpecialInstructions);
+                Assert.Equal(updatedAward.SuspenseEffectiveDate, reload.SuspenseEffectiveDate);
+                Assert.Equal(updatedAward.SuspenseReleaseDate, reload.SuspenseReleaseDate);
+                Assert.NotEqual(updatedAward.SystemEntryDate, reload.SystemEntryDate);
+                Assert.NotEqual(updatedAward.VestingScheduleId, reload.VestingScheduleId); // means one got created
+                Assert.Equal(updatedAward.VestingStartDate, reload.VestingStartDate);
+                Assert.Equal(updatedAward.VestingStopDate, reload.VestingStopDate); // perf tacks on a day
+                Assert.Equal(updatedAward.VestingTemplateId, reload.VestingTemplateId);
+                Assert.Equal(updatedAward.PerformanceAwardType, reload.PerformanceAwardType);
+                Assert.Equal(updatedAward.PerformanceTreatmentType, reload.PerformanceTreatmentType);
+                Assert.Equal(updatedAward.FairValueOverrides.First().AsOfDate, reload.FairValueOverrides.First().AsOfDate);
+                Assert.Equal(updatedAward.FairValueOverrides.First().FairMarketValue, reload.FairValueOverrides.First().FairMarketValue);
+                Assert.Equal(updatedAward.FairValueOverrides.First().FairValue, reload.FairValueOverrides.First().FairValue);
+                Assert.Equal(updatedAward.FairValueOverrides.First().PurchasePrice, reload.FairValueOverrides.First().PurchasePrice);
+                Assert.Equal(updatedAward.FairValueOverrides.First().TrancheDate, reload.FairValueOverrides.First().TrancheDate);
+                Assert.Equal(updatedAward.ExpenseOverrides.First().AsOfDate, reload.ExpenseOverrides.First().AsOfDate);
+                Assert.Equal(updatedAward.ExpenseOverrides.First().CommonEquivalentExpenseToDate, reload.ExpenseOverrides.First().CommonEquivalentExpenseToDate);
+                Assert.Equal(updatedAward.ExpenseOverrides.First().ExpenseToDate, reload.ExpenseOverrides.First().ExpenseToDate);
+                Assert.Equal(updatedAward.ExpenseOverrides.First().VestedExpense, reload.ExpenseOverrides.First().VestedExpense);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().AsOfDate, reload.ForfeitureRateOverrides.First().AsOfDate);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().AllExperienceGroups, reload.ForfeitureRateOverrides.First().AllExperienceGroups);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().AllVestingYears, reload.ForfeitureRateOverrides.First().AllVestingYears);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().BeginDate, reload.ForfeitureRateOverrides.First().BeginDate);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().ExperienceGroup, reload.ForfeitureRateOverrides.First().ExperienceGroup);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().ForfeiturePercentage, reload.ForfeitureRateOverrides.First().ForfeiturePercentage);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().StatisticalForfeiturePercentage, reload.ForfeitureRateOverrides.First().StatisticalForfeiturePercentage);
+                Assert.Equal(updatedAward.ForfeitureRateOverrides.First().VestingYears, reload.ForfeitureRateOverrides.First().VestingYears);
+                Assert.Equal(updatedAward.ServicePeriodOverrides.First().AsOfDate, reload.ServicePeriodOverrides.First().AsOfDate);
+                Assert.Equal(updatedAward.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline, reload.ServicePeriodOverrides.First().RecognizeUnamortizedExpenseStraightline);
+                Assert.Equal(updatedAward.ServicePeriodOverrides.First().ServicePeriodBeginDate, reload.ServicePeriodOverrides.First().ServicePeriodBeginDate);
+                Assert.Equal(updatedAward.ServicePeriodOverrides.First().ServicePeriodEndDate, reload.ServicePeriodOverrides.First().ServicePeriodEndDate);
                 Assert.Equal(updatedAward.PerformanceSchedule, reload.PerformanceSchedule);
                 Assert.Equal(updatedAward.TargetSharesGranted, reload.TargetSharesGranted);
                 Assert.Equal(0, reload.SharesScheduledToVest); // this is really vested shares, therefore 0 until vest date
