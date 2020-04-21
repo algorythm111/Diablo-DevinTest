@@ -3,8 +3,8 @@
 
     angular.module("settings.company").controller("settingsCompanyContactsController", contactControlFunction);
 
-    contactControlFunction.$inject = ["$scope", "$q", "contactService"];
-    function contactControlFunction($scope, $q, contactService) {
+    contactControlFunction.$inject = ["$scope", "$q", "contactService", "$uibModal"];
+    function contactControlFunction($scope, $q, contactService, $uibModal) {
         var me = this;
 
         me.isLoaded = true;
@@ -12,7 +12,12 @@
             active: false
         };
         me.selectedContacts = [];
-        me.actionList = [];
+        me.actionList = [
+            {
+                displayName: "NEW CONTACT",
+                action: createContact,
+                disabled: false
+            }];
         me.serverFilters = contactService.getDistributionGroups()
             .then(function (results) {
                 let distGroups = results.data.map(function (d) { return d.value; });
@@ -45,6 +50,30 @@
 
         function SetRefreshAfterDelFn(directiveFn) {
             me.callingDataPagerDirFn = directiveFn; // Method to call after deleting data to cause UI to refresh
+        }
+
+        function createContact() {
+            var uibModalInsance = $uibModal.open({
+                templateUrl: "/em/Areas/Settings/Angular/Company/settings.company.modal.contactdetails.html",
+                controller: "settingsCompanyContactDetailController",
+                controllerAs: "ctrl",
+                size: "lg",
+                backdrop: 'static',
+                keyboard: false,
+                resolve: {
+                    contact: {
+                        participantId: null,
+                        firstName: null,
+                        lastName: null,
+                        company: null,
+                        title: null,
+                        email: null,
+                        phone: null,
+                        distributionGroups: [],
+                        Active: false
+                    }
+                }
+            });
         }
     }
 })();
