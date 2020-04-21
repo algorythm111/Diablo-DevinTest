@@ -14,13 +14,20 @@
         <div class="col-sm-6">
             <div class="form form-group">
                 <label class="control-label" for="contactDetailsParticipantSearch">Participant</label>
-                <input type="text" class="form-control input-sm" id="contactDetailsParticipantSearch" name="contactDetailsParticipantSearch" placeholder="Search By Name or Participant Id" />
+                <input type="text" class="form-control input-sm"
+                       id="contactDetailsParticipantSearch"
+                       name="contactDetailsParticipantSearch"
+                       placeholder="Search By Name or Participant Id" />
             </div>
         </div>
         <div class="col-sm-6">
             <div class="form form-group">
                 <label class="control-label" for="contactDetailsParticipantId">Participant Id</label>
-                <input type="text" class="form-control input-sm" id="contactDetailsParticipantId" name="contactDetailsParticipantId" readonly />
+                <input type="text" class="form-control input-sm"
+                       id="contactDetailsParticipantId"
+                       name="contactDetailsParticipantId"
+                       readonly
+                       ng-model="ctrl.contact.participantId" />
             </div>
         </div>
     </div>
@@ -29,13 +36,19 @@
         <div class="col-sm-6">
             <div class="form form-group">
                 <label class="control-label" for="contactDetailsFirstName">First Name</label>
-                <input type="text" class="form-control input-sm" id="contactDetailsFirstName" name="contactDetailsFirstName" />
+                <input type="text" class="form-control input-sm"
+                       id="contactDetailsFirstName"
+                       name="contactDetailsFirstName"
+                       ng-model="ctrl.contact.firstName" />
             </div>
         </div>
         <div class="col-sm-6">
             <div class="form form-group">
                 <label class="control-label" for="contactDetailsLastName">Last Name</label>
-                <input type="text" class="form-control input-sm" id="contactDetailsLastName" name="contactDetailsLastName" />
+                <input type="text" class="form-control input-sm"
+                       id="contactDetailsLastName"
+                       name="contactDetailsLastName"
+                       ng-model="ctrl.contact.lastName" />
             </div>
         </div>
     </div>
@@ -44,25 +57,57 @@
         <div class="col-sm-6">
             <div class="form form-group">
                 <label class="control-label" for="contactDetailsCompany">Company</label>
-                <input type="text" class="form-control input-sm" id="contactDetailsCompany" name="contactDetailsCompany" />
+                <input type="text" class="form-control input-sm"
+                       id="contactDetailsCompany"
+                       name="contactDetailsCompany"
+                       ng-model="ctrl.contact.company" />
             </div>
         </div>
         <div class="col-sm-6">
             <div class="form form-group">
                 <label class="control-label" for="contactDetailsTitle">Title</label>
-                <select class="form-control input-sm" id="contactDetailsTitle" name="contactDetailsTitle"></select>
+                <select class="form-control input-sm"
+                        id="contactDetailsTitle"
+                        name="contactDetailsTitle"
+                        ng-options="title as title.name for title in ctrl.titles track by title.id"
+                        ng-model="ctrl.contact.title"></select>
             </div>
         </div>
     </div>
     <!--Row 4-->
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="form form-group">
+                <label class="control-label" for="contactDetailsEmail">Email</label>
+                <input type="text" class="form-control input-sm"
+                       id="contactDetailsEmail"
+                       name="contactDetailsEmail"
+                       ng-model="ctrl.contact.email" />
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="form form-group">
+                <label class="control-label" for="contactDetailsPhone">Phone</label>
+                <input type="text" class="form-control input-sm"
+                       id="contactDetailsPhone"
+                       name="contactDetailsPhone"
+                       ng-model="ctrl.contact.phone" />
+            </div>
+        </div>
+    </div>
+
+    <!--Row 5-->
     <div class="row height-50">
         <div class="col-sm-6 height-100">
             <div class="form form-group height-100">
                 <label class="control-label">Distribution Groups</label>
                 <div class="checkbox-border height-100 overflow-auto padding-left10 padding-right10">
-                    <div class="checkbox" ng-repeat="distGroup in ctrl.vm.distributionGroups">
-                        <input type="checkbox" id="contactDetailsDistGroup-{{distGroup.id}}" name="contactDetailsDistGroup-{{distGroup.id}}" ng-model="distGroup.selected" />
-                        <label class="control-label" for="contactDetailsDistGroup-{{distGroup.id}}">{{distGroup.name}}</label>
+                    <div class="checkbox" ng-repeat="distGroup in ctrl.distributionGroups">
+                        <input type="checkbox"
+                               id="contactDetailsDistGroup-{{distGroup.id}}"
+                               name="contactDetailsDistGroup-{{distGroup.id}}"
+                               ng-model="distGroup.selected" />
+                        <label class="control-label full-width" for="contactDetailsDistGroup-{{distGroup.id}}">{{distGroup.name}}</label>
                     </div>
                 </div>
             </div>
@@ -70,7 +115,10 @@
         <div class="col-sm-6">
             <div class="form form-group">
                 <div class="checkbox">
-                    <input type="checkbox" id="contactDetailsIsActive" name="contactDetailsIsActive" ng-model="vm.isActive" />
+                    <input type="checkbox"
+                           id="contactDetailsIsActive"
+                           name="contactDetailsIsActive"
+                           ng-model="ctrl.contact.active" />
                     <label class="control-label" for="contactDetailsIsActive">Is Active</label>
                 </div>
             </div>
@@ -79,7 +127,7 @@
 </div>
 <div class="modal-footer">
     <div class="pull-right">
-        <button class="btn btn-primary" type="button">Cancel</button>
-        <button class="btn btn-default" type="button">Save</button>
+        <button class="btn btn-primary" type="button" ng-click="ctrl.cancel()">Cancel</button>
+        <button class="btn btn-default" type="button" ng-click="ctrl.save()">Save</button>
     </div>
 </div>

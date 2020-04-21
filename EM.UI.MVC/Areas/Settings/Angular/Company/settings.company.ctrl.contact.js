@@ -70,9 +70,12 @@
                         email: null,
                         phone: null,
                         distributionGroups: [],
-                        Active: false
+                        active: false
                     }
                 }
+            })
+            .result.then(function (c) {
+                console.dir(c);
             });
         }
     }

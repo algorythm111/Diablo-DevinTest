@@ -3,10 +3,28 @@
 
     angular.module("settings.company").controller("settingsCompanyContactDetailController", contactControlFunction);
 
-    contactControlFunction.$inject = ["$scope"];
-    function contactControlFunction($scope) {
+    contactControlFunction.$inject = ["$scope", "$uibModalInstance", "contact"];
+    function contactControlFunction($scope, $uibModalInstance, contact) {
         var me = this;
         me.$scope = $scope;
+        me.$uibModalInstance = $uibModalInstance;
+        me.contact = angular.copy(contact);
+
+        me.titles = [
+            {
+                id: 1,
+                name: "CEO"
+            },
+            {
+                id: 2,
+                name: "DEVELOPER"
+            },
+            {
+                id: 3,
+                name: "QA"
+            }
+        ];
+
         let distGroups = [];
         for (var i = 0; i < 100; i++) {
             distGroups[i] = {
@@ -16,8 +34,21 @@
             };
         }
 
-        me.vm = {
-            distributionGroups: distGroups
-        };
+        me.distributionGroups = distGroups;
+        distGroups.forEach(function (dg) {
+            dg.selected = contact.distributionGroups.some(function (cdg) { return cdg.id === dg.id; });
+        });
+
+        me.save = save;
+        me.cancel = cancel;
+
+        function save() {
+            me.contact.distributionGroups = me.distributionGroups.filter(function (dg) { return dg.selected; });
+            me.$uibModalInstance.close(me.contact);
+        }
+
+        function cancel() {
+            me.$uibModalInstance.dismiss("cancel");
+        }
     }
 })();
