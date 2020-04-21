@@ -116,7 +116,9 @@
                                        min="0"
                                        ng-model="ctrl.securitySvc.securityDetail.originalPrice" required element-modifier="inputValModifier"
                                        ng-disabled="['Common Stock'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0 && ctrl.securitySvc.securityId > 0"
-                                       ng-change="ctrl.computeShares()" format-numbers />
+                                       valuetype="price"  
+                                       format-numbers precision="6"
+                                       ng-change="ctrl.computeShares()" />
                             </div>
                         </div>
                     </div>
