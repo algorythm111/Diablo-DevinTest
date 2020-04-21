@@ -26,7 +26,7 @@
             promises.getAddressPromise = grantService.getResidenceAddressHistory(grantService.grant.equityHolder.id);
             $q.all(promises).then(function (results) {
                 vm.documentList = results.getDocumentPromise.data.documents;
-                vm.equityResidenceInfo = results.getAddressPromise.data[0];
+                vm.equityResidenceInfo = results.getAddressPromise.data.reduce(function (result, current) { return new Date(result.asOfDate) > new Date(current.asOfDate) ? result : current; });
                 vm.isLoadingModal = false;
             }, function (err) {
                 modalAlertService.clearAlerts();

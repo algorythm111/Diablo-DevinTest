@@ -624,10 +624,11 @@ namespace EM.Entities.Repositories
                                 var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
                                 {
                                     EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale),
-                                    EVENTSTATUS = (d.RemainingSharesToBeSold == 0) ? _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed) : _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed),
+                                    EVENTSTATUS = d.SaleComplete ?
+                                        _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed) :
+                                        _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed),
                                     SHARESSOLD = d.SharesSold,
                                     SALEPRICE = d.SalePrice,
-                                    REMAININGTOBESOLD = d.RemainingSharesToBeSold,
                                     TRANSFERDATETIME = null,
                                     LASTMODUSERID = userId
                                 };
@@ -642,7 +643,7 @@ namespace EM.Entities.Repositories
                                     // (just in case there are 1 or more RS Sale confirmation for the same lot in the same RS Sale confirmation request).
                                     context.SaveChanges();
 
-                                    if (d.RemainingSharesToBeSold == 0)
+                                    if (d.SaleComplete)
                                     {
                                         (decimal? totalSharesSold, decimal? weightedAverageSalePrice) = GetRSSaleConfirmationInfo(d.LotId);
 

@@ -613,7 +613,7 @@ namespace EM.Tests.RepositoryTests
                     LotId = 1000063,
                     SharesSold = 222,
                     SalePrice = 25,
-                    RemainingSharesToBeSold = 0
+                    SaleComplete = true
                 }
             };
 
@@ -684,6 +684,15 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(expectedResult.confirmationResult[0].LotId, actualResult.confirmationResult[0].LotId);
             Assert.Equal(expectedResult.confirmationResult[0].Result, actualResult.confirmationResult[0].Result);
             Assert.Equal(expectedResult.confirmationResult[0].ResultDetail.Count, actualResult.confirmationResult[0].ResultDetail.Count);
+            uut.Received(1).CreateLongSharesEventLog(
+                Arg.Is<EMS_LONG_SHARES_LOT>(l =>
+                    l.LOTID == lsLot.LOTID &&
+                    l.ACQUISITIONSOURCE == lsLot.ACQUISITIONSOURCE &&
+                    l.STATUS == lsLot.STATUS),
+                Arg.Is<EMS_LONG_SHARES_EVENT_LOG>(el => 
+                    el.EVENTTYPE == lsEventLog.EVENTTYPE &&
+                    el.EVENTSTATUS == lsEventLog.EVENTSTATUS &&
+                    el.SHARESSOLD == lsEventLog.SHARESSOLD));
         }
 
         [Fact]

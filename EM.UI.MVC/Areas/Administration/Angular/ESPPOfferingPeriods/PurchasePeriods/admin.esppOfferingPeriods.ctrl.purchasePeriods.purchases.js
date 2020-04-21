@@ -472,11 +472,12 @@
                  uiAlertsService.addNewAlert(alert);
                  var promises = [];
                  var selectedDeletedRows = 0;
+                 vm.selectedRows.sort(function (a, b) { return b.id - a.id }); //sorting the selected rows by transaction id in descending order, so the most recent transaction is always picked up for deletion first
                  vm.selectedRows.forEach(function (purchase) {
                      if (purchase.approved == "Yes")
                      {
                          selectedDeletedRows++;
-                         promises.push(adminEsppOfferingPeriodsService.deletePurchase(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, purchase.id));
+                         promises.push(adminEsppOfferingPeriodsService.deletePurchase(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, purchase.id)); 
                      }
                  });
 
@@ -485,6 +486,7 @@
                          var successfulCount = 0;
                          var SD = "";
                          var RF = "";
+                         var RP = "";
                          results.forEach(function (result) {
                              if (result.warnings.length == 0) successfulCount++;
                              else
@@ -496,7 +498,9 @@
                                  if (result.warnings[0].indexOf("RF:") >= 0) {
                                      RF = RF + result.warnings[0].replace("RF:", "") + " , ";
                                  }
-
+                                 if (result.warnings[0].indexOf("RP:") >= 0) {
+                                     RP = RP + result.warnings[0].replace("RP:", "") + " , ";
+                                 }
                              }
                          });
 
@@ -505,23 +509,27 @@
                              alert.message = 'Deleted ' + vm.selectedRows.length + ' purchase(s).';
                          } else {
                              alert.type = "danger";
-                             alert.message ="'Unable to delete all the selected purchase(s).";
-                             if (SD != "")
-                             {
-                                 alert.message = "Shares from this Purchase are associated with a Sales Disposition: " + SD.slice(0, -2) + ";";
+                             alert.message = "Unable to delete all the selected purchase(s).";
+                             if (SD != "") {
+                                 alert2.message = "Unable to delete purchase(s) due to shares from this purchase being sold in a sales disposition:  " + SD.slice(0, -2) + ";";
                              }
                              if (RF != "") {
-                                 alert2.message = "Monies from this Purchase were Rolled Forward on date: " + RF.slice(0, -2) + ";";
+                                 alert2.message = "Unable to delete purchase(s) for these participants due to residual contributions from this purchase being rolled forward " + RF.slice(0, -2) + ";";
+                             }
+                             if (RP != "") {
+                                 alert2.message = "Unable to delete purchases for these participants due to more recent purchases:  " + RP.slice(0, -2) + ";";
                              }
                          }
                          uiAlertsService.clearAlerts();
-                         uiAlertsService.addNewAlert(alert);
                          if (alert2.message !== '') {
                              uiAlertsService.addNewAlert(alert2);
                          }
+                         else {
+                             uiAlertsService.addNewAlert(alert);
+                         }
                          vm.spinner.active = false;
                          $state.reload();
-                     }, function (err) {
+                     }, function (err) {                            
                          uiAlertsService.clearAlerts(alert);
                          uiAlertsService.createErrorAlert(err);
                          vm.spinner.active = false;

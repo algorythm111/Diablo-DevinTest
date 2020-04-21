@@ -13,10 +13,10 @@ using Xunit;
 
 namespace EM.Tests.ExtensionTests
 {
-    
+
     public class HttpResponseExtensionsTests : BaseTest
     {
-        
+
         public HttpResponseExtensionsTests()
         {
 
@@ -27,7 +27,8 @@ namespace EM.Tests.ExtensionTests
         public void CreateNormalResponseTest()
         {
             // fabricate a dummy controller for its context
-            var controller = new AccountController(UserRepository,CompanyRepository,LegacyRepository, new TestPathProvider(""), SiteRepository, SchemaPropertiesRepository);
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, new TestPathProvider(""), SiteRepository, SchemaPropertiesRepository,
+                FeatureService);
             var config = new HttpConfiguration();
             var request = new HttpRequestMessage(HttpMethod.Post, "http://localhost/EM/api");
             var route = config.Routes.MapHttpRoute("DefaultApi", "api/{controller}/{id}");
@@ -38,19 +39,19 @@ namespace EM.Tests.ExtensionTests
             controller.Request.Properties[HttpPropertyKeys.HttpConfigurationKey] = config;
 
             var data = new Dictionary<string, string>();
-            data.Add("1","foo1");
+            data.Add("1", "foo1");
             data.Add("2", "foo2");
 
             var response = request.CreateResponseMessage(data);
 
             var expectedData = data;
-            var content = ((ObjectContent) response.Content).Value;
+            var content = ((ObjectContent)response.Content).Value;
             var contentType = content.GetType();
-            Assert.Equal(typeof(MetaData<Dictionary<string,string>>),contentType);
+            Assert.Equal(typeof(MetaData<Dictionary<string, string>>), contentType);
             var metaData = (MetaData<Dictionary<string, string>>)content;
             var actualData = metaData.Data;
 
-            Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal(expectedData, actualData);
 
         }
