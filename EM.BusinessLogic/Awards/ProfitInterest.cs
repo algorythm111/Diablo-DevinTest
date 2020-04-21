@@ -6,6 +6,6 @@ namespace EM.BusinessLogic.Awards
     {
         public decimal GrantPrice { get; set; }
         public ProfitInterestVestingType VestingType => ProfitInterestVestingType.TimeBased;
-        public ProfitInterestDistributionType DistributionType { get; set; }
+        public ProfitInterestDistributionType DistributionMethod { get; set; }
     }
 }

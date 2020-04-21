@@ -546,18 +546,18 @@ namespace EM.Tests.MappingTests
             var bo = new PIU
             {
                 GrantPrice = 0.1M,
-                DistributionType = ProfitInterestDistributionType.Cash
+                DistributionMethod = ProfitInterestDistributionType.Cash
             };
 
             var dto = Mapper.Map<PIUDTO>(bo);
             Assert.Equal("PIU", dto.AwardType);
             Assert.Equal(bo.GrantPrice, dto.GrantPrice);
             Assert.Equal("Time Based", dto.VestingType);
-            Assert.Equal("Cash", dto.DistributionType);
+            Assert.Equal("Cash", dto.DistributionMethod);
 
-            bo.DistributionType = ProfitInterestDistributionType.Stock;
+            bo.DistributionMethod = ProfitInterestDistributionType.Stock;
             dto = Mapper.Map<PIUDTO>(bo);
-            Assert.Equal("Stock", dto.DistributionType);
+            Assert.Equal("Stock", dto.DistributionMethod);
         }
 
         [Fact]
@@ -569,17 +569,17 @@ namespace EM.Tests.MappingTests
 
             dto.GrantPrice = 0.1M;
             dto.VestingType = "Time Based";
-            dto.DistributionType = "Cash";
+            dto.DistributionMethod = "Cash";
 
             var bo = Mapper.Map<PIU>(dto);
             Assert.Equal(AwardType.PIU, bo.AwardType);
             Assert.Equal(dto.GrantPrice, bo.GrantPrice);
             Assert.Equal(ProfitInterestVestingType.TimeBased, bo.VestingType);
-            Assert.Equal(ProfitInterestDistributionType.Cash, bo.DistributionType);
+            Assert.Equal(ProfitInterestDistributionType.Cash, bo.DistributionMethod);
 
-            dto.DistributionType = "Stock";
+            dto.DistributionMethod = "Stock";
             bo = Mapper.Map<PIU>(dto);
-            Assert.Equal(ProfitInterestDistributionType.Stock, bo.DistributionType);
+            Assert.Equal(ProfitInterestDistributionType.Stock, bo.DistributionMethod);
         }
 
 
@@ -590,18 +590,18 @@ namespace EM.Tests.MappingTests
             var bo = new PPIU()
             {
                 GrantPrice = 0.1M,
-                DistributionType = ProfitInterestDistributionType.Cash
+                DistributionMethod = ProfitInterestDistributionType.Cash
             };
 
             var dto = Mapper.Map<PPIUDTO>(bo);
             Assert.Equal("PIU", dto.AwardType);
             Assert.Equal(bo.GrantPrice, dto.GrantPrice);
             Assert.Equal("Performance Based", dto.VestingType);
-            Assert.Equal("Cash", dto.DistributionType);
+            Assert.Equal("Cash", dto.DistributionMethod);
 
-            bo.DistributionType = ProfitInterestDistributionType.Stock;
+            bo.DistributionMethod = ProfitInterestDistributionType.Stock;
             dto = Mapper.Map<PPIUDTO>(bo);
-            Assert.Equal("Stock", dto.DistributionType);
+            Assert.Equal("Stock", dto.DistributionMethod);
         }
 
 
@@ -614,17 +614,17 @@ namespace EM.Tests.MappingTests
 
             dto.GrantPrice = 0.1M;
             dto.VestingType = "Performance Based";
-            dto.DistributionType = "Cash";
+            dto.DistributionMethod = "Cash";
 
             var bo = Mapper.Map<PPIU>(dto);
             Assert.Equal(AwardType.PIU, bo.AwardType);
             Assert.Equal(dto.GrantPrice, bo.GrantPrice);
             Assert.Equal(ProfitInterestVestingType.PerformanceBased, bo.VestingType);
-            Assert.Equal(ProfitInterestDistributionType.Cash, bo.DistributionType);
+            Assert.Equal(ProfitInterestDistributionType.Cash, bo.DistributionMethod);
 
-            dto.DistributionType = "Stock";
+            dto.DistributionMethod = "Stock";
             bo = Mapper.Map<PPIU>(dto);
-            Assert.Equal(ProfitInterestDistributionType.Stock, bo.DistributionType);
+            Assert.Equal(ProfitInterestDistributionType.Stock, bo.DistributionMethod);
         }
 
 

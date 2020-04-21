@@ -245,13 +245,13 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// <summary>
         /// Map Profit Interest Distribution type string to Vesting Type enum
         /// </summary>
-        /// <param name="profitInterestDistributionType"></param>
+        /// <param name="ProfitInterestDistributionMethod"></param>
         /// <returns></returns>
-        public static ProfitInterestDistributionType? MapProfitInterestDistributionType(string profitInterestDistributionType)
+        public static ProfitInterestDistributionType? MapProfitInterestDistributionType(string profitInterestDistributionMethod)
         {
-            if (!string.IsNullOrEmpty(profitInterestDistributionType))
+            if (!string.IsNullOrEmpty(profitInterestDistributionMethod))
             {
-                return profitInterestDistributionType.GetValueFromDescription<ProfitInterestDistributionType>();
+                return profitInterestDistributionMethod.GetValueFromDescription<ProfitInterestDistributionType>();
             }
             return null;
         }
