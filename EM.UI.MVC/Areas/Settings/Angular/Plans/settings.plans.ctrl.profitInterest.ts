@@ -12,6 +12,7 @@
 
         interface ICardCollection {
             general: ICard;
+            taxPayment: ICard;
         };
 
         interface ICard {
@@ -22,13 +23,31 @@
             profitInterestForm: ng.IFormController;
         }
 
+        interface IPiuTaxPayoutMethod {
+            description: string,
+            value: string
+        }
+
         class ProfitInterestController implements ng.IController {
 
             enableControls: boolean;
             showWarning: boolean
             cards: ICardCollection;
             expandAll: boolean;
-            piuRoundingRule: RoundingRule;
+            stockDistRoundingRule: RoundingRule;
+
+            taxPayoutMethods: IPiuTaxPayoutMethod[] = [
+                {
+                    description: "No Withholding Required",
+                    value: ""
+                }, {
+                    description: "Cash/Check",
+                    value: "Cash/Check"
+                }, {
+                    description: "Withhold to Cover",
+                    value: "Withhold to Cover"
+                }
+            ];
 
             constructor(
                 private $scope: IProfitInterestControllerScope,
@@ -43,6 +62,9 @@
 
                 this.cards = {
                     general: {
+                        isOpen: this.expandAll
+                    },
+                    taxPayment: {
                         isOpen: this.expandAll
                     }
                 };
@@ -103,7 +125,8 @@
                     this.showWarning = true;
                 }
 
-                this.piuRoundingRule = this.getPiuRoundingRule()?.roundingRule || RoundingRule.Standard54
+                this.stockDistRoundingRule = this.getStockDistRoundingRule()?.roundingRule || RoundingRule.Standard54;
+                this.updateStockDistRounding();
             }
 
             getToggleText(): string {
@@ -114,25 +137,26 @@
                 this.expandAll = !this.expandAll;
 
                 this.cards.general.isOpen = this.expandAll;
+                this.cards.taxPayment.isOpen = this.expandAll;
             }
 
-            updatePiuRounding(): void {
-                let piuRoundingRule = this.getPiuRoundingRule();
+            updateStockDistRounding(): void {
+                let rule = this.getStockDistRoundingRule();
 
-                if (piuRoundingRule === null) {
+                if (rule === null) {
                     this.planSvc.planRoundingRules.push({
                         roundingPurpose: "PIU Stock Distribution",
-                        roundingRule: this.piuRoundingRule,
+                        roundingRule: this.stockDistRoundingRule,
                         roundingCategory: RoundingCategory.ShareCalculation,
                         roundingResidualTreatment: RoundingResidualTreatment.Ignore,
                         displayName: ""
                     });
                 } else {
-                    piuRoundingRule.roundingRule = this.piuRoundingRule
+                    rule.roundingRule = this.stockDistRoundingRule
                 }
             }
 
-            getPiuRoundingRule(): IRoundingRuleOption {
+            getStockDistRoundingRule(): IRoundingRuleOption {
                 let piuRoundingRule = this.planSvc.planRoundingRules.filter(rule => rule.roundingPurpose === "PIU Stock Distribution");
                 if (piuRoundingRule.length === 0) {
                     return null;
@@ -141,18 +165,23 @@
                 }
             }
 
-            get stockDistRoundingOptions(): string[] {
-                return Object.values(RoundingRule);
+            // Uses the taxEvent property to generate an Id suitable for HTML markup.
+            // Strips whitespace and non-word characters
+            getTaxControlId(option: ITaxPaymentConfigurationDTO): string {
+                return option.taxEvent.replace(/(\s|[^\w])+/g, '');
             }
 
-            get vestingTypeOptions(): string[] {
-                return Object.values(PiuVestingType);
+            get stockDistRoundingOptions(): RoundingRule[] {
+                return _.values(RoundingRule);
             }
 
-            get distributionMethodOptions(): string[] {
-                return Object.values(PiuDistributionMethod);
+            get vestingTypeOptions(): PiuVestingType[] {
+                return _.values(PiuVestingType);
+            }
+
+            get distributionMethodOptions(): PiuDistributionMethod[] {
+                return _.values(PiuDistributionMethod);
             }
         }
-
     })();
 }

@@ -10,7 +10,8 @@
         validationContext: {
             persistTabErrors: boolean;
             profitInterestForm: boolean;
-        }
+        },
+        planTaxPaymentConfigs: ITaxPaymentConfigurationDTO[];
 
         // Functions
         loadDefaults: () => void;
@@ -102,8 +103,16 @@
         // TODO
     }
 
-    interface ITaxPaymentConfigurationDTO {
-        // TODO
+    export interface ITaxPaymentConfigurationDTO {
+        //planSecurityHasBlackout: boolean;
+        awardType: string;
+        taxEvent: string;
+        defaultTaxPaymentMethod: string;
+        defaultTaxPaymentMethodDuringBlackout: string;
+        //taxPaymentElectionChoices: string[];
+        participantTaxPaymentElectionPermitted: boolean;
+        openElectionDaysBeforeTaxEvent: number;
+        closeElectionDaysBeforeTaxEvent: number;
     }
 
     interface IDividendEquivalentConfigurationDTO {
