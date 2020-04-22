@@ -2356,10 +2356,13 @@ namespace EM.Services.Controllers
             return response;
         }
 
-        
+
 
         /// <summary>
-        /// delete a purchase
+        /// delete a purchase.  This API is not called from the purchases list page in Diablo.
+        /// Instead "DeletePurchaseBatch" API will be called.  But leaving this API intact so it will still work when being called from other places.
+        /// The difference between this API and "DeletePurchaseBatch" API is that, this one processes only 1 transaction in a call.  But "DeletePurchaseBatch"
+        /// processes a list of transactions.
         /// </summary>
         /// <param name="offeringPeriodId"></param>
         /// <param name="purchasePeriodId"></param>
@@ -2384,6 +2387,34 @@ namespace EM.Services.Controllers
             }
             return CreateResponseFromResult(result);
         }
+
+
+        /// <summary>
+        /// Delete set of purchase transactions. This API is invoked when individual purchase transactions are selected for deleting in the purchases list page in Diablo.
+        /// </summary>
+        /// <param name="purchaseTransactionIds"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("offeringperiods/purchaseperiods/purchases/deletePurchaseTransactions")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage DeletePurchaseBatch(int[] purchaseTransactionIds)
+        {
+            ISaveResult result;
+            try
+            {
+                result = _esppOfferingPeriodsRepository.DeletePurchaseBatch(purchaseTransactionIds, SessionVars.UserID);
+            }
+            catch (Exception ex)
+            {
+                log.Error("There was an unexpected error while deleting a purchase", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an unexpected error while deleting a purchase");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return CreateResponseFromResult(result);
+        }
+
+
         /// <summary>
         /// delete entire purchase
         /// </summary>

@@ -249,6 +249,11 @@
         me.deletePurchase = function (offeringPeriodId, purchasePeriodId, transactionId) {
             return me.gateway.deletePurchase(offeringPeriodId, purchasePeriodId, transactionId);
         }
+
+        me.deletePurchaseTransactions = function (purchaseTransactionIds) {
+            return me.gateway.deletePurchaseTransactions(purchaseTransactionIds);
+        }
+
         me.deleteEntirePurchase = function ( purchasePeriodId) {
             return me.gateway.deleteEntirePurchase(purchasePeriodId);
         }
