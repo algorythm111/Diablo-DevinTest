@@ -1041,20 +1041,20 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Theory]
-        [InlineData(2015, 1, 1, 270000, true)]
-        [InlineData(2018, 12, 1, 10000, false)]
+        [InlineData(2015, 1, 1, 30000, true)]
+        [InlineData(2018, 12, 1, 20000, false)]
         [Trait("TestCategory", "UnitTest")]
         public void ProcessLongShareSaleDispositions_DD_QD_ESPP(int ppYear, int ppMonth, int ppDay, int expectedIncome, bool isQD)
         {
             // arrange
-            decimal purDateFmv = 100;
+            decimal purDateFmv = 270;
             decimal sharesSold = 1000;
             decimal salePrice = 400;
             decimal fmvAtGrant = 300;
             decimal discountRate = 10;
             decimal eqHolderId = 1;
+            decimal purchasePrice = 250;
             int userId = 1;
-            ESPPPurchasePriceBasis priceBasis = ESPPPurchasePriceBasis.PurchaseDateFMV;
             var sale = new LSSaleDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
@@ -1076,14 +1076,16 @@ namespace EM.Tests.RepositoryTests
                 },
 
                 Qualified423Plan = "Y",
-                PurchaseDateFmv = purDateFmv,
-                EsppGrantDefinition = ESPPPlanGrantDateDefinition.BeginningofPurchasePeriod,
-                PurchasePeriodBeginDate = new DateTime(ppYear, ppMonth, ppDay),
-                EnrollmentDate = new DateTime(ppYear, ppMonth, ppDay),
-                FmvAtGrant = fmvAtGrant,
+
                 PurchaseDate = new DateTime(ppYear, ppMonth, ppDay),
+                PurchaseDateFmv = purDateFmv,
+                PurchasePrice = purchasePrice,
+
+                EsppGrantDateFmv = fmvAtGrant,
+                EsppEffectiveGrantDate = new DateTime(ppYear, ppMonth, ppDay),
+
+                EnrollmentDate = new DateTime(ppYear, ppMonth, ppDay),
                 DiscountRate = discountRate,
-                PriceBasis = priceBasis
             };
 
             // sub
@@ -1097,10 +1099,9 @@ namespace EM.Tests.RepositoryTests
             uut.ProcessLongShareSaleDispositions(sale);
 
             // assert
-            decimal discount = discountRate / 100;
-            decimal purchasePrice = purDateFmv * (1 - discount);
-            uut.Received().GetEsppPurchasePrice(fmvAtGrant, purDateFmv, discount, priceBasis);
-            uut.Received().CalculateEsppDispositionOrdinaryIncome(purchasePrice, sharesSold, fmvAtGrant, purDateFmv, salePrice, discount, isQD);
+            uut.Received().CalculateEsppDispositionOrdinaryIncome(
+                purchasePrice, sharesSold, fmvAtGrant, purDateFmv, salePrice, discountRate / 100, isQD);
+            uut.DidNotReceive().GetEsppPurchasePrice(Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<ESPPPurchasePriceBasis>());
 
             // check if save dd record was called. we'll assert actual record later.
             esppDispSub.Received().SaveEsppDispositionNoTransaction(userId, Arg.Any<ESPPDisposition>());
@@ -1123,7 +1124,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(sale.Qualified423Plan, newDdRecord.DispositionPurchaseLots[0].Qualified423Plan);
             Assert.Equal(purchasePrice, newDdRecord.DispositionPurchaseLots[0].PurchasePrice);
             Assert.Equal(sale.PurchaseDateFmv, newDdRecord.DispositionPurchaseLots[0].PurchaseDateFMV);
-            Assert.Equal(sale.FmvAtGrant, newDdRecord.DispositionPurchaseLots[0].GrantDateFMV);
+            Assert.Equal(sale.EsppGrantDateFmv, newDdRecord.DispositionPurchaseLots[0].GrantDateFMV);
             Assert.Equal(sale.EnrollmentDate, newDdRecord.DispositionPurchaseLots[0].EnrollmentGrantDate);
             Assert.Equal(sale.PurchaseDate.Value, newDdRecord.DispositionPurchaseLots[0].PurchaseDate);
             Assert.Equal(sale.DiscountRate, newDdRecord.DispositionPurchaseLots[0].DiscountRate);
@@ -1135,6 +1136,74 @@ namespace EM.Tests.RepositoryTests
                 Arg.Any<int>(),
                 Arg.Any<int>(),
                 Arg.Any<ISODisqualifyingDisposition>());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ProcessLongShareSaleDispositions_PurchasePriceOverride()
+        {
+            // arrange
+            decimal purDateFmv = 270;
+            decimal sharesSold = 1000;
+            decimal salePrice = 400;
+            decimal fmvAtGrant = 300;
+            decimal discountRate = 10;
+            decimal eqHolderId = 1;
+            int userId = 1;
+            var sale = new LSSaleDDInfo
+            {
+                Transaction = new EMS_LONG_SHARES_TRANSACTION
+                {
+                    STATUS = "Completed",
+                    TRANSACTIONTYPE = "Sale",
+                    EMS_LONG_SHARES_LOT = new EMS_LONG_SHARES_LOT
+                    {
+                        LOTDATE = new DateTime(2018, 12, 31),
+                        ACQUISITIONSOURCE = "ESPP",
+                        COMPANYID = 2,
+                        EQUITYHOLDERID = eqHolderId,
+                    },
+                    FULFILLDATETIME = new DateTime(2020, 1, 1),
+                    LASTMODUSERID = userId,
+                    SALEPRICE = salePrice,
+                    SHARESFILLED = sharesSold,
+                    SHARESREQUESTED = 2000
+                },
+
+                Qualified423Plan = "Y",
+
+                PurchaseDate = new DateTime(2015, 1, 1),
+                PurchaseDateFmv = purDateFmv,
+                PurchasePrice = null,
+                PriceBasis = ESPPPurchasePriceBasis.LowerOfGrantDateFMVorPurchaseDateFMV,
+
+                EsppGrantDateFmv = fmvAtGrant,
+                EsppEffectiveGrantDate = new DateTime(2015, 1, 1),
+
+                EnrollmentDate = new DateTime(2015, 1, 1),
+                DiscountRate = discountRate,
+            };
+
+            // sub
+            var awardSub = Substitute.For<IAwardRepository>();
+            var esppDispSub = Substitute.For<IESPPDispositionsRepository>();
+            ESPPDisposition newDdRecord = null;
+            esppDispSub.SaveEsppDispositionNoTransaction(userId, Arg.Do<ESPPDisposition>(x => newDdRecord = x));
+            var uut = CreateLongSharesRepoPartialMock(awardRepository: awardSub, esppDispRepsitory: esppDispSub);
+
+            // act
+            uut.ProcessLongShareSaleDispositions(sale);
+
+            // assert
+            decimal expectedPurchasePrice = 243;
+            decimal expectedOrdinaryIncome = 30000;
+
+            uut.Received().GetEsppPurchasePrice(Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<ESPPPurchasePriceBasis>());
+            uut.Received().CalculateEsppDispositionOrdinaryIncome(
+                expectedPurchasePrice, sharesSold, fmvAtGrant, purDateFmv, salePrice, discountRate / 100, true);
+
+            Assert.Equal(expectedOrdinaryIncome, newDdRecord.TotalOrdinaryIncome);
+            Assert.Equal(expectedOrdinaryIncome, newDdRecord.DispositionPurchaseLots[0].OrdinaryIncome);
         }
 
         [Theory]
