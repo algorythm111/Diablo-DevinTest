@@ -3,13 +3,14 @@
 
     angular.module('admin.documentManagement').controller('adminDocumentPackageDetailController', ctrlFn);
 
-    ctrlFn.$inject = ["$scope", "$localStorage", "$state", "$window"];
-    function ctrlFn($scope, $localStorage, $state, $window) {
+    ctrlFn.$inject = ["$scope", "$localStorage", "$state", "$window","docMgmtSvc"];
+    function ctrlFn($scope, $localStorage, $state, $window, docMgmtSvc) {
 
         currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL");
 
         var me = this;
 
+        me.docMgmtSvc = docMgmtSvc;
         me.acceptedTypes = { types: [] };
 
         me.sortingLog = [];
