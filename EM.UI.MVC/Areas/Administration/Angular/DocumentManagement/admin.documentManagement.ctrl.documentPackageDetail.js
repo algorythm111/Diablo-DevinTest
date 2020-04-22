@@ -3,8 +3,8 @@
 
     angular.module('admin.documentManagement').controller('adminDocumentPackageDetailController', ctrlFn);
 
-    ctrlFn.$inject = ["$scope", "$localStorage", "$state"];
-    function ctrlFn($scope, $localStorage, $state) {
+    ctrlFn.$inject = ["$scope", "$localStorage", "$state", "$window"];
+    function ctrlFn($scope, $localStorage, $state, $window) {
 
         currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL");
 
@@ -14,8 +14,15 @@
 
         me.sortingLog = [];
 
+        me.package = {
+            packageName: "",
+            packageDescription: "",
+            packageTypeId: 0,
+            files : []
+        };
+
         me.packageTypes = [
-            { Id: "1", type: "Grant Acceptance Pacakge" },
+            { Id: "1", type: "Grant Acceptance Package" },
             { Id: "2", type: "Exercise Acceptance Package" },
             { Id: "3", type: "Document Signature Pacakge" },
             { Id: "4", type: "Document Distribution Package" }
@@ -31,12 +38,6 @@
         }
 
         me.sortableOptions = {
-            update: function (e, ui) {
-                var logEntry = me.filesList.map(function (i) {
-                    return i.name;
-                }).join(', ');
-                me.sortingLog.push('Update: ' + logEntry);
-            },
             stop: function (e, ui) {
                 // this callback has the changed model
                 var logEntry = me.filesList.map(function (i) {
@@ -53,6 +54,16 @@
             }
             $scope.$apply();
         });
+
+        me.saveChanges = function () {
+            me.package.files = angular.copy(me.filesList);
+            console.log(me.package);
+        }
+
+        me.cancelChanges = function () {
+            //go back to list page
+            window.location.href = '../Index';
+        }
 
 
     }

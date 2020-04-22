@@ -223,6 +223,8 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.header.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.module.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.route.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtGateway.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtService.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentLibrary.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetail.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackages.html" />

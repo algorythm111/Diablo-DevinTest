@@ -3,7 +3,7 @@
         <div class="card-heading">
             <div>
                 New Document Package
-                <div class="col-sm-12 pull-right text-right"><button class="btn btn-primary">Save</button><button class="btn btn-default">Cancel</button></div>
+                <div class="col-sm-12 pull-right text-right"><button class="btn btn-primary" ng-click="ctrl.saveChanges()">Save</button><button class="btn btn-default" ng-click="ctrl.cancelChanges()">Cancel</button></div>
             </div>
         </div>
 
@@ -14,21 +14,21 @@
                 <div class="col-sm-4">
                     <div class="form form-group">
                         <label class="control-label" for="packageName">Package Name</label>
-                        <input type="text" class="form-control input-sm" name="packageName" id="packageName" ng-model="ctrl.companySvc.company.packageName" />
+                        <input type="text" class="form-control input-sm" name="packageName" id="packageName" ng-model="ctrl.package.packageName" />
                     </div>
                 </div>
                 <div class="col-sm-4">
                     <div class="form form-group">
                         <label class="control-label" for="packageType">Package Type</label>
                         <select name="packageType" id="packageTypeId" class="input-sm form-control"
-                                ng-model="packageType"
-                                ng-options="x.type for x in packageTypes"></select>
+                                ng-model="ctrl.package.packageTypeId"
+                                ng-options="package.Id as package.type for package in ctrl.packageTypes"></select>
                     </div>
                 </div>
                 <div class="col-sm-8">
                     <div class="form form-group">
                         <label class="control-label" for="packageDescription">Package Description</label>
-                        <input type="text" class="form-control input-sm" name="packageDescription" id="packageDescription" ng-model="ctrl.packageDescription" />
+                        <input type="text" class="form-control input-sm" name="packageDescription" id="packageDescription" ng-model="ctrl.package.packageDescription" />
                     </div>
                 </div>
             </div>
@@ -49,7 +49,7 @@
                                         {{file.name}}
                                         <input type="checkbox" id="acceptanceDocument" name="acceptanceDocument" checked disabled />
                                         <label for="acceptanceDocument">Merge Type</label>
-                                        <button ng-click="deleteFile(file)"><span class="glyphicon glyphicon-remove" aria-hidden="true"></span></button>
+                                        <button ng-click="ctrl.deleteFile(file)"><span class="glyphicon glyphicon-remove" aria-hidden="true"></span></button>
                                     </li>
                                 </ul>
                             </div>
