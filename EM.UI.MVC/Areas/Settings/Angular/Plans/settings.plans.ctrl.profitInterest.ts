@@ -144,6 +144,7 @@
                 let rule = this.getStockDistRoundingRule();
 
                 if (rule === null) {
+                    // If the rule didn't exist already, add it
                     this.planSvc.planRoundingRules.push({
                         roundingPurpose: "PIU Stock Distribution",
                         roundingRule: this.stockDistRoundingRule,
