@@ -1186,6 +1186,26 @@ namespace EM.Entities.Repositories
                             trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPPPLANID.Value,
                             "PURCHASEDATE", 1) : 0,
                     trx.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.DISCOUNTRATE,
+                })
+                .Select(trx => new
+                {
+                    EsppData = trx,
+                    EsppEffectiveGrantDate = trx.GRANTDATEDEF == opDateDef ?
+                            trx.OFFERINGBEGINDATE :
+                            trx.GRANTDATEDEF == ppDateDef ?
+                                trx.PERIODBEGINDATE :
+                                trx.GRANTDATEDEF == enDateDef ?
+                                    trx.EnrollmentDate : null,
+                })
+                .Select(trx => new
+                {
+                    trx.EsppData,
+                    trx.EsppEffectiveGrantDate,
+                    EsppGrantDateFmv = trx.EsppEffectiveGrantDate.HasValue ?
+                            OracleFunctions.F_WRAP_GET_MARKET_PRICE(
+                                trx.EsppEffectiveGrantDate.Value,
+                                trx.EsppData.ESPPPLANID.Value,
+                                "LASTKNOWNGOOD", 1) : 0
                 });
 
             var grantQry = context.BS__EMS_STOCK_OPTION_EXERCISES
@@ -1207,36 +1227,23 @@ namespace EM.Entities.Repositories
                 .Where(t => lotIds.Contains(t.LOTID) && t.STATUS == soldSaleStatus)
                 .LeftJoin(
                     esppQry,
-                    trx => trx.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID,
-                    espp => espp.EMPLOYEETRANSACTIONID,
-                    (trx, espp) => new
+                    et => et.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID,
+                    espp => espp.EsppData.EMPLOYEETRANSACTIONID,
+                    (SaleTransaction, espp) => new
                     {
-                        SaleTransaction = trx,
-                        espp,
-                        EsppEffectiveGrantDate = espp.GRANTDATEDEF == opDateDef ?
-                            espp.OFFERINGBEGINDATE :
-                            espp.GRANTDATEDEF == ppDateDef ?
-                                espp.PERIODBEGINDATE :
-                                espp.GRANTDATEDEF == enDateDef ?
-                                    espp.EnrollmentDate : null
+                        SaleTransaction,
+                        espp
                     }
                 )
                 .LeftJoin(
                     grantQry,
-                    trx => trx.SaleTransaction.EMS_LONG_SHARES_LOT.EXERCISEID,
+                    e => e.SaleTransaction.EMS_LONG_SHARES_LOT.EXERCISEID,
                     grant => grant.EXERCISEID,
-                    (trx, GrantData) => new
+                    (x, GrantData) => new
                     {
-                        trx.SaleTransaction,
+                        x.SaleTransaction,
                         GrantData,
-
-                        EsppData = trx.espp,
-                        EsppGrantDateFmv = trx.EsppEffectiveGrantDate.HasValue ?
-                            OracleFunctions.F_WRAP_GET_MARKET_PRICE(
-                                trx.EsppEffectiveGrantDate.Value,
-                                trx.espp.ESPPPLANID.Value,
-                                "LASTKNOWNGOOD", 1) : 0,
-                        trx.EsppEffectiveGrantDate
+                        x.espp
                     }
                 )
                 .ToList();
@@ -1343,15 +1350,15 @@ namespace EM.Entities.Repositories
                         GrantType = grantType,
 
                         // ESPP data
-                        EnrollmentDate = trx.EsppData?.EnrollmentDate,
-                        Qualified423Plan = trx.EsppData?.QUALIFIED423PLAN,
-                        PurchaseDate = trx.EsppData?.PURCHASEDATE,
-                        PurchasePrice = trx.EsppData?.PURCHASEPRICE,
-                        EsppGrantDateFmv = trx.EsppGrantDateFmv,
-                        EsppEffectiveGrantDate = trx.EsppEffectiveGrantDate,
-                        PurchaseDateFmv = trx.EsppData?.PurchaseDateFmv,
-                        DiscountRate = trx.EsppData?.DISCOUNTRATE,
-                        PriceBasis = _esppEnumTranslator.TranslatePlanPurchasePriceBasis(trx.EsppData.PRICEBASISCODE)
+                        EnrollmentDate = trx.espp?.EsppData?.EnrollmentDate,
+                        Qualified423Plan = trx.espp?.EsppData?.QUALIFIED423PLAN,
+                        PurchaseDate = trx.espp?.EsppData?.PURCHASEDATE,
+                        PurchasePrice = trx.espp?.EsppData?.PURCHASEPRICE,
+                        EsppGrantDateFmv = trx.espp?.EsppGrantDateFmv,
+                        EsppEffectiveGrantDate = trx.espp?.EsppEffectiveGrantDate,
+                        PurchaseDateFmv = trx.espp?.EsppData?.PurchaseDateFmv,
+                        DiscountRate = trx.espp?.EsppData?.DISCOUNTRATE,
+                        PriceBasis = _esppEnumTranslator.TranslatePlanPurchasePriceBasis(trx.espp?.EsppData?.PRICEBASISCODE)
                     };
                     ProcessLongShareSaleDispositions(saleInfo);
                 }
