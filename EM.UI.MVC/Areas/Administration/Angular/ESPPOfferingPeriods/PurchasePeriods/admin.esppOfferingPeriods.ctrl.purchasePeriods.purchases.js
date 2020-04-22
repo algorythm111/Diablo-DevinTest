@@ -97,8 +97,8 @@
                     break;
                 } 
             }
-            if (proceed) {
-                deleteSelected();
+            if (proceed) {                
+                deleteSelectedPurchases();
             }
         };
 
@@ -449,6 +449,108 @@
             });
         }
 
+        /*"deleteSelectedPurchases" function will be called when the link "Delete Selected" is clicked in Actions menu. */
+        function deleteSelectedPurchases() {
+            var confirmMessage = "Are you sure you want to delete the selected purchase(s) ?\n\nWarning: Contributions entered after this purchase will be removed ";
+            if (vm.isLongSharesEnabled()) {
+                confirmMessage = "Are you sure you want to delete the selected purchase?\n\n Warning: Contributions entered, and long shares lots created after this purchase will be removed";
+            }
+            $confirm({ text: confirmMessage },
+                { size: "sm" })
+                .then(function () {
+                    uiAlertsService.clearAlerts();
+                    vm.spinner.active = true;
+
+                    var alert = {
+                        type: 'info',
+                        message: 'Deleting ' + vm.selectedRows.length + ' purchase(s)...'
+                    }
+                    var alert2 = {
+                        type: 'danger',
+                        message: ''
+                    };
+                    var alert3 = {
+                        type: 'danger',
+                        message: ''
+                    };
+                    var alert4 = {
+                        type: 'danger',
+                        message: ''
+                    };
+                    uiAlertsService.addNewAlert(alert);
+                    vm.selectedRows.sort(function (a, b) { return b.id - a.id }); //sorting the selected rows by transaction id in descending order, so the most recent transaction is always picked up for deletion first
+                    var purchaseTransactionIds = _.pluck(vm.selectedRows, 'id');
+
+                    var promise = adminEsppOfferingPeriodsService.deletePurchaseTransactions(purchaseTransactionIds);
+
+                    promise.then(function (result) {
+                        var SD = "";
+                        var RF = "";
+                        var RP = "";
+                        if (result.recordsChanged === vm.selectedRows.length) {
+                            alert.type = 'success';
+                            alert.message = 'Deleted ' + result.recordsChanged + ' purchase transactions.';
+                        }                        
+                        else {
+                            alert.type = 'warning';
+                            result.warnings.forEach(function (warning) {
+                                var warningMsgs = warning.split('\n');
+                                warningMsgs.sort();
+
+                                warningMsgs.forEach(function (warningMsg) {
+                                    if (warningMsg.indexOf("SD:") >= 0) {
+                                        SD = SD + warningMsg.replace("SD:", "") + " , ";
+                                    }
+                                    if (warningMsg.indexOf("RF:") >= 0) {
+                                        RF = RF + warningMsg.replace("RF:", "") + " , ";
+                                    }
+                                    if (warningMsg.indexOf("RP:") >= 0) {
+                                        RP = RP + warningMsg.replace("RP:", "") + " , ";
+                                    }
+                                });                                
+                            });
+
+                            alert.type = "danger";
+                            alert.message = "Unable to delete all the selected purchase(s).";
+                            if (SD != "") {
+                                alert2.message = "Unable to delete purchase(s) due to shares from this purchase being sold in a sales disposition:  " + SD.slice(0, -2) + ";";
+                            }
+                            if (RF != "") {
+                                alert3.message = "Unable to delete purchase(s) for these participants due to residual contributions from this purchase being rolled forward and used for another purchase: " + RF.slice(0, -2) + ";";
+                            }
+                            if (RP != "") {
+                                alert4.message = "Unable to delete purchases for these participants due to more recent purchases:  " + RP.slice(0, -2) + ";";
+                            }
+
+                        }
+
+                        uiAlertsService.clearAlerts();
+                        if (alert2.message !== '') {
+                            uiAlertsService.addNewAlert(alert2);
+                        }
+                        if (alert3.message !== '') {
+                            uiAlertsService.addNewAlert(alert3);
+                        }
+                        if (alert4.message !== '') {
+                            uiAlertsService.addNewAlert(alert4);
+                        }
+                        if ((alert2.message == '') && (alert3.message == '') && (alert4.message == '')) {
+                            uiAlertsService.addNewAlert(alert);
+                        }                       
+                        vm.spinner.active = false;
+                        $state.reload();
+
+                    }, function (err) {
+                        uiAlertsService.clearAlerts(alert);
+                        uiAlertsService.createErrorAlert(err);
+                        vm.spinner.active = false;
+                    });
+                });
+        };
+
+        /*deleteSelected function is not used anymore when deleting individual purchases.  Instead "deleteSelectedPurchases" function will be called when the link "Delete Selected" is clicked in Actions menu.
+         * "deleteSelectedPurchases" function will pass a list of transaction ids chosen for deletion instead of sending them one by one.
+         * */
         function deleteSelected() {
             var confirmMessage = "Are you sure you want to delete the selected purchase(s) ?\n\nWarning: Contributions entered after this purchase will be removed ";
             if (vm.isLongSharesEnabled()) {
