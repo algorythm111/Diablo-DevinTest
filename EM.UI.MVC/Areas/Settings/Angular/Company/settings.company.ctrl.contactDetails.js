@@ -3,12 +3,18 @@
 
     angular.module("settings.company").controller("settingsCompanyContactDetailController", contactControlFunction);
 
-    contactControlFunction.$inject = ["$scope", "$uibModalInstance", "contact"];
-    function contactControlFunction($scope, $uibModalInstance, contact) {
+    contactControlFunction.$inject = ["$scope", "$uibModalInstance", "contact", "contactService"];
+    function contactControlFunction($scope, $uibModalInstance, contact, contactService) {
         var me = this;
         me.$scope = $scope;
         me.$uibModalInstance = $uibModalInstance;
         me.contact = angular.copy(contact);
+        me.participants = [];
+
+        contactService.getParticipants(null)
+            .then(function (result) {
+                me.participants = result.data;
+            });
 
         me.titles = [
             {

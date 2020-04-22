@@ -14,10 +14,17 @@
         <div class="col-sm-6">
             <div class="form form-group">
                 <label class="control-label" for="contactDetailsParticipantSearch">Participant</label>
-                <input type="text" class="form-control input-sm"
+                <ui-select id="contactDetailsSelect" ng-model="ctrl.contact.participantId">
+                    <ui-select-match id="contactDetailsSelectText" placeholder="Search by name or participant id">
+                    </ui-select-match>
+                    <ui-select-choices repeat="p in ctrl.participants">
+                        <span ng-bind="::p.displayName"></span>
+                    </ui-select-choices>
+                </ui-select>
+                <!--<input type="text" class="form-control input-sm"
                        id="contactDetailsParticipantSearch"
                        name="contactDetailsParticipantSearch"
-                       placeholder="Search By Name or Participant Id" />
+                       placeholder="Search By Name or Participant Id" />-->
             </div>
         </div>
         <div class="col-sm-6">

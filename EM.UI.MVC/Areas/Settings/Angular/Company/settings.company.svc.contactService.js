@@ -15,5 +15,9 @@
         me.getDistributionGroups = function () {
             return me.gatewaySvc.getDistributionGroups();
         };
+
+        me.getParticipants = function (filter) {
+            return me.gatewaySvc.getParticipants(filter);
+        };
     }
 })();

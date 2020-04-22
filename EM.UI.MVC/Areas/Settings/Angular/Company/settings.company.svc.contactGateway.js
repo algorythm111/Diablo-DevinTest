@@ -25,5 +25,16 @@
                 .query()
                 .$promise;
         };
+
+        me.getParticipants = function (filter) {
+            let filters = {
+                participantId: filter,
+                participantName: filter
+            };
+            return gatewaySvc
+                .createResourceWithParams("/em/api/company/participants", { filters: filters })
+                .query()
+                .$promise;
+        }
     }
 })();

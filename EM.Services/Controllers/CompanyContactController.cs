@@ -1,8 +1,10 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using AutoMapper;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Companies;
+using EM.DTO.Equityholders;
 using EM.Entities.Enums;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
@@ -25,13 +27,15 @@ namespace EM.Services.Controllers
     public class CompanyContactController : BaseController
     {
         private readonly ILookupRepository _lookupRepository;
+        private readonly IEquityHolderRepository _equityHolderRepository;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public CompanyContactController(ILookupRepository lookupRepository)
+        public CompanyContactController(ILookupRepository lookupRepository, IEquityHolderRepository equityHolderRepository)
         {
             _lookupRepository = lookupRepository;
+            _equityHolderRepository = equityHolderRepository;
         }
 
         /// <summary>
@@ -58,6 +62,22 @@ namespace EM.Services.Controllers
         {
             LookupCategoryDomain categoryDomain = _lookupRepository.GetLookupCategoriesByLookupId((int)LookupCategory.DistributionGroup, SessionVars.CompanyID);
             return Request.CreateResponseMessage(categoryDomain.LookupValues);
+        }
+
+        /// <summary>
+        /// List of participants filtered by username or participant id
+        /// </summary>
+        /// <param name="filters"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("participants")]
+        [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        public HttpResponseMessage GetParticipants(string filters)
+        {
+            Tuple<int, List<BusinessLogic.Equityholders.EquityHolder>> parts = _equityHolderRepository.GetEquityholdersWithSprocNew(SessionVars.CompanyID, int.MaxValue, 1, DateTime.Now, filters: new Dictionary<string, List<string>>());
+            var dtos = Mapper.Map<List<EquityHolderDTO>>(parts.Item2);
+
+            return Request.CreateResponseMessage(dtos, parts.Item1);
         }
     }
 }
