@@ -226,7 +226,9 @@
                                 <label class="form-label">
                                     PAR VALUE
                                 </label>
-                                <input type="number" class="form-control input-sm" min="0" ng-model="ctrl.securitySvc.securityDetail.parValue"
+                                <input class="form-control input-sm" min="0" ng-model="ctrl.securitySvc.securityDetail.parValue"
+                                       valuetype="price"  
+                                       format-numbers precision="6"
                                        ng-disabled="['Convertible Debt'].indexOf(ctrl.securitySvc.securityDetail.securityType) > -1" />
                             </div>
                         </div>

@@ -50,5 +50,9 @@ namespace EM.BusinessLogic.Equityholders
         public string Department { get; set; }
         public string PayrollSiteId { get; set; }
         public decimal ValidBrokerageAccounts { get; set; }
+
+        public string ProhibitEsppLongShares { get; set; }
+        public string ProhibitOptionLongShares { get; set; }
+        public string ProhibitRsLongShares { get; set; }
     }
 }

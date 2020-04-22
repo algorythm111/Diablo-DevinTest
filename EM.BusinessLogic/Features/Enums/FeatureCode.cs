@@ -5,6 +5,7 @@
         None,
         LongShares,
         Onboarding,
-        DocumentManagement
+        DocumentManagement,
+        UniversalTransactionInterface
     }
 }

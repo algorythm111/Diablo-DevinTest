@@ -42,5 +42,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void ProcessImportedLots();
         string GetTickerSymbol(int companyId);
         (double lastPrice, string ticker) GetCurrentMarketPriceTdaQuote(int companyId, int equityHolderId, int? brokerId = null);
+        ISaveResult CreateLotFromPptExercise(CreateLongShareLotDto dto, int companyId, int equityHolderId);
     }
 }
