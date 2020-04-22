@@ -1003,6 +1003,7 @@
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.esppGeneral.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.esppGeneral.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.filter.emptySelect.js" />
+    <Content Include="Scripts\Angular\modules\uicomponents\multipeFileUpload.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\wizard.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\wizard.template.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.floorNumber.js" />

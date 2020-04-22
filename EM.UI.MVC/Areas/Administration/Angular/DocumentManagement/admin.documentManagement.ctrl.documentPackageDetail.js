@@ -10,40 +10,49 @@
 
         var me = this;
 
-        $scope.document = { name: "", file: null, mergeTypeDocument: false };
-
         me.acceptedTypes = { types: [] };
 
-        $scope.items = [];
-        $scope.items.push({ name: "One", file: null });
-        $scope.items.push({ name: "Two", file: null });
-        $scope.items.push({ name: "Three", file: null });
+        me.sortingLog = [];
 
-        $scope.sortingLog = [];
-
-        $scope.packageTypes = [
+        me.packageTypes = [
             { Id: "1", type: "Grant Acceptance Pacakge" },
             { Id: "2", type: "Exercise Acceptance Package" },
             { Id: "3", type: "Document Signature Pacakge" },
             { Id: "4", type: "Document Distribution Package" }
         ];
 
+        me.filesList = [];
 
-        $scope.sortableOptions = {
+        me.files = [];
+
+        me.deleteFile = function (file) {
+            var index = me.filesList.indexOf(file);
+            me.filesList.splice(index, 1);
+        }
+
+        me.sortableOptions = {
             update: function (e, ui) {
-                var logEntry = $scope.items.map(function (i) {
+                var logEntry = me.filesList.map(function (i) {
                     return i.name;
                 }).join(', ');
-                $scope.sortingLog.push('Update: ' + logEntry);
+                me.sortingLog.push('Update: ' + logEntry);
             },
             stop: function (e, ui) {
                 // this callback has the changed model
-                var logEntry = $scope.items.map(function (i) {
+                var logEntry = me.filesList.map(function (i) {
                     return i.name;
                 }).join(', ');
-                $scope.sortingLog.push('Stop: ' + logEntry);
+                me.sortingLog.push('Stop: ' + logEntry);
             }
         };
+
+        $scope.$on('filesLoaded', function (event, values) {
+            for (var i = 0; i < values.length; i++) {
+                me.newFile = angular.copy(values[i]);
+                me.filesList.push(me.newFile);
+            }
+            $scope.$apply();
+        });
 
 
     }
