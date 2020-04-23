@@ -552,14 +552,6 @@
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditRecords.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.svc.auditService.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.svc.auditGateway.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.ctrl.reportBuilder.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.module.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.routes.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.svc.reportBuilderGateway.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.svc.reportBuilderService.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.editColumns.html" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.selectColumns.html" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.selectSource.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.columns.dir.js" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.columns.tmpl.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.editor.ctrl.js" />
