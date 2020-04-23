@@ -2780,7 +2780,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.js" />
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
     <Content Include="Areas\Reports\Views\Shared\_AuditHistoryLayout.cshtml" />
-    <Content Include="Areas\Reports\Views\ReportBuilder\legacy\BatchReportDetail.cshtml" />
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
     <Content Include="Content\Styles\_wizard.scss" />
     <Content Include="Content\Styles\_report-builder.scss" />
@@ -2857,8 +2856,6 @@
     <Content Include="Areas\Reports\Views\Reports\Index.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\Favorites.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\Recents.cshtml" />
-    <Content Include="Areas\Reports\Views\ReportBuilder\legacy\Console.cshtml" />
-    <Content Include="Areas\Reports\Views\ReportBuilder\legacy\Index.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\InteractiveReportV1.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\LauncherV1.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\LaunchReportV1.cshtml" />
