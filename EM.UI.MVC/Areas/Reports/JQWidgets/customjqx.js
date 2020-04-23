@@ -2723,38 +2723,29 @@ var subModuleG = (function (jqxGrid, window) {
     }
     function checkformatcondition(condition, columntype, value1, value2, value, gettopbottomvalues) {
         var chkcondition = false;
-        if (condition == "In" && condition == "Not In") {
-            if (columntype == "date") {
-                if (value != "")
-                    value = new Date(value);
-                if (value1 != "")
-                    value1 = new Date(value1);
-                if (value2 != "")
-                    value2 = new Date(value2);
-            }
-            if (columntype == "number") {
-                //value = parseInt(value);
-                //value1 = parseInt(value1);
-                //value2 = parseInt(value2);
-                if (value != "")
-                    value = parseInt(value);
-                if (value1 != "")
-                    value1 = parseInt(value1); //new Date(value1);
-                if (value2 != "")
-                    value2 = parseInt(value2);
-            }
-            if (columntype == "float") {
-                //value = parseFloat(value);
-                //value1 = parseFloat(value1);
-                //value2 = parseFloat(value2);
-
-                if (value != "")
-                    value = parseFloat(value);
-                if (value1 != "")
-                    value1 = parseFloat(value1); //new Date(value1);
-                if (value2 != "")
-                    value2 = parseFloat(value2);
-            }
+        if (columntype == "date") {
+            if (value != "")
+                value = new Date(value);
+            if (value1 != "")
+                value1 = new Date(value1);
+            if (value2 != "")
+                value2 = new Date(value2);
+        }
+        if (columntype == "number") {
+            if (value != "")
+                value = parseInt(value);
+            if (value1 != "")
+                value1 = parseInt(value1);
+            if (value2 != "")
+                value2 = parseInt(value2);
+        }
+        if (columntype == "float") {
+            if (value != "")
+                value = parseFloat(value);
+            if (value1 != "")
+                value1 = parseFloat(value1); //new Date(value1);
+            if (value2 != "")
+                value2 = parseFloat(value2);
         }
         switch (condition) {
             case 'equal':
