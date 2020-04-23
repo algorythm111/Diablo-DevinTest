@@ -353,7 +353,7 @@
 		            controlType: function () {
 		                return 'dropdown';
 		            },
-		            forceReadOnly: false,
+		            forceReadOnly: true,
 		            hireDate: function () {
 		                return null;
 		            }
