@@ -28,13 +28,24 @@
 
         me.getParticipants = function (filter) {
             let filters = {
-                participantId: filter,
-                participantName: filter
+                displayName: [filter],
+                equityHolderCode: [filter]
             };
             return gatewaySvc
                 .createResourceWithParams("/em/api/company/participants", { filters: filters })
                 .query()
                 .$promise;
-        }
+        };
+
+        me.getParticipantTitle = function (partId) {
+            var getParticipantResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id', { id: partId, asOfDate: new Date() }, false);
+            return getParticipantResource.query().$promise;
+        };
+
+        me.getCompany = function (companyId) {
+            return gatewaySvc.createResourceWithParams("/em/api/company/" + companyId)
+                .query()
+                .$promise;
+        };
     }
 })();

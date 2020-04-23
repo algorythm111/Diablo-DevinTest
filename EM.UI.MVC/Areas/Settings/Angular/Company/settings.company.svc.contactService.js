@@ -19,5 +19,13 @@
         me.getParticipants = function (filter) {
             return me.gatewaySvc.getParticipants(filter);
         };
+
+        me.getParticipantTitle = function (partId) {
+            return me.gatewaySvc.getParticipantTitle(partId);
+        };
+
+        me.getCompany = function (companyId) {
+            return me.gatewaySvc.getCompany(companyId);
+        }
     }
 })();

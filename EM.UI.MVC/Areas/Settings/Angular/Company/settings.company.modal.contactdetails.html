@@ -8,23 +8,25 @@
         <modal-alert class="borderless"></modal-alert>
     </div>
 </div>
-<div id="contactDetailsModalBody" class="modal-body" ng-form="contactForm">
+
+<div id="contactDetailsLoadingDiv" class="modal-body" ng-hide="!ctrl.loading">
+    Loading...
+</div>
+
+<div id="contactDetailsModalBody" class="modal-body" ng-form="contactForm" ng-hide="ctrl.loading">
     <!--Row 1-->
     <div class="row">
         <div class="col-sm-6">
             <div class="form form-group">
                 <label class="control-label" for="contactDetailsParticipantSearch">Participant</label>
-                <ui-select id="contactDetailsSelect" ng-model="ctrl.contact.participantId">
-                    <ui-select-match id="contactDetailsSelectText" placeholder="Search by name or participant id">
-                    </ui-select-match>
-                    <ui-select-choices repeat="p in ctrl.participants">
-                        <span ng-bind="::p.displayName"></span>
-                    </ui-select-choices>
-                </ui-select>
-                <!--<input type="text" class="form-control input-sm"
-                       id="contactDetailsParticipantSearch"
-                       name="contactDetailsParticipantSearch"
-                       placeholder="Search By Name or Participant Id" />-->
+                <multiselect class="multiselect" ng-model="ctrl.selectedParticipant"
+                             options="part.id as part.dropdownDisplay for part in ctrl.participants"
+                             header="-- Search For Participant --"
+                             multiple="false"
+                             complex-models="true"
+                             enable-filter="true"
+                             filter-placeholder="Participant"
+                             onItemSelect="onItemSelect"></multiselect>
             </div>
         </div>
         <div class="col-sm-6">
@@ -34,7 +36,7 @@
                        id="contactDetailsParticipantId"
                        name="contactDetailsParticipantId"
                        readonly
-                       ng-model="ctrl.contact.participantId" />
+                       ng-model="ctrl.selectedParticipant.equityHolderCode" />
             </div>
         </div>
     </div>
@@ -46,7 +48,8 @@
                 <input type="text" class="form-control input-sm"
                        id="contactDetailsFirstName"
                        name="contactDetailsFirstName"
-                       ng-model="ctrl.contact.firstName" />
+                       ng-model="ctrl.contact.firstName"
+                       ng-disabled="ctrl.selectedParticipant" />
             </div>
         </div>
         <div class="col-sm-6">
@@ -55,7 +58,8 @@
                 <input type="text" class="form-control input-sm"
                        id="contactDetailsLastName"
                        name="contactDetailsLastName"
-                       ng-model="ctrl.contact.lastName" />
+                       ng-model="ctrl.contact.lastName"
+                       ng-disabled="ctrl.selectedParticipant" />
             </div>
         </div>
     </div>
@@ -67,7 +71,8 @@
                 <input type="text" class="form-control input-sm"
                        id="contactDetailsCompany"
                        name="contactDetailsCompany"
-                       ng-model="ctrl.contact.company" />
+                       ng-model="ctrl.contact.company"
+                       ng-disabled="ctrl.selectedParticipant" />
             </div>
         </div>
         <div class="col-sm-6">
@@ -77,7 +82,8 @@
                         id="contactDetailsTitle"
                         name="contactDetailsTitle"
                         ng-options="title as title.name for title in ctrl.titles track by title.id"
-                        ng-model="ctrl.contact.title"></select>
+                        ng-model="ctrl.contact.title"
+                        ng-disabled="ctrl.selectedParticipant"></select>
             </div>
         </div>
     </div>
@@ -89,7 +95,10 @@
                 <input type="text" class="form-control input-sm"
                        id="contactDetailsEmail"
                        name="contactDetailsEmail"
-                       ng-model="ctrl.contact.email" />
+                       ng-model="ctrl.contact.email"
+                       ng-disabled="ctrl.selectedParticipant" />
+                <a ng-hide="ctrl.contact.email || !ctrl.selectedParticipant"
+                   href="/em/Administration/Participants/Detail/{{ctrl.selectedParticipant.id}}#/Contact">Email is required for company contact. Click here to navigate to participant details.</a>
             </div>
         </div>
         <div class="col-sm-6">
@@ -98,7 +107,8 @@
                 <input type="text" class="form-control input-sm"
                        id="contactDetailsPhone"
                        name="contactDetailsPhone"
-                       ng-model="ctrl.contact.phone" />
+                       ng-model="ctrl.contact.phone"
+                       ng-disabled="ctrl.selectedParticipant" />
             </div>
         </div>
     </div>

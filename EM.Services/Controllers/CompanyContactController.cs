@@ -74,6 +74,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
         public HttpResponseMessage GetParticipants(string filters)
         {
+            var filterDictionary = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
             Tuple<int, List<BusinessLogic.Equityholders.EquityHolder>> parts = _equityHolderRepository.GetEquityholdersWithSprocNew(SessionVars.CompanyID, int.MaxValue, 1, DateTime.Now, filters: new Dictionary<string, List<string>>());
             var dtos = Mapper.Map<List<EquityHolderDTO>>(parts.Item2);
 
