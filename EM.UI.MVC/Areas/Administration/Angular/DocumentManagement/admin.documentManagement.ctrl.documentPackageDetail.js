@@ -59,6 +59,7 @@
         me.saveChanges = function () {
             me.package.files = angular.copy(me.filesList);
             console.log(me.package);
+            docMgmtSvc.uploadDocument(0, me.package);
         }
 
         me.cancelChanges = function () {

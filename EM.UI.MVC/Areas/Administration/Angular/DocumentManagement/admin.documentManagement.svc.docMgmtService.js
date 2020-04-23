@@ -9,6 +9,12 @@
 
         me.gateway = docMgmtGatewaySvc;
 
+        me.uploadDocument = function (documentId, document) {
+            var postPromise = docMgmtGatewaySvc.uploadDocument(documentId, document);
+            return postPromise;
+        }
+
+
       
     };
 
