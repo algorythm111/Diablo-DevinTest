@@ -289,7 +289,7 @@ namespace EM.Entities.Repositories
                     join trntype in context.EMS_TRANSACTION_TYPES on trn.TRANSACTIONTYPECODE equals trntype.TRANSACTIONTYPECODE
                     join m in methods on new { A = trn.AWARDTYPECODE, B = trn.TRANSACTIONTYPECODE } equals new { A = m.RESTRICTEDSTOCKTYPECODE, B = m.TRANSACTIONTYPECODE } into mm
                     from method in mm.DefaultIfEmpty()
-                    where new [] { "A", "P", "U", "PSS", "PSU", "CRSU", "CPSU" }.Contains(trn.AWARDTYPECODE)
+                    where new [] { "A", "P", "U", "PSS", "PSU", "CRSU", "CPSU", "PIU" }.Contains(trn.AWARDTYPECODE)
                     select new
                     {
                         AwardCode = trn.AWARDTYPECODE,
