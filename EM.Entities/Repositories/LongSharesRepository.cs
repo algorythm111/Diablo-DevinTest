@@ -57,6 +57,7 @@ namespace EM.Entities.Repositories
         private readonly IESPPDispositionsRepository _esppDDRepo;
         private readonly IAwardRepository _awardRepo;
         private readonly INotificationRepository _notificationRepository;
+        private readonly IPartnerAPIClientFactory _partnerApiFactory;
 
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
@@ -78,7 +79,8 @@ namespace EM.Entities.Repositories
             IOrderRepository orderRepository, ILongSharesLotUpdateManagerFactory lsUpdFac,
             IESPPDispositionsRepository esppDDRepo, IAwardRepository awardRepo,
             ESPPEnumTranslator esppTrans,
-            INotificationRepository notificationRepository) : base(databaseContext)
+            INotificationRepository notificationRepository,
+            IPartnerAPIClientFactory partnerApiFactory) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -96,6 +98,7 @@ namespace EM.Entities.Repositories
             _awardRepo = awardRepo;
             _esppEnumTranslator = esppTrans;
             _notificationRepository = notificationRepository;
+            _partnerApiFactory = partnerApiFactory;
         }
 
         /// <summary>
@@ -826,7 +829,7 @@ namespace EM.Entities.Repositories
                         if (partnerDictionary != null)
                         {
                             // Create an instance of the PatnerAPIClient
-                            var partnerApiClient = new PartnerAPIClient(partnerDictionary);
+                            var partnerApiClient = _partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
 
                             // Get all partner issuer
                             var issuers = context.PARTINT_ISSUERS.Where(i => i.PARTNERID == p.partnerId).ToList();
@@ -1147,13 +1150,13 @@ namespace EM.Entities.Repositories
             var updEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.UpdateLot);
 
             // Get Partner Info
-            PartnerAPIClient partnerAPIClient = null;
+            IPartnerAPIClient partnerAPIClient = null;
             var partner = GetPartner(companyId);
             if (partner != null)
             {
                 var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partner.PARTNERID.ToInt());
                 partnerAPIClient = partnerDictionary != null ?
-                    new PartnerAPIClient(partnerDictionary) :
+                    _partnerApiFactory.GetPartnerAPIClient(partnerDictionary) :
                     null;
             }
 
@@ -1835,7 +1838,7 @@ namespace EM.Entities.Repositories
             var accountNumber = GetAccountNumberAndAdvisorId(brokerId, equityHolderId).AccountNumber;
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
-            var client = new PartnerAPIClient(partnerDictionary);
+            var client = _partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
             var totalCost = GetTotalFeesForExercise(companyId, equityHolderId, exerciseIds);
 
             if (totalCost == null)
@@ -1930,7 +1933,7 @@ namespace EM.Entities.Repositories
             foreach (var partnerId in partnerIssuers.Select(p => p.Key).ToList())
             {
                 var partnerDictionary = GetPartnerDictionary(partnerId.ToInt());
-                var partnerAPIClient = partnerDictionary != null ? new PartnerAPIClient(partnerDictionary) : null;
+                var partnerAPIClient = partnerDictionary != null ? _partnerApiFactory.GetPartnerAPIClient(partnerDictionary) : null;
                 int maxRetries = partnerAPIClient != null ? partnerAPIClient.GetMaxApiRetries() : PartnerAPIClient.DEFAULT_MAX_RETRIES;
 
                 if (partnerIssuers.TryGetValue(partnerId, out List<decimal> partnerCompanyIds))
@@ -2006,7 +2009,7 @@ namespace EM.Entities.Repositories
             return new AddLotRequests { lots = partnerQueuedItems };
         }
         
-        public virtual bool SendAddLotRequests(PartnerAPIClient partnerApiClient, AddLotRequests addLotRequests)
+        public virtual bool SendAddLotRequests(IPartnerAPIClient partnerApiClient, AddLotRequests addLotRequests)
         {
             if (!addLotRequests.lots.Any() || partnerApiClient == null)
             {
@@ -2182,7 +2185,7 @@ namespace EM.Entities.Repositories
         {
             var partnerId = Convert.ToInt32(GetPartner(companyId).PARTNERID);
             var partnerDictionary = _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
-            var client = new PartnerAPIClient(partnerDictionary);
+            var client = _partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
 
             BalanceAndPositions response = null;
 
@@ -2209,7 +2212,7 @@ namespace EM.Entities.Repositories
             }
 
             // Get Partner Info
-            PartnerAPIClient partnerAPIClient = null;
+            IPartnerAPIClient partnerAPIClient = null;
             var partner = GetPartner(companyId);
             if (partner == null)
             {
@@ -2223,7 +2226,7 @@ namespace EM.Entities.Repositories
                 Log.Warn($"Failed to get TDA quote for companyid ${companyId}. TDA partner misconfiguration");
                 return (0, ticker);
             }
-            partnerAPIClient = new PartnerAPIClient(partnerDictionary);
+            partnerAPIClient = _partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
 
             // get user account
             int companyBrokerId = brokerId.GetValueOrDefault(GetBrokerId(companyId));
@@ -2544,7 +2547,7 @@ namespace EM.Entities.Repositories
             return exerciseFundingAmount;
         }
 
-        private void ProcessQueuedSharesDepositItems(PartnerAPIClient partnerApiClient, int companyId, List<EMS_LONG_SHARES_EVENT_LOG> entities)
+        private void ProcessQueuedSharesDepositItems(IPartnerAPIClient partnerApiClient, int companyId, List<EMS_LONG_SHARES_EVENT_LOG> entities)
         {
             var depositRequests = new List<DepositRequest>();
             int maxRetries = partnerApiClient.GetMaxApiRetries();
@@ -2892,7 +2895,7 @@ namespace EM.Entities.Repositories
             return exp;
         }
 
-        private void ProcessQueuedRSSaleItems(PartnerAPIClient partnerApiClient, int companyId)
+        private void ProcessQueuedRSSaleItems(IPartnerAPIClient partnerApiClient, int companyId)
         {
             var rsReleaseRequests = new List<RSReleaseRequest>();
             var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
@@ -2942,7 +2945,7 @@ namespace EM.Entities.Repositories
             SendRSSaleRequests(partnerApiClient, rsSaleRequests);
         }
 
-        private void SendRSSaleRequests(PartnerAPIClient partnerApiClient, RSSaleRequests rsSaleRequests)
+        private void SendRSSaleRequests(IPartnerAPIClient partnerApiClient, RSSaleRequests rsSaleRequests)
         {
             if (rsSaleRequests == null || !rsSaleRequests.releases.Any())
             {
@@ -3219,12 +3222,12 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        private async Task<bool> SendUpdateLotsRequestAsync(PartnerAPIClient partnerApiClient, UpdateLotsRequests updLotsRequests)
+        private async Task<bool> SendUpdateLotsRequestAsync(IPartnerAPIClient partnerApiClient, UpdateLotsRequests updLotsRequests)
         {
             return await partnerApiClient.SendUpdateLotsRequestAsync(updLotsRequests);
         }
 
-        private async Task<bool> SendAddLotRequestAsync(PartnerAPIClient partnerApiClient, AddLotRequests addLotRequests)
+        private async Task<bool> SendAddLotRequestAsync(IPartnerAPIClient partnerApiClient, AddLotRequests addLotRequests)
         {
             return await partnerApiClient.SendAddLotsRequestAsync(addLotRequests);
         }
@@ -3253,7 +3256,7 @@ namespace EM.Entities.Repositories
             return depositReq;
         }
 
-        private void SendSharesDepositRequests(PartnerAPIClient partnerApiClient, int companyId, List<DepositRequest> depositRequests)
+        private void SendSharesDepositRequests(IPartnerAPIClient partnerApiClient, int companyId, List<DepositRequest> depositRequests)
         {
             if (depositRequests == null || !depositRequests.Any())
             {
@@ -3360,7 +3363,7 @@ namespace EM.Entities.Repositories
             context.EMS_LONG_SHARES_EVENT_ERRORS.Add(lseventerror);
         }
 
-        private void SendUpdateLotRequestsCompleteSaleAndLogResponse(PartnerAPIClient partnerApiClient, List<UpdateLotDetails> updateLots)
+        private void SendUpdateLotRequestsCompleteSaleAndLogResponse(IPartnerAPIClient partnerApiClient, List<UpdateLotDetails> updateLots)
         {
             var updateLotRequests = new UpdateLotsRequests
             {

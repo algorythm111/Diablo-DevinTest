@@ -503,7 +503,8 @@ namespace EM.Tests.RepositoryTests
             IBrokerRepository brokerRepository = null,
             IAwardRepository awardRepository = null,
             IESPPDispositionsRepository esppDispRepsitory = null,
-            IFeatureRepository featureRepo = null)
+            IFeatureRepository featureRepo = null,
+            IPartnerAPIClientFactory partnerAPIClientFactory = null)
         {
             /*
              * IOracleContext databaseContext,
@@ -525,7 +526,7 @@ namespace EM.Tests.RepositoryTests
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, null, featureRepo, null, new LongSharesEnumTranslator(),
                 new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), null, orderRepository, lsUpdFac,
-                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null);
+                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory);
             return uut;
         }
 
@@ -536,7 +537,8 @@ namespace EM.Tests.RepositoryTests
             IBrokerRepository brokerRepository = null,
             IAwardRepository awardRepository = null,
             IESPPDispositionsRepository esppDispRepsitory = null,
-            IFeatureRepository featureRepo = null)
+            IFeatureRepository featureRepo = null,
+            IPartnerAPIClientFactory partnerAPIClientFactory = null)
         {
             /*
              * IOracleContext databaseContext,
@@ -558,7 +560,7 @@ namespace EM.Tests.RepositoryTests
             var uut = Substitute.ForPartsOf<LongSharesRepository>(
                 dbCtx, brokerRepository, null, featureRepo, null, new LongSharesEnumTranslator(),
                 new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), null, orderRepository, lsUpdFac,
-                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null);
+                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory);
             return uut;
         }
 
@@ -853,10 +855,7 @@ namespace EM.Tests.RepositoryTests
                 }
             };
 
-            var hasPartnerCompanyIds = partnerIssuers.TryGetValue(partnerId, out List<decimal> partnerCompanyIds);
-            var partnerAPIClient = new PartnerAPIClient(partnerDictionary);
-            decimal[] lotIds = new decimal[] { 1000064, 1000065, 1000066 };
-
+            var _ = partnerIssuers.TryGetValue(partnerId, out List<decimal> partnerCompanyIds);
             var dbCtx = Substitute.For<IOracleContext>();
             var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
             uut.GetQueuedImportedLots().Returns(queuedImportLots);

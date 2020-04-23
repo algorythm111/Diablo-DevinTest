@@ -22,7 +22,6 @@ namespace EM.BusinessLogic.DomainServices
     public class PartnerAPIClient : IPartnerAPIClient
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-        private static readonly HttpClient httpClient = new HttpClient();
         private static readonly ConcurrentDictionary<string, TokenData> tokenCache = new ConcurrentDictionary<string, TokenData>();
 
         public const int DEFAULT_MAX_RETRIES = 3;
@@ -32,11 +31,13 @@ namespace EM.BusinessLogic.DomainServices
         private const string KeyExpiresIn = "expires_in";
         private const string BearerTokenPollyCtxKey = "bearer_token";
 
+        private readonly HttpClient _httpClient;
         private Dictionary<string, string> _partnerDictionary { get; set; }
         private string _baseUrl { get; set; }
 
-        public PartnerAPIClient(Dictionary<string, string> partnerDictionary)
+        public PartnerAPIClient(HttpClient httpClient, Dictionary<string, string> partnerDictionary)
         {
+            _httpClient = httpClient;
             _partnerDictionary = partnerDictionary;
             _baseUrl = GetPartnerDictionaryKeyValue("LS_BaseURL");
         }
@@ -64,12 +65,13 @@ namespace EM.BusinessLogic.DomainServices
                 throw new ArgumentException("Ticker symbol is requried", nameof(tickerSymbol));
             }
 
+            string urlTemplate = GetPartnerDictionaryKeyValue(BalanceAndPositionsApiUrlKey);
             var uriBuilder = new UriBuilder(_baseUrl)
             {
-                Path = string.Format(GetPartnerDictionaryKeyValue(BalanceAndPositionsApiUrlKey), accountNumber),
+                Path = string.Format(urlTemplate, accountNumber),
                 Query = $"tickerSymbol={tickerSymbol}"
             };
-            using (var response = await SendHttpMessage(HttpMethod.Get, uriBuilder.ToString(), cancellationToken).ConfigureAwait(false))
+            using (var response = await SendHttpMessage(HttpMethod.Get, uriBuilder.ToString(), urlTemplate, cancellationToken).ConfigureAwait(false))
             {
                 response.EnsureSuccessStatusCode();
                 return await ReadResponseStreamAsync<BalanceAndPositions>(response).ConfigureAwait(false);
@@ -85,7 +87,7 @@ namespace EM.BusinessLogic.DomainServices
             var sharesDepositUrl = GetPartnerDictionaryKeyValue("LS_SharesDepositUrl");
             string url = $"{_baseUrl}{sharesDepositUrl}";
             string serialized = JsonConvert.SerializeObject(sharesDepositRequests);
-            using (var response = await SendHttpMessage(HttpMethod.Post, url, default, serialized).ConfigureAwait(false))
+            using (var response = await SendHttpMessage(HttpMethod.Post, url, sharesDepositUrl, default, serialized).ConfigureAwait(false))
             {
                 response.EnsureSuccessStatusCode();
                 return await ReadResponseStreamAsync<List<DepositResponse>>(response).ConfigureAwait(false);
@@ -101,7 +103,7 @@ namespace EM.BusinessLogic.DomainServices
             var rsSaleRequestsUrl = GetPartnerDictionaryKeyValue("LS_RSSaleRequestUrl");
             string url = $"{_baseUrl}{rsSaleRequestsUrl}";
             string serialized = JsonConvert.SerializeObject(rsSaleRequests);
-            using (var response = await SendHttpMessage(HttpMethod.Post, url, default, serialized).ConfigureAwait(false))
+            using (var response = await SendHttpMessage(HttpMethod.Post, url, rsSaleRequestsUrl, default, serialized).ConfigureAwait(false))
             {
                 response.EnsureSuccessStatusCode();
                 return await ReadResponseStreamAsync<List<RSSaleResponse>>(response).ConfigureAwait(false);
@@ -117,7 +119,7 @@ namespace EM.BusinessLogic.DomainServices
             var updateLotsRequestUrl = GetPartnerDictionaryKeyValue("LS_UpdateLotsUrl");
             string url = $"{_baseUrl}{updateLotsRequestUrl}";
             string serialized = JsonConvert.SerializeObject(updLotsRequests);
-            using (var response = await SendHttpMessage(new HttpMethod("PATCH"), url, default, serialized).ConfigureAwait(false))
+            using (var response = await SendHttpMessage(new HttpMethod("PATCH"), url, updateLotsRequestUrl, default, serialized).ConfigureAwait(false))
             {
                 return response.IsSuccessStatusCode;
             }
@@ -128,7 +130,7 @@ namespace EM.BusinessLogic.DomainServices
             var addLotRequestUrl = GetPartnerDictionaryKeyValue("LS_UpdateLotsUrl");
             string url = $"{_baseUrl}{addLotRequestUrl}";
             string serialized = JsonConvert.SerializeObject(addLotRequests);
-            using (var response = await SendHttpMessage(HttpMethod.Post, url, default, serialized).ConfigureAwait(false))
+            using (var response = await SendHttpMessage(HttpMethod.Post, url, addLotRequestUrl, default, serialized).ConfigureAwait(false))
             {
                 return response.IsSuccessStatusCode;
             }
@@ -148,7 +150,7 @@ namespace EM.BusinessLogic.DomainServices
             string tickersUrlQry = string.Join(",", tickers);
             string quotesRequestUrl = GetPartnerDictionaryKeyValue("LS_Quotes");
             string url = $"{_baseUrl}{quotesRequestUrl}?symbol={tickersUrlQry}&fields=all&source=sps&userid={accountNumber}";
-            using (var response = await SendHttpMessage(HttpMethod.Get, url, default).ConfigureAwait(false))
+            using (var response = await SendHttpMessage(HttpMethod.Get, url, quotesRequestUrl, default).ConfigureAwait(false))
             {
                 response.EnsureSuccessStatusCode();
                 // response is a lookup json with a lot of unnecessary properties
@@ -196,6 +198,7 @@ namespace EM.BusinessLogic.DomainServices
         /// </summary>
         /// <param name="method"></param>
         /// <param name="url"></param>
+        /// <param name="requestId"></param>
         /// <param name="requestBody"></param>
         /// <param name="contentType"></param>
         /// <param name="authHeader"></param>
@@ -204,11 +207,13 @@ namespace EM.BusinessLogic.DomainServices
         private async Task<HttpResponseMessage> SendHttpMessage(
             HttpMethod method,
             string url,
+            string requestId,
             CancellationToken cancelToken,
             string requestBody = null,
             string contentType = null,
             AuthenticationHeaderValue authHeader = null)
         {
+            string logHeader = $"Partner API {method.ToString()} {requestId}";
             // setup retry policies based on re-auth requirements
             bool generateAuthHeader = authHeader == null;
             var requestAuthCtx = new Context();
@@ -231,7 +236,9 @@ namespace EM.BusinessLogic.DomainServices
                         {
                             if (HttpStatusCode.Unauthorized == outcome.Result?.StatusCode)
                             {
+                                Log.Warn($"{logHeader} re-auth. {outcome.Result.ReasonPhrase}");
                                 var newTokenData = await GenerateNewBearerToken().ConfigureAwait(false);
+                                Log.Warn($"{logHeader} re-auth retrieved token: {!string.IsNullOrEmpty(newTokenData.Token)}");
                                 ctx[BearerTokenPollyCtxKey] = newTokenData.Token;
                             }
                         });
@@ -242,10 +249,15 @@ namespace EM.BusinessLogic.DomainServices
                     .HandleTransientHttpError()
                     .WaitAndRetryAsync(
                         retryCount: maxRetries,
-                        sleepDurationProvider: (i) => TimeSpan.FromSeconds(DEFAULT_RETRY_DELAY_SEC * i));
+                        sleepDurationProvider: (i) => TimeSpan.FromSeconds(DEFAULT_RETRY_DELAY_SEC * i),
+                        onRetry: (outcome, _, ctx) =>
+                        {
+                            Log.Warn($"{logHeader} retry. {outcome.Result?.StatusCode} {outcome.Result?.ReasonPhrase}");
+                        });
             }
 
             // execute request then capture results and unhandled exceptions
+            Log.Warn($"{logHeader} Starting request. Generate auth header: {generateAuthHeader}");
             var pollyResponse = await apiRetryPolicy
                 .ExecuteAndCaptureAsync(
                     action: async (ctx, cToken) =>
@@ -277,7 +289,7 @@ namespace EM.BusinessLogic.DomainServices
                             {
                                 request.Content = new StringContent(requestBody, Encoding.UTF8, contentType ?? "application/json");
                             }
-                            return await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken)
+                            return await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken)
                                 .ConfigureAwait(false);
                         }
                     },
@@ -291,13 +303,19 @@ namespace EM.BusinessLogic.DomainServices
             {
                 if (pollyResponse.FinalException != null)
                 {
-                    Log.Error($"Failed to send PartnerAPI message. Got exception:", pollyResponse.FinalException);
+                    Log.Error($"{logHeader} Failed to send message. Exception:", pollyResponse.FinalException);
                     throw pollyResponse.FinalException;
                 }
-                Log.Error($"Failed to send PartnerAPI message. Got status code: {pollyResponse.Result?.StatusCode}");
+                var statusCode = pollyResponse.Result?.StatusCode ??
+                    pollyResponse.FinalHandledResult?.StatusCode ??
+                    HttpStatusCode.InternalServerError;
+                var reason = pollyResponse.Result?.ReasonPhrase ??
+                    pollyResponse.FinalHandledResult?.ReasonPhrase ??
+                    "Unknown server error";
+                Log.Error($"{logHeader} Failed to send message. Got {statusCode} {reason}");
             }
 
-            return pollyResponse.Result;
+            return pollyResponse.Result ?? pollyResponse.FinalHandledResult;
         }
 
         /// <summary>
@@ -341,9 +359,10 @@ namespace EM.BusinessLogic.DomainServices
 
             using (HttpRequestMessage msg = new HttpRequestMessage(HttpMethod.Post, tokenUrl))
             {
-                var authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}")));
+                AuthenticationHeaderValue authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes($"{username}:{password}")));
                 var content = $"grant_type={grantType}";
-                using (var response = await SendHttpMessage(HttpMethod.Post, tokenUrl, default, content, contentType, authorization).ConfigureAwait(false))
+                using (var response = await SendHttpMessage(
+                    HttpMethod.Post, tokenUrl, tokenUrl, default, content, contentType, authorization).ConfigureAwait(false))
                 {
                     if (!response.IsSuccessStatusCode)
                     {

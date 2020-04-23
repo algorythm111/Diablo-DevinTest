@@ -18,6 +18,7 @@ using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.DataAccess;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Features;
+using System.Net.Http;
 
 namespace EM.Tests
 {
@@ -223,6 +224,10 @@ namespace EM.Tests
             container.Register<IFeatureService, FeatureService>();
             container.Register<IFeatureFilterRepository, FeatureFilterRepository>();
             container.Collection.Register<IFeature>(typeof(DocumentManagementFeature));
+            // Register Partner API client and factory
+            // Register Partner API client and factory
+            container.RegisterSingleton<HttpClient>();
+            container.Register<IPartnerAPIClient, PartnerAPIClient>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));
