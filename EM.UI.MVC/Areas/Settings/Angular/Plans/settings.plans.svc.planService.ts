@@ -66,7 +66,7 @@
             }
 
             // reference data
-            var terminationAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'PNQ', 'CRSU', 'CPSU'];
+            var terminationAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'PNQ', 'CRSU', 'CPSU', 'PIU'];
             var namingRuleAwardTypes = ['ISO', 'NQSO', 'PNQ', 'SSAR', 'CSAR'];
 
             // api calls
@@ -475,8 +475,8 @@
                 }
             }
 
-            function generateTermConfig(awardType) {
-                var termConfig = {
+            function generateTermConfig(awardType): IAwardTerminationConfigurationDTO {
+                var termConfig: IAwardTerminationConfigurationDTO = {
                     awardType: awardType,
                     terminationConfigurations: [
                         { terminationAction: "Forfeit", terminationExercisePeriod: "Days", terminationExercisePeriodUnits: 0, terminationType: "For Cause" },
@@ -487,6 +487,13 @@
                         { terminationAction: "Forfeit", terminationExercisePeriod: "Days", terminationExercisePeriodUnits: 0, terminationType: "Retirement" }
                     ]
                 }
+
+                // Don't include "Involuntary" for PIUs
+                if (awardType === "PIU") {
+                    termConfig.terminationConfigurations = termConfig.terminationConfigurations
+                        .filter(tc => tc.terminationType !== "Involuntary");
+                }
+
                 return termConfig;
             }
 
@@ -639,7 +646,7 @@
                     { awardType: "CPSU", dividendEquivalentType: "N/A", dividendEquivalentVestingMethod: "Entire Schedule" }
                 ];
 
-                let planTaxPaymentConfigs: ITaxPaymentConfigurationDTO[] =[
+                let planTaxPaymentConfigs: ITaxPaymentConfigurationDTO[] = [
                     { awardType: "RSA", taxEvent: "RSA, PSS, RSP 83(b) Election", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
                     { awardType: "PSS", taxEvent: "RSA, PSS, RSP 83(b) Election", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
                     { awardType: "CPSU", taxEvent: "CPSU - Normal Vesting w/ Payout", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },

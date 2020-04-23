@@ -12,6 +12,7 @@
             profitInterestForm: boolean;
         },
         planTaxPaymentConfigs: ITaxPaymentConfigurationDTO[];
+        planTerminationConfigs: IAwardTerminationConfigurationDTO[];
 
         // Functions
         loadDefaults: () => void;
@@ -119,8 +120,16 @@
         // TODO
     }
 
-    interface IAwardTerminationConfigurationDTO {
-        // TODO
+    export interface ITerminationConfigurationDTO {
+        terminationType: string;
+        terminationAction: string;
+        terminationExercisePeriod: string;
+        terminationExercisePeriodUnits: number;
+    }
+
+    export interface IAwardTerminationConfigurationDTO {
+        awardType: string;
+        terminationConfigurations: ITerminationConfigurationDTO[];
     }
 
     interface IExercisePaymentShareElectionConfigurationDTO {
@@ -241,5 +250,11 @@
     export enum PiuVestingType {
         TimeBased = "Time Based",
         PerformanceBased = "Performance Based"
+    }
+
+    export enum TerminationAction {
+        Forfeit = "Forfeit",
+        Accelerate = "Accelerate",
+        ContinueVest = "Continue Vest"
     }
 }
