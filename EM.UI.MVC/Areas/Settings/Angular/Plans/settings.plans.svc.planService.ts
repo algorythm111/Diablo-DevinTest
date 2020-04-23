@@ -639,7 +639,7 @@
                     { awardType: "CPSU", dividendEquivalentType: "N/A", dividendEquivalentVestingMethod: "Entire Schedule" }
                 ];
 
-                me.planTaxPaymentConfigs = [
+                let planTaxPaymentConfigs: ITaxPaymentConfigurationDTO[] =[
                     { awardType: "RSA", taxEvent: "RSA, PSS, RSP 83(b) Election", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
                     { awardType: "PSS", taxEvent: "RSA, PSS, RSP 83(b) Election", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
                     { awardType: "CPSU", taxEvent: "CPSU - Normal Vesting w/ Payout", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
@@ -655,8 +655,14 @@
                     { awardType: "RSU", taxEvent: "Deferred Release", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
                     { awardType: "RSU", taxEvent: "RSU/ DSU -  Retirement Eligibility Date", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
                     { awardType: "RSU", taxEvent: "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
-                    { awardType: "RSU", taxEvent: "RSU/ DSU - Vest w/Release after Retirement Eligibility Date", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false }
+                    { awardType: "RSU", taxEvent: "RSU/ DSU - Vest w/Release after Retirement Eligibility Date", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
+                    { awardType: "PIU", taxEvent: "Performance Based - Cash Payout", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
+                    { awardType: "PIU", taxEvent: "Performance Based - Stock Payout", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
+                    { awardType: "PIU", taxEvent: "Time Based - Cash Payout", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false },
+                    { awardType: "PIU", taxEvent: "Time Based - Stock Payout", openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false }
                 ];
+
+                me.planTaxPaymentConfigs = planTaxPaymentConfigs;
 
                 me.planExercisePaymentShareElections = [
                     { awardType: "ISO", allowedGrantPaymentMethods: [], allowedTaxPaymentMethods: [], allowedShareElectionMethods: [] },

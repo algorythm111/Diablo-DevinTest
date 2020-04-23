@@ -6,7 +6,7 @@ namespace EM.BusinessLogic.Awards
     public interface IProfitInterest: IRestrictedAward
     {
         decimal GrantPrice { get; set; }
-        PiuVestingType VestingType { get; }
-        PiuDistributionMethod DistributionMethod { get; set; }
+        PiuVestingType PiuVestingType { get; }
+        PiuDistributionMethod PiuDistributionMethod { get; set; }
     }
 }

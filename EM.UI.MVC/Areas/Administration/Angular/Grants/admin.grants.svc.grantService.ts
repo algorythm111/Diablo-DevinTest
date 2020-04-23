@@ -54,7 +54,7 @@
             vm.awardOptions.isoddSources = [
                 "At Exercise (SDS)", "At Exercise (WHTC)", "At Exercise (SDS/WHTC)", "Sale", "Gift", "Other"
             ];
-            vm.awardOptions.piuVestingTypes = ["Time", "Performance"];
+            vm.awardOptions.piuVestingTypes = ["Time Based", "Performance Based"];
 
             vm.schedule = {};
             vm.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
@@ -685,7 +685,7 @@
                 vm.grant.validationMessage = "";
                 vm.grant.originalSharesGranted = 0;
                 vm.grant.originalSharesAwarded = 0;
-                vm.grant.piuVestingType = "Time";
+                vm.grant.piuVestingType = "Time Based";
             }
 
             function setAwardType(awardType) {
@@ -797,6 +797,11 @@
                 return createPromise;
             }
 
+            vm.createPIU = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+                var createPromise = grantGateway.createPIU(newGrantDTO, isValidateOnly, isCancelReplace);
+                return createPromise;
+            }
+
             // create new performance awards
             vm.createCPSUB = function(newGrantDTO, isValidateOnly, isCancelReplace) {
                 var createPromise = grantGateway.createCPSUB(newGrantDTO, isValidateOnly, isCancelReplace);
@@ -825,6 +830,11 @@
 
             vm.createPSUM = function(newGrantDTO, isValidateOnly, isCancelReplace) {
                 var createPromise = grantGateway.createPSUM(newGrantDTO, isValidateOnly, isCancelReplace);
+                return createPromise;
+            }
+
+            vm.createPPIU = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+                var createPromise = grantGateway.createPPIU(newGrantDTO, isValidateOnly, isCancelReplace);
                 return createPromise;
             }
 

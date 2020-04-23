@@ -16,8 +16,8 @@ namespace EM.Services.Mappings.FromDTO.Awards
         protected override void Configure()
         {
             Mapper.CreateMap<ProfitInterestDTO, ProfitInterest>()
-                .ForMember(dest => dest.VestingType, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuVestingMethod(x.VestingType)))
-                .ForMember(dest => dest.DistributionMethod, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuDistributionMethod(x.DistributionMethod)))
+                .ForMember(dest => dest.PiuVestingType, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuVestingMethod(x.PiuVestingType)))
+                .ForMember(dest => dest.PiuDistributionMethod, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuDistributionMethod(x.PiuDistributionMethod)))
                 .IncludeBase<RestrictedAwardDTO, RestrictedAward>();
         }
     }

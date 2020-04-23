@@ -84,8 +84,8 @@ namespace EM.BusinessLogic.Awards
         public decimal? SharesWithheldForTaxes { get; set; }
         public decimal? FinalPerformanceFactor { get; set; }
         public decimal? SharesVested { get; set; }
-
         public decimal? OriginalSharesGranted { get; set; }
+        public string PiuVestingType { get; set; }
 
         public AwardAndOption()
         {

@@ -219,7 +219,7 @@ namespace EM.Entities.Awards
         [StringLength(1)]
         public string PIUDISTRIBUTIONMETHOD { get; set; } // C = Cash, S = Stock
         
-        public decimal GRANTPRICE { get; set; }
+        public decimal? GRANTPRICE { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

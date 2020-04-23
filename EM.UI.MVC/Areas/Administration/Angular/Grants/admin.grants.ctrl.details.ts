@@ -39,7 +39,9 @@
                         .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId, me.grantService.grant.awardType);
                     marketPricePromise.then(function (result) {
                         me.grantService.grant.marketPriceAtAward = result.value;
-                        me.grantService.grant.grantPrice = result.value;
+                        if (me.grantService.grant.awardType !== "PIU") {
+                            me.grantService.grant.grantPrice = result.value;
+                        }
                     });
                 marketPricePromise.finally(function () {
                     me.loadingMarketPrice = false;
