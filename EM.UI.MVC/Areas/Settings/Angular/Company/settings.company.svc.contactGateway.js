@@ -19,9 +19,16 @@
                 .$promise;
         };
 
+        me.getJobTitles = function () {
+            return gatewaySvc
+                .createResourceWithParams("/em/api/lookup/category/7")
+                .query()
+                .$promise;
+        };
+
         me.getDistributionGroups = function () {
             return gatewaySvc
-                .createResourceWithParams("/em/api/company/distributionGroups")
+                .createResourceWithParams("/em/api/lookup/category/36")
                 .query()
                 .$promise;
         };

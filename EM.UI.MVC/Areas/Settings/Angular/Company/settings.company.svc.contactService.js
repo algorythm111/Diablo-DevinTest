@@ -12,6 +12,10 @@
             return me.gatewaySvc.getContacts(pageSize, pageNum, filters, sort);
         };
 
+        me.getJobTitles = function () {
+            return me.gatewaySvc.getJobTitles();
+        };
+
         me.getDistributionGroups = function () {
             return me.gatewaySvc.getDistributionGroups();
         };
@@ -26,6 +30,6 @@
 
         me.getCompany = function (companyId) {
             return me.gatewaySvc.getCompany(companyId);
-        }
+        };
     }
 })();

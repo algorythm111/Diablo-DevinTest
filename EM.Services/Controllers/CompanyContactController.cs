@@ -52,19 +52,6 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Get list of values for distribution group lookup
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("distributionGroups")]
-        [ResponseType(typeof(List<LookupValueDomain>))]
-        public HttpResponseMessage GetDistributionGroups()
-        {
-            LookupCategoryDomain categoryDomain = _lookupRepository.GetLookupCategoriesByLookupId((int)LookupCategory.DistributionGroup, SessionVars.CompanyID);
-            return Request.CreateResponseMessage(categoryDomain.LookupValues);
-        }
-
-        /// <summary>
         /// List of participants filtered by username or participant id
         /// </summary>
         /// <param name="filters"></param>

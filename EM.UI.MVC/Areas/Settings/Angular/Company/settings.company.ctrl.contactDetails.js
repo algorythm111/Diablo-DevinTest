@@ -8,52 +8,12 @@
         var me = this;
         me.$scope = $scope;
         me.$uibModalInstance = $uibModalInstance;
-        me.contact = angular.copy(contact);
-        me.participants = [];
-        me.selectedParticipant = null;
+
         me.loading = true;
-
-        contactService.getParticipants(null)
-            .then(function (result) {
-                me.participants = result.data;
-                me.participants.forEach(function (p) {
-                    if (p.id === me.contact.participantId) {
-                        me.selectedParticipant = p;
-                    }
-
-                    p.dropdownDisplay = p.displayName + " (" + p.equityHolderCode + ")";
-                    me.loading = false;
-                });
+        initialize()
+            .finally(function () {
+                me.loading = false;
             });
-
-        me.titles = [
-            {
-                id: 1,
-                name: "CEO"
-            },
-            {
-                id: 2,
-                name: "DEVELOPER"
-            },
-            {
-                id: 3,
-                name: "QA"
-            }
-        ];
-
-        let distGroups = [];
-        for (var i = 0; i < 100; i++) {
-            distGroups[i] = {
-                name: " DG " + i,
-                selected: (Math.random() % 2) === 0,
-                id: i
-            };
-        }
-
-        me.distributionGroups = distGroups;
-        distGroups.forEach(function (dg) {
-            dg.selected = contact.distributionGroups.some(function (cdg) { return cdg.id === dg.id; });
-        });
 
         me.save = save;
         me.cancel = cancel;
@@ -62,7 +22,7 @@
 
         me.$scope.$watch(function () { return me.selectedParticipant; },
             function (newValue, oldValue) {
-                if (newValue === oldValue) {
+                if (newValue === oldValue || newValue === undefined) {
                     return;
                 }
 
@@ -70,8 +30,21 @@
             });
 
         function save() {
-            me.contact.distributionGroups = me.distributionGroups.filter(function (dg) { return dg.selected; });
-            me.contact.participantId = me.selectedParticipant.id;
+            if (me.selectedParticipant === null) {
+                me.contact.participantId = null;
+            }
+            else {
+                me.contact.participantId = me.selectedParticipant.id;
+            }
+
+            if (me.title === null) {
+                // validation error
+            }
+            else {
+                me.contact.titleId = me.title.id;
+            }
+
+            me.contact.distributionGroupIds = me.selectedDistributionGroups.map(function (dg) { return dg.id; });
             me.$uibModalInstance.close(me.contact);
         }
 
@@ -95,16 +68,45 @@
                 });
 
             $q.all([titlePromies, company])
-                .then(function () {
+                .finally(function () {
                     me.loading = false;
                 });
             me.contact.participantId = newPart.id;
             me.contact.firstName = newPart.firstName;
             me.contact.lastName = newPart.lastName;
-            me.contact.title = "TODO";
             me.contact.email = newPart.emailAddress;
             me.contact.phone = newPart.phone;
             me.contact.company = newPart.company;
+        }
+
+        function initialize() {
+            if (contact === null) {
+                me.contact = {};
+            }
+            else {
+                me.contact = angular.copy(contact);
+            }
+
+            me.participants = [];
+            me.titles = [];
+            me.selectedParticipant = null;
+            me.title = null;
+            me.selectedDistributionGroups = [];
+
+            let jobTitlePromise = contactService.getJobTitles()
+                .then(function (results) {
+                    me.titles = results.data.lookupValues;
+                    me.title = me.titles.find(function (t) { return t.id === me.contact.titleId; });
+                });
+            let distributionGroupsPromise = contactService.getDistributionGroups()
+                .then(function (results) {
+                    me.distributionGroups = results.data.lookupValues;
+                    me.selectedDistributionGroups = me.distributionGroups.filter(function (d) {
+                        return me.contact.distributionGroupIds.some(function (i) { return i === d.id; });
+                    });
+                });
+
+            return $q.all([jobTitlePromise, distributionGroupsPromise]);
         }
     }
 })();

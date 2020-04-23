@@ -20,7 +20,7 @@
             }];
         me.serverFilters = contactService.getDistributionGroups()
             .then(function (results) {
-                let distGroups = results.data.map(function (d) { return d.value; });
+                let distGroups = results.data.lookupValues;
                 let filterOptions = [{ id: "distributionGroups", value: distGroups }];
                 return filterOptions;
             });
@@ -66,17 +66,17 @@
                         firstName: null,
                         lastName: null,
                         company: null,
-                        title: null,
+                        titleId: 4483499,
                         email: null,
                         phone: null,
-                        distributionGroups: [],
+                        distributionGroupIds: [4481904],
                         active: false
                     }
                 }
             })
-            .result.then(function (c) {
-                console.dir(c);
-            });
+                .result.then(function (c) {
+                    console.dir(c);
+                });
         }
     }
 })();
