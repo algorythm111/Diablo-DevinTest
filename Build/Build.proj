@@ -56,4 +56,28 @@
           DestinationFolder="$(EMPartnerSharedBinDir)"
           OverwriteReadOnlyFiles="true" />
   </Target>
+  
+  <Target Name="TransformConfigs">
+    <ItemGroup>      
+      <ConfigsToTransform Include="$(BUILD_SOURCESDIRECTORY)\**\web.config" />
+    </ItemGroup>
+
+    <TransformsDir>$(BUILD_SOURCESDIRECTORY)\Build\Transforms</TransformsDir>
+    
+    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{CustomErrorsOn}" ReplacementText="$(CustomErrors)" />
+
+    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{requireSSL}" ReplacementText="true" />
+    
+    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{AssemblyVersion}" ReplacementText="$(BuildVersion)" />
+    
+    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{DeploymentContext}" ReplacementText="$(DeploymentContext)" />   
+
+    <Message Text="%0a[EM.Build] Applying transforms on web configs%0a" />
+
+    <TransformXml Source="%(ConfigsToTransform.Identity)"
+                  Transform="$(TransformsDir)\web.config"
+                  Destination="%(ConfigsToTransform.Identity)"
+                  StackTrace="true"
+                  Condition=" '@(ConfigsToTransform)' != '' " />
+  </Target>
 </Project>
