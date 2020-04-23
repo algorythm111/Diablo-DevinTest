@@ -275,6 +275,7 @@
     <Compile Include="Dividends\DividendAndDeu.cs" />
     <Compile Include="Dividends\Validations\DEUVestingScheduleDetailsValidator.cs" />
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
+    <Compile Include="DomainServices\PartnerApiHttpClient.cs" />
     <Compile Include="DomainServices\FileTransfer.cs" />
     <Compile Include="DomainServices\FIXService.cs" />
     <Compile Include="DomainServices\PartnerAPIClient.cs" />

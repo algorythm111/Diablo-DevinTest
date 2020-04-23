@@ -857,12 +857,17 @@ namespace EM.Tests.RepositoryTests
 
             var _ = partnerIssuers.TryGetValue(partnerId, out List<decimal> partnerCompanyIds);
             var dbCtx = Substitute.For<IOracleContext>();
-            var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
+            var apiClient = Substitute.For<IPartnerAPIClient>();
+            var apiFac = Substitute.For<IPartnerAPIClientFactory>();
+            apiClient.GetMaxApiRetries().Returns(3);
+            apiClient.SendAddLotsRequestAsync(addLotRequests).Returns(true);
+            apiFac.GetPartnerAPIClient(Arg.Any<Dictionary<string, string>>()).Returns(apiClient);
+
+            var uut = CreateLongSharesRepoMock(dbCtx: dbCtx, partnerAPIClientFactory: apiFac);
             uut.GetQueuedImportedLots().Returns(queuedImportLots);
             uut.GetPartnerIssuer(queuedImportLots).Returns(partnerIssuers);
             uut.GetPartnerDictionary(partnerId).Returns(partnerDictionary);
             uut.GetPartnerAddLotRequests(partnerCompanyIds, queuedImportLots).Returns(addLotRequests);
-            uut.SendAddLotRequests(Arg.Any<PartnerAPIClient>(), Arg.Any<AddLotRequests>()).Returns(true);
             uut.GetProcessedEventsByLotIs(Arg.Any<decimal[]>());
             uut.UpdateImportLotStatus(Arg.Any<bool>(), Arg.Any<AddLotRequests>(), Arg.Any<int>());
             uut.LongSharesFeatureEnabledForParticipant(Arg.Any<decimal>()).Returns(true);
@@ -871,6 +876,8 @@ namespace EM.Tests.RepositoryTests
             // assert
             uut.Received().UpdateImportLotStatus(Arg.Is(true), Arg.Is(addLotRequests), Arg.Is(3));
             uut.Received(1).UpdateImportLotStatus(Arg.Any<bool>(), Arg.Any<AddLotRequests>(), Arg.Any<int>());
+            apiClient.Received(1).GetMaxApiRetries();
+            apiClient.Received(1).SendAddLotsRequestAsync(addLotRequests);
         }
 
         [Fact]

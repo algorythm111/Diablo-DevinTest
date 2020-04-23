@@ -225,9 +225,8 @@ namespace EM.Tests
             container.Register<IFeatureFilterRepository, FeatureFilterRepository>();
             container.Collection.Register<IFeature>(typeof(DocumentManagementFeature));
             // Register Partner API client and factory
-            // Register Partner API client and factory
-            container.RegisterSingleton<HttpClient>();
-            container.Register<IPartnerAPIClient, PartnerAPIClient>(Lifestyle.Scoped);
+            container.RegisterSingleton<PartnerApiHttpClient>();
+            container.Register<IPartnerAPIClientFactory, PartnerAPIClientFactory>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));

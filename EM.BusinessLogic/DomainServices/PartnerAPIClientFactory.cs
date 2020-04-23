@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.DomainServices
     public class PartnerAPIClientFactory : IPartnerAPIClientFactory
     {
         private readonly HttpClient httpClient;
-        public PartnerAPIClientFactory(HttpClient httpClient)
+        public PartnerAPIClientFactory(PartnerApiHttpClient httpClient)
         {
             this.httpClient = httpClient;
         }

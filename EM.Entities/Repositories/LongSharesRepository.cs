@@ -2009,7 +2009,7 @@ namespace EM.Entities.Repositories
             return new AddLotRequests { lots = partnerQueuedItems };
         }
         
-        public virtual bool SendAddLotRequests(IPartnerAPIClient partnerApiClient, AddLotRequests addLotRequests)
+        public bool SendAddLotRequests(IPartnerAPIClient partnerApiClient, AddLotRequests addLotRequests)
         {
             if (!addLotRequests.lots.Any() || partnerApiClient == null)
             {
