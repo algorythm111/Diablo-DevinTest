@@ -135,7 +135,7 @@
                                 <label>Default During Blackout</label>
                             </div>
                         </div>
-                        <div ng-repeat="taxConfig in ctrl.planService.planTaxPaymentConfigs | orderBy:['awardType','taxEvent'] track by taxConfig.awardType+taxConfig.taxEvent">
+                        <div ng-repeat="taxConfig in ctrl.planService.planTaxPaymentConfigs | filter: { awardType: '!PIU' } | orderBy:['awardType','taxEvent'] track by taxConfig.awardType+taxConfig.taxEvent">
                             <div class="row bottom-buffer-lg">
                                 <div class="col-sm-1 top-buffer10">
                                     <label>{{taxConfig.awardType}}</label>
