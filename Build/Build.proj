@@ -13,6 +13,8 @@
     <AppVersion>$(BUILD_BUILDNUMBER.Substring($(AppVersionStartPos)))</AppVersion>
 
     <EMPartnerSharedBinDir>\\tfsbldem.easiadmin.local\drops\EMPartnerSharedBinaries\$(BUILD_DEFINITIONNAME)</EMPartnerSharedBinDir>
+
+    <TransformsDir>$(BUILD_SOURCESDIRECTORY)\Build\Transforms</TransformsDir>
   </PropertyGroup>  
 
   <Target Name="BeforeBuild">
@@ -62,8 +64,6 @@
     <ItemGroup>      
       <ConfigsToTransform Include="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\**\web.config" />
     </ItemGroup>
-
-    <TransformsDir>$(BUILD_SOURCESDIRECTORY)\Build\Transforms</TransformsDir>
     
     <FileUpdate Files="$(TransformsDir)\web.config" Regex="{CustomErrorsOn}" ReplacementText="$(CustomErrors)" />
 
