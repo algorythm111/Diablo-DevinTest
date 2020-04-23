@@ -15,11 +15,13 @@
     <EMPartnerSharedBinDir>\\tfsbldem.easiadmin.local\drops\EMPartnerSharedBinaries\$(BUILD_DEFINITIONNAME)</EMPartnerSharedBinDir>
 
     <TransformsDir>$(BUILD_SOURCESDIRECTORY)\Build\Transforms</TransformsDir>
+    <CustomErrors Condition=" '$(CustomErrors)' == '' ">On</CustomErrors>
+    <DeploymentContext Condition=" '$(DeploymentContext)' == '' ">EASI</DeploymentContext>
   </PropertyGroup>  
 
   <Target Name="BeforeBuild">
     <CallTarget Targets="SetVersionNumber" />    
-  </Target>  
+  </Target>
 
   <ItemGroup>
     <ItemsToBuildForDiablo Include="$(BUILD_SOURCESDIRECTORY)\EM.sln" />
@@ -69,7 +71,7 @@
 
     <FileUpdate Files="$(TransformsDir)\web.config" Regex="{requireSSL}" ReplacementText="true" />
     
-    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{AssemblyVersion}" ReplacementText="$(BuildVersion)" />
+    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{AssemblyVersion}" ReplacementText="$(AppVersion)" />
     
     <FileUpdate Files="$(TransformsDir)\web.config" Regex="{DeploymentContext}" ReplacementText="$(DeploymentContext)" />   
 
