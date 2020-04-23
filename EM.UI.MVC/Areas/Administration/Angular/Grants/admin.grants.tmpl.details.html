@@ -90,7 +90,7 @@
                             <label class="control-label" for="vestingType">VESTING TYPE</label>
                             <select id="veestingType" class="form-control input-sm" name="vestingType" element-modifier="inputValModifier" required
                                     ng-model="ctrl.grantService.grant.piuVestingType"
-                                    ng-options="item as item + ' based' for item in ctrl.grantService.awardOptions.piuVestingTypes"></select>
+                                    ng-options="item as item for item in ctrl.grantService.awardOptions.piuVestingTypes"></select>
                         </div>
                     </div>
 

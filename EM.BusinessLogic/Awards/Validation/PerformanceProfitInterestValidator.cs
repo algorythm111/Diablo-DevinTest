@@ -9,9 +9,9 @@ namespace EM.BusinessLogic.Awards.Validation
         public PerformanceProfitInterestValidator(IAwardValidationRepository repo) : base(repo)
         {
             RuleFor(x => x.GrantPrice).GreaterThanOrEqualTo(0);
-            RuleFor(x => x.VestingType).NotEmpty();
-            RuleFor(x => x.VestingType).Equals(PiuVestingType.PerformanceBased);
-            RuleFor(x => x.DistributionMethod).NotNull();
+            RuleFor(x => x.PiuVestingType).NotEmpty();
+            RuleFor(x => x.PiuVestingType).Equals(PiuVestingType.PerformanceBased);
+            RuleFor(x => x.PiuDistributionMethod).NotNull();
         }
     }
 }

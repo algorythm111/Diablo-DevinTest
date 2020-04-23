@@ -547,18 +547,18 @@ namespace EM.Tests.MappingTests
             var bo = new PIU
             {
                 GrantPrice = 0.1M,
-                DistributionMethod = PiuDistributionMethod.Cash
+                PiuDistributionMethod = PiuDistributionMethod.Cash
             };
 
             var dto = Mapper.Map<PIUDTO>(bo);
             Assert.Equal("PIU", dto.AwardType);
             Assert.Equal(bo.GrantPrice, dto.GrantPrice);
-            Assert.Equal("Time Based", dto.VestingType);
-            Assert.Equal("Cash", dto.DistributionMethod);
+            Assert.Equal("Time Based", dto.PiuVestingType);
+            Assert.Equal("Cash", dto.PiuDistributionMethod);
 
-            bo.DistributionMethod = PiuDistributionMethod.Stock;
+            bo.PiuDistributionMethod = PiuDistributionMethod.Stock;
             dto = Mapper.Map<PIUDTO>(bo);
-            Assert.Equal("Stock", dto.DistributionMethod);
+            Assert.Equal("Stock", dto.PiuDistributionMethod);
         }
 
         [Fact]
@@ -569,18 +569,18 @@ namespace EM.Tests.MappingTests
             var dto = Mapper.Map<PIUDTO>(basePiu);
 
             dto.GrantPrice = 0.1M;
-            dto.VestingType = "Time Based";
-            dto.DistributionMethod = "Cash";
+            dto.PiuVestingType = "Time Based";
+            dto.PiuDistributionMethod = "Cash";
 
             var bo = Mapper.Map<PIU>(dto);
             Assert.Equal(AwardType.PIU, bo.AwardType);
             Assert.Equal(dto.GrantPrice, bo.GrantPrice);
-            Assert.Equal(PiuVestingType.TimeBased, bo.VestingType);
-            Assert.Equal(PiuDistributionMethod.Cash, bo.DistributionMethod);
+            Assert.Equal(PiuVestingType.TimeBased, bo.PiuVestingType);
+            Assert.Equal(PiuDistributionMethod.Cash, bo.PiuDistributionMethod);
 
-            dto.DistributionMethod = "Stock";
+            dto.PiuDistributionMethod = "Stock";
             bo = Mapper.Map<PIU>(dto);
-            Assert.Equal(PiuDistributionMethod.Stock, bo.DistributionMethod);
+            Assert.Equal(PiuDistributionMethod.Stock, bo.PiuDistributionMethod);
         }
 
 
@@ -591,18 +591,18 @@ namespace EM.Tests.MappingTests
             var bo = new PPIU()
             {
                 GrantPrice = 0.1M,
-                DistributionMethod = PiuDistributionMethod.Cash
+                PiuDistributionMethod = PiuDistributionMethod.Cash
             };
 
             var dto = Mapper.Map<PPIUDTO>(bo);
             Assert.Equal("PIU", dto.AwardType);
             Assert.Equal(bo.GrantPrice, dto.GrantPrice);
-            Assert.Equal("Performance Based", dto.VestingType);
-            Assert.Equal("Cash", dto.DistributionMethod);
+            Assert.Equal("Performance Based", dto.PiuVestingType);
+            Assert.Equal("Cash", dto.PiuDistributionMethod);
 
-            bo.DistributionMethod = PiuDistributionMethod.Stock;
+            bo.PiuDistributionMethod = PiuDistributionMethod.Stock;
             dto = Mapper.Map<PPIUDTO>(bo);
-            Assert.Equal("Stock", dto.DistributionMethod);
+            Assert.Equal("Stock", dto.PiuDistributionMethod);
         }
 
 
@@ -614,18 +614,18 @@ namespace EM.Tests.MappingTests
             var dto = Mapper.Map<PPIUDTO>(basePiu);
 
             dto.GrantPrice = 0.1M;
-            dto.VestingType = "Performance Based";
-            dto.DistributionMethod = "Cash";
+            dto.PiuVestingType = "Performance Based";
+            dto.PiuDistributionMethod = "Cash";
 
             var bo = Mapper.Map<PPIU>(dto);
             Assert.Equal(AwardType.PIU, bo.AwardType);
             Assert.Equal(dto.GrantPrice, bo.GrantPrice);
-            Assert.Equal(PiuVestingType.PerformanceBased, bo.VestingType);
-            Assert.Equal(PiuDistributionMethod.Cash, bo.DistributionMethod);
+            Assert.Equal(PiuVestingType.PerformanceBased, bo.PiuVestingType);
+            Assert.Equal(PiuDistributionMethod.Cash, bo.PiuDistributionMethod);
 
-            dto.DistributionMethod = "Stock";
+            dto.PiuDistributionMethod = "Stock";
             bo = Mapper.Map<PPIU>(dto);
-            Assert.Equal(PiuDistributionMethod.Stock, bo.DistributionMethod);
+            Assert.Equal(PiuDistributionMethod.Stock, bo.PiuDistributionMethod);
         }
 
     }
