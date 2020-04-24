@@ -75,7 +75,7 @@
                 }
             })
                 .result.then(function (c) {
-                    console.dir(c);
+                    contactService.createContact(c);
                 });
         }
     }

@@ -3,8 +3,8 @@
 
     angular.module("settings.company").service("contactGatewaySvc", gatewaySvcFunction);
 
-    gatewaySvcFunction.$inject = ["$resource", "gatewaySvc", "$q"];
-    function gatewaySvcFunction($resource, gatewaySvc, $q) {
+    gatewaySvcFunction.$inject = ["gatewaySvc"];
+    function gatewaySvcFunction(gatewaySvc) {
         var me = this;
 
         me.getContacts = function (pageSize, pageNum, filters, sort) {
@@ -22,14 +22,14 @@
         me.getJobTitles = function () {
             return gatewaySvc
                 .createResourceWithParams("/em/api/lookup/category/7")
-                .query()
+                .get()
                 .$promise;
         };
 
         me.getDistributionGroups = function () {
             return gatewaySvc
                 .createResourceWithParams("/em/api/lookup/category/36")
-                .query()
+                .get()
                 .$promise;
         };
 
@@ -42,12 +42,18 @@
 
         me.getParticipantTitle = function (partId) {
             var getParticipantResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id', { id: partId, asOfDate: new Date() }, false);
-            return getParticipantResource.query().$promise;
+            return getParticipantResource.get().$promise;
         };
 
         me.getCompany = function (companyId) {
             return gatewaySvc.createResourceWithParams("/em/api/company/" + companyId)
-                .query()
+                .get()
+                .$promise;
+        };
+
+        me.createContact = function (contact) {
+            return gatewaySvc.createResourceWithParams("/em/api/company/contact", contact)
+                .save()
                 .$promise;
         };
     }

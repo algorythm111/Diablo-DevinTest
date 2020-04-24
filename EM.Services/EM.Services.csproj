@@ -265,6 +265,8 @@
     <Compile Include="Controllers\BrokerController.cs" />
     <Compile Include="Controllers\CommunicationController.cs" />
     <Compile Include="Controllers\FeatureFlagController.cs" />
+    <Compile Include="Services\ContactService.cs" />
+    <Compile Include="Services\Interfaces\IContactService.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
     <Compile Include="Controllers\ParticipantPortalController.cs" />
     <Compile Include="Controllers\PartnerController.cs" />

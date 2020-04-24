@@ -51,5 +51,9 @@
         me.getCompany = function (companyId) {
             return me.gatewaySvc.getCompany(companyId);
         };
+
+        me.createContact = function (contact) {
+            return me.gatewaySvc.createContact(contact);
+        };
     }
 })();

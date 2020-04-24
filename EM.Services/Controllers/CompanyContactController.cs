@@ -7,6 +7,7 @@ using EM.DTO.Companies;
 using EM.DTO.Equityholders;
 using EM.Entities.Enums;
 using EM.Services.Helpers;
+using EM.Services.Services.Interfaces;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -28,14 +29,18 @@ namespace EM.Services.Controllers
     {
         private readonly ILookupRepository _lookupRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
+        private readonly IContactService _contactService;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public CompanyContactController(ILookupRepository lookupRepository, IEquityHolderRepository equityHolderRepository)
+        public CompanyContactController(ILookupRepository lookupRepository,
+            IEquityHolderRepository equityHolderRepository,
+            IContactService contactService)
         {
             _lookupRepository = lookupRepository;
             _equityHolderRepository = equityHolderRepository;
+            _contactService = contactService;
         }
 
         /// <summary>
@@ -49,6 +54,15 @@ namespace EM.Services.Controllers
         {
             var data = new List<ContactDTO>();
             return Request.CreateResponseMessage(data, totalRecords: data.Count);
+        }
+
+        [HttpPost]
+        [Route("contacts")]
+        [ResponseType(typeof(MetaData<ContactDTO>))]
+        public HttpResponseMessage CreateContact(ContactDTO contactDTO)
+        {
+            ContactDTO newContact = _contactService.CreateContact(contactDTO);
+            return Request.CreateResponseMessage(newContact);
         }
 
         /// <summary>
