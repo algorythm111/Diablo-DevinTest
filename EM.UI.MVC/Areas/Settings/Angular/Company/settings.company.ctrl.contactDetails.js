@@ -3,11 +3,12 @@
 
     angular.module("settings.company").controller("settingsCompanyContactDetailController", contactControlFunction);
 
-    contactControlFunction.$inject = ["$scope", "$uibModalInstance", "contact", "contactService", "$q", "$timeout"];
-    function contactControlFunction($scope, $uibModalInstance, contact, contactService, $q, $timeout) {
+    contactControlFunction.$inject = ["$scope", "$uibModalInstance", "contact", "contactService", "$q", "$timeout", "validationService"];
+    function contactControlFunction($scope, $uibModalInstance, contact, contactService, $q, $timeout, validationService) {
         var me = this;
         me.$scope = $scope;
         me.$uibModalInstance = $uibModalInstance;
+        me.validationService = validationService;
 
         me.loading = true;
         initialize()
@@ -32,6 +33,11 @@
             });
 
         function save() {
+            validationService.setFormDirty($scope.contactForm);
+            if (me.$scope.contactForm.$valid === false) {
+                return;
+            }
+
             if (me.selectedParticipant === null) {
                 me.contact.participantId = null;
             }
@@ -40,7 +46,7 @@
             }
 
             if (me.title === null) {
-                // validation error
+                me.contact.titleId = null;
             }
             else {
                 me.contact.titleId = me.title.id;

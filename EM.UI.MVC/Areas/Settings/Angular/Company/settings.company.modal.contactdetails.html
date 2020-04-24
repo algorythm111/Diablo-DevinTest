@@ -27,13 +27,12 @@
                                 <li role="search">
                                     <div class="form-group">
                                         <treasure-overlay-spinner active="ctrl.fetchingParticipants">
-                                            <input class="form-control input-sm" 
-                                                   type="text" 
-                                                   ng-model="ctrl.participantFilter" 
-                                                   ng-change="ctrl.filterParticipants()" 
-                                                   placeholder="Participant" 
-                                                   ng-disabled="ctrl.fetchingParticipants"
-                                                   />
+                                            <input class="form-control input-sm"
+                                                   type="text"
+                                                   ng-model="ctrl.participantFilter"
+                                                   ng-change="ctrl.filterParticipants()"
+                                                   placeholder="Participant"
+                                                   ng-disabled="ctrl.fetchingParticipants" />
                                         </treasure-overlay-spinner>
                                     </div>
                                 </li>
@@ -72,6 +71,8 @@
                     <input type="text" class="form-control input-sm"
                            id="contactDetailsFirstName"
                            name="contactDetailsFirstName"
+                           required
+                           element-modifier="inputValModifier"
                            ng-model="ctrl.contact.firstName"
                            ng-disabled="ctrl.selectedParticipant" />
                 </div>
@@ -82,6 +83,8 @@
                     <input type="text" class="form-control input-sm"
                            id="contactDetailsLastName"
                            name="contactDetailsLastName"
+                           required
+                           element-modifier="inputValModifier"
                            ng-model="ctrl.contact.lastName"
                            ng-disabled="ctrl.selectedParticipant" />
                 </div>
@@ -116,11 +119,13 @@
             <div class="col-sm-6">
                 <div class="form form-group">
                     <label class="control-label" for="contactDetailsEmail">Email</label>
-                    <input type="text" class="form-control input-sm"
+                    <input type="email" class="form-control input-sm"
                            id="contactDetailsEmail"
                            name="contactDetailsEmail"
                            ng-model="ctrl.contact.email"
-                           ng-disabled="ctrl.selectedParticipant" />
+                           ng-disabled="ctrl.selectedParticipant"
+                           required
+                           element-modifier="inputValModifier" />
                     <a ng-hide="ctrl.contact.email || !ctrl.selectedParticipant"
                        href="/em/Administration/Participants/Detail/{{ctrl.selectedParticipant.id}}#/Contact">Email is required for company contact. Click here to navigate to participant details.</a>
                 </div>
