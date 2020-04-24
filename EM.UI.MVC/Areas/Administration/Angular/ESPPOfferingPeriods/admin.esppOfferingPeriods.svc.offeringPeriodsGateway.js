@@ -435,6 +435,13 @@
                     { offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId, transactionId: transactionId });
             return resource.delete().$promise;
         }
+
+
+        me.deletePurchaseTransactions = function (purchaseTransactionIds) {
+            var resource = gatewaySvc.createResourceWithParams("/em/api/espp/offeringperiods/purchaseperiods/purchases/deletePurchaseTransactions");
+            return resource.set(purchaseTransactionIds).$promise;
+        }
+
         me.deleteEntirePurchase = function ( purchasePeriodId) {
             var resource = gatewaySvc
                 .createResourceWithParams('/em/api/espp/offeringperiods/purchaseperiods/:purchasePeriodId/purchases/entirepurchase',

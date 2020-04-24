@@ -5243,6 +5243,9 @@ namespace EM.Entities.Repositories
                 case "equityHolderCompanyInfo.suspendAwardVestUponTerm": return "SuspendVestOnTerm";
                 case "equityHolderCompanyInfo.ownershipPercent": return "OwnershipPercent";
                 case "payrollSiteId": return "PAYROLLSITEID";
+                case "prohibitEsppLongShares": return "ProhibitEsppLongShares";
+                case "prohibitOptionLongShares": return "ProhibitOptionLongShares";
+                case "prohibitRsLongShares": return "ProhibitRsLongShares";
                 default: return "DisplayName";
             }
         }
@@ -6483,6 +6486,9 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderInfo.HomeCountryAsOf = comparisonDate;
                 eqh.EquityHolderInfo.HostCountry = entity.HostCountry ?? "";
                 eqh.EquityHolderInfo.HostCountryAsOf = comparisonDate;
+                eqh.ProhibitEsppLongShares = (entity.ProhibitEsppLongShares ?? "N") == "Y";
+                eqh.ProhibitOptionLongShares = (entity.ProhibitOptionLongShares ?? "N") == "Y";
+                eqh.ProhibitRsLongShares = (entity.ProhibitRsLongShares ?? "N") == "Y";
                 eqh.PayrollSiteId = entity.PayrollSiteId;
 
                 // date cleanup
@@ -6915,6 +6921,39 @@ namespace EM.Entities.Repositories
                 filterGraph.Filters.Add(new ReportFilter
                 {
                     FilterName = "SUSPENDVESTUPONTERM",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }
+            if (filters.ContainsKey("prohibitEsppLongShares") && filters["prohibitEsppLongShares"].Count == 1)
+            {
+                var searchItem = filters["prohibitEsppLongShares"].FirstOrDefault();
+                searchItem = searchItem == "Yes" ? "Y" : "N";
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "PROHIBITESPPLONGSHARES",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }
+            if (filters.ContainsKey("prohibitOptionLongShares ") && filters["prohibitOptionLongShares "].Count == 1)
+            {
+                var searchItem = filters["prohibitOptionLongShares "].FirstOrDefault();
+                searchItem = searchItem == "Yes" ? "Y" : "N";
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "PROHIBITOPTIONLONGSHARES",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }
+            if (filters.ContainsKey("prohibitRsLongShares") && filters["prohibitRsLongShares"].Count == 1)
+            {
+                var searchItem = filters["prohibitRsLongShares"].FirstOrDefault();
+                searchItem = searchItem == "Yes" ? "Y" : "N";
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "PROHIBITRSLONGSHARES",
                     FilterType = FilterType.Text,
                     ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                 });

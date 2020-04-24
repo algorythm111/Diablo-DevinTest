@@ -120,6 +120,7 @@
     <Compile Include="Communications\AutomatedNotificationDTO.cs" />
     <Compile Include="Communications\NotificationStatusDTO.cs" />
     <Compile Include="Brokers\BrokerPartnerDTO.cs" />
+    <Compile Include="Companies\CompanyContactDTO.cs" />
     <Compile Include="Companies\CompanyQualifierDTO.cs" />
     <Compile Include="Companies\CompanyExtendedShallowDTO.cs" />
     <Compile Include="Companies\DecimalizationSettingsDTO.cs" />
@@ -212,6 +213,7 @@
     <Compile Include="CapControls\CapTableInfoDTO.cs" />
     <Compile Include="LongShares\CoverResponseDTO.cs" />
     <Compile Include="LongShares\CoverDataDTO.cs" />
+    <Compile Include="LongShares\CreateLongShareLotDto.cs" />
     <Compile Include="LongShares\DepositConfResultDTO.cs" />
     <Compile Include="LongShares\DepositDTO.cs" />
     <Compile Include="LongShares\HoldingDTO.cs" />

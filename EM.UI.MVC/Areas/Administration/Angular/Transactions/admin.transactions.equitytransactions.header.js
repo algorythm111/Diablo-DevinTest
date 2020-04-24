@@ -128,12 +128,19 @@
 
         vm.prePersistExercise = function (shouldExit) {
             // If LongShares is Enabled
-            if (vm.isLongSharesEnabled()) {
+            var isExercise = !!vm.transactionSvc.exercise && !!vm.transactionSvc.exercise.transaction;
+            if (isExercise && !vm.transactionSvc.exercise.transaction.hasLongSharesLots && vm.isLongSharesEnabled()) {
                 // If previous Exercise Status is not 'Transacted' or 'Settled 
-                // That means lot is not yet created.                    
-                if (vm.transactionSvc.prevExerciseStatus !== null
-                &&  vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.transacted
-                &&  vm.transactionSvc.prevExerciseStatus !== exerciseStatusEnum.settled) {
+                // That means lot is not yet created.
+                
+                var newStatus = vm.transactionSvc.exercise.transaction.exerciseStatus;
+                var isWhtc = isWhtcExercise();
+                var shouldCreateLotForWhtc = isWhtc && newStatus === exerciseStatusEnum.settled;
+                var shouldCreateLotForNonWhtc = !isWhtc && (newStatus === exerciseStatusEnum.transacted || newStatus === exerciseStatusEnum.settled);
+                var shouldCreateLot = vm.transactionSvc.prevExerciseStatus !== null &&
+                    (shouldCreateLotForWhtc || shouldCreateLotForNonWhtc);
+
+                if (shouldCreateLot) {
                     // Display a confirmation message to create lot when the exercise is saved.
                     $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
                         { size: "sm" })
@@ -392,6 +399,12 @@
                     .indexOf(vm.transactionSvc.exercise.transaction.grantPaymentMethod) >= 0
                     || ['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds', '']
                     .indexOf(vm.transactionSvc.exercise.transaction.taxPayment) >= 0);
+        }
+
+        function isWhtcExercise() {
+            return vm.transactionSvc.exercise && vm.transactionSvc.exercise.transaction &&
+                (vm.transactionSvc.exercise.transaction.grantPaymentMethod === "Withhold to Cover" ||
+                vm.transactionSvc.exercise.transaction.taxPayment === "Withhold to Cover");
         }
 
         function updateActionMenu() {

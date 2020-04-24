@@ -4,6 +4,7 @@ using EM.Entities.Features;
 using EM.Entities.Helpers;
 using EM.Entities.Lookups;
 using EM.Entities.Repositories;
+using EM.Entities.Users;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
@@ -61,6 +62,52 @@ namespace EM.Tests.RepositoryTests
 
             // Assert
             Assert.Collection(result, r => Assert.Equal(r, lookup1.LOOKUPCATEGORY), r => Assert.Equal(r, lookup2.LOOKUPCATEGORY));
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void GetFilteredAccessibleMenus_Should_JoinLookupTable()
+        {
+            // Arrange
+            var route1 = new EMS_VIEW_ROUTE_SECURITY() { ROUTEID = 1, ROUTE = "Route1" };
+            var route2 = new EMS_VIEW_ROUTE_SECURITY() { ROUTEID = 2, ROUTE = "Route2" };
+            var route3 = new EMS_VIEW_ROUTE_SECURITY() { ROUTEID = 3, ROUTE = "Route3" };
+            var route4 = new EMS_VIEW_ROUTE_SECURITY() { ROUTEID = 4, ROUTE = "Route4" };
+
+            var featureFilter1 = new FEATURE_FILTER()
+            {
+                KEY = nameof(FeatureFilterKey.DocumentManagementAccessibleMenus),
+                REFERENCEID = route1.ROUTEID
+            };
+            var featureFilter2 = new FEATURE_FILTER()
+            {
+                KEY = nameof(FeatureFilterKey.DocumentManagementAccessibleMenus),
+                REFERENCEID = route2.ROUTEID
+            };
+            var featureFilter3 = new FEATURE_FILTER()
+            {
+                KEY = "SomethingElse",
+                REFERENCEID = route3.ROUTEID
+            };
+
+            IOracleContext oracleContext = Substitute.For<IOracleContext>();
+            var routeSet = this.ConfigureMockDbSet(new List<EMS_VIEW_ROUTE_SECURITY>()
+            {
+                route1, route2, route3, route4
+            }.AsQueryable());
+            oracleContext.EMS_VIEW_ROUTE_SECURITY.Returns(routeSet);
+            var filterSet = this.ConfigureMockDbSet(new List<FEATURE_FILTER>()
+            {
+                featureFilter1,featureFilter2,featureFilter3
+            }.AsQueryable());
+            oracleContext.FEATURE_FILTERS.Returns(filterSet);
+
+            // Act
+            var uut = this.CreateUnitUnderTest(oracleContext);
+            List<string> result = uut.GetFilteredAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenus);
+
+            // Assert
+            Assert.Collection(result, r => Assert.Equal(r, route1.ROUTE), r => Assert.Equal(r, route2.ROUTE));
         }
 
         private FeatureFilterRepository CreateUnitUnderTest(IOracleContext oracleContext)

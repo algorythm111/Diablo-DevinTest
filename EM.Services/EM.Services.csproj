@@ -260,6 +260,7 @@
     <Compile Include="Controllers\AccountingController.cs" />
     <Compile Include="Controllers\AuditTableController.cs" />
     <Compile Include="Controllers\CapControlsController.cs" />
+    <Compile Include="Controllers\CompanyContactController.cs" />
     <Compile Include="Controllers\ConnectorController.cs" />
     <Compile Include="Controllers\BrokerController.cs" />
     <Compile Include="Controllers\CommunicationController.cs" />

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="14.0">
 
-  <Import Project="$(MSBuildExtensionsPath)\MSBuildCommunityTasks\MSBuild.Community.Tasks.Targets"/>  
+  <UsingTask TaskName="TransformXml" AssemblyFile="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v14.0\Web\Microsoft.Web.Publishing.Tasks.dll"/>
+  <Import Project="$(MSBuildExtensionsPath)\MSBuildCommunityTasks\MSBuild.Community.Tasks.Targets"/>
   
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
@@ -12,11 +13,15 @@
     <AppVersion>$(BUILD_BUILDNUMBER.Substring($(AppVersionStartPos)))</AppVersion>
 
     <EMPartnerSharedBinDir>\\tfsbldem.easiadmin.local\drops\EMPartnerSharedBinaries\$(BUILD_DEFINITIONNAME)</EMPartnerSharedBinDir>
+
+    <TransformsDir>$(BUILD_SOURCESDIRECTORY)\Build\Transforms</TransformsDir>
+    <CustomErrors Condition=" '$(CustomErrors)' == '' ">On</CustomErrors>
+    <DeploymentContext Condition=" '$(DeploymentContext)' == '' ">EASI</DeploymentContext>
   </PropertyGroup>  
 
   <Target Name="BeforeBuild">
     <CallTarget Targets="SetVersionNumber" />    
-  </Target>  
+  </Target>
 
   <ItemGroup>
     <ItemsToBuildForDiablo Include="$(BUILD_SOURCESDIRECTORY)\EM.sln" />
@@ -55,5 +60,27 @@
     <Copy SourceFiles="@(EMPartnerSharedBinaries)"
           DestinationFolder="$(EMPartnerSharedBinDir)"
           OverwriteReadOnlyFiles="true" />
+  </Target>
+  
+  <Target Name="TransformConfigs">
+    <ItemGroup>      
+      <ConfigsToTransform Include="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\**\web.config" />
+    </ItemGroup>
+    
+    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{CustomErrorsOn}" ReplacementText="$(CustomErrors)" />
+
+    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{requireSSL}" ReplacementText="true" />
+    
+    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{AssemblyVersion}" ReplacementText="$(AppVersion)" />
+    
+    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{DeploymentContext}" ReplacementText="$(DeploymentContext)" />   
+
+    <Message Text="%0a[EM.Build] Applying transforms on web configs%0a" />
+
+    <TransformXml Source="%(ConfigsToTransform.Identity)"
+                  Transform="$(TransformsDir)\web.config"
+                  Destination="%(ConfigsToTransform.Identity)"
+                  StackTrace="true"
+                  Condition=" '@(ConfigsToTransform)' != '' " />
   </Target>
 </Project>

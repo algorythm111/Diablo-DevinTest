@@ -16,6 +16,8 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.DataAccess;
+using EM.BusinessLogic.Features.Interface;
+using EM.BusinessLogic.Features;
 
 namespace EM.Tests
 {
@@ -91,7 +93,7 @@ namespace EM.Tests
         public ITokenStoreRepository TokenStoreRepository => _container.GetInstance<ITokenStoreRepository>();
         public IPartnerIntegrationRepository PartnerIntegrationRepository => _container.GetInstance<IPartnerIntegrationRepository>();
         public IFeatureRepository FeatureRepository => _container.GetInstance<IFeatureRepository>();
-
+        public IFeatureService FeatureService => _container.GetInstance<IFeatureService>();
 
         public IUserManagementRepository UserManagementRepository => _container.GetInstance<UserManagementRepository>();
         public ICapControlsRepository CapControlsRepository => _container.GetInstance<CapControlsRepository>();
@@ -117,7 +119,8 @@ namespace EM.Tests
             _container.BeginLifetimeScope();
 
             var tokenGenerator = new TokenGenerator(Database);
-            SessionScaffolder = new SessionScaffolder(Database, UserRepository, CompanyRepository, LegacyRepository, PathProvider, tokenGenerator, SiteRepository, SchemaPropertiesRepository);
+            SessionScaffolder = new SessionScaffolder(Database, UserRepository, CompanyRepository, LegacyRepository, PathProvider, tokenGenerator, SiteRepository, SchemaPropertiesRepository,
+                FeatureService);
 
 
         }
@@ -217,6 +220,9 @@ namespace EM.Tests
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
             container.Register<ESPPEnumTranslator, ESPPEnumTranslator>(Lifestyle.Scoped);
             container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>(Lifestyle.Scoped);
+            container.Register<IFeatureService, FeatureService>();
+            container.Register<IFeatureFilterRepository, FeatureFilterRepository>();
+            container.Collection.Register<IFeature>(typeof(DocumentManagementFeature));
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));
