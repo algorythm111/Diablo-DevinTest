@@ -408,6 +408,7 @@
     <Compile Include="DataGeneration\VestingTemplateGenerator.cs" />
     <Compile Include="DataGeneration\WarrantGenerator.cs" />
     <Compile Include="DomainServiceTests\PartnerAPIClientIntegrationTests.cs" />
+    <Compile Include="DomainServiceTests\PartnerAPIClientUnitTests.cs" />
     <Compile Include="EntityTests\EntityFrameworkTests.cs" />
     <Compile Include="ExtensionTests\ComparisonTests.cs" />
     <Compile Include="ExtensionTests\ConversionTests.cs" />

@@ -21,7 +21,6 @@ namespace EM.BusinessLogic.DomainServices
 {
     public class PartnerAPIClient : IPartnerAPIClient
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private static readonly ConcurrentDictionary<string, TokenData> tokenCache = new ConcurrentDictionary<string, TokenData>();
 
         public const int DEFAULT_MAX_RETRIES = 3;
@@ -32,11 +31,14 @@ namespace EM.BusinessLogic.DomainServices
         private const string BearerTokenPollyCtxKey = "bearer_token";
 
         private readonly HttpClient _httpClient;
+        private log4net.ILog _logger;
+
         private Dictionary<string, string> _partnerDictionary { get; set; }
         private string _baseUrl { get; set; }
 
-        public PartnerAPIClient(HttpClient httpClient, Dictionary<string, string> partnerDictionary)
+        public PartnerAPIClient(HttpClient httpClient, log4net.ILog logger, Dictionary<string, string> partnerDictionary)
         {
+            _logger = logger;
             _httpClient = httpClient;
             _partnerDictionary = partnerDictionary;
             _baseUrl = GetPartnerDictionaryKeyValue("LS_BaseURL");
@@ -213,7 +215,7 @@ namespace EM.BusinessLogic.DomainServices
             string contentType = null,
             AuthenticationHeaderValue authHeader = null)
         {
-            string logHeader = $"Partner API {method.ToString()} {requestId}";
+            string logHeader = $"Partner API {method.ToString()} {requestId} {Guid.NewGuid().ToString().Substring(0, 6)}";
             // setup retry policies based on re-auth requirements
             bool generateAuthHeader = authHeader == null;
             var requestAuthCtx = new Context();
@@ -236,11 +238,14 @@ namespace EM.BusinessLogic.DomainServices
                         {
                             if (HttpStatusCode.Unauthorized == outcome.Result?.StatusCode)
                             {
-                                Log.Warn($"{logHeader} re-auth. {outcome.Result.ReasonPhrase}");
+                                _logger.Warn($"{logHeader} re-auth. {outcome.Result.ReasonPhrase}");
                                 var newTokenData = await GenerateNewBearerToken().ConfigureAwait(false);
-                                Log.Warn($"{logHeader} re-auth retrieved token: {!string.IsNullOrEmpty(newTokenData.Token)}");
+                                _logger.Warn($"{logHeader} re-auth retrieved token: {!string.IsNullOrEmpty(newTokenData.Token)}");
                                 ctx[BearerTokenPollyCtxKey] = newTokenData.Token;
+                                return;
                             }
+                            var statusCode = outcome.Result?.StatusCode ?? HttpStatusCode.InternalServerError;
+                            _logger.Warn($"{logHeader} retry. {(int)statusCode} {outcome.Result?.ReasonPhrase}");
                         });
             }
             else
@@ -252,12 +257,13 @@ namespace EM.BusinessLogic.DomainServices
                         sleepDurationProvider: (i) => TimeSpan.FromSeconds(DEFAULT_RETRY_DELAY_SEC * i),
                         onRetry: (outcome, _, ctx) =>
                         {
-                            Log.Warn($"{logHeader} retry. {outcome.Result?.StatusCode} {outcome.Result?.ReasonPhrase}");
+                            var statusCode = outcome.Result?.StatusCode ?? HttpStatusCode.InternalServerError;
+                            _logger.Warn($"{logHeader} auth retry. {(int)statusCode} {outcome.Result?.ReasonPhrase}");
                         });
             }
 
             // execute request then capture results and unhandled exceptions
-            Log.Warn($"{logHeader} Starting request. Generate auth header: {generateAuthHeader}");
+            _logger.Warn($"{logHeader} Starting request");
             var pollyResponse = await apiRetryPolicy
                 .ExecuteAndCaptureAsync(
                     action: async (ctx, cToken) =>
@@ -303,7 +309,7 @@ namespace EM.BusinessLogic.DomainServices
             {
                 if (pollyResponse.FinalException != null)
                 {
-                    Log.Error($"{logHeader} Failed to send message. Exception:", pollyResponse.FinalException);
+                    _logger.Error($"{logHeader} Failed to send message. Exception:", pollyResponse.FinalException);
                     throw pollyResponse.FinalException;
                 }
                 var statusCode = pollyResponse.Result?.StatusCode ??
@@ -312,7 +318,7 @@ namespace EM.BusinessLogic.DomainServices
                 var reason = pollyResponse.Result?.ReasonPhrase ??
                     pollyResponse.FinalHandledResult?.ReasonPhrase ??
                     "Unknown server error";
-                Log.Error($"{logHeader} Failed to send message. Got {statusCode} {reason}");
+                _logger.Error($"{logHeader} Failed to send message. Got {statusCode} {reason}");
             }
 
             return pollyResponse.Result ?? pollyResponse.FinalHandledResult;
