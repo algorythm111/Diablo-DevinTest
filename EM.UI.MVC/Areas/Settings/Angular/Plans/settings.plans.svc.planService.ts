@@ -486,14 +486,7 @@
                         { terminationAction: "Forfeit", terminationExercisePeriod: "Days", terminationExercisePeriodUnits: 0, terminationType: "Disability" },
                         { terminationAction: "Forfeit", terminationExercisePeriod: "Days", terminationExercisePeriodUnits: 0, terminationType: "Retirement" }
                     ]
-                }
-
-                // Don't include "Involuntary" for PIUs
-                if (awardType === "PIU") {
-                    termConfig.terminationConfigurations = termConfig.terminationConfigurations
-                        .filter(tc => tc.terminationType !== "Involuntary");
-                }
-
+                };
                 return termConfig;
             }
 
