@@ -18,7 +18,6 @@ using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.DataAccess;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Features;
-using System.Net.Http;
 
 namespace EM.Tests
 {

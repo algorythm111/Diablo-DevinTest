@@ -37,7 +37,6 @@ using EM.Entities.DataAccess;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Features;
 using System.Collections.Generic;
-using System.Net.Http;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services

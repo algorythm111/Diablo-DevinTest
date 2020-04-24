@@ -246,8 +246,6 @@ namespace EM.BusinessLogic.DomainServices
                                 ctx[BearerTokenPollyCtxKey] = newTokenData.Token;
                                 return;
                             }
-                            var statusCode = outcome.Result?.StatusCode ?? HttpStatusCode.InternalServerError;
-                            var reason = outcome.Result?.ReasonPhrase ?? "Unknown server error";
                             LogErrorResponse(outcome.Result, null, "error retry", false);
                         });
             }
@@ -314,12 +312,6 @@ namespace EM.BusinessLogic.DomainServices
                     _logger.Error($"{logHeader} Failed to send message. Exception:", pollyResponse.FinalException);
                     throw pollyResponse.FinalException;
                 }
-                var statusCode = pollyResponse.Result?.StatusCode ??
-                    pollyResponse.FinalHandledResult?.StatusCode ??
-                    HttpStatusCode.InternalServerError;
-                var reason = pollyResponse.Result?.ReasonPhrase ??
-                    pollyResponse.FinalHandledResult?.ReasonPhrase ??
-                    "Unknown server error";
                 LogErrorResponse(pollyResponse.Result, pollyResponse.FinalHandledResult, "Failed to send message", true);
             }
 
