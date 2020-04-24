@@ -83,7 +83,31 @@
 	        });
 
 	        return formData;
-	    };
+		};
+
+		svc.transformRequestWithFiles = function (data) {
+			var formData = new FormData();
+			formData.append("model", angular.toJson(data));
+			angular.forEach(data, function (value, key) {
+				//if (value instanceof FileList) {
+				//	if (value.length == 1) {
+				//		formData.append(key, value[0]);
+				//	} else {
+				//		angular.forEach(value, function (file, index) {
+				//			formData.append(key + '_' + index, file);
+				//		});
+				//	}
+				//}
+				if (key === "files") {
+					angular.forEach(value, function (file, index) {
+						formData.append(key + '_' + index, file.fileData)
+					});
+                }
+
+			});
+
+			return formData;
+		};
 
         /**
          * 
@@ -197,7 +221,29 @@
 	        return genericResource;
 	    };
 
+		svc.createPostWithMultipleFiles = function (endpointUrl, params, isArray, stripTrailingSlash) {
+			var actions = svc.defaultResourceActions();
+			// no need to include get, puts, delete 
+			actions.set = svc.defaultAction();
+			actions.set.method = "POST";
+			if (isArray) {
+				actions.set.isArray = isArray;
+			}
+			// TRANSFORMER AND DATA
+			actions.set.transformRequest = svc.transformRequestWithFiles;
+			// required content-type as undefined so the browser will set the correct content type (multipart-formdata)?
+			actions.set.headers = angular.extend(actions.set.headers || {}, { "Content-Type": undefined });
 
+			var stripper = true;
+			if (angular.isDefined(stripTrailingSlash)) {
+				stripper = stripTrailingSlash;
+			}
+
+			var genericResource = $resource(
+				endpointUrl, params, actions, { stripTrailingSlashes: stripper }
+			);
+			return genericResource;
+		};
 
 		return svc;
 	}

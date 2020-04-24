@@ -48,16 +48,18 @@
             }
         };
 
-        $scope.$on('filesLoaded', function (event, values) {
-            for (var i = 0; i < values.length; i++) {
-                me.newFile = angular.copy(values[i]);
-                me.filesList.push(me.newFile);
+        $scope.$on('filesLoaded', function (event, files) {
+            me.package.files = files;
+            for (var i = 0; i < files.length; i++) {
+                me.newFile = { name: files[i].name, fileData: files[i] };
+                me.filesList.push(me.newFile);    
             }
             $scope.$apply();
         });
 
         me.saveChanges = function () {
-            me.package.files = angular.copy(me.filesList);
+            //me.package.files = angular.copy(me.filesList);
+            me.package.files = me.filesList;
             console.log(me.package);
             docMgmtSvc.uploadDocument(0, me.package);
         }

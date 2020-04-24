@@ -26,12 +26,12 @@
                     
                     scope.$apply(function () {
                         if (isMultiple) {
-                            modelSetter(scope, values);
+                            modelSetter(scope, element[0].files);
                         } else {
                             modelSetter(scope, values[0]);
                         }
                     });
-                    scope.$emit('filesLoaded', values);
+                    scope.$emit('filesLoaded', element[0].files);
                 });
             }
         };

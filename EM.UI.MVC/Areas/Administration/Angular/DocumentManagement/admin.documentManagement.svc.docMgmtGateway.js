@@ -10,7 +10,7 @@
         me.gatewaySvc = gatewaySvc;
 
         me.uploadDocument = function (documentId, document) {
-            var apiResource = gatewaySvc.createPostWithFile('/em/api/documentmanagement/:documentId/upload', { documentId: documentId });
+            var apiResource = gatewaySvc.createPostWithMultipleFiles('/em/api/documentmanagement/:documentId/upload', { documentId: documentId });
             var postPromise = apiResource.set(document).$promise;
             return postPromise;
         }
