@@ -280,6 +280,7 @@
     <Compile Include="DomainServices\FIXService.cs" />
     <Compile Include="DomainServices\PartnerAPIClient.cs" />
     <Compile Include="DomainServices\PartnerAPIClientFactory.cs" />
+    <Compile Include="DomainServices\PartnerApiTokenCache.cs" />
     <Compile Include="DomainServices\Sendgrid.cs" />
     <Compile Include="DomainServices\SendgridSandbox.cs" />
     <Compile Include="Enums\FIXEngineReturnCode.cs" />

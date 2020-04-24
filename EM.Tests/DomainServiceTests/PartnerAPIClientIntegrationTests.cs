@@ -7,6 +7,7 @@ using Xunit;
 using System.Threading;
 using System.Net.Http;
 using NSubstitute;
+using System.Collections.Concurrent;
 
 namespace EM.Tests.DomainServiceTests
 {
@@ -36,7 +37,7 @@ namespace EM.Tests.DomainServiceTests
             {
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 var logger = Substitute.For<log4net.ILog>();
-                var partnerApi = new PartnerAPIClient(httpClient, logger, partnerDictionary);
+                var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
                 var res = await partnerApi.GetTdaRealtimeQuote(accNum, apple, reed, invalid).ConfigureAwait(false);
 
                 Assert.NotNull(res);
