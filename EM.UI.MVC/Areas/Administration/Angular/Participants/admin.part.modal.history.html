@@ -16,7 +16,7 @@
                 <div class="col-sm-4">
                     <div class="form form-group" ng-if="$parent.ctrl.isDropdown">
                         <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>
-                        <select name="{{::ctrl.label}}-{{::$index}}" id="{{::ctrl.label}}-{{::$index}}" ng-model="item.value" ng-change="ctrl.onChange(item)" class="form-control input-sm" ng-disabled="ctrl.shouldDisableSelect || (item.value === 'Terminated' && ctrl.label === 'STATUS')"
+                        <select name="{{::ctrl.label}}-{{::$index}}" id="{{::ctrl.label}}-{{::$index}}" ng-model="item.value" ng-change="ctrl.onChange(item)" class="form-control input-sm" ng-disabled="ctrl.shouldDisableSelect || (item.value === 'Terminated' && ctrl.label === 'STATUS') || (ctrl.label === 'TERMINATION TYPE')"
                                 element-modifier="inputValModifier" ng-options="opt.value as opt.value disable when (opt.value==='Terminated' && ctrl.label === 'STATUS') for opt in ctrl.availableOptions | orderBy: 'value'"></select>
                     </div>
                     <div class="form form-group" ng-if="$parent.ctrl.isDate">
