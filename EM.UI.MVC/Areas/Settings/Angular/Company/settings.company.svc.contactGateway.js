@@ -33,13 +33,9 @@
                 .$promise;
         };
 
-        me.getParticipants = function (filter) {
-            let filters = {
-                displayName: [filter],
-                equityHolderCode: [filter]
-            };
+        me.getParticipants = function (filters, pageSize) {
             return gatewaySvc
-                .createResourceWithParams("/em/api/company/participants", { filters: filters })
+                .createResourceWithParams("/em/api/company/participants", { filters: filters, pageSize: pageSize })
                 .query()
                 .$promise;
         };

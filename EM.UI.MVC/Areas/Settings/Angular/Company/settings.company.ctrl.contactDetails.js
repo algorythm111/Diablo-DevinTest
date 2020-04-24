@@ -3,8 +3,8 @@
 
     angular.module("settings.company").controller("settingsCompanyContactDetailController", contactControlFunction);
 
-    contactControlFunction.$inject = ["$scope", "$uibModalInstance", "contact", "contactService", "$q"];
-    function contactControlFunction($scope, $uibModalInstance, contact, contactService, $q) {
+    contactControlFunction.$inject = ["$scope", "$uibModalInstance", "contact", "contactService", "$q", "$timeout"];
+    function contactControlFunction($scope, $uibModalInstance, contact, contactService, $q, $timeout) {
         var me = this;
         me.$scope = $scope;
         me.$uibModalInstance = $uibModalInstance;
@@ -19,6 +19,8 @@
         me.cancel = cancel;
         me.onItemSelect = onItemSelect;
         me.updateParticipant = updateParticipant;
+        me.filterParticipants = filterParticipants;
+        me.selectParticipant = selectParticipant;
 
         me.$scope.$watch(function () { return me.selectedParticipant; },
             function (newValue, oldValue) {
@@ -54,6 +56,30 @@
 
         function onItemSelect(item) {
             console.dir(item);
+        }
+
+        function filterParticipants() {
+            if (me.participantFilterPromise) {
+                $timeout.cancel(me.participantFilterPromise);
+            }
+
+            me.participantFilterPromise = $timeout(function () {
+                me.fetchingParticipants = true;
+                contactService.getParticipants(me.participantFilter)
+                    .then(function (results) {
+                        me.participantFilterPromise = null;
+                        me.participants = results;
+                        me.participants.forEach(function (p) { p.dropdownDisplayName = p.displayName + " (" + p.equityHolderCode + ")"; });
+                    })
+                    .finally(function () {
+                        me.fetchingParticipants = false;
+                    });
+            }, 1000);
+        }
+
+        function selectParticipant(part) {
+            me.isopen = false;
+            me.updateParticipant(part);
         }
 
         function updateParticipant(newPart) {
@@ -92,6 +118,8 @@
             me.selectedParticipant = null;
             me.title = null;
             me.selectedDistributionGroups = [];
+            me.participantFilter = null;
+            me.filterParticipantPromise = null;
 
             let jobTitlePromise = contactService.getJobTitles()
                 .then(function (results) {

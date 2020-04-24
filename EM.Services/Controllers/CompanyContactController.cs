@@ -59,11 +59,11 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("participants")]
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
-        public HttpResponseMessage GetParticipants(string filters)
+        public HttpResponseMessage GetParticipants(int pageSize, string filters)
         {
-            var filterDictionary = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
-            Tuple<int, List<BusinessLogic.Equityholders.EquityHolder>> parts = _equityHolderRepository.GetEquityholdersWithSprocNew(SessionVars.CompanyID, int.MaxValue, 1, DateTime.Now, filters: new Dictionary<string, List<string>>());
-            var dtos = Mapper.Map<List<EquityHolderDTO>>(parts.Item2);
+            Dictionary<string, List<string>> filterDictionary = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
+            Tuple<int, List<BusinessLogic.Equityholders.EquityHolder>> parts = _equityHolderRepository.GetEquityholdersWithSprocNew(SessionVars.CompanyID, pageSize, 1, DateTime.Now, filters: filterDictionary);
+            List<EquityHolderDTO> dtos = Mapper.Map<List<EquityHolderDTO>>(parts.Item2);
 
             return Request.CreateResponseMessage(dtos, parts.Item1);
         }

@@ -16,13 +16,41 @@
             <div class="col-sm-6">
                 <div class="form form-group">
                     <label class="control-label" for="contactDetailsParticipantSearch">Participant</label>
-                    <multiselect class="multiselect" ng-model="ctrl.selectedParticipant"
-                                 options="part.id as part.dropdownDisplay for part in ctrl.participants"
-                                 header="-- Search For Participant --"
-                                 multiple="false"
-                                 complex-models="true"
-                                 enable-filter="true"
-                                 filter-placeholder="Participant"></multiselect>
+                    <div class="multiselect">
+                        <div class="btn-group" uib-dropdown is-open="ctrl.isopen" auto-close="outsideClick">
+                            <button type="button" class="btn btn-default" uib-dropdown-toggle>
+                                <span ng-if="ctrl.selectedParticipant != null">{{participant.dropdownDisplayName}}</span>
+                                <span ng-if="ctrl.selectedParticipant == null">Search by Name or ParticipantId</span>
+                                <span class="caret pull-right"></span>
+                            </button>
+                            <ul class="dropdown-menu full-width" uib-dropdown-menu>
+                                <li role="search">
+                                    <div class="form-group">
+                                        <treasure-overlay-spinner active="ctrl.fetchingParticipants">
+                                            <input class="form-control input-sm" 
+                                                   type="text" 
+                                                   ng-model="ctrl.participantFilter" 
+                                                   ng-change="ctrl.filterParticipants()" 
+                                                   placeholder="Participant" 
+                                                   ng-disabled="ctrl.fetchingParticipants"
+                                                   />
+                                        </treasure-overlay-spinner>
+                                    </div>
+                                </li>
+                                <li role="menuitem" ng-repeat="part in ctrl.participants | orderBy: 'dropdownDisplayName'">
+                                    <a ng-click="ctrl.selectParticipant(part)">
+                                        <span>
+                                            {{part.dropdownDisplayName}}
+                                        </span>
+                                    </a>
+                                </li>
+                                <li ng-if="ctrl.participants.length >= 50" class="divider"></li>
+                                <li ng-if="ctrl.participants.length >= 50" class="dropdown-footer warning">
+                                    <span class="center-block">Limit Reached. Enter More Details To Narrow Search Result</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="col-sm-6">
