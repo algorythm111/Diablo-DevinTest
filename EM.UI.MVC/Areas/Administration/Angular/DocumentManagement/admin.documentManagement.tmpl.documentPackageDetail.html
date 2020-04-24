@@ -40,9 +40,12 @@
                     <div class="card card-default">
                         <div class="card-heading">
                             SIGNING DOCUMENTS
-                            <div class="col-sm-4 pull-right text-right"><input type="file" ng-file-model="ctrl.files" multiple /></div>
+                            <div class="col-sm-4 pull-right text-right"><label for="file-upload" class="btn btn-default">
+                                    <i class="fa fa-cloud-upload"></i> Add documents</label>
+                                   <input id="file-upload" type="file" ng-file-model="ctrl.files" emit-message ="signningDocsUploaded" multiple /></div>
                         </div>
                         <div class="card-body">
+                            {{ctrl.acceptedTypesMessage}}
                             <div class="row">
                                 <ul ui-sortable="ctrl.sortableOptions" ng-model="ctrl.filesList" class="list-group list-group-flush">
                                     <li ng-repeat="file in ctrl.filesList" class="list-group-item">
@@ -66,6 +69,12 @@
                 </div>
             </div>
         </div>
+        <style>
+            input[type="file"] {
+                display: none;
+            }
+        </style>
+
 
     </div>
 </div>

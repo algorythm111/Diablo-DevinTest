@@ -11,7 +11,8 @@
         var me = this;
 
         me.docMgmtSvc = docMgmtSvc;
-        me.acceptedTypes = { types: [] };
+        me.acceptedTypes = ["htm", "html", "doc", "docx"];
+        me.acceptedTypesMessage = "htm, html, doc, docx files only";
 
         me.sortingLog = [];
 
@@ -48,11 +49,17 @@
             }
         };
 
-        $scope.$on('filesLoaded', function (event, files) {
+        $scope.$on('signningDocsUploaded', function (event, files) {
             me.package.files = files;
             for (var i = 0; i < files.length; i++) {
-                me.newFile = { name: files[i].name, fileData: files[i] };
-                me.filesList.push(me.newFile);    
+                me.extension = files[i].name.split('.').pop();
+                if (me.acceptedTypes.indexOf(me.extension) >= 0) {
+                    me.newFile = { name: files[i].name, fileData: files[i] };
+                    me.filesList.push(me.newFile);
+                }
+                else {
+                    me.acceptedTypesMessage = "htm, html, doc, docx files only";
+                }
             }
             $scope.$apply();
         });

@@ -31,7 +31,7 @@
                             modelSetter(scope, values[0]);
                         }
                     });
-                    scope.$emit('filesLoaded', element[0].files);
+                    scope.$emit('signningDocsUploaded', element[0].files);
                 });
             }
         };

@@ -89,15 +89,6 @@
 			var formData = new FormData();
 			formData.append("model", angular.toJson(data));
 			angular.forEach(data, function (value, key) {
-				//if (value instanceof FileList) {
-				//	if (value.length == 1) {
-				//		formData.append(key, value[0]);
-				//	} else {
-				//		angular.forEach(value, function (file, index) {
-				//			formData.append(key + '_' + index, file);
-				//		});
-				//	}
-				//}
 				if (key === "files") {
 					angular.forEach(value, function (file, index) {
 						formData.append(key + '_' + index, file.fileData)
