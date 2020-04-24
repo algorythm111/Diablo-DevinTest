@@ -17,9 +17,19 @@
             "Payroll Withholding",
             "Loan"
         ];
-        modalAlertService.clearAlerts();
 
+        
+        
+        modalAlertService.clearAlerts();
+        
         var vm = this;
+        // TODO wire-up
+        
+        vm.lsEnabled = true;
+        if (vm.lsEnabled) {
+            blackoutMethods.push("Long Shares");
+        }
+        
         vm.modalName = "";
         vm.securitySvc = securitySvc;
         vm.valSvc = validationService;

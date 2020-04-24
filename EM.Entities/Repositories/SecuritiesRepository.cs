@@ -28,11 +28,15 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private static IXignite _xignite;
         private readonly SecurityEnumTranslator _securityEnumTranslator;
-        public SecuritiesRepository(IOracleContext databaseContext, IXignite xignite, SecurityEnumTranslator securityEnumTranslator)
+        private readonly BlackoutPeriodElectionTranslator _blackoutTrxTranslator;
+        public SecuritiesRepository(
+            IOracleContext databaseContext, IXignite xignite, SecurityEnumTranslator securityEnumTranslator,
+            BlackoutPeriodElectionTranslator blackoutTrxTranslator)
             : base(databaseContext)
         {
             _xignite = xignite;
             _securityEnumTranslator = securityEnumTranslator;
+            _blackoutTrxTranslator = blackoutTrxTranslator;
         }
 
         public int SecuritiesWithoutDefaultMarketPrices(int companyId)
@@ -496,18 +500,18 @@ namespace EM.Entities.Repositories
             return assignment;
         }
 
-        private List<AwardPaymentMethod> GetBlackoutMethods(int blackoutPeriodId)
+        private List<BlackoutTransactionType> GetBlackoutMethods(int blackoutPeriodId)
         {
-            var methods = new List<AwardPaymentMethod>();
-            var translator = new AwardEnumTranslator();
+            var methods = new List<BlackoutTransactionType>();
             var entities =
                 context.EMS_BLACKOUT_PERIOD_ELECTIONS.Where(x => x.BLACKOUTPERIODID == blackoutPeriodId).Select(x => new
                 {
                     election = x.ELECTION
                 }).ToList();
+            // TODO check for LS feature
             foreach (var entity in entities)
             {
-                var method = translator.TranslateAwardPaymentMethod(entity.election);
+                var method = _blackoutTrxTranslator.TranslateTransactionType(entity.election);
                 methods.Add(method);
             }
 
@@ -1139,7 +1143,7 @@ namespace EM.Entities.Repositories
                     {
                         var periodElection = new EMS_BLACKOUT_PERIOD_ELECTION();
                         periodElection.BLACKOUTPERIODID = entity.BLACKOUTPERIODID;
-                        periodElection.ELECTION = translator.TranslateAwardPaymentMethod(method);
+                        periodElection.ELECTION = _blackoutTrxTranslator.TranslateTransactionType(method);
                         periodElection.LASTMODDATETIME = DateTime.Now;
                         periodElection.LASTMODUSERID = userId;
                         context.EMS_BLACKOUT_PERIOD_ELECTIONS.Add(periodElection);

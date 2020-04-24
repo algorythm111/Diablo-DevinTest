@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using EM.BusinessLogic.Awards.Enums;
+using System.Linq;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
@@ -67,8 +67,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
         public void ValidateBlackoutPeriodPassTest()
         {
             var period = new BlackoutPeriod();
-            var methods = new List<AwardPaymentMethod>();
-            methods.Add(AwardPaymentMethod.CashCheck);
+            var methods = new List<BlackoutTransactionType>();
+            methods.Add(BlackoutTransactionType.CashCheck);
             period.Id = 5;
             period.BlackoutStart = DateTime.MaxValue;
             period.BlackoutEnd = DateTime.MaxValue;
@@ -77,9 +77,31 @@ namespace EM.Tests.BusinessObjectTests.Securities
             period.BlackoutMethods = methods;
             var validation = period.Validate();
 
-            Assert.Equal(true, validation.IsValid);
+            Assert.True(validation.IsValid);
             Assert.Equal(0, validation.Errors.Count);
         }
+
+        [Theory]
+        [InlineData(true, true)]
+        [InlineData(false, true)]
+        public void ValidateBlackoutPeriodLongShares(bool lsFeatureEnabled, bool expectedValid)
+        {
+            var period = new BlackoutPeriod();
+            var methods = new List<BlackoutTransactionType> { BlackoutTransactionType.LongShares };
+            period.Id = 5;
+            period.BlackoutStart = DateTime.MaxValue;
+            period.BlackoutEnd = DateTime.MaxValue;
+            period.Name = "Test";
+            period.BlackoutAssignment = new BlackoutAssignment();
+            period.BlackoutMethods = methods;
+
+            var validation = period.Validate();
+
+            Assert.Equal(expectedValid, validation.IsValid);
+            Assert.Equal(expectedValid, !validation.Errors.Any());
+        }
+
+
 
         [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
