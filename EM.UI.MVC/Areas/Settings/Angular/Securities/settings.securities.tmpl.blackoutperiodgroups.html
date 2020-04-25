@@ -108,7 +108,7 @@
                             Loan
                         </label>
                     </div>
-                    <div class="checkbox checkbox-primary" ngIf="ctrl.lsEnabled">
+                    <div class="checkbox checkbox-primary" ng-if="ctrl.lsEnabled">
                         <input id="ctrl.blackoutMethod.longshares" checklist-model="ctrl.period.blackoutMethods" value="Long Shares" type="checkbox"
                             ng-checked="ctrl.period.blackoutMethods.indexOf('Long Shares') >= 0" />
                         <label for="ctrl.blackoutMethod.longshares" class="form-label">

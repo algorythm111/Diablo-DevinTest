@@ -1,13 +1,16 @@
-﻿using EM.BusinessLogic.Securities.Enums;
+﻿using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Securities.Enums;
 using FluentValidation;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Securities.Validation
 {
     class BlackoutPeriodValidator : AbstractValidator<BlackoutPeriod>
     {
-        public BlackoutPeriodValidator()
+        public BlackoutPeriodValidator(IFeatureRepository featureRepository, int companyId)
         {
             RuleFor(x => x.Name).NotEmpty();
             RuleFor(x => x.BlackoutStart).NotEmpty();
@@ -15,12 +18,16 @@ namespace EM.BusinessLogic.Securities.Validation
             RuleFor(x => x.BlackoutAssignment).SetValidator(new BlackoutAssignmentValidator());
             RuleFor(x => x.BlackoutMethods).NotEmpty();
 
-            RuleFor(x => x.BlackoutMethods).Must((period, methods) => ValidateLongShares(methods));
+            RuleFor(x => x.BlackoutMethods).Must((period, methods) => ValidateLongShares(methods, featureRepository, companyId));
         }
 
-        private bool ValidateLongShares(List<BlackoutTransactionType> methods)
+        private bool ValidateLongShares(List<BlackoutTransactionType> methods, IFeatureRepository featureRepository, int companyId)
         {
-            return true;
+            if (methods.All(m => m != BlackoutTransactionType.LongShares))
+            {
+                return true;
+            }
+            return featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled;
         }
     }
 }

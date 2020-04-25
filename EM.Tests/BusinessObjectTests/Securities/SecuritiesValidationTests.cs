@@ -1,9 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
+using NSubstitute;
 using Xunit;
 
 namespace EM.Tests.BusinessObjectTests.Securities
@@ -75,17 +79,19 @@ namespace EM.Tests.BusinessObjectTests.Securities
             period.Name = "Test";
             period.BlackoutAssignment = new BlackoutAssignment();
             period.BlackoutMethods = methods;
-            var validation = period.Validate();
+            var validation = period.Validate(null, -1);
 
             Assert.True(validation.IsValid);
             Assert.Equal(0, validation.Errors.Count);
         }
 
         [Theory]
+        [Trait("TestCategory", "UnitTest")]
         [InlineData(true, true)]
-        [InlineData(false, true)]
+        [InlineData(false, false)]
         public void ValidateBlackoutPeriodLongShares(bool lsFeatureEnabled, bool expectedValid)
         {
+            int companyid = 10;
             var period = new BlackoutPeriod();
             var methods = new List<BlackoutTransactionType> { BlackoutTransactionType.LongShares };
             period.Id = 5;
@@ -95,13 +101,18 @@ namespace EM.Tests.BusinessObjectTests.Securities
             period.BlackoutAssignment = new BlackoutAssignment();
             period.BlackoutMethods = methods;
 
-            var validation = period.Validate();
+            var featureEnabledResult = new IsFeatureEnabledResult(
+                new Feature { }, lsFeatureEnabled, true, new List<int>() { 1, 2, 3 });
 
+            var featureRepoSub = Substitute.For<IFeatureRepository>();
+            featureRepoSub.IsFeatureEnabled(FeatureCode.LongShares, companyid)
+                .Returns(featureEnabledResult);
+            var validation = period.Validate(featureRepoSub, companyid);
+
+            featureRepoSub.Received(1).IsFeatureEnabled(FeatureCode.LongShares, companyid);
             Assert.Equal(expectedValid, validation.IsValid);
             Assert.Equal(expectedValid, !validation.Errors.Any());
         }
-
-
 
         [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "UnitTest")]
@@ -109,7 +120,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
         {
             var period = new BlackoutPeriod();
             period.Id = 0;
-            var validation = period.Validate();
+            var validation = period.Validate(null, -1);
             
             Assert.Equal(false, validation.IsValid);
             Assert.Equal(5, validation.Errors.Count);

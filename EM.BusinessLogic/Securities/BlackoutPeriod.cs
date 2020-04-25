@@ -28,25 +28,26 @@ namespace EM.BusinessLogic.Securities
             ParticipantGroups = new List<ParticipantGroup>();
         }
 
-        public ISaveResult Save(ISecuritiesRepository securityRepository, int securityId, int userId)
+        public ISaveResult Save(
+            ISecuritiesRepository securityRepository, IFeatureRepository featureRepository, int companyId, int securityId, int userId)
         {
             if (IsValid)
             {
                 return securityRepository.SaveBlackoutPeriod(this, securityId, userId);
             }
-            var result = Validate();
+            var result = Validate(featureRepository, companyId);
             if (IsValid)
             {
-                return Save(securityRepository, securityId, userId);
+                return Save(securityRepository, featureRepository, companyId, securityId, userId);
             }
 
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(result);
         }
 
-        public ValidationResult Validate()
+        public ValidationResult Validate(IFeatureRepository featureRepository, int companyId)
         {
-            var validator = new BlackoutPeriodValidator();
+            var validator = new BlackoutPeriodValidator(featureRepository, companyId);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;
