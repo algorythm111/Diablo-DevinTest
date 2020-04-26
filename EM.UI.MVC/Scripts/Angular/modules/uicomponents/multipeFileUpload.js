@@ -4,6 +4,9 @@
     angular.module("uic").directive('ngFileModel', ['$parse', function ($parse) {
         return {
             restrict: 'A',
+            scope: {
+                emitMessage: "@emitMessage"
+            },
             link: function (scope, element, attrs) {
                 var model = $parse(attrs.ngFileModel);
                 var isMultiple = attrs.multiple;
@@ -31,7 +34,7 @@
                             modelSetter(scope, values[0]);
                         }
                     });
-                    scope.$emit('signningDocsUploaded', element[0].files);
+                    scope.$emit(scope.emitMessage, element[0].files);
                 });
             }
         };

@@ -58,6 +58,14 @@ namespace EM.Services.Controllers
         public string PackageName { get; set; }
         public string PackageDescription { get; set; }
         public int PackageTypeId { get; set; }
-
+        public List<DocumentFile> SigningDocuments { get; set; }
+        public List<DocumentFile> SupplementalDocuments { get; set; }
+        public List<DocumentFile> MiscDocuments { get; set; }
+    }
+    public class DocumentFile
+    {
+        public string Name { get; set; }
+        public string DisplayName { get; set; }
+        public bool MergeType { get; set; }
     }
 }
