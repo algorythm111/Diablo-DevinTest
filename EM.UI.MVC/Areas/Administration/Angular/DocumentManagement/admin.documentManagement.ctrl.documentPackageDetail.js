@@ -26,7 +26,14 @@
             miscDocuments: []
         };
 
-        //DEVNOTE: This will be replaced with a backend source when endpoint available
+        me.signingDocumentsSection = {};
+        me.signingDocumentsSection.open = true;
+        me.supplementalDocumentsSection = {};
+        me.supplementalDocumentsSection.open = true;
+        me.miscDocumentsSection = {};
+        me.miscDocumentsSection.open = true;
+
+        //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
         me.packageTypes = [
             { Id: "1", type: "Grant Acceptance Package" },
             { Id: "2", type: "Exercise Acceptance Package" },
@@ -67,8 +74,6 @@
         me.miscDocumentsSortableOptions = {
             handle: '.documentManagement-myHandle'
         };
-
-        $scope
 
         $scope.$on('signingDocsUploaded', function (event, files) {
             me.showAcceptedTypesMessage = false;
@@ -124,7 +129,9 @@
                 savePromise.then(function (result) {
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
-                        uiAlertsService.createSavedAlert();
+                        alert.type = 'success';
+                        alert.message = 'Uploaded ' + result.recordsChanged + ' documents successfully.';
+                        uiAlertsService.addNewAlert(angular.copy(alert));
                     }
                 });
                 savePromise.catch(function (err) {

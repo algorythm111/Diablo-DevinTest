@@ -33,168 +33,180 @@
                         </div>
                     </div>
                 </div>
-
-
-
                 <div class="row">
                     <div class="col-sm-4">
-                        <div class="card card-default">
-                            <div class="card-heading">
-                                SIGNING DOCUMENTS
-                                <div class="col-sm-4 pull-right text-right">
-                                    <label for="signingFileUpload" class="btn btn-default">
-                                        Add documents
-                                    </label>
-                                    <input id="signingFileUpload" name="signingFileUpload" type="file" ng-file-model="ctrl.package.signingDocuments" emit-message="signingDocsUploaded" multiple />
-                                </div>
-                            </div>
+                        <uib-accordion>
+                            <uib-accordion-group class="card card-default card-section" is-open="ctrl.signingDocumentsSection.open">
+                                <uib-accordion-heading>
+                                    <span class="card-heading no-border">SIGNING DOCUMENTS</span>
+                                    <span class="pull-right">
+                                        <span ng-click="$event.stopPropagation();" ng-if="ctrl.signingDocumentsSection.open">
+                                            <label for="signingFileUpload" class="btn btn-default">
+                                                Add documents
+                                            </label>
+                                            <input id="signingFileUpload" name="signingFileUpload" type="file" ng-file-model="ctrl.package.signingDocuments" emit-message="signingDocsUploaded" multiple />
+                                        </span>
+                                        <i class="glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.signingDocumentsSection.open, 'glyphicon-chevron-right': !ctrl.signingDocumentsSection.open}"></i>
+                                    </span>
 
-                            <div class="card-body">
-                                <div class="alert alert-warning alert-dismissible" style="padding-right:30px" ng-if="ctrl.showAcceptedTypesMessage">
-                                    <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
-                                    {{ctrl.acceptedTypesMessage}}
-                                </div>
 
-                                <div ng-if="ctrl.package.signingDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddMessage }}</div>
-                                <ul ui-sortable="ctrl.signingDocumentsSortableOptions" ng-model="ctrl.package.signingDocuments" class="list-group list-group-flush">
-                                    <li ng-repeat="file in ctrl.package.signingDocuments track by $index" class="list-group-item">
-                                        <div class="row">
-                                            <div class="col-sm-1 vertical-align-middle" style="padding-top:40px">
-                                                <div class="documentManagement-myHandle"><i class="glyphicon glyphicon-move"></i></div>
-                                            </div>
-                                            <div class="col-sm-11">
-                                                <div class="row">
-                                                    <div class="col-sm-8">
-                                                        <div class="form form-group">
-                                                            {{file.name}}
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-4" ng-if="file.showMergeTypeOption">
-                                                        <div class="form form-group">
-                                                            <input type="checkbox" id="signingMergeType-{{::$index}}" name="signingMergeType-{{::$index}}" ng-model="file.mergeType" checked disabled />
-                                                            <label for="signingMergeType-{{::$index}}">use Merge Tags</label>
-                                                        </div>
-                                                    </div>
+                                </uib-accordion-heading>
+                                <div class="card-body">
+                                    <div class="alert alert-warning alert-dismissible" style="padding-right:30px" ng-if="ctrl.showAcceptedTypesMessage">
+                                        <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
+                                        {{ctrl.acceptedTypesMessage}}
+                                    </div>
+
+                                    <div ng-if="ctrl.package.signingDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddMessage }}</div>
+                                    <ul ui-sortable="ctrl.signingDocumentsSortableOptions" ng-model="ctrl.package.signingDocuments" class="list-group list-group-flush">
+                                        <li ng-repeat="file in ctrl.package.signingDocuments track by $index" class="list-group-item">
+                                            <div class="row">
+                                                <div class="col-sm-1 vertical-align-middle" style="padding-top:40px">
+                                                    <div class="documentManagement-myHandle"><i class="glyphicon glyphicon-move"></i></div>
                                                 </div>
-                                                <div class="row">
-                                                    <div class="col-sm-8">
-                                                        <div class="form form-group">
-                                                            <input type="text" class="form-control input-sm" placeholder="Enter file name" name="signingDisplayName-{{::$index}}" id="signingDisplayName-{{::$index}}" ng-model="file.displayName" required />
+                                                <div class="col-sm-11">
+                                                    <div class="row">
+                                                        <div class="col-sm-8">
+                                                            <div class="form form-group">
+                                                                {{file.name}}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-4" ng-if="file.showMergeTypeOption">
+                                                            <div class="form form-group">
+                                                                <input type="checkbox" id="signingMergeType-{{::$index}}" name="signingMergeType-{{::$index}}" ng-model="file.mergeType" checked disabled />
+                                                                <label for="signingMergeType-{{::$index}}">Use Merge Tags</label>
+                                                            </div>
                                                         </div>
                                                     </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-8">
+                                                            <div class="form form-group">
+                                                                <input type="text" class="form-control input-sm" placeholder="Enter file name" name="signingDisplayName-{{::$index}}" id="signingDisplayName-{{::$index}}" ng-model="file.displayName" required />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
                                                 </div>
 
+                                                <!--<span class="pull-right">text-bottom</span>-->
+                                                <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" name="signingDelete-{{::$index}}" id="signingDelete-{{::$index}}" ng-click="ctrl.deleteSigningFile(file)"></span>
                                             </div>
 
-                                            <!--<span class="pull-right">text-bottom</span>-->
-                                            <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" name="signingDelete-{{::$index}}" id="signingDelete-{{::$index}}" ng-click="ctrl.deleteSigningFile(file)"></span>
-                                        </div>
-
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </uib-accordion-group>
+                        </uib-accordion>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-sm-4">
-                        <div class="card card-default">
-                            <div class="card-heading">
-                                SUPPLEMENTAL DOCUMENTS
-                                <div class="col-sm-4 pull-right text-right">
-                                    <label for="supplementalFileUpload" class="btn btn-default">
-                                        Add documents
-                                    </label>
-                                    <input id="supplementalFileUpload" name="supplementalFileUpload" type="file" ng-file-model="ctrl.package.supplementalDocuments" emit-message="supplementalDocsUploaded" multiple />
+                        <uib-accordion>
+                            <uib-accordion-group class="card card-default card-section" is-open="ctrl.supplementalDocumentsSection.open">
+                                <uib-accordion-heading>
+                                    <span class="card-heading no-border">SUPPLEMENTAL DOCUMENTS</span>
+                                    <span class="pull-right">
+                                        <span ng-click="$event.stopPropagation();" ng-if="ctrl.supplementalDocumentsSection.open">
+                                            <label for="supplementalFileUpload" class="btn btn-default">
+                                                Add documents
+                                            </label>
+                                            <input id="supplementalFileUpload" name="supplementalFileUpload" type="file" ng-file-model="ctrl.package.supplementalDocuments" emit-message="supplementalDocsUploaded" multiple />
+                                        </span>
+                                        <i class="glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.supplementalDocumentsSection.open, 'glyphicon-chevron-right': !ctrl.supplementalDocumentsSection.open}"></i>
+                                    </span>
+                                </uib-accordion-heading>
+                                <div class="card-body">
+                                    <div ng-if="ctrl.package.supplementalDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddMessage }}</div>
+                                    <ul ui-sortable="ctrl.supplementalDocumentsSortableOptions" ng-model="ctrl.package.supplementalDocuments" class="list-group list-group-flush">
+                                        <li ng-repeat="file in ctrl.package.supplementalDocuments  track by $index" class="list-group-item">
+                                            <div class="row">
+                                                <div class="col-sm-1 vertical-align-middle" style="padding-top:40px">
+                                                    <div class="documentManagement-myHandle"><i class="glyphicon glyphicon-move"></i></div>
+                                                </div>
+                                                <div class="col-sm-11">
+                                                    <div class="row">
+                                                        <div class="col-sm-8">
+                                                            <div class="form form-group">
+                                                                {{file.name}}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-4" ng-if="file.showMergeTypeOption">
+                                                            <div class="form form-group">
+                                                                <input type="checkbox" name="supplementalMergeType-{{::$index}}" id="supplementalMergeType-{{::$index}}" ng-model="file.mergeType" />
+                                                                <label for="supplementalMergeType-{{::$index}}">Use Merge Tags</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-8">
+                                                            <div class="form form-group">
+                                                                <input type="text" class="form-control input-sm" placeholder="Enter file name" id="supplementalDisplayName-{{::$index}}" name="supplementalDisplayName-{{::$index}}" ng-model="file.displayName" required />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" name="supplementalDelete-{{::$index}}" id="supplementalDelete-{{::$index}}" ng-click="ctrl.deleteSupplementalFile(file)"></span>
+                                            </div>
+                                        </li>
+                                    </ul>
                                 </div>
-                            </div>
-
-                            <div class="card-body">
-                                <div ng-if="ctrl.package.supplementalDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddMessage }}</div>
-                                <ul ui-sortable="ctrl.supplementalDocumentsSortableOptions" ng-model="ctrl.package.supplementalDocuments" class="list-group list-group-flush">
-                                    <li ng-repeat="file in ctrl.package.supplementalDocuments  track by $index" class="list-group-item">
-                                        <div class="row">
-                                            <div class="col-sm-1 vertical-align-middle" style="padding-top:40px">
-                                                <div class="documentManagement-myHandle"><i class="glyphicon glyphicon-move"></i></div>
-                                            </div>
-                                            <div class="col-sm-11">
-                                                <div class="row">
-                                                    <div class="col-sm-8">
-                                                        <div class="form form-group">
-                                                            {{file.name}}
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-4" ng-if="file.showMergeTypeOption">
-                                                        <div class="form form-group">
-                                                            <input type="checkbox" name="supplementalMergeType-{{::$index}}" id="supplementalMergeType-{{::$index}}" ng-model="file.mergeType" />
-                                                            <label for="supplementalMergeType-{{::$index}}">use Merge Tags</label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-8">
-                                                        <div class="form form-group">
-                                                            <input type="text" class="form-control input-sm" placeholder="Enter file name" id="supplementalDisplayName-{{::$index}}" name="supplementalDisplayName-{{::$index}}" ng-model="file.displayName" required />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" name="supplementalDelete-{{::$index}}" id="supplementalDelete-{{::$index}}" ng-click="ctrl.deleteSupplementalFile(file)"></span>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
+                            </uib-accordion-group>
+                        </uib-accordion>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-sm-4">
-                        <div class="card card-default">
-                            <div class="card-heading">
-                                MISC DOCUMENTS
-                                <div class="col-sm-4 pull-right text-right">
-                                    <label for="miscFileUpload" class="btn btn-default">
-                                        Add documents
-                                    </label>
-                                    <input id="miscFileUpload" name="miscFileUpload" type="file" ng-file-model="ctrl.package.miscDocuments" emit-message="miscDocsUploaded" multiple />
+                        <uib-accordion>
+                            <uib-accordion-group class="card card-default card-section" is-open="ctrl.miscDocumentsSection.open">
+                                <uib-accordion-heading>
+                                    <span class="card-heading no-border">MISC DOCUMENTS</span>
+                                    <span class="pull-right">
+                                        <span ng-click="$event.stopPropagation();" ng-if="ctrl.miscDocumentsSection.open">
+                                            <label for="miscFileUpload" class="btn btn-default">
+                                                Add documents
+                                            </label>
+                                            <input id="miscFileUpload" name="miscFileUpload" type="file" ng-file-model="ctrl.package.miscDocuments" emit-message="miscDocsUploaded" multiple />
+                                        </span>
+                                        <i class="glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.miscDocumentsSection.open, 'glyphicon-chevron-right': !ctrl.miscDocumentsSection.open}"></i>
+                                    </span>
+                                </uib-accordion-heading>
+                                <div class="card-body">
+                                    <div ng-if="ctrl.package.miscDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddMessage }}</div>
+                                    <ul ui-sortable="ctrl.miscDocumentsSortableOptions" ng-model="ctrl.package.miscDocuments" class="list-group list-group-flush">
+                                        <li ng-repeat="file in ctrl.package.miscDocuments track by $index" class="list-group-item">
+                                            <div class="row">
+                                                <div class="col-sm-1" style="padding-top:40px">
+                                                    <div class="documentManagement-myHandle"><i class="glyphicon glyphicon-move"></i></div>
+                                                </div>
+                                                <div class="col-sm-11">
+                                                    <div class="row">
+                                                        <div class="col-sm-8">
+                                                            <div class="form form-group">
+                                                                {{file.name}}
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-4" ng-if="file.showMergeTypeOption">
+                                                            <div class="form form-group">
+                                                                <input type="checkbox" name="miscMergeType-{{::$index}}" id="miscMergeType-{{::$index}}" ng-model="file.mergeType" />
+                                                                <label for="miscMergeType-{{::$index}}">Use Merge Tags</label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-sm-8">
+                                                            <div class="form form-group">
+                                                                <input type="text" class="form-control input-sm" placeholder="Enter file name" id="miscDisplayName-{{::$index}}" name="miscDisplayName-{{::$index}}" ng-model="file.displayName" required />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" name="miscDelete-{{::$index}}" id="miscDelete-{{::$index}}" ng-click="ctrl.deleteMiscFile(file)"></span>
+                                            </div>
+                                        </li>
+                                    </ul>
                                 </div>
-                            </div>
-                            <div class="card-body">
-                                <div ng-if="ctrl.package.miscDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddMessage }}</div>
-                                <ul ui-sortable="ctrl.miscDocumentsSortableOptions" ng-model="ctrl.package.miscDocuments" class="list-group list-group-flush">
-                                    <li ng-repeat="file in ctrl.package.miscDocuments track by $index" class="list-group-item">
-                                        <div class="row">
-                                            <div class="col-sm-1" style="padding-top:40px">
-                                                <div class="documentManagement-myHandle"><i class="glyphicon glyphicon-move"></i></div>
-                                            </div>
-                                            <div class="col-sm-11">
-                                                <div class="row">
-                                                    <div class="col-sm-8">
-                                                        <div class="form form-group">
-                                                            {{file.name}}
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-sm-4" ng-if="file.showMergeTypeOption">
-                                                        <div class="form form-group">
-                                                            <input type="checkbox" name="miscMergeType-{{::$index}}" id="miscMergeType-{{::$index}}" ng-model="file.mergeType" />
-                                                            <label for="miscMergeType-{{::$index}}">use Merge Tags</label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-8">
-                                                        <div class="form form-group">
-                                                            <input type="text" class="form-control input-sm" placeholder="Enter file name" id="miscDisplayName-{{::$index}}" name="miscDisplayName-{{::$index}}" ng-model="file.displayName" required />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" name="miscDelete-{{::$index}}" id="miscDelete-{{::$index}}" ng-click="ctrl.deleteMiscFile(file)"></span>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
+                            </uib-accordion-group>
+                        </uib-accordion>
                     </div>
                 </div>
             </div>
