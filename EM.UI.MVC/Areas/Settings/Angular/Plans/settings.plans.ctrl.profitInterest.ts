@@ -13,6 +13,7 @@
         interface ICardCollection {
             general: ICard;
             taxPayment: ICard;
+            termination: ICard;
         };
 
         interface ICard {
@@ -23,7 +24,7 @@
             profitInterestForm: ng.IFormController;
         }
 
-        interface IPiuTaxPayoutMethod {
+        interface ISelectOption {
             description: string,
             value: string
         }
@@ -35,17 +36,16 @@
             cards: ICardCollection;
             expandAll: boolean;
             stockDistRoundingRule: RoundingRule;
-
-            taxPayoutMethods: IPiuTaxPayoutMethod[] = [
+            taxPayoutMethods: ISelectOption[] = [
                 {
                     description: "No Withholding Required",
-                    value: ""
+                    value: TaxPayoutMethod.Unspecified
                 }, {
                     description: "Cash/Check",
-                    value: "Cash/Check"
+                    value: TaxPayoutMethod.CashCheck
                 }, {
                     description: "Withhold to Cover",
-                    value: "Withhold to Cover"
+                    value: TaxPayoutMethod.WithholdToCover
                 }
             ];
 
@@ -65,6 +65,9 @@
                         isOpen: this.expandAll
                     },
                     taxPayment: {
+                        isOpen: this.expandAll
+                    },
+                    termination: {
                         isOpen: this.expandAll
                     }
                 };
@@ -105,6 +108,7 @@
                 });
             }
 
+
             private setControllerState() {
                 // Find the security in the list of available securities
                 let security = _.filter(this.planSvc.securityList, sec => sec.id === this.planSvc.planDetail.security.id);
@@ -129,16 +133,21 @@
                 this.updateStockDistRounding();
             }
 
+
             getToggleText(): string {
                 return this.expandAll ? "Collapse All" : "Expand All";
             }
 
+
             toggleAllCards(): void {
                 this.expandAll = !this.expandAll;
 
-                this.cards.general.isOpen = this.expandAll;
-                this.cards.taxPayment.isOpen = this.expandAll;
+                for (let cardKey in this.cards) {
+                    let card: ICard = this.cards[cardKey];
+                    card.isOpen = this.expandAll;
+                }
             }
+
 
             updateStockDistRounding(): void {
                 let rule = this.getStockDistRoundingRule();
@@ -157,31 +166,54 @@
                 }
             }
 
-            getStockDistRoundingRule(): IRoundingRuleOption {
+
+            // Strips whitespace and non-word characters to create an id suitable for HTML markup
+            getControlId(name: string): string {
+                return name.replace(/(\s|[^\w])+/g, '');
+            }
+
+
+            get stockDistRoundingOptions(): RoundingRule[] {
+                return _.values(RoundingRule);
+            }
+
+
+            get vestingTypeOptions(): PiuVestingType[] {
+                return _.values(PiuVestingType);
+            }
+
+
+            get distributionMethodOptions(): PiuDistributionMethod[] {
+                return _.values(PiuDistributionMethod);
+            }
+
+
+            get terminationActionOptions(): TerminationAction[] {
+                return _.values(TerminationAction);
+            }
+
+
+            get piuTerminationConfigurations(): ITerminationConfigurationDTO[] {
+                let piuTermConfig = this.planSvc.planTerminationConfigs
+                    .filter(tc => tc.awardType === "PIU")
+                    .map(tc => tc.terminationConfigurations);
+
+                if (piuTermConfig.length === 0) {
+                    return null;
+                }
+
+                return piuTermConfig[0];
+            }
+
+
+            // Finds the PIU Stock Distribution rounding rule in the plan service
+            private getStockDistRoundingRule(): IRoundingRuleOption {
                 let piuRoundingRule = this.planSvc.planRoundingRules.filter(rule => rule.roundingPurpose === "PIU Stock Distribution");
                 if (piuRoundingRule.length === 0) {
                     return null;
                 } else {
                     return piuRoundingRule[0];
                 }
-            }
-
-            // Uses the taxEvent property to generate an Id suitable for HTML markup.
-            // Strips whitespace and non-word characters
-            getTaxControlId(option: ITaxPaymentConfigurationDTO): string {
-                return option.taxEvent.replace(/(\s|[^\w])+/g, '');
-            }
-
-            get stockDistRoundingOptions(): RoundingRule[] {
-                return _.values(RoundingRule);
-            }
-
-            get vestingTypeOptions(): PiuVestingType[] {
-                return _.values(PiuVestingType);
-            }
-
-            get distributionMethodOptions(): PiuDistributionMethod[] {
-                return _.values(PiuDistributionMethod);
             }
         }
     })();
