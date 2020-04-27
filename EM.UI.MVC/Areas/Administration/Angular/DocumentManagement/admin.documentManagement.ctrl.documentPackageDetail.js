@@ -130,7 +130,7 @@
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
                         alert.type = 'success';
-                        alert.message = 'Uploaded ' + result.recordsChanged + ' documents successfully.';
+                        alert.message = 'Package created. Uploaded ' + result.recordsChanged + ' documents successfully.';
                         uiAlertsService.addNewAlert(angular.copy(alert));
                     }
                 });
