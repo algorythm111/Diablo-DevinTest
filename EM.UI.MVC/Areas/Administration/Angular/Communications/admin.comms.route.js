@@ -7,7 +7,7 @@
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     function routeConfig($stateProvider, $urlRouterProvider) {
 
-        if (userProfile.accessibleMenus.includes('ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY'))
+        if (userProfile.accessibleMenus.indexOf("ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY") >= 0)
         {
             $urlRouterProvider.when("", "DocumentLibrary");
         }

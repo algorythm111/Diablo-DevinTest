@@ -285,9 +285,12 @@
     <Compile Include="Dividends\DividendAndDeu.cs" />
     <Compile Include="Dividends\Validations\DEUVestingScheduleDetailsValidator.cs" />
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
+    <Compile Include="DomainServices\PartnerApiHttpClient.cs" />
     <Compile Include="DomainServices\FileTransfer.cs" />
     <Compile Include="DomainServices\FIXService.cs" />
     <Compile Include="DomainServices\PartnerAPIClient.cs" />
+    <Compile Include="DomainServices\PartnerAPIClientFactory.cs" />
+    <Compile Include="DomainServices\PartnerApiTokenCache.cs" />
     <Compile Include="DomainServices\Sendgrid.cs" />
     <Compile Include="DomainServices\SendgridSandbox.cs" />
     <Compile Include="Enums\FIXEngineReturnCode.cs" />
@@ -401,6 +404,7 @@
     <Compile Include="Features\FeatureService.cs" />
     <Compile Include="Features\Interface\IFeature.cs" />
     <Compile Include="Features\Interface\IFeatureService.cs" />
+    <Compile Include="Interfaces\IPartnerAPIClientFactory.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />
     <Compile Include="Plans\Enums\PiuVestingType.cs" />

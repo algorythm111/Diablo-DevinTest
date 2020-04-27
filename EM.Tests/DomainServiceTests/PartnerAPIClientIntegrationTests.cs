@@ -1,11 +1,13 @@
 ﻿using EM.BusinessLogic.DomainServices;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Text;
 using System.Threading.Tasks;
 using Xunit;
+using System.Threading;
+using System.Net.Http;
+using NSubstitute;
+using System.Collections.Concurrent;
 
 namespace EM.Tests.DomainServiceTests
 {
@@ -31,20 +33,24 @@ namespace EM.Tests.DomainServiceTests
             var reed = "REED";
             var invalid = "1XXX";
 
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            var partnerApi = new PartnerAPIClient(partnerDictionary);
-            var res = await partnerApi.GetTdaRealtimeQuote(accNum, apple, reed, invalid).ConfigureAwait(false);
+            using (var httpClient = new HttpClient())
+            {
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                var logger = Substitute.For<log4net.ILog>();
+                var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
+                var res = await partnerApi.GetTdaRealtimeQuote(accNum, apple, reed, invalid).ConfigureAwait(false);
 
-            Assert.NotNull(res);
-            Assert.Equal(2, res.Count);
-            Assert.True(res.ContainsKey(apple));
-            Assert.True(res.ContainsKey(reed));
-            var appleQuote = res[apple];
-            var reedQuote = res[reed];
-            Assert.NotNull(appleQuote);
-            Assert.True(appleQuote.LastPrice.GetValueOrDefault() > 0);
-            Assert.NotNull(reedQuote);
-            Assert.True(reedQuote.LastPrice.GetValueOrDefault() > 0);
+                Assert.NotNull(res);
+                Assert.Equal(2, res.Count);
+                Assert.True(res.ContainsKey(apple));
+                Assert.True(res.ContainsKey(reed));
+                var appleQuote = res[apple];
+                var reedQuote = res[reed];
+                Assert.NotNull(appleQuote);
+                Assert.True(appleQuote.LastPrice.GetValueOrDefault() > 0);
+                Assert.NotNull(reedQuote);
+                Assert.True(reedQuote.LastPrice.GetValueOrDefault() > 0);
+            }
         }
     }
 }

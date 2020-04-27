@@ -4135,8 +4135,8 @@ namespace EM.Entities.Repositories
                 if(piuModel != null)
                 {
                     entity.GRANTPRICE = piuModel.GrantPrice;
-                    entity.PIUVESTINGTYPE = planTranslator.TranslatePiuVestingType(piuModel.VestingType);
-                    entity.PIUDISTRIBUTIONMETHOD = planTranslator.TranslatePiuDistributionMethod(piuModel.DistributionMethod);
+                    entity.PIUVESTINGTYPE = planTranslator.TranslatePiuVestingType(piuModel.PiuVestingType);
+                    entity.PIUDISTRIBUTIONMETHOD = planTranslator.TranslatePiuDistributionMethod(piuModel.PiuDistributionMethod);
                 }
 
 
@@ -6300,6 +6300,7 @@ namespace EM.Entities.Repositories
                 SharesWithheldForTaxes = x.EMS_RS_TAXABLE_EVENT.Any() ? x.EMS_RS_TAXABLE_EVENT.Sum(y => (decimal?)y.SHARESWITHHELDFORTAXES) : 0,
                 Prefix = null,
                 Suffix = null
+
             });
             return entities;
         }

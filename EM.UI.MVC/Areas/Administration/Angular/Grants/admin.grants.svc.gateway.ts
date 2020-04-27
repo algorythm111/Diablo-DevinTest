@@ -188,6 +188,11 @@
             return createNewGrantResource.set(newGrantDTO).$promise;
         }
 
+        vm.createPIU = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+            var createNewGrantResource = gatewaySvc.createResourceWithParams('/em/api/award/pi/piu', { isValidateOnly: isValidateOnly, isCancelReplace: isCancelReplace });
+            return createNewGrantResource.set(newGrantDTO).$promise;
+        }
+
         // create new performance awards
         vm.createCPSUB = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createNewGrantResource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/cpsub', { isValidateOnly: isValidateOnly, isCancelReplace: isCancelReplace });
@@ -216,6 +221,11 @@
 
         vm.createPSUM = function (newGrantDTO, isValidateOnly, isCancelReplace) {
             var createNewGrantResource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/psum', { isValidateOnly: isValidateOnly, isCancelReplace: isCancelReplace });
+            return createNewGrantResource.set(newGrantDTO).$promise;
+        }
+
+        vm.createPPIU = function (newGrantDTO, isValidateOnly, isCancelReplace) {
+            var createNewGrantResource = gatewaySvc.createResourceWithParams('/em/api/award/perfpi/piu', { isValidateOnly: isValidateOnly, isCancelReplace: isCancelReplace });
             return createNewGrantResource.set(newGrantDTO).$promise;
         }
 

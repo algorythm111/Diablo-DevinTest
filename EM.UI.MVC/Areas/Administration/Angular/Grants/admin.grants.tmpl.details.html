@@ -90,7 +90,7 @@
                             <label class="control-label" for="vestingType">VESTING TYPE</label>
                             <select id="veestingType" class="form-control input-sm" name="vestingType" element-modifier="inputValModifier" required
                                     ng-model="ctrl.grantService.grant.piuVestingType"
-                                    ng-options="item as item + ' based' for item in ctrl.grantService.awardOptions.piuVestingTypes"></select>
+                                    ng-options="item as item for item in ctrl.grantService.awardOptions.piuVestingTypes"></select>
                         </div>
                     </div>
 
@@ -186,7 +186,7 @@
                     </div>
                 </div>
 
-                <div ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'PSS' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'CPSU' || (ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance')">
+                <div ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'PSS' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'CPSU' || (ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance Based')">
 
                     <!-- Performance Treatment Types -->
                     <div class="col-sm-4">

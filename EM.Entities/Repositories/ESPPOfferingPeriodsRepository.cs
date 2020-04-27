@@ -3119,6 +3119,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /*This method is not used anymore when deleting selected purchase transactions from Diablo UI.  But leaving this method here,  just in case it is called from somewhere else.*/
         public ISaveResult DeletePurchase(int companyId, int transactionId, int userId)
         {
 
@@ -3150,6 +3151,103 @@ namespace EM.Entities.Repositories
                 return errResult;
             }
 
+            return result;
+        }
+
+        /* This method is called when few purchase transactions are chosen for deletion in Diablo UI in the purchases list page.
+         */
+        public ISaveResult DeletePurchaseBatch(int[] purchaseTransactionIds, int userId)
+        {
+            var result = new SaveResult();
+
+            using (var conn = context.Database.Connection)
+            {
+                conn.Open();
+                using (var trans = conn.BeginTransaction())
+                {
+
+                    try
+                    {
+                        using (var cmd = conn.CreateCommand())
+                        {
+
+                            var sql = @"declare xx clob; begin dbms_lob.createtemporary(xx, false, 0); :tempclob := xx; end;";
+                            var p0 = new OracleParameter { ParameterName = "tempclob", OracleDbType = OracleDbType.Clob, Direction = ParameterDirection.Output };
+                            cmd.CommandText = sql;
+                            cmd.CommandType = CommandType.Text;
+                            cmd.Parameters.Clear();
+                            cmd.Parameters.Add(p0);
+                            cmd.ExecuteNonQuery();
+
+
+                            var tempClob = (OracleClob)p0.Value;
+
+                            //xml stuff
+                            var xmlParameters = purchaseTransactionIds.Select(a => new XmlParameter<int> { KeyValue = a }).ToList();
+                            var xmlSerializer = new XmlSerializer(xmlParameters.GetType(), new XmlRootAttribute("table"));
+                            var xmlWriterSettings =
+                                new XmlWriterSettings
+                                {
+                                    Encoding = new UnicodeEncoding(!BitConverter.IsLittleEndian, false),
+                                    Indent = false,
+                                    NewLineHandling = NewLineHandling.None,
+                                    OmitXmlDeclaration = true
+                                };
+
+                            using (var memoryStream = new MemoryStream())
+                            {
+                                using (var xmlWriter = XmlWriter.Create(memoryStream, xmlWriterSettings))
+                                {
+                                    xmlSerializer.Serialize(xmlWriter, xmlParameters);
+                                    var byteArray = memoryStream.ToArray();
+                                    tempClob.Write(byteArray, 0, byteArray.Length);
+                                }
+                            }
+
+                            
+                            sql = @"pkg_espp_offeringPeriods.sp_del_purchaseTransactions";
+                            
+                            p0 = new OracleParameter { ParameterName = "inPurchaseTransactionIds", Value = tempClob, OracleDbType = OracleDbType.Clob };
+                            var p1 = new OracleParameter("inUserId", userId);
+                            var p2 = new OracleParameter
+                            {
+                                ParameterName = "outresults",
+                                Direction = ParameterDirection.Output,
+                                OracleDbType = OracleDbType.Clob
+                            };
+                            var p3 = new OracleParameter
+                            {
+                                ParameterName = "deletecount",
+                                OracleDbType = OracleDbType.Int32,
+                                Direction = ParameterDirection.Output
+                            };
+
+                            var parameters = new object[] {p0, p1, p2, p3 };
+                            cmd.CommandText = sql;
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.Parameters.Clear();
+                            cmd.Parameters.AddRange(parameters);
+                            cmd.ExecuteNonQuery();
+
+                            if (((OracleClob)p2.Value)?.Value != null)
+                            {
+                                if (!((OracleClob)p2.Value).Value.Equals("success")) result.Warnings.Add(((OracleClob)p2.Value).Value);
+                            }
+                            result.RecordsChanged = (p3.Value ?? 0).ToInt();
+
+                            trans.Commit();
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        trans.Rollback();
+                        Log.Error("Unable to delete purchase transactions", e);
+                        result.AddError("Unable to delete purchase transactions");
+                        return result;
+                    }
+
+                }
+            }
             return result;
         }
 
