@@ -129,7 +129,10 @@
         vm.prePersistExercise = function (shouldExit) {
             // If LongShares is Enabled
             var isExercise = !!vm.transactionSvc.exercise && !!vm.transactionSvc.exercise.transaction;
-            if (isExercise && !vm.transactionSvc.exercise.transaction.hasLongSharesLots && vm.isLongSharesEnabled()) {
+            var hasAnyLots = isExercise && (
+                vm.transactionSvc.exercise.transaction.hasLongSharesLots ||
+                vm.transactionSvc.exercise.transaction.hasCreatedLongSharesLots);
+            if (isExercise && !hasAnyLots && vm.isLongSharesEnabled()) {
                 // If previous Exercise Status is not 'Transacted' or 'Settled 
                 // That means lot is not yet created.
                 
