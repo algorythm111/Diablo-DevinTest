@@ -285,6 +285,9 @@ namespace EM.Services
             container.Register<IFeatureService, FeatureService>(Lifestyle.Scoped);
             container.Collection.Register(typeof(IFeature), new List<Type>() { typeof(DocumentManagementFeature) });
             container.Register<IFeatureFilterRepository, FeatureFilterRepository>(Lifestyle.Scoped);
+            // Register Partner API client and factory
+            container.RegisterSingleton<PartnerApiHttpClient>();
+            container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
