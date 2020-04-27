@@ -24,7 +24,7 @@
             profitInterestForm: ng.IFormController;
         }
 
-        interface IPiuTaxPayoutMethod {
+        interface ISelectOption {
             description: string,
             value: string
         }
@@ -36,16 +36,28 @@
             cards: ICardCollection;
             expandAll: boolean;
             stockDistRoundingRule: RoundingRule;
-            taxPayoutMethods: IPiuTaxPayoutMethod[] = [
+            taxPayoutMethods: ISelectOption[] = [
                 {
                     description: "No Withholding Required",
-                    value: ""
+                    value: TaxPayoutMethod.Unspecified
                 }, {
                     description: "Cash/Check",
-                    value: "Cash/Check"
+                    value: TaxPayoutMethod.CashCheck
                 }, {
                     description: "Withhold to Cover",
-                    value: "Withhold to Cover"
+                    value: TaxPayoutMethod.WithholdToCover
+                }
+            ];
+            termActions: ISelectOption[] = [
+                {
+                    description: "Forfiet",
+                    value: TerminationAction.Forfeit
+                }, {
+                    description: "Accelerate",
+                    value: TerminationAction.Accelerate
+                }, {
+                    description: "Continue To Vest",
+                    value: TerminationAction.ContinueVest
                 }
             ];
 
@@ -187,10 +199,6 @@
                 return _.values(PiuDistributionMethod);
             }
 
-
-            get terminationActionOptions(): TerminationAction[] {
-                return _.values(TerminationAction);
-            }
 
             get piuTerminationConfigurations(): ITerminationConfigurationDTO[] {
                 let piuTermConfig = this.planSvc.planTerminationConfigs

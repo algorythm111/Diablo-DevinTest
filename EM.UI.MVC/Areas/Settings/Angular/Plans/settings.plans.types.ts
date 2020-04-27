@@ -257,4 +257,10 @@
         Accelerate = "Accelerate",
         ContinueVest = "Continue Vest"
     }
+
+    export enum TaxPayoutMethod {
+        Unspecified = "",
+        CashCheck = "Cash/Check",
+        WithholdToCover = "Withhold to Cover"
+    }
 }
