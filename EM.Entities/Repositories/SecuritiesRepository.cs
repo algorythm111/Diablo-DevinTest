@@ -6,6 +6,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -28,11 +29,17 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private static IXignite _xignite;
         private readonly SecurityEnumTranslator _securityEnumTranslator;
-        public SecuritiesRepository(IOracleContext databaseContext, IXignite xignite, SecurityEnumTranslator securityEnumTranslator)
+        private readonly BlackoutPeriodElectionTranslator _blackoutTrxTranslator;
+        private readonly IFeatureRepository _featureRepository;
+        public SecuritiesRepository(
+            IOracleContext databaseContext, IXignite xignite, SecurityEnumTranslator securityEnumTranslator,
+            BlackoutPeriodElectionTranslator blackoutTrxTranslator, IFeatureRepository featureRepository)
             : base(databaseContext)
         {
             _xignite = xignite;
             _securityEnumTranslator = securityEnumTranslator;
+            _blackoutTrxTranslator = blackoutTrxTranslator;
+            _featureRepository = featureRepository;
         }
 
         public int SecuritiesWithoutDefaultMarketPrices(int companyId)
@@ -377,19 +384,26 @@ namespace EM.Entities.Repositories
 
         public BlackoutPeriod GetBlackoutPeriodDetails(int securityId, int periodId)
         {
-            var entity =
-                context.EMS_BLACKOUT_PERIODS.FirstOrDefault(x =>
-                    x.SECURITYID == securityId && x.BLACKOUTPERIODID == periodId);
+            var entity = context.EMS_BLACKOUT_PERIODS
+                .Where(x =>
+                    x.SECURITYID == securityId &&
+                    x.BLACKOUTPERIODID == periodId)
+                .Select(x => new
+                {
+                    companyId = x.BS__EMS_SECURITIES.COMPANYID,
+                    period = x
+                })
+                .FirstOrDefault();
 
             var period = new BlackoutPeriod();
-            period.Id = entity.BLACKOUTPERIODID.ToInt();
-            period.Name = entity.BLACKOUTPERIODNAME;
-            period.BlackoutStart = entity.BEGINDATE;
-            period.BlackoutEnd = entity.ENDDATE;
-            period.IgnoreTerminationNonSection16Insiders = entity.IGNORENONSECT16EXEMPS?.ToUpper() == "Y";
-            period.BlackoutAssignment = GetBlackoutAssignment(entity.BLACKOUTPERIODID.ToInt());
-            period.BlackoutMethods = GetBlackoutMethods(entity.BLACKOUTPERIODID.ToInt());
-            period.ParticipantGroups = GetParticipantGroups(entity.BLACKOUTPERIODID.ToInt());
+            period.Id = entity.period.BLACKOUTPERIODID.ToInt();
+            period.Name = entity.period.BLACKOUTPERIODNAME;
+            period.BlackoutStart = entity.period.BEGINDATE;
+            period.BlackoutEnd = entity.period.ENDDATE;
+            period.IgnoreTerminationNonSection16Insiders = entity.period.IGNORENONSECT16EXEMPS?.ToUpper() == "Y";
+            period.BlackoutAssignment = GetBlackoutAssignment(entity.period.BLACKOUTPERIODID.ToInt());
+            period.BlackoutMethods = GetBlackoutMethods(entity.period.BLACKOUTPERIODID.ToInt(), entity.companyId.ToInt());
+            period.ParticipantGroups = GetParticipantGroups(entity.period.BLACKOUTPERIODID.ToInt());
 
             return period;
         }
@@ -496,19 +510,24 @@ namespace EM.Entities.Repositories
             return assignment;
         }
 
-        private List<AwardPaymentMethod> GetBlackoutMethods(int blackoutPeriodId)
+        private List<BlackoutTransactionType> GetBlackoutMethods(int blackoutPeriodId, int companyId)
         {
-            var methods = new List<AwardPaymentMethod>();
-            var translator = new AwardEnumTranslator();
-            var entities =
-                context.EMS_BLACKOUT_PERIOD_ELECTIONS.Where(x => x.BLACKOUTPERIODID == blackoutPeriodId).Select(x => new
-                {
-                    election = x.ELECTION
-                }).ToList();
-            foreach (var entity in entities)
+            var methods = new List<BlackoutTransactionType>();
+            bool lsEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled;
+
+            var blkPeriodElections =
+                context.EMS_BLACKOUT_PERIOD_ELECTIONS
+                .Where(x => x.BLACKOUTPERIODID == blackoutPeriodId)
+                .Select(x => x.ELECTION)
+                .ToArray();
+
+            foreach (var election in blkPeriodElections)
             {
-                var method = translator.TranslateAwardPaymentMethod(entity.election);
-                methods.Add(method);
+                var method = _blackoutTrxTranslator.TranslateTransactionType(election);
+                if (lsEnabled || method != BlackoutTransactionType.LongShares)
+                {
+                    methods.Add(method);
+                }
             }
 
             return methods;
@@ -1139,7 +1158,7 @@ namespace EM.Entities.Repositories
                     {
                         var periodElection = new EMS_BLACKOUT_PERIOD_ELECTION();
                         periodElection.BLACKOUTPERIODID = entity.BLACKOUTPERIODID;
-                        periodElection.ELECTION = translator.TranslateAwardPaymentMethod(method);
+                        periodElection.ELECTION = _blackoutTrxTranslator.TranslateTransactionType(method);
                         periodElection.LASTMODDATETIME = DateTime.Now;
                         periodElection.LASTMODUSERID = userId;
                         context.EMS_BLACKOUT_PERIOD_ELECTIONS.Add(periodElection);
