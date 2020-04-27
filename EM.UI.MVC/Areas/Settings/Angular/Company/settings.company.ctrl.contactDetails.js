@@ -84,6 +84,7 @@
         }
 
         function selectParticipant(part) {
+            me.selectedParticipant = part;
             me.isopen = false;
             me.updateParticipant(part);
         }
