@@ -12,15 +12,15 @@ using System.Web.Http.Description;
 namespace EM.Services.Controllers
 {
     /// <summary>
-    /// 
+    /// This is a mock controller only. For testing of feature under feature flag
     /// </summary>
     [RoutePrefix("documentmanagement")]
-    public class DocumentManagementController : BaseController
+    public class DocumentManagementMockController : BaseController
     {
         /// <summary>
         /// ctor for DI
         /// </summary>
-        public DocumentManagementController()
+        public DocumentManagementMockController()
         {
 
         }
@@ -43,8 +43,6 @@ namespace EM.Services.Controllers
                 var fileupload = HttpContext.Current.Request.Files[fileName];
             }
             var document = JsonConvert.DeserializeObject<Package>(HttpContext.Current.Request.Form["model"]);
-            var file = HttpContext.Current.Request.Files.Count > 0 ?
-                        HttpContext.Current.Request.Files[0] : null;
             var result = new SaveResult();
             return Request.CreateResponse(result);
         }

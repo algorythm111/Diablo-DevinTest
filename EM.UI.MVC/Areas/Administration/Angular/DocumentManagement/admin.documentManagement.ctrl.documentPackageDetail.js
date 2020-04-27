@@ -30,6 +30,7 @@
             miscDocuments: []
         };
 
+        //DEVNOTE: This will be replaced with a backend source when endpoint available
         me.packageTypes = [
             { Id: "1", type: "Grant Acceptance Package" },
             { Id: "2", type: "Exercise Acceptance Package" },
@@ -163,7 +164,7 @@
 
         me.cancelChanges = function () {
             //go back to list page
-            window.location.href = '../Index';
+            $state.go("DocumentPackages");
         }
     }
 })();
