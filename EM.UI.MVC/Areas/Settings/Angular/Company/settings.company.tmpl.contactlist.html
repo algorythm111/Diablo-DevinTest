@@ -1,0 +1,13 @@
+﻿<div class="tabbedList" ng-if="ctrl.isLoaded">
+    <list-page name="{{ctrl.pageName}}"
+               datapager="ctrl.dataPager"
+               actionlist="ctrl.actionList"
+               columndefs="ctrl.columnDefs"
+               onclickfunc="ctrl.onclickfunc"
+               spinnerstatus="ctrl.spinnerStatus"
+               selectedrows="ctrl.selectedContacts"
+               enableserverfiltering="'true'"
+               refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)"
+               serverfilterpromise="ctrl.serverFilters">
+    </list-page>
+</div>

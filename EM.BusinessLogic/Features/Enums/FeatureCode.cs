@@ -4,6 +4,8 @@
     {
         None,
         LongShares,
-        Onboarding
+        Onboarding,
+        DocumentManagement,
+        UniversalTransactionInterface
     }
 }

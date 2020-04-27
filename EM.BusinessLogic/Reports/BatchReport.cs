@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Reports
         public bool IncludePlanFasParameterReport { get; set; }
         public bool IncludeDateInName { get; set; }
         public bool FtpReport { get; set; }
+        public bool SuppressReportParametersOnCSV { get; set; }
         public bool HasSchedule { get; set; }
 
         public bool RunBatchOnce { get; set; }

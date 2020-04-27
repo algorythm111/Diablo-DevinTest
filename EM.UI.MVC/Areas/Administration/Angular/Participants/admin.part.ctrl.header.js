@@ -234,6 +234,7 @@
                     // This takes care of the case that the participant was never terminated and now is terminated. The statusAsOf field should never be disabled.
                     if (latestEquityHolderCompanyInfo.status === "Terminated") {
                         vm.participantService.neverBeTerminated = false;
+                        vm.participantService.hasTerminated = true;
                     }
                     vm.participantService.isEmployee = vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Employee";
 

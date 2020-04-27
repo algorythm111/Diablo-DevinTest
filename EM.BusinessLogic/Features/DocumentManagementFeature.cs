@@ -1,0 +1,53 @@
+﻿using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Lookup;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Features
+{
+    public class DocumentManagementFeature : BaseFeature
+    {
+        private readonly IFeatureRepository _featureRepository;
+        private readonly IFeatureFilterRepository _featureFilterRepository;
+        private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
+
+        public DocumentManagementFeature(IFeatureRepository featureRepository,
+            IFeatureFilterRepository featureFilterRepository,
+            ISchemaPropertiesRepository schemaPropertiesRepository)
+            : base(featureFilterRepository)
+        {
+            _featureRepository = featureRepository;
+            _featureFilterRepository = featureFilterRepository;
+            _schemaPropertiesRepository = schemaPropertiesRepository;
+        }
+
+        public override IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
+        {
+            if (this.IsFeatureEnabled(companyId))
+            {
+                return categories;
+            }
+            return base.FilterLookupTableCategories(FeatureFilterKey.DocumentManagementLookupTable, categories);
+        }
+
+        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
+        {
+            if (this.IsFeatureEnabled(companyId))
+            {
+                return base.FilterAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenusReplaced, accessibleMenus);
+            }
+            return base.FilterAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenus, accessibleMenus);
+        }
+
+        private bool IsFeatureEnabled(int companyId)
+        {
+            bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF") == "ON";
+            IsFeatureEnabledResult documentManagementEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId);
+            return privateMarketFeature && documentManagementEnabled.Enabled;
+        }
+    }
+}

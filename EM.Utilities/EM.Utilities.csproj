@@ -104,6 +104,8 @@
     <Compile Include="Extensions\URLExtensions.cs" />
     <Compile Include="Helpers\ReportHelper.cs" />
     <Compile Include="Helpers\SUIDGenerator.cs" />
+    <Compile Include="LazyEnumLookup.cs" />
+    <Compile Include="LazyEnumNameLookup.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

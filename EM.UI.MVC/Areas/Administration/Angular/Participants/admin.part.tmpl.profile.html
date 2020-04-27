@@ -315,7 +315,7 @@
                                     <label class="control-label" for="statusAsOf">TERMINATION DATE</label>
                                     <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-click="ctrl.statusHistory()" title="View History" tooltip></span>
                                     <date-picker-input input-id="statusAsOf" input-name="statusAsOf" is-required="true"
-                                                       is-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && ctrl.participantService.neverBeTerminated || ctrl.particiantInfoDisabled"
+                                                       is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.hasTerminated || ctrl.hasTerminated"
                                                        date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf"></date-picker-input>
                                 </div>
                             </div>
@@ -364,7 +364,7 @@
                                             ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.terminationType" ng-change="ctrl.ctSvc.register('terminationType')"
                                             ng-options="item.value as item.value for item in ctrl.participantService.options.terminationTypes | orderBy: 'value'"
                                             ng-required="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status == 'Terminated'"
-                                            ng-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status != 'Terminated'" || ctrl.particiantInfoDisabled"></select>
+                                            ng-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status != 'Terminated' || ctrl.particiantInfoDisabled || ctrl.participantService.hasTerminated || ctrl.hasTerminated" || ctrl.particiantInfoDisabled"></select>
 
                                 </div>
                             </div>

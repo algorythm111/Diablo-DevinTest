@@ -29,7 +29,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
 
             var response = controller.SSOStockCrossLogin(hash, "127.0.0.1");
@@ -48,7 +50,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
 
             var response = controller.SSOStockCrossLogin(hash, "127.0.0.1");
@@ -67,7 +71,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
 
             var response = controller.SSOStockCrossLogin(hash, "127.0.0.1");
@@ -87,7 +93,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
 
             var response = controller.SSOStockCrossLogin(hash, "127.0.0.1");
@@ -107,7 +115,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
 
             var response = controller.SSOStockCrossLogin(hash, "127.0.0.1");

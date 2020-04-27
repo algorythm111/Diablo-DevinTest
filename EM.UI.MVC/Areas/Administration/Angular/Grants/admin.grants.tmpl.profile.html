@@ -635,7 +635,7 @@
 
                                 <!-- DAYS OR MONTHS -->
                                 <div class="col-sm-3">
-                                    <div class="form form-group">
+                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest'">
                                         <label class="control-label" for="terminationPeriod{{::terminationOverride.terminationType}}">DAYS OR MONTHS</label>
                                         <select class="form-control input-sm" id="terminationPeriod{{::terminationOverride.terminationType}}" name="terminationPeriod{{::terminationOverride.terminationType}}"
                                                 element-modifier="inputValModifier" required ng-model="terminationOverride.terminationExercisePeriod">
@@ -648,7 +648,7 @@
 
                                 <!-- UNITS -->
                                 <div class="col-sm-3">
-                                    <div class="form form-group">
+                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest'">
                                         <label class="control-label" for="terminationUnit{{::terminationOverride.terminationType}}">UNITS</label>
                                         <input type="number" class="form-control input-sm" id="terminationUnit{{::terminationOverride.terminationType}}" name="terminationUnit{{::terminationOverride.terminationType}}"
                                                element-modifier="inputValModifier" required ng-model="terminationOverride.terminationExercisePeriodUnits" />

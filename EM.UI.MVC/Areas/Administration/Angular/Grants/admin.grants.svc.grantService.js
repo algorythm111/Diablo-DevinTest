@@ -274,8 +274,11 @@
                 // store grant
                 vm.grant = results.grant;
                 vm.grant.cancellations.forEach(function (item) {
+                    item.displayCancellationDate = item.cancellationDate;
                     item.cancellationDate = new Date(item.cancellationDate);
+                    item.displaySysEntryDate = item.systemEntryDate;
                     item.systemEntryDate = new Date(item.systemEntryDate);
+                    item.displayEffectiveDate = item.effectiveDate;
                     item.effectiveDate = new Date(item.effectiveDate);
                 });
                 if (vm.grant.performanceCycleSegments) {
@@ -364,11 +367,10 @@
                             vm.awardOptions.divEquivalentConfigs = divOptions;
                         }
 
-                        var stockDeus = vm.grant.dividendEquivalents.filter(function(item) {
+                        var isStockDeu = vm.grant.dividendEquivalents.some(function (item) {
                             return item.payoutType === 'Stock';
                         });
-
-                        vm.grant.dividenEquivalentIsStockDeuAvailable = stockDeus.length > 0;
+                        vm.grant.dividenEquivalentIsStockDeuAvailable = vm.grant.dividendEquivalents.length === 0 || isStockDeu;
                     });
                 } else {
                     vm.awardOptions.divEquivalentConfigs = [];
@@ -1130,8 +1132,20 @@
         };
 
 
+        vm.updateAwardCancellationDetails = function (awardId, simpleCancellationDto) {
+            var promise = grantGateway.updateAwardCancellationDetails(awardId, simpleCancellationDto);
+            return promise;
+        };
+
+
         vm.cancelAward = function(awardId, cancellation) {
             var promise = grantGateway.cancelAward(awardId, cancellation);
+            return promise;
+        };
+
+
+        vm.updatePerformanceRsCancellationDetails = function (awardId, simpleCancellationDto) {
+            var promise = grantGateway.updatePerformanceRsCancellationDetails(awardId, simpleCancellationDto);
             return promise;
         };
 
@@ -1141,6 +1155,11 @@
             return promise;
         };
 
+
+        vm.updateOptionCancellationDetails = function (grantId, simpleCancellationDto) {
+            var promise = grantGateway.updateOptionCancellationDetails(grantId, simpleCancellationDto);
+            return promise;
+        };
 
         vm.cancelOption = function(grantId, cancellation) {
             var promise = grantGateway.cancelOption(grantId, cancellation);
@@ -1156,6 +1175,21 @@
         // performance cycle segment
         vm.updateVestingSchedPromise = function(vestSchedObj, vestingSchedId) {
             var promise = grantGateway.updateVestingSchedPromise(vestSchedObj, vestingSchedId);
+            return promise;
+        };
+
+        vm.deleteAwardCancellations = function (awardId, cancellationId) {
+            var promise = grantGateway.deleteAwardCancellations(awardId, cancellationId);
+            return promise;
+        };
+
+        vm.deletePerformanceAwardCancellations = function (awardId, cancellationId) {
+            var promise = grantGateway.deletePerformanceAwardCancellations(awardId, cancellationId);
+            return promise;
+        };
+
+        vm.deleteOptionCancellations = function (grantId, cancellationId) {
+            var promise = grantGateway.deleteOptionCancellations(grantId, cancellationId);
             return promise;
         };
 

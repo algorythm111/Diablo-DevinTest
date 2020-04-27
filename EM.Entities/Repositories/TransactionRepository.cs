@@ -596,6 +596,13 @@ namespace EM.Entities.Repositories
             var exercise =
                 context.BS__EMS_STOCK_OPTION_EXERCISES.FirstOrDefault(
                     x => x.EXERCISEID == exerciseId && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId);
+
+            if (context.EMS_ORDERS.Any(x => x.EXERCISEID == exerciseId && x.COMPANYID == companyId))
+            {
+                result.AddError("Cannot delete exercise with associated broker order");
+                return result;
+            }
+
             if (exercise != null)
             {
                 var exerDate = exercise.EXERCISEDATE;

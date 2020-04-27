@@ -46,5 +46,12 @@ namespace EM.Tests.RepositoryTests
 
             Assert.True(result.Successful);
         }
+
+        [Fact(Skip = "DevTest")]
+        [Trait("TestCategory", "DevTest")]
+        public void ESPPDDQD()
+        {
+            LongSharesRepository.CompleteSoldLongShareSales(108791, new List<decimal> { 1000224 });
+        }
     }
 }

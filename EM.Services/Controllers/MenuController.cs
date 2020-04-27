@@ -9,6 +9,7 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Menus;
 using EM.BusinessLogic.NetSuite;
@@ -31,16 +32,19 @@ namespace EM.Services.Controllers
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ISiteRepository _siteRepository;
         private readonly IBrokerRepository _brokerRepository;
+        private readonly IFeatureService _featureService;
 
         /// <summary>
         /// Default ctor
         /// </summary>
         /// <param name="siteRepository"></param>
         /// <param name="brokerRepository"></param>
-        public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository)
+
+        public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService)
         {
             _siteRepository = siteRepository;
             _brokerRepository = brokerRepository;
+            _featureService = featureService;
         }
 
         /// <summary>
@@ -80,7 +84,7 @@ namespace EM.Services.Controllers
         [Route("whitelist")]
         public HttpResponseMessage GetWhiteList()
         {
-            var whiteList = _siteRepository.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID);
+            var whiteList = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, _siteRepository.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID));
             return Request.CreateResponse(whiteList);
         }
 
