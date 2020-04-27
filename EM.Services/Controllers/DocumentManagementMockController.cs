@@ -28,12 +28,12 @@ namespace EM.Services.Controllers
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="documentId"></param>
+        /// <param name="packageId"></param>
         /// <returns></returns>
         [HttpPost]
-        [Route("{documentId:int}/upload")]
+        [Route("{packageId:int}/upload")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage UpdateDocument(int documentId)
+        public HttpResponseMessage CreatePackage(int packageId)
         {
             
             var files = HttpContext.Current.Request.Files.Count > 0 ?
@@ -42,7 +42,7 @@ namespace EM.Services.Controllers
             {
                 var fileupload = HttpContext.Current.Request.Files[fileName];
             }
-            var document = JsonConvert.DeserializeObject<Package>(HttpContext.Current.Request.Form["model"]);
+            var package = JsonConvert.DeserializeObject<Package>(HttpContext.Current.Request.Form["model"]);
             var result = new SaveResult();
             return Request.CreateResponse(result);
         }

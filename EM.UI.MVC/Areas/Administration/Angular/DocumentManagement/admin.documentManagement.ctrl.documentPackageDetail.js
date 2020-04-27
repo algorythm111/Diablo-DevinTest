@@ -17,10 +17,6 @@
         me.showAcceptedTypesMessage = false;
         me.clickAddMessage = "Click 'Add Document' to add a new document template";
 
-        me.signingDocumentsSortedLog = [];
-        me.supplementalDocumentsSortedLog = [];
-        me.miscDocumentsSortedLog = [];
-
         me.package = {
             packageName: "",
             packageDescription: "",
@@ -61,36 +57,15 @@
         }
 
         me.signingDocumentsSortableOptions = {
-            handle: '.myHandle',
-            stop: function (e, ui) {
-                // this callback has the changed model
-                var logEntry = me.package.signingDocuments.map(function (i) {
-                    return i.name;
-                }).join(', ');
-                me.signingDocumentsSortedLog.push('Stop: ' + logEntry);
-            }
+            handle: '.documentManagement-myHandle'
         };
 
         me.supplementalDocumentsSortableOptions = {
-            handle: '.myHandle',
-            stop: function (e, ui) {
-                // this callback has the changed model
-                var logEntry = me.package.supplementalDocuments.map(function (i) {
-                    return i.name;
-                }).join(', ');
-                me.supplementalDocumentsSortedLog.push('Stop: ' + logEntry);
-            }
+            handle: '.documentManagement-myHandle'
         };
 
         me.miscDocumentsSortableOptions = {
-            handle: '.myHandle',
-            stop: function (e, ui) {
-                // this callback has the changed model
-                var logEntry = me.package.miscDocuments.map(function (i) {
-                    return i.name;
-                }).join(', ');
-                me.miscDocumentsSortedLog.push('Stop: ' + logEntry);
-            }
+            handle: '.documentManagement-myHandle'
         };
 
         $scope
@@ -110,7 +85,7 @@
             $scope.$apply();
         });
 
-            $scope.$on('supplementalDocsUploaded', function (event, files) {
+        $scope.$on('supplementalDocsUploaded', function (event, files) {
                 for (var i = 0; i < files.length; i++) {
                     me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: false, showMergeTypeOption: true };
                     me.extension = files[i].name.split('.').pop();   
@@ -122,7 +97,7 @@
                 $scope.$apply();
             });
 
-            $scope.$on('miscDocsUploaded', function (event, files) {
+        $scope.$on('miscDocsUploaded', function (event, files) {
                 for (var i = 0; i < files.length; i++) {
                     me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: false, showMergeTypeOption: true };
                     me.extension = files[i].name.split('.').pop();
@@ -145,7 +120,7 @@
             else {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavingAlert();
-                var savePromise = docMgmtSvc.uploadDocument(0, me.package);
+                var savePromise = docMgmtSvc.createPackage(0, me.package);
                 savePromise.then(function (result) {
                     if (result.successful) {
                         uiAlertsService.clearAlerts();

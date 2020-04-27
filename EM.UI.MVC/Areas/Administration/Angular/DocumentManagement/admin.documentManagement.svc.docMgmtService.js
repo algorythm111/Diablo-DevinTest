@@ -9,13 +9,10 @@
 
         me.gateway = docMgmtGatewaySvc;
 
-        me.uploadDocument = function (documentId, document) {
-            var postPromise = docMgmtGatewaySvc.uploadDocument(documentId, document);
+        me.createPackage = function (packageId, docPackage) {
+            var postPromise = docMgmtGatewaySvc.createPackage(packageId, docPackage);
             return postPromise;
-        }
-
-
-      
+        }      
     };
 
 
