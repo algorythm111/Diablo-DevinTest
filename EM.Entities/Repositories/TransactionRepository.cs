@@ -201,8 +201,8 @@ namespace EM.Entities.Repositories
                         AwardTypeString = e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
                         IsEvent = true,
                         GrantId = e.EMS_RS_AWARD.RSAWARDID,
-                        HasLongSharesLots = l != null,
-                        HasCreatedLongSharesLots = l != null
+                        HasLongSharesLots = l != null && l.HasLongSharesLots,
+                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots
                     });
             return entities;
         }
