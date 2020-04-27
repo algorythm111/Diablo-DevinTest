@@ -1,56 +1,58 @@
 ﻿<div class="row">
     <div class="card card-default">
         <div class="card-heading">
-            <div>
-                New Document Package
-                <div class="col-sm-12 pull-right text-right"><button class="btn btn-primary" ng-click="ctrl.saveChanges()">Save</button><button class="btn btn-default" ng-click="ctrl.cancelChanges()">Cancel</button></div>
+            <div class="row">
+                <div class="col-md-3">New Document Package</div>
+                <div class="col-md-9 pull-right text-right"><button class="btn btn-primary" ng-click="ctrl.saveChanges()">Save</button><button class="btn btn-default" ng-click="ctrl.cancelChanges()">Cancel</button></div>
             </div>
         </div>
 
         <div class="card-body">
+            <div ng-form="newPackageForm" role="form">
 
-
-            <div class="row">
-                <div class="col-sm-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="packageName">Package Name</label>
-                        <input type="text" class="form-control input-sm" name="packageName" id="packageName" ng-model="ctrl.package.packageName" />
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="packageName">Package Name</label>
+                            <input type="text" class="form-control input-sm" name="packageName" id="packageName" ng-model="ctrl.package.packageName" required />
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="packageType">Package Type</label>
+                            <select name="packageType" id="packageTypeId" class="input-sm form-control"
+                                    ng-model="ctrl.package.packageTypeId"
+                                    ng-options="package.Id as package.type for package in ctrl.packageTypes"
+                                    required></select>
+                        </div>
                     </div>
                 </div>
-                <div class="col-sm-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="packageType">Package Type</label>
-                        <select name="packageType" id="packageTypeId" class="input-sm form-control"
-                                ng-model="ctrl.package.packageTypeId"
-                                ng-options="package.Id as package.type for package in ctrl.packageTypes"></select>
+                <div class="row">
+                    <div class="col-sm-8">
+                        <div class="form form-group">
+                            <label class="control-label" for="packageDescription">Package Description</label>
+                            <input type="text" class="form-control input-sm" name="packageDescription" id="packageDescription" ng-model="ctrl.package.packageDescription" required />
+                        </div>
                     </div>
                 </div>
-                <div class="col-sm-8">
-                    <div class="form form-group">
-                        <label class="control-label" for="packageDescription">Package Description</label>
-                        <input type="text" class="form-control input-sm" name="packageDescription" id="packageDescription" ng-model="ctrl.package.packageDescription" />
-                    </div>
-                </div>
-            </div>
 
 
 
-            <div class="row">
-                <div class="col-sm-4">
-                 
+                <div class="row">
+                    <div class="col-sm-4">
                         <div class="card card-default">
                             <div class="card-heading">
                                 SIGNING DOCUMENTS
                                 <div class="col-sm-4 pull-right text-right">
                                     <label for="file-upload" class="btn btn-default">
-                                         Add documents
+                                        Add documents
                                     </label>
                                     <input id="file-upload" type="file" ng-file-model="ctrl.package.signingDocuments" emit-message="signingDocsUploaded" multiple />
                                 </div>
                             </div>
-                            
+
                             <div class="card-body">
-                                <div class="alert alert-warning alert-dismissible" style="padding-right:30px">
+                                <div class="alert alert-warning alert-dismissible" style="padding-right:30px" ng-if="ctrl.showAcceptedTypesMessage">
                                     <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
                                     {{ctrl.acceptedTypesMessage}}
                                 </div>
@@ -69,10 +71,72 @@
                                                             {{file.name}}
                                                         </div>
                                                     </div>
-                                                    <div class="col-sm-3">
+                                                    <div class="col-sm-3" ng-if="file.showMergeTypeOption">
                                                         <div class="form form-group">
                                                             <input type="checkbox" name="signingDocument" ng-model="file.mergeType" checked disabled />
-                                                            <label for="acceptanceDocument">use Merge Tags</label>
+                                                            <label for="signingDocument">use Merge Tags</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-8">
+                                                        <div class="form form-group">
+                                                            <input type="text" class="form-control input-sm" placeholder="Enter file name" name="displayName" ng-model="file.displayName" required />
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+                                            <!--<span class="pull-right">text-bottom</span>-->
+                                            <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" ng-click="ctrl.deleteSigningFile(file)"></span>
+                                        </div>
+
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <ul class="list logList">
+                                    <li ng-repeat="entry in ctrl.signingDocumentsSortedLog track by $index">
+                                        {{entry}}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="card card-default">
+                            <div class="card-heading">
+                                SUPPLEMENTAL DOCUMENTS
+                                <div class="col-sm-4 pull-right text-right">
+                                    <label for="file-upload-1" class="btn btn-default">
+                                        Add documents
+                                    </label>
+                                    <input id="file-upload-1" type="file" ng-file-model="ctrl.package.supplementalDocuments" emit-message="supplementalDocsUploaded" multiple />
+                                </div>
+                            </div>
+
+                            <div class="card-body">
+                                <div ng-if="ctrl.package.supplementalDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddMessage }}</div>
+                                <ul ui-sortable="ctrl.supplementalDocumentsSortableOptions" ng-model="ctrl.package.supplementalDocuments" class="list-group list-group-flush">
+                                    <li ng-repeat="file in ctrl.package.supplementalDocuments" class="list-group-item">
+                                        <div class="row">
+                                            <div class="col-sm-1 vertical-align-middle" style="height: 100%;">
+                                                <div class="myHandle"><i class="glyphicon glyphicon-move"></i></div>
+                                            </div>
+                                            <div class="col-sm-11">
+                                                <div class="row">
+                                                    <div class="col-sm-9">
+                                                        <div class="form form-group">
+                                                            {{file.name}}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3" ng-if="file.showMergeTypeOption">
+                                                        <div class="form form-group">
+                                                            <input type="checkbox" name="supplementalDocument" ng-model="file.mergeType" />
+                                                            <label for="supplementalDocument">use Merge Tags</label>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -85,46 +149,9 @@
                                             </div>
 
                                             <!--<span class="pull-right">text-bottom</span>-->
-                                            <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" ng-click="ctrl.deleteFile(file)"></span>
+                                            <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" ng-click="ctrl.deleteSupplementalFile(file)"></span>
                                         </div>
 
-                                    </li>
-                                </ul>
-                            </div>
-                                <div>
-                                    <ul class="list logList">
-                                        <li ng-repeat="entry in ctrl.signingDocumentsSortedLog track by $index">
-                                            {{entry}}
-                                        </li>
-                                    </ul>
-                                </div>
-                         
-                        </div>
-                   
-
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-4">
-                    <div class="card card-default">
-                        <div class="card-heading">
-                            SUPPLEMENTAL DOCUMENTS
-                            <div class="col-sm-4 pull-right text-right">
-                                <label for="file-upload-1" class="btn btn-default">
-                                    <i class="fa fa-cloud-upload"></i> Add documents
-                                </label>
-                                <input id="file-upload-1" type="file" ng-file-model="ctrl.package.supplementalDocuments" emit-message="supplementalDocsUploaded" multiple />
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            {{ctrl.acceptedTypesMessage}}
-                            <div class="row">
-                                <ul ui-sortable="ctrl.supplementalDocumentsSortableOptions" ng-model="ctrl.package.supplementalDocuments" class="list-group list-group-flush">
-                                    <li ng-repeat="file in ctrl.package.supplementalDocuments" class="list-group-item">
-                                        {{file.name}}
-                                        <input type="checkbox" name="supplementalDocument"  ng-model="file.mergeType" />
-                                        <label for="acceptanceDocument">Merge Type</label>
-                                        <button ng-click="ctrl.deleteFile(file)"><span class="glyphicon glyphicon-remove" aria-hidden="true"></span></button>
                                     </li>
                                 </ul>
                             </div>
@@ -136,31 +163,55 @@
                                 </ul>
                             </div>
                         </div>
-
                     </div>
                 </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-4">
-                    <div class="card card-default">
-                        <div class="card-heading">
-                            MISC DOCUMENTS
-                            <div class="col-sm-4 pull-right text-right">
-                                <label for="file-upload-2" class="btn btn-default">
-                                    <i class="fa fa-cloud-upload"></i> Add documents
-                                </label>
-                                <input id="file-upload-2" type="file" ng-file-model="ctrl.package.miscDocuments" emit-message="miscDocsUploaded" multiple />
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="card card-default">
+                            <div class="card-heading">
+                                MISC DOCUMENTS
+                                <div class="col-sm-4 pull-right text-right">
+                                    <label for="file-upload-2" class="btn btn-default">
+                                        Add documents
+                                    </label>
+                                    <input id="file-upload-2" type="file" ng-file-model="ctrl.package.miscDocuments" emit-message="miscDocsUploaded" multiple />
+                                </div>
                             </div>
-                        </div>
-                        <div class="card-body">
-                            {{ctrl.acceptedTypesMessage}}
-                            <div class="row">
+
+                            <div class="card-body">
+                                <div ng-if="ctrl.package.miscDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddMessage }}</div>
                                 <ul ui-sortable="ctrl.miscDocumentsSortableOptions" ng-model="ctrl.package.miscDocuments" class="list-group list-group-flush">
                                     <li ng-repeat="file in ctrl.package.miscDocuments" class="list-group-item">
-                                        {{file.name}}
-                                        <input type="checkbox" name="miscDocument" ng-model="file.mergeType" />
-                                        <label for="acceptanceDocument">Merge Type</label>
-                                        <button ng-click="ctrl.deleteFile(file)"><span class="glyphicon glyphicon-remove" aria-hidden="true"></span></button>
+                                        <div class="row">
+                                            <div class="col-sm-1 vertical-align-middle" style="height: 100%;">
+                                                <div class="myHandle"><i class="glyphicon glyphicon-move"></i></div>
+                                            </div>
+                                            <div class="col-sm-11">
+                                                <div class="row">
+                                                    <div class="col-sm-9">
+                                                        <div class="form form-group">
+                                                            {{file.name}}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3" ng-if="file.showMergeTypeOption">
+                                                        <div class="form form-group">
+                                                            <input type="checkbox" name="miscDocument" ng-model="file.mergeType" />
+                                                            <label for="miscDocument">use Merge Tags</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-sm-8">
+                                                        <input type="text" class="form-control input-sm" placeholder="Enter file name" name="displayName" ng-model="file.displayName" />
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+                                            <!--<span class="pull-right">text-bottom</span>-->
+                                            <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" ng-click="ctrl.deleteMiscFile(file)"></span>
+                                        </div>
+
                                     </li>
                                 </ul>
                             </div>
@@ -172,9 +223,9 @@
                                 </ul>
                             </div>
                         </div>
-
                     </div>
                 </div>
+
             </div>
         </div>
         <style>
@@ -194,3 +245,4 @@
 
     </div>
 </div>
+

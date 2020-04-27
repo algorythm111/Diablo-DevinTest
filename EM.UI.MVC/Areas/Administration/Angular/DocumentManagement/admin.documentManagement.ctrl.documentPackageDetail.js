@@ -3,16 +3,18 @@
 
     angular.module('admin.documentManagement').controller('adminDocumentPackageDetailController', ctrlFn);
 
-    ctrlFn.$inject = ["$scope", "$localStorage", "$state", "$window","docMgmtSvc"];
-    function ctrlFn($scope, $localStorage, $state, $window, docMgmtSvc) {
+    ctrlFn.$inject = ["$scope", "$localStorage", "$state", "$window", "docMgmtSvc", "$confirm", "uiAlertsService", "validationService"];
+    function ctrlFn($scope, $localStorage, $state, $window, docMgmtSvc, $confirm, uiAlertsService, validationService) {
 
         currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL");
 
         var me = this;
+        uiAlertsService.clearAlerts();
 
         me.docMgmtSvc = docMgmtSvc;
         me.acceptedTypes = ["htm", "html", "doc", "docx"];
-        me.acceptedTypesMessage = "htm, html, doc, docx files only";
+        me.acceptedTypesMessage = "Some of the files you selected cannot be allowed. doc, docx, html, htm files only.";
+        me.showAcceptedTypesMessage = false;
         me.clickAddMessage = "Click 'Add Document' to add a new document template";
 
         me.signingDocumentsSortedLog = [];
@@ -22,7 +24,7 @@
         me.package = {
             packageName: "",
             packageDescription: "",
-            packageTypeId: 0,
+            packageTypeId: "1",
             signingDocuments: [],
             supplementalDocuments: [],
             miscDocuments: []
@@ -35,12 +37,26 @@
             { Id: "4", type: "Document Distribution Package" }
         ];
 
-        //me.filesList = [];
+        me.deleteSigningFile = function (file) {
+            $confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(function () {
+                var index = me.package.signingDocuments.indexOf(file);
+                me.package.signingDocuments.splice(index, 1);
+            });
+        }
 
+        me.deleteSupplementalFile = function (file) {
+            $confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(function () {
+                var index = me.package.supplementalDocuments.indexOf(file);
+                me.package.supplementalDocuments.splice(index, 1);
+            });
 
-        me.deleteFile = function (file) {
-            var index = me.package.signingDocuments.indexOf(file);
-            me.package.signingDocuments.splice(index, 1);
+        }
+
+        me.deleteMiscFile = function (file) {
+            $confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(function () {
+                var index = me.package.miscDocuments.indexOf(file);
+                me.package.miscDocuments.splice(index, 1);
+            });
         }
 
         me.signingDocumentsSortableOptions = {
@@ -55,6 +71,7 @@
         };
 
         me.supplementalDocumentsSortableOptions = {
+            handle: '.myHandle',
             stop: function (e, ui) {
                 // this callback has the changed model
                 var logEntry = me.package.supplementalDocuments.map(function (i) {
@@ -65,6 +82,7 @@
         };
 
         me.miscDocumentsSortableOptions = {
+            handle: '.myHandle',
             stop: function (e, ui) {
                 // this callback has the changed model
                 var logEntry = me.package.miscDocuments.map(function (i) {
@@ -77,14 +95,15 @@
         $scope
 
         $scope.$on('signingDocsUploaded', function (event, files) {
+            me.showAcceptedTypesMessage = false;
             for (var i = 0; i < files.length; i++) {
                 me.extension = files[i].name.split('.').pop();
                 if (me.acceptedTypes.indexOf(me.extension) >= 0) {
-                    me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType : true };
+                    me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: true, showMergeTypeOption: true };
                     me.package.signingDocuments.push(me.newFile);
                 }
                 else {
-                    me.acceptedTypesMessage = "htm, html, doc, docx files only";
+                    me.showAcceptedTypesMessage = true;
                 }
             }
             $scope.$apply();
@@ -92,42 +111,59 @@
 
             $scope.$on('supplementalDocsUploaded', function (event, files) {
                 for (var i = 0; i < files.length; i++) {
-                    me.extension = files[i].name.split('.').pop();
-                    if (me.acceptedTypes.indexOf(me.extension) >= 0) {
-                        me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: false };
-                        me.package.supplementalDocuments.push(me.newFile);
+                    me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: false, showMergeTypeOption: true };
+                    me.extension = files[i].name.split('.').pop();   
+                    if (me.acceptedTypes.indexOf(me.extension) < 0) {
+                        me.newFile.showMergeTypeOption = false;   
                     }
-                    else {
-                        me.acceptedTypesMessage = "htm, html, doc, docx files only";
-                    }
+                    me.package.supplementalDocuments.push(me.newFile);
                 }
                 $scope.$apply();
             });
 
             $scope.$on('miscDocsUploaded', function (event, files) {
                 for (var i = 0; i < files.length; i++) {
+                    me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: false, showMergeTypeOption: true };
                     me.extension = files[i].name.split('.').pop();
-                    if (me.acceptedTypes.indexOf(me.extension) >= 0) {
-                        me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: false };
-                        me.package.miscDocuments.push(me.newFile);
+                    if (me.acceptedTypes.indexOf(me.extension) < 0) {
+                        me.newFile.showMergeTypeOption = false;
                     }
-                    else {
-                        me.acceptedTypesMessage = "htm, html, doc, docx files only";
-                    }
+                    me.package.miscDocuments.push(me.newFile);
                 }
                 $scope.$apply();
             });
 
         me.saveChanges = function () {
-            console.log(me.package);
-            docMgmtSvc.uploadDocument(0, me.package);
+            var activeForm = $scope.newPackageForm;
+
+            if (activeForm.$invalid) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
+                validationService.setFormDirty(activeForm);
+            }
+            else {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createSavingAlert();
+                var savePromise = docMgmtSvc.uploadDocument(0, me.package);
+                savePromise.then(function (result) {
+                    if (result.successful) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createSavedAlert();
+                    }
+                });
+                savePromise.catch(function (err) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                });
+                savePromise.finally(function () {
+                    activeForm.$setPristine();
+                });
+            }
         }
 
         me.cancelChanges = function () {
             //go back to list page
             window.location.href = '../Index';
         }
-
-
     }
 })();
