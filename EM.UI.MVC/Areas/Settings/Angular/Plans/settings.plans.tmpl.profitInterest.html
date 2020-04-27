@@ -188,7 +188,7 @@
                                         class="form-control input-sm"
                                         name="selPiuTerm{{ctrl.getControlId(term.terminationType)}}"
                                         ng-model="term.terminationAction"
-                                        ng-options="ta.value as ta.description for ta in ctrl.termActions"
+                                        ng-options="ta for ta in ctrl.terminationActionOptions"
                                         ng-disabled="!ctrl.enableControls">
                                 </select>
                             </div>

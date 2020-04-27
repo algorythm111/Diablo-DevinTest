@@ -48,18 +48,6 @@
                     value: TaxPayoutMethod.WithholdToCover
                 }
             ];
-            termActions: ISelectOption[] = [
-                {
-                    description: "Forfiet",
-                    value: TerminationAction.Forfeit
-                }, {
-                    description: "Accelerate",
-                    value: TerminationAction.Accelerate
-                }, {
-                    description: "Continue To Vest",
-                    value: TerminationAction.ContinueVest
-                }
-            ];
 
             constructor(
                 private $scope: IProfitInterestControllerScope,
@@ -197,6 +185,11 @@
 
             get distributionMethodOptions(): PiuDistributionMethod[] {
                 return _.values(PiuDistributionMethod);
+            }
+
+
+            get terminationActionOptions(): TerminationAction[] {
+                return _.values(TerminationAction);
             }
 
 
