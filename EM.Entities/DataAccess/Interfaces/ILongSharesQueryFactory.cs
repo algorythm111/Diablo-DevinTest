@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.LongShares.Enums;
+﻿using EM.BusinessLogic.LongShares;
+using EM.BusinessLogic.LongShares.Enums;
 using EM.Entities.LongShares;
 using System;
 using System.Collections.Generic;
@@ -10,6 +11,6 @@ namespace EM.Entities.DataAccess.Interfaces
 {
     public interface ILongSharesQueryFactory
     {
-        IQueryable<EMS_LONG_SHARES_LOT> GetActiveLotsQueryUntracked(LotSource lotSourceCode);
+        IQueryable<HasLongShareLotDetails> GetHasLsLotsQry(LotSource lotSourceCode);
     }
 }

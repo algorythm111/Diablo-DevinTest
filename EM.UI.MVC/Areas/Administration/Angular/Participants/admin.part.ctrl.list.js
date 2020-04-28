@@ -120,7 +120,10 @@
                     filterCellFiltered: true,
                     name: 'hasValidBrokerageAccount',
                     visible: false
-                });
+                },
+                { field: "prohibitEsppLongShares", displayName: "PROHIBIT ESPP LONG SHARES", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+                { field: "prohibitOptionLongShares", displayName: "PROHIBIT OPTION LONG SHARES", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+                { field: "prohibitRsLongShares", displayName: "PROHIBIT RS LONG SHARES", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true })
         }
 
         var defer = $q.defer();
@@ -150,9 +153,13 @@
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isOver10PercentOwner', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isDirector', value: ['Yes', 'No'] });
             filterOptionsObj.push({ id: 'equityHolderInfo.citizenship', value: mashValues(result.citizenship) });
-
+           
             if (enableLongShares) {
                 filterOptionsObj.push({ id: 'validBrokerageAccount', value: ['Yes', 'No'] });
+                filterOptionsObj.push({ id: 'prohibitEsppLongShares', value: ['Yes', 'No'] });
+                filterOptionsObj.push({ id: 'prohibitOptionLongShares', value: ['Yes', 'No'] });
+                filterOptionsObj.push({ id: 'prohibitRsLongShares', value: ['Yes', 'No'] });
+
             }
 
             vm.taxEntities = result.taxEntities;
