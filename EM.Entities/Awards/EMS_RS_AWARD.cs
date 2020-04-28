@@ -218,7 +218,10 @@ namespace EM.Entities.Awards
 
         [StringLength(1)]
         public string PIUDISTRIBUTIONMETHOD { get; set; } // C = Cash, S = Stock
-        
+
+        [StringLength(1)]
+        public string PIUREQ100PCTVESTING { get; set; } // Y/N
+
         public decimal? GRANTPRICE { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
