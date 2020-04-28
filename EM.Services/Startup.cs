@@ -112,6 +112,14 @@ namespace EM.Services
                 Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
                 Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(container));
                 GlobalJobFilters.Filters.Add(new AutomaticRetryAttribute { Attempts = 5 });
+                var captureCultureFilter = GlobalJobFilters.Filters
+                    .Where(x => x.Instance is CaptureCultureAttribute)
+                    .Select(x => x.Instance)
+                    .FirstOrDefault();
+                if (captureCultureFilter != null)
+                {
+                    GlobalJobFilters.Filters.Remove(captureCultureFilter);
+                }
 
                 if (hangfireProcessing != null && hangfireProcessing.ToBoolean() == true)
                 {
