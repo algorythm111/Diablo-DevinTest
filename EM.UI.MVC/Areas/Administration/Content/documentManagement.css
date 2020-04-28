@@ -1,0 +1,11 @@
+﻿.documentManagement-myHandle {
+    display: inline-block;
+    height: 20px;
+    width: 20px;
+    vertical-align: middle;
+    cursor: move;
+}
+
+.documentManagement-alert {
+    padding-right: 30px
+}

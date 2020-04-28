@@ -12,7 +12,8 @@
             "jcs-autoValidate",
             "uic",
             "userprofile",
-            "angular-confirm"
+            "angular-confirm",
+            "ui.sortable"
         ]);
 
     angular.element(document).ready(function () {
