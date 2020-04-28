@@ -276,6 +276,16 @@
             return deleteOptionResource.delete().$promise;
         }
 
+        vm.deletePiuAward = function (grantId) {
+            var deleteOptionResource = gatewaySvc.createResourceWithParams('/em/api/award/pi/:id', { id: grantId });
+            return deleteOptionResource.delete().$promise;
+        }
+        
+        vm.deletePpiuAward = function (grantId) {
+            var deleteOptionResource = gatewaySvc.createResourceWithParams('/em/api/award/perfpi/:id', { id: grantId });
+            return deleteOptionResource.delete().$promise;
+        }
+        
         // update grants
         // performance option
         vm.updatePNQ = function (grantId, pnqObj) {
@@ -309,6 +319,12 @@
             return updatePromise;
         }
 
+        vm.updatePIU = function (grantId, piuObj) {
+            var updateResource = gatewaySvc.createResourceWithParams('/em/api/award/pi/piu/:id', { id: grantId });
+            var updatePromise = updateResource.update(piuObj).$promise;
+            return updatePromise;
+        }
+        
         // performance awards
         vm.updateCPSUB = function (grantId, cpsubObj) {
             var updateResource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/cpsub/:id', { id: grantId });
@@ -343,6 +359,12 @@
         vm.updatePSUM = function (grantId, psumObj) {
             var updateResource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/psum/:id', { id: grantId });
             var updatePromise = updateResource.update(psumObj).$promise;
+            return updatePromise;
+        }
+
+        vm.updatePPIU = function (grantId, ppiuObj) {
+            var updateResource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/piu/:id', { id: grantId });
+            var updatePromise = updateResource.update(ppiuObj).$promise;
             return updatePromise;
         }
 

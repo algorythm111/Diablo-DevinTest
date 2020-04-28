@@ -55,6 +55,7 @@
                 "At Exercise (SDS)", "At Exercise (WHTC)", "At Exercise (SDS/WHTC)", "Sale", "Gift", "Other"
             ];
             vm.awardOptions.piuVestingTypes = ["Time Based", "Performance Based"];
+            vm.awardOptions.piuDistributionMethods = ["Cash", "Stock"];
 
             vm.schedule = {};
             vm.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
@@ -686,6 +687,7 @@
                 vm.grant.originalSharesGranted = 0;
                 vm.grant.originalSharesAwarded = 0;
                 vm.grant.piuVestingType = "Time Based";
+                vm.grant.piuReq100PctVesting = false;
             }
 
             function setAwardType(awardType) {
@@ -736,6 +738,9 @@
                     break;
                 case 'SSAR':
                     updateGrantSettings(false, false, true, false);
+                    break;
+                case 'PIU':
+                    updateGrantSettings(true, vm.grant.piuVestingType === "Performance Based", false, false);
                     break;
                 default:
                     updateGrantSettings(false, false, false, false);
@@ -859,6 +864,16 @@
                 return deletePromise;
             }
 
+            vm.deleteProfitInterest = function(grantId) {
+                var deletePromise;
+                if (vm.grant.piuVestingType === "Performance Based") {
+                    deletePromise = grantGateway.deletePpiuAward(grantId);
+                } else {
+                    deletePromise = grantGateway.deletePiuAward(grantId);
+                }
+                return deletePromise;
+            }
+
             // create performance options
             vm.createPNQ = function(newGrantDTO, isValidateOnly, isCancelReplace) {
                 var createPromise = grantGateway.createPNQ(newGrantDTO, isValidateOnly, isCancelReplace);
@@ -914,6 +929,16 @@
                 return updatePromise;
             }
 
+            vm.updatePIU = function (grantId, piuObj) {
+                var updatePromise;
+                if (vm.grant.piuVestingType === "Performance Based") {
+                    updatePromise = grantGateway.updatePPIU(grantId, piuObj);
+                } else { 
+                    updatePromise = grantGateway.updatePIU(grantId, piuObj);
+                }
+                return updatePromise;
+            }
+
             // performance award update
             vm.updateCPSUB = function(grantId, cpsubObj) {
                 var updatePromise = grantGateway.updateCPSUB(grantId, cpsubObj);
@@ -942,6 +967,11 @@
 
             vm.updatePSUM = function(grantId, psumObj) {
                 var updatePromise = grantGateway.updatePSUM(grantId, psumObj);
+                return updatePromise;
+            }
+
+            vm.updatePPIU = function(grantId, piuObj) {
+                var updatePromise = grantGateway.updatePIU(grantId, piuObj);
                 return updatePromise;
             }
 
@@ -1127,6 +1157,8 @@
                     return vm.deletePerformanceAward(grantee.id);
                 case 'PNQ':
                     return vm.deletePerformanceOption(grantee.id);
+                case 'PIU':
+                    return vm.deleteProfitInterest(grantee.id);
                 }
                 return null;
             };
@@ -1164,6 +1196,8 @@
                     return vm.updateCPSUB(grantId, grantObj);
                 case 'PNQ':
                     return vm.updatePNQ(grantId, grantObj);
+                case 'PIU':
+                    return vm.updatePIU(grantId, grantObj);
                 }
                 return null;
             };
