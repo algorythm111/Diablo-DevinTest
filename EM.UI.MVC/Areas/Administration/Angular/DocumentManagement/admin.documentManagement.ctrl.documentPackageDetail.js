@@ -147,13 +147,11 @@
             { name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333" },
             { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.com", phone: "1223232333" },
                 { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333" }];
-            console.log(me.signers);
-
         }
 
         me.saveChanges = function () {
             var activeForm = $scope.newPackageForm;
-
+            console.log(me.package);
             if (activeForm.$invalid) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
