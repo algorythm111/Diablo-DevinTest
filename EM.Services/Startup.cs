@@ -37,6 +37,8 @@ using EM.Entities.DataAccess;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Features;
 using System.Collections.Generic;
+using EM.Services.Services.Interfaces;
+using EM.Services.Services;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -285,6 +287,7 @@ namespace EM.Services
             container.Register<IFeatureService, FeatureService>(Lifestyle.Scoped);
             container.Collection.Register(typeof(IFeature), new List<Type>() { typeof(DocumentManagementFeature) });
             container.Register<IFeatureFilterRepository, FeatureFilterRepository>(Lifestyle.Scoped);
+            container.Register<IContactService, ContactService>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

@@ -1,10 +1,11 @@
-﻿(function () {
+"use strict";
+(function () {
     'use strict';
 
     angular.module("settings.company").controller("settingsCompanyContactsController", contactControlFunction);
 
-    contactControlFunction.$inject = ["$scope", "$q", "contactService", "$uibModal"];
-    function contactControlFunction($scope, $q, contactService, $uibModal) {
+    contactControlFunction.$inject = ["contactService", "$state"];
+    function contactControlFunction(contactService, $state) {
         var me = this;
 
         me.isLoaded = true;
@@ -17,14 +18,14 @@
                 displayName: "NEW CONTACT",
                 action: createContact,
                 disabled: false
-            }];
+            }
+        ];
         me.serverFilters = contactService.getDistributionGroups()
             .then(function (results) {
                 let distGroups = results.data.lookupValues;
                 let filterOptions = [{ id: "distributionGroups", value: distGroups }];
-                return filterOptions;
-            });
-
+            return filterOptions;
+        });
         me.columnDefs = [
             { field: "name", displayName: "Name", visible: true },
             { field: "participantId", displayName: "Participant Id", visible: true },
@@ -53,30 +54,7 @@
         }
 
         function createContact() {
-            var uibModalInsance = $uibModal.open({
-                templateUrl: "/em/Areas/Settings/Angular/Company/settings.company.modal.contactdetails.html",
-                controller: "settingsCompanyContactDetailController",
-                controllerAs: "ctrl",
-                size: "lg",
-                backdrop: 'static',
-                keyboard: false,
-                resolve: {
-                    contact: {
-                        participantId: null,
-                        firstName: null,
-                        lastName: null,
-                        company: null,
-                        titleId: null,
-                        email: null,
-                        phone: null,
-                        distributionGroupIds: [],
-                        active: false
-                    }
-                }
-            })
-                .result.then(function (c) {
-                    contactService.createContact(c);
-                });
+            $state.go("ContactList.ContactDetails");
         }
     }
 })();
