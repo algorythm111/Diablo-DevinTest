@@ -36,5 +36,6 @@ namespace EM.BusinessLogic.Transactions
         public bool IsEvent { get; set; }
         public decimal GrantId { get; set; }
         public bool HasLongSharesLots { get; set; }
+        public bool HasCreatedLongSharesLots { get; set; }
     }
 }
