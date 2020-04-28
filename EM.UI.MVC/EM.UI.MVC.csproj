@@ -223,6 +223,8 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.header.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.module.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.route.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtGateway.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtService.js" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentLibrary.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetail.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackages.html" />
@@ -541,6 +543,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.profile.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.tmpl.html" />
+    <Content Include="Areas\Administration\Content\documentManagement.css" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditFilters.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditHeader.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditRecordDetails.js" />
@@ -999,6 +1002,7 @@
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.esppGeneral.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.esppGeneral.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.filter.emptySelect.js" />
+    <Content Include="Scripts\Angular\modules\uicomponents\multipeFileUpload.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\wizard.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\wizard.template.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.floorNumber.js" />
