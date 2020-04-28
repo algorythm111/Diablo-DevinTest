@@ -57,7 +57,7 @@
                                         {{ctrl.acceptedTypesMessage}}
                                     </div>
 
-                                    <div ng-if="ctrl.package.signingDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddMessage }}</div>
+                                    <div ng-if="ctrl.package.signingDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddDocumentsMessage }}</div>
                                     <ul ui-sortable="ctrl.signingDocumentsSortableOptions" ng-model="ctrl.package.signingDocuments" class="list-group list-group-flush">
                                         <li ng-repeat="file in ctrl.package.signingDocuments track by $index" class="list-group-item">
                                             <div class="row">
@@ -112,7 +112,7 @@
                                     </span>
                                 </uib-accordion-heading>
                                 <div class="card-body">
-                                    <div ng-if="ctrl.package.supplementalDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddMessage }}</div>
+                                    <div ng-if="ctrl.package.supplementalDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddDocumentsMessage }}</div>
                                     <ul ui-sortable="ctrl.supplementalDocumentsSortableOptions" ng-model="ctrl.package.supplementalDocuments" class="list-group list-group-flush">
                                         <li ng-repeat="file in ctrl.package.supplementalDocuments  track by $index" class="list-group-item">
                                             <div class="row">
@@ -163,7 +163,7 @@
                                     </span>
                                 </uib-accordion-heading>
                                 <div class="card-body">
-                                    <div ng-if="ctrl.package.miscDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddMessage }}</div>
+                                    <div ng-if="ctrl.package.miscDocuments.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddDocumentsMessage }}</div>
                                     <ul ui-sortable="ctrl.miscDocumentsSortableOptions" ng-model="ctrl.package.miscDocuments" class="list-group list-group-flush">
                                         <li ng-repeat="file in ctrl.package.miscDocuments track by $index" class="list-group-item">
                                             <div class="row">
@@ -207,6 +207,10 @@
                                     <uib-accordion-heading>
                                         <span class="card-heading no-border">SIGNATURE WORKFLOW</span>
                                         <span class="pull-right">
+                                            <span class="form form-group" ng-if="ctrl.signatureWorkflowSection.open">
+                                                <input type="checkbox" ng-click="$event.stopPropagation();" ng-model="ctrl.package.setSigningOrder" ng-change="ctrl.evaluateSigningOrder(ctrl.package.setSigningOrder)" name="setSigningOrder" id="setSigningOrder" />
+                                                <label for="setSigningOrder">Set Signing Order</label>
+                                            </span>                                           
                                             <span ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="ctrl.signatureWorkflowSection.open">
                                                 <button class="btn btn-default" name="AddSigner" id="AddSigner" ng-click="ctrl.addSigners();">Add signer</button>
                                             </span>
@@ -214,23 +218,27 @@
                                         </span>
                                     </uib-accordion-heading>
                                     <div class="card-body">
+                                        <div ng-if="ctrl.package.signers.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddSignersMessage }}</div>
                                         <ul ui-sortable="ctrl.signersSortableOptions" ng-model="ctrl.package.signers" class="list-group list-group-flush">
                                             <li ng-repeat="signer in ctrl.package.signers track by $index" class="list-group-item">
                                                 <div class="row">
-                                                    <div class="col-sm-1" style="padding-top:40px">
-                                                        <div class="documentManagement-myHandle"><i class="glyphicon glyphicon-move"></i></div>
+                                                    <div class="col-xs-2">
+                                                        <div class="form form-group" ng-if="ctrl.package.setSigningOrder">
+                                                                 <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.signingOrder" min="0" max="99" ng-blur="ctrl.orderSigners()" required />
+                                                         </div>
+                                                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': ctrl.package.setSigningOrder == true? '10px' : '50px'}" style="padding-left:30px" ng-if="ctrl.package.signers.length > 1 && ctrl.package.setSigningOrder === false"><i class="glyphicon glyphicon-move"></i></div>
                                                     </div>
-                                                    <div class="col-sm-11">
+                                                    <div class="col-xs-10">
                                                         <div class="row">
                                                             <div class="col-sm-8">
                                                                 <div class="form form-group">
                                                                     {{signer.name}}
                                                                 </div>
-                                                                <br />
+
                                                                 <div class="form form-group">
-                                                                    {{signer.email}}
+                                                                    {{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}
                                                                 </div>
-                                                                <br />
+
                                                                 <div class="form form-group">
                                                                     {{signer.phone}}
                                                                 </div>
@@ -244,20 +252,28 @@
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                 
+
                                                         <div class="row">
                                                             <div class="col-sm-6">
                                                                 <div class="form form-group">
                                                                     <select name="authTypes" id="authTypes" class="input-sm form-control"
                                                                             ng-model="signer.authTypeId"
                                                                             ng-options="authType.Id as authType.displayValue for authType in ctrl.authTypes"
+                                                                            ng-change="ctrl.getAccessCode(signer)"
                                                                             required></select>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row" ng-show="signer.authTypeId === '2'">
+                                                            <div class="col-sm-6">
+                                                                <div class="form form-group">
+                                                                    <input type="text" class="form-control input-sm" id="signerAccessCode-{{::$index}}" name="signerAccessCode-{{::$index}}" ng-model="signer.accessCode" disabled />
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="ctrl.deleteSigner(signer)"></span>
                                                     </div>
-                                                 </div>
+                                                </div>
                                             </li>
                                         </ul>
 

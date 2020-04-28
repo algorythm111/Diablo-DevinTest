@@ -3,8 +3,8 @@
 
     angular.module('admin.documentManagement').controller('adminDocumentPackageDetailController', ctrlFn);
 
-    ctrlFn.$inject = ["$scope", "$localStorage", "$state", "$window", "docMgmtSvc", "$confirm", "uiAlertsService", "validationService"];
-    function ctrlFn($scope, $localStorage, $state, $window, docMgmtSvc, $confirm, uiAlertsService, validationService) {
+    ctrlFn.$inject = ["$scope", "$localStorage", "$state", "$window", "docMgmtSvc", "$confirm", "uiAlertsService", "validationService", "$filter"];
+    function ctrlFn($scope, $localStorage, $state, $window, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter) {
 
         currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL");
 
@@ -15,7 +15,8 @@
         me.acceptedTypes = ["htm", "html", "doc", "docx"];
         me.acceptedTypesMessage = "Some of the files you selected cannot be allowed. doc, docx, html, htm files only.";
         me.showAcceptedTypesMessage = false;
-        me.clickAddMessage = "Click 'Add Document' to add a new document template";
+        me.clickAddDocumentsMessage = "Click 'Add Document' to add a new document template";
+        me.clickAddSignersMessage = "Click 'Add Signer' to add a signer to the workflow";
 
         me.package = {
             packageName: "",
@@ -24,7 +25,9 @@
             signingDocuments: [],
             supplementalDocuments: [],
             miscDocuments: [],
-            signers:[]
+            signers: [],
+            setSigningOrder: false
+
         };
 
         me.signingDocumentsSection = {};
@@ -143,11 +146,34 @@
         });
 
         me.addSigners = function () {
-            me.package.signers = [{ name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", authTypeId: "1", email: "test@test.com", phone: "1223232333" },
-            { name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333" },
-            { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.com", phone: "1223232333" },
-                { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333" }];
-        }
+            me.package.signers = [{ name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", authTypeId: "1", email: "test@test.commmmmmmmmmmmmmmmmmmmm20mmmmmmmmmmmmmmmmmmm30mmmmmmmmmendhere", phone: "1223232333", accessCode:"", signingOrder: "" },
+                { name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333", accessCode: "", signingOrder: ""},
+                { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.com", phone: "1223232333", accessCode: "", signingOrder: "" },
+                { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333", accessCode: "", signingOrder: "" }];
+        };
+
+        me.getAccessCode = function (signer) {
+            //TODO(Dheeraj): remove hardcoding
+            if (signer.authTypeId === '2') {
+                //TODO(DocMgmt): This will be replaced with a backend source when endpoint available, if necessary
+                signer.accessCode = (Math.floor(100000 + Math.random() * 900000));
+            }
+        };
+
+        me.evaluateSigningOrder = function (setSigningOrder) {
+            if (setSigningOrder) {
+                console.log('do nothing');
+            } else {
+                angular.forEach(me.package.signers, function (value, key) {
+                    value.signingOrder = "";
+                });
+                console.log(me.package.signers);
+            }
+        };
+
+        me.orderSigners = function () {
+            me.package.signers = $filter('orderBy')(me.package.signers, 'signingOrder');
+        };
 
         me.saveChanges = function () {
             var activeForm = $scope.newPackageForm;
