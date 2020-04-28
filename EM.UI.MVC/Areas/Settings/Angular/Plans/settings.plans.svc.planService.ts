@@ -574,6 +574,10 @@
                 me.planDetail.piuIncludeInCapTable = false;
                 me.planDetail.piuWithholdDistributionAtPayout = false;
                 me.planDetail.piuReq100PctVesting = false;
+                me.planDetail.piuCashDistAccountingType = PiuDistributionAccountingType.BlackScholes;
+                me.planDetail.piuCashDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
+                me.planDetail.piuStockDistAccountingType = PiuDistributionAccountingType.BlackScholes;
+                me.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
 
                 me.planProvisions = [
                     { awardType: "NQSO", expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },

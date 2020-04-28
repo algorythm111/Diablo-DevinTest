@@ -34,7 +34,7 @@
                             <div class="col-sm-1 top-buffer10"></div>
                             <div class="col-sm-3 top-buffer10">Vesting Type</div>
                             <div class="col-sm-3 form-group">
-                                <select id="selPiuVestType" 
+                                <select id="selPiuVestType"
                                         class="form-control input-sm"
                                         name="piuVestType" required
                                         ng-model="ctrl.planSvc.planDetail.piuVestingType"
@@ -48,7 +48,7 @@
                             <div class="col-sm-1 top-buffer10"></div>
                             <div class="col-sm-3 top-buffer10">Distribution Method</div>
                             <div class="col-sm-3 form-group">
-                                <select id="selPiuDistMethod" 
+                                <select id="selPiuDistMethod"
                                         class="form-control input-sm"
                                         name="piuDistMethod"
                                         ng-model="ctrl.planSvc.planDetail.piuDistributionMethod"
@@ -127,6 +127,77 @@
 
             <uib-accordion close-others="false">
 
+                <uib-accordion-group class="card card-default" is-open="ctrl.cards.accounting.isOpen">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">PIU Accounting</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.cards.accounting.isOpen, 'glyphicon-chevron-right': !ctrl.cards.accounting.isOpen}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-3"><label>Cash Distribution Accounting Type</label></div>
+                            <div class="col-sm-3"><label>Cash Distribution Accounting Method</label></div>
+                        </div>
+
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-3">
+                                <select id="selPiuCashDistAccountingType"
+                                        class="form-control input-sm"
+                                        ng-options="at for at in ctrl.getDistributionAccountingTypeOptions('Cash')"
+                                        ng-model="ctrl.planSvc.planDetail.piuCashDistAccountingType"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select id="selPiuCashDistAccountingMethod"
+                                        class="form-control input-sm"
+                                        ng-options="x for x in ctrl.getDistributionAccountingMethodOptions('Cash')"
+                                        ng-model="ctrl.planSvc.planDetail.piuCashDistAccountingMethod"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-3"><label>Stock Distribution Accounting Type</label></div>
+                            <div class="col-sm-3"><label>Stock Distribution Accounting Method</label></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-3">
+                                <select id="selPiuStockDistAccountingType"
+                                        class="form-control input-sm"
+                                        ng-options="at for at in ctrl.getDistributionAccountingTypeOptions('Stock')"
+                                        ng-model="ctrl.planSvc.planDetail.piuStockDistAccountingType"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select id="selPiuStockDistAccountingMethod"
+                                        class="form-control input-sm"
+                                        ng-options="x for x in ctrl.getDistributionAccountingMethodOptions('Stock')"
+                                        ng-model="ctrl.planSvc.planDetail.piuStockDistAccountingMethod"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+            </uib-accordion>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-sm-12">
+
+            <uib-accordion close-others="false">
+
                 <uib-accordion-group class="card card-default" is-open="ctrl.cards.taxPayment.isOpen">
                     <uib-accordion-heading>
                         <span class="card-heading no-border">PIU Tax Payment</span>
@@ -184,7 +255,7 @@
                             <div class="col-sm-1 top-buffer10"></div>
                             <div class="col-sm-3 top-buffer10">{{term.terminationType}}</div>
                             <div class="col-sm-3 form-group">
-                                <select id="selPiuTerm{{ctrl.getControlId(term.terminationType)}}" 
+                                <select id="selPiuTerm{{ctrl.getControlId(term.terminationType)}}"
                                         class="form-control input-sm"
                                         name="selPiuTerm{{ctrl.getControlId(term.terminationType)}}"
                                         ng-model="term.terminationAction"
@@ -202,4 +273,5 @@
 
         </div>
     </div>
+
 </div>

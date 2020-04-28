@@ -14,6 +14,7 @@
             general: ICard;
             taxPayment: ICard;
             termination: ICard;
+            accounting: ICard;
         };
 
         interface ICard {
@@ -68,6 +69,9 @@
                         isOpen: this.expandAll
                     },
                     termination: {
+                        isOpen: this.expandAll
+                    },
+                    accounting: {
                         isOpen: this.expandAll
                     }
                 };
@@ -167,6 +171,34 @@
             }
 
 
+            getDistributionAccountingTypeOptions(distributionType: ("Cash" | "Stock")): PiuDistributionAccountingType[] {
+                if (distributionType === "Cash") {
+                    return [
+                        PiuDistributionAccountingType.BlackScholes,
+                        PiuDistributionAccountingType.IntrinsicValue
+                    ];
+                }
+
+                if (distributionType === "Stock") {
+                    return [PiuDistributionAccountingType.BlackScholes];
+                }
+            }
+
+
+            getDistributionAccountingMethodOptions(distributionType: ("Cash" | "Stock")): PiuDistributionAccountingMethod[] {
+                if (distributionType === "Cash") {
+                    return [PiuDistributionAccountingMethod.Variable];
+                }
+
+                if (distributionType === "Stock") {
+                    return [
+                        PiuDistributionAccountingMethod.Fixed,
+                        PiuDistributionAccountingMethod.Variable
+                    ];
+                }
+            }
+
+
             // Strips whitespace and non-word characters to create an id suitable for HTML markup
             getControlId(name: string): string {
                 return name.replace(/(\s|[^\w])+/g, '');
@@ -190,6 +222,11 @@
 
             get terminationActionOptions(): TerminationAction[] {
                 return _.values(TerminationAction);
+            }
+
+
+            get distributionAccountingTypeOptions(): PiuDistributionAccountingType[] {
+                return _.values(PiuDistributionAccountingType);
             }
 
 
