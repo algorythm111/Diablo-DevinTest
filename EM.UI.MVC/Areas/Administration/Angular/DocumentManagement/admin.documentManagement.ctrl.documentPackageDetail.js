@@ -23,7 +23,8 @@
             packageTypeId: "1",
             signingDocuments: [],
             supplementalDocuments: [],
-            miscDocuments: []
+            miscDocuments: [],
+            signers:[]
         };
 
         me.signingDocumentsSection = {};
@@ -32,6 +33,8 @@
         me.supplementalDocumentsSection.open = true;
         me.miscDocumentsSection = {};
         me.miscDocumentsSection.open = true;
+        me.signatureWorkflowSection = {};
+        me.signatureWorkflowSection.open = true;
 
         //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
         me.packageTypes = [
@@ -41,6 +44,20 @@
             { Id: "4", type: "Document Distribution Package" }
         ];
 
+        //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
+        me.signerTypes = [
+            { Id: "1", enum: "Signer", displayValue: "Signer" },
+            { Id: "2", enum: "NeedsToReview", displayValue: "Needs To Review" },
+            { Id: "3", enum: "CarbonCopy", displayValue: "Carbon Copy" },
+            { Id: "4", enum: "Approver", displayValue: "Approver" },
+        ];
+
+        //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
+        me.authTypes = [
+            { Id: "1", enum: "TwoFactorAuthentication", displayValue: "SMS Two-Factor Authentication" },
+            { Id: "2", enum: "AccessCode", displayValue: "Access Code" },
+            { Id: "3", enum: "NoAuthentication", displayValue: "No Authentication" },
+        ];
         me.deleteSigningFile = function (file) {
             $confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(function () {
                 var index = me.package.signingDocuments.indexOf(file);
@@ -63,6 +80,13 @@
             });
         }
 
+        me.deleteSigner = function (signer) {
+            $confirm({ text: 'Deleting this signer cannot be undone.  Continue?' }, { size: 'sm' }).then(function () {
+                var index = me.package.signers.indexOf(signer);
+                me.package.signers.splice(index, 1);
+            });
+        }
+
         me.signingDocumentsSortableOptions = {
             handle: '.documentManagement-myHandle'
         };
@@ -72,6 +96,10 @@
         };
 
         me.miscDocumentsSortableOptions = {
+            handle: '.documentManagement-myHandle'
+        };
+
+        me.signersSortableOptions = {
             handle: '.documentManagement-myHandle'
         };
 
@@ -112,7 +140,16 @@
                     me.package.miscDocuments.push(me.newFile);
                 }
                 $scope.$apply();
-            });
+        });
+
+        me.addSigners = function () {
+            me.package.signers = [{ name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", authTypeId: "1", email: "test@test.com", phone: "1223232333" },
+            { name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333" },
+            { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.com", phone: "1223232333" },
+                { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333" }];
+            console.log(me.signers);
+
+        }
 
         me.saveChanges = function () {
             var activeForm = $scope.newPackageForm;
