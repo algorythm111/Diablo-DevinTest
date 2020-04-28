@@ -401,6 +401,7 @@
     <Compile Include="Features\FeatureService.cs" />
     <Compile Include="Features\Interface\IFeature.cs" />
     <Compile Include="Features\Interface\IFeatureService.cs" />
+    <Compile Include="Features\ProfitInterestFeature.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />
     <Compile Include="Plans\Enums\PiuVestingType.cs" />
