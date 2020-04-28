@@ -278,6 +278,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPut]
         [Route("formulasinexcel")]
+        [SkipReadOnlyCheck]
         public HttpResponseMessage UpdateHideFormulasInExcel(ReportDTO report)
         {
             var bo = Mapper.Map<Report>(report);
