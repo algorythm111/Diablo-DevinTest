@@ -1,4 +1,3 @@
-"use strict";
 (function () {
     'use strict';
 
@@ -54,7 +53,7 @@
         }
 
         function createContact() {
-            $state.go("ContactList.ContactDetails");
+            window.location.href = '/em/Settings/Company/CompanyContactDetails';
         }
     }
 })();

@@ -22,14 +22,14 @@
         me.getJobTitles = function () {
             return gatewaySvc
                 .createResourceWithParams("/em/api/lookup/category/7")
-                .get()
+                .query()
                 .$promise;
         };
 
         me.getDistributionGroups = function () {
             return gatewaySvc
                 .createResourceWithParams("/em/api/lookup/category/36")
-                .get()
+                .query()
                 .$promise;
         };
 
