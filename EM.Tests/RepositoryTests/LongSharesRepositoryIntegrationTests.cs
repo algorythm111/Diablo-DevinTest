@@ -3,6 +3,7 @@ using EM.DTO.LongShares;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using Xunit;
@@ -51,7 +52,8 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "DevTest")]
         public void ESPPDDQD()
         {
-            LongSharesRepository.CompleteSoldLongShareSales(108791, new List<decimal> { 1000224 });
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            LongSharesRepository.CompleteSoldLongShareSales(108791, new List<decimal> { 1000244 });
         }
     }
 }
