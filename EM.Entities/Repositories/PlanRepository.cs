@@ -483,10 +483,10 @@ namespace EM.Entities.Repositories
                 defs.Add(def);
             }
 
-            // get termination actions for RSA, RSP, RSU, PSU, PSS, CRSU, CPSU
+            // get termination actions for RSA, RSP, RSU, PSU, PSS, CRSU, CPSU, PIU
             var awardCodes = new List<string>()
             {
-                "A", "CPSU", "CRSU", "P", "PSS", "PSU", "U"
+                "A", "CPSU", "CRSU", "P", "PSS", "PSU", "U", "PIU"
             };
             var predicate = PredicateBuilder.True<EMS_PLAN_TERM_ACTION>();
             predicate = predicate.And(x => x.STOCKOPTIONPLANID == planId);

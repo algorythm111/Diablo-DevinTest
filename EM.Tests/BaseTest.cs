@@ -224,6 +224,10 @@ namespace EM.Tests
             container.Register<IFeatureService, FeatureService>();
             container.Register<IFeatureFilterRepository, FeatureFilterRepository>();
             container.Collection.Register(typeof(IFeature), new List<Type>() { typeof(DocumentManagementFeature), typeof(ProfitInterestFeature) });
+            // Register Partner API client and factory
+            container.RegisterSingleton<PartnerApiHttpClient>();
+            container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
+
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));
