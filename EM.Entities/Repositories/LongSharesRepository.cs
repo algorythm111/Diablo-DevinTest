@@ -1342,6 +1342,9 @@ namespace EM.Entities.Repositories
                         _awardEnumTranslator.TranslateAwardType(trx.GrantData?.OPTIONTYPECODE) :
                         (AwardType?)null;
 
+                    var priceBasis = !string.IsNullOrEmpty(trx.espp?.EsppData?.PRICEBASISCODE) ?
+                        _esppEnumTranslator.TranslatePlanPurchasePriceBasis(trx.espp.EsppData.PRICEBASISCODE) :
+                        (ESPPPurchasePriceBasis?)null;
                     var saleInfo = new LSSaleDDInfo
                     {
                         Transaction = trx.SaleTransaction,
@@ -1361,7 +1364,7 @@ namespace EM.Entities.Repositories
                         EsppEffectiveGrantDate = trx.espp?.EsppEffectiveGrantDate,
                         PurchaseDateFmv = trx.espp?.EsppData?.PurchaseDateFmv,
                         DiscountRate = trx.espp?.EsppData?.DISCOUNTRATE,
-                        PriceBasis = _esppEnumTranslator.TranslatePlanPurchasePriceBasis(trx.espp?.EsppData?.PRICEBASISCODE)
+                        PriceBasis = priceBasis
                     };
                     ProcessLongShareSaleDispositions(saleInfo);
                 }
@@ -4438,7 +4441,7 @@ namespace EM.Entities.Repositories
                         sale.EsppGrantDateFmv.GetValueOrDefault(),
                         sale.PurchaseDateFmv.GetValueOrDefault(),
                         discountRate,
-                        sale.PriceBasis);
+                        sale.PriceBasis.GetValueOrDefault());
 
                     totalIncome = CalculateEsppDispositionOrdinaryIncome(
                         purchasePrice,
@@ -4650,8 +4653,7 @@ namespace EM.Entities.Repositories
             public decimal? PurchaseDateFmv { get; set; }
             public decimal? PurchasePrice { get; set; }
             public decimal? DiscountRate { get; set; }
-            public ESPPPurchasePriceBasis PriceBasis { get; set; }
-            //public ESPPPurchasePriceBasis PriceBasis { get; set; }
+            public ESPPPurchasePriceBasis? PriceBasis { get; set; }
             public decimal? EsppGrantDateFmv { get; internal set; }
             public DateTime? EsppEffectiveGrantDate { get; internal set; }
 
