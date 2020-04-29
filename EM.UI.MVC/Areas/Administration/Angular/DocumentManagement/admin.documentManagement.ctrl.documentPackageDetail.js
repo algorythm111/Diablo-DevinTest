@@ -12,9 +12,12 @@
         uiAlertsService.clearAlerts();
 
         me.docMgmtSvc = docMgmtSvc;
-        me.acceptedTypes = ["htm", "html", "doc", "docx"];
-        me.acceptedTypesMessage = "doc, docx, html, htm files only for merge type documents.";
+        me.acceptedTypes = ["htm", "html", "doc", "docx", "pdf"];
+        me.acceptedTypesMessage = "Some files were not accepted.doc, docx, html, htm, pdf files only.";
+        me.mergeTypes = ["htm", "html", "doc", "docx"];
+        me.mergeTypesMessage = "doc, docx, html, htm only are merge types.";
         me.showAcceptedTypesMessage = false;
+        me.showMergeTypesMessage = false;
         me.clickAddDocumentsMessage = "Click 'Add Document' to add a new document template";
         me.clickAddSignersMessage = "Click 'Add Signer' to add a signer to the workflow";
 
@@ -79,14 +82,20 @@
 
         $scope.$on('docsUploaded', function (event, files) {
             me.showAcceptedTypesMessage = false;
+            me.showMergeTypesMessage = false;
             for (var i = 0; i < files.length; i++) {
                 me.extension = files[i].name.split('.').pop();
                 if (me.acceptedTypes.indexOf(me.extension) >= 0) {
                     me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: true };
+                    if (me.mergeTypes.indexOf(me.extension) < 0) {
+                        me.newFile.mergeType = false;
+                        me.showMergeTypesMessage = true;
+                    }
                     me.package.documents.push(me.newFile);
                 }
                 else {
                     me.showAcceptedTypesMessage = true;
+                    $scope.$apply();
                 }
             }
             $scope.$apply();

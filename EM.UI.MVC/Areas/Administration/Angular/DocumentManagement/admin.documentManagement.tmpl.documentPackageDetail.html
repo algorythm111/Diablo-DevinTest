@@ -54,6 +54,10 @@
                                         <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
                                         {{ctrl.acceptedTypesMessage}}
                                     </div>
+                                    <div class="alert alert-warning alert-dismissible" style="padding-right:30px" ng-if="ctrl.showMergeTypesMessage">
+                                        <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
+                                        {{ctrl.mergeTypesMessage}}
+                                    </div>
 
                                     <div ng-if="ctrl.package.documents.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddDocumentsMessage }}</div>
                                     <ul ui-sortable="ctrl.documentsSortableOptions" ng-model="ctrl.package.documents" class="list-group list-group-flush">
