@@ -63,19 +63,6 @@
                         currentContext.set('SETTINGS.COMPANY.CONTACTS.CONTACTLIST');
                     }
                 })
-            //.state('Contacts.ContactDetails',
-            //    {
-            //        url: '/Details',
-            //        views: {
-            //            "comapanyContactsView@Contacts": {
-            //                templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.contactdetails.html',
-            //                controller: 'settingsCompanyContactsController as ctrl'
-            //            }
-            //        },
-            //        onEnter: function () {
-            //            currentContext.set('SETTINGS.COMPANY.CONTACTS.CONTACTDETAILS');
-            //        }
-            //    })
             .state('ESPPGeneral', {
                 url: '/ESPPGeneral',
                 templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.esppGeneral.html',

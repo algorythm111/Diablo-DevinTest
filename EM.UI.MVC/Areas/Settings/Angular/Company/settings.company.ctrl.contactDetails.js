@@ -4,62 +4,79 @@
     angular.module("settings.company").controller("settingsCompanyContactDetailController", contactControlFunction);
 
     contactControlFunction.$inject = ["$scope", "contactService", "$q", "$timeout", "validationService", "$state"];
-    function contactControlFunction($scope, contactService, $q, $timeout, validationService, $state) {
+    function contactControlFunction($scope, contactService, $q, $timeout, validationService) {
         var me = this;
+
+        // Bind parameters
         me.$scope = $scope;
+        me.contactService = contactService;
+        me.$q = $q;
+        me.$timeout = $timeout;
         me.validationService = validationService;
 
+        // Bind VM objects
+        me.contact = {
+            pParticipant: null,
+            title: null,
+            distributionGroups: []
+
+        };
         me.loading = true;
-        initialize()
+        me.participants = [];
+        me.titles = [];
+        me.selectedDistributionGroups = [];
+        me.participantFilter = null;
+        me.filterParticipantPromise = null;
+        me.isopen = false;
+        me.fetchingParticipants = false;
+
+        // Bind Methods
+        me.save = save;
+        me.cancel = cancel;
+        me.filterParticipants = filterParticipants;
+        me.selectParticipant = selectParticipant;
+
+        // Perform Data Fetches
+        let jobTitlePromise = contactService.getJobTitles()
+            .then(function (results) {
+                me.titles = results.data.lookupValues;
+            });
+        let distributionGroupsPromise = contactService.getDistributionGroups()
+            .then(function (results) {
+                me.distributionGroups = results.data.lookupValues;
+            });
+
+        $q.all([jobTitlePromise, distributionGroupsPromise])
             .finally(function () {
                 me.loading = false;
             });
 
-        me.save = save;
-        me.cancel = cancel;
-        me.onItemSelect = onItemSelect;
-        me.updateParticipant = updateParticipant;
-        me.filterParticipants = filterParticipants;
-        me.selectParticipant = selectParticipant;
-
-        me.$scope.$watch(function () { return me.selectedParticipant; },
-            function (newValue, oldValue) {
-                if (newValue === oldValue || newValue === undefined) {
-                    return;
-                }
-
-                me.updateParticipant(newValue);
-            });
-
         function save() {
-            validationService.setFormDirty($scope.contactForm);
-            if (me.$scope.contactForm.$valid === false) {
-                return;
-            }
+            //validationService.setFormDirty($scope.contactForm);
+            //if (me.$scope.contactForm.$valid === false) {
+            //    return;
+            //}
 
-            if (me.selectedParticipant === null) {
-                me.contact.participantId = null;
-            }
-            else {
-                me.contact.participantId = me.selectedParticipant.id;
-            }
+            //if (me.selectedParticipant === null) {
+            //    me.contact.participantId = null;
+            //}
+            //else {
+            //    me.contact.participantId = me.selectedParticipant.id;
+            //}
 
-            if (me.title === null) {
-                me.contact.titleId = null;
-            }
-            else {
-                me.contact.titleId = me.title.id;
-            }
+            //if (me.title === null) {
+            //    me.contact.titleId = null;
+            //}
+            //else {
+            //    me.contact.titleId = me.title.id;
+            //}
 
-            me.contact.distributionGroupIds = me.selectedDistributionGroups.map(function (dg) { return dg.id; });
+            //me.contact.distributionGroupIds = me.selectedDistributionGroups.map(function (dg) { return dg.id; });
+            window.location.href = '/em/Settings/Company/ContactList';
         }
 
         function cancel() {
-            me.$uibModalInstance.dismiss("cancel");
-        }
-
-        function onItemSelect(item) {
-            console.dir(item);
+            window.location.href = '/em/Settings/Company/ContactList';
         }
 
         function filterParticipants() {
@@ -83,17 +100,24 @@
 
         function selectParticipant(part) {
             me.selectedParticipant = part;
-            me.isopen = false;
-            me.updateParticipant(part);
-        }
+            me.contact.firstName = null;
+            me.contact.lastName = null;
+            me.contact.company = null;
+            me.contact.title = null;
+            me.contact.email = null;
+            me.contact.phone = null;
+            me.contact.distributionGroups = [];
+            me.contact.isActive = false;
+            me.contact.selectedParticipant = null;
 
-        function updateParticipant(newPart) {
+            me.isopen = false;
+
             me.loading = true;
-            let titlePromies = contactService.getParticipantTitle(newPart.id)
+            let titlePromies = contactService.getParticipantTitle(part.id)
                 .then(function (results) {
                     me.contact.title = results.equityHolderCompanyInfo.title;
                 });
-            let company = contactService.getCompany(newPart.companyId)
+            let company = contactService.getCompany(part.companyId)
                 .then(function (results) {
                     me.contact.company = results.companyName;
                 });
@@ -102,44 +126,12 @@
                 .finally(function () {
                     me.loading = false;
                 });
-            me.contact.participantId = newPart.id;
-            me.contact.firstName = newPart.firstName;
-            me.contact.lastName = newPart.lastName;
-            me.contact.email = newPart.emailAddress;
-            me.contact.phone = newPart.phone;
-            me.contact.company = newPart.company;
-        }
-
-        function initialize() {
-            if (me.contact === undefined || me.contact === null) {
-                me.contact = {};
-            }
-            else {
-                me.contact = angular.copy(contact);
-            }
-
-            me.participants = [];
-            me.titles = [];
-            me.selectedParticipant = null;
-            me.title = null;
-            me.selectedDistributionGroups = [];
-            me.participantFilter = null;
-            me.filterParticipantPromise = null;
-
-            let jobTitlePromise = contactService.getJobTitles()
-                .then(function (results) {
-                    me.titles = results.data.lookupValues;
-                    me.title = me.titles.find(function (t) { return t.id === me.contact.titleId; });
-                });
-            let distributionGroupsPromise = contactService.getDistributionGroups()
-                .then(function (results) {
-                    me.distributionGroups = results.data.lookupValues;
-                    me.selectedDistributionGroups = me.distributionGroups.filter(function (d) {
-                        return me.contact.distributionGroupIds.some(function (i) { return i === d.id; });
-                    });
-                });
-
-            return $q.all([jobTitlePromise, distributionGroupsPromise]);
+            me.contact.participantId = part.id;
+            me.contact.firstName = part.firstName;
+            me.contact.lastName = part.lastName;
+            me.contact.email = part.emailAddress;
+            me.contact.phone = part.phone;
+            me.contact.company = part.company;
         }
     }
 })();

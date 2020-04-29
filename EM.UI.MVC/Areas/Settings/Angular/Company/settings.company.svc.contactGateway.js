@@ -42,12 +42,12 @@
 
         me.getParticipantTitle = function (partId) {
             var getParticipantResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id', { id: partId, asOfDate: new Date() }, false);
-            return getParticipantResource.get().$promise;
+            return getParticipantResource.query().$promise;
         };
 
         me.getCompany = function (companyId) {
             return gatewaySvc.createResourceWithParams("/em/api/company/" + companyId)
-                .get()
+                .query()
                 .$promise;
         };
 
