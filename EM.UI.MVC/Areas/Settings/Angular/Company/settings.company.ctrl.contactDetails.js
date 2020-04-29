@@ -49,8 +49,7 @@
             {
                 displayName: "SAVE & EXIT",
                 action: function () {
-                    me.save();
-                    me.exit();
+                    me.save().then(me.exit);
                 },
                 disabled: false
             },
@@ -79,7 +78,32 @@
 
         function save() {
             // TODO: Post to server
-            console.dir(me.contact);
+            me.validationService.setFormDirty(me.$scope.contactForm);
+            if (me.$scope.contactForm.$invalid) {
+                var defer = $q.defer();
+                defer.reject(false);
+                return defer.promise;
+            }
+
+            var newContact = {
+                firstName: me.contact.firstName,
+                lastName: me.contact.lastName,
+                company: me.contact.company,
+                email: me.contact.email,
+                phone: me.contact.phone,
+                isActive: me.contact.isActive,
+                distributionGroupIds: me.contact.distributionGroups.map(function (dg) { return dg.id; })
+            };
+            newContact.jobTitleId = null;
+            if (me.contact.title !== null) {
+                newContact.jobTitleId = me.contact.title.id;
+            }
+            newContact.participantId = null;
+            if (me.contact.participant !== null) {
+                newContact.participantId = me.contact.participant.id;
+            }
+
+            return me.contactService.createContact(newContact);
         }
 
         function exit() {

@@ -14,7 +14,7 @@ namespace EM.Services.Services
     {
         public ContactDTO CreateContact(ContactDTO contactDTO)
         {
-            throw new NotImplementedException();
+            return contactDTO;
         }
     }
 }
