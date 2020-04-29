@@ -8,6 +8,6 @@ namespace EM.BusinessLogic.Awards
         decimal? GrantPrice { get; set; }
         PiuVestingType PiuVestingType { get; set; }
         PiuDistributionMethod PiuDistributionMethod { get; set; }
-        public bool PiuReq100PctVesting { get; set; } 
+        bool PiuReq100PctVesting { get; set; } 
     }
 }
