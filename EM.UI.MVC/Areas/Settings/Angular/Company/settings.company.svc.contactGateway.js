@@ -52,7 +52,7 @@
         };
 
         me.createContact = function (contact) {
-            return gatewaySvc.createResourceWithParams("/em/api/company/contact")
+            return gatewaySvc.createResourceWithParams("/em/api/company/contacts")
                 .set(contact)
                 .$promise;
         };
