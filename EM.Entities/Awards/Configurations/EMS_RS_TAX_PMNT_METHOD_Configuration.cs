@@ -49,7 +49,7 @@ namespace EM.Entities.Awards.Configurations
 
             HasMany(e => e.EMS_TAX_PAYMENT_METHOD_TYPE)
             .WithMany(e => e.EMS_RS_TAX_PMNT_METHOD)
-            .Map(m => m.ToTable("EMS_RS_TAX_PMNT_METHOD_ALLOWED").MapLeftKey(new[] { "STOCKOPTIONPLANID", "RESTRICTEDSTOCKTYPECODE", "TRANSACTIONTYPECODE" }).MapRightKey("TAXPAYMENTMETHODID"));
+            .Map(m => m.ToTable("EMS_RS_TAX_PMNT_METHOD_ALLOWED").MapLeftKey(new[] { "STOCKOPTIONPLANID", "RESTRICTEDSTOCKTYPECODE", "TRANSACTIONTYPECODE", "PIUVESTINGTYPE" }).MapRightKey("TAXPAYMENTMETHODID"));
         }
     }
 }

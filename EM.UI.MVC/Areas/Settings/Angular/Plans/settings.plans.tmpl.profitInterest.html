@@ -142,7 +142,7 @@
 
                         <div class="row" ng-repeat="taxPmtConfig in ctrl.planSvc.planTaxPaymentConfigs | filter: { awardType : 'PIU' } | orderBy: 'taxEvent'">
                             <div class="col-sm-1 top-buffer10"><label>PIU</label></div>
-                            <div class="col-sm-3 top-buffer10">{{taxPmtConfig.taxEvent}}</div>
+                            <div class="col-sm-3 top-buffer10">{{ctrl.getTaxEventDescription(taxPmtConfig.taxEvent)}}</div>
                             <div class="col-sm-3 form-group">
                                 <select id="selPiuTax{{ctrl.getControlId(taxPmtConfig.taxEvent)}}"
                                         class="form-control input-sm"

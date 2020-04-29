@@ -1439,36 +1439,40 @@ namespace EM.Entities.Repositories
         {
             var taxTranslator = new TaxEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
+            var planTranslator = new PlanEnumTranslator();
 
-            foreach (var taxConfig in taxConfigurations)
+            foreach (TaxPaymentConfiguration taxConfig in taxConfigurations)
             {
-                var transactionCode = context.EMS_TRANSACTION_TYPES.Where(x => x.DESCRIPTION == taxConfig.TaxEvent)
+                string transactionCode = context.EMS_TRANSACTION_TYPES.Where(x => x.DESCRIPTION == taxConfig.TaxEvent)
                     .Select(x => x.TRANSACTIONTYPECODE)
                     .FirstOrDefault();
-                var optionCode = awardTranslator.TranslateAwardType(taxConfig.AwardType, "EMS_RS_TAX_PMNT_METHOD");
+                string optionCode = awardTranslator.TranslateAwardType(taxConfig.AwardType, "EMS_RS_TAX_PMNT_METHOD");
+                string piuVestingType = planTranslator.TranslatePiuVestingType(taxConfig.PiuVestingType);
 
                 // nuke the data first
                 var clearingSql = new StringBuilder();
                 clearingSql.Append("DELETE FROM EMS_RS_TAX_PMNT_METHOD_ALLOWED ");
                 clearingSql.Append("WHERE STOCKOPTIONPLANID = :STOCKOPTIONPLANID AND RESTRICTEDSTOCKTYPECODE = :RESTRICTEDSTOCKTYPECODE AND TRANSACTIONTYPECODE = :TRANSACTIONTYPECODE ");
+                clearingSql.Append("AND PIUVESTINGTYPE = :PIUVESTINGTYPE ");
                 var oracleParams = new[]
                 {
                     new OracleParameter("STOCKOPTIONPLANID", OracleDbType.Int32).Value = planId,
                     new OracleParameter("RESTRICTEDSTOCKTYPECODE", OracleDbType.Varchar2).Value = optionCode,
-                    new OracleParameter("TRANSACTIONTYPECODE", OracleDbType.Varchar2).Value = transactionCode
+                    new OracleParameter("TRANSACTIONTYPECODE", OracleDbType.Varchar2).Value = transactionCode,
+                    new OracleParameter("PIUVESTINGTYPE", OracleDbType.Varchar2).Value = piuVestingType
                 };
                 context.Database.ExecuteSqlCommand(clearingSql.ToString(), oracleParams);
 
                 // reload
-                foreach (var paymentType in taxConfig.TaxPaymentElectionChoices)
+                foreach (TaxPaymentMethod paymentType in taxConfig.TaxPaymentElectionChoices)
                 {
                     StringBuilder sql = new StringBuilder();
-                    sql.Append("INSERT INTO EMS_RS_TAX_PMNT_METHOD_ALLOWED (STOCKOPTIONPLANID,RESTRICTEDSTOCKTYPECODE,TRANSACTIONTYPECODE,TAXPAYMENTMETHODID) ");
-                    sql.Append("VALUES(:planid,:optioncode,:transcode,:taxmethod) ");
-                    
-                    var taxDesc = paymentType.GetDescription();
-                    var taxMethodString = taxTranslator.TranslateTaxPaymentMethod(paymentType);
-                    var taxMethod = context.EMS_TAX_PAYMENT_METHOD_TYPES.Where(
+                    sql.Append("INSERT INTO EMS_RS_TAX_PMNT_METHOD_ALLOWED (STOCKOPTIONPLANID,RESTRICTEDSTOCKTYPECODE,TRANSACTIONTYPECODE,TAXPAYMENTMETHODID,PIUVESTINGTYPE) ");
+                    sql.Append("VALUES(:planid,:optioncode,:transcode,:taxmethod,:piuvestingtype) ");
+
+                    string taxDesc = paymentType.GetDescription();
+                    string taxMethodString = taxTranslator.TranslateTaxPaymentMethod(paymentType);
+                    decimal taxMethod = context.EMS_TAX_PAYMENT_METHOD_TYPES.Where(
                         x => x.TAXPAYMENTMETHOD == taxMethodString && x.TAXPAYMENTMETHODDESCRIPTION == taxDesc)
                         .Select(x => x.TAXPAYMENTMETHODID)
                         .FirstOrDefault();
@@ -1478,7 +1482,8 @@ namespace EM.Entities.Repositories
                         new OracleParameter("planid", OracleDbType.Int32).Value = planId,
                         new OracleParameter("optioncode", OracleDbType.Varchar2).Value = optionCode,
                         new OracleParameter("transcode", OracleDbType.Varchar2).Value = transactionCode,
-                        new OracleParameter("taxmethod", OracleDbType.Int32).Value = taxMethod
+                        new OracleParameter("taxmethod", OracleDbType.Int32).Value = taxMethod,
+                        new OracleParameter("piuvestingtype", OracleDbType.Varchar2).Value = piuVestingType
                     };
 
                     context.Database.ExecuteSqlCommand(sql.ToString(), oracleParams);
@@ -1612,7 +1617,7 @@ namespace EM.Entities.Repositories
                     ReserveShares = x.BS__EMS_PLAN_RESERVE_SHARES,
                     ExercisePackage = context.BS__LOOKUP_VALUES.Where(y=>y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y=>y.VALUE),
                     SharePrecision = x.SHAREPRECISION,
-                    PiuVestingType = x.PIUVESTINGTYPE ?? "T",
+                    PiuVestingType = x.PIUVESTINGTYPE ?? "U",
                     PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                     PiuReq100PctVesting = x.PIUREQ100PCTVESTING ?? "N",
                     PiuIncludeInCapTable = x.PIUINCLUDEINCAPTABLE ?? "N",

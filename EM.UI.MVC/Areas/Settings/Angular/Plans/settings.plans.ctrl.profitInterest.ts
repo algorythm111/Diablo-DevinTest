@@ -10,21 +10,21 @@
                 "validationService",
                 ($scope, $window, $q, planSvc, validationService) => new ProfitInterestController($scope, $window, $q, planSvc, validationService)]);
 
-        interface ICardCollection {
-            general: ICard;
-            taxPayment: ICard;
-            termination: ICard;
+        interface CardCollection {
+            general: Card;
+            taxPayment: Card;
+            termination: Card;
         };
 
-        interface ICard {
+        interface Card {
             isOpen: boolean
         }
 
-        interface IProfitInterestControllerScope extends ng.IScope {
+        interface ProfitInterestControllerScope extends ng.IScope {
             profitInterestForm: ng.IFormController;
         }
 
-        interface ISelectOption {
+        interface SelectOption {
             description: string,
             value: string
         }
@@ -33,10 +33,10 @@
 
             enableControls: boolean;
             showWarning: boolean
-            cards: ICardCollection;
+            cards: CardCollection;
             expandAll: boolean;
             stockDistRoundingRule: RoundingRule;
-            taxPayoutMethods: ISelectOption[] = [
+            taxPayoutMethods: SelectOption[] = [
                 {
                     description: "No Withholding Required",
                     value: TaxPayoutMethod.Unspecified
@@ -50,7 +50,7 @@
             ];
 
             constructor(
-                private $scope: IProfitInterestControllerScope,
+                private $scope: ProfitInterestControllerScope,
                 $window: ng.IWindowService,
                 $q: ng.IQService,
                 private planSvc: IPlanService,
@@ -92,7 +92,7 @@
                     }
                 }
 
-                this.$scope.$watch((scope: IProfitInterestControllerScope) => scope.profitInterestForm.$valid, (value: boolean) => {
+                this.$scope.$watch((scope: ProfitInterestControllerScope) => scope.profitInterestForm.$valid, (value: boolean) => {
                     if (!angular.isUndefined(value)) {
                         this.planSvc.validationContext.profitInterestForm = value;
                     }
@@ -143,7 +143,7 @@
                 this.expandAll = !this.expandAll;
 
                 for (let cardKey in this.cards) {
-                    let card: ICard = this.cards[cardKey];
+                    let card: Card = this.cards[cardKey];
                     card.isOpen = this.expandAll;
                 }
             }
@@ -172,6 +172,20 @@
                 return name.replace(/(\s|[^\w])+/g, '');
             }
 
+            getTaxEventDescription(taxConfig: TaxPaymentConfigurationDTO): string {
+                if (taxConfig.taxEvent === "CRSU - Normal Vesting w/ Payout") {
+                    return "Time Based - Cash Payout";
+                } else if (taxConfig.taxEvent === "CPSU - Normal Vesting w/ Payout") {
+
+                } else if (taxConfig.taxEvent === "") {
+                    if (taxConfig.piuVestingType === PiuVestingType.TimeBased) {
+
+                    } else if (taxConfig.piuVestingType === PiuVestingType.PerformanceBased) {
+
+                    }
+                }
+            }
+
 
             get stockDistRoundingOptions(): RoundingRule[] {
                 return _.values(RoundingRule);
@@ -179,7 +193,10 @@
 
 
             get vestingTypeOptions(): PiuVestingType[] {
-                return _.values(PiuVestingType);
+                return [
+                    PiuVestingType.TimeBased,
+                    PiuVestingType.PerformanceBased
+                ];
             }
 
 
@@ -193,7 +210,7 @@
             }
 
 
-            get piuTerminationConfigurations(): ITerminationConfigurationDTO[] {
+            get piuTerminationConfigurations(): TerminationConfigurationDTO[] {
                 let piuTermConfig = this.planSvc.planTerminationConfigs
                     .filter(tc => tc.awardType === "PIU")
                     .map(tc => tc.terminationConfigurations);
@@ -207,7 +224,7 @@
 
 
             // Finds the PIU Stock Distribution rounding rule in the plan service
-            private getStockDistRoundingRule(): IRoundingRuleOption {
+            private getStockDistRoundingRule(): RoundingRuleOption {
                 let piuRoundingRule = this.planSvc.planRoundingRules.filter(rule => rule.roundingPurpose === "PIU Stock Distribution");
                 if (piuRoundingRule.length === 0) {
                     return null;

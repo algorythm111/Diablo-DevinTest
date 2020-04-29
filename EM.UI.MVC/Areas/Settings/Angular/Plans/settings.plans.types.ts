@@ -5,14 +5,14 @@
         /// Properties
         planId: number;
         planDetail: IStockIncentivePlanDTO;
-        securityList: ISecurityDTO[];
-        planRoundingRules: IRoundingRuleOption[]
+        securityList: SecurityDTO[];
+        planRoundingRules: RoundingRuleOption[]
         validationContext: {
             persistTabErrors: boolean;
             profitInterestForm: boolean;
         },
-        planTaxPaymentConfigs: ITaxPaymentConfigurationDTO[];
-        planTerminationConfigs: IAwardTerminationConfigurationDTO[];
+        planTaxPaymentConfigs: TaxPaymentConfigurationDTO[];
+        planTerminationConfigs: AwardTerminationConfigurationDTO[];
 
         // Functions
         loadDefaults: () => void;
@@ -25,7 +25,7 @@
         planName: string;
         planExpirationYears: number;
         currentReserveShares: number;
-        security: ISecurityDTO;
+        security: SecurityDTO;
         effectiveDate: Date;
         pricingModel: string;
         useDividendsInPricing: boolean;
@@ -50,93 +50,106 @@
         defaultGrantActionSetup: string;
         participateInEarnings: boolean;
         whenToApplyDefaultRSTaxPaymentMethod: string;
-        releaseTerm: IReleaseTermDTO;
+        releaseTerm: ReleaseTermDTO;
         useSalePriceToCalcTaxableCompForSellAll: boolean;
         useSalePriceToCalcTaxableCompForSellToCover: boolean;
         terminationShouldAccelerateVesting: boolean;
         terminationAccelerationYears: number;
         sequenceNumber: number;
-        taxElectionText: ITaxElectionTextDTO;
+        taxElectionText: TaxElectionTextDTO;
         linkedAwardTypes: string[];
         exercisePackage: string;
         sharePrecision: number;
-        reserveShares: IReserveSharesDTO[];
-        reserveSharesParameters: IReserveSharesParameterDTO[];
-        grantNamingRules: IGrantNamingRuleDTO[];
-        planProvisions: IPlanProvisionDTO[];
-        fairMarketValueDefinitions: IFairMarketValueDefinitionDTO[];
-        roundingRuleDefinitions: IRoundingRuleDefinitionDTO[];
-        taxPaymentConfigurations: ITaxPaymentConfigurationDTO[];
-        dividendEquivalentConfigurations: IDividendEquivalentConfigurationDTO[];
-        terminationConfigurations: IAwardTerminationConfigurationDTO[];
-        exercisePaymentShareElections: IExercisePaymentShareElectionConfigurationDTO[];
+        reserveShares: ReserveSharesDTO[];
+        reserveSharesParameters: ReserveSharesParameterDTO[];
+        grantNamingRules: GrantNamingRuleDTO[];
+        planProvisions: PlanProvisionDTO[];
+        fairMarketValueDefinitions: FairMarketValueDefinitionDTO[];
+        roundingRuleDefinitions: RoundingRuleDefinitionDTO[];
+        taxPaymentConfigurations: TaxPaymentConfigurationDTO[];
+        dividendEquivalentConfigurations: DividendEquivalentConfigurationDTO[];
+        terminationConfigurations: AwardTerminationConfigurationDTO[];
+        exercisePaymentShareElections: ExercisePaymentShareElectionConfigurationDTO[];
     }
 
-    interface IReleaseTermDTO {
+    interface ReleaseTermDTO {
         // TODO
     }
 
-    interface ITaxElectionTextDTO {
+    interface TaxElectionTextDTO {
         // TODO
     }
 
-    interface IReserveSharesDTO {
+    interface ReserveSharesDTO {
         // TODO
     }
 
-    interface IReserveSharesParameterDTO {
+    interface ReserveSharesParameterDTO {
         // TODO
     }
 
-    interface IGrantNamingRuleDTO {
+    interface GrantNamingRuleDTO {
         // TODO
     }
 
-    interface IPlanProvisionDTO {
+    interface PlanProvisionDTO {
         // TODO
     }
 
-    interface IFairMarketValueDefinitionDTO {
+    interface FairMarketValueDefinitionDTO {
         // TODO
     }
 
-    interface IRoundingRuleDefinitionDTO {
+    interface RoundingRuleDefinitionDTO {
         // TODO
     }
 
-    export interface ITaxPaymentConfigurationDTO {
+    export enum TaxEventType {
+        RSAPSSRSP83bElection = "RSA, PSS, RSP 83(b) Election",
+        CPSUNormalVestingWithPayout = "CPSU - Normal Vesting w/ Payout",
+        CRSUNormalVestingWithPayout = "CRSU - Normal Vesting w/ Payout",
+        NormalVestingWithRelease = "Normal Vesting w/ Release",
+        VestingWithDeferral = "Vesting w/ Deferral",
+        DeferredRelease = "Deferred Release",
+        RSUDSURetirementEligibilityDate = "RSU/ DSU - Retirement Eligibility Date",
+        RSUDSUVestWithDeferralAfterRetirementEligibilityDate = "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date",
+        RSUDSUVestWithReleaseAfterRetirementEligibilityDate = "RSU/ DSU - Vest w/Release after Retirement Eligibility Date"
+    }
+
+    export interface TaxPaymentConfigurationDTO {
         //planSecurityHasBlackout: boolean;
         awardType: string;
-        taxEvent: string;
+        taxEvent: TaxEventType;
         defaultTaxPaymentMethod: string;
         defaultTaxPaymentMethodDuringBlackout: string;
         //taxPaymentElectionChoices: string[];
         participantTaxPaymentElectionPermitted: boolean;
         openElectionDaysBeforeTaxEvent: number;
         closeElectionDaysBeforeTaxEvent: number;
+        piuVestingType: PiuVestingType;
     }
 
-    interface IDividendEquivalentConfigurationDTO {
+    interface DividendEquivalentConfigurationDTO {
         // TODO
     }
 
-    export interface ITerminationConfigurationDTO {
+    export interface TerminationConfigurationDTO {
         terminationType: string;
         terminationAction: string;
         terminationExercisePeriod: string;
         terminationExercisePeriodUnits: number;
     }
 
-    export interface IAwardTerminationConfigurationDTO {
+    export interface AwardTerminationConfigurationDTO {
         awardType: string;
-        terminationConfigurations: ITerminationConfigurationDTO[];
+        terminationConfigurations: TerminationConfigurationDTO[];
     }
 
-    interface IExercisePaymentShareElectionConfigurationDTO {
+    interface ExercisePaymentShareElectionConfigurationDTO {
         // TODO
     }
 
-    interface IStockExchangeDTO {
+    interface StockExchangeDTO {
         exchangeId: string;
         marketOpenTime: Date;
         marketCloseTime: Date;
@@ -145,13 +158,13 @@
         Name: string
     }
 
-    export interface ISecurityDTO {
+    export interface SecurityDTO {
         id: number;
         securityType: string;
         series: string;
         tickerSymbol: string;
         isin: string;
-        stockExchange: IStockExchangeDTO;
+        stockExchange: StockExchangeDTO;
         securityName: string;
         nextCertificateNumber?: number;
         dateCreated?: Date;
@@ -177,11 +190,11 @@
         generalBasis: string;
         sequenceNumber: number;
         displaySecurityName: string;
-        marketPrices: IMarketPriceDTO[];
-        blackoutPeriods: IBlackoutPeriodDTO[];
-        volatilityRates: IVolatilityRateDTO[];
-        stockSplits: IStockSplitDTO[];
-        authorizedShares: IAuthorizedSharesDTO[];
+        marketPrices: MarketPriceDTO[];
+        blackoutPeriods: BlackoutPeriodDTO[];
+        volatilityRates: VolatilityRateDTO[];
+        stockSplits: StockSplitDTO[];
+        authorizedShares: AuthorizedSharesDTO[];
         closedDate?: Date;
         dividendsPaidConvertible: string;
         dividendsPaidNonConvertible: string;
@@ -196,23 +209,23 @@
         preMoneyValuation?: number;
     }
 
-    interface IMarketPriceDTO {
+    interface MarketPriceDTO {
         // TODO
     }
 
-    interface IBlackoutPeriodDTO {
+    interface BlackoutPeriodDTO {
         // TODO
     }
 
-    interface IVolatilityRateDTO {
+    interface VolatilityRateDTO {
         // TODO
     }
 
-    interface IStockSplitDTO {
+    interface StockSplitDTO {
         // TODO
     }
 
-    interface IAuthorizedSharesDTO {
+    interface AuthorizedSharesDTO {
         // TODO
     }
 
@@ -233,7 +246,7 @@
         PayOut = "Pay Out"
     }
 
-    export interface IRoundingRuleOption {
+    export interface RoundingRuleOption {
         roundingPurpose: string;
         roundingRule: RoundingRule;
         roundingCategory: RoundingCategory;
@@ -248,6 +261,7 @@
     }
 
     export enum PiuVestingType {
+        Unused = "Unused",
         TimeBased = "Time Based",
         PerformanceBased = "Performance Based"
     }

@@ -45,6 +45,8 @@ namespace EM.Entities.Awards
 
         public decimal? ELECTIONPERIODCLOSEDAYS { get; set; }
 
+        [Key]
+        [Column(Order = 3)]
         [StringLength(1)]
         public string PIUVESTINGTYPE { get; set; }
 
