@@ -945,7 +945,6 @@
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.contact.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactDetails.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.svc.contactGateway.js" />
-    <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.contactdetails.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.svc.contactService.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.contacts.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.contactlist.html" />

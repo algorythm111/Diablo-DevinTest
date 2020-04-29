@@ -3,8 +3,8 @@
 
     angular.module("settings.company").controller("settingsCompanyContactDetailController", contactControlFunction);
 
-    contactControlFunction.$inject = ["$scope", "contactService", "$q", "$timeout", "validationService", "$state"];
-    function contactControlFunction($scope, contactService, $q, $timeout, validationService) {
+    contactControlFunction.$inject = ["$scope", "contactService", "$q", "$timeout", "validationService", "companySvc"];
+    function contactControlFunction($scope, contactService, $q, $timeout, validationService, companySvc) {
         var me = this;
 
         // Bind parameters
@@ -13,30 +13,56 @@
         me.$q = $q;
         me.$timeout = $timeout;
         me.validationService = validationService;
+        me.companySvc = companySvc;
+
+        // Bind Methods
+        me.save = save;
+        me.exit = exit;
+        me.filterParticipants = filterParticipants;
+        me.selectParticipant = selectParticipant;
 
         // Bind VM objects
         me.contact = {
-            pParticipant: null,
+            participant: null,
+            firstName: null,
+            lastName: null,
+            company: null,
             title: null,
-            distributionGroups: []
-
+            email: null,
+            phone: null,
+            distributionGroups: [],
+            isActive: false
         };
         me.loading = true;
         me.participants = [];
         me.titles = [];
-        me.selectedDistributionGroups = [];
         me.participantFilter = null;
         me.filterParticipantPromise = null;
         me.isopen = false;
         me.fetchingParticipants = false;
-
-        // Bind Methods
-        me.save = save;
-        me.cancel = cancel;
-        me.filterParticipants = filterParticipants;
-        me.selectParticipant = selectParticipant;
+        me.actionList = [
+            {
+                displayName: "SAVE",
+                action: me.save,
+                disabled: false
+            },
+            {
+                displayName: "SAVE & EXIT",
+                action: function () {
+                    me.save();
+                    me.exit();
+                },
+                disabled: false
+            },
+            {
+                displayName: "EXIT WITHOUT SAVING",
+                action: me.exit,
+                disabled: false
+            }
+        ];
 
         // Perform Data Fetches
+        me.companySvc.initializeData();
         let jobTitlePromise = contactService.getJobTitles()
             .then(function (results) {
                 me.titles = results.data.lookupValues;
@@ -52,30 +78,11 @@
             });
 
         function save() {
-            //validationService.setFormDirty($scope.contactForm);
-            //if (me.$scope.contactForm.$valid === false) {
-            //    return;
-            //}
-
-            //if (me.selectedParticipant === null) {
-            //    me.contact.participantId = null;
-            //}
-            //else {
-            //    me.contact.participantId = me.selectedParticipant.id;
-            //}
-
-            //if (me.title === null) {
-            //    me.contact.titleId = null;
-            //}
-            //else {
-            //    me.contact.titleId = me.title.id;
-            //}
-
-            //me.contact.distributionGroupIds = me.selectedDistributionGroups.map(function (dg) { return dg.id; });
-            window.location.href = '/em/Settings/Company/ContactList';
+            // TODO: Post to server
+            console.dir(me.contact);
         }
 
-        function cancel() {
+        function exit() {
             window.location.href = '/em/Settings/Company/ContactList';
         }
 
@@ -99,16 +106,15 @@
         }
 
         function selectParticipant(part) {
-            me.selectedParticipant = part;
-            me.contact.firstName = null;
-            me.contact.lastName = null;
+            me.contact.firstName = part.firstName;
+            me.contact.lastName = part.lastName;
             me.contact.company = null;
             me.contact.title = null;
-            me.contact.email = null;
-            me.contact.phone = null;
+            me.contact.email = part.emailAddress;
+            me.contact.phone = part.residentialAddress?.phone;
             me.contact.distributionGroups = [];
             me.contact.isActive = false;
-            me.contact.selectedParticipant = null;
+            me.contact.participant = part;
 
             me.isopen = false;
 
@@ -121,17 +127,12 @@
                 .then(function (results) {
                     me.contact.company = results.companyName;
                 });
+            let eqhContactInfo =
 
-            $q.all([titlePromies, company])
-                .finally(function () {
-                    me.loading = false;
-                });
-            me.contact.participantId = part.id;
-            me.contact.firstName = part.firstName;
-            me.contact.lastName = part.lastName;
-            me.contact.email = part.emailAddress;
-            me.contact.phone = part.phone;
-            me.contact.company = part.company;
+                $q.all([titlePromies, company])
+                    .finally(function () {
+                        me.loading = false;
+                    });
         }
     }
 })();
