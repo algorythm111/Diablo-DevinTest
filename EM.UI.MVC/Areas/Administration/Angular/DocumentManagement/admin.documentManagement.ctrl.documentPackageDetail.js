@@ -13,7 +13,7 @@
 
         me.docMgmtSvc = docMgmtSvc;
         me.acceptedTypes = ["htm", "html", "doc", "docx"];
-        me.acceptedTypesMessage = "Some of the files you selected cannot be allowed. doc, docx, html, htm files only.";
+        me.acceptedTypesMessage = "doc, docx, html, htm files only for merge type documents.";
         me.showAcceptedTypesMessage = false;
         me.clickAddDocumentsMessage = "Click 'Add Document' to add a new document template";
         me.clickAddSignersMessage = "Click 'Add Signer' to add a signer to the workflow";
@@ -22,20 +22,14 @@
             packageName: "",
             packageDescription: "",
             packageTypeId: "1",
-            signingDocuments: [],
-            supplementalDocuments: [],
-            miscDocuments: [],
+            documents: [],
             signers: [],
             setSigningOrder: false
 
         };
 
-        me.signingDocumentsSection = {};
-        me.signingDocumentsSection.open = true;
-        me.supplementalDocumentsSection = {};
-        me.supplementalDocumentsSection.open = true;
-        me.miscDocumentsSection = {};
-        me.miscDocumentsSection.open = true;
+        me.documentsSection = {};
+        me.documentsSection.open = true;
         me.signatureWorkflowSection = {};
         me.signatureWorkflowSection.open = true;
 
@@ -61,25 +55,10 @@
             { Id: "2", enum: "AccessCode", displayValue: "Access Code" },
             { Id: "3", enum: "NoAuthentication", displayValue: "No Authentication" },
         ];
-        me.deleteSigningFile = function (file) {
+        me.deleteDocument = function (file) {
             $confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(function () {
-                var index = me.package.signingDocuments.indexOf(file);
-                me.package.signingDocuments.splice(index, 1);
-            });
-        }
-
-        me.deleteSupplementalFile = function (file) {
-            $confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(function () {
-                var index = me.package.supplementalDocuments.indexOf(file);
-                me.package.supplementalDocuments.splice(index, 1);
-            });
-
-        }
-
-        me.deleteMiscFile = function (file) {
-            $confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(function () {
-                var index = me.package.miscDocuments.indexOf(file);
-                me.package.miscDocuments.splice(index, 1);
+                var index = me.package.documents.indexOf(file);
+                me.package.documents.splice(index, 1);
             });
         }
 
@@ -90,15 +69,7 @@
             });
         }
 
-        me.signingDocumentsSortableOptions = {
-            handle: '.documentManagement-myHandle'
-        };
-
-        me.supplementalDocumentsSortableOptions = {
-            handle: '.documentManagement-myHandle'
-        };
-
-        me.miscDocumentsSortableOptions = {
+        me.documentsSortableOptions = {
             handle: '.documentManagement-myHandle'
         };
 
@@ -106,43 +77,19 @@
             handle: '.documentManagement-myHandle'
         };
 
-        $scope.$on('signingDocsUploaded', function (event, files) {
+        $scope.$on('docsUploaded', function (event, files) {
             me.showAcceptedTypesMessage = false;
             for (var i = 0; i < files.length; i++) {
                 me.extension = files[i].name.split('.').pop();
                 if (me.acceptedTypes.indexOf(me.extension) >= 0) {
-                    me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: true, showMergeTypeOption: true };
-                    me.package.signingDocuments.push(me.newFile);
+                    me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: true };
+                    me.package.documents.push(me.newFile);
                 }
                 else {
                     me.showAcceptedTypesMessage = true;
                 }
             }
             $scope.$apply();
-        });
-
-        $scope.$on('supplementalDocsUploaded', function (event, files) {
-                for (var i = 0; i < files.length; i++) {
-                    me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: false, showMergeTypeOption: true };
-                    me.extension = files[i].name.split('.').pop();   
-                    if (me.acceptedTypes.indexOf(me.extension) < 0) {
-                        me.newFile.showMergeTypeOption = false;   
-                    }
-                    me.package.supplementalDocuments.push(me.newFile);
-                }
-                $scope.$apply();
-            });
-
-        $scope.$on('miscDocsUploaded', function (event, files) {
-                for (var i = 0; i < files.length; i++) {
-                    me.newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: false, showMergeTypeOption: true };
-                    me.extension = files[i].name.split('.').pop();
-                    if (me.acceptedTypes.indexOf(me.extension) < 0) {
-                        me.newFile.showMergeTypeOption = false;
-                    }
-                    me.package.miscDocuments.push(me.newFile);
-                }
-                $scope.$apply();
         });
 
         me.addSigners = function () {
@@ -152,12 +99,9 @@
                 { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333", accessCode: "", signingOrder: "" }];
         };
 
-        me.getAccessCode = function (signer) {
-            //TODO(Dheeraj): remove hardcoding
-            if (signer.authTypeId === '2') {
-                //TODO(DocMgmt): This will be replaced with a backend source when endpoint available, if necessary
-                signer.accessCode = (Math.floor(100000 + Math.random() * 900000));
-            }
+        //Not currently used but could be in future
+        me.getAccessCode = function () {
+             signer.accessCode = (Math.floor(100000 + Math.random() * 900000));
         };
 
         me.evaluateSigningOrder = function (setSigningOrder) {
