@@ -83,7 +83,7 @@
         }
 
         function exit() {
-            window.location.href = '/em/Settings/Company/ContactList';
+            window.location.href = '/em/Settings/Company/Index#/Contacts/ContactList';
         }
 
         function filterParticipants() {
@@ -106,12 +106,12 @@
         }
 
         function selectParticipant(part) {
-            me.contact.firstName = part.firstName;
-            me.contact.lastName = part.lastName;
+            me.contact.firstName = null;
+            me.contact.lastName = null;
             me.contact.company = null;
             me.contact.title = null;
-            me.contact.email = part.emailAddress;
-            me.contact.phone = part.residentialAddress?.phone;
+            me.contact.email = null; //part.emailAddress;
+            me.contact.phone = null; //part.residentialAddress?.phone;
             me.contact.distributionGroups = [];
             me.contact.isActive = false;
             me.contact.participant = part;
@@ -127,12 +127,20 @@
                 .then(function (results) {
                     me.contact.company = results.companyName;
                 });
-            let eqhContactInfo =
+            let equityHolderInfo = contactService.getEquityHolder(part.id)
+                .then(function (results) {
+                    me.contact.firstName = results.firstName;
+                    me.contact.lastName = results.lastName;
+                    me.contact.email = results.emailAddress;
+                    if (results.residentialAddress !== null) {
+                        me.contact.phone = results.residentialAddress.phone;
+                    }
+                });
 
-                $q.all([titlePromies, company])
-                    .finally(function () {
-                        me.loading = false;
-                    });
+            $q.all([titlePromies, company, equityHolderInfo])
+                .finally(function () {
+                    me.loading = false;
+                });
         }
     }
 })();

@@ -55,5 +55,9 @@
         me.createContact = function (contact) {
             return me.gatewaySvc.createContact(contact);
         };
+
+        me.getEquityHolder = function (equityHolderId) {
+            return me.gatewaySvc.getEquityHolder(equityHolderId);
+        };
     }
 })();

@@ -56,5 +56,11 @@
                 .save()
                 .$promise;
         };
+
+        me.getEquityHolder = function (equityHolderId) {
+            return gatewaySvc.createResourceWithParams("/em/api/equityHolder/" + equityHolderId, { asOfDate: new Date() })
+                .query()
+                .$promise;
+        };
     }
 })();
