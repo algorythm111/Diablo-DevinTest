@@ -37,7 +37,7 @@
                 displayName: "ABSTRACT",
                 enableColumnMenu: false,
                 enableCellEdit: false,
-                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: normal\" title=\"TOOLTIP\">{{COL_FIELD CUSTOM_FILTERS}}</div>"
+                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: no-wrap\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>"
             },
             {
                 field: 'action',
@@ -89,21 +89,21 @@
                 templateName: "YTD Supplemental Comp",
                 fileName: "Ytdsupcomp.txt",
                 abstract:
-                    "Used to load the year-to-date supplemental compensation for one or more participants \t\t\tData is assumed to be year-to-date and will override the current system values."
+                    "Used to load the year-to-date supplemental compensation for one or more participants. Data is assumed to be year-to-date and will override the current system values."
             },
             {
                 type: "Participant",
                 templateName: "Load Tax Withholding",
                 fileName: "Loadtxwthg.txt",
                 abstract:
-                    "Used to load the year-to-date tax withholding for one or more participants \t\t\tData is assumed to be year-to-date and will override the current system values."
+                    "Used to load the year-to-date tax withholding for one or more participants. Data is assumed to be year-to-date and will override the current system values."
             },
             {
                 type: "Participant",
                 templateName: "YTD Total Comp",
                 fileName: "ytdtotalcomp.txt",
                 abstract:
-                    "Used to load the year-to-date total compensation for one or more participants \t\t\tData is assumed to be year-to-date and will override the current system values."
+                    "Used to load the year-to-date total compensation for one or more participants. Data is assumed to be year-to-date and will override the current system values."
             },
             {
                 type: "Participant",
@@ -163,6 +163,13 @@
                 fileName: "Newrsawards.txt",
                 abstract:
                     "Used to add new restricted stock awards to the system– limited ability to modify existing awards"
+            },
+            {
+                type: "Transaction",
+                templateName: "Dividends",
+                fileName: "dividends.txt",
+                abstract:
+                    "Uploads DE/DEUs to the system by having the system calculate them (similar to the system UI process) or entering a specific number of DEU shares or cash to award; not used to update existing dividend records."
             },
             {
                 type: "Transaction",

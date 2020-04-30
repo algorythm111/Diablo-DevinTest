@@ -66,6 +66,9 @@
                     if (plan && plan.piuDistributionMethod) {
                         me.grantService.grant.piuDistributionMethod = plan.piuDistributionMethod;
                     }
+                    if (plan && plan.piuReq100PctVesting) {
+                        me.grantService.grant.piuReq100PctVesting = plan.piuReq100PctVesting;
+                    }
                     me.grantService.grant.grantActionSetup = plan.defaultGrantActionSetup;
                 });
             }
