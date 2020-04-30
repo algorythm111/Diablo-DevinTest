@@ -21,6 +21,7 @@
                             <select name="packageType" id="packageTypes" class="input-sm form-control"
                                     ng-model="ctrl.package.packageTypeId"
                                     ng-options="package.Id as package.type for package in ctrl.packageTypes"
+                                    ng-change="ctrl.onPackageTypeChanged(ctrl.package.packageTypeId)"
                                     required></select>
                         </div>
                     </div>
@@ -128,13 +129,14 @@
                                                                     {{signer.name}}
                                                                 </div>
 
-                                                                <div class="form form-group">
+                                                                <div class="form form-group" ng-if="!signer.isGrantPartSigner">
                                                                     {{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}
                                                                 </div>
 
-                                                                <div class="form form-group">
-                                                                    {{signer.phone}}
+                                                                <div class="form form-group" ng-if="!signer.isGrantPartSigner">
+                                                                    {{signer.phone | telephone}}
                                                                 </div>
+                                                                <div ng-if="signer.isGrantPartSigner"><br/><br /></div>
                                                             </div>
                                                             <div class="col-sm-4">
                                                                 <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="ctrl.deleteSigner(signer)"></span>
@@ -147,15 +149,21 @@
                                                                     <select name="signerTypes" id="signerTypes" class="input-sm form-control"
                                                                             ng-model="signer.signerTypeId"
                                                                             ng-options="signerType.Id as signerType.displayValue for signerType in ctrl.signerTypes"
+                                                                            ng-disabled="signer.isGrantPartSigner"
                                                                             required></select>
                                                                 </div>
                                                             </div>
                                                             <div class="col-sm-6">
-                                                                <div class="form form-group">
+                                                                <div class="form form-group" ng-if="!signer.isGrantPartSigner">
                                                                     <select name="authTypes" id="authTypes" class="input-sm form-control"
                                                                             ng-model="signer.authTypeId"
                                                                             ng-options="authType.Id as authType.displayValue for authType in ctrl.authTypes"
                                                                             required></select>
+                                                                </div>
+                                                                <div class="form form-group" ng-if="signer.isGrantPartSigner">
+                                                                    <select disabled name="authTypeForPart" id="authTypeForPart" class="input-sm form-control">
+                                                                            <option value="partPortalAuth">Participant Portal Authentication</option>
+                                                                    </select>
                                                                 </div>
                                                             </div>
                                                         </div>

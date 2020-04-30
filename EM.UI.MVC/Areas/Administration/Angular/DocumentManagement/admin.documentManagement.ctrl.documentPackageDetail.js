@@ -20,6 +20,7 @@
         me.showMergeTypesMessage = false;
         me.clickAddDocumentsMessage = "Click 'Add Document' to add a new document template";
         me.clickAddSignersMessage = "Click 'Add Signer' to add a signer to the workflow";
+        me.grantAcceptanceType = true;
 
         me.package = {
             packageName: "",
@@ -47,7 +48,6 @@
         //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
         me.signerTypes = [
             { Id: "1", enum: "Signer", displayValue: "Signer" },
-            { Id: "2", enum: "NeedsToReview", displayValue: "Needs To Review" },
             { Id: "3", enum: "CarbonCopy", displayValue: "Carbon Copy" },
             { Id: "4", enum: "Approver", displayValue: "Approver" },
         ];
@@ -57,6 +57,7 @@
             { Id: "1", enum: "NoAuthentication", displayValue: "No Authentication" },
             { Id: "2", enum: "TwoFactorAuthentication", displayValue: "SMS Two-Factor Authentication" }
         ];
+
         me.deleteDocument = function (file) {
             $confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(function () {
                 var index = me.package.documents.indexOf(file);
@@ -87,6 +88,16 @@
             }
         };
 
+        me.onPackageTypeChanged = function (packageTypeId) {
+            //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
+            if (packageTypeId == 1) {
+                me.grantAcceptanceType = true;
+            }
+            else {
+                me.grantAcceptanceType = false;
+            }
+        }
+
         $scope.$on('docsUploaded', function (event, files) {
             me.showAcceptedTypesMessage = false;
             me.showMergeTypesMessage = false;
@@ -108,12 +119,17 @@
             $scope.$apply();
         });
 
+        //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
         me.addSigners = function () {
-            me.package.signers = [{ name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", authTypeId: "1", email: "test@test.commmmmmmmmmmmmmmmmmmmm20mmmmmmmmmmmmmmmmmmm30mmmmmmmmmendhere", phone: "1223232333", accessCode:"", signingOrder: "" },
-                { name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333", signingOrder: ""},
-                { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.com", phone: "1223232333", signingOrder: "" },
-                { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333", signingOrder: "" },
-                { name: "Bobby Green", signerTypeId: "1", authTypeId: "1", email: "bobby@test.com", phone: "1223232333", signingOrder: "" }];
+            me.package.signers = [{ name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333", signingOrder: "", isGrantPartSigner: false },
+                { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.com", phone: "1223232333", signingOrder: "", isGrantPartSigner: false },
+                { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333", signingOrder: "", isGrantPartSigner: false },
+                { name: "Bobby Green", signerTypeId: "1", authTypeId: "1", email: "bobby@test.com", phone: "1223232333", signingOrder: "", isGrantPartSigner: false }];
+            if (me.grantAcceptanceType) {
+                me.newSigner = { name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", signingOrder: "", isGrantPartSigner: true };
+                me.package.signers.unshift(me.newSigner);
+            }
+
             if (me.package.setSigningOrder) {
                 me.autoAssignSigningOrder();
             }
@@ -132,7 +148,6 @@
                     value.signingOrder = "";
                 });
             }
-            console.log(me.package.signers);
         };
 
         me.autoAssignSigningOrder = function () {
@@ -147,7 +162,6 @@
 
         me.saveChanges = function () {
             var activeForm = $scope.newPackageForm;
-            console.log(me.package);
             if (activeForm.$invalid) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
