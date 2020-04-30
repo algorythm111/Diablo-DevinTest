@@ -264,17 +264,30 @@
                 return promise;
             }
 
-            var initializePlanRoundingRules = function() {
-                var promise = me.getPlanRoundingRules(me.planId);
-                promise.then(function(result) {
+            var initializePlanRoundingRules = function(): ng.IPromise<void> {
+                var promise: ng.IHttpPromise<RoundingRuleOption[]> = me.getPlanRoundingRules(me.planId);
+                return promise.then(function(result) {
+
+                    // Ensure a PIU Stock Distribution Rounding Rule exists
+                    let found = _.filter(result.data, rule => rule.roundingPurpose === "PIU Stock Distribution");
+
+                    if (found.length === 0) {
+                        result.data.push({
+                            roundingPurpose: "PIU Stock Distribution",
+                            roundingRule: RoundingRule.Standard54,
+                            roundingCategory: RoundingCategory.ShareCalculation,
+                            roundingResidualTreatment: RoundingResidualTreatment.Ignore,
+                            displayName: ""
+                        });
+                    }
+
                     me.planRoundingRules = result.data;
                 });
-                return promise;
             }
 
-            var initializePlanTaxPaymentConfigs = function(): ng.IPromise<TaxPaymentConfigurationDTO[]> {
-                var promise = me.getPlanTaxPaymentConfigs(me.planId);
-                return promise.then(function(result: ng.IHttpPromiseCallbackArg<TaxPaymentConfigurationDTO[]>) {
+            var initializePlanTaxPaymentConfigs = function(): ng.IPromise<void> {
+                var promise: ng.IHttpPromise<TaxPaymentConfigurationDTO[]> = me.getPlanTaxPaymentConfigs(me.planId);
+                return promise.then(function(result) {
 
                     // Ensure there are PIU-related tax configs in this list
                     for (let defaultTaxConfig of getDefaultPiuTaxConfigurations()) {

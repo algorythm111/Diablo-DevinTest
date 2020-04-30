@@ -111,7 +111,7 @@
         NormalVestingWithRelease = "Normal Vesting w/ Release",
         VestingWithDeferral = "Vesting w/ Deferral",
         DeferredRelease = "Deferred Release",
-        RSUDSURetirementEligibilityDate = "RSU/ DSU - Retirement Eligibility Date",
+        RSUDSURetirementEligibilityDate = "RSU/ DSU -  Retirement Eligibility Date",
         RSUDSUVestWithDeferralAfterRetirementEligibilityDate = "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date",
         RSUDSUVestWithReleaseAfterRetirementEligibilityDate = "RSU/ DSU - Vest w/Release after Retirement Eligibility Date"
     }

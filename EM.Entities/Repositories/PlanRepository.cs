@@ -1451,13 +1451,16 @@ namespace EM.Entities.Repositories
             var planTranslator = new PlanEnumTranslator();
 
             var optionCode = awardTranslator.TranslateAwardType(item.AwardType, "EMS_RS_TAX_PMNT_METHOD");
+            string piuVestingType = planTranslator.TranslatePiuVestingType(item.PiuVestingType);
+
             var transactionCode = context.EMS_TRANSACTION_TYPES.Where(x => x.DESCRIPTION == item.TaxEvent)
                     .Select(x => x.TRANSACTIONTYPECODE)
                     .FirstOrDefault();
 
             var taxEntity =
                 context.EMS_RS_TAX_PMNT_METHODS.FirstOrDefault(
-                    x => x.STOCKOPTIONPLANID == planId && x.RESTRICTEDSTOCKTYPECODE == optionCode && x.TRANSACTIONTYPECODE == transactionCode);
+                    x => x.STOCKOPTIONPLANID == planId && x.RESTRICTEDSTOCKTYPECODE == optionCode && x.TRANSACTIONTYPECODE == transactionCode && x.PIUVESTINGTYPE == piuVestingType);
+
             if (taxEntity == null)
             {
                 taxEntity = new EMS_RS_TAX_PMNT_METHOD();
@@ -1475,7 +1478,7 @@ namespace EM.Entities.Repositories
             taxEntity.ELECTIONPERIODOPENDAYS = item.OpenElectionDaysBeforeTaxEvent;
             taxEntity.ELECTIONPERIODCLOSEDAYS = item.CloseElectionDaysBeforeTaxEvent;
             taxEntity.LASTMODDATETIME = DateTime.Now;
-            taxEntity.PIUVESTINGTYPE = planTranslator.TranslatePiuVestingType(item.PiuVestingType);
+            taxEntity.PIUVESTINGTYPE = piuVestingType;
         }
 
         private void ReloadAllowedTaxPayments(List<TaxPaymentConfiguration> taxConfigurations, int planId)
