@@ -1,4 +1,4 @@
-﻿<div class="row">
+﻿<div class="row" id="packageCreationId">
     <div class="card card-default">
         <div class="card-heading">
             <div class="row">
@@ -47,24 +47,24 @@
                                             </label>
                                             <input id="documentUpload" name="documentUpload" type="file" ng-file-model="ctrl.package.documents" emit-message="docsUploaded" multiple />
                                         </span>
-                                        <i class="glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.documentsSection.open, 'glyphicon-chevron-right': !ctrl.documentsSection.open}"></i>
+                                        <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.documentsSection.open, 'glyphicon-chevron-right': !ctrl.documentsSection.open}"></i>
                                     </span>
                                 </uib-accordion-heading>
                                 <div class="card-body">
-                                    <div class="alert alert-warning alert-dismissible" style="padding-right:30px" ng-if="ctrl.showAcceptedTypesMessage">
+                                    <div class="alert alert-warning alert-dismissible documentManagement-alert" ng-if="ctrl.showAcceptedTypesMessage">
                                         <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
                                         {{ctrl.acceptedTypesMessage}}
                                     </div>
-                                    <div class="alert alert-warning alert-dismissible" style="padding-right:30px" ng-if="ctrl.showMergeTypesMessage">
+                                    <div class="alert alert-warning alert-dismissible documentManagement-alert" ng-if="ctrl.showMergeTypesMessage">
                                         <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
                                         {{ctrl.mergeTypesMessage}}
                                     </div>
 
-                                    <div ng-if="ctrl.package.documents.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddDocumentsMessage }}</div>
+                                    <div ng-if="ctrl.package.documents.length === 0" class="text-centerblock documentManagement-addMessage">{{ctrl.clickAddDocumentsMessage }}</div>
                                     <ul ui-sortable="ctrl.documentsSortableOptions" ng-model="ctrl.package.documents" class="list-group list-group-flush">
                                         <li ng-repeat="document in ctrl.package.documents track by $index" class="list-group-item">
                                             <div class="row">
-                                                <div class="col-sm-1 vertical-align-middle" style="padding-top:40px">
+                                                <div class="col-sm-1">
                                                     <div class="documentManagement-myHandle"><i class="glyphicon glyphicon-move"></i></div>
                                                 </div>
                                                 <div class="col-sm-11">
@@ -108,11 +108,11 @@
                                             <span ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="ctrl.signatureWorkflowSection.open">
                                                 <button class="btn btn-default" name="AddSigner" id="AddSigner" ng-click="ctrl.addSigners();">Add signer</button>
                                             </span>
-                                            <i class="glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.signatureWorkflowSection.open, 'glyphicon-chevron-right': !ctrl.signatureWorkflowSection.open}"></i>
+                                            <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.signatureWorkflowSection.open, 'glyphicon-chevron-right': !ctrl.signatureWorkflowSection.open}"></i>
                                         </span>
                                     </uib-accordion-heading>
                                     <div class="card-body">
-                                        <div ng-if="ctrl.package.signers.length === 0" class="text-centerblock" style="padding-top: 20px">{{ctrl.clickAddSignersMessage }}</div>
+                                        <div ng-if="ctrl.package.signers.length === 0" class="text-centerblock documentManagement-addMessage">{{ctrl.clickAddSignersMessage }}</div>
                                         <ul ui-sortable="ctrl.signersSortableOptions" ng-model="ctrl.package.signers" class="list-group list-group-flush">
                                             <li ng-repeat="signer in ctrl.package.signers track by $index" class="list-group-item">
                                                 <div class="row">
@@ -181,14 +181,10 @@
                 </div>
             </div>
         </div>
-        <!--This is a special bit of code to not disturb file input in other areas-->
+        <!--This is a special bit of code to not disturb file input in other areas. Changing style of input type=file-->
         <style>
             input[type="file"] {
                 display: none;
-            }
-
-            .panel-body {
-                padding: 0px;
             }
         </style>
     </div>

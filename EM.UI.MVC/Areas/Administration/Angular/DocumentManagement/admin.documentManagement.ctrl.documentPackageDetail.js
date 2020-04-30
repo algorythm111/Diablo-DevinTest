@@ -70,7 +70,6 @@
                 var index = me.package.signers.indexOf(signer);
                 me.package.signers.splice(index, 1);
             }).then(function() {
-                me.autoAssignSigningOrder()
             });
         }
 
@@ -81,10 +80,30 @@
         me.signersSortableOptions = {
             handle: '.documentManagement-myHandle',
             stop: function (e, ui) {
+                me.dropindex = ui.item.sortable.dropindex;
                 if (!me.package.setSigningOrder) {
-                    me.package.setSigningOrder = true;    
+                    me.package.setSigningOrder = true;
+                    me.autoAssignSigningOrder();
+                } else {
+                    // if dropped in last index
+                    if (me.package.signers.length === me.dropindex +1) {
+                        me.package.signers[me.dropindex].signingOrder = (me.package.signers[me.dropindex - 1].signingOrder) + 1; 
+                    }
+                    else {
+                        //if item is between 2 items of same signing order, then give it same order
+                        if (me.dropindex!= 0 &&  me.package.signers[me.dropindex + 1].signingOrder === me.package.signers[me.dropindex - 1].signingOrder) {
+                            me.package.signers[me.dropindex].signingOrder = (me.package.signers[me.dropindex + 1].signingOrder);
+                        }
+                        else {
+                            me.package.signers[me.dropindex].signingOrder = (me.package.signers[me.dropindex + 1].signingOrder) - 1;
+                        }
+                        //first index
+                        if (me.package.signers[me.dropindex].signingOrder === 0) {
+                            me.package.signers[me.dropindex].signingOrder = 1;
+                        }
+                    }
                 }
-                me.autoAssignSigningOrder();
+
             }
         };
 
@@ -122,7 +141,7 @@
         //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
         me.addSigners = function () {
             me.package.signers = [{ name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333", signingOrder: "", isGrantPartSigner: false },
-                { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.com", phone: "1223232333", signingOrder: "", isGrantPartSigner: false },
+                { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.comddddddddddddddddddddddddddcxcxcssssssssssssssssssssend", phone: "1223232333", signingOrder: "", isGrantPartSigner: false },
                 { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333", signingOrder: "", isGrantPartSigner: false },
                 { name: "Bobby Green", signerTypeId: "1", authTypeId: "1", email: "bobby@test.com", phone: "1223232333", signingOrder: "", isGrantPartSigner: false }];
             if (me.grantAcceptanceType) {
