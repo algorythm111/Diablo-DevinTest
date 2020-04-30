@@ -4,8 +4,24 @@
     width: 20px;
     vertical-align: middle;
     cursor: move;
+    align-self: center;
+    padding-left: 5px;
+    padding-right:5px;
+    padding-top: 30px;
 }
 
-.documentManagement-alert {
+#packageCreationId .documentManagement-alert {
     padding-right: 30px
+}
+
+#packageCreationId .documentManagement-chevron {
+    padding-left: 20px
+}
+
+#packageCreationId .documentManagement-addMessage {
+    padding-top: 20px
+}
+
+#packageCreationId .panel-body {
+    padding: 0px;
 }
