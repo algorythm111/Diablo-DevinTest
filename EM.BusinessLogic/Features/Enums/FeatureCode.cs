@@ -6,6 +6,7 @@
         LongShares,
         Onboarding,
         DocumentManagement,
-        UniversalTransactionInterface
+        UniversalTransactionInterface,
+        ProfitInterestUnits
     }
 }

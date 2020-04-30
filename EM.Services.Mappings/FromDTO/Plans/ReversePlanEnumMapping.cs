@@ -97,7 +97,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// <returns></returns>
         public static RoundingResidualTreatment MapRoundingResidualTreatment(string roundingResidualTreatment, string displayName = "")
         {
-            var treatment =  roundingResidualTreatment.GetValueFromDescription<RoundingResidualTreatment>();
+            var treatment = roundingResidualTreatment.GetValueFromDescription<RoundingResidualTreatment>();
             if (displayName.Trim().Contains(" ") && displayName != "Standard 5/4")
             {
                 var split = displayName.Split(new string[] { "and" }, StringSplitOptions.None);
@@ -113,7 +113,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// <returns></returns>
         public static TerminationType MapTerminationType(string terminationType)
         {
-            return terminationType.GetValueFromDescription<TerminationType>();   
+            return terminationType.GetValueFromDescription<TerminationType>();
         }
 
         /// <summary>
@@ -226,7 +226,6 @@ namespace EM.Services.Mappings.FromDTO.Plans
             return rsTaxPaymentMethodTiming.GetValueFromDescription<RSTaxPaymentMethodTiming>();
         }
 
-        // TODO(DJ): unit test
         /// <summary>
         /// 
         /// </summary>
@@ -237,7 +236,6 @@ namespace EM.Services.Mappings.FromDTO.Plans
             return piuVestingMethod.GetValueFromDescription<PiuVestingType>();
         }
 
-        // TODO(DJ): unit test
         /// <summary>
         /// 
         /// </summary>

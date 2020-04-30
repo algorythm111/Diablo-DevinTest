@@ -619,6 +619,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         }
         
         [Theory]
+        [InlineData("U", PiuVestingType.Unused)]
         [InlineData("T", PiuVestingType.TimeBased)]
         [InlineData("P", PiuVestingType.PerformanceBased)]
         [Trait("TestCategory", "UnitTest")]
@@ -630,7 +631,6 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
 
         [Theory]
         [InlineData(null)]
-        [InlineData("")]
         [InlineData(" ")]
         [InlineData("X")]
         [InlineData("!")]
@@ -640,6 +640,17 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         {
             var translator = new PlanEnumTranslator();
             Assert.Throws<ArgumentException>(() => translator.TranslatePiuVestingType(invalidCode));
+        }
+
+        [Theory]
+        [InlineData(PiuVestingType.Unused, "U")]
+        [InlineData(PiuVestingType.TimeBased, "T")]
+        [InlineData(PiuVestingType.PerformanceBased, "P")]
+        [Trait("TestCategory", "UnitTest")]
+        public void TranslatePiuVestingTypeWorksInReverse(PiuVestingType inputEnum, string expectedCode)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(translator.TranslatePiuVestingType(inputEnum), expectedCode);
         }
 
         [Theory]
@@ -663,6 +674,17 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         {
             var translator = new PlanEnumTranslator();
             Assert.Throws<ArgumentException>(() => translator.TranslatePiuDistributionMethod(invalidCode));
+        }
+
+        [Theory]
+        [InlineData(PiuDistributionMethod.Cash, "C")]
+        [InlineData(PiuDistributionMethod.Stock, "S")]
+        [InlineData(PiuDistributionMethod.Unspecified, "")]
+        [Trait("TestCategory", "UnitTest")]
+        public void TranslatePiuDistributionMethodWorksInReverse(PiuDistributionMethod inputEnum, string expectedCode)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(translator.TranslatePiuDistributionMethod(inputEnum), expectedCode);
         }
     }
 }

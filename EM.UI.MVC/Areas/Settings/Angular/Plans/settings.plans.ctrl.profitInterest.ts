@@ -10,22 +10,22 @@
                 "validationService",
                 ($scope, $window, $q, planSvc, validationService) => new ProfitInterestController($scope, $window, $q, planSvc, validationService)]);
 
-        interface ICardCollection {
-            general: ICard;
-            taxPayment: ICard;
-            termination: ICard;
+        interface CardCollection {
+            general: Card;
+            taxPayment: Card;
+            termination: Card;
             accounting: ICard;
         };
 
-        interface ICard {
+        interface Card {
             isOpen: boolean
         }
 
-        interface IProfitInterestControllerScope extends ng.IScope {
+        interface ProfitInterestControllerScope extends ng.IScope {
             profitInterestForm: ng.IFormController;
         }
 
-        interface ISelectOption {
+        interface SelectOption {
             description: string,
             value: string
         }
@@ -34,10 +34,10 @@
 
             enableControls: boolean;
             showWarning: boolean
-            cards: ICardCollection;
+            cards: CardCollection;
             expandAll: boolean;
             stockDistRoundingRule: RoundingRule;
-            taxPayoutMethods: ISelectOption[] = [
+            taxPayoutMethods: SelectOption[] = [
                 {
                     description: "No Withholding Required",
                     value: TaxPayoutMethod.Unspecified
@@ -51,10 +51,10 @@
             ];
 
             constructor(
-                private $scope: IProfitInterestControllerScope,
+                private $scope: ProfitInterestControllerScope,
                 $window: ng.IWindowService,
                 $q: ng.IQService,
-                private planSvc: IPlanService,
+                private planSvc: PlanService,
                 validationService: any) {
 
                 this.enableControls = false;
@@ -96,7 +96,7 @@
                     }
                 }
 
-                this.$scope.$watch((scope: IProfitInterestControllerScope) => scope.profitInterestForm.$valid, (value: boolean) => {
+                this.$scope.$watch((scope: ProfitInterestControllerScope) => scope.profitInterestForm.$valid, (value: boolean) => {
                     if (!angular.isUndefined(value)) {
                         this.planSvc.validationContext.profitInterestForm = value;
                     }
@@ -147,7 +147,7 @@
                 this.expandAll = !this.expandAll;
 
                 for (let cardKey in this.cards) {
-                    let card: ICard = this.cards[cardKey];
+                    let card: Card = this.cards[cardKey];
                     card.isOpen = this.expandAll;
                 }
             }
@@ -205,13 +205,42 @@
             }
 
 
+            getTaxEventDescription = (taxConfig: TaxPaymentConfigurationDTO): string => {
+                return this.mapTaxEventDescription(taxConfig).description;
+            }
+
+
+            getTaxEventDisplayOrder = (taxConfig: TaxPaymentConfigurationDTO): number => {
+                return this.mapTaxEventDescription(taxConfig).displayOrder;
+            }
+
+
+            // Uses the properties of a tax payment config to determine the PIU tax event description and display order
+            mapTaxEventDescription(taxConfig: TaxPaymentConfigurationDTO): { description: string, displayOrder: number } {
+                if (taxConfig.taxEvent === TaxEventType.CRSUNormalVestingWithPayout) {
+                    return { description: "Time Based - Cash Payout", displayOrder: 3 };
+                } else if (taxConfig.taxEvent === TaxEventType.CPSUNormalVestingWithPayout) {
+                    return { description: "Performance Based - Cash Payout", displayOrder: 1 };
+                } else if (taxConfig.taxEvent === TaxEventType.NormalVestingWithRelease) {
+                    if (taxConfig.piuVestingType === PiuVestingType.TimeBased) {
+                        return { description: "Time Based - Stock Payout", displayOrder: 4 };
+                    } else if (taxConfig.piuVestingType === PiuVestingType.PerformanceBased) {
+                        return { description: "Performance Based - Stock Payout", displayOrder: 2 };
+                    }
+                }
+            }
+
+
             get stockDistRoundingOptions(): RoundingRule[] {
                 return _.values(RoundingRule);
             }
 
 
             get vestingTypeOptions(): PiuVestingType[] {
-                return _.values(PiuVestingType);
+                return [
+                    PiuVestingType.TimeBased,
+                    PiuVestingType.PerformanceBased
+                ];
             }
 
 
@@ -230,7 +259,7 @@
             }
 
 
-            get piuTerminationConfigurations(): ITerminationConfigurationDTO[] {
+            get piuTerminationConfigurations(): TerminationConfigurationDTO[] {
                 let piuTermConfig = this.planSvc.planTerminationConfigs
                     .filter(tc => tc.awardType === "PIU")
                     .map(tc => tc.terminationConfigurations);
@@ -244,7 +273,7 @@
 
 
             // Finds the PIU Stock Distribution rounding rule in the plan service
-            private getStockDistRoundingRule(): IRoundingRuleOption {
+            private getStockDistRoundingRule(): RoundingRuleOption {
                 let piuRoundingRule = this.planSvc.planRoundingRules.filter(rule => rule.roundingPurpose === "PIU Stock Distribution");
                 if (piuRoundingRule.length === 0) {
                     return null;
