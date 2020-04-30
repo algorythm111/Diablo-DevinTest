@@ -53,7 +53,7 @@
                 private $scope: ProfitInterestControllerScope,
                 $window: ng.IWindowService,
                 $q: ng.IQService,
-                private planSvc: IPlanService,
+                private planSvc: PlanService,
                 validationService: any) {
 
                 this.enableControls = false;
