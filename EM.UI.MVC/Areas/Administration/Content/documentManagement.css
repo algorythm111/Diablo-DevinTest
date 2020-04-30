@@ -4,7 +4,10 @@
     width: 20px;
     vertical-align: middle;
     cursor: move;
-    align-self:center;
+    align-self: center;
+    padding-left: 5px;
+    padding-right:5px;
+    padding-top: 30px;
 }
 
 #packageCreationId .documentManagement-alert {

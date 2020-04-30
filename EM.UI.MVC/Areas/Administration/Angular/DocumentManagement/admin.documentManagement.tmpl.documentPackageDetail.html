@@ -120,7 +120,7 @@
                                                         <div class="form form-group" ng-if="ctrl.package.setSigningOrder">
                                                             <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.signingOrder" min="0" max="99" ng-blur="ctrl.orderSigners()" required />
                                                         </div>
-                                                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': ctrl.package.setSigningOrder == true? '10px' : '50px'}" style="padding-left:20px" ng-if="ctrl.package.signers.length > 1"><i class="glyphicon glyphicon-move"></i></div>
+                                                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': ctrl.package.setSigningOrder == true? '10px' : '50px'}" ng-if="ctrl.package.signers.length > 1"><i class="glyphicon glyphicon-move"></i></div>
                                                     </div>
                                                     <div ng-class="{'col-xs-10': ctrl.package.setSigningOrder ==true,'col-xs-11': ctrl.package.setSigningOrder ==false  }">
                                                         <div class="row">
