@@ -94,6 +94,10 @@ namespace EM.BusinessLogic.Plans
         public bool PiuIncludeInCapTable { get; set; }
         public bool PiuWithholdDistAtPayout { get; set; }
         public bool PiuReq100PctVesting { get; set; }
+        public PiuDistributionAccountingType PiuCashDistAccountingType { get; set; } // enum
+        public PiuDistributionAccountingMethod PiuCashDistAccountingMethod { get; set; } // enum
+        public PiuDistributionAccountingType PiuStockDistAccountingType { get; set; } // enum
+        public PiuDistributionAccountingMethod PiuStockDistAccountingMethod { get; set; } // enum
 
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }

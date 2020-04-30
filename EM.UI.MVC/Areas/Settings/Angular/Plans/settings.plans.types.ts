@@ -279,8 +279,8 @@
     }
 
     export enum PiuDistributionAccountingType {
-        BlackScholes = "Black Scholes Model",
-        IntrinsicValue = "Intrinsic Value Method"
+        BlackScholesModel = "Black Scholes Model",
+        IntrinsicValueMethod = "Intrinsic Value Method"
     }
 
     export enum PiuDistributionAccountingMethod {

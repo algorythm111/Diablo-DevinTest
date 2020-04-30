@@ -599,9 +599,9 @@
                 me.planDetail.piuIncludeInCapTable = false;
                 me.planDetail.piuWithholdDistributionAtPayout = false;
                 me.planDetail.piuReq100PctVesting = false;
-                me.planDetail.piuCashDistAccountingType = PiuDistributionAccountingType.BlackScholes;
+                me.planDetail.piuCashDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
                 me.planDetail.piuCashDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
-                me.planDetail.piuStockDistAccountingType = PiuDistributionAccountingType.BlackScholes;
+                me.planDetail.piuStockDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
                 me.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
 
                 me.planProvisions = [
