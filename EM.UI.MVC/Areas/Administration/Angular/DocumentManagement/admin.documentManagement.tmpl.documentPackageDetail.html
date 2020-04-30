@@ -39,7 +39,7 @@
                             <uib-accordion-group class="card card-default card-section" is-open="ctrl.documentsSection.open">
                                 <uib-accordion-heading>
                                     <span class="card-heading no-border">DOCUMENTS</span>
-                                     <span class="pull-right">
+                                    <span class="pull-right">
                                         <span ng-click="$event.stopPropagation();" ng-if="ctrl.documentsSection.open">
                                             <label for="documentUpload" class="btn btn-default">
                                                 Add documents
@@ -73,6 +73,9 @@
                                                                 {{document.name}}
                                                             </div>
                                                         </div>
+                                                        <div class="col-sm-4">
+                                                            <span class="glyphicon glyphicon-trash pull-right" name="documentDelete-{{::$index}}" id="documentDelete-{{::$index}}" ng-click="ctrl.deleteDocument(document)"></span>
+                                                        </div>
                                                     </div>
                                                     <div class="row">
                                                         <div class="col-sm-8">
@@ -81,11 +84,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-
                                                 </div>
-
-                                                <!--<span class="pull-right">text-bottom</span>-->
-                                                <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" name="documentDelete-{{::$index}}" id="documentDelete-{{::$index}}" ng-click="ctrl.deleteDocument(document)"></span>
                                             </div>
 
                                         </li>
@@ -116,13 +115,13 @@
                                         <ul ui-sortable="ctrl.signersSortableOptions" ng-model="ctrl.package.signers" class="list-group list-group-flush">
                                             <li ng-repeat="signer in ctrl.package.signers track by $index" class="list-group-item">
                                                 <div class="row">
-                                                    <div class="col-xs-2">
+                                                    <div ng-class="{'col-xs-2': ctrl.package.setSigningOrder == true,'col-xs-1': ctrl.package.setSigningOrder == false}">
                                                         <div class="form form-group" ng-if="ctrl.package.setSigningOrder">
                                                             <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.signingOrder" min="0" max="99" ng-blur="ctrl.orderSigners()" required />
                                                         </div>
-                                                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': ctrl.package.setSigningOrder == true? '10px' : '50px'}" style="padding-left:30px" ng-if="ctrl.package.signers.length > 1 && ctrl.package.setSigningOrder === false"><i class="glyphicon glyphicon-move"></i></div>
+                                                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': ctrl.package.setSigningOrder == true? '10px' : '50px'}" style="padding-left:20px" ng-if="ctrl.package.signers.length > 1"><i class="glyphicon glyphicon-move"></i></div>
                                                     </div>
-                                                    <div class="col-xs-10">
+                                                    <div ng-class="{'col-xs-10': ctrl.package.setSigningOrder ==true,'col-xs-11': ctrl.package.setSigningOrder ==false  }">
                                                         <div class="row">
                                                             <div class="col-sm-8">
                                                                 <div class="form form-group">
@@ -138,6 +137,12 @@
                                                                 </div>
                                                             </div>
                                                             <div class="col-sm-4">
+                                                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="ctrl.deleteSigner(signer)"></span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="row">
+                                                            <div class="col-sm-4">
                                                                 <div class="form form-group">
                                                                     <select name="signerTypes" id="signerTypes" class="input-sm form-control"
                                                                             ng-model="signer.signerTypeId"
@@ -145,27 +150,15 @@
                                                                             required></select>
                                                                 </div>
                                                             </div>
-                                                        </div>
-
-                                                        <div class="row">
                                                             <div class="col-sm-6">
                                                                 <div class="form form-group">
                                                                     <select name="authTypes" id="authTypes" class="input-sm form-control"
                                                                             ng-model="signer.authTypeId"
                                                                             ng-options="authType.Id as authType.displayValue for authType in ctrl.authTypes"
-                                                                            ng-change="ctrl.getAccessCode(signer)"
                                                                             required></select>
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div class="row" ng-show="signer.authTypeId === '2'">
-                                                            <div class="col-sm-6">
-                                                                <div class="form form-group">
-                                                                    <input type="text" class="form-control input-sm" id="signerAccessCode-{{::$index}}" name="signerAccessCode-{{::$index}}" ng-model="signer.accessCode" disabled />
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <span class="glyphicon glyphicon-trash pull-right" style="margin-right:20px" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="ctrl.deleteSigner(signer)"></span>
                                                     </div>
                                                 </div>
                                             </li>
@@ -184,6 +177,10 @@
         <style>
             input[type="file"] {
                 display: none;
+            }
+
+            .panel-body {
+                padding: 0px;
             }
         </style>
     </div>
