@@ -272,12 +272,24 @@
                 return promise;
             }
 
-            var initializePlanTaxPaymentConfigs = function() {
+            var initializePlanTaxPaymentConfigs = function(): ng.IPromise<TaxPaymentConfigurationDTO[]> {
                 var promise = me.getPlanTaxPaymentConfigs(me.planId);
-                promise.then(function(result) {
+                return promise.then(function(result: ng.IHttpPromiseCallbackArg<TaxPaymentConfigurationDTO[]>) {
+
+                    // Ensure there are PIU-related tax configs in this list
+                    for (let defaultTaxConfig of getDefaultPiuTaxConfigurations()) {
+                        let found = _.filter(result.data, tc =>
+                            tc.awardType === defaultTaxConfig.awardType &&
+                            tc.taxEvent === defaultTaxConfig.taxEvent &&
+                            tc.piuVestingType === defaultTaxConfig.piuVestingType);
+
+                        if (found.length === 0) {
+                            result.data.push(defaultTaxConfig);
+                        }
+                    }
+
                     me.planTaxPaymentConfigs = result.data;
                 });
-                return promise;
             }
 
             var initializePlanDEUConfigs = function() {
@@ -655,14 +667,10 @@
                     { awardType: "RSU", taxEvent: TaxEventType.DeferredRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
                     { awardType: "RSU", taxEvent: TaxEventType.RSUDSURetirementEligibilityDate, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
                     { awardType: "RSU", taxEvent: TaxEventType.RSUDSUVestWithDeferralAfterRetirementEligibilityDate, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                    { awardType: "RSU", taxEvent: TaxEventType.RSUDSUVestWithReleaseAfterRetirementEligibilityDate, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-
-                    // PIU Tax configurations
-                    { awardType: "PIU", taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.TimeBased },
-                    { awardType: "PIU", taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.PerformanceBased },
-                    { awardType: "PIU", taxEvent: TaxEventType.CRSUNormalVestingWithPayout, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                    { awardType: "PIU", taxEvent: TaxEventType.CPSUNormalVestingWithPayout, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused }
+                    { awardType: "RSU", taxEvent: TaxEventType.RSUDSUVestWithReleaseAfterRetirementEligibilityDate, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused }
                 ];
+
+                planTaxPaymentConfigs.push(...getDefaultPiuTaxConfigurations());
 
                 me.planTaxPaymentConfigs = planTaxPaymentConfigs;
 
@@ -679,7 +687,15 @@
                 me.isInitialized.initialized = true;
             }
 
-
+            function getDefaultPiuTaxConfigurations(): TaxPaymentConfigurationDTO[] {
+                return [
+                    // PIU Tax configurations
+                    { awardType: "PIU", taxEvent: TaxEventType.CPSUNormalVestingWithPayout, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: "PIU", taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.PerformanceBased },
+                    { awardType: "PIU", taxEvent: TaxEventType.CRSUNormalVestingWithPayout, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: "PIU", taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.TimeBased }
+                ];
+            }
 
         };
     })();

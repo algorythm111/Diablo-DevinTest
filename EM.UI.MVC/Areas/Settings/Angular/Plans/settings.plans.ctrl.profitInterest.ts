@@ -172,16 +172,26 @@
                 return name.replace(/(\s|[^\w])+/g, '');
             }
 
-            getTaxEventDescription(taxConfig: TaxPaymentConfigurationDTO): string {
-                if (taxConfig.taxEvent === "CRSU - Normal Vesting w/ Payout") {
-                    return "Time Based - Cash Payout";
-                } else if (taxConfig.taxEvent === "CPSU - Normal Vesting w/ Payout") {
 
-                } else if (taxConfig.taxEvent === "") {
+            getTaxEventDescription = (taxConfig: TaxPaymentConfigurationDTO): string => {
+                return this.mapTaxEventDescription(taxConfig).description;
+            }
+
+            getTaxEventDisplayOrder = (taxConfig: TaxPaymentConfigurationDTO): number => {
+                return this.mapTaxEventDescription(taxConfig).displayOrder;
+            }
+
+            // Uses the properties of a tax payment config to determine the PIU tax event description and display order
+            mapTaxEventDescription(taxConfig: TaxPaymentConfigurationDTO): { description: string, displayOrder: number } {
+                if (taxConfig.taxEvent === TaxEventType.CRSUNormalVestingWithPayout) {
+                    return { description: "Time Based - Cash Payout", displayOrder: 3 };
+                } else if (taxConfig.taxEvent === TaxEventType.CPSUNormalVestingWithPayout) {
+                    return { description: "Performance Based - Cash Payout", displayOrder: 1 };
+                } else if (taxConfig.taxEvent === TaxEventType.NormalVestingWithRelease) {
                     if (taxConfig.piuVestingType === PiuVestingType.TimeBased) {
-
+                        return { description: "Time Based - Stock Payout", displayOrder: 4 };
                     } else if (taxConfig.piuVestingType === PiuVestingType.PerformanceBased) {
-
+                        return { description: "Performance Based - Stock Payout", displayOrder: 2 };
                     }
                 }
             }
