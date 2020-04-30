@@ -395,6 +395,7 @@
     <Compile Include="Features\Interface\IFeature.cs" />
     <Compile Include="Features\Interface\IFeatureService.cs" />
     <Compile Include="Interfaces\IPartnerAPIClientFactory.cs" />
+    <Compile Include="Interfaces\Persistence\ICompanyContactRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />

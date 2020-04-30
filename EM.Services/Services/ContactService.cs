@@ -1,4 +1,5 @@
-﻿using EM.DTO.Companies;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.DTO.Companies;
 using EM.Services.Services.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -12,6 +13,13 @@ namespace EM.Services.Services
     /// </summary>
     public class ContactService : IContactService
     {
+        private readonly ICompanyContactRepository _companyContactRepository;
+
+        public ContactService(ICompanyContactRepository companyContactRepository)
+        {
+            _companyContactRepository = companyContactRepository;
+        }
+
         public ContactDTO CreateContact(ContactDTO contactDTO)
         {
             return contactDTO;

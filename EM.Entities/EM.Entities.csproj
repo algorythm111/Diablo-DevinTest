@@ -299,6 +299,10 @@
     <Compile Include="DataAccess\LongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\NotificationDal.cs" />
     <Compile Include="DataAccess\NotificationQualifierDal.cs" />
+    <Compile Include="CompanyContacts\Configurations\COMPANY_CONTACT_Configuration.cs" />
+    <Compile Include="CompanyContacts\Configurations\COMPANY_CONTACT_DISTGROUP_Configuration.cs" />
+    <Compile Include="CompanyContacts\COMPANY_CONTACT.cs" />
+    <Compile Include="CompanyContacts\COMPANY_CONTACT_DISTGROUP.cs" />
     <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration.cs" />
     <Compile Include="Equityholders\EMS_OPTIONEE_USER_CODES.cs" />
@@ -874,6 +878,7 @@
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
+    <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\FeatureFilterRepository.cs" />
     <Compile Include="Repositories\Infrastructure\ConversionCalculator.cs" />
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
