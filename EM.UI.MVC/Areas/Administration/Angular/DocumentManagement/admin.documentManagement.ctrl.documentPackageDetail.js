@@ -68,6 +68,8 @@
             $confirm({ text: 'Deleting this signer cannot be undone.  Continue?' }, { size: 'sm' }).then(function () {
                 var index = me.package.signers.indexOf(signer);
                 me.package.signers.splice(index, 1);
+            }).then(function() {
+                me.autoAssignSigningOrder()
             });
         }
 
@@ -76,7 +78,13 @@
         };
 
         me.signersSortableOptions = {
-            handle: '.documentManagement-myHandle'
+            handle: '.documentManagement-myHandle',
+            stop: function (e, ui) {
+                if (!me.package.setSigningOrder) {
+                    me.package.setSigningOrder = true;    
+                }
+                me.autoAssignSigningOrder();
+            }
         };
 
         $scope.$on('docsUploaded', function (event, files) {
@@ -104,7 +112,11 @@
             me.package.signers = [{ name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", authTypeId: "1", email: "test@test.commmmmmmmmmmmmmmmmmmmm20mmmmmmmmmmmmmmmmmmm30mmmmmmmmmendhere", phone: "1223232333", accessCode:"", signingOrder: "" },
                 { name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333", signingOrder: ""},
                 { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.com", phone: "1223232333", signingOrder: "" },
-                { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333", signingOrder: "" }];
+                { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333", signingOrder: "" },
+                { name: "Bobby Green", signerTypeId: "1", authTypeId: "1", email: "bobby@test.com", phone: "1223232333", signingOrder: "" }];
+            if (me.package.setSigningOrder) {
+                me.autoAssignSigningOrder();
+            }
         };
 
         //Not currently used but could be in future
@@ -114,13 +126,19 @@
 
         me.evaluateSigningOrder = function (setSigningOrder) {
             if (setSigningOrder) {
-                console.log('do nothing');
+                me.autoAssignSigningOrder();
             } else {
                 angular.forEach(me.package.signers, function (value, key) {
                     value.signingOrder = "";
                 });
-                console.log(me.package.signers);
             }
+            console.log(me.package.signers);
+        };
+
+        me.autoAssignSigningOrder = function () {
+            angular.forEach(me.package.signers, function (value, key) {
+                value.signingOrder = key + 1;
+            });
         };
 
         me.orderSigners = function () {
