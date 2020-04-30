@@ -189,10 +189,6 @@
                         me.planDetail.releaseTerm.releaseDate = me.planDetail.releaseTerm.releaseTermType === "Date" ? new Date(result.releaseTerm.releaseDate) : new Date();
                         me.planDetail.releaseTerm.releaseYears = me.planDetail.releaseTerm.releaseTermType === "Years" ? me.planDetail.releaseTerm.releaseYears : 0;
                     }
-
-                    if (me.planDetail.piuVestingType === PiuVestingType.Unused) {
-                        me.planDetail.piuVestingType = PiuVestingType.TimeBased;
-                    }
                 });
                 return promise;
             }

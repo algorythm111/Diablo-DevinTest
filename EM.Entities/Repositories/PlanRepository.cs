@@ -1660,7 +1660,7 @@ namespace EM.Entities.Repositories
                     ReserveShares = x.BS__EMS_PLAN_RESERVE_SHARES,
                     ExercisePackage = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y => y.VALUE),
                     SharePrecision = x.SHAREPRECISION,
-                    PiuVestingType = x.PIUVESTINGTYPE ?? "U",
+                    PiuVestingType = x.PIUVESTINGTYPE ?? "T",
                     PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                     PiuReq100PctVesting = x.PIUREQ100PCTVESTING ?? "N",
                     PiuIncludeInCapTable = x.PIUINCLUDEINCAPTABLE ?? "N",
