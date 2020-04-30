@@ -5623,8 +5623,6 @@ namespace EM.Entities.Repositories
                 if (award is IProfitInterest)
                 {
                     ((IProfitInterest)award).GrantPrice = entity.GrantPrice;
-                    ((IProfitInterest)award).PiuVestingType =
-                        planTranslator.TranslatePiuVestingType(entity.PiuVestingType);
                     ((IProfitInterest)award).PiuDistributionMethod =
                         planTranslator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod);
                     ((IProfitInterest)award).PiuReq100PctVesting = entity.PiuReq100PctVesting == "Y";
