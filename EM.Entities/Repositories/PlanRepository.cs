@@ -180,7 +180,7 @@ namespace EM.Entities.Repositories
                     x =>
                         x.STOCKOPTIONPLANID == planId &&
                         x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
-                    .Select(x => new 
+                    .Select(x => new
                     {
                         BasisCode = x.FMVBASIS,
                         DayRuleCode = x.FMVDAYRULE,
@@ -244,7 +244,7 @@ namespace EM.Entities.Repositories
             var vestRoundingEntity = context.BS__EMS_STOCK_OPTION_PLANS.Where(
                 x =>
                     x.STOCKOPTIONPLANID == planId &&
-                    x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x=>new
+                    x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
                     {
                         VestingRounding = x.VESTROUNDING
                     }).FirstOrDefault();
@@ -282,20 +282,21 @@ namespace EM.Entities.Repositories
                 ParticipantElectionPermitted = a.ALLOWPARTELECTION == "Y",
                 DaysOpen = a.ELECTIONPERIODOPENDAYS,
                 DaysClose = a.ELECTIONPERIODCLOSEDAYS,
-                AllowedMethods = a.EMS_TAX_PAYMENT_METHOD_TYPE
+                AllowedMethods = a.EMS_TAX_PAYMENT_METHOD_TYPE,
+                PiuVestingType = a.PIUVESTINGTYPE
             });
 
             var entities = from trn in context.EMS_AWARDTYPE_TRNXTYPES
-                    join trntype in context.EMS_TRANSACTION_TYPES on trn.TRANSACTIONTYPECODE equals trntype.TRANSACTIONTYPECODE
-                    join m in methods on new { A = trn.AWARDTYPECODE, B = trn.TRANSACTIONTYPECODE } equals new { A = m.RESTRICTEDSTOCKTYPECODE, B = m.TRANSACTIONTYPECODE } into mm
-                    from method in mm.DefaultIfEmpty()
-                    where new [] { "A", "P", "U", "PSS", "PSU", "CRSU", "CPSU", "PIU" }.Contains(trn.AWARDTYPECODE)
-                    select new
-                    {
-                        AwardCode = trn.AWARDTYPECODE,
-                        TaxEvent = trntype.DESCRIPTION,
-                        method
-                    };
+                           join trntype in context.EMS_TRANSACTION_TYPES on trn.TRANSACTIONTYPECODE equals trntype.TRANSACTIONTYPECODE
+                           join m in methods on new { A = trn.AWARDTYPECODE, B = trn.TRANSACTIONTYPECODE } equals new { A = m.RESTRICTEDSTOCKTYPECODE, B = m.TRANSACTIONTYPECODE } into mm
+                           from method in mm.DefaultIfEmpty()
+                           where new[] { "A", "P", "U", "PSS", "PSU", "CRSU", "CPSU" }.Contains(trn.AWARDTYPECODE)
+                           select new
+                           {
+                               AwardCode = trn.AWARDTYPECODE,
+                               TaxEvent = trntype.DESCRIPTION,
+                               method
+                           };
 
             // commented to not show invalid transaction type "CRSU-Normal Vest w/Release Plan" is not showing in transaction tab for plan "CRSU-Normal Vest w/Release Plan"
 
@@ -317,6 +318,7 @@ namespace EM.Entities.Repositories
 
             var awardTranslator = new AwardEnumTranslator();
             var taxTranslator = new TaxEnumTranslator();
+            var planTranslator = new PlanEnumTranslator();
             var defs = new List<TaxPaymentConfiguration>();
 
             foreach (var entity in entities.ToList())
@@ -339,6 +341,7 @@ namespace EM.Entities.Repositories
                     def.ParticipantTaxPaymentElectionPermitted = entity.method.ParticipantElectionPermitted;
                     def.OpenElectionDaysBeforeTaxEvent = entity.method.DaysOpen.HasValue ? entity.method.DaysOpen.Value.ToInt() : 0;
                     def.CloseElectionDaysBeforeTaxEvent = entity.method.DaysClose.HasValue ? entity.method.DaysClose.Value.ToInt() : 0;
+                    def.PiuVestingType = planTranslator.TranslatePiuVestingType(entity.method.PiuVestingType);
                     if (entity.method.AllowedMethods.Any())
                     {
                         foreach (var methodInner in entity.method.AllowedMethods)
@@ -354,6 +357,44 @@ namespace EM.Entities.Repositories
 
                 defs.Add(def);
             }
+
+            // Go get PIU-related tax configurations if they exist
+            IEnumerable<TaxPaymentConfiguration> piuTaxConfigs = context.EMS_RS_TAX_PMNT_METHODS
+                .Join(context.EMS_TRANSACTION_TYPES,
+                    tpm => tpm.TRANSACTIONTYPECODE,
+                    tt => tt.TRANSACTIONTYPECODE,
+                    (tpm, tt) => new
+                    {
+                        TaxPaymentMethod = tpm,
+                        TransactionType = tt
+                    })
+                .Join(methods,
+                    x => new { A = x.TaxPaymentMethod.RESTRICTEDSTOCKTYPECODE, B = x.TaxPaymentMethod.TRANSACTIONTYPECODE, C = x.TaxPaymentMethod.PIUVESTINGTYPE },
+                    m => new { A = m.RESTRICTEDSTOCKTYPECODE, B = m.TRANSACTIONTYPECODE, C = m.PiuVestingType },
+                    (x, m) => new
+                    {
+                        x.TaxPaymentMethod,
+                        x.TransactionType,
+                        Method = m
+                    })
+                .Where(tpm => tpm.TaxPaymentMethod.STOCKOPTIONPLANID == planId && tpm.TaxPaymentMethod.RESTRICTEDSTOCKTYPECODE == "PIU")
+                .ToList()
+                .Select(x => new TaxPaymentConfiguration()
+                {
+                    PlanSecurityHasBlackout = hasBlackoutPeriods,
+                    AwardType = awardTranslator.TranslateAwardType(x.TaxPaymentMethod.RESTRICTEDSTOCKTYPECODE),
+                    TaxEvent = x.TransactionType.DESCRIPTION,
+                    DefaultTaxPaymentMethod = taxTranslator.TranslateTaxPaymentMethod(x.Method.DefaultPaymentMethodCode),
+                    DefaultTaxPaymentMethodDuringBlackout = taxTranslator.TranslateTaxPaymentMethod(x.Method.DefaultDuringBlackoutCode),
+                    ParticipantTaxPaymentElectionPermitted = x.Method.ParticipantElectionPermitted,
+                    OpenElectionDaysBeforeTaxEvent = x.Method.DaysOpen?.ToInt() ?? 0,
+                    CloseElectionDaysBeforeTaxEvent = x.Method.DaysClose?.ToInt() ?? 0,
+                    PiuVestingType = planTranslator.TranslatePiuVestingType(x.Method.PiuVestingType),
+                    TaxPaymentElectionChoices = x.Method.AllowedMethods.Select(am => taxTranslator.TranslateTaxPaymentMethod(am.TAXPAYMENTMETHOD)).ToList()
+                })
+                .ToList();
+
+            defs.AddRange(piuTaxConfigs);
 
             return defs;
         }
@@ -407,7 +448,7 @@ namespace EM.Entities.Repositories
                         TermMonthsDeath = x.TERMDEATHEXPMOS ?? 0,
                         TermMonthsDisability = x.TERMDISABILITYEXPMOS ?? 0,
                         TermMonthsRetirement = x.TERMRETIREMENTEXPMOS ?? 0,
-                        TerminationActions = context.EMS_PLAN_TERM_ACTIONS.Where(y=>y.STOCKOPTIONPLANID == planId && y.EMSAWARDTYPECODE == x.OPTIONTYPECODE).Select(y=> new
+                        TerminationActions = context.EMS_PLAN_TERM_ACTIONS.Where(y => y.STOCKOPTIONPLANID == planId && y.EMSAWARDTYPECODE == x.OPTIONTYPECODE).Select(y => new
                         {
                             TermActionCode = y.TERMINATIONACTION,
                             TermTypeCode = y.TERMINATIONTYPELOOKUPID
@@ -494,7 +535,7 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => awardCodes.Contains(x.EMSAWARDTYPECODE)); // non-perf only
             var actionEntities =
                 context.EMS_PLAN_TERM_ACTIONS.AsExpandable().Where(predicate).Select(x => new
-                {                   
+                {
                     awardTypeCode = x.EMSAWARDTYPECODE,
                     TerminationActions = context.EMS_PLAN_TERM_ACTIONS.Where(y => y.STOCKOPTIONPLANID == planId && y.EMSAWARDTYPECODE == x.EMSAWARDTYPECODE).Select(y => new
                     {
@@ -747,7 +788,7 @@ namespace EM.Entities.Repositories
 #endif
                 return result;
             }
-            
+
 
             return result;
         }
@@ -800,10 +841,10 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting plan",ex);
+                Log.Error("Error deleting plan", ex);
                 result.AddError("Unable to delete plan");
             }
-            
+
             return result;
         }
 
@@ -820,7 +861,7 @@ namespace EM.Entities.Repositories
         {
             var packages =
                 context.BS__LOOKUP_VALUES.Where(
-                        x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int) LookupCategory.ExercisePackageCode)
+                        x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode)
                     .Select(x => x.VALUE)
                     .ToList();
             return packages;
@@ -832,29 +873,29 @@ namespace EM.Entities.Repositories
             var type = trans.TranslateAwardType(optionType, "EMS_AWARD_TYPE");
 
             var reserveFactors = from factor in context.EMS_PLAN_RESERVE_FACTORS
-                where factor.ASOFDATE <= grantDate
-                group factor by factor.PLANRESERVEFACTORID
+                                 where factor.ASOFDATE <= grantDate
+                                 group factor by factor.PLANRESERVEFACTORID
                 into grp
-                select new
-                {
-                    PLANRESERVEFACTORID = grp.Key,
-                    ASOFDATE = grp.Max(a=>a.ASOFDATE)
-                };
+                                 select new
+                                 {
+                                     PLANRESERVEFACTORID = grp.Key,
+                                     ASOFDATE = grp.Max(a => a.ASOFDATE)
+                                 };
 
             var entities = (from plan in context.BS__EMS_STOCK_OPTION_PLANS
-                join reserveFactor in context.EMS_PLAN_RESERVE_FACTORS on plan.STOCKOPTIONPLANID equals
-                    reserveFactor.STOCKOPTIONPLANID
-                join awardType in context.EMS_AWARD_TYPES on reserveFactor.EMSAWARDTYPEID equals
-                    awardType.EMSAWARDTYPEID
-                join factor in reserveFactors on reserveFactor.PLANRESERVEFACTORID equals factor.PLANRESERVEFACTORID
-                where plan.STOCKOPTIONPLANID == planId
-                      && awardType.EMSAWARDTYPECODE.Equals(type)
-                      && reserveFactor.ASOFDATE == factor.ASOFDATE
-                select new
-                {
-                    reserveFactor.ROUNDINGCHOICE,
-                    reserveFactor.RESERVEFACTOR
-                }).ToList();
+                            join reserveFactor in context.EMS_PLAN_RESERVE_FACTORS on plan.STOCKOPTIONPLANID equals
+                                reserveFactor.STOCKOPTIONPLANID
+                            join awardType in context.EMS_AWARD_TYPES on reserveFactor.EMSAWARDTYPEID equals
+                                awardType.EMSAWARDTYPEID
+                            join factor in reserveFactors on reserveFactor.PLANRESERVEFACTORID equals factor.PLANRESERVEFACTORID
+                            where plan.STOCKOPTIONPLANID == planId
+                                  && awardType.EMSAWARDTYPECODE.Equals(type)
+                                  && reserveFactor.ASOFDATE == factor.ASOFDATE
+                            select new
+                            {
+                                reserveFactor.ROUNDINGCHOICE,
+                                reserveFactor.RESERVEFACTOR
+                            }).ToList();
 
 
             if (!entities.Any()) return 0;
@@ -863,9 +904,9 @@ namespace EM.Entities.Repositories
 
             if (entity == null) return 0;
 
-            if (entity.ROUNDINGCHOICE.Equals("D")) return (int) Math.Floor(sharesGranted*entity.RESERVEFACTOR);
-            if (entity.ROUNDINGCHOICE.Equals("5")) return (int) Math.Round(sharesGranted*entity.RESERVEFACTOR);
-            if (entity.ROUNDINGCHOICE.Equals("U")) return (int) Math.Ceiling(sharesGranted*entity.RESERVEFACTOR);
+            if (entity.ROUNDINGCHOICE.Equals("D")) return (int)Math.Floor(sharesGranted * entity.RESERVEFACTOR);
+            if (entity.ROUNDINGCHOICE.Equals("5")) return (int)Math.Round(sharesGranted * entity.RESERVEFACTOR);
+            if (entity.ROUNDINGCHOICE.Equals("U")) return (int)Math.Ceiling(sharesGranted * entity.RESERVEFACTOR);
 
             return 0;
         }
@@ -951,7 +992,7 @@ namespace EM.Entities.Repositories
                     context.BS__LOOKUP_VALUES.Where(
                             x =>
                                 x.VALUE == plan.ExercisePackage && x.COMPANYID == companyId &&
-                                x.LOOKUPCATEGORYID == (int) LookupCategory.ExercisePackageCode)
+                                x.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode)
                         .Select(x => x.LOOKUPID)
                         .FirstOrDefault();
                 entity.SHAREPRECISION = plan.SharePrecision;
@@ -1039,7 +1080,7 @@ namespace EM.Entities.Repositories
                     var pnq = plan.ExercisePaymentShareElections.FirstOrDefault(a => a.AwardType == AwardType.PNQ);
                     if (pnq == null)
                     {
-                        pnq = new ExercisePaymentShareElectionConfiguration {AwardType = AwardType.PNQ};
+                        pnq = new ExercisePaymentShareElectionConfiguration { AwardType = AwardType.PNQ };
                         plan.ExercisePaymentShareElections.Add(pnq);
                     }
                     pnq.AllowedGrantPaymentMethods.Clear();
@@ -1069,11 +1110,11 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     Log.Error("Failed to save plan: " + plan, ex);
-                    result.Errors.Add("Database error during save operation.");           
+                    result.Errors.Add("Database error during save operation.");
                     trans.Rollback();
                 }
             }
-            
+
             return result;
         }
 
@@ -1231,7 +1272,7 @@ namespace EM.Entities.Repositories
                 {
                     context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Add(provisionEntity);
                 }
-                
+
             }
 
             if (provItem == null)
@@ -1400,13 +1441,15 @@ namespace EM.Entities.Repositories
             }
 
             roundingEntity.RULE = translator.TranslateRoundingRule(item.RoundingRule, "EMS_ROUNDING");
-            roundingEntity.SHPAYRESCODE = translator.TranslateRoundingResidualTreatment(item.RoundingResidualTreatment,item.RoundingRule, "EMS_ROUNDING");
+            roundingEntity.SHPAYRESCODE = translator.TranslateRoundingResidualTreatment(item.RoundingResidualTreatment, item.RoundingRule, "EMS_ROUNDING");
 
         }
 
         private void UpdateTaxPaymentConfiguration(TaxPaymentConfiguration item, int planId)
         {
             var awardTranslator = new AwardEnumTranslator();
+            var planTranslator = new PlanEnumTranslator();
+
             var optionCode = awardTranslator.TranslateAwardType(item.AwardType, "EMS_RS_TAX_PMNT_METHOD");
             var transactionCode = context.EMS_TRANSACTION_TYPES.Where(x => x.DESCRIPTION == item.TaxEvent)
                     .Select(x => x.TRANSACTIONTYPECODE)
@@ -1432,43 +1475,47 @@ namespace EM.Entities.Repositories
             taxEntity.ELECTIONPERIODOPENDAYS = item.OpenElectionDaysBeforeTaxEvent;
             taxEntity.ELECTIONPERIODCLOSEDAYS = item.CloseElectionDaysBeforeTaxEvent;
             taxEntity.LASTMODDATETIME = DateTime.Now;
-
+            taxEntity.PIUVESTINGTYPE = planTranslator.TranslatePiuVestingType(item.PiuVestingType);
         }
 
         private void ReloadAllowedTaxPayments(List<TaxPaymentConfiguration> taxConfigurations, int planId)
         {
             var taxTranslator = new TaxEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
+            var planTranslator = new PlanEnumTranslator();
 
-            foreach (var taxConfig in taxConfigurations)
+            foreach (TaxPaymentConfiguration taxConfig in taxConfigurations)
             {
-                var transactionCode = context.EMS_TRANSACTION_TYPES.Where(x => x.DESCRIPTION == taxConfig.TaxEvent)
+                string transactionCode = context.EMS_TRANSACTION_TYPES.Where(x => x.DESCRIPTION == taxConfig.TaxEvent)
                     .Select(x => x.TRANSACTIONTYPECODE)
                     .FirstOrDefault();
-                var optionCode = awardTranslator.TranslateAwardType(taxConfig.AwardType, "EMS_RS_TAX_PMNT_METHOD");
+                string optionCode = awardTranslator.TranslateAwardType(taxConfig.AwardType, "EMS_RS_TAX_PMNT_METHOD");
+                string piuVestingType = planTranslator.TranslatePiuVestingType(taxConfig.PiuVestingType);
 
                 // nuke the data first
                 var clearingSql = new StringBuilder();
                 clearingSql.Append("DELETE FROM EMS_RS_TAX_PMNT_METHOD_ALLOWED ");
                 clearingSql.Append("WHERE STOCKOPTIONPLANID = :STOCKOPTIONPLANID AND RESTRICTEDSTOCKTYPECODE = :RESTRICTEDSTOCKTYPECODE AND TRANSACTIONTYPECODE = :TRANSACTIONTYPECODE ");
+                clearingSql.Append("AND PIUVESTINGTYPE = :PIUVESTINGTYPE ");
                 var oracleParams = new[]
                 {
                     new OracleParameter("STOCKOPTIONPLANID", OracleDbType.Int32).Value = planId,
                     new OracleParameter("RESTRICTEDSTOCKTYPECODE", OracleDbType.Varchar2).Value = optionCode,
-                    new OracleParameter("TRANSACTIONTYPECODE", OracleDbType.Varchar2).Value = transactionCode
+                    new OracleParameter("TRANSACTIONTYPECODE", OracleDbType.Varchar2).Value = transactionCode,
+                    new OracleParameter("PIUVESTINGTYPE", OracleDbType.Varchar2).Value = piuVestingType
                 };
                 context.Database.ExecuteSqlCommand(clearingSql.ToString(), oracleParams);
 
                 // reload
-                foreach (var paymentType in taxConfig.TaxPaymentElectionChoices)
+                foreach (TaxPaymentMethod paymentType in taxConfig.TaxPaymentElectionChoices)
                 {
                     StringBuilder sql = new StringBuilder();
-                    sql.Append("INSERT INTO EMS_RS_TAX_PMNT_METHOD_ALLOWED (STOCKOPTIONPLANID,RESTRICTEDSTOCKTYPECODE,TRANSACTIONTYPECODE,TAXPAYMENTMETHODID) ");
-                    sql.Append("VALUES(:planid,:optioncode,:transcode,:taxmethod) ");
-                    
-                    var taxDesc = paymentType.GetDescription();
-                    var taxMethodString = taxTranslator.TranslateTaxPaymentMethod(paymentType);
-                    var taxMethod = context.EMS_TAX_PAYMENT_METHOD_TYPES.Where(
+                    sql.Append("INSERT INTO EMS_RS_TAX_PMNT_METHOD_ALLOWED (STOCKOPTIONPLANID,RESTRICTEDSTOCKTYPECODE,TRANSACTIONTYPECODE,TAXPAYMENTMETHODID,PIUVESTINGTYPE) ");
+                    sql.Append("VALUES(:planid,:optioncode,:transcode,:taxmethod,:piuvestingtype) ");
+
+                    string taxDesc = paymentType.GetDescription();
+                    string taxMethodString = taxTranslator.TranslateTaxPaymentMethod(paymentType);
+                    decimal taxMethod = context.EMS_TAX_PAYMENT_METHOD_TYPES.Where(
                         x => x.TAXPAYMENTMETHOD == taxMethodString && x.TAXPAYMENTMETHODDESCRIPTION == taxDesc)
                         .Select(x => x.TAXPAYMENTMETHODID)
                         .FirstOrDefault();
@@ -1478,7 +1525,8 @@ namespace EM.Entities.Repositories
                         new OracleParameter("planid", OracleDbType.Int32).Value = planId,
                         new OracleParameter("optioncode", OracleDbType.Varchar2).Value = optionCode,
                         new OracleParameter("transcode", OracleDbType.Varchar2).Value = transactionCode,
-                        new OracleParameter("taxmethod", OracleDbType.Int32).Value = taxMethod
+                        new OracleParameter("taxmethod", OracleDbType.Int32).Value = taxMethod,
+                        new OracleParameter("piuvestingtype", OracleDbType.Varchar2).Value = piuVestingType
                     };
 
                     context.Database.ExecuteSqlCommand(sql.ToString(), oracleParams);
@@ -1518,7 +1566,7 @@ namespace EM.Entities.Repositories
             {
                 context.EMS_PLAN_PAYMENT_METHODS.Remove(method);
             }
-            
+
             var taxTranslator = new TaxEnumTranslator();
             foreach (var taxPayment in item.AllowedTaxPaymentMethods)
             {
@@ -1585,7 +1633,7 @@ namespace EM.Entities.Repositories
                     GrantNumberPrefixLevel = x.GRANTNBRPREFIXLOCATION ?? "P",
                     GrantNumberSuffixLevel = x.GRANTNBRSUFFIXLOCATION ?? "P",
                     PlanLevelGrantPrefix = x.GRANTNBRPREFIX,
-                    PlanLevelNextGrantNumbers = x.BS__EMS_OPTION_GRANT_NEXT_NUM.Where(y=>y.OPTIONTYPECODE == "P"),
+                    PlanLevelNextGrantNumbers = x.BS__EMS_OPTION_GRANT_NEXT_NUM.Where(y => y.OPTIONTYPECODE == "P"),
                     PlanlevelGrantSuffix = x.GRANTNBRSUFFIX,
                     CalcVolatilityDynamically = x.COMPUTEVOLATILITYDYNAMICALLY == "Y",
                     VolatilityLookbackYears = x.DYNAMICVOLATILITYYEARS,
@@ -1610,7 +1658,7 @@ namespace EM.Entities.Repositories
                     PortalSubmitTax = x.RSPORTALSUBMITTAXELECTIONMSG,
                     SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
                     ReserveShares = x.BS__EMS_PLAN_RESERVE_SHARES,
-                    ExercisePackage = context.BS__LOOKUP_VALUES.Where(y=>y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y=>y.VALUE),
+                    ExercisePackage = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y => y.VALUE),
                     SharePrecision = x.SHAREPRECISION,
                     PiuVestingType = x.PIUVESTINGTYPE ?? "T",
                     PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
@@ -1630,7 +1678,7 @@ namespace EM.Entities.Repositories
                 plan.CompanyId = companyId;
                 plan.PlanName = entity.PlanName;
                 plan.PlanExpirationYears = entity.PlanExpirationYears?.ToInt() ?? 0;
-                plan.Security = new Security {Id = entity.SecurityId.ToInt(), SecurityName = entity.SecurityName};
+                plan.Security = new Security { Id = entity.SecurityId.ToInt(), SecurityName = entity.SecurityName };
                 plan.EffectiveDate = entity.EffectiveDate?.Date ?? new DateTime();
                 plan.PricingModel = translator.TranslatePricingModel(entity.PricingModel);
                 plan.UseDividendsInPricing = entity.UseDividendsInPricing;
@@ -1643,7 +1691,7 @@ namespace EM.Entities.Repositories
                 plan.GrantNumberPrefixLevel = translator.TranslateGrantNumberLevel(entity.GrantNumberPrefixLevel);
                 plan.GrantNumberSuffixLevel = translator.TranslateGrantNumberLevel(entity.GrantNumberSuffixLevel);
                 plan.PlanLevelGrantPrefix = entity.PlanLevelGrantPrefix ?? "";
-                plan.PlanLevelNextGrantNumber = entity.PlanLevelNextGrantNumbers.ToList().Select(x=>x.NEXTNUMBER).FirstOrDefault().ToInt();
+                plan.PlanLevelNextGrantNumber = entity.PlanLevelNextGrantNumbers.ToList().Select(x => x.NEXTNUMBER).FirstOrDefault().ToInt();
                 plan.PlanlevelGrantSuffix = entity.PlanlevelGrantSuffix ?? "";
                 plan.CalculateVolatilityDynamically = entity.CalcVolatilityDynamically;
                 plan.VolatilityLookbackYears = entity.VolatilityLookbackYears?.ToDecimal();
@@ -1671,7 +1719,7 @@ namespace EM.Entities.Repositories
                 {
                     plan.GrantNamingRules = GetPlanOptionGrantNamingRules(planId.ToInt(), companyId);
                 }
-                
+
                 plan.SharePrecision = entity.SharePrecision.ToInt();
                 try
                 {
@@ -1686,7 +1734,7 @@ namespace EM.Entities.Repositories
                 {
                     Log.Warn($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
                 }
-                
+
                 plan.TaxElectionText = new TaxElectionText
                 {
                     InitialTaxElectionText = entity.PortalInitialTax ?? "",
@@ -1735,7 +1783,7 @@ namespace EM.Entities.Repositories
                 plans.Add(plan);
             }
 
-            return plans.OrderBy(x=>x.SequenceNumber).ToList();
+            return plans.OrderBy(x => x.SequenceNumber).ToList();
         }
 
     }
