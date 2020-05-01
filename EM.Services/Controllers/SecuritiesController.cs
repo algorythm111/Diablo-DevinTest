@@ -30,14 +30,17 @@ namespace EM.Services.Controllers
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly ISecuritiesRepository _securitiesRepository;
         private readonly IUserRepository _userRepository;
+        private readonly IFeatureRepository _featureRepository;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public SecuritiesController(ISecuritiesRepository securitiesRepository, IUserRepository userRepository)
+        public SecuritiesController(
+            ISecuritiesRepository securitiesRepository, IUserRepository userRepository, IFeatureRepository featureRepository)
         {
             _securitiesRepository = securitiesRepository;
             _userRepository = userRepository;
+            _featureRepository = featureRepository;
         }
 
 
@@ -176,7 +179,7 @@ namespace EM.Services.Controllers
             var bo = Mapper.Map<BlackoutPeriod>(model);
             try
             {
-                var result = bo.Save(_securitiesRepository, securityId, SessionVars.UserID);
+                var result = bo.Save(_securitiesRepository, _featureRepository, SessionVars.CompanyID, securityId, SessionVars.UserID);
                 if (!result.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, result);

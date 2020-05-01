@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Securities;
 using EM.DTO.Securities;
-using EM.Services.Mappings.FromDTO.Awards;
 using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.ToDTO.Securities
@@ -17,7 +16,7 @@ namespace EM.Services.Mappings.ToDTO.Securities
         protected override void Configure()
         {
             Mapper.CreateMap<BlackoutPeriod, BlackoutPeriodDTO>()
-                        .IgnoreAllNonExisting();
+                .IgnoreAllNonExisting();
         }
     }
 }
