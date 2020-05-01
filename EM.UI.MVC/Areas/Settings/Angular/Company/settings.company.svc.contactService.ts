@@ -1,6 +1,6 @@
 ﻿namespace settings.company {
     export interface ICompanyContactService {
-        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: string[]) => ng.IPromise<ICompanyContactDto>;
+        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: string[]) => ng.IPromise<IResponse<ICompanyContactDto[]>>;
         getJobTitles: () => ng.IPromise<IResponse<ILookupCategory>>;
         getDistributionGroups: () => ng.IPromise<IResponse<ILookupCategory>>;
         getEquityHolders: (filters: string) => ng.IPromise<IEquityHolderDto[]>;

@@ -942,7 +942,7 @@
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.participantPortalSettingsSection.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.statementSettings.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settingscompany.tmpl.companyGrantTypesSelection.html" />
-    <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.contact.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contact.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.svc.contactGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.svc.contactService.ts" />
