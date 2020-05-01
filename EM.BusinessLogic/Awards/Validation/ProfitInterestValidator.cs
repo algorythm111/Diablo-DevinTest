@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.GrantPrice).GreaterThanOrEqualTo(0);
             RuleFor(x => x.PiuVestingType).NotNull();
             RuleFor(x => x.PiuVestingType).Equals(PiuVestingType.TimeBased);
-            RuleFor(x => x.PiuDistributionMethod).NotNull();
+            RuleFor(x => x.PiuDistributionMethod).NotEqual(PiuDistributionMethod.Unspecified);
         }
     }
 }
