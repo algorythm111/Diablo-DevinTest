@@ -64,10 +64,10 @@
                                     <ul ui-sortable="ctrl.documentsSortableOptions" ng-model="ctrl.package.documents" class="list-group list-group-flush">
                                         <li ng-repeat="document in ctrl.package.documents track by $index" class="list-group-item">
                                             <div class="row">
-                                                <div class="col-sm-1">
-                                                    <div class="documentManagement-myHandle"><i class="glyphicon glyphicon-move"></i></div>
+                                                <div class="col-xs-2 col-sm-1 col-md-2 col-lg-1">
+                                                    <div class="documentManagement-myHandle"> <span class="icon icon-sm icon-grip-vertical"></span></div>
                                                 </div>
-                                                <div class="col-sm-11">
+                                                <div class="col-xs-10 col-sm-11 col-md-10 col-lg-11">
                                                     <div class="row">
                                                         <div class="col-sm-8">
                                                             <div class="form form-group">
@@ -79,7 +79,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="row">
-                                                        <div class="col-sm-8">
+                                                        <div class="col-xs-8 col-sm-8">
                                                             <div class="form form-group">
                                                                 <input type="text" class="form-control input-sm" placeholder="Enter file name" name="documentDisplayName-{{::$index}}" id="documentDisplayName-{{::$index}}" ng-model="document.displayName" required />
                                                             </div>
@@ -120,7 +120,7 @@
                                                         <div class="form form-group" ng-if="ctrl.package.setSigningOrder">
                                                             <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.signingOrder" min="0" max="99" ng-blur="ctrl.orderSigners()" required />
                                                         </div>
-                                                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': ctrl.package.setSigningOrder == true? '10px' : '50px'}" ng-if="ctrl.package.signers.length > 1"><i class="glyphicon glyphicon-move"></i></div>
+                                                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': ctrl.package.setSigningOrder == true? '10px' : '40px'}" ng-if="ctrl.package.signers.length > 1"><span class="icon icon-sm icon-grip-vertical"></span></div>    
                                                     </div>
                                                     <div ng-class="{'col-xs-10': ctrl.package.setSigningOrder ==true,'col-xs-11': ctrl.package.setSigningOrder ==false  }">
                                                         <div class="row">
@@ -144,7 +144,7 @@
                                                         </div>
 
                                                         <div class="row">
-                                                            <div class="col-sm-4">
+                                                            <div class="col-xs-4 col-sm-4">
                                                                 <div class="form form-group">
                                                                     <select name="signerTypes" id="signerTypes" class="input-sm form-control"
                                                                             ng-model="signer.signerTypeId"
@@ -153,7 +153,7 @@
                                                                             required></select>
                                                                 </div>
                                                             </div>
-                                                            <div class="col-sm-6">
+                                                            <div class="col-xs-6 col-sm-6">
                                                                 <div class="form form-group" ng-if="!signer.isGrantPartSigner">
                                                                     <select name="authTypes" id="authTypes" class="input-sm form-control"
                                                                             ng-model="signer.authTypeId"
