@@ -16,19 +16,20 @@ namespace EM.Entities.CompanyContacts
     {
         [Key]
         [Column(Order = 0)]
-        public decimal Id { get; set; }
-        public decimal? ContactInfoId { get; set; }
-        public decimal? EquityHolderId { get; set; }
-        public decimal CompanyId { get; set; }
-        public decimal? JobTitleLookupValueId { get; set; }
+        public decimal ID { get; set; }
+        public decimal? CONTACTINFOID { get; set; }
+        public decimal? EQUITYHOLDERID { get; set; }
+        public decimal COMPANYID { get; set; }
+        public decimal? JOBTITLELOOKUPVALUEID { get; set; }
         [StringLength(255)]
-        public string CompanyName { get; set; }
+        public string COMPANYNAME { get; set; }
+        [StringLength(1)]
+        public string ISACTIVE { get; set; }
 
         public virtual BS__EMS_COMPANY Company { get; set; }
         public virtual BS__EMS_CONTACT_INFO ContactInfo { get; set; }
         public virtual EMS_EQUITYHOLDER EquityHolder { get; set; }
         public virtual BS__LOOKUP_VALUE JobTitleLookupValue { get; set; }
         public virtual ICollection<COMPANY_CONTACT_DISTGROUP> DistributionGroups { get; set; }
-        public bool IsActive { get; internal set; }
     }
 }

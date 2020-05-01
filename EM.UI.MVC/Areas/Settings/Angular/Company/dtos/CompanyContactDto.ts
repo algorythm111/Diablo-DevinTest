@@ -1,0 +1,48 @@
+﻿namespace settings.company {
+    export interface ICompanyContactDto {
+        id: number;
+        equityHolderId: number;
+        jobTitleId: number;
+        distributionGroupIds: number[];
+        email: string;
+        phone: string;
+        active: boolean;
+        companyName: string;
+        firstName: string;
+        lastName: string;
+    }
+
+    export interface ILookupCategory {
+        lookupValues: ILookupValueDto[]
+    }
+
+    export interface ILookupValueDto {
+        id: number;
+        value: string;
+    }
+
+    // TODO: Move dto to appropriate location
+    export interface IEquityHolderDto {
+        id: number;
+        displayName: string;
+        equityHolderCode: string;
+        displayNameAndEquityHolderCode: string;
+        companyId: number;
+        firstName: string;
+        lastName: string;
+        emailAddress: string;
+        residentialAddress: IAddress;
+    }
+
+    export interface IAddress {
+        phone: string;
+    }
+
+    export interface ICompanyDto {
+        companyName: string
+    }
+
+    export interface IResponse<T> {
+        data: T;
+    }
+}

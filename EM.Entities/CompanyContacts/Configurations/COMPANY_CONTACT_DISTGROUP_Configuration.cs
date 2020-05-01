@@ -11,12 +11,21 @@ namespace EM.Entities.CompanyContacts.Configurations
     {
         public COMPANY_CONTACT_DISTGROUP_Configuration()
         {
-            Property(dg => dg.Id)
+            Property(dg => dg.ID)
                 .HasPrecision(38, 0);
-            Property(dg => dg.CompanyContactId)
+            Property(dg => dg.COMPANYCONTACTID)
                 .HasPrecision(38, 0);
-            Property(dg => dg.DistGroupLookupValueId)
+            Property(dg => dg.DISTGROUPLOOKUPVALUEID)
                 .HasPrecision(38, 0);
+
+            this.HasRequired(dg => dg.CompanyContact)
+                .WithMany(c => c.DistributionGroups)
+                .HasForeignKey(dg => dg.COMPANYCONTACTID);
+
+            this.HasRequired(dg => dg.DistGroupLookupValue)
+                .WithMany(v => v.COMPANY_CONTACT_DISTGROUPS)
+                .HasForeignKey(dg => dg.DISTGROUPLOOKUPVALUEID);
+
         }
     }
 }

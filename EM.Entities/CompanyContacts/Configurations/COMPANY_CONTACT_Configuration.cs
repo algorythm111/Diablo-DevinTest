@@ -11,18 +11,28 @@ namespace EM.Entities.CompanyContacts.Configurations
     {
         public COMPANY_CONTACT_Configuration()
         {
-            Property(c => c.Id)
+            Property(c => c.ID)
                 .HasPrecision(38, 0);
-            Property(c => c.CompanyId)
+            Property(c => c.COMPANYID)
                 .HasPrecision(38, 0);
-            Property(c => c.ContactInfoId)
+            Property(c => c.CONTACTINFOID)
                 .HasPrecision(38, 0);
-            Property(c => c.EquityHolderId)
+            Property(c => c.EQUITYHOLDERID)
                 .HasPrecision(38, 0);
+            Property(c => c.JOBTITLELOOKUPVALUEID)
+                .HasPrecision(38, 0);
+
+            this.HasOptional(c => c.JobTitleLookupValue)
+                .WithMany(lv => lv.COMPANY_CONTACTS)
+                .HasForeignKey(c => c.JOBTITLELOOKUPVALUEID);
 
             this.HasMany(c => c.DistributionGroups)
                 .WithRequired(dg => dg.CompanyContact)
-                .HasForeignKey(dg => dg.CompanyContactId);
+                .HasForeignKey(dg => dg.COMPANYCONTACTID);
+
+            this.HasRequired(c => c.Company)
+                .WithMany(c => c.COMPANY_CONTACTS)
+                .HasForeignKey(c => c.COMPANYID);
         }
     }
 }

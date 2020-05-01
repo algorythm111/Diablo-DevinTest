@@ -175,3 +175,5 @@ EM.Services/EM.Services.XML
 
 # Help Files
 /EM.UI.MVC/help*
+/EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CompanyContactDto.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CreateCompanyContactDto.js

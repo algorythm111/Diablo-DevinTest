@@ -13,9 +13,9 @@ namespace EM.Entities.CompanyContacts
     {
         [Key]
         [Column(Order = 0)]
-        public decimal Id { get; set; }
-        public decimal CompanyContactId { get; set; }
-        public decimal DistGroupLookupValueId { get; set; }
+        public decimal ID { get; set; }
+        public decimal COMPANYCONTACTID { get; set; }
+        public decimal DISTGROUPLOOKUPVALUEID { get; set; }
 
         public virtual COMPANY_CONTACT CompanyContact { get; set; }
         public virtual BS__LOOKUP_VALUE DistGroupLookupValue { get; set; }

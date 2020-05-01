@@ -3,7 +3,7 @@
     Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
 }
 <div id="settings.company">
-    <div ng-controller="settingsCompanyContactDetailController as ctrl" ng-cloak>
+    <div ng-controller="settingsCompanyContactDetailController" ng-cloak>
         @*Nav bar*@
         <div class="container-fluid title-bar-container">
             <div class="row title-bar static-first-row">
@@ -12,11 +12,11 @@
                         <!-- TODO: Make disabled gray classes-->
                         <span class="disabled-gray">Company Name</span>
                         <i class="fa fa-angle-right disabled-gray"></i>
-                        <span class="ng-cloak">{{ctrl.companySvc.company.companyName}}</span>
+                        <span class="ng-cloak">{{companySvc.company.companyName}}</span>
                     </h1>
                 </div>
                 <div class="col-sm-2 pull-right text-right">
-                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                    <actions-dropdown action-list="actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
                 </div>
             </div>
         </div>
@@ -35,41 +35,41 @@
                 </div>
 
                 <div class="card-body" ng-form="contactForm">
-                    <treasure-overlay-spinner active="ctrl.loading">
+                    <treasure-overlay-spinner active="loading">
                         <!--Row 1-->
                         <div class="row">
                             <div class="col-sm-6">
                                 <div class="form form-group">
                                     <label class="control-label" for="contactDetailsParticipantSearch">Participant</label>
                                     <div class="multiselect">
-                                        <div class="btn-group" uib-dropdown is-open="ctrl.isopen" auto-close="outsideClick">
+                                        <div class="btn-group" uib-dropdown is-open="isopen" auto-close="outsideClick">
                                             <button type="button" class="btn btn-default" uib-dropdown-toggle>
-                                                <span ng-if="ctrl.contact.participant!= null">{{ctrl.contact.participant.dropdownDisplayName}}</span>
-                                                <span ng-if="ctrl.contact.participant == null">Search by Name or ParticipantId</span>
+                                                <span ng-if="contact.participant!= null">{{contact.participant.displayNameAndEquityHolderCode}}</span>
+                                                <span ng-if="contact.participant == null">Search by Name or ParticipantId</span>
                                                 <span class="caret pull-right"></span>
                                             </button>
                                             <ul class="dropdown-menu full-width" uib-dropdown-menu>
                                                 <li role="search">
                                                     <div class="form-group">
-                                                        <treasure-overlay-spinner active="ctrl.fetchingParticipants">
+                                                        <treasure-overlay-spinner active="fetchingParticipants">
                                                             <input class="form-control input-sm"
                                                                    type="text"
-                                                                   ng-model="ctrl.participantFilter"
-                                                                   ng-change="ctrl.filterParticipants()"
+                                                                   ng-model="participantFilter"
+                                                                   ng-change="filterParticipants()"
                                                                    placeholder="Participant"
-                                                                   ng-disabled="ctrl.fetchingParticipants" />
+                                                                   ng-disabled="fetchingParticipants" />
                                                         </treasure-overlay-spinner>
                                                     </div>
                                                 </li>
-                                                <li role="menuitem" ng-repeat="part in ctrl.participants | orderBy: 'dropdownDisplayName'">
-                                                    <a ng-click="ctrl.selectParticipant(part)">
+                                                <li role="menuitem" ng-repeat="part in participants | orderBy: 'dropdownDisplayName'">
+                                                    <a ng-click="selectParticipant(part)">
                                                         <span>
                                                             {{part.dropdownDisplayName}}
                                                         </span>
                                                     </a>
                                                 </li>
-                                                <li ng-if="ctrl.participants.length >= 50" class="divider"></li>
-                                                <li ng-if="ctrl.participants.length >= 50" class="dropdown-footer warning">
+                                                <li ng-if="participants.length >= 50" class="divider"></li>
+                                                <li ng-if="participants.length >= 50" class="dropdown-footer warning">
                                                     <span class="center-block">Limit Reached. Enter More Details To Narrow Search Result</span>
                                                 </li>
                                             </ul>
@@ -84,7 +84,7 @@
                                            id="contactDetailsParticipantId"
                                            name="contactDetailsParticipantId"
                                            readonly
-                                           ng-model="ctrl.contact.participant.equityHolderCode" />
+                                           ng-model="contact.participant.equityHolderCode" />
                                 </div>
                             </div>
                         </div>
@@ -98,8 +98,8 @@
                                            name="contactDetailsFirstName"
                                            required
                                            element-modifier="inputValModifier"
-                                           ng-model="ctrl.contact.firstName"
-                                           ng-disabled="ctrl.contact.participant" />
+                                           ng-model="contact.firstName"
+                                           ng-disabled="contact.participant" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -110,8 +110,8 @@
                                            name="contactDetailsLastName"
                                            required
                                            element-modifier="inputValModifier"
-                                           ng-model="ctrl.contact.lastName"
-                                           ng-disabled="ctrl.contact.participant" />
+                                           ng-model="contact.lastName"
+                                           ng-disabled="contact.participant" />
                                 </div>
                             </div>
                         </div>
@@ -123,8 +123,8 @@
                                     <input type="text" class="form-control input-sm"
                                            id="contactDetailsCompany"
                                            name="contactDetailsCompany"
-                                           ng-model="ctrl.contact.company"
-                                           ng-disabled="ctrl.contact.participant" />
+                                           ng-model="contact.company"
+                                           ng-disabled="contact.participant" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -133,9 +133,9 @@
                                     <select class="form-control input-sm"
                                             id="contactDetailsTitle"
                                             name="contactDetailsTitle"
-                                            ng-options="title as title.value for title in ctrl.titles track by title.id"
-                                            ng-model="ctrl.contact.title"
-                                            ng-disabled="ctrl.contact.participant"></select>
+                                            ng-options="title as title.value for title in titles track by title.id"
+                                            ng-model="contact.title"
+                                            ng-disabled="contact.participant"></select>
                                 </div>
                             </div>
                         </div>
@@ -147,12 +147,12 @@
                                     <input type="email" class="form-control input-sm"
                                            id="contactDetailsEmail"
                                            name="contactDetailsEmail"
-                                           ng-model="ctrl.contact.email"
-                                           ng-disabled="ctrl.contact.participant"
+                                           ng-model="contact.email"
+                                           ng-disabled="contact.participant"
                                            required
                                            element-modifier="inputValModifier" />
-                                    <a ng-hide="ctrl.contact.email || !ctrl.contact.participant"
-                                       href="/em/Administration/Participants/Detail/{{ctrl.contact.participant.id}}#/Contact">Email is required for company contact. Click here to navigate to participant details.</a>
+                                    <a ng-hide="contact.email || !contact.participant"
+                                       href="/em/Administration/Participants/Detail/{{contact.participant.id}}#/Contact">Email is required for company contact. Click here to navigate to participant details.</a>
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -161,8 +161,8 @@
                                     <input type="tel" class="form-control input-sm"
                                            id="contactDetailsPhone"
                                            name="contactDetailsPhone"
-                                           ng-model="ctrl.contact.phone"
-                                           ng-disabled="ctrl.contact.participant" />
+                                           ng-model="contact.phone"
+                                           ng-disabled="contact.participant" />
                                 </div>
                             </div>
                         </div>
@@ -172,8 +172,8 @@
                             <div class="col-sm-6 height-100">
                                 <div class="form form-group height-100">
                                     <label class="control-label">Distribution Groups</label>
-                                    <multiselect class="multiselect" ng-model="ctrl.contact.distributionGroups"
-                                                 options="distGroup.id as distGroup.value for distGroup in ctrl.distributionGroups"
+                                    <multiselect class="multiselect" ng-model="contact.distributionGroups"
+                                                 options="distGroup.id as distGroup.value for distGroup in distributionGroups"
                                                  header="-- Select Distribution Groups --"
                                                  multiple="true"
                                                  complex-models="true"
@@ -187,7 +187,7 @@
                                         <input type="checkbox"
                                                id="contactDetailsIsActive"
                                                name="contactDetailsIsActive"
-                                               ng-model="ctrl.contact.isActive" />
+                                               ng-model="contact.isActive" />
                                         <label class="control-label" for="contactDetailsIsActive">Is Active</label>
                                     </div>
                                 </div>

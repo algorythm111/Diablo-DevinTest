@@ -1,0 +1,73 @@
+﻿namespace settings.company {
+    export interface ICompanyContactGateway {
+        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: string[]) => ng.IPromise<ICompanyContactDto>;
+        getJobTitles: () => ng.IPromise<IResponse<ILookupCategory>>;
+        getDistributionGroups: () => ng.IPromise<IResponse<ILookupCategory>>;
+        getEquityHolders: (filters: Map<string, string[]>, pageSize: number) => ng.IPromise<IResponse<IEquityHolderDto[]>>;
+        getEquityHolder: (id: number) => ng.IPromise<IEquityHolderDto>;
+        getCompany: (id: number) => ng.IPromise<ICompanyDto>;
+        createContact: (contact: ICompanyContactDto) => ng.IPromise<ICompanyContactDto>;
+    }
+
+    (function () {
+        angular.module("settings.company")
+            .service("companyContactGatewaySvc", ["gatewaySvc", (gatewaySvc) => new CompanyContactGateway(gatewaySvc)]);
+
+        class CompanyContactGateway implements ICompanyContactGateway {
+            constructor(private gatewaySvc: any) { }
+
+            public getContacts(pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: string[]) {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/company/contacts", {
+                        pageSize: pageSize,
+                        page: pageNum,
+                        filters: filters,
+                        sort: sort
+                    })
+                    .query()
+                    .$promise;
+            }
+
+            public getJobTitles() {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/lookup/category/7")
+                    .query()
+                    .$promise;
+            }
+
+            public getDistributionGroups() {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/lookup/category/36")
+                    .query()
+                    .$promise;
+
+            }
+
+            public getEquityHolders(filters: Map<string, string[]>, pageSize: number) {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/company/participants", { filters: filters, pageSize: pageSize })
+                    .query()
+                    .$promise;
+
+            }
+
+            public getEquityHolder(id: number) {
+                return this.gatewaySvc.createResourceWithParams("/em/api/equityHolder/" + id, { asOfDate: new Date() })
+                    .query()
+                    .$promise;
+            }
+
+            public getCompany(id: number) {
+                return this.gatewaySvc.createResourceWithParams("/em/api/company/" + id)
+                    .query()
+                    .$promise;
+            }
+
+            public createContact(contact: ICompanyContactDto) {
+                return this.gatewaySvc.createResourceWithParams("/em/api/company/contacts")
+                    .set(contact)
+                    .$promise;
+            }
+        }
+    })();
+}

@@ -21,46 +21,55 @@ namespace EM.Entities.Repositories
 
         public CompanyContact CreateCompanyContact(int companyId, CreateContactInfoContact companyContact)
         {
+
+            var dgValues = _oracleContext.BS__LOOKUP_VALUES.Where(v => companyContact.DistributionGroupIds.Contains(v.LOOKUPID)).ToList();
+            var jobTitle = _oracleContext.BS__LOOKUP_VALUES.FirstOrDefault(lv => lv.LOOKUPID == companyContact.JobTitleId);
+
             var contact = new COMPANY_CONTACT()
             {
-                CompanyId = companyId,
-                CompanyName = companyContact.CompanyName,
+                ID = _oracleContext.Database.SqlQuery<decimal>("select seq_company_contact.nextval from dual").FirstOrDefault(),
+                Company = _oracleContext.BS__EMS_COMPANIES.Single(c => c.COMPANYID == companyId),
+                COMPANYNAME = companyContact.CompanyName,
                 ContactInfo = new BS__EMS_CONTACT_INFO()
                 {
+                    CONTACTINFOID = _oracleContext.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
                     EMAILADDRESS = companyContact.Email,
                     FIRSTNAME = companyContact.FirstName,
                     LASTNAME = companyContact.LastName,
                     OFFICEPHONE = companyContact.Phone,
                 },
-                JobTitleLookupValueId = companyContact.JobTitleId,
-                IsActive = companyContact.IsActive
+                JobTitleLookupValue = jobTitle,
+                ISACTIVE = companyContact.IsActive ? "Y" : "N"
             };
-
-            var dgValues = _oracleContext.BS__LOOKUP_VALUES.Where(v => companyContact.DistributionGroupIds.Contains(v.LOOKUPID)).ToList();
-
             var distGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
             {
+                ID = _oracleContext.Database.SqlQuery<decimal>("select seq_company_contact_distgroup.nextval from dual").FirstOrDefault(),
                 CompanyContact = contact,
                 DistGroupLookupValue = dg
             }).ToList();
-
             contact.DistributionGroups = distGroups;
 
-            using (_oracleContext.Database.BeginTransaction())
+            using (var tx = _oracleContext.Database.BeginTransaction())
             {
+                _oracleContext.BS__EMS_CONTACT_INFO.Add(contact.ContactInfo);
                 _oracleContext.COMPANY_CONTACT.Add(contact);
                 _oracleContext.COMPANY_CONTACT_DISTGROUP.AddRange(distGroups);
 
+                contact.COMPANYID = contact.Company.COMPANYID;
+                contact.CONTACTINFOID = contact.ContactInfo.CONTACTINFOID;
+                contact.JOBTITLELOOKUPVALUEID = contact.JobTitleLookupValue?.LOOKUPID;
+
                 _oracleContext.SaveChanges();
+                tx.Commit();
             }
 
             return new CompanyContact()
             {
-                CompanyName = contact.CompanyName,
-                ContactInfoId = contact.ContactInfo.COMPANYID,
-                IsActive = contact.IsActive,
+                CompanyName = contact.COMPANYNAME,
+                ContactInfoId = contact.ContactInfo.CONTACTINFOID,
+                IsActive = contact.ISACTIVE == "Y",
                 DistributionGroupIds = contact.DistributionGroups.Select(dg => dg.DistGroupLookupValue.LOOKUPID).ToList(),
-                Id = contact.Id,
+                Id = contact.ID,
                 JobTitleId = contact.JobTitleLookupValue?.LOOKUPID
             };
         }
