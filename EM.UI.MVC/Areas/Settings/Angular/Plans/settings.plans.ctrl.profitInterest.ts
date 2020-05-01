@@ -14,6 +14,7 @@
             general: Card;
             taxPayment: Card;
             termination: Card;
+            accounting: Card;
         };
 
         interface Card {
@@ -69,6 +70,9 @@
                     },
                     termination: {
                         isOpen: this.expandAll
+                    },
+                    accounting: {
+                        isOpen: this.expandAll
                     }
                 };
 
@@ -97,7 +101,7 @@
                         this.planSvc.validationContext.profitInterestForm = value;
                     }
 
-                    //Force the field validation
+                    // Force the field validation
                     if (this.planSvc.validationContext.persistTabErrors) {
                         validationService.setFormDirty(this.$scope.profitInterestForm);
                     }
@@ -129,7 +133,7 @@
                     this.showWarning = true;
                 }
 
-                this.stockDistRoundingRule = this.getStockDistRoundingRule()?.roundingRule || RoundingRule.Standard54;
+                this.stockDistRoundingRule = this.getStockDistRoundingRule().roundingRule;
                 this.updateStockDistRounding();
             }
 
@@ -151,18 +155,34 @@
 
             updateStockDistRounding(): void {
                 let rule = this.getStockDistRoundingRule();
+                rule.roundingRule = this.stockDistRoundingRule;
+            }
 
-                if (rule === null) {
-                    // If the rule didn't exist already, add it
-                    this.planSvc.planRoundingRules.push({
-                        roundingPurpose: "PIU Stock Distribution",
-                        roundingRule: this.stockDistRoundingRule,
-                        roundingCategory: RoundingCategory.ShareCalculation,
-                        roundingResidualTreatment: RoundingResidualTreatment.Ignore,
-                        displayName: ""
-                    });
-                } else {
-                    rule.roundingRule = this.stockDistRoundingRule
+
+            getDistributionAccountingTypeOptions(distributionType: ("Cash" | "Stock")): PiuDistributionAccountingType[] {
+                if (distributionType === "Cash") {
+                    return [
+                        PiuDistributionAccountingType.BlackScholesModel,
+                        PiuDistributionAccountingType.IntrinsicValueMethod
+                    ];
+                }
+
+                if (distributionType === "Stock") {
+                    return [PiuDistributionAccountingType.BlackScholesModel];
+                }
+            }
+
+
+            getDistributionAccountingMethodOptions(distributionType: ("Cash" | "Stock")): PiuDistributionAccountingMethod[] {
+                if (distributionType === "Cash") {
+                    return [PiuDistributionAccountingMethod.Variable];
+                }
+
+                if (distributionType === "Stock") {
+                    return [
+                        PiuDistributionAccountingMethod.Fixed,
+                        PiuDistributionAccountingMethod.Variable
+                    ];
                 }
             }
 
@@ -174,26 +194,12 @@
 
 
             getTaxEventDescription = (taxConfig: TaxPaymentConfigurationDTO): string => {
-                return this.mapTaxEventDescription(taxConfig).description;
+                return this.mapTaxEventProperties(taxConfig).description;
             }
+
 
             getTaxEventDisplayOrder = (taxConfig: TaxPaymentConfigurationDTO): number => {
-                return this.mapTaxEventDescription(taxConfig).displayOrder;
-            }
-
-            // Uses the properties of a tax payment config to determine the PIU tax event description and display order
-            mapTaxEventDescription(taxConfig: TaxPaymentConfigurationDTO): { description: string, displayOrder: number } {
-                if (taxConfig.taxEvent === TaxEventType.CRSUNormalVestingWithPayout) {
-                    return { description: "Time Based - Cash Payout", displayOrder: 3 };
-                } else if (taxConfig.taxEvent === TaxEventType.CPSUNormalVestingWithPayout) {
-                    return { description: "Performance Based - Cash Payout", displayOrder: 1 };
-                } else if (taxConfig.taxEvent === TaxEventType.NormalVestingWithRelease) {
-                    if (taxConfig.piuVestingType === PiuVestingType.TimeBased) {
-                        return { description: "Time Based - Stock Payout", displayOrder: 4 };
-                    } else if (taxConfig.piuVestingType === PiuVestingType.PerformanceBased) {
-                        return { description: "Performance Based - Stock Payout", displayOrder: 2 };
-                    }
-                }
+                return this.mapTaxEventProperties(taxConfig).displayOrder;
             }
 
 
@@ -236,10 +242,22 @@
             // Finds the PIU Stock Distribution rounding rule in the plan service
             private getStockDistRoundingRule(): RoundingRuleOption {
                 let piuRoundingRule = this.planSvc.planRoundingRules.filter(rule => rule.roundingPurpose === "PIU Stock Distribution");
-                if (piuRoundingRule.length === 0) {
-                    return null;
-                } else {
-                    return piuRoundingRule[0];
+                return piuRoundingRule[0];
+            }
+
+
+            // Uses the properties of a tax payment config to determine the PIU tax event description and display order
+            private mapTaxEventProperties(taxConfig: TaxPaymentConfigurationDTO): { description: string, displayOrder: number } {
+                if (taxConfig.taxEvent === TaxEventType.CRSUNormalVestingWithPayout) {
+                    return { description: "Time Based - Cash Payout", displayOrder: 3 };
+                } else if (taxConfig.taxEvent === TaxEventType.CPSUNormalVestingWithPayout) {
+                    return { description: "Performance Based - Cash Payout", displayOrder: 1 };
+                } else if (taxConfig.taxEvent === TaxEventType.NormalVestingWithRelease) {
+                    if (taxConfig.piuVestingType === PiuVestingType.TimeBased) {
+                        return { description: "Time Based - Stock Payout", displayOrder: 4 };
+                    } else if (taxConfig.piuVestingType === PiuVestingType.PerformanceBased) {
+                        return { description: "Performance Based - Stock Payout", displayOrder: 2 };
+                    }
                 }
             }
         }

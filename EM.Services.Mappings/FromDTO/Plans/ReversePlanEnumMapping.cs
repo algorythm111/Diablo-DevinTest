@@ -245,5 +245,25 @@ namespace EM.Services.Mappings.FromDTO.Plans
         {
             return piuDistributionMethod.GetValueFromDescription<PiuDistributionMethod>();
         }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="piuDistAccountingType"></param>
+        /// <returns></returns>
+        public static PiuDistributionAccountingType MapPiuDistributionAccountingType(string piuDistAccountingType)
+        {
+            return piuDistAccountingType.GetValueFromDescription<PiuDistributionAccountingType>();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="piuCashDistAccountingMethod"></param>
+        /// <returns></returns>
+        public static PiuDistributionAccountingMethod MapPiuDistributionAccountingMethod(string piuDistAccountingMethod)
+        {
+            return piuDistAccountingMethod.GetValueFromDescription<PiuDistributionAccountingMethod>();
+        }
     }
 }

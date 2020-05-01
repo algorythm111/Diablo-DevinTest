@@ -407,6 +407,8 @@
     <Compile Include="Features\ProfitInterestFeature.cs" />
     <Compile Include="Interfaces\IPartnerAPIClientFactory.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
+    <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />
+    <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />
     <Compile Include="Plans\Enums\PiuVestingType.cs" />
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />

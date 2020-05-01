@@ -636,7 +636,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         [InlineData("!")]
         [Trait("TestCategory", "UnitTest")]
 
-        public void TranslatePiuVestinTypeThrows(string invalidCode)
+        public void TranslatePiuVestingTypeThrows(string invalidCode)
         {
             var translator = new PlanEnumTranslator();
             Assert.Throws<ArgumentException>(() => translator.TranslatePiuVestingType(invalidCode));
@@ -685,6 +685,70 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         {
             var translator = new PlanEnumTranslator();
             Assert.Equal(translator.TranslatePiuDistributionMethod(inputEnum), expectedCode);
+        }
+
+        [Theory]
+        [InlineData(PiuDistributionAccountingMethod.Fixed, "F")]
+        [InlineData(PiuDistributionAccountingMethod.Variable, "V")]
+        [Trait("TestCategory", "UnitTest")]
+        public void TranslatePiuDistributionAccountingMethodWorks(PiuDistributionAccountingMethod inputEnum, string expectedCode)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(expectedCode, translator.TranslatePiuDistributionAccountingMethod(inputEnum));
+        }
+
+        [Theory]
+        [InlineData("F", PiuDistributionAccountingMethod.Fixed)]
+        [InlineData("V", PiuDistributionAccountingMethod.Variable)]
+        [Trait("TestCategory", "UnitTest")]
+        public void TranslatePiuDistributionAccountingMethodWorksInReverse(string inputCode, PiuDistributionAccountingMethod expectedEnum)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(expectedEnum, translator.TranslatePiuDistributionAccountingMethod(inputCode));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData(" ")]
+        [InlineData("X")]
+        [InlineData("!")]
+        public void TranslatePiuDistributionAccountingMethodWorksThrows(string invalidCode)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslatePiuDistributionAccountingMethod(invalidCode));
+        }
+
+        [Theory]
+        [InlineData(PiuDistributionAccountingType.BlackScholesModel, "B")]
+        [InlineData(PiuDistributionAccountingType.IntrinsicValueMethod, "I")]
+        [Trait("TestCategory", "UnitTest")]
+        public void TranslatePiuDistributionAccountingTypeWorks(PiuDistributionAccountingType inputEnum, string expectedCode)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(expectedCode, translator.TranslatePiuDistributionAccountingType(inputEnum));
+        }
+
+        [Theory]
+        [InlineData("B", PiuDistributionAccountingType.BlackScholesModel)]
+        [InlineData("I", PiuDistributionAccountingType.IntrinsicValueMethod)]
+        [Trait("TestCategory", "UnitTest")]
+        public void TranslatePiuDistributionAccountingTypeInReverse(string inputCode, PiuDistributionAccountingType expectedEnum)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Equal(expectedEnum, translator.TranslatePiuDistributionAccountingType(inputCode));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData(" ")]
+        [InlineData("X")]
+        [InlineData("!")]
+        public void TranslatePiuDistributionAccountingTypeThrows(string invalidCode)
+        {
+            var translator = new PlanEnumTranslator();
+            Assert.Throws<ArgumentException>(() => translator.TranslatePiuDistributionAccountingType(invalidCode));
         }
     }
 }

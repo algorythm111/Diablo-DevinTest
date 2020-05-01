@@ -277,4 +277,14 @@
         CashCheck = "Cash/Check",
         WithholdToCover = "Withhold to Cover"
     }
+
+    export enum PiuDistributionAccountingType {
+        BlackScholesModel = "Black Scholes Model",
+        IntrinsicValueMethod = "Intrinsic Value Method"
+    }
+
+    export enum PiuDistributionAccountingMethod {
+        Variable = "Variable",
+        Fixed = "Fixed"
+    }
 }
