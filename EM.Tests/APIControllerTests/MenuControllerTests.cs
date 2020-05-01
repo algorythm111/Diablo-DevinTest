@@ -11,7 +11,7 @@ using Xunit;
 
 namespace EM.Tests.APIControllerTests
 {
-    
+
     public class MenuControllerTests : BaseTest
     {
         private int _companyId = 106371; // ABCC
@@ -33,10 +33,12 @@ namespace EM.Tests.APIControllerTests
             string searchPrefix = "001";
             int limit = 100;
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new MenuController(SiteRepository,BrokerRepository) { ControllerContext = context };
+            var controller = new MenuController(SiteRepository, BrokerRepository,
+                FeatureService)
+            { ControllerContext = context };
             var response = controller.GetSearchNavLinks(searchPrefix, limit);
             var result = response.Content.ReadAsAsync<MetaData<List<MenuSearchResultDTO>>>().Result;
-            Assert.Equal(HttpStatusCode.OK,response.StatusCode);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.NotEmpty(result.Data);
             Assert.Equal("Participant Detail: Buddy Holly(00123456): Active, Employee, Non-Director", result.Data[0].NavigationText);
 
@@ -53,10 +55,12 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, _roleId, _companyId);
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new MenuController(SiteRepository,BrokerRepository) { ControllerContext = context };
+            var controller = new MenuController(SiteRepository, BrokerRepository,
+                FeatureService)
+            { ControllerContext = context };
             var result = controller.GetMenuStructure().Content.ReadAsAsync<MetaData<List<MenuItemDTO>>>().Result.Data;
 
-            Assert.Equal(true,result.Any(x=>x.Caption == "Maintenance"));
+            Assert.Equal(true, result.Any(x => x.Caption == "Maintenance"));
             Assert.Equal(true, result.Any(x => x.Caption == "Transactions"));
             Assert.Equal(true, result.Any(x => x.Caption == "Reports"));
             Assert.Equal(true, result.Any(x => x.Caption == "Participants"));
@@ -73,7 +77,9 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, _roleId, _companyId);
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new MenuController(SiteRepository, BrokerRepository) { ControllerContext = context };
+            var controller = new MenuController(SiteRepository, BrokerRepository,
+                FeatureService)
+            { ControllerContext = context };
             string landingUrl = "https://system.na3.netsuite.com/app/crm/support/caselist.nl";
 
             var response = controller.GetNetSuiteLink();
@@ -81,7 +87,7 @@ namespace EM.Tests.APIControllerTests
                 @"https://system.na3.netsuite.com/pages/partners/singlesignon.jsp?pid=3434883&pacct=3434883&a=";
             setup.CleanupSession(suid);
 
-            Assert.Equal(true,response.Contains(expectedlink));
+            Assert.Equal(true, response.Contains(expectedlink));
             Assert.Equal(true, response.Contains(landingUrl));
 
         }
@@ -95,7 +101,9 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, _roleId, _companyId);
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new MenuController(SiteRepository, BrokerRepository) { ControllerContext = context };
+            var controller = new MenuController(SiteRepository, BrokerRepository,
+                FeatureService)
+            { ControllerContext = context };
             string landingUrl = "somesegment";
 
             var response = controller.GetNetSuiteLink(landingUrl);
@@ -115,7 +123,9 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, _roleId, _companyId);
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new MenuController(SiteRepository, BrokerRepository) { ControllerContext = context };
+            var controller = new MenuController(SiteRepository, BrokerRepository,
+                FeatureService)
+            { ControllerContext = context };
             var response = controller.GetHelpLink();
             string expectedlink = @"http://help.easiadmin.com/document.php?v=";
             Assert.Equal(true, response.Contains(expectedlink));
@@ -133,7 +143,9 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, _roleId, _companyId);
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new MenuController(SiteRepository, BrokerRepository) { ControllerContext = context };
+            var controller = new MenuController(SiteRepository, BrokerRepository,
+                FeatureService)
+            { ControllerContext = context };
             var response = controller.GetMenuStructure();
 
             var menuStructure = controller.GetMenuStructure().Content.ReadAsAsync<

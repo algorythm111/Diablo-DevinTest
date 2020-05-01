@@ -36,7 +36,7 @@
         ExerciseElectionMethod = 32,
         ReportAudience = 33,
         ReportFrequency = 34,
-        CertificateLocation = 35
-
+        CertificateLocation = 35,
+        DistributionGroup = 36
     }
 }

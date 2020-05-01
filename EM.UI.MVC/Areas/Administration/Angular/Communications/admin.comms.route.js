@@ -7,8 +7,15 @@
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     function routeConfig($stateProvider, $urlRouterProvider) {
 
-        // default route
-        $urlRouterProvider.when("", "DocumentLibrary");
+        if (userProfile.accessibleMenus.indexOf("ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY") >= 0)
+        {
+            $urlRouterProvider.when("", "DocumentLibrary");
+        }
+        else
+        {
+            // default route
+            $urlRouterProvider.when("", "NotificationCenter/Profile");
+        }
 
         // OGC routing
         $stateProvider.state("OnlineGrantCommunications", {

@@ -3,6 +3,7 @@ using EM.DTO.LongShares;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using Xunit;
@@ -45,6 +46,14 @@ namespace EM.Tests.RepositoryTests
             var result = LongSharesRepository.UpdateLongSharesOrder(dto, equityHolderId, companyId, role, host, suid);
 
             Assert.True(result.Successful);
+        }
+
+        [Fact(Skip = "DevTest")]
+        [Trait("TestCategory", "DevTest")]
+        public void ESPPDDQD()
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            LongSharesRepository.CompleteSoldLongShareSales(108791, new List<decimal> { 1000244 });
         }
     }
 }

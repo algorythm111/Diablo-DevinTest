@@ -196,11 +196,11 @@
       <Private>True</Private>
       <Private>True</Private>
     </Reference>
-    <Reference Include="System.Net.Http, Version=4.1.1.3, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Net.Http.4.3.4\lib\net46\System.Net.Http.dll</HintPath>
+    <Reference Include="System.Net.Http">
+      <HintPath>..\..\..\..\Program Files (x86)\Microsoft Visual Studio\2019\Professional\MSBuild\Microsoft\Microsoft.NET.Build.Extensions\net471\lib\System.Net.Http.dll</HintPath>
     </Reference>
-    <Reference Include="System.Net.Http.Formatting, Version=5.2.3.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.3\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.7\lib\net45\System.Net.Http.Formatting.dll</HintPath>
     </Reference>
     <Reference Include="System.Net.Sockets, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Net.Sockets.4.3.0\lib\net46\System.Net.Sockets.dll</HintPath>
@@ -326,6 +326,8 @@
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
+    <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
+    <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalPaymentsRepository.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalTransactionRepository.cs" />
@@ -406,6 +408,7 @@
     <Compile Include="DataGeneration\VestingTemplateGenerator.cs" />
     <Compile Include="DataGeneration\WarrantGenerator.cs" />
     <Compile Include="DomainServiceTests\PartnerAPIClientIntegrationTests.cs" />
+    <Compile Include="DomainServiceTests\PartnerAPIClientUnitTests.cs" />
     <Compile Include="EntityTests\EntityFrameworkTests.cs" />
     <Compile Include="ExtensionTests\ComparisonTests.cs" />
     <Compile Include="ExtensionTests\ConversionTests.cs" />
@@ -429,6 +432,7 @@
     <Compile Include="MappingTests\LookupMapperTests.cs" />
     <Compile Include="MappingTests\SecurityMapperTests.cs" />
     <Compile Include="MappingTests\SeedCapitalSecurityTransactionMapperTests.cs" />
+    <Compile Include="RepositoryTests\FeatureFilterRepositoryTests.cs" />
     <Compile Include="RepositoryTests\LongSharesRepositoryIntegrationTests.cs" />
     <Compile Include="RepositoryTests\LongSharesRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\NotificationQualifierRepositoryUnitTests.cs" />
@@ -515,6 +519,8 @@
     <Compile Include="SecurityTests\TokenTests.cs" />
     <Compile Include="UtilityTests\DateTimeExtensionTests.cs" />
     <Compile Include="UtilityTests\FileSystemTests.cs" />
+    <Compile Include="UtilityTests\LazyEnumLookupTests.cs" />
+    <Compile Include="UtilityTests\LazyEnumNameLookupTests.cs" />
     <Compile Include="WebReferenceTests\XigniteTests.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -569,11 +569,18 @@
             return promise;
         };
 
-        vm.getDividendEquivalentOptions = function (planId) {
-            var dividendEquivalentOptionsResource = gatewaySvc.createResourceWithParams('/em/api/plan/detail/:id/DividendEquivalentConfigurations', { id: planId });
+        vm.getDividendEquivalentOptions = function(planId) {
+            var dividendEquivalentOptionsResource =
+                gatewaySvc.createResourceWithParams('/em/api/plan/detail/:id/DividendEquivalentConfigurations',
+                    { id: planId });
             var dividendEquivalentOptionsPromise = dividendEquivalentOptionsResource.query().$promise;
             return dividendEquivalentOptionsPromise;
-        }
+        };
+
+        vm.updateAwardCancellationDetails = function (awardId, simpleCancellationDto) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/award/rs/:id/cancel/detail', { id: awardId });
+            return resource.set(simpleCancellationDto).$promise;
+        };
 
 
         vm.cancelAward = function(awardId, cancellation) {
@@ -582,9 +589,21 @@
         };
 
 
+        vm.updatePerformanceRsCancellationDetails = function (awardId, simpleCancellationDto) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/:id/cancel/detail', { id: awardId });
+            return resource.set(simpleCancellationDto).$promise;
+        };
+
+
         vm.cancelPerformanceAward = function(awardId, cancellation) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/:id/cancel/', { id: awardId });
             return resource.set(cancellation).$promise;
+        };
+
+        
+        vm.updateOptionCancellationDetails = function (grantId, simpleCancellationDto) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/award/option/:id/cancel/detail', { id: grantId });
+            return resource.set(simpleCancellationDto).$promise;
         };
 
         vm.cancelOption = function(grantId, cancellation) {
@@ -603,6 +622,22 @@
                 gatewaySvc.createResourceWithParams('/em/api/award/vestingschedules/dateperformancefactor/:id', { id: vestingSchedId });
             return resource.update(vestSchedObj).$promise;
         };
-    };
+
+        vm.deleteAwardCancellations = function (awardId, cancellationId) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/award/rs/:id/cancel/:cancellationId', { id: awardId, cancellationId: cancellationId });
+            return resource.delete().$promise;
+        };
+
+        vm.deletePerformanceAwardCancellations = function (awardId, cancellationId) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/:id/cancel/:cancellationId', { id: awardId, cancellationId: cancellationId });
+            return resource.delete().$promise;
+        };
+
+        vm.deleteOptionCancellations = function (grantId, cancellationId) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/award/options/:id/cancel/:cancellationId', { id: grantId, cancellationId: cancellationId});
+            return resource.delete().$promise;
+        };
+
+    }
 
 })();

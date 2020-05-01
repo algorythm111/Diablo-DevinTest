@@ -10,6 +10,7 @@ namespace EM.BusinessLogic.Awards
         public DateTime CancellationDate { get; set; }
         public decimal SharesCancelled { get; set; }
         public CancellationReason? CancellationReason { get; set; }
+        public ExpenseTreatment? ExpenseTreatment { get; set; }
         public DateTime? EffectiveDate { get; set; }
         public DateTime SystemEntryDate { get; set; }
         public decimal TransanctionNumber { get; set; }

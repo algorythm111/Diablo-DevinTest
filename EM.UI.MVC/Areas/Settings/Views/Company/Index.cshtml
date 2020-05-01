@@ -47,6 +47,10 @@
                             ng-class="headerCtrl.companySvc.validationContext.configpptPortalForm || !headerCtrl.companySvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" ui-sref="ConfigureParticipantPortal" ui-sref-active="tab-title-active" data-target="#/ConfigureParticipantPortal">Configure Participant Portal</a>
                         </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.COMPANY.CONTACTLIST') > 0"
+                            ng-class="headerCtrl.companySvc.validationContext.contactform || !headerCtrl.companySvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" ui-sref="ContactList" ui-sref-active="tab-title-active" data-target="#/ContactList">Contacts</a>
+                        </li>
                     </ul>
 
                 </div>

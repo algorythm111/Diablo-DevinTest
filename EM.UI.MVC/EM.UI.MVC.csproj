@@ -5,7 +5,8 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion></ProductVersion>
+    <ProductVersion>
+    </ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>{883CDE04-B89A-4223-80C5-3315A91C29D1}</ProjectGuid>
     <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
@@ -25,7 +26,8 @@
     <SccProvider>SAK</SccProvider>
     <UseGlobalApplicationHostFile />
     <MvcBuildViews>True</MvcBuildViews>
-    <NuGetPackageImportStamp></NuGetPackageImportStamp>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
     <Use64BitIISExpress />
     <TargetFrameworkProfile />
   </PropertyGroup>
@@ -216,6 +218,17 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.SeedCapitalGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentLibrary.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetail.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.header.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.module.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.route.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtGateway.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtService.js" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentLibrary.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetail.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackages.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.util.phoneNumberFormatter.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.ctrl.list.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.module.js" />
@@ -367,6 +380,8 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.performance.perfcyclesegments.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.perfCycleSegmentDetails.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grtants.ctrl.warningForIso422Cancellation.js" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.edit.cancellation.detail.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.edit.cancellationDetail.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.cancellationNotification.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.ctrl.employmentRelationConfirmController.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.cancellationNotificaton.html" />
@@ -529,6 +544,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.details.profile.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.ctrl.js" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.tmpl.html" />
+    <Content Include="Areas\Administration\Content\documentManagement.css" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditFilters.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditHeader.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.ctrl.auditRecordDetails.js" />
@@ -540,14 +556,6 @@
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditRecords.html" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.svc.auditService.js" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.svc.auditGateway.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.ctrl.reportBuilder.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.module.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.routes.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.svc.reportBuilderGateway.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.svc.reportBuilderService.js" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.editColumns.html" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.selectColumns.html" />
-    <Content Include="Areas\Reports\Angular\ReportBuilder\legacy\reports.builder.tmpl.selectSource.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.columns.dir.js" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.columns.tmpl.html" />
     <Content Include="Areas\Reports\Angular\ReportBuilder\reports.builder.editor.ctrl.js" />
@@ -935,12 +943,17 @@
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.participantPortalSettingsSection.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.statementSettings.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settingscompany.tmpl.companyGrantTypesSelection.html" />
+    <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.contact.js" />
+    <Content Include="Areas\Settings\Angular\Company\settings.company.svc.contactGateway.js" />
+    <Content Include="Areas\Settings\Angular\Company\settings.company.svc.contactService.js" />
+    <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.contactlist.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.imagesListController.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.messageNew.js" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.modal.messageNew.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.Images.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardEditor.tmpl.messages.html" />
+    <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.profitInterest.html" />
     <Content Include="Content\assets\baml\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\baml\icon-alert-hover.svg" />
     <Content Include="Content\assets\baml\icon-help-on.svg" />
@@ -990,6 +1003,7 @@
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.esppGeneral.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.esppGeneral.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.filter.emptySelect.js" />
+    <Content Include="Scripts\Angular\modules\uicomponents\multipeFileUpload.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\wizard.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\wizard.template.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.floorNumber.js" />
@@ -1596,7 +1610,8 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profile.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.route.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profitInterest.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.route.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.svc.planGateway.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.svc.planService.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.fmv.html" />
@@ -1613,6 +1628,7 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.authshares.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.prices.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.general.html" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.types.profitInterest.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.ctrl.StyleGuideCtrl.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.module.ts" />
     <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.route.ts" />
@@ -2735,7 +2751,7 @@
     <Content Include="Scripts\Angular\modules\util\util.filterifyObject.js" />
     <Content Include="Scripts\Angular\modules\util\util.hotKeysSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
-    <Content Include="Scripts\currentContext.js" />
+    <TypeScriptCompile Include="Scripts\currentContext.ts" />
     <Content Include="App.config">
       <SubType>Designer</SubType>
     </Content>
@@ -2761,10 +2777,11 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.js" />
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
     <Content Include="Areas\Reports\Views\Shared\_AuditHistoryLayout.cshtml" />
-    <Content Include="Areas\Reports\Views\ReportBuilder\legacy\BatchReportDetail.cshtml" />
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
     <Content Include="Content\Styles\_wizard.scss" />
     <Content Include="Content\Styles\_report-builder.scss" />
+    <Content Include="Areas\Administration\Views\DocumentManagement\Index.cshtml" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackages.js" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
@@ -2836,8 +2853,6 @@
     <Content Include="Areas\Reports\Views\Reports\Index.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\Favorites.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\Recents.cshtml" />
-    <Content Include="Areas\Reports\Views\ReportBuilder\legacy\Console.cshtml" />
-    <Content Include="Areas\Reports\Views\ReportBuilder\legacy\Index.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\InteractiveReportV1.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\LauncherV1.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\LaunchReportV1.cshtml" />
@@ -2995,6 +3010,7 @@
     <Content Include="Views\Account\ServerError.cshtml" />
     <Content Include="tsconfig.json" />
     <TypeScriptCompile Include="Areas\Globals\global.d.ts" />
+    <TypeScriptCompile Include="Scripts\MadCap.d.ts" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
@@ -3004,6 +3020,7 @@
     <Compile Include="Areas\AdminHeader\AdminHeaderAreaRegistration.cs" />
     <Compile Include="Areas\Administration\AdministrationAreaRegistration.cs" />
     <Compile Include="Areas\Administration\Controllers\CommunicationsController.cs" />
+    <Compile Include="Areas\Administration\Controllers\DocumentManagementController.cs" />
     <Compile Include="Areas\Administration\Controllers\ESPPDispositionsController.cs" />
     <Compile Include="Areas\Administration\Controllers\ESPPEnrollmentsController.cs" />
     <Compile Include="Areas\Administration\Controllers\ESPPProvidersController.cs" />
@@ -3202,7 +3219,8 @@
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
   <ItemGroup>
-    <Compile Include="$(GeneratedFileOrFiles)"></Compile>
+    <Compile Include="$(GeneratedFileOrFiles)">
+    </Compile>
     <FileWrites Include="@(GeneratedFileOrFiles)" />
   </ItemGroup>
   <ItemGroup>
@@ -3219,7 +3237,8 @@
           <IISUrl>http://localhost/em</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
-          <CustomServerUrl></CustomServerUrl>
+          <CustomServerUrl>
+          </CustomServerUrl>
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>

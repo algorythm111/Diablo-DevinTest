@@ -352,7 +352,7 @@ namespace EM.Entities
         DbSet<EMS_SERVICE_PERIOD_OVERRIDE> EMS_SERVICE_PERIOD_OVERRIDES { get; set; }
         DbSet<EMS_EVENT_PERFORMANCE_MONITOR> EMS_EVENT_PERFORMANCE_MONITORS { get; set; }
         DbSet<EMS_USER_AT_LARGE> EMS_USER_AT_LARGE { get; set; }
-        DbSet<EMS_REPORT_FILTERS> EMS_REPORT_FILTERS { get;set; }
+        DbSet<EMS_REPORT_FILTERS> EMS_REPORT_FILTERS { get; set; }
         DbSet<EMS_WORKFLOW_CONFIGURATION> EMS_WORKFLOW_CONFIGURATIONS { get; set; }
         DbSet<EMS_WORKFLOW_ALERT> EMS_WORKFLOW_ALERTS { get; set; }
         DbSet<EMS_ORDER> EMS_ORDERS { get; set; }
@@ -432,6 +432,7 @@ namespace EM.Entities
         DbSet<EMS_FEATURE_COMPANY> EMS_FEATURE_COMPANIES { get; set; }
         DbSet<EMS_FEATURE_PARTNER> EMS_FEATURE_PARTNERS { get; set; }
         DbSet<EMS_FEATURE_PARTNER_ISSUER> EMS_FEATURE_PARTNER_ISSUERS { get; set; }
+        DbSet<FEATURE_FILTER> FEATURE_FILTERS { get; set; }
         DbSet<METRICS_BDBI_CACHELOADS> METRICS_BDBI_CACHELOADS { get; set; }
         DbSet<METRICS_BDBI_DAILYDETAIL> METRICS_BDBI_DAILYDETAIL { get; set; }
         DbSet<METRICS_BDBI_DAILYSUMMARY> METRICS_BDBI_DAILYSUMMARY { get; set; }
@@ -468,10 +469,10 @@ namespace EM.Entities
         DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
 
         // Seed Capital related DbSet properties
-        DbSet<EmsSeedCapital>                 SeedCapital               { get; set; }
-        DbSet<EMS_SEEDCAPITAL_CONVERSIONS>    SeedCapitalConversions    { get; set; }
-        DbSet<EmsVariableInterestRate>        VariableInterestRates     { get; set; }
-        DbSet<EMS_SEEDCAPITAL_PAYMENT>        SeedCapitalPayments       { get; set; }
+        DbSet<EmsSeedCapital> SeedCapital { get; set; }
+        DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
+        DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
+        DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
         DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
 
         // brought over from IdentityDbContext

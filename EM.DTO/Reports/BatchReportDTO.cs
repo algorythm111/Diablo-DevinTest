@@ -21,6 +21,7 @@ namespace EM.DTO.Reports
         public bool IncludePlanFasParameterReport { get; set; }
         public bool IncludeDateInName { get; set; }
         public bool FtpReport { get; set; }
+        public bool SuppressReportParametersOnCSV { get; set; }
         public bool HasSchedule { get; set; }
         public FtpProfileDTO FtpProfile { get; set; }
         public BatchReportScheduleDTO Schedule { get; set; }

@@ -406,7 +406,7 @@ namespace EM.Entities.Repositories
 
         public List<TaxableEvent> GetTaxEventsByAward(int companyId, int awardId)
         {
-            var lotsQry = lsQuery.GetActiveLotsQueryUntracked(LotSource.RSRelease);
+            var lotsQry = lsQuery.GetHasLsLotsQry(LotSource.RSRelease);
             var entities = context.EMS_RS_TAXABLE_EVENTS
                 .Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId)
                 .LeftJoin(
@@ -448,7 +448,7 @@ namespace EM.Entities.Repositories
                         e.RESIDUALCASHPAID,
                         ShareElectionCode = e.SHPAYRESCODE,
                         TaxPaymentCode = e.TAXPAYMENTMETHOD,
-                        HasLongSharesLots = l != null
+                        HasLongSharesLots = l != null && l.HasLongSharesLots,
                     })
                 .OrderBy(a=>a.ProcessDate)
                 .ThenBy(a=>a.SchedDate);

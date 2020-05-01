@@ -34,6 +34,9 @@ using System.Linq;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.DataAccess;
+using EM.BusinessLogic.Features.Interface;
+using EM.BusinessLogic.Features;
+using System.Collections.Generic;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -109,6 +112,14 @@ namespace EM.Services
                 Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
                 Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(container));
                 GlobalJobFilters.Filters.Add(new AutomaticRetryAttribute { Attempts = 5 });
+                var captureCultureFilter = GlobalJobFilters.Filters
+                    .Where(x => x.Instance is CaptureCultureAttribute)
+                    .Select(x => x.Instance)
+                    .FirstOrDefault();
+                if (captureCultureFilter != null)
+                {
+                    GlobalJobFilters.Filters.Remove(captureCultureFilter);
+                }
 
                 if (hangfireProcessing != null && hangfireProcessing.ToBoolean() == true)
                 {
@@ -274,11 +285,18 @@ namespace EM.Services
             container.Register<TaxEnumTranslator>(Lifestyle.Scoped);
             container.Register<TransactionEnumTranslator>(Lifestyle.Scoped);
             container.Register<WorkflowEnumTranslator>(Lifestyle.Scoped);
+            container.Register<FeatureFilterKeyEnumTranslator>(Lifestyle.Scoped);
             container.Register<BlackoutPeriodElectionTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
             container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>(Lifestyle.Scoped);
+            container.Register<IFeatureService, FeatureService>(Lifestyle.Scoped);
+            container.Collection.Register(typeof(IFeature), new List<Type>() { typeof(DocumentManagementFeature) });
+            container.Register<IFeatureFilterRepository, FeatureFilterRepository>(Lifestyle.Scoped);
+            // Register Partner API client and factory
+            container.RegisterSingleton<PartnerApiHttpClient>();
+            container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
@@ -286,7 +304,7 @@ namespace EM.Services
                 log.Info("Sendgrid sandboxmode registered");
                 container.Register<ISendgrid, SendgridSandbox>(Lifestyle.Scoped);
             }
-            else 
+            else
             {
                 container.Register<ISendgrid, Sendgrid>(Lifestyle.Scoped);
             }

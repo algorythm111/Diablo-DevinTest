@@ -335,7 +335,7 @@ namespace EM.Services.Providers
                         using (var siteRepo = new SiteRepository(oracleContext, new UserRepository(oracleContext, new CompanyRepository(oracleContext,
                             new BrokerRepository(oracleContext), new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)),
                             new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext)),
-                            new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext))))
+                            new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext)), new FeatureRepository(oracleContext)))
                         {
                             if (!siteRepo.IsNameReserved(vanityUrl))
                             {

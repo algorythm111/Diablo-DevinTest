@@ -157,8 +157,12 @@
                                 message: "Unable to delete all selected transaction(s)."
                             };
                         uiAlertsService.addNewAlert(alert);
-                        vm.spinnerStatus.active = false;
                         vm.callingDataPagerDirFn();
+                    }, function (err) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(err);
+                    }).finally(function () {
+                        vm.spinnerStatus.active = false;
                     });
                 });
         }
