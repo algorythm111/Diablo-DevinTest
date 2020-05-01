@@ -70,7 +70,7 @@ namespace EM.Services.Services
         {
             if (companyContact.EquityHolderId.HasValue)
             {
-                EquityHolder equityHolder = _equityHolderRepository.FindById(companyContact.EquityHolderId.Value, companyId, DateTime.Now);
+                EquityHolder equityHolder = _equityHolderRepository.FindById((int)companyContact.EquityHolderId.Value, companyId, DateTime.Now);
                 return new ContactDTO()
                 {
                     Active = companyContact.IsActive,

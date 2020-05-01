@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.CompanyContacts
     {
         public decimal Id { get; set; }
         public decimal? ContactInfoId { get; set; }
-        public int? EquityHolderId { get; set; }
+        public decimal? EquityHolderId { get; set; }
         public decimal? JobTitleId { get; set; }
         public List<decimal> DistributionGroupIds { get; set; }
         public bool IsActive { get; set; }

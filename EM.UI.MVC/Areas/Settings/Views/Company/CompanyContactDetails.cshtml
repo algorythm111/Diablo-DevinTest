@@ -64,7 +64,7 @@
                                                 <li role="menuitem" ng-repeat="part in participants | orderBy: 'dropdownDisplayName'">
                                                     <a ng-click="selectParticipant(part)">
                                                         <span>
-                                                            {{part.dropdownDisplayName}}
+                                                            {{part.displayNameAndEquityHolderCode}}
                                                         </span>
                                                     </a>
                                                 </li>
@@ -99,7 +99,7 @@
                                            required
                                            element-modifier="inputValModifier"
                                            ng-model="contact.firstName"
-                                           ng-disabled="contact.participant" />
+                                           ng-disabled="contact.participant !== null" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -111,7 +111,7 @@
                                            required
                                            element-modifier="inputValModifier"
                                            ng-model="contact.lastName"
-                                           ng-disabled="contact.participant" />
+                                           ng-disabled="contact.participant !== null" />
                                 </div>
                             </div>
                         </div>
@@ -124,7 +124,7 @@
                                            id="contactDetailsCompany"
                                            name="contactDetailsCompany"
                                            ng-model="contact.company"
-                                           ng-disabled="contact.participant" />
+                                           ng-disabled="contact.participant !== null" />
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -135,7 +135,7 @@
                                             name="contactDetailsTitle"
                                             ng-options="title as title.value for title in titles track by title.id"
                                             ng-model="contact.title"
-                                            ng-disabled="contact.participant"></select>
+                                            ng-disabled="contact.participant !== null"></select>
                                 </div>
                             </div>
                         </div>
@@ -148,7 +148,7 @@
                                            id="contactDetailsEmail"
                                            name="contactDetailsEmail"
                                            ng-model="contact.email"
-                                           ng-disabled="contact.participant"
+                                           ng-disabled="contact.participant !== null"
                                            required
                                            element-modifier="inputValModifier" />
                                     <a ng-hide="contact.email || !contact.participant"
@@ -162,7 +162,7 @@
                                            id="contactDetailsPhone"
                                            name="contactDetailsPhone"
                                            ng-model="contact.phone"
-                                           ng-disabled="contact.participant" />
+                                           ng-disabled="contact.participant !== null" />
                                 </div>
                             </div>
                         </div>

@@ -145,7 +145,7 @@
                 this.$scope.contact = this.createBlankContact();
                 this.$scope.isopen = false;
                 this.$scope.loading = true;
-
+                this.$scope.contact.participant = part;
                 // TODO: Set participant title
 
                 let company = this.contactService.getCompany(part.companyId)

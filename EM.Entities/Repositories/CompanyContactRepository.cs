@@ -1,6 +1,8 @@
 ﻿using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.CompanyContacts;
+using EM.Entities.Equityholders;
+using EM.Entities.Lookups;
 using EM.Entities.Users;
 using System;
 using System.Collections.Generic;
@@ -21,9 +23,8 @@ namespace EM.Entities.Repositories
 
         public CompanyContact CreateCompanyContact(int companyId, CreateContactInfoContact companyContact)
         {
-
             var dgValues = _oracleContext.BS__LOOKUP_VALUES.Where(v => companyContact.DistributionGroupIds.Contains(v.LOOKUPID)).ToList();
-            var jobTitle = _oracleContext.BS__LOOKUP_VALUES.FirstOrDefault(lv => lv.LOOKUPID == companyContact.JobTitleId);
+            BS__LOOKUP_VALUE jobTitle = _oracleContext.BS__LOOKUP_VALUES.FirstOrDefault(lv => lv.LOOKUPID == companyContact.JobTitleId);
 
             var contact = new COMPANY_CONTACT()
             {
@@ -36,7 +37,7 @@ namespace EM.Entities.Repositories
                     EMAILADDRESS = companyContact.Email,
                     FIRSTNAME = companyContact.FirstName,
                     LASTNAME = companyContact.LastName,
-                    OFFICEPHONE = companyContact.Phone,
+                    CELLPHONE = companyContact.Phone,
                 },
                 JobTitleLookupValue = jobTitle,
                 ISACTIVE = companyContact.IsActive ? "Y" : "N"
@@ -76,7 +77,39 @@ namespace EM.Entities.Repositories
 
         public CompanyContact CreateCompanyContact(int companyId, CreateEquityHolderCompanyContact companyContact)
         {
-            throw new NotImplementedException();
+            var dgValues = _oracleContext.BS__LOOKUP_VALUES.Where(v => companyContact.DistributionGroupIds.Contains(v.LOOKUPID)).ToList();
+            EMS_EQUITYHOLDER eqtHolder = _oracleContext.EMS_EQUITYHOLDERS.Single(eqh => eqh.EQUITYHOLDERID == companyContact.EquityHolderId);
+
+            var contact = new COMPANY_CONTACT()
+            {
+                ID = _oracleContext.Database.SqlQuery<decimal>("select seq_company_contact.nextval from dual").FirstOrDefault(),
+                Company = _oracleContext.BS__EMS_COMPANIES.Single(c => c.COMPANYID == companyId),
+                ISACTIVE = companyContact.IsActive ? "Y" : "N",
+                EquityHolder = eqtHolder,
+                EQUITYHOLDERID = eqtHolder.EQUITYHOLDERID,
+            };
+            contact.DistributionGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
+            {
+                ID = _oracleContext.Database.SqlQuery<decimal>("select seq_company_contact_distgroup.nextval from dual").FirstOrDefault(),
+                CompanyContact = contact,
+                DistGroupLookupValue = dg
+            }).ToList();
+
+            using (var tx = _oracleContext.Database.BeginTransaction())
+            {
+                _oracleContext.COMPANY_CONTACT_DISTGROUP.AddRange(contact.DistributionGroups);
+                _oracleContext.COMPANY_CONTACT.Add(contact);
+                _oracleContext.SaveChanges();
+                tx.Commit();
+            }
+
+            return new CompanyContact()
+            {
+                IsActive = contact.ISACTIVE == "Y",
+                DistributionGroupIds = contact.DistributionGroups.Select(dg => dg.ID).ToList(),
+                EquityHolderId = eqtHolder.EQUITYHOLDERID,
+                Id = contact.ID
+            };
         }
     }
 }
