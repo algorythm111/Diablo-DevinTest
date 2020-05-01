@@ -24,7 +24,7 @@ namespace EM.Services.Controllers
     /// <summary>
     /// Handles managing company contacts
     /// </summary>
-    [RoutePrefix("company")]
+    [RoutePrefix("companycontact")]
     public class CompanyContactController : BaseController
     {
         private readonly ILookupRepository _lookupRepository;
