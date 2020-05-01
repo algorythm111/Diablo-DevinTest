@@ -29,14 +29,14 @@ namespace EM.Services.Controllers
     {
         private readonly ILookupRepository _lookupRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
-        private readonly IContactService _contactService;
+        private readonly ICompanyContactService _contactService;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
         public CompanyContactController(ILookupRepository lookupRepository,
             IEquityHolderRepository equityHolderRepository,
-            IContactService contactService)
+            ICompanyContactService contactService)
         {
             _lookupRepository = lookupRepository;
             _equityHolderRepository = equityHolderRepository;
@@ -61,7 +61,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<ContactDTO>))]
         public HttpResponseMessage CreateContact(ContactDTO contactDTO)
         {
-            ContactDTO newContact = _contactService.CreateContact(contactDTO);
+            ContactDTO newContact = _contactService.CreateContact(SessionVars.CompanyID, contactDTO);
             return Request.CreateResponseMessage(newContact);
         }
 

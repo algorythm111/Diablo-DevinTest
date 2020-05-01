@@ -1611,6 +1611,7 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profile.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\dtos\CreateCompanyContactDto.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profitInterest.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.route.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.svc.planGateway.js" />

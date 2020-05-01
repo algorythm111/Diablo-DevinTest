@@ -1,0 +1,107 @@
+﻿using EM.BusinessLogic.Common;
+using EM.BusinessLogic.CompanyContacts;
+using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.DTO.Companies;
+using EM.Entities.CompanyContacts;
+using EM.Services.Services.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+
+namespace EM.Services.Services
+{
+    /// <summary>
+    /// Manage company contacts
+    /// </summary>
+    public class CompanyContactService : ICompanyContactService
+    {
+        private readonly ICompanyContactRepository _companyContactRepository;
+        private readonly IEquityHolderRepository _equityHolderRepository;
+        private readonly ICompanyRepository _companyRepository;
+        private readonly ILookupRepository _lookupRepository;
+        private readonly IContactInfoRepository _contactInfoRepository;
+
+        public CompanyContactService(ICompanyContactRepository companyContactRepository,
+            IEquityHolderRepository equityHolderRepository,
+            ICompanyRepository companyRepository,
+            ILookupRepository lookupRepository,
+            IContactInfoRepository contactInfoRepository)
+        {
+            _companyContactRepository = companyContactRepository;
+            _equityHolderRepository = equityHolderRepository;
+            _companyRepository = companyRepository;
+            _lookupRepository = lookupRepository;
+            _contactInfoRepository = contactInfoRepository;
+        }
+
+        public ContactDTO CreateContact(int companyId, ContactDTO contactDTO)
+        {
+            CompanyContact newContact;
+            if (contactDTO.EquityHolderId.HasValue && contactDTO.EquityHolderId.Value > 0)
+            {
+                newContact = _companyContactRepository.CreateCompanyContact(companyId, new CreateEquityHolderCompanyContact()
+                {
+                    EquityHolderId = contactDTO.EquityHolderId.Value,
+                    IsActive = contactDTO.Active,
+                    DistributionGroupIds = contactDTO.DistributionGroupIds
+                });
+            }
+            else
+            {
+                newContact = _companyContactRepository.CreateCompanyContact(companyId, new CreateContactInfoContact()
+                {
+                    CompanyName = contactDTO.CompanyName,
+                    DistributionGroupIds = contactDTO.DistributionGroupIds,
+                    Email = contactDTO.Email,
+                    IsActive = contactDTO.Active,
+                    FirstName = contactDTO.FirstName,
+                    JobTitleId = contactDTO.JobTitleId,
+                    LastName = contactDTO.LastName,
+                    Phone = contactDTO.Phone
+                });
+            }
+
+            return this.CreateContactDTO(companyId, newContact);
+        }
+
+        private ContactDTO CreateContactDTO(int companyId, CompanyContact companyContact)
+        {
+            if (companyContact.EquityHolderId.HasValue)
+            {
+                EquityHolder equityHolder = _equityHolderRepository.FindById(companyContact.EquityHolderId.Value, companyId, DateTime.Now);
+                return new ContactDTO()
+                {
+                    Active = companyContact.IsActive,
+                    CompanyName = _companyRepository.GetCompanyById(equityHolder.CompanyId).CompanyName,
+                    DistributionGroupIds = companyContact.DistributionGroupIds,
+                    Email = equityHolder.EmailAddress,
+                    EquityHolderId = equityHolder.Id,
+                    FirstName = equityHolder.FirstName,
+                    Id = companyContact.Id,
+                    // TODO: Figure out how this should be populated JobTitleId= _lookupRepository.getl equityHolder.EquityHolderCompanyInfo.Title
+                    LastName = equityHolder.LastName,
+                    Phone = equityHolder.ResidentialAddress?.Phone
+                };
+            }
+            else
+            {
+                ContactInfo contactInfo = _contactInfoRepository.GetContactInfo(companyContact.ContactInfoId);
+                return new ContactDTO()
+                {
+                    Id = companyContact.Id,
+                    Active = companyContact.IsActive,
+                    DistributionGroupIds = companyContact.DistributionGroupIds,
+                    CompanyName = companyContact.CompanyName,
+                    Email = contactInfo.Email,
+                    EquityHolderId = null,
+                    FirstName = contactInfo.FirstName,
+                    JobTitleId = companyContact.JobTitleId,
+                    LastName = contactInfo.LastName,
+                    Phone = contactInfo.OfficePhone // TODO: Verify column
+                };
+            }
+        }
+    }
+}

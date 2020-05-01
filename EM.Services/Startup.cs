@@ -298,8 +298,9 @@ namespace EM.Services
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
-            container.Register<IContactService, ContactService>(Lifestyle.Scoped);
+            container.Register<ICompanyContactService, CompanyContactService>(Lifestyle.Scoped);
             container.Register<ICompanyContactRepository, CompanyContactRepository>(Lifestyle.Scoped);
+            container.Register<IContactInfoRepository, ContactInfoRepository>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

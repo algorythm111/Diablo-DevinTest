@@ -5,8 +5,8 @@ namespace EM.Services.Services.Interfaces
     /// <summary>
     /// Manage company contacts
     /// </summary>
-    public interface IContactService
+    public interface ICompanyContactService
     {
-        ContactDTO CreateContact(ContactDTO contactDTO);
+        ContactDTO CreateContact(int companyId, ContactDTO contactDTO);
     }
 }

@@ -879,6 +879,7 @@
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
+    <Compile Include="Repositories\ContactInfoRepository.cs" />
     <Compile Include="Repositories\FeatureFilterRepository.cs" />
     <Compile Include="Repositories\Infrastructure\ConversionCalculator.cs" />
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
