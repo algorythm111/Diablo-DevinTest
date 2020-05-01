@@ -8,8 +8,9 @@
             "validationService",
             "companySvc",
             "$window",
-            ($scope, contactService, $q, $timeout, validationService, companySvc, $window) =>
-                new CompanyContactDetailsController($scope, contactService, $q, $timeout, validationService, companySvc, $window)
+            "uiAlertsService",
+            ($scope, contactService, $q, $timeout, validationService, companySvc, $window, uiAlertsService) =>
+                new CompanyContactDetailsController($scope, contactService, $q, $timeout, validationService, companySvc, $window, uiAlertsService)
         ]);
 
         interface ICompanyContactDetailsControllerScope extends ng.IScope {
@@ -50,7 +51,8 @@
                 private $timeout: ng.ITimeoutService,
                 private validationService: any,
                 private companySvc: any,
-                private $window: ng.IWindowService) {
+                private $window: ng.IWindowService,
+                private uiAlertsService: any) {
 
                 this.$scope.contact = this.createBlankContact();
                 this.$scope.participants = [];
@@ -87,21 +89,26 @@
 
                 $q.all([jobTitlePromise, distributionGroupsPromise])
                     .finally(() => this.$scope.loading = false);
+                this.uiAlertsService.clearAlerts();
 
-                //this.$scope.save = this.save.bind(this);
+                this.$scope.save = this.save.bind(this);
                 this.$scope.exit = this.exit.bind(this);
                 this.$scope.filterParticipants = this.filterParticipants.bind(this);
                 this.$scope.selectParticipant = this.selectParticipant.bind(this);
             }
 
             save = (): ng.IPromise<ICompanyContactDto> => {
-                console.dir(this.$scope);
+                this.uiAlertsService.clearAlerts();
                 this.validationService.setFormDirty(this.$scope.contactForm);
                 if (this.$scope.contactForm.$invalid) {
                     var defer = this.$q.defer<ICompanyContactDto>();
                     defer.reject();
                     return defer.promise;
                 }
+                this.uiAlertsService.addNewAlert({
+                    type: "info",
+                    message: "Saving..."
+                });
 
                 var newContact: ICompanyContactDto = {
                     firstName: this.$scope.contact.firstName,
@@ -116,7 +123,22 @@
                     jobTitleId: this.$scope.contact.title?.id
                 };
 
-                return this.contactService.createContact(newContact);
+                var createContactPromise = this.contactService.createContact(newContact);
+                createContactPromise.then(() => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.addNewAlert({
+                        type: "success",
+                        message: "Created Contact"
+                    });
+                })
+                    .catch(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            type: "danger",
+                            message: "Failed to create contact"
+                        });
+                    });
+                return createContactPromise;
             }
 
             exit = (): void => {
