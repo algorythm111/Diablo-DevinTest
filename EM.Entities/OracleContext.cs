@@ -689,7 +689,7 @@ namespace EM.Entities
         public DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
         public DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
 
-        // Document Management 2
+        // Company Contact 2
         public DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
         public DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
 
@@ -1281,7 +1281,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new AH_AUDIT_TYPE_NODE_Configuration());
             modelBuilder.Configurations.Add(new AH_AUDIT_JOIN_INFO_Configuration());
 
-            // Document Management 2
+            // Company Contact 2
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_DISTGROUP_Configuration());
         }

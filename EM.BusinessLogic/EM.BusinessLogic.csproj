@@ -405,7 +405,6 @@
     <Compile Include="Interfaces\Persistence\IContactInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
-    <Compile Include="Lookup\LookupValue.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />

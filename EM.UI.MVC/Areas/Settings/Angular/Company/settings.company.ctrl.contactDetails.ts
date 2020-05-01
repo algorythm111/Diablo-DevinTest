@@ -97,7 +97,7 @@
                 this.$scope.selectParticipant = this.selectParticipant.bind(this);
             }
 
-            save = (): ng.IPromise<ICompanyContactDto> => {
+            private save() {
                 this.uiAlertsService.clearAlerts();
                 this.validationService.setFormDirty(this.$scope.contactForm);
                 if (this.$scope.contactForm.$invalid) {
@@ -141,11 +141,11 @@
                 return createContactPromise;
             }
 
-            exit = (): void => {
+            private exit() {
                 this.$window.location.href = '/em/Settings/Company/Index#/Contacts/ContactList';
             }
 
-            filterParticipants = (): void => {
+            private filterParticipants() {
                 if (this.$scope.participantFilterPromise) {
                     this.$timeout.cancel(this.$scope.participantFilterPromise);
                 }
@@ -163,7 +163,7 @@
                 }, 1000);
             }
 
-            selectParticipant = (part: IEquityHolderDto): void => {
+            private selectParticipant(part: IEquityHolderDto) {
                 this.$scope.contact = this.createBlankContact();
                 this.$scope.isopen = false;
                 this.$scope.loading = true;
@@ -186,7 +186,7 @@
                     .finally(() => this.$scope.loading = false);
             }
 
-            createBlankContact = (): IContact => {
+            private createBlankContact(): IContact {
                 return {
                     firstName: null,
                     lastName: null,
