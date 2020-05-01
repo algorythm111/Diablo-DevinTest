@@ -441,5 +441,33 @@ namespace EM.Entities.Helpers
             if (vestingType == PiuVestingType.TimeBased) return "T";
             throw new ArgumentException($"Unsupported value for {nameof(PiuVestingType)}: {vestingType}");
         }
+
+        internal string TranslatePiuDistributionAccountingMethod(PiuDistributionAccountingMethod piuDistAccountingMethod)
+        {
+            if (piuDistAccountingMethod == PiuDistributionAccountingMethod.Variable) return "V";
+            if (piuDistAccountingMethod == PiuDistributionAccountingMethod.Fixed) return "F";
+            throw new ArgumentException($"Unsupported value for {nameof(PiuDistributionAccountingMethod)}: {piuDistAccountingMethod}");
+        }
+
+        internal PiuDistributionAccountingMethod TranslatePiuDistributionAccountingMethod(string code)
+        {
+            if (code == "F") return PiuDistributionAccountingMethod.Fixed;
+            if (code == "V") return PiuDistributionAccountingMethod.Variable;
+            throw new ArgumentException($"Could not translate {code} to {nameof(PiuDistributionAccountingMethod)}");
+        }
+
+        internal string TranslatePiuDistributionAccountingType(PiuDistributionAccountingType piuDistAccountingType)
+        {
+            if (piuDistAccountingType == PiuDistributionAccountingType.BlackScholesModel) return "B";
+            if (piuDistAccountingType == PiuDistributionAccountingType.IntrinsicValueMethod) return "I";
+            throw new ArgumentException($"Unsupported value for {nameof(PiuDistributionAccountingType)}: {piuDistAccountingType}");
+        }
+
+        internal PiuDistributionAccountingType TranslatePiuDistributionAccountingType(string code)
+        {
+            if (code == "B") return PiuDistributionAccountingType.BlackScholesModel;
+            if (code == "I") return PiuDistributionAccountingType.IntrinsicValueMethod;
+            throw new ArgumentException($"Could not translate {code} to {nameof(PiuDistributionAccountingType)}");
+        }
     }
 }

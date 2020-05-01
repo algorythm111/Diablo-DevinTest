@@ -1001,6 +1001,10 @@ namespace EM.Entities.Repositories
                 entity.PIUINCLUDEINCAPTABLE = plan.PiuIncludeInCapTable ? "Y" : "N";
                 entity.PIUREQ100PCTVESTING = plan.PiuReq100PctVesting ? "Y" : "N";
                 entity.PIUWITHHOLDDISTATPAYOUT = plan.PiuWithholdDistAtPayout ? "Y" : "N";
+                entity.PIUCASHDISTACCOUNTINGTYPE = translator.TranslatePiuDistributionAccountingType(plan.PiuCashDistAccountingType);
+                entity.PIUCASHDISTACCOUNTINGMETHOD = translator.TranslatePiuDistributionAccountingMethod(plan.PiuCashDistAccountingMethod);
+                entity.PIUSTOCKDISTACCOUNTINGTYPE = translator.TranslatePiuDistributionAccountingType(plan.PiuStockDistAccountingType);
+                entity.PIUSTOCKDISTACCOUNTINGMETHOD = translator.TranslatePiuDistributionAccountingMethod(plan.PiuStockDistAccountingMethod);
 
                 // vesting rounding rules have special handling
                 var vestingRule =
@@ -1667,7 +1671,11 @@ namespace EM.Entities.Repositories
                     PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                     PiuReq100PctVesting = x.PIUREQ100PCTVESTING ?? "N",
                     PiuIncludeInCapTable = x.PIUINCLUDEINCAPTABLE ?? "N",
-                    PiuWithholdDistAtPayout = x.PIUWITHHOLDDISTATPAYOUT ?? "N"
+                    PiuWithholdDistAtPayout = x.PIUWITHHOLDDISTATPAYOUT ?? "N",
+                    PiuCashDistAccountingType = x.PIUCASHDISTACCOUNTINGTYPE,
+                    PiuCashDistAccountingMethod = x.PIUCASHDISTACCOUNTINGMETHOD,
+                    PiuStockDistAccountingType = x.PIUSTOCKDISTACCOUNTINGTYPE,
+                    PiuStockDistAccountingMethod = x.PIUSTOCKDISTACCOUNTINGMETHOD
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -1717,6 +1725,12 @@ namespace EM.Entities.Repositories
                 plan.PiuIncludeInCapTable = entity.PiuIncludeInCapTable.ToBoolean();
                 plan.PiuReq100PctVesting = entity.PiuReq100PctVesting.ToBoolean();
                 plan.PiuWithholdDistAtPayout = entity.PiuWithholdDistAtPayout.ToBoolean();
+                plan.PiuCashDistAccountingType = translator.TranslatePiuDistributionAccountingType(entity.PiuCashDistAccountingType);
+                plan.PiuCashDistAccountingMethod = translator.TranslatePiuDistributionAccountingMethod(entity.PiuCashDistAccountingMethod);
+                plan.PiuStockDistAccountingType = translator.TranslatePiuDistributionAccountingType(entity.PiuStockDistAccountingType);
+                plan.PiuStockDistAccountingMethod = translator.TranslatePiuDistributionAccountingMethod(entity.PiuStockDistAccountingMethod);
+
+
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {

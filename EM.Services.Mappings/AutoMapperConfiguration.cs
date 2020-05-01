@@ -455,6 +455,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToTerminationTypeEnumDTOProfile());
                 config.AddProfile(new ToPiuVestingTypeEnumDTOProfile());
                 config.AddProfile(new ToPiuDistributionMethodEnumDTO());
+                config.AddProfile(new ToPiuDistributionAccountingMethodEnumDTOProfile());
+                config.AddProfile(new ToPiuDistributionAccountingTypeEnumDTOProfile());
 
                 // reports
 

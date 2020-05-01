@@ -32,6 +32,10 @@ namespace EM.Services.Mappings.FromDTO.Plans
                 .ForMember(dest => dest.WhenToApplyDefaultRSTaxPaymentMethod, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapRSTaxPaymentMethodTiming(x.WhenToApplyDefaultRSTaxPaymentMethod)))
                 .ForMember(dest => dest.PiuVestingType, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuVestingMethod(x.PiuVestingType)))
                 .ForMember(dest => dest.PiuDistributionMethod, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuDistributionMethod(x.PiuDistributionMethod)))
+                .ForMember(dest => dest.PiuCashDistAccountingType, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuDistributionAccountingType(x.PiuCashDistAccountingType)))
+                .ForMember(dest => dest.PiuCashDistAccountingMethod, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuDistributionAccountingMethod(x.PiuCashDistAccountingMethod)))
+                .ForMember(dest => dest.PiuStockDistAccountingType, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuDistributionAccountingType(x.PiuStockDistAccountingType)))
+                .ForMember(dest => dest.PiuStockDistAccountingMethod, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuDistributionAccountingMethod(x.PiuStockDistAccountingMethod)))
                 .Ignore(dest => dest.LinkedAwardTypes)
                 .IgnoreAllNonExisting();
         }
