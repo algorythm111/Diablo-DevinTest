@@ -444,7 +444,7 @@ namespace EM.Tests.RepositoryTests
             var orderRepoSub = Substitute.For<IOrderRepository>();
             var brokerRepoSub = Substitute.For<IBrokerRepository>();
             var uut = CreateLongSharesRepoMock(orderRepository: orderRepoSub, brokerRepository: brokerRepoSub);
-            uut.GetLongSharesRaw(companyId, roleId, equityHolderId, Arg.Any<LotStatus[]>()).Returns(rawLots);
+            uut.GetLongSharesRaw(companyId, roleId, equityHolderId, Arg.Any<LotStatus[]>(), true).Returns(rawLots);
             uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
             uut.GetTickerSymbol(companyId).Returns(tickerSymbol);
             uut.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, Arg.Any<int?>()).Returns((marketPrice, tickerSymbol));
@@ -504,28 +504,10 @@ namespace EM.Tests.RepositoryTests
             IESPPDispositionsRepository dispositionsRepository = null,
             IBrokerRepository brokerRepository = null)
         {
-            /*
-             * IOracleContext databaseContext,
-             * IBrokerRepository brokerRepository,
-             * IPartnerIntegrationRepository partnerIntegrationRepository,
-             * IFeatureRepository featureRepository,
-             * ITransactionRepository transactionRepository,
-             * LongSharesEnumTranslator longSharesEnumTranslator,
-             * IXignite xignite,
-             * AwardEnumTranslator awardEnumTranslator,
-             * ExerciseEnumTranslator exerciseEnumTranslator,
-             * FeatureCodeEnumTranslator featureCodeEnumTranslator,
-             * TaxEnumTranslator taxEnumTranslator,
-             * TransactionEnumTranslator transactionEnumTranslator,
-             * IOrderRepository orderRepository
-             * ILongSharesLotUpdateManagerFactory lsUpdFac
-             * IAwardRepository awardRepository
-             * IESPPDispositionsRepository dispositionsRepository
-             */
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
                 new AwardEnumTranslator(), null, null, null, null, orderRepository, lsUpdFac,
-                dispositionsRepository, awardRepository, new ESPPEnumTranslator(), null);
+                dispositionsRepository, awardRepository, new ESPPEnumTranslator(), null, new BlackoutPeriodElectionTranslator());
             return uut;
         }
 
@@ -537,27 +519,10 @@ namespace EM.Tests.RepositoryTests
             IAwardRepository awardRepository = null,
             IESPPDispositionsRepository esppDispRepsitory = null)
         {
-            /*
-             * IOracleContext databaseContext,
-             * IBrokerRepository brokerRepository,
-             * IPartnerIntegrationRepository partnerIntegrationRepository,
-             * IFeatureRepository featureRepository,
-             * ITransactionRepository transactionRepository,
-             * LongSharesEnumTranslator longSharesEnumTranslator,
-             * AwardEnumTranslator awardEnumTranslator,
-             * ExerciseEnumTranslator exerciseEnumTranslator,
-             * FeatureCodeEnumTranslator featureCodeEnumTranslator,
-             * TaxEnumTranslator taxEnumTranslator,
-             * TransactionEnumTranslator transactionEnumTranslator,
-             * IOrderRepository orderRepository
-             * ILongSharesLotUpdateManagerFactory lsUpdFac
-             * IAwardRepository awardRepository
-             * IESPPDispositionsRepository dispositionsRepository
-             */
             var uut = Substitute.ForPartsOf<LongSharesRepository>(
                 dbCtx, brokerRepository, null, null, null, new LongSharesEnumTranslator(),
                 new AwardEnumTranslator(), null, null, new TaxEnumTranslator(), null, orderRepository, lsUpdFac,
-                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null);
+                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, new BlackoutPeriodElectionTranslator());
             return uut;
         }
 
