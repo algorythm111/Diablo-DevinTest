@@ -18,7 +18,7 @@
 
             public getContacts(pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: string[]) {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/company/contacts", {
+                    .createResourceWithParams("/em/api/companycontact/contacts", {
                         pageSize: pageSize,
                         page: pageNum,
                         filters: filters,
@@ -45,7 +45,7 @@
 
             public getEquityHolders(filters: Map<string, string[]>, pageSize: number) {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/company/participants", { filters: filters, pageSize: pageSize })
+                    .createResourceWithParams("/em/api/companycontact/participants", { filters: filters, pageSize: pageSize })
                     .query()
                     .$promise;
 
@@ -64,7 +64,7 @@
             }
 
             public createContact(contact: ICompanyContactDto) {
-                return this.gatewaySvc.createResourceWithParams("/em/api/company/contacts")
+                return this.gatewaySvc.createResourceWithParams("/em/api/companycontact/contacts")
                     .set(contact)
                     .$promise;
             }
