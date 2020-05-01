@@ -228,6 +228,7 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentLibrary.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetail.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackages.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.util.phoneNumberFormatter.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.ctrl.list.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.module.js" />

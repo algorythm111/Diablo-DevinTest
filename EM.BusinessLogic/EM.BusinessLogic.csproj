@@ -412,6 +412,7 @@
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />
     <Compile Include="Plans\Enums\PiuVestingType.cs" />
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
+    <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />
     <Compile Include="Features\Feature.cs" />

@@ -406,6 +406,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToIssueTypeEnumDTOProfile());
                 config.AddProfile(new ToSecurityOptionsDTOProfile());
                 config.AddProfile(new ToBlackoutAssignmentDTOProfile());
+                config.AddProfile(new ToBlackoutTransactionTypeEnumDTOProfile());
 
                 // convertible securities / seed capital
                 config.AddProfile(new ToSeedCapitalDtoProfile());
