@@ -226,11 +226,6 @@
             }
 
 
-            get distributionAccountingTypeOptions(): PiuDistributionAccountingType[] {
-                return _.values(PiuDistributionAccountingType);
-            }
-
-
             get piuTerminationConfigurations(): TerminationConfigurationDTO[] {
                 let piuTermConfig = this.planSvc.planTerminationConfigs
                     .filter(tc => tc.awardType === "PIU")
