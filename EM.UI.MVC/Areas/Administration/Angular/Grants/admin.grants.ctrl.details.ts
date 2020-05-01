@@ -69,6 +69,11 @@
                     if (plan && plan.piuReq100PctVesting) {
                         me.grantService.grant.piuReq100PctVesting = plan.piuReq100PctVesting;
                     }
+                    if (me.grantService.grant.piuDistributionMethod === "Cash" && me.grantService.grant.awardType == "PIU") {
+                        me.employeeAwardAccountingMethods = ["Variable"];
+                    } else {
+                        me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
+                    }
                     me.grantService.grant.grantActionSetup = plan.defaultGrantActionSetup;
                 });
             }
@@ -142,6 +147,11 @@
             me.grantService.grant.performanceAwardType = null;
             me.grantService.grant.performanceScheduleId = null;
             me.grantService.grant.vestingTemplateId = null;
+            if (me.grantService.grant.piuDistributionMethod === "Cash" && me.grantService.grant.awardType == "PIU") {
+                me.employeeAwardAccountingMethods = ["Variable"];
+            } else {
+                me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
+            }
         }
 
         // validation
