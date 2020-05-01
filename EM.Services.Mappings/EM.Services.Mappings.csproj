@@ -120,6 +120,7 @@
     <Compile Include="FromDTO\Awards\FromVestingTemplateDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromVestingTemplateSegmentDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\ReverseAwardEnumMapping.cs" />
+    <Compile Include="FromDTO\Awards\ReverseBlackoutPeriodEnumMapping.cs" />
     <Compile Include="FromDTO\Brokers\FromBrokerDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromBrokerPartnerDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromCompanyBrokerSettingsDTOProfile.cs" />
@@ -701,6 +702,7 @@
     <Compile Include="ToDTO\Securities\ToAuthorizedSharesDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToBlackoutAssignmentDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToBlackoutPeriodDTOProfile.cs" />
+    <Compile Include="ToDTO\Securities\ToBlackoutTransactionTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToInterestRateDtoProfile.cs" />
     <Compile Include="ToDTO\Securities\ToMarketPriceDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToSecurityDTOProfile.cs" />
