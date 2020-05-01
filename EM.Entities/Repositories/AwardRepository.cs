@@ -6572,34 +6572,61 @@ namespace EM.Entities.Repositories
 
             var typeCodes = new[] { "83bElection", "RSTaxAtDeferral", "RSTaxAtRelease" };
 
-            var selectDefaultTaxPayments = (from X in context.EMS_AWARDTYPE_TRNXTYPES
-                                            join T in context.EMS_TRANSACTION_TYPES on X.TRANSACTIONTYPECODE equals
-                                                T.TRANSACTIONTYPECODE
-                                            join R in context.EMS_RS_AWARDS on X.AWARDTYPECODE equals R.RESTRICTEDSTOCKTYPECODE
-                                            join P in context.EMS_RS_AWARD_TX_PMNT_METHODS on
-                                                new { X.TRANSACTIONTYPECODE, R.RSAWARDID } equals
-                                                new { P.TRANSACTIONTYPECODE, P.RSAWARDID } into paymentMethods
-                                            from paymentMethod in paymentMethods.DefaultIfEmpty()
-                                            where R.RSAWARDID == awardId
-                                                  && (perfAwardType != 2 || autogen != "N" || !typeCodes.Contains(X.TRANSACTIONTYPECODE))
-                                            orderby
-                                                X.TRANSACTIONTYPECODE == "FullRSTax"
-                                                    ? 10
-                                                    : X.TRANSACTIONTYPECODE == "RSTaxAtDeferral"
-                                                        ? 20
-                                                        : X.TRANSACTIONTYPECODE == "RSTaxAtRelease"
-                                                            ? 30
-                                                            : X.TRANSACTIONTYPECODE == "RSUREDate"
-                                                                ? 40
-                                                                : X.TRANSACTIONTYPECODE == "RSUREVestWRel"
-                                                                    ? 50
-                                                                    : X.TRANSACTIONTYPECODE == "RSUREVestWDef" ? 60 : 100
-                                            select new
-                                            {
-                                                X.TRANSACTIONTYPECODE,
-                                                T.DESCRIPTION,
-                                                paymentMethod
-                                            }).ToList();
+            var trType1 = context.EMS_AWARDTYPE_TRNXTYPES
+                .Where(a => a.AWARDTYPECODE == "PIU" && a.TRANSACTIONTYPECODE == "FullRSTax").Select(a =>
+                    new {RESTRICTEDSTOCKTYPECODE = a.AWARDTYPECODE, a.TRANSACTIONTYPECODE, PIUVESTINGTYPE = "T", PIUDISTRIBUTIONMETHOD = "S"});
+
+            var trType2 = context.EMS_AWARDTYPE_TRNXTYPES
+                .Where(a => a.AWARDTYPECODE == "PIU" && a.TRANSACTIONTYPECODE == "FullRSTax").Select(a =>
+                    new {RESTRICTEDSTOCKTYPECODE = a.AWARDTYPECODE, a.TRANSACTIONTYPECODE, PIUVESTINGTYPE = "P", PIUDISTRIBUTIONMETHOD = "S"});
+
+            var trType3 = context.EMS_AWARDTYPE_TRNXTYPES
+                .Where(a => a.AWARDTYPECODE == "PIU" && a.TRANSACTIONTYPECODE != "FullRSTax").Select(a =>
+                    new { RESTRICTEDSTOCKTYPECODE = a.AWARDTYPECODE, a.TRANSACTIONTYPECODE, PIUVESTINGTYPE = a.TRANSACTIONTYPECODE == "CPSUPayout" ? "P" : "T", PIUDISTRIBUTIONMETHOD = "C"});
+
+            var trType4 = context.EMS_AWARDTYPE_TRNXTYPES
+                .Where(a => a.AWARDTYPECODE != "PIU").Select(a =>
+                    new { RESTRICTEDSTOCKTYPECODE = a.AWARDTYPECODE, a.TRANSACTIONTYPECODE, PIUVESTINGTYPE = "U", PIUDISTRIBUTIONMETHOD = (string)null});
+
+            var trTypes = trType1.Concat(trType2).Concat(trType3).Concat(trType4).Join(context.EMS_TRANSACTION_TYPES,
+                a => a.TRANSACTIONTYPECODE, t => t.TRANSACTIONTYPECODE,
+                (awardTransactionTypes, transactionTypes) => new
+                {
+                    awardTransactionTypes.RESTRICTEDSTOCKTYPECODE, awardTransactionTypes.TRANSACTIONTYPECODE,
+                    transactionTypes.DESCRIPTION, awardTransactionTypes.PIUVESTINGTYPE, awardTransactionTypes.PIUDISTRIBUTIONMETHOD
+                });
+
+            var rsaward = context.EMS_RS_AWARDS.Where(a => a.RSAWARDID == awardId).Select(a=>new{a.RSAWARDID, a.AWARDNUMBER, a.RESTRICTEDSTOCKTYPECODE, a.PIUVESTINGTYPE, a.PIUDISTRIBUTIONMETHOD});
+
+
+            var selectDefaultTaxPayments = (from T in trTypes
+                join R in rsaward on new {T.RESTRICTEDSTOCKTYPECODE, T.PIUVESTINGTYPE, T.PIUDISTRIBUTIONMETHOD} equals
+                    new {R.RESTRICTEDSTOCKTYPECODE, R.PIUVESTINGTYPE, R.PIUDISTRIBUTIONMETHOD}
+                join P in context.EMS_RS_AWARD_TX_PMNT_METHODS on new {T.TRANSACTIONTYPECODE, R.RSAWARDID} equals new
+                    {P.TRANSACTIONTYPECODE, P.RSAWARDID} into paymentMethods
+                from paymentMethod in paymentMethods.DefaultIfEmpty()
+                where R.RSAWARDID == awardId &&
+                      (perfAwardType != 2 || autogen != "N" || !typeCodes.Contains(T.TRANSACTIONTYPECODE))
+                orderby
+                    T.TRANSACTIONTYPECODE == "FullRSTax"
+                        ? 10
+                        : T.TRANSACTIONTYPECODE == "RSTaxAtDeferral"
+                            ? 20
+                            : T.TRANSACTIONTYPECODE == "RSTaxAtRelease"
+                                ? 30
+                                : T.TRANSACTIONTYPECODE == "RSUREDate"
+                                    ? 40
+                                    : T.TRANSACTIONTYPECODE == "RSUREVestWRel"
+                                        ? 50
+                                        : T.TRANSACTIONTYPECODE == "RSUREVestWDef"
+                                            ? 60
+                                            : 100
+                select new
+                {
+                    T.TRANSACTIONTYPECODE,
+                    T.DESCRIPTION,
+                    paymentMethod
+                }).ToList();
 
             // get election selection
             var p1 = new OracleParameter("InAwardID", awardId);
