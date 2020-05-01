@@ -17,7 +17,9 @@ namespace EM.Services.Mappings.FromDTO.Securities
         protected override void Configure()
         {
             Mapper.CreateMap<BlackoutPeriodDTO, BlackoutPeriod>()
-                .ForMember(dest => dest.BlackoutMethods, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapAwardPaymentMethodCollection(x.BlackoutMethods)))
+                .ForMember(dest =>
+                    dest.BlackoutMethods,
+                    src => src.ResolveUsing(x => ReverseBlackoutPeriodEnumMapping.MapBlackoutTransactionTypeCollection(x.BlackoutMethods)))
                 .IgnoreAllNonExisting();
         }
     }
