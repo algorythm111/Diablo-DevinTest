@@ -2087,6 +2087,9 @@ namespace EM.Services.Controllers
                 case AwardType.PSUM:
                     response = Request.CreateResponse(Mapper.Map<PSUMDTO>(award));
                     break;
+                case AwardType.PIU:
+                    response = Request.CreateResponse(Mapper.Map<PPIUDTO>(award));
+                    break;
                 default:
                     response = Request.CreateResponse(Mapper.Map<PerformanceRestrictedAwardDTO>(award));
                     break;
