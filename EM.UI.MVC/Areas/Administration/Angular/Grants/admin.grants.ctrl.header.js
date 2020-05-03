@@ -174,17 +174,17 @@
             window.location.href = '/em/Administration/Participants/Detail/' + me.grantService.grant.equityHolder.id;
         }
         // init from mvc controller
-        $scope.getAwardType = function (awardType) {
-
+        $scope.getAwardType = function (model) {
+            var performanceAwardType = $sessionStorage["PerformanceAwardType"];
             var pathArray = window.location.pathname.split('/');
             var grantId = pathArray.pop();
             // the second pop() will be PSSM, PSUB, PNQ..., so checking the first char to determine if awardType is performance
             var grantType = pathArray.pop();
             me.isPerformanceType = grantType[0] === 'P' || grantType.substring(0, 2) === 'CP';
-
-            me.grantService.assignAwardType(awardType.AwardType);
+            
+            me.grantService.assignAwardType(model.AwardType, performanceAwardType);
             me.grantService.grantId = grantId;
-            me.isNotIso = awardType.AwardType !== 'ISO';
+            me.isNotIso = model.AwardType !== 'ISO';
 
             var initPromises = me.grantService.initialize();
             if (initPromises) {
@@ -228,7 +228,7 @@
 
                         // set up shares granted / original shares granted string
                         me.grantService.grant.sharesOriginalGrantedLabel = "";
-                        if (me.grantService.isOptionGrant(awardType.AwardType)) {
+                        if (me.grantService.isOptionGrant(model.AwardType)) {
                             if (me.grantService.grant.sharesGranted !== me.grantService.grant.originalSharesGranted) {
                                 me.grantService.grant.sharesOriginalGrantedLabel =
                                     parseFloat(me.grantService.grant.sharesGranted).toFixed(me.grantService.sharePrecision).toLocaleString() +

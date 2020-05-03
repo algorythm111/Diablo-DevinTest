@@ -363,7 +363,7 @@
         }
 
         vm.updatePPIU = function (grantId, ppiuObj) {
-            var updateResource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/piu/:id', { id: grantId });
+            var updateResource = gatewaySvc.createResourceWithParams('/em/api/award/perfpi/piu/:id', { id: grantId });
             var updatePromise = updateResource.update(ppiuObj).$promise;
             return updatePromise;
         }
