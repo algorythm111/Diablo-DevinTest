@@ -10,9 +10,9 @@
                 <div class="col-sm-8 pull-left">
                     <h1>
                         <!-- TODO: Make disabled gray classes-->
-                        <span class="disabled-gray">Company Name</span>
+                        <a href="/em/Settings/Company/Index#/Contacts/ContactList" class="disabled-gray">Company Contacts</a>
                         <i class="fa fa-angle-right disabled-gray"></i>
-                        <span class="ng-cloak">{{companySvc.company.companyName}}</span>
+                        <span class="ng-cloak">New Company Contact</span>
                     </h1>
                 </div>
                 <div class="col-sm-2 pull-right text-right">
@@ -29,16 +29,6 @@
 
         <div class="container static-header-view-container">
             <div id="contactDetailsCard" class="card card-default">
-                <div class="card-heading">
-                    <div class="row">
-                        <div class="col-sm-10">
-                            <span>
-                                New Company Contact
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="card-body" ng-form="contactForm">
                     <treasure-overlay-spinner active="loading">
                         <!--Row 1-->

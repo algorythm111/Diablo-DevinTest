@@ -6,11 +6,10 @@
             "$q",
             "$timeout",
             "validationService",
-            "companySvc",
             "$window",
             "uiAlertsService",
-            ($scope, contactService, $q, $timeout, validationService, companySvc, $window, uiAlertsService) =>
-                new CompanyContactDetailsController($scope, contactService, $q, $timeout, validationService, companySvc, $window, uiAlertsService)
+            ($scope, contactService, $q, $timeout, validationService, $window, uiAlertsService) =>
+                new CompanyContactDetailsController($scope, contactService, $q, $timeout, validationService, $window, uiAlertsService)
         ]);
 
         interface ICompanyContactDetailsControllerScope extends ng.IScope {
@@ -50,7 +49,6 @@
                 private $q: ng.IQService,
                 private $timeout: ng.ITimeoutService,
                 private validationService: any,
-                private companySvc: any,
                 private $window: ng.IWindowService,
                 private uiAlertsService: any) {
 
@@ -81,7 +79,6 @@
                 ];
 
                 // Perform Data Fetches
-                this.companySvc.initializeData();
                 let jobTitlePromise = contactService.getJobTitles()
                     .then(results => this.$scope.titles = results.data.lookupValues);
                 let distributionGroupsPromise = contactService.getDistributionGroups()
