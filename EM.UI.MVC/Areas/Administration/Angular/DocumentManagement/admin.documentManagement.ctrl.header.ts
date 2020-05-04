@@ -29,28 +29,7 @@
                 this.$scope.accessibleMenus = this.$scope.localStorage["accessibleMenus"];
 
                 let currentState = $state;
-
             }
-
-        }
-
-        
+        }        
     })();
 }
-
-
-//ctrlFn.$inject = ["$scope", "$window", "$localStorage", "$state"];
-//function ctrlFn($scope, $window, $localStorage, $state) {
-//    var vm = this;
-
-//    if ($localStorage["userProfileLocal"] == null) {
-//        $localStorage["userProfileLocal"] = {};
-//    }
-
-//    vm.localStorage = $localStorage["userProfileLocal"];
-//    vm.accessibleMenus = vm.localStorage["accessibleMenus"];
-
-//    vm.currentState = $state;
-
-
-//}
