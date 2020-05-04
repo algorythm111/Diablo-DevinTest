@@ -68,6 +68,7 @@
                                                 </li>
                                                 <li role="menuitem" ng-repeat="part in participants | orderBy: 'dropdownDisplayName'">
                                                     <a ng-click="selectParticipant(part)">
+                                                        <i class="glyphicon glyphicon-none"></i>
                                                         <span>
                                                             {{part.displayNameAndEquityHolderCode}}
                                                         </span>

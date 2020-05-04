@@ -66,6 +66,40 @@ namespace EM.Services.Services
             return this.CreateContactDTO(companyId, newContact);
         }
 
+        public List<string> ValidateContact(int companyId, ContactDTO contactDTO)
+        {
+            return validate().ToList();
+            IEnumerable<string> validate()
+            {
+                // If equity holder contact, verify equity holder exists. Everything else is derivied from equity holder.
+                if (contactDTO.EquityHolderId.HasValue && contactDTO.EquityHolderId > 0)
+                {
+                    EquityHolder eqh = _equityHolderRepository.FindById((int)contactDTO.EquityHolderId, companyId, DateTime.Now);
+                    if (eqh == null)
+                    {
+                        yield return "Participant not found.";
+                    }
+                    yield break;
+                }
+
+                // Logical else
+                if (string.IsNullOrWhiteSpace(contactDTO.Email))
+                {
+                    yield return "Email is required.";
+                }
+
+                if (string.IsNullOrWhiteSpace(contactDTO.FirstName))
+                {
+                    yield return "First name is required.";
+                }
+
+                if (string.IsNullOrWhiteSpace(contactDTO.LastName))
+                {
+                    yield return "Last name is required.";
+                }
+            }
+        }
+
         private ContactDTO CreateContactDTO(int companyId, CompanyContact companyContact)
         {
             if (companyContact.EquityHolderId.HasValue)

@@ -1,19 +1,15 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Lookup;
 using EM.DTO;
-using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.DTO.Equityholders;
-using EM.Entities.Enums;
+using EM.Entities.Results;
 using EM.Services.Helpers;
 using EM.Services.Services.Interfaces;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Linq;
 using System.Net.Http;
 using System.Web.Http;
@@ -24,7 +20,7 @@ namespace EM.Services.Controllers
     /// <summary>
     /// Handles managing company contacts
     /// </summary>
-    [RoutePrefix("companycontact")]
+    [RoutePrefix("companycontacts")]
     public class CompanyContactController : BaseController
     {
         private readonly ILookupRepository _lookupRepository;
@@ -50,7 +46,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("contacts")]
         [ResponseType(typeof(MetaData<List<ContactDTO>>))]
-        public HttpResponseMessage GetContacts(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetCompanyContacts(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             var data = new List<ContactDTO>();
             return Request.CreateResponseMessage(data, totalRecords: data.Count);
@@ -59,8 +55,15 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("contacts")]
         [ResponseType(typeof(MetaData<ContactDTO>))]
-        public HttpResponseMessage CreateContact(ContactDTO contactDTO)
+        public HttpResponseMessage CreateCompanyContact(ContactDTO contactDTO)
         {
+            List<string> errors = _contactService.ValidateContact(SessionVars.CompanyID, contactDTO);
+            if (errors.Any())
+            {
+                var errorResult = new SaveResult();
+                errorResult.Errors.AddRange(errors);
+                return Request.CreateResponse(errorResult);
+            }
             ContactDTO newContact = _contactService.CreateContact(SessionVars.CompanyID, contactDTO);
             return Request.CreateResponseMessage(newContact);
         }

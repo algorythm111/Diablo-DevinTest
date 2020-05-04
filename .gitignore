@@ -183,3 +183,4 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.contact.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/settings.company.dtos.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyContactGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyContactService.js
