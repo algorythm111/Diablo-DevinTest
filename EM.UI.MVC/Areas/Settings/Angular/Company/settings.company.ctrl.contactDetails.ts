@@ -8,8 +8,9 @@
             "validationService",
             "$window",
             "uiAlertsService",
-            ($scope, contactService, $q, $timeout, validationService, $window, uiAlertsService) =>
-                new CompanyContactDetailsController($scope, contactService, $q, $timeout, validationService, $window, uiAlertsService)
+            "$localStorage",
+            ($scope, contactService, $q, $timeout, validationService, $window, uiAlertsService, $localStorage) =>
+                new CompanyContactDetailsController($scope, contactService, $q, $timeout, validationService, $window, uiAlertsService, $localStorage)
         ]);
 
         interface ICompanyContactDetailsControllerScope extends ng.IScope {
@@ -50,7 +51,12 @@
                 private $timeout: ng.ITimeoutService,
                 private validationService: any,
                 private $window: ng.IWindowService,
-                private uiAlertsService: any) {
+                private uiAlertsService: any,
+                $localStorage: any) {
+
+                if ($localStorage.userProfileLocal.accessibleMenus.indexOf(currentContext.get()) < 0) {
+                    $window.location.href = "/em/error/unauthorized";
+                }
 
                 this.$scope.contact = this.createBlankContact();
                 this.$scope.participants = [];
