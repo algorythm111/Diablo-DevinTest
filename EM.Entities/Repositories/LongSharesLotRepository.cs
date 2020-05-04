@@ -53,7 +53,7 @@ namespace EM.Entities.Repositories
             }
 
             var result = new SaveResult();
-            decimal newLotShares = rsLotData.RsEventSharesTaxed.GetValueOrDefault() - rsLotData.RsEventSharesWithheldForTax.GetValueOrDefault();
+            decimal newLotShares = Math.Max(0, rsLotData.RsEventSharesTaxed.GetValueOrDefault() - rsLotData.RsEventSharesWithheldForTax.GetValueOrDefault());
 
             rsLotData.Lot.NUMBEROFSHARES = newLotShares;
             result.RecordsChanged += this.dbContext.SaveChanges();
