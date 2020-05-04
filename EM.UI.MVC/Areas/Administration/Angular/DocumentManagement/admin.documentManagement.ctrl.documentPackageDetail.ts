@@ -14,43 +14,70 @@
 
 
         interface IDocumentPackageDetailControllerScope extends ng.IScope {
-            acceptedTypes: any[],
+            acceptedTypes: string[],
             acceptedTypesMessage: string,
-            mergeTypes: any[],
+            mergeTypes: string[],
             mergeTypesMessage: string,
             showAcceptedTypesMessage: boolean,
             showMergeTypesMessage: boolean,
             clickAddDocumentsMessage: string,
             clickAddSignersMessage: string,
             grantAcceptanceType: boolean,
-            package: any,
+            package: IPackage,
             documentsSection: any,
             signatureWorkflowSection: any,
-            packageTypes: any,
-            signerTypes: any,
-            authTypes: any,
-            deleteDocument: (file: any) => void,
-            deleteSigner: (singer: any) => void,
+            packageTypes: any[],
+            signerTypes: any[],
+            authTypes: any[],
+            deleteDocument: (file: IDocument) => void,
+            deleteSigner: (singer: ISigner) => void,
             documentsSortableOptions: any,
             dropindex: number,
             signersSortableOptions: any,
-            onPackageTypeChanged: (packageTypeId: any) => void,
-            //On?
+            onPackageTypeChanged: (packageTypeId: number) => void,
             addSigners: () => void,
             evaluateSigningOrder: (setSigningOrder: boolean) => void,
             autoAssignSigningOrder: () => void,
             orderSigners: () => void,
             saveChanges: () => void,
             cancelChanges: () => void,
-            newSigner: any,
+            newSigner: ISigner,
             newPackageForm: ng.IFormController,
         }
+
+        interface IPackage {
+            packageName: string,
+            packageDescription: string,
+            packageTypeId: string,
+            documents: IDocument[],
+            signers: ISigner[],
+            setSigningOrder: boolean
+        }
+
+        interface IDocument {
+            name: string,
+            displayName: string,
+            fileData: any,
+            mergeType: boolean
+        }
+
+        interface ISigner {
+            name: string,
+            signerTypeId: string,
+            authTypeId: string,
+            email: string,
+            phone: string,
+            signingOrder: number,
+            isGrantPartSigner: boolean
+        }
+
+
 
         class DocumentPackageDetailController implements ng.IController {
 
             constructor(private $scope: IDocumentPackageDetailControllerScope,
                 private $state: any,
-                private docMgmtSvc: any,
+                private docMgmtSvc: IDocumentManagementService,
                 private $confirm: any,
                 private uiAlertsService: any,
                 private validationService: any,
@@ -100,10 +127,10 @@
 
                 //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
                 this.$scope.packageTypes = [
-                    { Id: "1", type: "Grant Acceptance Package" },
-                    { Id: "2", type: "Exercise Acceptance Package" },
-                    { Id: "3", type: "Document Signature Pacakge" },
-                    { Id: "4", type: "Document Distribution Package" }
+                    { Id: "1", enum: "GrantAcceptancePackage", type: "Grant Acceptance Package" },
+                    { Id: "2", enum: "ExerciseAcceptancePackage", type: "Exercise Acceptance Package" },
+                    { Id: "3", enum: "DocumentSignaturePacakge", type: "Document Signature Pacakge" },
+                    { Id: "4", enum: "DocumentDistributionPackage", type: "Document Distribution Package" }
                 ];
 
                 //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
@@ -127,7 +154,6 @@
                     handle: '.documentManagement-myHandle',
                     stop: (e, ui) => {
                         let dropindex = ui.item.sortable.dropindex;
-                        console.log(dropindex);
                         if (!this.$scope.package.setSigningOrder) {
                             this.$scope.package.setSigningOrder = true;
                             this.$scope.autoAssignSigningOrder();
@@ -204,12 +230,12 @@
 
             //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
             private addSigners() {
-                this.$scope.package.signers = [{ name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333", signingOrder: "", isGrantPartSigner: false },
-                { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.comddddddddddddddddddddddddddcxcxcssssssssssssssssssssend", phone: "1223232333", signingOrder: "", isGrantPartSigner: false },
-                { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333", signingOrder: "", isGrantPartSigner: false },
-                { name: "Bobby Green", signerTypeId: "1", authTypeId: "1", email: "bobby@test.com", phone: "1223232333", signingOrder: "", isGrantPartSigner: false }];
+                this.$scope.package.signers = [{ name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333", signingOrder: null, isGrantPartSigner: false },
+                    { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.comddddddddddddddddddddddddddcxcxcssssssssssssssssssssend", phone: "1223232333", signingOrder: null, isGrantPartSigner: false },
+                    { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333", signingOrder: null, isGrantPartSigner: false },
+                    { name: "Bobby Green", signerTypeId: "1", authTypeId: "1", email: "bobby@test.com", phone: "1223232333", signingOrder: null, isGrantPartSigner: false }];
                 if (this.$scope.grantAcceptanceType) {
-                    this.$scope.newSigner = { name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", signingOrder: "", isGrantPartSigner: true };
+                    this.$scope.newSigner = { name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", signingOrder: null, isGrantPartSigner: true, authTypeId: null, phone: null, email: null };
                     this.$scope.package.signers.unshift(this.$scope.newSigner);
                 }
 
@@ -223,7 +249,7 @@
                     this.$scope.autoAssignSigningOrder();
                 } else {
                     angular.forEach(this.$scope.package.signers, (value, key) => {
-                        value.signingOrder = "";
+                        value.signingOrder = null;
                     });
                 }
             };
@@ -248,7 +274,6 @@
                 else {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavingAlert();
-                    console.log(this.$scope.package);
                     var savePromise = this.docMgmtSvc.createPackage(0, this.$scope.package);
                     savePromise.then((result) => {
                         if (result.successful) {
@@ -273,9 +298,7 @@
                 //go back to list page
                 this.$state.go("DocumentPackages");
             }
-
         }
-
     })();
 }
 
