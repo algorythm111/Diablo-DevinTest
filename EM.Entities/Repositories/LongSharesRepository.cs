@@ -60,6 +60,7 @@ namespace EM.Entities.Repositories
         private readonly INotificationRepository _notificationRepository;
         private readonly IPartnerAPIClientFactory _partnerApiFactory;
         private readonly BlackoutPeriodElectionTranslator _blackoutElectionTranslator;
+        private readonly ILongSharesLotRepository _longSharesLotRepository;
 
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
@@ -83,7 +84,8 @@ namespace EM.Entities.Repositories
             ESPPEnumTranslator esppTrans,
             INotificationRepository notificationRepository,
             IPartnerAPIClientFactory partnerApiFactory,
-            BlackoutPeriodElectionTranslator blackoutElectionTranslator) : base(databaseContext)
+            BlackoutPeriodElectionTranslator blackoutElectionTranslator,
+            ILongSharesLotRepository longSharesLotRepository) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -103,6 +105,7 @@ namespace EM.Entities.Repositories
             _notificationRepository = notificationRepository;
             _partnerApiFactory = partnerApiFactory;
             _blackoutElectionTranslator = blackoutElectionTranslator;
+            _longSharesLotRepository = longSharesLotRepository;
         }
 
         /// <summary>
@@ -134,7 +137,7 @@ namespace EM.Entities.Repositories
         }
 
         public TransferIntoOrOutOfLotResponse TransactWithLot(int companyId, int userId, Lot bo)
-     {
+        {
             TransferIntoOrOutOfLotResponse transferIntoOrOutOfLotResponse = new TransferIntoOrOutOfLotResponse();
             List<LotOutstandingShares> lotsOutstandingShares = new List<LotOutstandingShares>();
             var resultDetails = new List<int>();

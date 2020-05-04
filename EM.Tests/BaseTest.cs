@@ -206,6 +206,7 @@ namespace EM.Tests
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
+            container.Register<ILongSharesLotRepository, LongSharesLotRepository>(Lifestyle.Scoped);
             container.Register<AwardEnumTranslator, AwardEnumTranslator>(Lifestyle.Scoped);
             container.Register<ExerciseEnumTranslator, ExerciseEnumTranslator>(Lifestyle.Scoped);
             container.Register<FeatureCodeEnumTranslator, FeatureCodeEnumTranslator>(Lifestyle.Scoped);
