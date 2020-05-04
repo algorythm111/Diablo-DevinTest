@@ -865,9 +865,9 @@
                 return deletePromise;
             }
 
-            vm.deleteProfitInterest = function(grantId) {
+            vm.deleteProfitInterest = (grantId, performanceAwardType) => {
                 var deletePromise;
-                if (vm.grant.piuVestingType === "Performance Based") {
+                if (["Multiplier", "Banking"].indexOf(performanceAwardType) >= 0) {
                     deletePromise = grantGateway.deletePpiuAward(grantId);
                 } else {
                     deletePromise = grantGateway.deletePiuAward(grantId);
@@ -1134,18 +1134,18 @@
 
 
             // delete grant function switcher
-            vm.deleteMethodCaller = function(grantee) {
+            vm.deleteMethodCaller = grantee => {
                 switch (grantee.awardType) {
                 case 'ISO':
                 case 'NQSO':
                 case 'SSAR':
                 case 'CSAR':
-                    return vm.deleteOption(grantee.id);
+                    return this.deleteOption(grantee.id);
                 case 'RSA':
                 case 'RSP':
                 case 'RSU':
                 case 'CRSU':
-                    return vm.deleteRestrictedAward(grantee.id);
+                    return this.deleteRestrictedAward(grantee.id);
                 case 'PSS':
                 case 'PSSM':
                 case 'PSSB':
@@ -1155,11 +1155,11 @@
                 case 'CPSU':
                 case 'CPSUM':
                 case 'CPSUB':
-                    return vm.deletePerformanceAward(grantee.id);
+                    return this.deletePerformanceAward(grantee.id);
                 case 'PNQ':
-                    return vm.deletePerformanceOption(grantee.id);
+                    return this.deletePerformanceOption(grantee.id);
                 case 'PIU':
-                    return vm.deleteProfitInterest(grantee.id);
+                    return this.deleteProfitInterest(grantee.id, grantee.performanceAwardType);
                 }
                 return null;
             };
