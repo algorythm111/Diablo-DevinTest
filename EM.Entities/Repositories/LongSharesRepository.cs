@@ -2324,7 +2324,7 @@ namespace EM.Entities.Repositories
                 lsEventLog.EVENTID = key.FirstOrDefault();
                 lsEventLog.EVENTDATE = DateTime.Now;
                 lsEventLog.LOTID = lot.LOTID;
-                lsEventLog.DATEACQUIRED = lot.LOTDATE.Value;
+                lsEventLog.DATEACQUIRED = lot.LOTDATE.GetValueOrDefault();
                 lsEventLog.LASTMODDATETIME = DateTime.Now;
 
                 if (lsEventLog.EVENTTYPE == _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit))
@@ -2335,18 +2335,14 @@ namespace EM.Entities.Repositories
                         var grantpaymentmethod = _awardEnumTranslator.TranslateAwardPaymentMethod(lot.BS__EMS_STOCK_OPTION_EXERCISE.GRANTPRICEPAYMENTMETHOD ?? "");
                         var isWTC = (taxpaymentmethod == TaxPaymentMethod.WithholdToCover || grantpaymentmethod == AwardPaymentMethod.WithholdToCover);
 
-                        lsEventLog.NUMBEROFSHARES = (isWTC) ? lot.NUMBEROFSHARES.Value : lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED;
-                    }
-                    else if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease))
-                    {
-                        lsEventLog.NUMBEROFSHARES = lot.EMS_RS_TAXABLE_EVENT.SHARESTAXED.Value;
+                        lsEventLog.NUMBEROFSHARES = (isWTC) ? lot.NUMBEROFSHARES.GetValueOrDefault() : lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED;
                     }
                     else
                     {
-                        lsEventLog.NUMBEROFSHARES = lot.NUMBEROFSHARES.Value;
+                        lsEventLog.NUMBEROFSHARES = lot.NUMBEROFSHARES.GetValueOrDefault();
                     }
 
-                    lsEventLog.COSTBASIS = lot.COSTBASIS.Value;
+                    lsEventLog.COSTBASIS = lot.COSTBASIS.GetValueOrDefault();
                     lsEventLog.TAXFUNDAMOUNT = GetTaxFundingAmount(lot);
                     lsEventLog.EXERCISEFUNDAMOUNT = GetExerciseFundingAmount(lot);
                     lsEventLog.PURCHASESOURCE = lsEventLog.TAXSOURCE = GetTaxSource(lot);
