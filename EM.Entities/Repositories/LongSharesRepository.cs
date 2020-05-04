@@ -3442,7 +3442,8 @@ namespace EM.Entities.Repositories
                           OptionTypeCode = ex.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
                           SecurityId = ex.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.SECURITYID,
                           GrantPaymentMethod = ex.GRANTPRICEPAYMENTMETHOD,
-                          TaxPaymentMethod = ex.TAXPAYMENTMETHOD
+                          TaxPaymentMethod = ex.TAXPAYMENTMETHOD,
+                          GrantPrice = ex.BS__EMS_OPTION_GRANT.GRANTPRICE
                       })
                 .Where(ex => exerciseIds.Contains(ex.ExerciseId))
                 .ToArray();
@@ -3503,7 +3504,7 @@ namespace EM.Entities.Repositories
                         // Update Existing Lot
                         lotId = exerciseData.Lot.LOTID.ToInt();
                         exerciseData.Lot.NUMBEROFSHARES = netshares;
-                        exerciseData.Lot.COSTBASIS = exerciseData.MarketPrice;
+                        exerciseData.Lot.COSTBASIS = exerciseData.GrantPrice;
                         exerciseData.Lot.LASTMODUSERID = exerciseData.LastModUserId;
                         exerciseData.Lot.LASTMODDATETIME = DateTime.Now;
                     }
@@ -3518,7 +3519,7 @@ namespace EM.Entities.Repositories
                             SECURITYID = exerciseData.SecurityId,
                             EXERCISEID = exerciseData.ExerciseId,
                             NUMBEROFSHARES = netshares,
-                            COSTBASIS = exerciseData.MarketPrice,
+                            COSTBASIS = exerciseData.GrantPrice,
                             ACQUISITIONSOURCE = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise),
                             STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created),
                             LASTMODUSERID = exerciseData.LastModUserId
@@ -4711,5 +4712,6 @@ namespace EM.Entities.Repositories
         public decimal? SecurityId { get; set; }
         public string GrantPaymentMethod { get; set; }
         public string TaxPaymentMethod { get; set; }
+        public decimal? GrantPrice { get; set; }
     }
 }
