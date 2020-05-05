@@ -8,8 +8,9 @@
             "uiAlertsService",
             "validationService",
             "$filter",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter) =>
-                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter)
+            "$uibModal",
+                ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal) =>
+            new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal)
         ]);
 
 
@@ -81,7 +82,8 @@
                 private $confirm: any,
                 private uiAlertsService: any,
                 private validationService: any,
-                private $filter: any) {
+                private $filter: any,
+                private $uibModal: any) {
 
                 uiAlertsService.clearAlerts();
 
@@ -226,6 +228,15 @@
                 else {
                     this.$scope.grantAcceptanceType = false;
                 }
+            }
+
+            private addSignerModal() {
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.modal.addSigners.html',
+                    controller: 'adminDocMgmtAddSignersController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit'
+                });
             }
 
             //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
