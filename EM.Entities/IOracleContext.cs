@@ -33,6 +33,7 @@ using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
 using EM.Entities.Audits;
+using EM.Entities.CompanyContacts;
 
 namespace EM.Entities
 {
@@ -474,6 +475,10 @@ namespace EM.Entities
         DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
         DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
         DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
+
+        // Company Contact related properties
+        DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
+        DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
 
         // brought over from IdentityDbContext
         int SaveChanges();

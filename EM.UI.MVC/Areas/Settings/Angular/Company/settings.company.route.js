@@ -1,9 +1,9 @@
-﻿(function() {
+﻿(function () {
     'use strict';
 
     angular
-   .module('settings.company')
-   .config(routeConfig);
+        .module('settings.company')
+        .config(routeConfig);
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     function routeConfig($stateProvider, $urlRouterProvider) {
@@ -42,13 +42,25 @@
                         currentContext.set('SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL');
                     }
                 })
-            .state('ContactList',
+            .state('Contacts',
+                {
+                    url: '/Contacts',
+                    templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.contacts.html',
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.COMPANY.CONTACTS');
+                    }
+                })
+            .state('Contacts.ContactList',
                 {
                     url: '/ContactList',
-                    templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.contactlist.html',
-                    controller: 'settingsCompanyContactsController as ctrl',
+                    views: {
+                        "comapanyContactsView@Contacts": {
+                            templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.contactlist.html',
+                            controller: 'settingsCompanyContactsController as ctrl'
+                        }
+                    },
                     onEnter: function () {
-                        currentContext.set('SETTINGS.COMPANY.CONTACTLIST');
+                        currentContext.set('SETTINGS.COMPANY.CONTACTS.CONTACTLIST');
                     }
                 })
             .state('ESPPGeneral', {
@@ -58,7 +70,7 @@
                 onEnter: function () {
                     currentContext.set('SETTINGS.COMPANY.ESPPGENERAL');
                 }
-            });        
+            });
     }
 
 })();
