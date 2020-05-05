@@ -38,6 +38,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Dictionary<int, string> GetAvailableGrantPackageCodes(int companyId, string type = "LTIP");
         Dictionary<int, string> GetAvailableExercisePackageCodes(int companyId);
         Dictionary<int, string> GetAvailablePlans(int companyId);
-           
+
+        void TestPackageLink(); 
     }
 }

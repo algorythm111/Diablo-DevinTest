@@ -249,5 +249,13 @@ namespace EM.Tests.RepositoryTests
         }
         #endregion
 
+        //[Fact(Skip = "DevTest")]
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void TestPackageLink()
+        {
+            DocumentRepository.TestPackageLink();
+        }
+
     }
 }

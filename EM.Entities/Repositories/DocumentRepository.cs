@@ -751,5 +751,10 @@ namespace EM.Entities.Repositories
             return options;
         }
         #endregion
+
+        public void TestPackageLink()
+        {
+            var a = context.DOCUMENT_PACKAGE_LINKS.FirstOrDefault(); 
+        }
     }
 }
