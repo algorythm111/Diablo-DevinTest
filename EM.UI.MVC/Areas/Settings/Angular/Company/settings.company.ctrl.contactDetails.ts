@@ -54,7 +54,7 @@
                 private uiAlertsService: any,
                 $localStorage: any) {
 
-                if ($localStorage.userProfileLocal.accessibleMenus.indexOf(currentContext.get()) < 0) {
+                if ($localStorage.userProfileLocal.accessibleMenus.indexOf("SETTINGS.COMPANY.CONTACTS.DETAILS") < 0) {
                     $window.location.href = "/em/error/unauthorized";
                 }
 
@@ -171,7 +171,6 @@
                 this.$scope.isopen = false;
                 this.$scope.loading = true;
                 this.$scope.contact.participant = part;
-                // TODO: Set participant title
 
                 let company = this.contactService.getCompany(part.companyId)
                     .then((results => this.$scope.contact.company = results.companyName));
@@ -183,6 +182,7 @@
                         if (results.residentialAddress !== null) {
                             this.$scope.contact.phone = results.residentialAddress.phone;
                         }
+                        this.$scope.contact.title = this.$scope.titles.find(t => t.value == results.equityHolderCompanyInfo.title);
                     });
 
                 this.$q.all([company, equityHolderInfo])
