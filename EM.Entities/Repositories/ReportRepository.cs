@@ -4999,7 +4999,7 @@ namespace EM.Entities.Repositories
                 {
                     batchParam.PARAMVALUE = (!string.IsNullOrEmpty(param.ParamValue)) ? param.ParamValue : param.ParamId?.ToString() ?? "";
                 }
-                else if (new[] { "NoActivityAwds", "RetElgbAwards", "StockOptions", "EmpNameVisible", "ForecastExpwoForfRate", "ShowTrancheValues" }.Contains(param.ParamCode))
+                else if (new[] { "NoActivityAwds", "RetElgbAwards", "StockOptions", "EmpNameVisible", "ForecastExpwoForfRate", "ShowTrancheValues", "IsHideFormulasInExcel" }.Contains(param.ParamCode))
                 {
                     if (param.ParamValue == "")
                     {
