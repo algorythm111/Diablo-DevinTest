@@ -4131,16 +4131,6 @@ namespace EM.Entities.Repositories
                 entity.VESTINGTEMPLATEID = model.VestingTemplateId;
                 //entity.WITHHOLDSHARESFORTAXESFLAG = null; // not set in VB code for award creation
 
-                if(model is IProfitInterest piuModel)
-                {
-                    //piu distribution method will be saved later along with award processing defaults
-                    entity.GRANTPRICE = piuModel.GrantPrice;
-                    entity.PIUVESTINGTYPE = planTranslator.TranslatePiuVestingType(piuModel.PiuVestingType);
-                    //entity.PIUDISTRIBUTIONMETHOD = planTranslator.TranslatePiuDistributionMethod(piuModel.PiuDistributionMethod);
-                    entity.PIUREQ100PCTVESTING = piuModel.PiuReq100PctVesting ? "Y" : "N";
-                }
-
-
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel  && model.AwardType.IsPerformance(true))
@@ -4230,6 +4220,12 @@ namespace EM.Entities.Repositories
                 //clean up award processing defaults if the distribution method has changed
                 if(model is IProfitInterest piuModelDistributionMethod)
                 {
+
+                    //piu distribution method will be saved later along with award processing defaults
+                    entity.GRANTPRICE = piuModelDistributionMethod.GrantPrice;
+                    entity.PIUVESTINGTYPE = planTranslator.TranslatePiuVestingType(piuModelDistributionMethod.PiuVestingType);
+                    entity.PIUREQ100PCTVESTING = piuModelDistributionMethod.PiuReq100PctVesting ? "Y" : "N";
+
                     var distributionMethod =
                         planTranslator.TranslatePiuDistributionMethod(piuModelDistributionMethod.PiuDistributionMethod);
 
@@ -4245,6 +4241,11 @@ namespace EM.Entities.Repositories
                         var oldAwardProcessingDefaultsCount = model.AwardProcessingDefaults.Count;
                         model.AwardProcessingDefaults.RemoveRange(0, oldAwardProcessingDefaultsCount);
 
+                        entity.PIUDISTRIBUTIONMETHOD = distributionMethod;
+                    }
+
+                    if (createNew)
+                    {
                         entity.PIUDISTRIBUTIONMETHOD = distributionMethod;
                     }
 
