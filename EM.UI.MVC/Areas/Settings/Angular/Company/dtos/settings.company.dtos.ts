@@ -44,10 +44,6 @@
         companyName: string
     }
 
-    export interface IResponse<T> {
-        data: T;
-    }
-
     export interface IEquityHolderCompanyInfo {
         title: string;
     }
