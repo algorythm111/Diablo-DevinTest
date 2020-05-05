@@ -63,7 +63,14 @@ namespace EM.Services.Services
                 });
             }
 
-            return this.CreateContactDTO(companyId, newContact);
+            return this.CreateContactDTO(newContact);
+        }
+
+        public (List<ContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, List<string> sorts)
+        {
+            int count = _companyContactRepository.GetContactsCount(companyID, filters);
+            List<CompanyContact> contacts = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sorts);
+            return (contacts.Select(this.CreateContactDTO).ToList(), count);
         }
 
         public List<string> ValidateContact(int companyId, ContactDTO contactDTO)
@@ -100,11 +107,11 @@ namespace EM.Services.Services
             }
         }
 
-        private ContactDTO CreateContactDTO(int companyId, CompanyContact companyContact)
+        private ContactDTO CreateContactDTO(CompanyContact companyContact)
         {
             if (companyContact.EquityHolderId.HasValue)
             {
-                EquityHolder equityHolder = _equityHolderRepository.FindById((int)companyContact.EquityHolderId.Value, companyId, DateTime.Now);
+                EquityHolder equityHolder = _equityHolderRepository.FindById((int)companyContact.EquityHolderId.Value, companyContact.CompanyId, DateTime.Now);
                 return new ContactDTO()
                 {
                     Active = companyContact.IsActive,

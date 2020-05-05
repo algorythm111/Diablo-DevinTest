@@ -25,18 +25,18 @@ namespace EM.Services.Controllers
     {
         private readonly ILookupRepository _lookupRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
-        private readonly ICompanyContactService _contactService;
+        private readonly ICompanyContactService _companyContactService;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
         public CompanyContactController(ILookupRepository lookupRepository,
             IEquityHolderRepository equityHolderRepository,
-            ICompanyContactService contactService)
+            ICompanyContactService companyContactService)
         {
             _lookupRepository = lookupRepository;
             _equityHolderRepository = equityHolderRepository;
-            _contactService = contactService;
+            _companyContactService = companyContactService;
         }
 
         /// <summary>
@@ -48,8 +48,11 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<ContactDTO>>))]
         public HttpResponseMessage GetCompanyContacts(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
-            var data = new List<ContactDTO>();
-            return Request.CreateResponseMessage(data, totalRecords: data.Count);
+            Dictionary<string, List<string>> filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
+            List<string> sortList = JsonConvert.DeserializeObject<List<string>>(sort);
+            (List<ContactDTO> pageData, int filterCount) = _companyContactService.GetContacts(SessionVars.CompanyID, pageSize, page, filterDict, sortList);
+
+            return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
         }
 
         [HttpPost]
@@ -57,14 +60,14 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<ContactDTO>))]
         public HttpResponseMessage CreateCompanyContact(ContactDTO contactDTO)
         {
-            List<string> errors = _contactService.ValidateContact(SessionVars.CompanyID, contactDTO);
+            List<string> errors = _companyContactService.ValidateContact(SessionVars.CompanyID, contactDTO);
             if (errors.Any())
             {
                 var errorResult = new SaveResult();
                 errorResult.Errors.AddRange(errors);
                 return Request.CreateResponse(errorResult);
             }
-            ContactDTO newContact = _contactService.CreateContact(SessionVars.CompanyID, contactDTO);
+            ContactDTO newContact = _companyContactService.CreateContact(SessionVars.CompanyID, contactDTO);
             return Request.CreateResponseMessage(newContact);
         }
 
