@@ -4025,6 +4025,8 @@ namespace EM.Entities.Repositories
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
                     entity.PAYTAXESWITHPROCEEDS = "N"; // default. updated elsewhere
                     entity.PARTICIPATEINEARNINGS = planOverride != null ? planOverride.PARTICIPATEINEARNINGS : "N";
+                    entity.PIUVESTINGTYPE = "U"; //default in DB. updated elsewhere in the funciton
+                    entity.PIUREQ100PCTVESTING = "N"; //default in DB. updated elsewhere in the funciton
                     context.EMS_RS_AWARDS.Add(entity);
                 }
                 else
