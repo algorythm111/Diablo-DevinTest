@@ -159,17 +159,11 @@
             }
 
 
-            getDistributionAccountingTypeOptions(distributionType: ("Cash" | "Stock")): PiuDistributionAccountingType[] {
-                if (distributionType === "Cash") {
-                    return [
-                        PiuDistributionAccountingType.BlackScholesModel,
-                        PiuDistributionAccountingType.IntrinsicValueMethod
-                    ];
-                }
-
-                if (distributionType === "Stock") {
-                    return [PiuDistributionAccountingType.BlackScholesModel];
-                }
+            getDistributionAccountingTypeOptions(): PiuDistributionAccountingType[] {
+                return [
+                    PiuDistributionAccountingType.BlackScholesModel,
+                    PiuDistributionAccountingType.IntrinsicValueMethod
+                ];
             }
 
 
