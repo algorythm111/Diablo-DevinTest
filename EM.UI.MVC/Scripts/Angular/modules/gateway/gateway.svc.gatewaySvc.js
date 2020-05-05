@@ -89,14 +89,12 @@
 			var formData = new FormData();
 			formData.append("model", angular.toJson(data));
 			angular.forEach(data, function (value, key) {
-				if (key === "signingDocuments" || key === "supplementalDocuments" || key === "miscDocuments" ) {
+				if (key === "documents") {
 					angular.forEach(value, function (file, index) {
 						formData.append(key + '_' + index, file.fileData)
 					});
                 }
-
 			});
-
 			return formData;
 		};
 

@@ -14,6 +14,7 @@ using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Orders;
+using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
@@ -58,6 +59,7 @@ namespace EM.Entities.Repositories
         private readonly IAwardRepository _awardRepo;
         private readonly INotificationRepository _notificationRepository;
         private readonly IPartnerAPIClientFactory _partnerApiFactory;
+        private readonly BlackoutPeriodElectionTranslator _blackoutElectionTranslator;
 
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
@@ -80,7 +82,8 @@ namespace EM.Entities.Repositories
             IESPPDispositionsRepository esppDDRepo, IAwardRepository awardRepo,
             ESPPEnumTranslator esppTrans,
             INotificationRepository notificationRepository,
-            IPartnerAPIClientFactory partnerApiFactory) : base(databaseContext)
+            IPartnerAPIClientFactory partnerApiFactory,
+            BlackoutPeriodElectionTranslator blackoutElectionTranslator) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -99,6 +102,7 @@ namespace EM.Entities.Repositories
             _esppEnumTranslator = esppTrans;
             _notificationRepository = notificationRepository;
             _partnerApiFactory = partnerApiFactory;
+            _blackoutElectionTranslator = blackoutElectionTranslator;
         }
 
         /// <summary>
@@ -949,7 +953,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                return this.GetLongSharesRaw(companyId, roleId, null, null);
+                return this.GetLongSharesRaw(companyId, roleId, null, null, false);
             }
             catch (Exception ex)
             {
@@ -966,7 +970,7 @@ namespace EM.Entities.Repositories
                     Log.Warn($"{nameof(GetLongSharesForEquityHolder)} LS feature disabled for eqid {equityHolderId}");
                     return new List<LongSharesLot>();
                 }
-                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, DefaultParticipantLotStatusFilter);
+                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, DefaultParticipantLotStatusFilter, true);
                 RecalculateAvailableShares(lots);
                 return lots;
             }
@@ -992,7 +996,7 @@ namespace EM.Entities.Repositories
                 var activeStatusStr = _lsEnumTranslator.TranslateLotStatus(activeStatus);
                 var pendingStatusStr = _lsEnumTranslator.TranslateLotStatus(pendingStatus);
                 var statusFilter = new[] { activeStatus, pendingStatus };
-                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, statusFilter);
+                List<LongSharesLot> lots = this.GetLongSharesRaw(companyId, roleId, equityHolderId, statusFilter, true);
                 RecalculateAvailableShares(lots);
                 lots = lots
                     .Where(lot =>
@@ -2274,7 +2278,7 @@ namespace EM.Entities.Repositories
 
         private List<Holding> QueryHoldings(int companyId, int equityHolderId, int roleId)
         {
-            var longShares = this.GetLongSharesRaw(companyId, roleId, equityHolderId, null);
+            var longShares = this.GetLongSharesRaw(companyId, roleId, equityHolderId, null, false);
 
             var lots = new List<Holding>();
             foreach (var ls in longShares)
@@ -2609,8 +2613,9 @@ namespace EM.Entities.Repositories
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
         public virtual List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
-            IEnumerable<LotStatus> statusEqualsFilter)
+            IEnumerable<LotStatus> statusEqualsFilter, bool checkForBlackouts)
         {
+            string blackoutLsTrxType = _blackoutElectionTranslator.TranslateTransactionType(BlackoutTransactionType.LongShares);
             var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
                 .Select(x => new LongSharesLot
                 {
@@ -2632,6 +2637,10 @@ namespace EM.Entities.Repositories
                     grantNumber = x.GrantNumber,
                     awardNumber = x.AwardNumber,
                     transactions = x.Transactions,
+                    lotSalesInBlackout = checkForBlackouts ?
+                        OracleFunctions.F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD(
+                            x.Lot.EQUITYHOLDERID ?? 0, x.Lot.SECURITYID ?? 0, "s", DateTime.Now, null, blackoutLsTrxType, null, null).ToLower() == "y" :
+                            (bool?)null,
 
                     // calculated in memory
                     availableshares = 0,
@@ -3683,7 +3692,7 @@ namespace EM.Entities.Repositories
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
 
-            var eqHolderLots = this.GetLongSharesRaw(companyId, 2, equityHolderId, new[] { LotStatus.Active })
+            var eqHolderLots = this.GetLongSharesRaw(companyId, 2, equityHolderId, new[] { LotStatus.Active }, true)
                 .ToList();
             this.RecalculateAvailableShares(eqHolderLots);
             var lotSales = dto.lotShareSales
@@ -3695,8 +3704,10 @@ namespace EM.Entities.Repositories
                     {
                         LotId = req.lotId,
                         SharesToSell = req.numOfShares,
-                        // requested lot belongs to equity holder AND requested shares within available limit
-                        IsValidLotRequest = ls != null && ls.Select(l => l.availableshares).FirstOrDefault() >= req.numOfShares,
+                        // requested lot belongs to equity holder, lot is not in blackout, AND requested shares within available limit
+                        IsValidLotRequest = ls != null &&
+                            ls.Select(l => !l.lotSalesInBlackout.GetValueOrDefault()).FirstOrDefault() &&
+                            ls.Select(l => l.availableshares).FirstOrDefault() >= req.numOfShares,
                         RequestedShares = req.numOfShares,
                         Lot = ls.FirstOrDefault()
                     })

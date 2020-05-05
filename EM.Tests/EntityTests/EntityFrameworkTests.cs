@@ -117,5 +117,25 @@ namespace EM.Tests.EntityTests
                 Assert.Equal(planIds.Length, fmvs.Count);
             }
         }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void EqHolderLongSharesBlackout()
+        {
+            decimal securityId = 20193;
+            decimal eqHolderId = 3137691;
+            string lsBlackoutTransactionType = new BlackoutPeriodElectionTranslator().TranslateTransactionType(BlackoutTransactionType.LongShares);
+            using (var context = new OracleContext())
+            {
+                var isInBlackout = context.EMS_EQUITYHOLDERS
+                    .AsNoTracking()
+                    .Where(e => e.EQUITYHOLDERID == eqHolderId)
+                    .Select(e => OracleFunctions.F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD(e.EQUITYHOLDERID, securityId, "s",
+                        DateTime.Now, null, lsBlackoutTransactionType, null, null).ToLower() == "y")
+                    .FirstOrDefault();
+
+                Assert.True(isInBlackout);
+            }
+        }
     }
 }
