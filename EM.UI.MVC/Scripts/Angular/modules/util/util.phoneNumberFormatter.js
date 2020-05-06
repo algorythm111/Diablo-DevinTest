@@ -1,6 +1,6 @@
-﻿// TODO(DocMgmt): Figure out right place to put this util - can this be used? Are all phone numbers US format?
+﻿//  For US format only.
 (function () {
-angular.module('admin.documentManagement').filter('telephone', function () {
+    angular.module('util').filter('telephone', function () {
     return function (tel) {
         if (!tel) { return ''; }
 
