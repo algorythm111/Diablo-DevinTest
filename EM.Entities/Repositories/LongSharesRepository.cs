@@ -60,6 +60,7 @@ namespace EM.Entities.Repositories
         private readonly INotificationRepository _notificationRepository;
         private readonly IPartnerAPIClientFactory _partnerApiFactory;
         private readonly BlackoutPeriodElectionTranslator _blackoutElectionTranslator;
+        private readonly ILongSharesLotRepository _longSharesLotRepository;
 
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
@@ -83,7 +84,8 @@ namespace EM.Entities.Repositories
             ESPPEnumTranslator esppTrans,
             INotificationRepository notificationRepository,
             IPartnerAPIClientFactory partnerApiFactory,
-            BlackoutPeriodElectionTranslator blackoutElectionTranslator) : base(databaseContext)
+            BlackoutPeriodElectionTranslator blackoutElectionTranslator,
+            ILongSharesLotRepository longSharesLotRepository) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -103,6 +105,7 @@ namespace EM.Entities.Repositories
             _notificationRepository = notificationRepository;
             _partnerApiFactory = partnerApiFactory;
             _blackoutElectionTranslator = blackoutElectionTranslator;
+            _longSharesLotRepository = longSharesLotRepository;
         }
 
         /// <summary>
@@ -134,7 +137,7 @@ namespace EM.Entities.Repositories
         }
 
         public TransferIntoOrOutOfLotResponse TransactWithLot(int companyId, int userId, Lot bo)
-     {
+        {
             TransferIntoOrOutOfLotResponse transferIntoOrOutOfLotResponse = new TransferIntoOrOutOfLotResponse();
             List<LotOutstandingShares> lotsOutstandingShares = new List<LotOutstandingShares>();
             var resultDetails = new List<int>();
@@ -2322,7 +2325,7 @@ namespace EM.Entities.Repositories
                 lsEventLog.EVENTID = key.FirstOrDefault();
                 lsEventLog.EVENTDATE = DateTime.Now;
                 lsEventLog.LOTID = lot.LOTID;
-                lsEventLog.DATEACQUIRED = lot.LOTDATE.Value;
+                lsEventLog.DATEACQUIRED = lot.LOTDATE.GetValueOrDefault();
                 lsEventLog.LASTMODDATETIME = DateTime.Now;
 
                 if (lsEventLog.EVENTTYPE == _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit))
@@ -2333,18 +2336,14 @@ namespace EM.Entities.Repositories
                         var grantpaymentmethod = _awardEnumTranslator.TranslateAwardPaymentMethod(lot.BS__EMS_STOCK_OPTION_EXERCISE.GRANTPRICEPAYMENTMETHOD ?? "");
                         var isWTC = (taxpaymentmethod == TaxPaymentMethod.WithholdToCover || grantpaymentmethod == AwardPaymentMethod.WithholdToCover);
 
-                        lsEventLog.NUMBEROFSHARES = (isWTC) ? lot.NUMBEROFSHARES.Value : lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED;
-                    }
-                    else if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease))
-                    {
-                        lsEventLog.NUMBEROFSHARES = lot.EMS_RS_TAXABLE_EVENT.SHARESTAXED.Value;
+                        lsEventLog.NUMBEROFSHARES = (isWTC) ? lot.NUMBEROFSHARES.GetValueOrDefault() : lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED;
                     }
                     else
                     {
-                        lsEventLog.NUMBEROFSHARES = lot.NUMBEROFSHARES.Value;
+                        lsEventLog.NUMBEROFSHARES = lot.NUMBEROFSHARES.GetValueOrDefault();
                     }
 
-                    lsEventLog.COSTBASIS = lot.COSTBASIS.Value;
+                    lsEventLog.COSTBASIS = lot.COSTBASIS.GetValueOrDefault();
                     lsEventLog.TAXFUNDAMOUNT = GetTaxFundingAmount(lot);
                     lsEventLog.EXERCISEFUNDAMOUNT = GetExerciseFundingAmount(lot);
                     lsEventLog.PURCHASESOURCE = lsEventLog.TAXSOURCE = GetTaxSource(lot);
