@@ -14,16 +14,6 @@
             </div>
         </div>
     </div>
-    <list-page name="Add Signer"
-               datapager="participantDataPager"
-               actionlist="participantActionList"
-               columndefs="participantColumnDefs"
-               datatransformer="dataTransformer"
-               preventrowclick="true"
-               selectedrows="participantSelectedRows"
-               spinnerstatus="isLoadingGrid"
-               enableserverfiltering="true"
-               callingDataPager="setCallingDataPagerFn(theDirFn)">
-    </list-page>
+    <particpant-selector-list selected-rows="participantSelectedRows"  on-rows-selection="addSelectedEquityholders(participantSelectedRows)"></particpant-selector-list>
 
 </div>
