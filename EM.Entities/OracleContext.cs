@@ -68,6 +68,8 @@ using System.Data.Entity;
 using System.Diagnostics;
 using EM.Entities.Audits;
 using EM.Entities.Audits.Configurations;
+using EM.Entities.CompanyContacts;
+using EM.Entities.CompanyContacts.Configurations;
 
 namespace EM.Entities
 {
@@ -687,6 +689,10 @@ namespace EM.Entities
         public DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
         public DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
 
+        // Company Contact 2
+        public DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
+        public DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -1274,6 +1280,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new AH_AUDIT_TYPE_Configuration());
             modelBuilder.Configurations.Add(new AH_AUDIT_TYPE_NODE_Configuration());
             modelBuilder.Configurations.Add(new AH_AUDIT_JOIN_INFO_Configuration());
+
+            // Company Contact 2
+            modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());
+            modelBuilder.Configurations.Add(new COMPANY_CONTACT_DISTGROUP_Configuration());
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Brokers;
+using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
@@ -663,6 +664,7 @@ namespace EM.Entities.Companies
         public virtual ICollection<EMS_SSO_PROVIDER> EMS_SSO_PROVIDER1 { get; set; }
 
         public virtual ESPP_NOTIFICATION_PREFERENCE ESPP_NOTIFICATION_PREFERENCE { get; set; }
+        public virtual ICollection<COMPANY_CONTACT> COMPANY_CONTACTS { get; set; }
 
     }
 }

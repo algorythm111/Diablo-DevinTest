@@ -12,5 +12,11 @@ namespace EM.UI.MVC.Areas.Settings.Controllers
         {
             return View();
         }
+
+        [Route("CompanyContactDetails")]
+        public ActionResult CompanyContactDetail()
+        {
+            return View("CompanyContactDetails");
+        }
     }
 }

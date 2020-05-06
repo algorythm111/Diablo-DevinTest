@@ -87,6 +87,20 @@ namespace EM.Entities.Results
             }
             //ReportSupport.PageVars.Add("reporttype", _report.Type.ToString());
 
+            filterGraph.Filters.Add(new ReportFilter
+            {
+                FilterCode = "IsHideFormulasInExcel",
+                FilterType = FilterType.Checkbox,
+                ReportFilterItems = new List<ReportFilterItem>
+                {
+                    new ReportFilterItem
+                    {
+                        Value = filterGraph.IsHideFormulasInExcel.ToString().ToLower(),
+                        IsSelected = true
+                    }
+                }
+
+            });
             //Add Default report date range
             if (!filterGraph.Filters.Any(x => x.FilterCode == "ReportDateRange"))
             {
@@ -231,6 +245,11 @@ namespace EM.Entities.Results
                         case FilterType.RadioList:
                         case FilterType.SearchAndAdd:
                         case FilterType.Checkbox:
+                            foreach (var item in filterItems.Where(o => o.IsSelected))
+                            {
+                                ReportParameters.Add(new ReportParameter(filter.FilterCode, item.Value, paramName: filter.FilterName));
+                            }
+                            break;
                         case FilterType.CheckboxDropDown:
                             foreach (var item in filterItems)
                             {
