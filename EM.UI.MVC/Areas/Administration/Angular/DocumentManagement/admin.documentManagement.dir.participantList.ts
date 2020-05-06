@@ -5,7 +5,7 @@
                 restrict: "E",
                 scope: {
                    selectedRows : "=",
-                   onRowsSelection: "&"
+                   onAddSelected: "&"
                 },
                 templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.dir.participantList.html",
                 controller: [
@@ -24,7 +24,7 @@
             participantColumnDefs: any;
             dataTransformer: any;
             addSelectedEquityholders: () => void,
-            onRowsSelection: (rows: any) => void,
+            onAddSelected: () => void,
             selectedRows: [];
         }
 
@@ -76,7 +76,7 @@
 
             private addSelectedEquityholders() {
                 console.log("directive scope selected rows: ",this.$scope.selectedRows);
-                this.$scope.onRowsSelection(this.$scope.selectedRows);
+                this.$scope.onAddSelected();
             };
 
             // transforms the list page data after it has been received by the list page directive
