@@ -1294,6 +1294,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_DOCUMENT_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_LINK_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RECIPIENT_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageGrant_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageEquityHolder_Configuration());
         }
     }
 }

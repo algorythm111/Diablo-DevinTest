@@ -15,6 +15,8 @@ using EM.Entities.Companies;
 using EM.BusinessLogic.DomainServices;
 using Oracle.ManagedDataAccess.Client;
 using System.Data;
+using EM.Entities.Documents.Enums;
+using EM.Entities.Documents;
 
 namespace EM.Entities.Repositories
 {
@@ -754,7 +756,9 @@ namespace EM.Entities.Repositories
 
         public void TestPackageLink()
         {
-            var a = context.DOCUMENT_PACKAGE_LINKS.FirstOrDefault(); 
+            var a = context.DOCUMENT_PACKAGE_LINKS.OrderBy(x => x.DOCUMENTPACKAGELINKID).FirstOrDefault();
+
+            var b = context.DOCUMENT_PACKAGES.Where(x => x.DOCUMENTPACKAGETYPEID == DocumentPackageType.Signature).Select(x => x.DOCUMENT_PACKAGE_LINKS.OfType<DocumentPackageEquityHolder>()).ToList();
         }
     }
 }

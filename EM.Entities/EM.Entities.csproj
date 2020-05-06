@@ -299,6 +299,8 @@
     <Compile Include="DataAccess\LongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\NotificationDal.cs" />
     <Compile Include="DataAccess\NotificationQualifierDal.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageEquityHolder_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageGrant_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_RECIPIENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_LINK_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_PACKAGE_DOCUMENT_Configuration.cs" />
@@ -306,6 +308,8 @@
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_RECIPIENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_DOCUMENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_Configuration.cs" />
+    <Compile Include="Documents\DocumentPackageEquityHolder.cs" />
+    <Compile Include="Documents\DocumentPackageGrant.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_DOCUMENT.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RECIPIENT.cs" />

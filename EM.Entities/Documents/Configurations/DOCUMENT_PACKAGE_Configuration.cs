@@ -17,7 +17,7 @@ namespace EM.Entities.Documents.Configurations
             Property(e => e.EXERCISEPACKAGECODEID).HasPrecision(38, 0);
             Property(e => e.GRANTPACKAGECODEID).HasPrecision(38, 0);
             Property(e => e.LASTMODUSERID).HasPrecision(38, 0);
-            Property(e => e.NAME).IsRequired().IsUnicode(false).HasMaxLength(32);
+            Property(e => e.NAME).IsRequired().IsUnicode(false).HasMaxLength(100);
         }
     }
 }
