@@ -15,7 +15,7 @@
     width: 100%;
     background-color: #FFF;
     color: #555555;
-    font-weight:normal;
+    font-weight: normal;
     height: 40px;
     padding-left: 15px;
     padding-top: 10px;
@@ -81,4 +81,8 @@
 
 .ui-grid-filter-container .multiselect > .btn-group-adjusted > button {
     padding-left: 8px;
+}
+
+.multiselect .full-width {
+    width: 100%;
 }

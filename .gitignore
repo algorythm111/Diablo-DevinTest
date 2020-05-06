@@ -175,6 +175,15 @@ EM.Services/EM.Services.XML
 
 # Help Files
 /EM.UI.MVC/help*
+/EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CompanyContactDto.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CreateCompanyContactDto.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.contactService.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.contactGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.contactDetails.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.contact.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/dtos/settings.company.dtos.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyContactGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyContactService.js
 
 # Document Management stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/*admin.documentManagement*.js
