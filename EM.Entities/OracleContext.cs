@@ -70,6 +70,8 @@ using System.Configuration;
 using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
+using EM.Entities.CompanyContacts;
+using EM.Entities.CompanyContacts.Configurations;
 
 namespace EM.Entities
 {
@@ -698,6 +700,10 @@ namespace EM.Entities
         public DbSet<DOCUMENT_PACKAGE_LINK> DOCUMENT_PACKAGE_LINKS { get; set; }
         public DbSet<DOCUMENT_PACKAGE_RECIPIENT> DOCUMENT_PACKAGE_RECIPIENTS { get; set; }
 
+        // Company Contact 2
+        public DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
+        public DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -1296,6 +1302,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RECIPIENT_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageGrant_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageEquityHolder_Configuration());
+
+            // Company Contact 2
+            modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());
+            modelBuilder.Configurations.Add(new COMPANY_CONTACT_DISTGROUP_Configuration());
         }
     }
 }

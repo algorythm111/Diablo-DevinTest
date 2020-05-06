@@ -34,6 +34,7 @@ using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
+using EM.Entities.CompanyContacts;
 
 namespace EM.Entities
 {
@@ -485,6 +486,10 @@ namespace EM.Entities
         DbSet<DOCUMENT_PACKAGE_LINK> DOCUMENT_PACKAGE_LINKS { get; set; }
         DbSet<DOCUMENT_PACKAGE_RECIPIENT> DOCUMENT_PACKAGE_RECIPIENTS { get; set; }
 
+
+        // Company Contact related properties
+        DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
+        DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
 
         // brought over from IdentityDbContext
         int SaveChanges();
