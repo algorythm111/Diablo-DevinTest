@@ -1,6 +1,10 @@
 ﻿namespace settings.company {
     // DEVNOTE: This is not a good pattern at this time. Will review on a larger scope for better sharing of interfaces
     export interface ICompanyContactDto {
+        /// Must be explicitly populated
+        distributionGroups?: ILookupValueDto[];
+        /// Must be explicitly populated
+        jobTitle?: ILookupValueDto;
         id: number;
         equityHolderId: number;
         jobTitleId: number;

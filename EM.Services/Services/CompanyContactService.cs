@@ -2,6 +2,7 @@
 using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Lookup;
 using EM.DTO.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Services.Services.Interfaces;
@@ -63,14 +64,17 @@ namespace EM.Services.Services
                 });
             }
 
-            return this.CreateContactDTO(newContact);
+            List<LookupCategoryDomain> companyTitles = _lookupRepository.GetJobTitleOptions(companyId);
+
+            return this.CreateContactDTO(newContact, companyTitles);
         }
 
         public (List<ContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, List<string> sorts)
         {
             int count = _companyContactRepository.GetContactsCount(companyID, filters);
             List<CompanyContact> contacts = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sorts);
-            return (contacts.Select(this.CreateContactDTO).ToList(), count);
+            List<LookupCategoryDomain> companyTitles = _lookupRepository.GetJobTitleOptions(companyID);
+            return (contacts.Select(c => this.CreateContactDTO(c, companyTitles)).ToList(), count);
         }
 
         public List<string> ValidateContact(int companyId, ContactDTO contactDTO)
@@ -107,7 +111,7 @@ namespace EM.Services.Services
             }
         }
 
-        private ContactDTO CreateContactDTO(CompanyContact companyContact)
+        private ContactDTO CreateContactDTO(CompanyContact companyContact, List<LookupCategoryDomain> companyTitles)
         {
             if (companyContact.EquityHolderId.HasValue)
             {
@@ -121,9 +125,11 @@ namespace EM.Services.Services
                     EquityHolderId = equityHolder.Id,
                     FirstName = equityHolder.FirstName,
                     Id = companyContact.Id,
-                    // TODO: Figure out how this should be populated JobTitleId= _lookupRepository.getl equityHolder.EquityHolderCompanyInfo.Title
+                    JobTitleId = companyTitles.SelectMany(ct => ct.LookupValues).FirstOrDefault(lv => lv.Value == equityHolder.EquityHolderCompanyInfo.Title)?.Id,
                     LastName = equityHolder.LastName,
-                    Phone = equityHolder.ResidentialAddress?.Phone
+                    Phone = equityHolder.ResidentialAddress?.Phone,
+                    DisplayName = $"{equityHolder.LastName}, { equityHolder.FirstName }",
+                    LastModifiedDate = DateTime.Now // TODO: Populate from entity
                 };
             }
             else
@@ -140,7 +146,9 @@ namespace EM.Services.Services
                     FirstName = contactInfo.FirstName,
                     JobTitleId = companyContact.JobTitleId,
                     LastName = contactInfo.LastName,
-                    Phone = contactInfo.OfficePhone // TODO: Verify column
+                    Phone = contactInfo.CellPhone,
+                    DisplayName = $"{contactInfo.LastName}, {contactInfo.FirstName}",
+                    LastModifiedDate = DateTime.Now // TODO: Populate from entity
                 };
             }
         }

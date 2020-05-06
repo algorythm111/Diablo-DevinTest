@@ -4,7 +4,8 @@ namespace settings.company {
             "contactService",
             "$scope",
             "uiAlertsService",
-            (contactService, $scope, uiAlertsService) => new CompanyContactController(contactService, $scope, uiAlertsService)]);
+            "$q",
+            (contactService, $scope, uiAlertsService, $q) => new CompanyContactController(contactService, $scope, uiAlertsService, $q)]);
 
         interface IListAction {
             displayName: string;
@@ -44,12 +45,15 @@ namespace settings.company {
             serverFilters: ng.IPromise<IServerFilter[]>;
             columnDefs: IColumnDefinition[];
             message: string;
+            jobTitles: ILookupValueDto[];
+            distributionGroups: ILookupValueDto[];
         }
 
         class CompanyContactController implements ng.IController {
             constructor(private contactService: ICompanyContactService,
-                $scope: ICompanyContactControllerScope,
-                private uiAlertsService: any) {
+                private $scope: ICompanyContactControllerScope,
+                private uiAlertsService: any,
+                private $q: ng.IQService) {
 
                 $scope.dataPager = this.dataPager.bind(this);
                 $scope.onClick = this.onClick.bind(this);
@@ -69,9 +73,9 @@ namespace settings.company {
                 ];
 
                 $scope.columnDefs = [
-                    { field: "name", displayName: "Name", visible: true },
-                    { field: "participantId", displayName: "Participant Id", visible: true },
-                    { field: "title", displayName: "Title", visible: true },
+                    { field: "displayName", displayName: "Name", visible: true },
+                    { field: "equityHolderId", displayName: "Participant Id", visible: true },
+                    { field: "jobTitle", displayName: "Title", visible: true },
                     { field: "distributionGroups", displayName: "Distribution Group", visible: true, filter: { type: "select" } },
                     { field: "email", displayName: "Email", visible: true },
                     { field: "phone", displayName: "Phone", visible: true },
@@ -79,10 +83,18 @@ namespace settings.company {
                 ];
 
                 $scope.message = null;
-                $scope.serverFilters = contactService.getDistributionGroups()
+
+                this.jobTitlePromise = contactService.getJobTitles();
+                this.jobTitlePromise.then(results => this.$scope.jobTitles = results.data.lookupValues);
+
+                this.distributionGroupsPromise = contactService.getDistributionGroups();
+                this.distributionGroupsPromise.then(results => this.$scope.distributionGroups = results.data.lookupValues);
+
+                $scope.serverFilters = this.distributionGroupsPromise
                     .then(results => {
                         let distGroups = results.data.lookupValues;
                         let filterOptions = [{ id: "distributionGroups", value: distGroups }];
+                        this.$scope.distributionGroups = distGroups;
                         return filterOptions;
                     });
 
@@ -91,7 +103,14 @@ namespace settings.company {
 
             private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]) {
                 this.uiAlertsService.clearAlerts();
-                let promise = this.contactService.getContacts(pageSize, pageNum, filters, sort);
+                let promise = this.$q.all(jobTitlePromise, distributionGroupsPromise)
+
+                this.contactService.getContacts(pageSize, pageNum, filters, sort)
+                    .then(res => res.data.map(d => {
+                        d.jobTitle = this.$scope.jobTitles.filter(jt => jt.id == d.jobTitleId)[0];
+                        d.distributionGroups = this.$scope.distributionGroups.filter(dg => d.distributionGroupIds.indexOf(dg.id) >= 0);
+                        return d;
+                    }));
                 promise.catch(() => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.addNewAlert({

@@ -121,73 +121,115 @@ namespace EM.Entities.Repositories
         {
             var query = this.GetContactsQuery(companyId, filters);
 
-            throw new NotImplementedException();
+            foreach (var sort in sorts ?? new List<string>())
+            {
+                switch (sort)
+                {
+                    default:
+                        break;
+                }
+            }
+
+            return query
+                .OrderBy(e => e.Contact.ID)
+                .Skip(pageSize * (page - 1))
+                .Take(pageSize)
+                .Select(e => new CompanyContact()
+                {
+                    CompanyId = (int)e.Contact.COMPANYID,
+                    IsActive = e.IsActive == "Y",
+                    CompanyName = e.CompanyName,
+                    ContactInfoId = e.ContactInfo.CONTACTINFOID,
+                    DistributionGroupIds = e.Contact.DistributionGroups.Select(dg => dg.ID).ToList(),
+                    EquityHolderId = e.EquityHolder.EQUITYHOLDERID,
+                    Id = e.Contact.ID,
+                    JobTitleId = e.JobTitle.LOOKUPID
+                }).ToList();
         }
 
-        public int GetContactsCount(int companyID, Dictionary<string, List<string>> filters)
+        public int GetContactsCount(int companyId, Dictionary<string, List<string>> filters)
         {
-            throw new NotImplementedException();
+            var query = this.GetContactsQuery(companyId, filters);
+            return query.Count();
         }
 
-        private IQueryable<COMPANY_CONTACT> GetContactsQuery(int companyId, Dictionary<string, List<string>> filters)
+        private IQueryable<CompanyContactQueryEntity> GetContactsQuery(int companyId, Dictionary<string, List<string>> filters)
         {
-            var query = _oracleContext.COMPANY_CONTACT
-                .Where(c => c.COMPANYID == companyId)
-                 .Select(c => new
-                 {
-                     FirstName = c.EquityHolder.FIRSTNAME ?? c.ContactInfo.FIRSTNAME,
-                     LastName = c.EquityHolder.LASTNAME ?? c.ContactInfo.LASTNAME,
-                     CompanyName = c.EquityHolder.BS__EMS_COMPANY.COMPANYNAME ?? c.COMPANYNAME,
-                     JobTitle = c.EquityHolder.EMS_EQUITYHOLDER_LOOKUP_CATEG.OrderByDescending(e => e.ASOFDATE).FirstOrDefault(eqh => eqh.ASOFDATE < DateTime.Now).BS__LOOKUP_VALUE.VALUE ?? c.JobTitleLookupValue.VALUE,
-                     Email = c.EquityHolder.EMAILADDRESS ?? c.ContactInfo.EMAILADDRESS,
-                     Phone = c.EquityHolder.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault(l => l.LOCATIONTYPECODE == "R").CELLPHONE ?? c.ContactInfo.CELLPHONE,
-                     DistributionGroups = c.DistributionGroups,
-                     Active = c.ISACTIVE,
-                     Contact = c
-                 })
-            .ToList();
+            IQueryable<CompanyContactQueryEntity> contactQuery = _oracleContext.COMPANY_CONTACT
+                .Where(cc => cc.EquityHolder == null)
+                .Select(cc => new CompanyContactQueryEntity()
+                {
+                    Contact = cc,
+                    EquityHolder = null,
+                    ContactInfo = cc.ContactInfo,
 
-            throw new NotImplementedException();
+                    FirstName = cc.ContactInfo.FIRSTNAME,
+                    LastName = cc.ContactInfo.LASTNAME,
+                    CompanyName = cc.COMPANYNAME,
+                    JobTitle = cc.JobTitleLookupValue,
+                    Email = cc.ContactInfo.EMAILADDRESS,
+                    CellPhone = cc.ContactInfo.CELLPHONE,
+                    DistributionGroups = cc.DistributionGroups.Select(dg => dg.DistGroupLookupValue),
+                    IsActive = cc.ISACTIVE
 
-            //foreach (KeyValuePair<string, List<string>> filter in filters)
-            //{
-            //    switch (filter.Key)
-            //    {
-            //        case "FirstName":
-            //            query = query.Where(c => filter.Value.Any(v => c.ContactInfo.FIRSTNAME.Contains(v)) || filter.Value.Any(v => c.EquityHolder.FIRSTNAME.Contains(v)));
-            //            break;
-            //        case "LastName":
-            //            query = query.Where(c => filter.Value.Any(v => c.ContactInfo.LASTNAME.Contains(v)) || filter.Value.Any(v => c.EquityHolder.LASTNAME.Contains(v)));
-            //            break;
-            //        case "CompanyName":
-            //            query = query.Where(c => filter.Value.Any(v => c.COMPANYNAME.Contains(v)) || filter.Value.Any(v => c.EquityHolder.BS__EMS_COMPANY.COMPANYNAME.Contains(v)));
-            //            break;
-            //        case "JobTitle":
-            //            List<int> jtValues = filter.Value.Select(v => int.Parse(v)).ToList();
-            //            query = query
-            //                .GroupJoin(_oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG, cc => cc.EQUITYHOLDERID, elg => elg.EQUITYHOLDERID, (cc, elg) => new { Contact = cc, LookupValue = elg.OrderByDescending(e => e.ASOFDATE).FirstOrDefault(e => e.ASOFDATE < DateTime.Now) })
-            //                .Where(c => jtValues.Contains((int)c.Contact.JobTitleLookupValue.LOOKUPID) || jtValues.Contains((int)c.LookupValue.BS__LOOKUP_VALUE.LOOKUPID))
-            //                .Select(c => c.Contact);
-            //            break;
-            //        case "Email":
-            //            query = query.Where(c => filter.Value.Any(v => c.ContactInfo.EMAILADDRESS.Contains(v)) || filter.Value.Any(v => c.EquityHolder.EMAILADDRESS.Contains(v)));
-            //            break;
-            //        case "Phone":
-            //            query = query.Where(c => filter.Value.Any(v => c.ContactInfo.CELLPHONE.Contains(v)) ||
-            //                filter.Value.Any(v => c.EquityHolder.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault(l => l.LOCATIONTYPECODE == "R").CELLPHONE.Contains(v)));
-            //            break;
-            //        case "DistributionGroup":
-            //            List<int> dgValues = filter.Value.Select(v => int.Parse(v)).ToList();
-            //            query = query.Where(c => dgValues.Any(v => c.DistributionGroups.Any(dg => v == (int)dg.DISTGROUPLOOKUPVALUEID)));
-            //            break;
-            //        case "IsActive":
-            //            List<bool> actives = filter.Value.Select(v => bool.Parse(v)).ToList();
-            //            query = query.Where(c => actives.Contains(c.ISACTIVE == "Y"));
-            //            break;
-            //    }
-            //}
+                });
 
-            //return query;
+            // DEFER (Oracle 19c): Oracle 11 does not support 'APPLY' so have to explicitly use query syntax to
+            // structure query to be Oracle 11 friendly.
+            IQueryable<CompanyContactQueryEntity> eqhQuery = (from cc in _oracleContext.COMPANY_CONTACT
+                                                              join eqh in _oracleContext.EMS_EQUITYHOLDERS on cc.EQUITYHOLDERID equals eqh.EQUITYHOLDERID
+                                                              join lc in _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG on cc.EQUITYHOLDERID equals lc.EQUITYHOLDERID into lcGroup
+                                                              from lc in lcGroup.DefaultIfEmpty()
+                                                              join lv in _oracleContext.BS__LOOKUP_VALUES on lc.LOOKUPID equals lv.LOOKUPID into lvGroup
+                                                              from lv in lvGroup.DefaultIfEmpty()
+                                                              join l in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS on cc.EQUITYHOLDERID equals l.EQUITYHOLDERID into lGroup
+                                                              from l in lGroup.DefaultIfEmpty()
+                                                              join c in _oracleContext.BS__EMS_COMPANIES on eqh.COMPANYID equals c.COMPANYID
+                                                              where cc.COMPANYID == companyId &&
+                                                              (l.ASOFDATE == null || l.ASOFDATE == (from l2 in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS where l2.EQUITYHOLDERID == l.EQUITYHOLDERID select l2.ASOFDATE).Max()) &&
+                                                              (lc.ASOFDATE == null || lc.ASOFDATE == (from lc2 in _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG where lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID select lc2.ASOFDATE).Max())
+                                                              select new CompanyContactQueryEntity()
+                                                              {
+                                                                  Contact = cc,
+                                                                  EquityHolder = eqh,
+                                                                  ContactInfo = null,
+
+                                                                  FirstName = eqh.FIRSTNAME,
+                                                                  LastName = eqh.LASTNAME,
+                                                                  CompanyName = c.COMPANYNAME,
+                                                                  JobTitle = lv,
+                                                                  Email = eqh.EMAILADDRESS,
+                                                                  CellPhone = l.CELLPHONE,
+                                                                  DistributionGroups = cc.DistributionGroups.Select(dg => dg.DistGroupLookupValue),
+                                                                  IsActive = cc.ISACTIVE
+                                                              });
+
+            IQueryable<CompanyContactQueryEntity> query = contactQuery.Concat(eqhQuery);
+            foreach (KeyValuePair<string, List<string>> filter in filters ?? new Dictionary<string, List<string>>())
+            {
+                switch (filter.Key)
+                {
+                    default:
+                        break;
+                }
+            }
+
+            return query;
+        }
+
+        private class CompanyContactQueryEntity
+        {
+            public COMPANY_CONTACT Contact { get; set; }
+            public EMS_EQUITYHOLDER EquityHolder { get; set; }
+            public BS__EMS_CONTACT_INFO ContactInfo { get; set; }
+            public string FirstName { get; set; }
+            public string LastName { get; set; }
+            public string CompanyName { get; set; }
+            public BS__LOOKUP_VALUE JobTitle { get; set; }
+            public string Email { get; set; }
+            public string CellPhone { get; set; }
+            public IEnumerable<BS__LOOKUP_VALUE> DistributionGroups { get; set; }
+            public string IsActive { get; set; }
         }
     }
 }
