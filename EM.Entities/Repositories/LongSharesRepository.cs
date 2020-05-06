@@ -758,15 +758,16 @@ namespace EM.Entities.Repositories
             var settled = _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Settled);
 
             //Get all long shares lots with status of 'Created' for OptionExercise source only
-            IQueryable<EMS_LONG_SHARES_LOT> entities = context.EMS_LONG_SHARES_LOTS
-                .Include(l => l.BS__EMS_STOCK_OPTION_EXERCISE)
+            IList<EMS_LONG_SHARES_LOT> entities = context.EMS_LONG_SHARES_LOTS
+                .Include(l => l.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT)
                 .Where(n => n.STATUS == lotStatus
                          && n.ACQUISITIONSOURCE == lotSource
                          && !context.EMS_LONG_SHARES_EVENT_LOG
                             .Any(l =>
                                 l.LOTID == n.LOTID &&
                                 l.EVENTTYPE == lotEventType &&
-                                l.EVENTSTATUS == lotEventStatus));
+                                l.EVENTSTATUS == lotEventStatus))
+                .ToList();
 
             foreach (EMS_LONG_SHARES_LOT entity in entities)
             {
@@ -789,7 +790,7 @@ namespace EM.Entities.Repositories
 
                         // Update the lot created from exercise with the latest netshares and marketprice
                         entity.NUMBEROFSHARES = netshares;
-                        entity.COSTBASIS = entity.BS__EMS_STOCK_OPTION_EXERCISE.MARKETPRICE;
+                        entity.COSTBASIS = entity.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT.GRANTPRICE;
                         entity.LASTMODUSERID = entity.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODUSERID;
                         entity.LASTMODDATETIME = entity.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODDATETIME;
                     }
@@ -3835,7 +3836,8 @@ namespace EM.Entities.Repositories
                     x.order.FILLEDPRICE,
                     x.order.FILLEDQUANTITY,
                     x.order.EMS_FIX_ORDER.TRANSACTIONDATETIME,
-                    ORDERID = x.parentOrder == null ? x.order.ORDERID : x.parentOrder.ORDERID
+                    ORDERID = x.parentOrder == null ? x.order.ORDERID : x.parentOrder.ORDERID,
+                    x.exericise.BS__EMS_OPTION_GRANT.GRANTPRICE
                 }).ToList();
 
             if (!missingLotData.Any()) return;
@@ -3863,7 +3865,7 @@ namespace EM.Entities.Repositories
                         {
                             ACQUISITIONSOURCE = lotSource,
                             COMPANYID = datum.COMPANYID,
-                            COSTBASIS = datum.FILLEDPRICE,
+                            COSTBASIS = datum.GRANTPRICE,
                             EQUITYHOLDERID = datum.EQUITYHOLDERID,
                             EXERCISEID = datum.EXERCISEID,
                             LASTMODUSERID = datum.LASTMODUSERID,
