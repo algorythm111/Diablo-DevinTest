@@ -3,7 +3,8 @@ namespace settings.company {
         angular.module("settings.company").controller("settingsCompanyContactsController", [
             "contactService",
             "$scope",
-            (contactService, $scope) => new CompanyContactController(contactService, $scope)]);
+            "uiAlertsService",
+            (contactService, $scope, uiAlertsService) => new CompanyContactController(contactService, $scope, uiAlertsService)]);
 
         interface IListAction {
             displayName: string;
@@ -42,11 +43,13 @@ namespace settings.company {
             createContact(): void;
             serverFilters: ng.IPromise<IServerFilter[]>;
             columnDefs: IColumnDefinition[];
+            message: string;
         }
 
         class CompanyContactController implements ng.IController {
             constructor(private contactService: ICompanyContactService,
-                $scope: ICompanyContactControllerScope) {
+                $scope: ICompanyContactControllerScope,
+                private uiAlertsService: any) {
 
                 $scope.dataPager = this.dataPager.bind(this);
                 $scope.onClick = this.onClick.bind(this);
@@ -75,17 +78,29 @@ namespace settings.company {
                     { field: "lastModifiedDate", displayName: "Last Modified Date", visible: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
                 ];
 
+                $scope.message = null;
                 $scope.serverFilters = contactService.getDistributionGroups()
-                    .then(function (results) {
+                    .then(results => {
                         let distGroups = results.data.lookupValues;
                         let filterOptions = [{ id: "distributionGroups", value: distGroups }];
                         return filterOptions;
                     });
 
+                this.uiAlertsService.clearAlerts();
             }
 
             private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]) {
-                return this.contactService.getContacts(pageSize, pageNum, filters, sort);
+                this.uiAlertsService.clearAlerts();
+                let promise = this.contactService.getContacts(pageSize, pageNum, filters, sort);
+                promise.catch(() => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.addNewAlert({
+                        type: "danger",
+                        message: "Unable to retrieve contacts."
+                    });
+                });
+
+                return promise;
             }
 
             private onClick(contact: ICompanyContactDto) {
