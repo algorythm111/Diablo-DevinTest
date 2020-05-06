@@ -44,6 +44,7 @@
             cancelChanges: () => void,
             newSigner: ISigner,
             newPackageForm: ng.IFormController,
+            addSignerModal: () => void
         }
 
         interface IPackage {
@@ -98,6 +99,7 @@
                 this.$scope.orderSigners = this.orderSigners.bind(this);
                 this.$scope.saveChanges = this.saveChanges.bind(this);
                 this.$scope.cancelChanges = this.cancelChanges.bind(this);
+                this.$scope.addSignerModal = this.addSignerModal.bind(this);
 
 
 
@@ -236,6 +238,15 @@
                     controller: 'adminDocMgmtAddSignersController',
                     controllerAs: 'ctrl',
                     size: 'bulk-edit'
+                });
+
+                modalInstance.result.then((result) => {
+                    console.log(result);
+                    angular.forEach(result, (value, key) => {
+                        value.signingOrder = null;
+                        this.$scope.newSigner = { name: value.firstName +" "+ value.lastName, signerTypeId: "1", signingOrder: null, isGrantPartSigner: false, authTypeId: "1", phone: "1223232333", email: "Haiyya@hail.com" };
+                        this.$scope.package.signers.unshift(this.$scope.newSigner);
+                    });
                 });
             }
 

@@ -1,0 +1,29 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">New Signer</h3>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <div class="form form-group">
+            <div class="radio radio-primary" style="display: inline-block">
+                <input type="radio" id="particpantSignerSelection" name="particpantSignerSelection" ng-model="addSignerSource" value="P" ng-change='onSignerSourceSelectionChange(addSignerSource)'>
+                <label class="control-label" for="notificationsEnabled">Participant</label>
+            </div>
+            <div class="radio radio-primary" style="display: inline-block">
+                <input type="radio" id="companyContactSignerSelection" name="companyContactSignerSelection" ng-model="addSignerSource" value="C" ng-change='onSignerSourceSelectionChange(addSignerSource)'>
+                <label class="control-label" for="notificationsDisabled">Company Contact</label>
+            </div>
+        </div>
+    </div>
+    <list-page name="Add Signer"
+               datapager="participantDataPager"
+               actionlist="participantActionList"
+               columndefs="participantColumnDefs"
+               datatransformer="dataTransformer"
+               preventrowclick="true"
+               selectedrows="participantSelectedRows"
+               spinnerstatus="isLoadingGrid"
+               enableserverfiltering="true"
+               callingDataPager="setCallingDataPagerFn(theDirFn)">
+    </list-page>
+
+</div>

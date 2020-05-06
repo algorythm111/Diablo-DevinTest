@@ -105,7 +105,7 @@
                                                 <label for="setSigningOrder">Set Signing Order</label>
                                             </span>
                                             <span ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="signatureWorkflowSection.open">
-                                                <button class="btn btn-default" name="AddSigner" id="AddSigner" ng-click="addSigners();">Add signer</button>
+                                                <button class="btn btn-default" name="AddSigner" id="AddSigner" ng-click="addSignerModal();">Add signer</button>
                                             </span>
                                             <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': signatureWorkflowSection.open, 'glyphicon-chevron-right': !signatureWorkflowSection.open}"></i>
                                         </span>
