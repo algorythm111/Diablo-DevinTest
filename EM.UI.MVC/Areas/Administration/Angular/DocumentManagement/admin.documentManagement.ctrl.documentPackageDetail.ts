@@ -1,0 +1,304 @@
+﻿namespace admin.documentManagement {
+    (function () {
+        angular.module("admin.documentManagement").controller("adminDocumentPackageDetailController", [
+            "$scope",
+            "$state",
+            "docMgmtSvc",
+            "$confirm",
+            "uiAlertsService",
+            "validationService",
+            "$filter",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter) =>
+                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter)
+        ]);
+
+
+        interface IDocumentPackageDetailControllerScope extends ng.IScope {
+            acceptedTypes: string[],
+            acceptedTypesMessage: string,
+            mergeTypes: string[],
+            mergeTypesMessage: string,
+            showAcceptedTypesMessage: boolean,
+            showMergeTypesMessage: boolean,
+            clickAddDocumentsMessage: string,
+            clickAddSignersMessage: string,
+            grantAcceptanceType: boolean,
+            package: IPackage,
+            documentsSection: any,
+            signatureWorkflowSection: any,
+            packageTypes: any[],
+            signerTypes: any[],
+            authTypes: any[],
+            deleteDocument: (file: IDocument) => void,
+            deleteSigner: (singer: ISigner) => void,
+            documentsSortableOptions: any,
+            dropindex: number,
+            signersSortableOptions: any,
+            onPackageTypeChanged: (packageTypeId: number) => void,
+            addSigners: () => void,
+            evaluateSigningOrder: (setSigningOrder: boolean) => void,
+            autoAssignSigningOrder: () => void,
+            orderSigners: () => void,
+            saveChanges: () => void,
+            cancelChanges: () => void,
+            newSigner: ISigner,
+            newPackageForm: ng.IFormController,
+        }
+
+        interface IPackage {
+            packageName: string,
+            packageDescription: string,
+            packageTypeId: string,
+            documents: IDocument[],
+            signers: ISigner[],
+            setSigningOrder: boolean
+        }
+
+        interface IDocument {
+            name: string,
+            displayName: string,
+            fileData: any,
+            mergeType: boolean
+        }
+
+        interface ISigner {
+            name: string,
+            signerTypeId: string,
+            authTypeId: string,
+            email: string,
+            phone: string,
+            signingOrder: number,
+            isGrantPartSigner: boolean
+        }
+
+
+
+        class DocumentPackageDetailController implements ng.IController {
+
+            constructor(private $scope: IDocumentPackageDetailControllerScope,
+                private $state: any,
+                private docMgmtSvc: IDocumentManagementService,
+                private $confirm: any,
+                private uiAlertsService: any,
+                private validationService: any,
+                private $filter: any) {
+
+                uiAlertsService.clearAlerts();
+
+                currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL");
+
+                this.$scope.deleteDocument = this.deleteDocument.bind(this);
+                this.$scope.deleteSigner = this.deleteSigner.bind(this);
+                this.$scope.onPackageTypeChanged = this.onPackageTypeChanged.bind(this);
+                this.$scope.addSigners = this.addSigners.bind(this);
+                this.$scope.evaluateSigningOrder = this.evaluateSigningOrder.bind(this);
+                this.$scope.autoAssignSigningOrder = this.autoAssignSigningOrder.bind(this);
+                this.$scope.orderSigners = this.orderSigners.bind(this);
+                this.$scope.saveChanges = this.saveChanges.bind(this);
+                this.$scope.cancelChanges = this.cancelChanges.bind(this);
+
+
+
+                this.$scope.acceptedTypes = ["htm", "html", "doc", "docx", "pdf"];
+                this.$scope.acceptedTypesMessage = "Some files were not accepted.doc, docx, html, htm, pdf files only.";
+                this.$scope.mergeTypes = ["htm", "html", "doc", "docx"];
+                this.$scope.mergeTypesMessage = "doc, docx, html, htm only are merge types.";
+                this.$scope.showAcceptedTypesMessage = false;
+                this.$scope.showMergeTypesMessage = false;
+                this.$scope.clickAddDocumentsMessage = "Click 'Add Document' to add a new document template";
+                this.$scope.clickAddSignersMessage = "Click 'Add Signer' to add a signer to the workflow";
+                this.$scope.grantAcceptanceType = true;
+                this.$scope.dropindex = 0;
+
+                this.$scope.package = {
+                    packageName: "",
+                    packageDescription: "",
+                    packageTypeId: "1",
+                    documents: [],
+                    signers: [],
+                    setSigningOrder: false
+
+                };
+
+                this.$scope.documentsSection = {};
+                this.$scope.documentsSection.open = true;
+                this.$scope.signatureWorkflowSection = {};
+                this.$scope.signatureWorkflowSection.open = true;
+
+                //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
+                this.$scope.packageTypes = [
+                    { Id: "1", enum: "GrantAcceptancePackage", type: "Grant Acceptance Package" },
+                    { Id: "2", enum: "ExerciseAcceptancePackage", type: "Exercise Acceptance Package" },
+                    { Id: "3", enum: "DocumentSignaturePacakge", type: "Document Signature Pacakge" },
+                    { Id: "4", enum: "DocumentDistributionPackage", type: "Document Distribution Package" }
+                ];
+
+                //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
+                this.$scope.signerTypes = [
+                    { Id: "1", enum: "Signer", displayValue: "Signer" },
+                    { Id: "3", enum: "CarbonCopy", displayValue: "Carbon Copy" },
+                    { Id: "4", enum: "Approver", displayValue: "Approver" },
+                ];
+
+                //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
+                this.$scope.authTypes = [
+                    { Id: "1", enum: "NoAuthentication", displayValue: "No Authentication" },
+                    { Id: "2", enum: "TwoFactorAuthentication", displayValue: "SMS Two-Factor Authentication" }
+                ];
+
+                this.$scope.documentsSortableOptions = {
+                    handle: '.documentManagement-myHandle'
+                };
+
+                this.$scope.signersSortableOptions = {
+                    handle: '.documentManagement-myHandle',
+                    stop: (e, ui) => {
+                        let dropindex = ui.item.sortable.dropindex;
+                        if (!this.$scope.package.setSigningOrder) {
+                            this.$scope.package.setSigningOrder = true;
+                            this.$scope.autoAssignSigningOrder();
+                        } else {
+                            // if dropped in last index
+                            if (this.$scope.package.signers.length === dropindex + 1) {
+                                this.$scope.package.signers[dropindex].signingOrder = (this.$scope.package.signers[dropindex - 1].signingOrder) + 1;
+                            }
+                            else {
+                                //if item is between 2 items of same signing order, then give it same order
+                                if (dropindex != 0 && this.$scope.package.signers[dropindex + 1].signingOrder === this.$scope.package.signers[dropindex - 1].signingOrder) {
+                                    this.$scope.package.signers[dropindex].signingOrder = (this.$scope.package.signers[dropindex + 1].signingOrder);
+                                }
+                                else {
+                                    this.$scope.package.signers[dropindex].signingOrder = (this.$scope.package.signers[dropindex + 1].signingOrder) - 1;
+                                }
+                                //first index
+                                if (this.$scope.package.signers[dropindex].signingOrder === 0) {
+                                    this.$scope.package.signers[dropindex].signingOrder = 1;
+                                }
+                            }
+                        }
+
+                    }
+                };
+
+                this.$scope.$on('docsUploaded', (event, files) => {
+                    this.$scope.showAcceptedTypesMessage = false;
+                    this.$scope.showMergeTypesMessage = false;
+                    for (var i = 0; i < files.length; i++) {
+                        let extension = files[i].name.split('.').pop();
+                        if (this.$scope.acceptedTypes.indexOf(extension) >= 0) {
+                            let newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: true };
+                            if (this.$scope.mergeTypes.indexOf(extension) < 0) {
+                                newFile.mergeType = false;
+                                this.$scope.showMergeTypesMessage = true;
+                            }
+                            this.$scope.package.documents.push(newFile);
+                        }
+                        else {
+                            this.$scope.showAcceptedTypesMessage = true;
+                            $scope.$apply();
+                        }
+                    }
+                    $scope.$apply();
+                });
+
+
+            }
+
+            private deleteDocument(file) {
+                this.$confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
+                    var index = this.$scope.package.documents.indexOf(file);
+                    this.$scope.package.documents.splice(index, 1);
+                });
+            }
+
+            private deleteSigner(signer) {
+                this.$confirm({ text: 'Deleting this signer cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
+                    var index = this.$scope.package.signers.indexOf(signer);
+                    this.$scope.package.signers.splice(index, 1);
+                });
+            }
+
+            private onPackageTypeChanged(packageTypeId) {
+                //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
+                if (packageTypeId == 1) {
+                    this.$scope.grantAcceptanceType = true;
+                }
+                else {
+                    this.$scope.grantAcceptanceType = false;
+                }
+            }
+
+            //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
+            private addSigners() {
+                this.$scope.package.signers = [{ name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333", signingOrder: null, isGrantPartSigner: false },
+                    { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.comddddddddddddddddddddddddddcxcxcssssssssssssssssssssend", phone: "1223232333", signingOrder: null, isGrantPartSigner: false },
+                    { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333", signingOrder: null, isGrantPartSigner: false },
+                    { name: "Bobby Green", signerTypeId: "1", authTypeId: "1", email: "bobby@test.com", phone: "1223232333", signingOrder: null, isGrantPartSigner: false }];
+                if (this.$scope.grantAcceptanceType) {
+                    this.$scope.newSigner = { name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", signingOrder: null, isGrantPartSigner: true, authTypeId: null, phone: null, email: null };
+                    this.$scope.package.signers.unshift(this.$scope.newSigner);
+                }
+
+                if (this.$scope.package.setSigningOrder) {
+                    this.$scope.autoAssignSigningOrder();
+                }
+            };
+
+            private evaluateSigningOrder(setSigningOrder) {
+                if (setSigningOrder) {
+                    this.$scope.autoAssignSigningOrder();
+                } else {
+                    angular.forEach(this.$scope.package.signers, (value, key) => {
+                        value.signingOrder = null;
+                    });
+                }
+            };
+
+            private autoAssignSigningOrder() {
+                angular.forEach(this.$scope.package.signers, (value, key) => {
+                    value.signingOrder = key + 1;
+                });
+            };
+
+            private orderSigners() {
+                this.$scope.package.signers = this.$filter('orderBy')(this.$scope.package.signers, 'signingOrder');
+            };
+
+            private saveChanges() {
+                var activeForm = this.$scope.newPackageForm;
+                if (activeForm.$invalid) {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
+                    this.validationService.setFormDirty(activeForm);
+                }
+                else {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavingAlert();
+                    var savePromise = this.docMgmtSvc.createPackage(0, this.$scope.package);
+                    savePromise.then((result) => {
+                        if (result.successful) {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({
+                                type: "success",
+                                message: "Package created. Uploaded " + result.recordsChanged + " documents successfully."
+                            });
+                        }
+                    });
+                    savePromise.catch((err) => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(err);
+                    });
+                    savePromise.finally(() => {
+                        activeForm.$setPristine();
+                    });
+                }
+            }
+
+            private cancelChanges() {
+                //go back to list page
+                this.$state.go("DocumentPackages");
+            }
+        }
+    })();
+}
+

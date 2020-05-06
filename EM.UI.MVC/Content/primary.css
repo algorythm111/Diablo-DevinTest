@@ -22243,6 +22243,10 @@ h1 {
 .icon-sm.icon-title-separator {
   background-image: url(assets/certent/icon-page-title-separator.png); }
 
+.icon-sm.icon-grip-vertical {
+    background-image: url(assets/certent/grip.png);
+}
+
 /**
  * Icons: Small - Global Header Secondary Nav and Sub-Menu Icons
  */
