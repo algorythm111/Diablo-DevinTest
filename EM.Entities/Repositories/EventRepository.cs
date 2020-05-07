@@ -930,6 +930,7 @@ namespace EM.Entities.Repositories
             var awardTrans = new AwardEnumTranslator();
 
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            var optionPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
             var performanceEventType = perfAwardFilters.PerformanceEventType;
             var performanceFactor = perfAwardFilters.PerformanceFactor;
             var performanceAwardType = perfAwardFilters.PerformanceModel;
@@ -939,6 +940,7 @@ namespace EM.Entities.Repositories
             var endDate = perfAwardFilters.EndDate;
             var grantTypes = perfAwardFilters.GrantTypes;
             var grantNumber = perfAwardFilters.PerfGrantNumber;
+            
             var translatedGrantTypes = new List<string>();
             foreach (var grantType in grantTypes)
             {
@@ -946,14 +948,32 @@ namespace EM.Entities.Repositories
                 translatedGrantTypes.Add(code);
             }
 
+            var isPiuBased = translatedGrantTypes.Count == 1 && translatedGrantTypes.First().Equals("PIU");
+
             if(!string.IsNullOrEmpty(grantNumber)){
                 predicate = predicate.And(a => a.AWARDNUMBER == grantNumber);
+                optionPredicate = optionPredicate.And(a => a.GRANTNUMBER == grantNumber);
             }
+
+            predicate = predicate.And(a => a.COMPANYID == companyId);
+            optionPredicate = optionPredicate.And(a => a.COMPANYID == companyId);
+
+            predicate = predicate.And(a => a.STATUS.Equals("A"));
+            optionPredicate = optionPredicate.And(a => a.STATUS.Equals("A"));
 
             switch (performanceEventType)
             {
                 case PerformanceEventType.PerformanceBanking:
-                    awards = GetBankingAwardsToProcess(companyId, performanceFactor, beginDate, endDate, translatedGrantTypes, grantNumber);
+                    if (isPiuBased)
+                    {
+                        predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE == "PIU" && a.PIUVESTINGTYPE == "P");
+                    }
+                    else
+                    {
+                        predicate = predicate.And(a => translatedGrantTypes.Contains(a.RESTRICTEDSTOCKTYPECODE));
+                        optionPredicate = optionPredicate.And(a => translatedGrantTypes.Contains(a.OPTIONTYPECODE));
+                    }
+                    awards = GetBankingAwardsToProcess(companyId, performanceFactor, beginDate, endDate, predicate, optionPredicate);
                     break;
                 case PerformanceEventType.VestWithRelease:
 
@@ -976,12 +996,53 @@ namespace EM.Entities.Repositories
                             vestEndDate)
                         : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate);
                     break;
+
+                    //TODO: The code below is commented as this will be used for PIU iun a different story
+                    //predicate = predicate.And(a =>
+                    //    a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
+                    //    (a.GRANTACTIONCHANGEDATETIME == null ||
+                    //     a.GRANTACTIONCHANGEDATETIME != null && a.GRANTACTIONSTATUSCODE == 2));
+
+                    //if (isPiuBased)
+                    //{
+                    //    predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE == "PIU" && a.PIUVESTINGTYPE == "P");
+                    //}
+                    //else
+                    //{
+                    //    var inner1 = PredicateBuilder.False<EMS_RS_AWARD>();
+                    //    translatedGrantTypes.ForEach(type =>
+                    //    {
+                    //        var inner2 = PredicateBuilder.True<EMS_RS_AWARD>();
+                    //        inner2 = inner2.And(a => a.RESTRICTEDSTOCKTYPECODE.Equals(type));
+                    //        switch (type)
+                    //        {
+                    //            case "PSS":
+                    //                inner2 = inner2.And(a =>
+                    //                    string.IsNullOrEmpty(a.TAKE83BELECTION) || a.TAKE83BELECTION.Equals("N"));
+                    //                break;
+                    //            case "PSU":
+                    //                inner2 = inner2.And(a =>
+                    //                    a.RELEASEDATE == null &&
+                    //                    (string.IsNullOrEmpty(a.RELEASEATTERMINATIONFLAG) ||
+                    //                     a.RELEASEATTERMINATIONFLAG.Equals("N")));
+                    //                break;
+                    //        }
+                    //        inner1.Or(inner2);
+                    //    });
+
+                    //    predicate = predicate.And(inner1);
+                    //}
+
+                    //awards = performanceAwardType == PerformanceAwardType.Multiplier
+                    //    ? GetAwardsToProcessForMultiplierOption(companyId, predicate, performanceFactor, vestBeginDate,
+                    //        vestEndDate)
+                    //    : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate);
+                    //break;
                 case PerformanceEventType.VestWithDeferral:
 
                     predicate =
                         predicate.And(
                             a =>
-                                
                                 a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
                                 (a.GRANTACTIONCHANGEDATETIME == null ||
                                  a.GRANTACTIONCHANGEDATETIME != null && a.GRANTACTIONSTATUSCODE == 2) &&
@@ -1862,8 +1923,9 @@ namespace EM.Entities.Repositories
         /// <param name="endDate"></param>
         /// <param name="grantTypes"></param>
         /// <param name="grantNumber"></param>
+        /// <param name="predicate"></param>
         /// <returns></returns>
-        private List<InterimPerformanceAward> GetBankingAwardsToProcess(int companyId, decimal? performanceFactor, DateTime? beginDate, DateTime? endDate, List<string> grantTypes, string grantNumber)
+        private List<InterimPerformanceAward> GetBankingAwardsToProcess(int companyId, decimal? performanceFactor, DateTime? beginDate, DateTime? endDate, Expression<Func<EMS_RS_AWARD, bool>> predicate, Expression<Func<BS__EMS_OPTION_GRANT, bool>> optionPredicate)
         {
             var awards = new List<InterimPerformanceAward>();
 
@@ -1911,14 +1973,11 @@ namespace EM.Entities.Repositories
                                     bank1.TARGETSHARESFORMETRIC
                                 };
 
-            var vestingScheduleAward = from award in context.EMS_RS_AWARDS
+            var vestingScheduleAward = from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                                        join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals
                                        segment.VESTINGSCHEDULEID
                                        join banking in bankingAwards on award.RSAWARDID equals banking.RSAWARDID
-                                       where award.COMPANYID == companyId
-                                             && award.STATUS.Equals("A")
-                                             && new[] { "PSU", "PSS", "CPSU" }.Contains(award.RESTRICTEDSTOCKTYPECODE)
-                                             && segment.VESTDATE >= banking.CYCLEENDDATE
+                                       where segment.VESTDATE >= banking.CYCLEENDDATE
                                        group new { award.RSAWARDID, award.VESTINGSCHEDULEID, banking.CYCLEENDDATE, segment.VESTDATE } by
                                        new { award.RSAWARDID, award.VESTINGSCHEDULEID, banking.CYCLEENDDATE }
                 into grp
@@ -1932,7 +1991,7 @@ namespace EM.Entities.Repositories
 
 
             var performanceAwards =
-                from award in context.EMS_RS_AWARDS
+                from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                 join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
                 join banking in bankingAwards on award.RSAWARDID equals banking.RSAWARDID
                 join segmentMetric in context.EMS_PERF_SEGMENT_METRICS on banking.SEGMENTMETRICID equals
@@ -1947,16 +2006,11 @@ namespace EM.Entities.Repositories
                 join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
                 join ta in context.EMS_RS_AWARD_TERM_ACTIONS on new {A = award.RSAWARDID, B = ed.TERMINATIONTYPELOOKUPID} equals new { A = ta.RSAWARDID, B = (decimal?)ta.TERMINATIONTYPELOOKUPID } into actions
                 from action in actions.DefaultIfEmpty()
-                where award.COMPANYID == companyId
-                      && (grantNumber == null || award.AWARDNUMBER == grantNumber)
-                      && award.STATUS.Equals("A")
-                      && award.PERFAWARDTYPEID == 2
-                      && new[] { "PSU", "PSS", "CPSU" }.Contains(award.RESTRICTEDSTOCKTYPECODE)
-                      && grantTypes.Contains(award.RESTRICTEDSTOCKTYPECODE)
+                where award.PERFAWARDTYPEID == 2
                       && !schedule.AUTOGENERATED.Equals("Y")
                       && segment.VESTDATE == vestingSchedule.VestDate
                       && (!beginDate.HasValue || !endDate.HasValue || DbFunctions.TruncateTime(banking.CYCLEBEGINDATE) >= DbFunctions.TruncateTime(beginDate) && DbFunctions.TruncateTime(banking.CYCLEENDDATE) <= DbFunctions.TruncateTime(endDate))
-                      && ((action == null) || ((action != null) && (ed.STATUSCODE != "T" || (ed.STATUSCODE == "T" && action.TERMINATIONACTION != "F"))))
+                      && (action == null || action != null && (ed.STATUSCODE != "T" || ed.STATUSCODE == "T" && action.TERMINATIONACTION != "F"))
                 select new
                 {
                     Id = award.RSAWARDID,
@@ -2093,13 +2147,10 @@ namespace EM.Entities.Repositories
                                     bank1.TARGETSHARESFORMETRIC
                                 };
 
-            var vestingScheduleGrants = from g in context.BS__EMS_OPTION_GRANTS
+            var vestingScheduleGrants = from g in context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(optionPredicate)
                                         join s in context.BS__EMS_VESTING_SCHED_SEGMENTS on g.VESTINGSCHEDULEID equals s.VESTINGSCHEDULEID
                                         join b in bankingGrants on g.GRANTID equals b.GRANTID
-                                        where g.COMPANYID == companyId
-                                              && g.STATUS.Equals("A")
-                                              && g.OPTIONTYPECODE.Equals("PNQ")
-                                              && s.VESTDATE >= b.CYCLEENDDATE
+                                        where s.VESTDATE >= b.CYCLEENDDATE
                                         group new { g.GRANTID, g.VESTINGSCHEDULEID, b.CYCLEENDDATE, s.VESTDATE } by
                                         new { g.GRANTID, g.VESTINGSCHEDULEID, b.CYCLEENDDATE }
                 into grp
@@ -2113,7 +2164,7 @@ namespace EM.Entities.Repositories
 
 
             var performanceOptions =
-                from grant in context.BS__EMS_OPTION_GRANTS
+                from grant in context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(optionPredicate)
                 join plan in context.BS__EMS_STOCK_OPTION_PLANS on grant.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
                 join banking in bankingGrants on grant.GRANTID equals banking.GRANTID
                 join segmentMetric in context.EMS_PERF_SEGMENT_METRICS on banking.SEGMENTMETRICID equals
@@ -2128,15 +2179,10 @@ namespace EM.Entities.Repositories
                 join equityholder in context.EMS_EQUITYHOLDERS on grant.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
                 join ta in context.EMS_OPTION_TERM_ACTIONS on new { A = grant.GRANTID, B = ed.TERMINATIONTYPELOOKUPID } equals new { A = ta.GRANTID, B = (decimal?)ta.TERMINATIONTYPELOOKUPID } into actions
                 from action in actions.DefaultIfEmpty()
-                where grant.COMPANYID == companyId
-                      && (grantNumber == null || grant.GRANTNUMBER == grantNumber)
-                      && grant.STATUS.Equals("A")
-                      && grant.OPTIONTYPECODE.Equals("PNQ")
-                      && !schedule.AUTOGENERATED.Equals("Y")
-                      && grantTypes.Contains(grant.OPTIONTYPECODE)
+                where !schedule.AUTOGENERATED.Equals("Y")
                       && segment.VESTDATE == vestingSchedule.VestDate
                       && (!beginDate.HasValue || !endDate.HasValue || DbFunctions.TruncateTime(banking.CYCLEBEGINDATE) >= DbFunctions.TruncateTime(beginDate) && DbFunctions.TruncateTime(banking.CYCLEENDDATE) <= DbFunctions.TruncateTime(endDate))
-                      && ((action == null) || ((action != null) && (ed.STATUSCODE != "T" || (ed.STATUSCODE == "T" && action.TERMINATIONACTION != "F"))))
+                      && (action == null || action != null && (ed.STATUSCODE != "T" || ed.STATUSCODE == "T" && action.TERMINATIONACTION != "F"))
                 select new
                 {
                     Id = grant.GRANTID,
@@ -2393,6 +2439,7 @@ namespace EM.Entities.Repositories
                         case "PSU":
                         case "PSS":
                         case "CPSU":
+                        case "PIU":
                             ProcessPerformanceAwardBankingEvent(a, PerformanceEventType.PerformanceBanking, performanceFactor, companyId, userId);
                             break;
                         case "PNQ":
@@ -2417,6 +2464,7 @@ namespace EM.Entities.Repositories
                         case "PSU":
                         case "PSS":
                         case "CPSU":
+                        case "PIU":
                             Log.Error(
                                 $"Unable to execute procedure to process performance award banking event for award number - {a.AwardNumber}",
                                 ex);
@@ -2915,6 +2963,74 @@ namespace EM.Entities.Repositories
         #endregion Process
 
         #endregion Process Performance Awards
+
+        #region PIU Processing
+
+        /// <summary>
+        /// Get Piu Event Types
+        /// </summary>
+        /// <returns></returns>
+        private Dictionary<int, string> GetPiuEventTypes()
+        {
+            var data = Enum.GetValues(typeof(PiuEventType))
+                .Cast<PiuEventType>()
+                .ToDictionary(k => (int)k, v => (v as Enum).GetDescription());
+
+            return data;
+        }
+
+
+        /// <summary>
+        /// get piu award options
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        public ProcessPerformanceAwardOptions GetPiuAwardOptions(int companyId)
+        {
+            //get options for user accounts
+            var options = new ProcessPerformanceAwardOptions
+            {
+                EventTypes = GetPiuEventTypes(),
+                OverrideAcctEffectiveDateTypes = GetPerformanceOverrideAcctEffectiveDateTypes(),
+                PerformanceModel = GetPerformanceModelOptions()
+            };
+
+            //return options
+            return options;
+        }
+
+        /// <summary>
+        /// get piu restricted awards
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="userId"></param>
+        /// <param name="processEventsFilters"></param>
+        /// <returns></returns>
+        public ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  int userId, ProcessEventsFilters processEventsFilters)
+        {
+            //TODO: Not complete
+            var awards = GetRestrictedAwards(companyId, pageSize, page, processEventsFilters);
+            return awards;
+        }
+
+        /// <summary>
+        /// Get awards for PIU Performance distribution
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <param name="perfAwardFilters"></param>
+        /// <returns></returns>
+        public ProcessInterimPerformanceAward GetPerformanceBasedPiuAwards(int companyId, int userId, ProcessPiuAwardFilters perfAwardFilters)
+        {
+            //TODO: Not complete. Just the piu banking will work
+            var filters = perfAwardFilters.ToProcessPerfAwardFilters();
+            var awards = GetPerformanceAwards(companyId, userId, filters);
+            return awards;
+        }
+
+        #endregion PIU Processing
 
         #endregion Process Transaction Awards
     }
