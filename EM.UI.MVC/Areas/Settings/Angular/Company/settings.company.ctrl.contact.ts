@@ -33,7 +33,7 @@ namespace settings.company {
         }
 
         interface ICompanyContactVM extends ICompanyContactDto {
-            lastModifiedDate: string | Date;
+            lastModifiedDateVm: Date;
             distributionGroups: ILookupValueDto[];
             jobTitle: ILookupValueDto;
             distributionGroupsDisplay: string;
@@ -85,10 +85,10 @@ namespace settings.company {
                     { field: "displayName", displayName: "Name", visible: true },
                     { field: "equityHolderId", displayName: "Participant Id", visible: true },
                     { field: "jobTitle.value", displayName: "Title", visible: true, filter: { type: "select" } },
-                    { field: "distributionGroupsDisplay", displayName: "Distribution Group", visible: true, filter: { type: "select" } },
+                    { field: "distributionGroupsDisplay", displayName: "Distribution Group", visible: true, type: "array", filter: { type: "select" } },
                     { field: "email", displayName: "Email", visible: true },
                     { field: "phone", displayName: "Phone", visible: true },
-                    { field: "lastModifiedDate", displayName: "Last Modified Date", visible: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
+                    { field: "lastModifiedDateVm", displayName: "Last Modified Date", visible: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
                 ];
 
                 $scope.message = null;
@@ -104,7 +104,7 @@ namespace settings.company {
                         return [
                             {
                                 id: "distributionGroupsDisplay",
-                                value: promises[0].data.lookupValues.map(lv => lv.value)
+                                value: [""].concat(promises[0].data.lookupValues.map(lv => lv.value))
                             },
                             {
                                 id: "jobTitle.value",
@@ -157,7 +157,8 @@ namespace settings.company {
                     firstName: contact.firstName,
                     id: contact.id,
                     jobTitleId: contact.jobTitleId,
-                    lastModifiedDate: contact.lastName,
+                    lastModifiedDate: contact.lastModifiedDate,
+                    lastModifiedDateVm: new Date(contact.lastModifiedDate),
                     lastName: contact.lastName,
                     phone: contact.phone,
                     distributionGroups: contact.distributionGroupIds.map(dgi => distributionGroups.find(dg => dg.id === dgi)),

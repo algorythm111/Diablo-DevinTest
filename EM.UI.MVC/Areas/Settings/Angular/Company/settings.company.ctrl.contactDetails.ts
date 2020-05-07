@@ -123,7 +123,9 @@
                     distributionGroupIds: this.$scope.contact.distributionGroups.map(dg => dg.id),
                     equityHolderId: this.$scope.contact.participant?.id,
                     id: null,
-                    jobTitleId: this.$scope.contact.title?.id
+                    jobTitleId: this.$scope.contact.title?.id,
+                    displayName: null,
+                    lastModifiedDate: null
                 };
 
                 var createContactPromise = this.contactService.createContact(newContact);

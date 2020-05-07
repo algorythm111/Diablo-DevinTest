@@ -12,6 +12,7 @@
         firstName: string;
         lastName: string;
         displayName: string;
+        lastModifiedDate: string;
     }
 
     export interface ILookupCategory {
