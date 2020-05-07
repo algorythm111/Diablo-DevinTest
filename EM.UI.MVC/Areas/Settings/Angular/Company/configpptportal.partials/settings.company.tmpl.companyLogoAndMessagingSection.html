@@ -5,7 +5,7 @@
             <img width="400" ng-src="{{elControl.dataString}}" alt="{{elControl.imgName}}" />
         </script>
         <!--<div ng-hide="true" class="row">-->
-        <div class="col-sm-4">
+        <div class="col-sm-4" ng-hide="ctrl.isNewAdvisorRole">
             <label for="companyLogo">COMPANY LOGO</label>
             <file-upload id="companyLogo" loaded-file="ctrl.imgSelected" accepted-types="ctrl.allowedTypes"></file-upload>
             <button class="btn btn-primary" id="deleteBtn"  ng-if="ctrl.companySvc.company.participantPortalConfiguration.companyLogo !== ''" ng-click="ctrl.deleteImg()">Delete logo</button>
@@ -19,7 +19,7 @@
         </div>
         <div ng-if="ctrl.imgSelected != null" class="col-sm-4">
             <label for="uploadBtn">UPLOAD & SAVE IMAGE</label>
-            <button class="btn btn-primary" id="uploadBtn" ng-click="ctrl.uploadImg();">UPLOAD</button>
+            <button class="btn btn-primary" id="uploadBtn" ng-click="ctrl.uploadImg();" ng-disabled="ctrl.isNewAdvisorRole">UPLOAD</button>
         </div>
     </div>
     <div class="row row-spacer-sm">
@@ -29,21 +29,21 @@
                     <div class="form form-group">
                         <label class="control-label" for="displayLine1">DISPLAY LINE 1</label>
                         <input type="text" class="form-control input-sm" name="displayLine1" id="displayLine1" element-modifier="inputValModifier"
-                               maxlength="50" ng-model="ctrl.companySvc.company.participantPortalConfiguration.displayLine1"/>
+                               ng-disabled="ctrl.isNewAdvisorRole" maxlength="50" ng-model="ctrl.companySvc.company.participantPortalConfiguration.displayLine1"/>
                     </div>
                 </div>
                 <div class="col-sm-12">
                     <div class="form form-group">
                         <label class="control-label" for="displayLine2">DISPLAY LINE 2</label>
                         <input type="text" class="form-control input-sm" name="displayLine2" id="displayLine2" element-modifier="inputValModifier"
-                               maxlength="50" ng-model="ctrl.companySvc.company.participantPortalConfiguration.displayLine2"/>
+                               ng-disabled="ctrl.isNewAdvisorRole" maxlength="50" ng-model="ctrl.companySvc.company.participantPortalConfiguration.displayLine2"/>
                     </div>
                 </div>
                 <div class="col-sm-12">
                     <div class="form form-group">
                         <label class="control-label" for="displayLine3">DISPLAY LINE 3</label>
                         <input type="text" class="form-control input-sm" name="displayLine3" id="displayLine3" element-modifier="inputValModifier"
-                               maxlength="250" ng-model="ctrl.companySvc.company.participantPortalConfiguration.displayLine3"/>
+                               ng-disabled="ctrl.isNewAdvisorRole" maxlength="250" ng-model="ctrl.companySvc.company.participantPortalConfiguration.displayLine3"/>
                     </div>
                 </div>
             </div>
@@ -53,7 +53,7 @@
                 <div class="form form-group">
                     <label class="control-label" for="participantPortalMessage">MESSAGE</label>
                     <textarea rows="8" class="form-control input-sm" name="participantPortalMessage" id="participantPortalMessage" element-modifier="inputValModifier"
-                              ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalMessage"></textarea>
+                             ng-disabled="ctrl.isNewAdvisorRole" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalMessage"></textarea>
                 </div>
             </div>
         </div>

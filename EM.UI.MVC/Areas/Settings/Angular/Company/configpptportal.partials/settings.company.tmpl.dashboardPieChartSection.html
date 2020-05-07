@@ -13,12 +13,12 @@
             <tbody>
                 <tr class="form form-group">
                     <td>Vested Exercisable</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_vested_exercisable" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_vested_exercisable" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>The sum of vested, non-performance based stock option shares that have not been exercised.</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwVestedExercisable" id="pcwVestedExercisable"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwVestedExercisable" />
                             <label class="control-label" for="pcwVestedExercisable"></label>
                         </div>
@@ -26,12 +26,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Unvested Exercisable</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_unvested_exercisable" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_unvested_exercisable" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>The sum of unvested, non-performance based stock option shares where early exercise is permitted</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwUnvestedExercisable" id="pcwUnvestedExercisable"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwUnvestedExercisable" />
                             <label class="control-label" for="pcwUnvestedExercisable"></label>
                         </div>
@@ -39,12 +39,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Unvested Options</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_unvested" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_unvested" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>The sum of unvested, non-performance based stock option shares where early exercise is not permitted</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwUnvestedOptions" id="pcwUnvestedOptions"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwUnvestedOptions" />
                             <label class="control-label" for="pcwUnvestedOptions"></label>
                         </div>
@@ -52,12 +52,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Exercise Pending</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_exercise_pending" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_exercise_pending" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>Exercise that are in the Pending or Elected Status</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwExercisePending" id="pcwExercisePending"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwExercisePending" />
                             <label class="control-label" for="pcwExercisePending"></label>
                         </div>
@@ -65,12 +65,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Unvested Awards</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_unvested" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_unvested" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>The sum of unvested, non-performance based restricted stock units or restricted stock awards</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwUnvestedAwards" id="pcwUnvestedAwards"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwUnvestedAwards" />
                             <label class="control-label" for="pcwUnvestedAwards"></label>
                         </div>
@@ -78,12 +78,12 @@
                 </tr>
                 <tr>
                     <td>Releaseable Awards</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_releaseable" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_releaseable" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>The sum of non-performance awards, that have vested but have not been released</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwReleasableAwards" id="pcwReleasableAwards"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwReleasableAwards" />
                             <label class="control-label" for="pcwReleasableAwards"></label>
                         </div>
@@ -91,12 +91,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Awards Deferred Vested</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_deferred_vested" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_deferred_vested" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>Awards that are vested and deferred, not yet released</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwAwardsDeferredVested" id="pcwAwardsDeferredVested"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwAwardsDeferredVested" />
                             <label class="control-label" for="pcwAwardsDeferredVested"></label>
                         </div>
@@ -104,12 +104,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Earnable Perf Awards</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_earnable_perf" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_earnable_perf" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>The sum of performance awards that have not been earned, vested, or released</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwEarnablePerfAwards" id="pcwEarnablePerfAwards"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwEarnablePerfAwards" />
                             <label class="control-label" for="pcwEarnablePerfAwards"></label>
                         </div>
@@ -117,12 +117,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Earnable Perf Grants</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_earnable_perf" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_earnable_perf" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>The sum of performance stock options that have not been earned or not vested</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwEarnablePerfGrants" id="pcwEarnablePerfGrants"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwEarnablePerfGrants" />
                             <label class="control-label" for="pcwEarnablePerfGrants"></label>
                         </div>
@@ -130,12 +130,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Perf Grants Exercisable</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_perf_exercisable" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_perf_exercisable" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>The sum of performance stock options that have been earned and vested</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwPerfGrantsExercisable" id="pcwPerfGrantsExercisable"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwPerfGrantsExercisable" />
                             <label class="control-label" for="pcwPerfGrantsExercisable"></label>
                         </div>
@@ -143,12 +143,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Restricted Share Awards</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.shares_owned_rsa" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.shares_owned_rsa" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>Awards that are of type RSA</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwRestrictedShareAwards" id="pcwRestrictedShareAwards"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwRestrictedShareAwards" />
                             <label class="control-label" for="pcwRestrictedShareAwards"></label>
                         </div>
@@ -156,12 +156,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Shares Owned</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.shares_owned" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.shares_owned" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>The sum of all shares issued, may include restricted shares from RSAs that have not vested</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwSharesOwned" id="pcwSharesOwned"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwSharesOwned" />
                             <label class="control-label" for="pcwSharesOwned"></label>
                         </div>
@@ -169,12 +169,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Warrants</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.warrants" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.warrants" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>Warrants</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwWarrants" id="pcwWarrants"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwWarrants" />
                             <label class="control-label" for="pcwWarrants"></label>
                         </div>
@@ -182,12 +182,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Net Shares</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.netShares" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.netShares" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>Net Shares</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwNetShares" id="pcwNetShares"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwNetShares" />
                             <label class="control-label" for="pcwNetShares"></label>
                         </div>
@@ -195,12 +195,12 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Shares Withheld For Taxes</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.sharesWithheldForTaxes" /></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.sharesWithheldForTaxes" ng-disabled="ctrl.isNewAdvisorRole"/></td>
                     <td>Shares Withheld For Taxes</td>
                     <td>
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="pcwSharesWithheldForTaxes" id="pcwSharesWithheldForTaxes"
-                                   element-modifier="inputValModifier"
+                                   element-modifier="inputValModifier" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwSharesWithheldForTaxes" />
                             <label class="control-label" for="pcwSharesWithheldForTaxes"></label>
                         </div>
