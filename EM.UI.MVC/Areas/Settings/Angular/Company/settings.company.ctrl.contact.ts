@@ -83,7 +83,7 @@ namespace settings.company {
 
                 $scope.columnDefs = [
                     { field: "displayName", displayName: "Name", visible: true },
-                    { field: "equityHolderId", displayName: "Participant Id", visible: true },
+                    { field: "equityHolderCode", displayName: "Participant Id", visible: true },
                     { field: "jobTitle.value", displayName: "Title", visible: true, filter: { type: "select" } },
                     { field: "distributionGroupsDisplay", displayName: "Distribution Group", visible: true, type: "array", filter: { type: "select" } },
                     { field: "email", displayName: "Email", visible: true },
@@ -116,11 +116,23 @@ namespace settings.company {
                 this.uiAlertsService.clearAlerts();
             }
 
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]) {
+            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: string[]) {
                 this.uiAlertsService.clearAlerts();
+                var filterDictionary: any = {};
+                if (filters !== undefined && filters !== null) {
+
+                    Object.keys(filters).forEach(k => {
+                        if (k === "distributionGroupsDisplay") {
+                            filterDictionary["distributionGroups"] = filters[k];
+                        } else {
+                            filterDictionary[k] = filters[k];
+                        }
+                    });
+                }
+
                 let promise = this.$q.all([this.$scope.jobTitlePromise, this.$scope.distributionGroupsPromise])
                     .then(() => {
-                        return this.contactService.getContacts(pageSize, pageNum, filters, sort)
+                        return this.contactService.getContacts(pageSize, pageNum, filterDictionary, sort)
                             .then(res => {
                                 res.data = res.data.map(d => this.mapContactToVM(d, this.$scope.distributionGroups, this.$scope.jobTitles));
                                 return res;
@@ -154,6 +166,7 @@ namespace settings.company {
                     distributionGroupIds: contact.distributionGroupIds,
                     email: contact.email,
                     equityHolderId: contact.equityHolderId,
+                    equityHolderCode: contact.equityHolderCode,
                     firstName: contact.firstName,
                     id: contact.id,
                     jobTitleId: contact.jobTitleId,

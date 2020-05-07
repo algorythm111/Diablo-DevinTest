@@ -3,6 +3,7 @@
     export interface ICompanyContactDto {
         id: number;
         equityHolderId: number;
+        equityHolderCode: string;
         jobTitleId: number;
         distributionGroupIds: number[];
         email: string;
