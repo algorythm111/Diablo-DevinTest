@@ -138,7 +138,7 @@
                                                                 <div ng-if="signer.isGrantPartSigner"><br/><br /></div>
                                                             </div>
                                                             <div class="col-sm-4">
-                                                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="deleteSigner(signer)"></span>
+                                                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="deleteSigner(signer)" ng-if="!signer.isGrantPartSigner"></span>
                                                             </div>
                                                         </div>
 

@@ -11,7 +11,8 @@
             addSignerSource: string,
             onSignerSourceSelectionChange: () => void,
             participantSelectedRows: [];
-            addSelectedEquityholders: (rows: any) => void
+            addSelectedEquityholders: () => void,
+            closeModal: () => void
         }
 
         class DocumentManagementAddSignersController implements ng.IController {
@@ -26,6 +27,7 @@
 
                 this.$scope.onSignerSourceSelectionChange = this.onSignerSourceSelectionChange.bind(this);
                 this.$scope.addSelectedEquityholders = this.addSelectedEquityholders.bind(this);
+                this.$scope.closeModal = this.closeModal.bind(this);
             }
 
             private onSignerSourceSelectionChange(value) {
@@ -39,6 +41,9 @@
                 this.$uibModalInstance.close(this.$scope.participantSelectedRows);
             };
 
+            private closeModal() {
+                this.$uibModalInstance.close();
+            }
         }
 
     })();

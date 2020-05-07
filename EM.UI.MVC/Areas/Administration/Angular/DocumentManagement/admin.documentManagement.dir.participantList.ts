@@ -12,7 +12,8 @@
                     "$scope",
                     "$state",
                     "docMgmtSvc",
-                    ($scope, $state, docMgmtSvc) => new ParticipantSelectorListDirective($scope, $state, docMgmtSvc)]
+                    "uiGridConstants",
+                    ($scope, $state, docMgmtSvc, uiGridConstants) => new ParticipantSelectorListDirective($scope, $state, docMgmtSvc, uiGridConstants)]
             };
             return ddo;
         }]);
@@ -32,14 +33,53 @@
 
             constructor(private $scope: IParticipantSelectorListDirectiveScope,
                 $state: any,
-                private docMgmtSvc: IDocumentManagementService) {
+                private docMgmtSvc: IDocumentManagementService,
+                private uiGridConstants: any) {
 
                 this.$scope.participantColumnDefs = [
-                    { field: "displayName", displayName: "NAME", visible: true, minWidth: 200, name: "NAME" },
-                    { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true, name: "equityHolderCode" },
-                    { field: "firstName", displayName: "FIRST NAME", visible: true, name: "firstName" },
-                    { field: "middleName", displayName: "MIDDLE NAME", visible: true, name: "middleName" },
-                    { field: "lastName", displayName: "LAST NAME", visible: true, name: "lastName" }
+                    { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, sort: { direction: uiGridConstants.ASC } },
+                    { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
+                    { field: 'dateOfBirth', displayName: 'DATE OF BIRTH', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { field: 'equityHolderCompanyInfo.relationship', displayName: 'RELATIONSHIP', visible: true, filter: { type: 'select' } },
+                    { field: 'equityHolderCompanyInfo.status', displayName: 'STATUS', visible: true, filter: { type: 'select' } },
+                    { field: 'equityHolderCompanyInfo.department', displayName: 'DEPARTMENT', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderCompanyInfo.hireDate', displayName: 'HIRE DATE', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { field: 'equityHolderCompanyInfo.terminationDate', displayName: 'TERMINATION DATE', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { field: 'equityHolderCompanyInfo.isSection16Insider', displayName: 'SECTION 16 INSIDER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+                    { field: 'firstName', displayName: 'FIRST NAME', visible: false },
+                    { field: 'middleName', displayName: 'MIDDLE NAME', visible: false },
+                    { field: 'lastName', displayName: 'LAST NAME', visible: false },
+                    { field: 'ownerName', displayName: 'OWNER NAME', visible: false },
+                    { field: 'nickName', displayName: 'NICK NAME', visible: false },
+                    { field: 'emailAddress', displayName: 'EMAIL ADDRESS', visible: false },
+                    { field: 'referenceField', displayName: 'REFERENCE FIELD', visible: false },
+                    { field: 'transferAgentAccountNumber', displayName: 'TRANSFER AGENT ACCOUNT NUMBER', visible: false },
+                    { field: 'comments', displayName: 'COMMENTS', visible: false },
+                    { field: 'equityHolderInfo.securityHolderGroup', displayName: 'SECURITY HOLDER GROUP', visible: false },
+                    { field: 'equityHolderInfo.securityHolderCategory', displayName: 'SECURITY HOLDER CATEGORY', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderInfo.annualSalary', displayName: 'ANNUAL SALARY', type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: false },
+                    { field: 'equityHolderInfo.compensationSource', displayName: 'COMPENSATION SOURCE', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderInfo.citizenship', displayName: 'CITIZENSHIP', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderInfo.exerciseTaxTreatment', displayName: 'EXERCISE TAX TREATMENT', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderInfo.expatriateTaxStatus', displayName: 'EXPATRIATE TAX STATUS', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderInfo.homeCountry', displayName: 'HOME COUNTRY', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderInfo.hostCountry', displayName: 'HOST COUNTRY', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderCompanyInfo.title', displayName: 'TITLE', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderCompanyInfo.branch', displayName: 'BRANCH', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderCompanyInfo.section', displayName: 'SECTION', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderCompanyInfo.subsidiary', displayName: 'SUBSIDIARY', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderCompanyInfo.taxEntityID', displayName: 'TAX ENTITY CODE', visible: false },
+                    { field: 'equityHolderCompanyInfo.experienceGroup', displayName: 'EXPERIENCE GROUP', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderCompanyInfo.terminationType', displayName: 'TERMINATION TYPE', visible: false, filter: { type: 'select' } },
+                    { field: 'equityHolderCompanyInfo.isBlackoutInsider', displayName: 'BLACKOUT INSIDER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+                    { field: 'equityHolderCompanyInfo.isOfficer', displayName: 'OFFICER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+                    { field: 'equityHolderCompanyInfo.isNamedExecutive', displayName: 'NAMED EXECUTIVE', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+                    { field: 'equityHolderCompanyInfo.isOver10PercentOwner', displayName: 'OVER 10% OWNER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+                    { field: 'equityHolderCompanyInfo.isDirector', displayName: 'DIRECTOR', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+                    { field: 'equityHolderCompanyInfo.suspendAwardVestUponTerm', displayName: 'SUSPEND VESTING ON TERM', visible: false, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, filter: { type: 'select' } },
+                    { field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false },
+                    { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
                 ];
 
                 this.$scope.getParticipantsDataPager = this.getParticipantsDataPager.bind(this);
