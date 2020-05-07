@@ -203,7 +203,7 @@
                     $scope.$apply();
                 });
 
-                //ADD grant participant signer on constructor. TODO(docMgmt): Refine for next story - diff package type.
+                //ADD grant participant signer on constructor
                 this.$scope.newSigner = { name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", signingOrder: null, isGrantPartSigner: true, authTypeId: null, phone: null, email: null };
                 this.$scope.package.signers.unshift(this.$scope.newSigner);
 
@@ -241,7 +241,7 @@
                     controllerAs: 'ctrl',
                     size: 'bulk-edit'
                 });
-                //TODO(DocMgmt): Define result type. It will change for following stories, so not adding type just yet. 
+
                 modalInstance.result.then((result) => {
                     console.log(result);
                     angular.forEach(result, (value, key) => {

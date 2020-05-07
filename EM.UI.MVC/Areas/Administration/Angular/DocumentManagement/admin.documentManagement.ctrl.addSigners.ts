@@ -31,11 +31,13 @@
             }
 
             private onSignerSourceSelectionChange(value) {
-                //console.log(value);
+                console.log(value);
             }
 
 
             private addSelectedEquityholders() {
+                //console.log("add signers method parameter: ", rows);
+                console.log("add signers scope property: ", this.$scope.participantSelectedRows);
                 this.$uibModalInstance.close(this.$scope.participantSelectedRows);
             };
 
