@@ -140,7 +140,7 @@ namespace EM.Entities.Repositories
                     IsActive = e.IsActive == "Y",
                     CompanyName = e.CompanyName,
                     ContactInfoId = e.ContactInfo.CONTACTINFOID,
-                    DistributionGroupIds = e.Contact.DistributionGroups.Select(dg => dg.ID).ToList(),
+                    DistributionGroupIds = e.Contact.DistributionGroups.Select(dg => dg.DISTGROUPLOOKUPVALUEID).ToList(),
                     EquityHolderId = e.EquityHolder.EQUITYHOLDERID,
                     Id = e.Contact.ID,
                     JobTitleId = e.JobTitle.LOOKUPID

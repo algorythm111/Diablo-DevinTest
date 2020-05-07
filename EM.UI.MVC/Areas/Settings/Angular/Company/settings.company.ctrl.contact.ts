@@ -32,7 +32,16 @@ namespace settings.company {
             headerCellClass?: string;
         }
 
+        interface ICompanyContactVM extends ICompanyContactDto {
+            lastModifiedDate: string | Date;
+            distributionGroups: ILookupValueDto[];
+            jobTitle: ILookupValueDto;
+            distributionGroupsDisplay: string;
+        }
+
         interface ICompanyContactControllerScope extends ng.IScope {
+            distributionGroupsPromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
+            jobTitlePromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
             isLoaded: boolean;
             spinnerStatus: {
                 active: boolean
@@ -75,8 +84,8 @@ namespace settings.company {
                 $scope.columnDefs = [
                     { field: "displayName", displayName: "Name", visible: true },
                     { field: "equityHolderId", displayName: "Participant Id", visible: true },
-                    { field: "jobTitle", displayName: "Title", visible: true },
-                    { field: "distributionGroups", displayName: "Distribution Group", visible: true, filter: { type: "select" } },
+                    { field: "jobTitle.value", displayName: "Title", visible: true, filter: { type: "select" } },
+                    { field: "distributionGroupsDisplay", displayName: "Distribution Group", visible: true, filter: { type: "select" } },
                     { field: "email", displayName: "Email", visible: true },
                     { field: "phone", displayName: "Phone", visible: true },
                     { field: "lastModifiedDate", displayName: "Last Modified Date", visible: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
@@ -84,18 +93,24 @@ namespace settings.company {
 
                 $scope.message = null;
 
-                this.jobTitlePromise = contactService.getJobTitles();
-                this.jobTitlePromise.then(results => this.$scope.jobTitles = results.data.lookupValues);
+                $scope.jobTitlePromise = contactService.getJobTitles();
+                $scope.jobTitlePromise.then(results => this.$scope.jobTitles = results.data.lookupValues);
 
-                this.distributionGroupsPromise = contactService.getDistributionGroups();
-                this.distributionGroupsPromise.then(results => this.$scope.distributionGroups = results.data.lookupValues);
+                $scope.distributionGroupsPromise = contactService.getDistributionGroups();
+                $scope.distributionGroupsPromise.then(results => this.$scope.distributionGroups = results.data.lookupValues);
 
-                $scope.serverFilters = this.distributionGroupsPromise
-                    .then(results => {
-                        let distGroups = results.data.lookupValues;
-                        let filterOptions = [{ id: "distributionGroups", value: distGroups }];
-                        this.$scope.distributionGroups = distGroups;
-                        return filterOptions;
+                $scope.serverFilters = $q.all([$scope.distributionGroupsPromise, $scope.jobTitlePromise])
+                    .then(promises => {
+                        return [
+                            {
+                                id: "distributionGroupsDisplay",
+                                value: promises[0].data.lookupValues.map(lv => lv.value)
+                            },
+                            {
+                                id: "jobTitle.value",
+                                value: promises[1].data.lookupValues.map(lv => lv.value)
+                            }
+                        ]
                     });
 
                 this.uiAlertsService.clearAlerts();
@@ -103,14 +118,15 @@ namespace settings.company {
 
             private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]) {
                 this.uiAlertsService.clearAlerts();
-                let promise = this.$q.all(jobTitlePromise, distributionGroupsPromise)
+                let promise = this.$q.all([this.$scope.jobTitlePromise, this.$scope.distributionGroupsPromise])
+                    .then(() => {
+                        return this.contactService.getContacts(pageSize, pageNum, filters, sort)
+                            .then(res => {
+                                res.data = res.data.map(d => this.mapContactToVM(d, this.$scope.distributionGroups, this.$scope.jobTitles));
+                                return res;
+                            });
+                    });
 
-                this.contactService.getContacts(pageSize, pageNum, filters, sort)
-                    .then(res => res.data.map(d => {
-                        d.jobTitle = this.$scope.jobTitles.filter(jt => jt.id == d.jobTitleId)[0];
-                        d.distributionGroups = this.$scope.distributionGroups.filter(dg => d.distributionGroupIds.indexOf(dg.id) >= 0);
-                        return d;
-                    }));
                 promise.catch(() => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.addNewAlert({
@@ -128,6 +144,29 @@ namespace settings.company {
 
             private createContact() {
                 window.location.href = '/em/Settings/Company/CompanyContactDetails';
+            }
+
+            private mapContactToVM(contact: ICompanyContactDto, distributionGroups: ILookupValueDto[], jobTitles: ILookupValueDto[]): ICompanyContactVM {
+                var vm: ICompanyContactVM = {
+                    active: contact.active,
+                    companyName: contact.companyName,
+                    displayName: contact.displayName,
+                    distributionGroupIds: contact.distributionGroupIds,
+                    email: contact.email,
+                    equityHolderId: contact.equityHolderId,
+                    firstName: contact.firstName,
+                    id: contact.id,
+                    jobTitleId: contact.jobTitleId,
+                    lastModifiedDate: contact.lastName,
+                    lastName: contact.lastName,
+                    phone: contact.phone,
+                    distributionGroups: contact.distributionGroupIds.map(dgi => distributionGroups.find(dg => dg.id === dgi)),
+                    jobTitle: jobTitles.find(jt => jt.id == contact.jobTitleId),
+                    distributionGroupsDisplay: null
+                }
+                vm.distributionGroupsDisplay = vm.distributionGroups.map(dg => dg.value).join(", ");
+
+                return vm;
             }
         }
     })();
