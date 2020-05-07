@@ -100,13 +100,8 @@
 
             private getParticipantsDataPager() {
                 return (pageSize, pageNum, theDate, filters) => {
-                    var asOfDate = null;
                     if (angular.isUndefined(theDate)) {
-                        if (angular.isUndefined(asOfDate)) {
                             theDate = new Date();
-                        } else {
-                            theDate = asOfDate;
-                        }
                     }
                     var promise = this.docMgmtSvc.searchParticipants(pageSize, pageNum, theDate, filters);
 
@@ -133,14 +128,6 @@
                 let callingDataPagerDirFn = null;
                 callingDataPagerDirFn = directiveFn;
             }
-
-
-
         }
-
-
-
-
-
     })();
 }

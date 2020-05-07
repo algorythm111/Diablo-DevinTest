@@ -1,22 +1,53 @@
 ﻿<div class="modal-header">
-    <h3 class="modal-title">
+    <!--<h3 class="modal-title">
         New Signer
         <span class="text-right"> <button type="button" class="btn btn-primary" ng-click="closeModal()">Close</button></span>
-    </h3>
+    </h3>-->
+    <div class="row">
+        <div class="col-sm-2">
+            <h3 class="modal-title">
+                New Signer</h3>
+        </div>
+        <div class="col-sm-8">
+        </div>
+        <div class="col-sm-2">
+            <h5 class="modal-title text-right">
+                <button type="button" class="btn btn-default" ng-click="closeModal()"><span>&times;</span></button>
+            </h5>
+        </div>
+    </div>
 </div>
 <div class="modal-body">
     <div class="row">
-        <div class="form form-group" style="margin-left:15px">
-            <div class="radio radio-primary" style="display: inline-block">
+        <div class="form form-group documentManagement-left-margin-padding">
+            <div class="radio radio-primary documentManagement-display-inline-block">
                 <input type="radio" id="particpantSignerSelection" name="particpantSignerSelection" ng-model="addSignerSource" value="P" ng-change='onSignerSourceSelectionChange(addSignerSource)'>
                 <label class="control-label" for="notificationsEnabled">Participant</label>
             </div>
-            <div class="radio radio-primary" style="display: inline-block">
+            <div class="radio radio-primary documentManagement-display-inline-block">
                 <input type="radio" id="companyContactSignerSelection" name="companyContactSignerSelection" ng-model="addSignerSource" value="C" ng-change='onSignerSourceSelectionChange(addSignerSource)'>
                 <label class="control-label" for="notificationsDisabled">Company Contact</label>
             </div>
+            <div class="radio radio-primary documentManagement-display-inline-block">
+                <input type="radio" id="distributionGroupSelection" name="distributionGroupSelection" ng-model="addSignerSource" value="D" ng-change='onSignerSourceSelectionChange(addSignerSource)'>
+                <label class="control-label" for="notificationsDisabled">Distribution Group</label>
+            </div>
+            <div class="radio radio-primary documentManagement-display-inline-block">
+                <input type="radio" id="newContactSelection" name="newContactSelection" ng-model="addSignerSource" value="NC" ng-change='onSignerSourceSelectionChange(addSignerSource)'>
+                <label class="control-label" for="notificationsDisabled">New Contact</label>
+            </div>
         </div>
     </div>
-    <particpant-selector-list selected-rows="participantSelectedRows" on-add-selected="addSelectedEquityholders()"></particpant-selector-list>
+    <div ng-if="addSignerSource === 'P'">
+        <particpant-selector-list selected-rows="participantSelectedRows" on-add-selected="addSelectedEquityholders()"></particpant-selector-list>
+    </div>
+    <div ng-if="addSignerSource === 'C'">
 
+    </div>
+    <div ng-if="addSignerSource === 'D'">
+
+    </div>
+    <div ng-if="addSignerSource === 'NC'">
+
+    </div>
 </div>
