@@ -1,4 +1,5 @@
-﻿using System.Data.Entity.ModelConfiguration;
+﻿using EM.Entities.Documents.Enums;
+using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Documents.Configurations
 {
@@ -8,16 +9,37 @@ namespace EM.Entities.Documents.Configurations
         {
             ToTable("DOCUMENT_PACKAGE");
             HasKey(x => x.DOCUMENTPACKAGEID);
-            HasRequired(x => x.BS__EMS_COMPANY).WithMany();
-            HasOptional(x => x.BS__LOOKUP_VALUE_ExercisePackageCode).WithMany().HasForeignKey(x => x.EXERCISEPACKAGECODEID);
-            HasOptional(x => x.BS__LOOKUP_VALUE_GrantPackageCode).WithMany().HasForeignKey(x => x.GRANTPACKAGECODEID);
-            Property(e => e.COMPANYID).HasPrecision(38, 0);
-            Property(e => e.DESCRIPTION).IsUnicode(false).HasMaxLength(256);
-            Property(e => e.DOCUMENTPACKAGEID).HasPrecision(38, 0);
-            Property(e => e.EXERCISEPACKAGECODEID).HasPrecision(38, 0);
-            Property(e => e.GRANTPACKAGECODEID).HasPrecision(38, 0);
-            Property(e => e.LASTMODUSERID).HasPrecision(38, 0);
-            Property(e => e.NAME).IsRequired().IsUnicode(false).HasMaxLength(100);
+            HasRequired(x => x.BS__EMS_COMPANY).WithMany().HasForeignKey(x => x.COMPANYID);
+            Ignore(x => x.DocumentPackageType);
+            Property(x => x.COMPANYID).HasPrecision(38, 0);
+            Property(x => x.DOCUMENTPACKAGEID).HasPrecision(38, 0);
+            Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
+
+            Map<DocumentPackageDistribution>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE");
+                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)DocumentPackageType.Distribution).HasColumnType("int");
+            });
+            Map<DocumentPackageExerciseAcceptance>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE");
+                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)DocumentPackageType.ExerciseAcceptance).HasColumnType("int");
+            });
+            Map<DocumentPackageGrantAcceptance>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE");
+                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)DocumentPackageType.GrantAcceptance).HasColumnType("int");
+            });
+            Map<DocumentPackageSeedCapitalAcceptance>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE");
+                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)DocumentPackageType.SeedCapitalAcceptance).HasColumnType("int");
+            });
+            Map<DocumentPackageSignature>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE");
+                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)DocumentPackageType.Signature).HasColumnType("int");
+            });
         }
     }
 }

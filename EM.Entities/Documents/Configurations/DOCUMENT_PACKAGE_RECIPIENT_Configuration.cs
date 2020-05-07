@@ -1,4 +1,5 @@
-﻿using System.Data.Entity.ModelConfiguration;
+﻿using EM.Entities.Documents.Enums;
+using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Documents.Configurations
 {
@@ -8,17 +9,30 @@ namespace EM.Entities.Documents.Configurations
         {
             ToTable("DOCUMENT_PACKAGE_RECIPIENT");
             HasKey(x => x.DOCUMENTPACKAGERECIPIENTID);
-            HasRequired(x => x.DOCUMENT_PACKAGE).WithMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS);
-            HasOptional(x => x.EMS_EQUITYHOLDER).WithMany();
-            HasOptional(x => x.BS__EMS_CONTACT_INFO).WithMany();
-            HasOptional(x => x.BS__LOOKUP_VALUE_DistributionGroup).WithMany().HasForeignKey(x => x.DISTRIBUTIONGROUPID);
-            Property(e => e.CONTACTINFOID).HasPrecision(38, 0);
-            Property(e => e.DISTRIBUTIONGROUPID).HasPrecision(38, 0);
-            Property(e => e.DOCUMENTPACKAGEID).HasPrecision(38, 0);
-            Property(e => e.DOCUMENTPACKAGERECIPIENTID).HasPrecision(38, 0);
-            Property(e => e.EQUITYHOLDERID).HasPrecision(38, 0);
-            Property(e => e.LASTMODUSERID).HasPrecision(38, 0);
-            Property(e => e.ORDINAL).HasPrecision(38, 0);
+            HasRequired(x => x.DOCUMENT_PACKAGE).WithMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS).HasForeignKey(x => x.DOCUMENTPACKAGEID);
+            Ignore(x => x.DocumentRecipientType);
+            Property(x => x.DOCUMENTPACKAGEID).HasPrecision(38, 0);
+            Property(x => x.DOCUMENTPACKAGERECIPIENTID).HasPrecision(38, 0);
+            Property(x => x.DocumentRecipientAuth).HasColumnName("DOCUMENTRECIPIENTAUTHID");
+            Property(x => x.DocumentRecipientRole).HasColumnName("DOCUMENTRECIPIENTROLEID");
+            Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
+            Property(x => x.ORDINAL).HasPrecision(38, 0);
+
+            Map<DocumentPackageRecipentCompanyContact>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
+                x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.CompanyContact).HasColumnType("int");
+            });
+            Map<DocumentPackageRecipentDistributionGroup>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
+                x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.DistributionGroup).HasColumnType("int");
+            });
+            Map<DocumentPackageRecipentEquityHolder>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
+                x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.EquityHolder).HasColumnType("int");
+            });
         }
     }
 }

@@ -9,22 +9,46 @@ namespace EM.Entities.Documents.Configurations
         {
             ToTable("DOCUMENT_PACKAGE_LINK");
             HasKey(x => x.DOCUMENTPACKAGELINKID);
-            HasRequired(x => x.DOCUMENT_PACKAGE).WithMany(x => x.DOCUMENT_PACKAGE_LINKS);
+            HasRequired(x => x.DOCUMENT_PACKAGE).WithMany(x => x.DOCUMENT_PACKAGE_LINKS).HasForeignKey(x => x.DOCUMENTPACKAGEID);
             Ignore(x => x.DocumentPackageLinkType);
-            Property(e => e.DOCUMENTPACKAGEID).HasPrecision(38, 0);
-            Property(e => e.DOCUMENTPACKAGELINKID).HasPrecision(38, 0);
-            //Property(e => e.ENTITYLINKID).HasPrecision(38, 0);
-            Property(e => e.LASTMODUSERID).HasPrecision(38, 0);
+            Property(x => x.DOCUMENTPACKAGEID).HasPrecision(38, 0);
+            Property(x => x.DOCUMENTPACKAGELINKID).HasPrecision(38, 0);
+            Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
 
-            Map<DocumentPackageGrant>(x =>
+            Map<DocumentPackageLinkEquityHolder>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE_LINK");
+                x.Requires("DOCUMENTPACKAGELINKTYPEID").HasValue((int)DocumentPackageLinkType.EquityHolder).HasColumnType("int");
+            });
+            Map<DocumentPackageLinkGrant>(x =>
             {
                 x.ToTable("DOCUMENT_PACKAGE_LINK");
                 x.Requires("DOCUMENTPACKAGELINKTYPEID").HasValue((int)DocumentPackageLinkType.Grant).HasColumnType("int");
             });
-            Map<DocumentPackageEquityHolder>(x =>
+            Map<DocumentPackageLinkPlan>(x =>
             {
                 x.ToTable("DOCUMENT_PACKAGE_LINK");
-                x.Requires("DOCUMENTPACKAGELINKTYPEID").HasValue((int)DocumentPackageLinkType.EquityHolder).HasColumnType("int");
+                x.Requires("DOCUMENTPACKAGELINKTYPEID").HasValue((int)DocumentPackageLinkType.Plan).HasColumnType("int");
+            });
+            Map<DocumentPackageLinkRsAward>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE_LINK");
+                x.Requires("DOCUMENTPACKAGELINKTYPEID").HasValue((int)DocumentPackageLinkType.RsAward).HasColumnType("int");
+            });
+            Map<DocumentPackageLinkSecurity>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE_LINK");
+                x.Requires("DOCUMENTPACKAGELINKTYPEID").HasValue((int)DocumentPackageLinkType.Security).HasColumnType("int");
+            });
+            Map<DocumentPackageLinkSecurityIssue>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE_LINK");
+                x.Requires("DOCUMENTPACKAGELINKTYPEID").HasValue((int)DocumentPackageLinkType.SecurityIssue).HasColumnType("int");
+            });
+            Map<DocumentPackageLinkSeedCapitalIssue>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE_LINK");
+                x.Requires("DOCUMENTPACKAGELINKTYPEID").HasValue((int)DocumentPackageLinkType.SeedCapitalIssue).HasColumnType("int");
             });
         }
     }

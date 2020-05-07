@@ -3,7 +3,7 @@ using EM.Entities.Documents.Enums;
 
 namespace EM.Entities.Documents
 {
-    public class DocumentPackageGrant : DOCUMENT_PACKAGE_LINK
+    public class DocumentPackageLinkGrant : DOCUMENT_PACKAGE_LINK
     {
         public override DocumentPackageLinkType DocumentPackageLinkType { get { return DocumentPackageLinkType.Grant; } }
         public decimal GRANTID { get; set; }

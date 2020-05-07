@@ -758,7 +758,9 @@ namespace EM.Entities.Repositories
         {
             var a = context.DOCUMENT_PACKAGE_LINKS.OrderBy(x => x.DOCUMENTPACKAGELINKID).FirstOrDefault();
 
-            var b = context.DOCUMENT_PACKAGES.Where(x => x.DOCUMENTPACKAGETYPEID == DocumentPackageType.Signature).Select(x => x.DOCUMENT_PACKAGE_LINKS.OfType<DocumentPackageEquityHolder>()).ToList();
+            var b = a.DOCUMENT_PACKAGE;
+
+            var c = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSignature>().Select(x => x.DOCUMENT_PACKAGE_LINKS.OfType<DocumentPackageLinkEquityHolder>()).ToList();
         }
     }
 }

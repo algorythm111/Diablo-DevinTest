@@ -8,21 +8,26 @@ namespace EM.Entities.Documents.Configurations
         {
             ToTable("DOCUMENT_ENVELOPE_RECIPIENT");
             HasKey(x => x.DOCUMENTENVELOPERECIPIENTID);
-            HasRequired(x => x.DOCUMENT_ENVELOPE).WithMany(x => x.DOCUMENT_ENVELOPE_RECIPIENT);
-            HasOptional(x => x.EMS_EQUITYHOLDER).WithMany();
-            HasOptional(x => x.BS__EMS_CONTACT_INFO).WithMany();
+            HasRequired(x => x.DOCUMENT_ENVELOPE).WithMany(x => x.DOCUMENT_ENVELOPE_RECIPIENTS).HasForeignKey(x => x.DOCUMENTENVELOPEID);
+            HasOptional(x => x.EMS_EQUITYHOLDER).WithMany().HasForeignKey(x => x.EQUITYHOLDERID);
+            HasOptional(x => x.COMPANY_CONTACT).WithMany().HasForeignKey(x => x.COMPANYCONTACTID);
+            HasOptional(x => x.DOCUMENT_PACKAGE_LINK).WithMany(x => x.DOCUMENT_ENVELOPE_RECIPIENTS).HasForeignKey(x => x.DOCUMENTPACKAGELINKID);
             HasOptional(x => x.BS__LOOKUP_VALUE_DistributionGroup).WithMany().HasForeignKey(x => x.DISTRIBUTIONGROUPID);
-            Property(e => e.CONTACTINFOID).HasPrecision(38, 0);
-            Property(e => e.DISTRIBUTIONGROUPID).HasPrecision(38, 0);
-            Property(e => e.DOCUMENTENVELOPEID).HasPrecision(38, 0);
-            Property(e => e.DOCUMENTENVELOPERECIPIENTID).HasPrecision(38, 0);
-            Property(e => e.EMAIL).IsUnicode(false).HasMaxLength(254);
-            Property(e => e.EQUITYHOLDERID).HasPrecision(38, 0);
-            Property(e => e.EXTERNALID).IsUnicode(false).HasMaxLength(64);
-            Property(e => e.FIRSTNAME).IsUnicode(false).HasMaxLength(50);
-            Property(e => e.LASTNAME).IsUnicode(false).HasMaxLength(50);
-            Property(e => e.ORDINAL).HasPrecision(38, 0);
-            Property(e => e.SMSPHONE).IsUnicode(false).HasMaxLength(50);
+            Property(x => x.COMPANYCONTACTID).HasPrecision(38, 0);
+            Property(x => x.DISTRIBUTIONGROUPID).HasPrecision(38, 0);
+            Property(x => x.DOCUMENTENVELOPEID).HasPrecision(38, 0);
+            Property(x => x.DocumentEnvelopeRecipientStatus).HasColumnName("DOCUMENTENVELOPERCPTSTATUSID");
+            Property(x => x.DOCUMENTENVELOPERECIPIENTID).HasPrecision(38, 0);
+            Property(x => x.DocumentRecipientAuth).HasColumnName("DOCUMENTRECIPIENTAUTHID");
+            Property(x => x.DocumentRecipientRole).HasColumnName("DOCUMENTRECIPIENTROLEID");
+            Property(x => x.DocumentRecipientType).HasColumnName("DOCUMENTRECIPIENTTYPEID");
+            Property(x => x.EMAIL).IsUnicode(false).HasMaxLength(254);
+            Property(x => x.EQUITYHOLDERID).HasPrecision(38, 0);
+            Property(x => x.EXTERNALID).IsUnicode(false).HasMaxLength(64);
+            Property(x => x.FIRSTNAME).IsUnicode(false).HasMaxLength(50);
+            Property(x => x.LASTNAME).IsUnicode(false).HasMaxLength(50);
+            Property(x => x.ORDINAL).HasPrecision(38, 0);
+            Property(x => x.SMSPHONE).IsUnicode(false).HasMaxLength(50);
         }
     }
 }

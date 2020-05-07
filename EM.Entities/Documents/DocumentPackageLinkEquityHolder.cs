@@ -3,7 +3,7 @@ using EM.Entities.Equityholders;
 
 namespace EM.Entities.Documents
 {
-    public class DocumentPackageEquityHolder : DOCUMENT_PACKAGE_LINK
+    public class DocumentPackageLinkEquityHolder : DOCUMENT_PACKAGE_LINK
     {
         public override DocumentPackageLinkType DocumentPackageLinkType { get { return DocumentPackageLinkType.EquityHolder; } }
         public decimal EQUITYHOLDERID { get; set; }

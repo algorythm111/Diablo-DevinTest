@@ -1300,8 +1300,21 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_DOCUMENT_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_LINK_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RECIPIENT_Configuration());
-            modelBuilder.Configurations.Add(new DocumentPackageGrant_Configuration());
-            modelBuilder.Configurations.Add(new DocumentPackageEquityHolder_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageDistribution_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageExerciseAcceptance_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageGrantAcceptance_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageLinkEquityHolder_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageLinkGrant_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageLinkPlan_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageLinkRsAward_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageLinkSecurity_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageLinkSecurityIssue_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageLinkSeedCapitalIssue_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipentCompanyContact_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipentDistributionGroup_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipentEquityHolder_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageSeedCapitalAcceptance_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageSignature_Configuration());
 
             // Company Contact 2
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());

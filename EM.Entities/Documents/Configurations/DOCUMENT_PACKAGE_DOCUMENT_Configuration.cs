@@ -8,12 +8,12 @@ namespace EM.Entities.Documents.Configurations
         {
             ToTable("DOCUMENT_PACKAGE_DOCUMENT");
             HasKey(x => new { x.DOCUMENTPACKAGEID, x.DOCID });
-            HasRequired(x => x.DOCUMENT_PACKAGE).WithMany(x => x.DOCUMENT_PACKAGE_DOCUMENTS);
-            HasRequired(x => x.EMS_PARTICIPANT_DOCUMENT).WithMany();
-            Property(e => e.DOCID).HasPrecision(38, 0);
-            Property(e => e.DOCUMENTPACKAGEID).HasPrecision(38, 0);
-            Property(e => e.LASTMODUSERID).HasPrecision(38, 0);
-            Property(e => e.ORDINAL).HasPrecision(38, 0);
+            HasRequired(x => x.DOCUMENT_PACKAGE).WithMany(x => x.DOCUMENT_PACKAGE_DOCUMENTS).HasForeignKey(x => x.DOCUMENTPACKAGEID);
+            HasRequired(x => x.EMS_PARTICIPANT_DOCUMENT).WithMany().HasForeignKey(x => x.DOCID);
+            Property(x => x.DOCID).HasPrecision(38, 0);
+            Property(x => x.DOCUMENTPACKAGEID).HasPrecision(38, 0);
+            Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
+            Property(x => x.ORDINAL).HasPrecision(38, 0);
         }
     }
 }
