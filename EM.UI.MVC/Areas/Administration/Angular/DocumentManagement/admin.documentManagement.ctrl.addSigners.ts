@@ -31,7 +31,7 @@
             }
 
             private onSignerSourceSelectionChange(value) {
-                console.log(value);
+
             }
 
 
