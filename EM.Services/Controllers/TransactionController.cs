@@ -959,6 +959,149 @@ namespace EM.Services.Controllers
 
         #endregion Performance Events
 
+        #region piu events
+
+        
+        #region piu options
+
+        /// <summary>
+        /// Gets the options for piu evnets
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("pievents/options")]
+        [ResponseType(typeof(ProcessPerformanceAwardOptionsDTO))]
+        public HttpResponseMessage GetPiuAwardOptions()
+        {
+            var options = _eventRepository.GetPiuAwardOptions(SessionVars.CompanyID);
+            var dto = Mapper.Map<ProcessPerformanceAwardOptionsDTO>(options);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }       
+
+        #endregion piu options
+
+        #region piu time based distribution
+
+        /// <summary>
+        /// Gets awards for PIU Distribution event types
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("pievents/awards")]
+        [ResponseType(typeof(ProcessInterimAwardDTO))]
+        public HttpResponseMessage GetTimeBasedPiuEvents([FromUri]string eventFilters)
+        {
+            //TODO: Not updated for PIU. Update for PIU
+            var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
+            var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
+            var processAward = _eventRepository.GetRestrictedAwards(SessionVars.CompanyID, 1, 100, bo);
+            var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
+            return Request.CreateResponse(dto);
+
+        }
+
+        /// <summary>
+        /// Process awards for PIU distribution
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("pievents/awards/process")]
+        [ResponseType(typeof(SaveAwardsProcessingResult))]
+        public HttpResponseMessage ProcessTimeBasedPiuEvents(ProcessInterimSelectedAwardDTO dto)
+        {
+            //TODO: Not updated for PIU. Update for PIU
+            ProcessInterimSelectedAward processAward;
+            try
+            {
+                processAward = Mapper.Map<ProcessInterimSelectedAward>(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping DTO to RS Awards Domain", ex);
+                var errResult = new SaveAwardsProcessingResult();
+                errResult.Errors.Add("Error while mapping DTO to RS award Domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = processAward.ProcessRestrictedAwards(_eventRepository, SessionVars.CompanyID, SessionVars.UserID);
+
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        #endregion
+
+        #region piu performance based distribution
+
+        /// <summary>
+        /// Gets piu performance Awards for Events and banking processing
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("piperfevents/awards")]
+        [ResponseType(typeof(ProcessInterimPerformanceAwardDTO))]
+        public HttpResponseMessage GetPerformanceBasedPiuEvents([FromUri]string processPerfAwardFilters)
+        {
+            //TODO: Not updated for PIU. Update for PIU
+            var filter = processPerfAwardFilters.Replace("PSS", "PIU");
+            var perfAwardFilters = !string.IsNullOrWhiteSpace(filter) ? JsonConvert.DeserializeObject<ProcessPerfAwardFiltersDTO>(filter) : new ProcessPerfAwardFiltersDTO();
+            //var perfAwardFilters = !string.IsNullOrWhiteSpace(processPerfAwardFilters) ? JsonConvert.DeserializeObject<ProcessPerfAwardFiltersDTO>(processPerfAwardFilters) : new ProcessPerfAwardFiltersDTO();
+            var bo = Mapper.Map<ProcessPerfAwardFilters>(perfAwardFilters);
+
+            var processPerformanceAward = _eventRepository.GetPerformanceAwards(SessionVars.CompanyID, SessionVars.UserID, bo);
+            var dto = Mapper.Map<ProcessInterimPerformanceAwardDTO>(processPerformanceAward);
+            return Request.CreateResponse(dto);
+        }
+
+
+        /// <summary>
+        /// Process piu Performance Events
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("piperfevents/awards/process")]
+        [ResponseType(typeof(SavePerformanceEventsProcessingResult))]
+        public HttpResponseMessage ProcessPerformanceBasedPiuEvents(ProcessInterimPerformanceAwardDTO dto, int performanceEventType, int? performanceAwardType = null, decimal? performanceFactor = null)
+        {
+            //TODO: Not updated for PIU. Update for PIU
+            ProcessInterimPerformanceAward processAward;
+            try
+            {
+                processAward = Mapper.Map<ProcessInterimPerformanceAward>(dto);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error while mapping DTO to Performance Awards Domain", ex);
+                var errResult = new SaveAwardsProcessingResult();
+                errResult.Errors.Add("Error while mapping DTO to Performance Awards Domain.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            var result = processAward.ProcessPerformancePiuEvents(_eventRepository, SessionVars.CompanyID,
+                SessionVars.UserID, (PiuEventType) performanceEventType, (PerformanceAwardType?) performanceAwardType,
+                performanceFactor);
+
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+        #endregion piu performance distribution
+
+
+
+        #endregion piu events
+
         #region Warrants
         /// <summary>
         /// Get list of warrants
