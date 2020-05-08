@@ -62,6 +62,7 @@
                 displayValue: "Drop"
             },
         ];
+
         me.toggleAll = function() {
             if (me.toggleAllText == "Collapse All") {
                 me.companyLogoAndMessagingSection.open = false;
