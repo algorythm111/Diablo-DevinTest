@@ -415,6 +415,7 @@
     <Compile Include="Interfaces\Persistence\ICompanyContactRepository.cs" />
     <Compile Include="Interfaces\Persistence\IContactInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />

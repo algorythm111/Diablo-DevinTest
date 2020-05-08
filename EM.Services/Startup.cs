@@ -277,6 +277,7 @@ namespace EM.Services
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
+            container.Register<ILongSharesLotRepository, LongSharesLotRepository>(Lifestyle.Scoped);
             container.Register<AwardEnumTranslator>(Lifestyle.Scoped);
             container.Register<ESPPEnumTranslator>(Lifestyle.Scoped);
             container.Register<ExerciseEnumTranslator>(Lifestyle.Scoped);

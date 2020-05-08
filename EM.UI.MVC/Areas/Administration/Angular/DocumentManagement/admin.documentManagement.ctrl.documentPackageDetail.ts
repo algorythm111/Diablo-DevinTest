@@ -8,8 +8,9 @@
             "uiAlertsService",
             "validationService",
             "$filter",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter) =>
-                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter)
+            "$uibModal",
+                ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal) =>
+            new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal)
         ]);
 
 
@@ -35,7 +36,6 @@
             dropindex: number,
             signersSortableOptions: any,
             onPackageTypeChanged: (packageTypeId: number) => void,
-            addSigners: () => void,
             evaluateSigningOrder: (setSigningOrder: boolean) => void,
             autoAssignSigningOrder: () => void,
             orderSigners: () => void,
@@ -43,6 +43,7 @@
             cancelChanges: () => void,
             newSigner: ISigner,
             newPackageForm: ng.IFormController,
+            addSignerModal: () => void
         }
 
         interface IPackage {
@@ -81,7 +82,8 @@
                 private $confirm: any,
                 private uiAlertsService: any,
                 private validationService: any,
-                private $filter: any) {
+                private $filter: any,
+                private $uibModal: any) {
 
                 uiAlertsService.clearAlerts();
 
@@ -90,12 +92,12 @@
                 this.$scope.deleteDocument = this.deleteDocument.bind(this);
                 this.$scope.deleteSigner = this.deleteSigner.bind(this);
                 this.$scope.onPackageTypeChanged = this.onPackageTypeChanged.bind(this);
-                this.$scope.addSigners = this.addSigners.bind(this);
                 this.$scope.evaluateSigningOrder = this.evaluateSigningOrder.bind(this);
                 this.$scope.autoAssignSigningOrder = this.autoAssignSigningOrder.bind(this);
                 this.$scope.orderSigners = this.orderSigners.bind(this);
                 this.$scope.saveChanges = this.saveChanges.bind(this);
                 this.$scope.cancelChanges = this.cancelChanges.bind(this);
+                this.$scope.addSignerModal = this.addSignerModal.bind(this);
 
 
 
@@ -201,6 +203,10 @@
                     $scope.$apply();
                 });
 
+                //ADD grant participant signer on constructor
+                this.$scope.newSigner = { name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", signingOrder: null, isGrantPartSigner: true, authTypeId: null, phone: null, email: null };
+                this.$scope.package.signers.unshift(this.$scope.newSigner);
+
 
             }
 
@@ -228,21 +234,29 @@
                 }
             }
 
-            //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
-            private addSigners() {
-                this.$scope.package.signers = [{ name: "Benjamin Buttons", signerTypeId: "1", authTypeId: "1", email: "bbutton@test.com", phone: "1223232333", signingOrder: null, isGrantPartSigner: false },
-                    { name: "Sammy Buttons", signerTypeId: "1", authTypeId: "1", email: "sammy@test.comddddddddddddddddddddddddddcxcxcssssssssssssssssssssend", phone: "1223232333", signingOrder: null, isGrantPartSigner: false },
-                    { name: "Cool CEO Buttons", signerTypeId: "1", authTypeId: "1", email: "ceo@test.com", phone: "1223232333", signingOrder: null, isGrantPartSigner: false },
-                    { name: "Bobby Green", signerTypeId: "1", authTypeId: "1", email: "bobby@test.com", phone: "1223232333", signingOrder: null, isGrantPartSigner: false }];
-                if (this.$scope.grantAcceptanceType) {
-                    this.$scope.newSigner = { name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", signingOrder: null, isGrantPartSigner: true, authTypeId: null, phone: null, email: null };
-                    this.$scope.package.signers.unshift(this.$scope.newSigner);
-                }
+            private addSignerModal() {
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.modal.addSigners.html',
+                    controller: 'adminDocMgmtAddSignersController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit'
+                });
 
-                if (this.$scope.package.setSigningOrder) {
-                    this.$scope.autoAssignSigningOrder();
-                }
-            };
+                modalInstance.result.then((result) => {
+                    console.log(result);
+                    angular.forEach(result, (value, key) => {
+                        value.signingOrder = null;
+                        this.$scope.newSigner = { name: value.firstName + " " + value.lastName, signerTypeId: "1", signingOrder: null, isGrantPartSigner: false, authTypeId: "1", phone: "4432332111", email: value.emailAddress };
+                        if (this.$scope.package.setSigningOrder && this.$scope.package.signers.length > 0) {
+                            this.$scope.newSigner.signingOrder = this.$scope.package.signers[this.$scope.package.signers.length - 1].signingOrder + 1;
+                        } else if (this.$scope.package.setSigningOrder && this.$scope.package.signers.length > 0) {
+                            //if first signer
+                            this.$scope.newSigner.signingOrder = 1; 
+                        }
+                        this.$scope.package.signers.push(this.$scope.newSigner);
+                    });
+                });
+            }
 
             private evaluateSigningOrder(setSigningOrder) {
                 if (setSigningOrder) {
