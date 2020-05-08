@@ -2346,7 +2346,9 @@ namespace EM.Entities.Repositories
                     lsEventLog.COSTBASIS = lot.COSTBASIS.GetValueOrDefault();
                     lsEventLog.TAXFUNDAMOUNT = GetTaxFundingAmount(lot);
                     lsEventLog.EXERCISEFUNDAMOUNT = GetExerciseFundingAmount(lot);
-                    lsEventLog.PURCHASESOURCE = lsEventLog.TAXSOURCE = GetTaxSource(lot);
+                    (string taxSource, string purchaseSource) = GetTaxAndPurchaseSources(lot);
+                    lsEventLog.PURCHASESOURCE = purchaseSource;
+                    lsEventLog.TAXSOURCE = taxSource;
                     if (lsEventLog.EVENTSTATUS == _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued))
                     {
                         lsEventLog.DEPOSITID = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_LONG_SHARES_DEPOSIT_ID.NEXTVAL FROM DUAL").FirstOrDefault();
@@ -3571,34 +3573,47 @@ namespace EM.Entities.Repositories
             return lotId;
         }
 
-        private string GetTaxSource(EMS_LONG_SHARES_LOT lot)
+        private (string taxSource, string purchaseSource) GetTaxAndPurchaseSources(EMS_LONG_SHARES_LOT lot)
         {
             string taxSource = _lsEnumTranslator.TranslateTaxSource(string.Empty);
+            string purchaseSource = _lsEnumTranslator.TranslateTaxSource(string.Empty);
+            string grantTypeIso = _awardEnumTranslator.TranslateAwardType(AwardType.ISO, "BS__EMS_OPTION_GRANT");
+            string sellAll = _awardEnumTranslator.TranslateElectionMethod(ElectionMethod.SellAll).ToLower();
             if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise))
             {
                 var exercise = context.BS__EMS_STOCK_OPTION_EXERCISES
-                                      .Where(e => e.EXERCISEID == lot.EXERCISEID)
-                                      .Select(e => new
-                                      {
-                                          TaxPaymentMethod = e.TAXPAYMENTMETHOD
-                                      }).FirstOrDefault();
+                    .Where(e => e.EXERCISEID == lot.EXERCISEID)
+                    .Select(e => new
+                    {
+                        e.TAXPAYMENTMETHOD,
+                        e.GRANTPRICEPAYMENTMETHOD,
+                        IsSdsAndTaxedIso =
+                            e.SHAREELECTION.ToLower() == sellAll &&
+                            e.ISOEXERCISETAXEDASNQSOFLAG.ToLower() == "y" &&
+                            e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == grantTypeIso
+                    })
+                    .FirstOrDefault();
 
-                taxSource = _lsEnumTranslator.TranslateTaxSource(exercise.TaxPaymentMethod);
-
+                if (exercise != null)
+                {
+                    purchaseSource = _lsEnumTranslator.TranslateTaxSource(exercise.GRANTPRICEPAYMENTMETHOD);
+                    taxSource = _lsEnumTranslator.TranslateTaxSource(exercise.TAXPAYMENTMETHOD);
+                    if (taxSource == "None" && exercise.IsSdsAndTaxedIso)
+                    {
+                        taxSource = purchaseSource;
+                    }
+                }
             }
             else if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease))
             {
-                var rstaxevent = context.EMS_RS_TAXABLE_EVENTS
-                                      .Where(e => e.RSTAXABLEEVENTID == lot.RSTAXABLEEVENTID)
-                                      .Select(e => new
-                                      {
-                                          TaxPaymentMethod = e.TAXPAYMENTMETHOD
-                                      }).FirstOrDefault();
-
-                taxSource = _lsEnumTranslator.TranslateTaxSource(rstaxevent.TaxPaymentMethod);
+                var rstaxeventTaxPaymentMethod = context.EMS_RS_TAXABLE_EVENTS
+                    .Where(e => e.RSTAXABLEEVENTID == lot.RSTAXABLEEVENTID)
+                    .Select(e => e.TAXPAYMENTMETHOD)
+                    .FirstOrDefault();
+                taxSource = purchaseSource = _lsEnumTranslator.TranslateTaxSource(rstaxeventTaxPaymentMethod);
             }
 
-            return taxSource;
+            return (taxSource, purchaseSource);
         }
 
         private CoverData GetCoverDetail(int userId, int depositId)
