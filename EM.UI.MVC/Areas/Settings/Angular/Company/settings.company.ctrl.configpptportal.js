@@ -63,10 +63,6 @@
             },
         ];
 
-        me.isNewAdvisorRole = function () {
-            return this.localStorage.roleId === roleEnum.NewAdvisor;
-        };
-
         me.toggleAll = function() {
             if (me.toggleAllText == "Collapse All") {
                 me.companyLogoAndMessagingSection.open = false;
