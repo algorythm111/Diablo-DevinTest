@@ -105,7 +105,7 @@
                                                 <label for="setSigningOrder">Set Signing Order</label>
                                             </span>
                                             <span ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="signatureWorkflowSection.open">
-                                                <button class="btn btn-default" name="AddSigner" id="AddSigner" ng-click="addSigners();">Add signer</button>
+                                                <button class="btn btn-default" name="AddSigner" id="AddSigner" ng-click="addSignerModal();">Add signer</button>
                                             </span>
                                             <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': signatureWorkflowSection.open, 'glyphicon-chevron-right': !signatureWorkflowSection.open}"></i>
                                         </span>
@@ -138,7 +138,7 @@
                                                                 <div ng-if="signer.isGrantPartSigner"><br/><br /></div>
                                                             </div>
                                                             <div class="col-sm-4">
-                                                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="deleteSigner(signer)"></span>
+                                                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="deleteSigner(signer)" ng-if="!signer.isGrantPartSigner"></span>
                                                             </div>
                                                         </div>
 
