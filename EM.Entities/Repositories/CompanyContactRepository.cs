@@ -125,7 +125,7 @@ namespace EM.Entities.Repositories
 
         public List<CompanyContact> GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
-            IQueryable<CompanyContactQueryEntity> query = this.GetContactsQuery(companyId, filters);
+            var query = this.GetContactsQuery(companyId, filters);
 
             switch (sort.SortColumn)
             {
@@ -139,9 +139,7 @@ namespace EM.Entities.Repositories
                     query = sort.SortDescending ? query.OrderByDescending(c => c.JobTitle.VALUE) : query.OrderBy(c => c.JobTitle.VALUE);
                     break;
                 case "distributionGroups":
-                    query = query.SelectMany(entity => entity.DistributionGroups.Select(dg => new { dg, entity }))
-                        .OrderBy(g => g.dg.DistGroupLookupValue.VALUE)
-                        .Select(g => g.entity);
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.DistributionGroups.Min(dg => dg.VALUE)) : query.OrderBy(c => c.DistributionGroups.Min(dg => dg.VALUE));
                     break;
                 case "email":
                     query = sort.SortDescending ? query.OrderByDescending(c => c.Email) : query.OrderBy(c => c.Email);
@@ -156,7 +154,6 @@ namespace EM.Entities.Repositories
                     query = sort.SortDescending ? query.OrderByDescending(c => c.Contact.ID) : query.OrderBy(c => c.Contact.ID);
                     break;
             }
-
             return query
                 .Skip(pageSize * (page - 1))
                 .Take(pageSize)
@@ -166,7 +163,7 @@ namespace EM.Entities.Repositories
                     IsActive = e.IsActive == "Y",
                     CompanyName = e.CompanyName,
                     ContactInfoId = e.ContactInfo.CONTACTINFOID,
-                    DistributionGroupIds = e.Contact.DistributionGroups.Select(dg => dg.DISTGROUPLOOKUPVALUEID).ToList(),
+                    DistributionGroupIds = e.DistributionGroups.Select(dg => dg.LOOKUPID).ToList(),
                     EquityHolderId = e.EquityHolder.EQUITYHOLDERID,
                     Id = e.Contact.ID,
                     JobTitleId = e.JobTitle.LOOKUPID,
@@ -196,7 +193,7 @@ namespace EM.Entities.Repositories
                     JobTitle = cc.JobTitleLookupValue,
                     Email = cc.ContactInfo.EMAILADDRESS,
                     CellPhone = cc.ContactInfo.CELLPHONE,
-                    DistributionGroups = cc.DistributionGroups,
+                    DistributionGroups = cc.DistributionGroups.Select(dg => dg.DistGroupLookupValue).AsQueryable(),
                     IsActive = cc.ISACTIVE,
                 });
 
@@ -236,11 +233,11 @@ namespace EM.Entities.Repositories
                                                                   JobTitle = lv,
                                                                   Email = eqh.EMAILADDRESS,
                                                                   CellPhone = l.CELLPHONE,
-                                                                  DistributionGroups = cc.DistributionGroups,
+                                                                  DistributionGroups = cc.DistributionGroups.Select(dg => dg.DistGroupLookupValue).AsQueryable(),
                                                                   IsActive = cc.ISACTIVE,
                                                               });
 
-            IQueryable<CompanyContactQueryEntity> query = contactQuery.Concat(eqhQuery);
+            IQueryable<CompanyContactQueryEntity> query = eqhQuery;
             foreach (KeyValuePair<string, List<string>> filter in filters ?? new Dictionary<string, List<string>>())
             {
                 if (!filter.Value.Any())
@@ -312,8 +309,14 @@ namespace EM.Entities.Repositories
             public BS__LOOKUP_VALUE JobTitle { get; set; }
             public string Email { get; set; }
             public string CellPhone { get; set; }
-            public ICollection<COMPANY_CONTACT_DISTGROUP> DistributionGroups { get; set; }
+            public IQueryable<BS__LOOKUP_VALUE> DistributionGroups { get; set; }
             public string IsActive { get; set; }
+        }
+
+        public class ContactsOrder
+        {
+            public int COMPANYCONTACTID { get; set; }
+            public int ROWORDER { get; set; }
         }
     }
 }
