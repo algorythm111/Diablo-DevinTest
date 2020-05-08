@@ -280,12 +280,12 @@
             var deleteOptionResource = gatewaySvc.createResourceWithParams('/em/api/award/pi/:id', { id: grantId });
             return deleteOptionResource.delete().$promise;
         }
-        
+
         vm.deletePpiuAward = function (grantId) {
             var deleteOptionResource = gatewaySvc.createResourceWithParams('/em/api/award/perfpi/:id', { id: grantId });
             return deleteOptionResource.delete().$promise;
         }
-        
+
         // update grants
         // performance option
         vm.updatePNQ = function (grantId, pnqObj) {
@@ -324,7 +324,7 @@
             var updatePromise = updateResource.update(piuObj).$promise;
             return updatePromise;
         }
-        
+
         // performance awards
         vm.updateCPSUB = function (grantId, cpsubObj) {
             var updateResource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/cpsub/:id', { id: grantId });
@@ -439,7 +439,7 @@
         vm.cancelRestrictedAwards = function (grantId, sharesToCancel, cancellationDate) {
             var cancelRestrictedAwardPromise = gatewaySvc
                 .createResourceWithParams('/em/api/award/rs/:id/cancel/:sharesToCancel',
-                { id: grantId, sharesToCancel: sharesToCancel });
+                    { id: grantId, sharesToCancel: sharesToCancel });
             return cancelRestrictedAwardPromise.update(cancellationDate).$promise;
         }
 
@@ -521,6 +521,13 @@
                     { performanceEventType: performanceEventType, performanceAwardType: performanceAwardType, performanceFactor: performanceFactor });
             var savePromise = apiResource.set(processPerformanceAward).$promise;
             return savePromise;
+        }
+
+        // view/process event for piu
+        vm.getEventOptionsForPiu = function () {
+            var apiResource = gatewaySvc.createResource('/em/api/transaction/piuevents/options');
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
         }
 
         vm.deleteTaxableEvents = function (taxableEventId) {

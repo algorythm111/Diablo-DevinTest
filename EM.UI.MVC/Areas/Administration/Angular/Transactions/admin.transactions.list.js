@@ -36,6 +36,7 @@
         vm.storage = $sessionStorage;
         vm.selectedTransactions = [];
         vm.justAddedGrantIdsToStorage = false;
+        vm.showPIU = $localStorage.userProfileLocal.ShowPIU;
         var fixedAwardTypes = [
             'NQSO', 'ISO', 'CSAR', 'SSAR', 'PNQ', 'RSU', 'RSA', 'RSP', 'CRSU', 'PSSB', 'PSSM', 'CPSUB', 'CPSUM', 'PSUB',
             'PSUM'
@@ -186,6 +187,10 @@
             window.location.href = "/em/Administration/Grants/ViewProcessEvents#/Performance";
         }
 
+        vm.newPiuEvent = function () {
+            window.location.href = '/em/Administration/Grants/ViewProcessEvents#/ProfitInterest';
+        }
+
         vm.viewRelatedParticipant = function () {
             window.location.href = '/em/Administration/Participants/Detail/' + vm.selectedTransactions[0].equityHolder.id;
         }
@@ -221,6 +226,12 @@
                 displayName: "New Performance Event",
                 action: vm.newPerformanceEvent,
                 safeForReadOnly: false
+            },
+            {
+                displayName: "New PIU Event",
+                action: vm.newPiuEvent,
+                safeForReadOnly: false,
+                hide: !vm.showPIU
             },
             {
                 displayName: "View Participant Record",

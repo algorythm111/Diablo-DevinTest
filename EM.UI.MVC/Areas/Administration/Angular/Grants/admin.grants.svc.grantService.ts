@@ -30,6 +30,7 @@
                 performanceTypes: [],
                 RSEventTypes: [],
                 performanceEventTypes: [],
+                PiuEventTypes: [],
                 divEquivalentConfigs: []
             };
 
@@ -175,6 +176,35 @@
 
                     vm.isInitialized.intialized = true;
 
+                });
+            }
+
+            vm.initPiuEvents = () => {
+                vm.isInitialized.intialized = false;
+
+                var getOptionPromise = grantGateway.getEventOptionsForPiu();
+                getOptionPromise.then(function (result) {
+                    var eventItems = gatewaySvc.propToArray(result.eventTypes);
+                    eventItems.forEach(function (item) {
+                        item.id = item.id;
+                        vm.awardOptions.PiuEventTypes.push(item);
+                    });
+
+                    var modelItems = gatewaySvc.propToArray(result.performanceModel);
+                    vm.awardOptions.performanceAwardTypes = [];
+                    modelItems.forEach(function(item) {
+                        item.id = Number(item.id);
+                        vm.awardOptions.performanceAwardTypes.push(item);
+                    });
+
+                    var modelItems = gatewaySvc.propToArray(result.overrideAcctEffectiveDateTypes);
+                    vm.awardOptions.overrideAcctEffectiveDateTypes = [];
+                    modelItems.forEach(function(item) {
+                        item.id = Number(item.id);
+                        vm.awardOptions.overrideAcctEffectiveDateTypes.push(item);
+                    });
+
+                    vm.isInitialized.intialized = true;
                 });
             }
 
