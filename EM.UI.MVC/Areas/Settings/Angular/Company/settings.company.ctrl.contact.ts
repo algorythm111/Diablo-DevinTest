@@ -116,27 +116,36 @@ namespace settings.company {
                 this.uiAlertsService.clearAlerts();
             }
 
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: string[]) {
+            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: ISort) {
                 this.uiAlertsService.clearAlerts();
-                var filterDictionary: any = {};
+                var filterModel: any = {};
+                var sortModel = {};
                 if (filters !== undefined && filters !== null) {
-
                     Object.keys(filters).forEach(k => {
                         if (k === "distributionGroupsDisplay") {
-                            filterDictionary["distributionGroups"] = filters[k];
+                            filterModel["distributionGroups"] = filters[k];
                         } else if (k == "jobTitle.value") {
-                            filterDictionary["jobTitle"] = filters[k];
+                            filterModel["jobTitle"] = filters[k];
                         } else if (k == "lastModifiedDateVm") {
-                            filterDictionary["lastModifiedDate"] = filters[k];
+                            filterModel["lastModifiedDate"] = filters[k];
                         } else {
-                            filterDictionary[k] = filters[k];
+                            filterModel[k] = filters[k];
                         }
                     });
+                }
+                if (sort !== undefined && sort !== null) {
+                    if (sort.sortColumn === "distributionGroupsDisplay") {
+                        sort.sortColumn = "distributionGroups";
+                    } else if (sort.sortColumn == "jobTitle.value") {
+                        sort.sortColumn = "jobTitle";
+                    } else if (sort.sortColumn == "lastModifiedDateVm") {
+                        sort.sortColumn = "lastModifiedDate";
+                    }
                 }
 
                 let promise = this.$q.all([this.$scope.jobTitlePromise, this.$scope.distributionGroupsPromise])
                     .then(() => {
-                        return this.contactService.getContacts(pageSize, pageNum, filterDictionary, sort)
+                        return this.contactService.getContacts(pageSize, pageNum, filterModel, sort)
                             .then(res => {
                                 res.data = res.data.map(d => this.mapContactToVM(d, this.$scope.distributionGroups, this.$scope.jobTitles));
                                 return res;

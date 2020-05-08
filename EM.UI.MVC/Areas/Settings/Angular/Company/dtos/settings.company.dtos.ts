@@ -16,6 +16,12 @@
         lastModifiedDate: string;
     }
 
+    export interface ISort {
+        sortDescending: boolean;
+        sortColumn: string;
+    }
+
+
     export interface ILookupCategory {
         lookupValues: ILookupValueDto[]
     }

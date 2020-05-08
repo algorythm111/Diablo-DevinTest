@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
+using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.DTO.Equityholders;
 using EM.Entities.Results;
@@ -49,8 +50,8 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetCompanyContacts(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             Dictionary<string, List<string>> filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
-            List<string> sortList = JsonConvert.DeserializeObject<List<string>>(sort);
-            (List<ContactDTO> pageData, int filterCount) = _companyContactService.GetContacts(SessionVars.CompanyID, pageSize, page, filterDict, sortList);
+            SortDTO sortDto = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO();
+            (List<ContactDTO> pageData, int filterCount) = _companyContactService.GetContacts(SessionVars.CompanyID, pageSize, page, filterDict, sortDto);
 
             return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
         }

@@ -3,6 +3,7 @@ using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
+using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Services.Services.Interfaces;
@@ -69,10 +70,10 @@ namespace EM.Services.Services
             return this.CreateContactDTO(newContact, companyTitles);
         }
 
-        public (List<ContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, List<string> sorts)
+        public (List<ContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
             int count = _companyContactRepository.GetContactsCount(companyID, filters);
-            List<CompanyContact> contacts = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sorts);
+            List<CompanyContact> contacts = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sort);
             LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyID);
             return (contacts.Select(c => this.CreateContactDTO(c, companyTitles)).ToList(), count);
         }

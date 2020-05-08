@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.DTO.Common;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Enums;
@@ -122,21 +123,39 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public List<CompanyContact> GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, List<string> sorts)
+        public List<CompanyContact> GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
-            var query = this.GetContactsQuery(companyId, filters);
+            IQueryable<CompanyContactQueryEntity> query = this.GetContactsQuery(companyId, filters);
 
-            foreach (var sort in sorts ?? new List<string>())
+            switch (sort.SortColumn)
             {
-                switch (sort)
-                {
-                    default:
-                        break;
-                }
+                case "displayName":
+                    query = sort.SortDescending ? query.OrderByDescending(c => new { c.LastName, c.FirstName }) : query.OrderBy(c => new { c.LastName, c.FirstName });
+                    break;
+                case "equityHolderCode":
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.EquityHolder.EQUITYHOLDERCODE) : query.OrderBy(c => c.EquityHolder.EQUITYHOLDERCODE);
+                    break;
+                case "jobTitle":
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.JobTitle.VALUE) : query.OrderBy(c => c.JobTitle.VALUE);
+                    break;
+                //case "distributionGroups":
+                //    query = sort.SortDescending ? query.OrderByDescending(c => c.DistributionGroups.FirstOrDefault().DistGroupLookupValue.VALUE) : query.OrderBy(c => c.DistributionGroups.FirstOrDefault().DistGroupLookupValue.VALUE);
+                //    break;
+                case "email":
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.Email) : query.OrderBy(c => c.Email);
+                    break;
+                case "phone":
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.CellPhone) : query.OrderBy(c => c.CellPhone);
+                    break;
+                case "lastModifiedDate":
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.Contact.LASTMODIFIEDDATE) : query.OrderBy(c => c.Contact.LASTMODIFIEDDATE);
+                    break;
+                default:
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.Contact.ID) : query.OrderBy(c => c.Contact.ID);
+                    break;
             }
 
             return query
-                .OrderBy(e => e.Contact.ID)
                 .Skip(pageSize * (page - 1))
                 .Take(pageSize)
                 .Select(e => new CompanyContact()
