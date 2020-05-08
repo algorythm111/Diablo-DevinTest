@@ -138,9 +138,11 @@ namespace EM.Entities.Repositories
                 case "jobTitle":
                     query = sort.SortDescending ? query.OrderByDescending(c => c.JobTitle.VALUE) : query.OrderBy(c => c.JobTitle.VALUE);
                     break;
-                //case "distributionGroups":
-                //    query = sort.SortDescending ? query.OrderByDescending(c => c.DistributionGroups.FirstOrDefault().DistGroupLookupValue.VALUE) : query.OrderBy(c => c.DistributionGroups.FirstOrDefault().DistGroupLookupValue.VALUE);
-                //    break;
+                case "distributionGroups":
+                    query = query.SelectMany(entity => entity.DistributionGroups.Select(dg => new { dg, entity }))
+                        .OrderBy(g => g.dg.DistGroupLookupValue.VALUE)
+                        .Select(g => g.entity);
+                    break;
                 case "email":
                     query = sort.SortDescending ? query.OrderByDescending(c => c.Email) : query.OrderBy(c => c.Email);
                     break;
