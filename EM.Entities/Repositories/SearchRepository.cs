@@ -459,12 +459,12 @@ namespace EM.Entities.Repositories
             {
                 foreach (var text in splitText)
                 {
-                    predicate = predicate.Or(x => x.AWARDNUMBER.ToLower().StartsWith(text));
-                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().StartsWith(text));
-                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().StartsWith(text));
-                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.MIDDLENAME.ToLower().StartsWith(text));
-                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.LASTNAME.ToLower().StartsWith(text));
-                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(text));
+                    predicate = predicate.Or(x => x.AWARDNUMBER.ToLower().StartsWith(text.Trim()));
+                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().StartsWith(text.Trim()));
+                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().StartsWith(text.Trim()));
+                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.MIDDLENAME.ToLower().StartsWith(text.Trim()));
+                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.LASTNAME.ToLower().StartsWith(text.Trim()));
+                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(text.Trim()));
                 }
             }
 
@@ -483,12 +483,12 @@ namespace EM.Entities.Repositories
             {
                 foreach (var text in splitText)
                 {
-                    predicate = predicate.Or(x => x.GRANTNUMBER.ToLower().StartsWith(text));
-                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().StartsWith(text));
-                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().StartsWith(text));
-                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.MIDDLENAME.ToLower().StartsWith(text));
-                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.LASTNAME.ToLower().StartsWith(text));
-                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(text));
+                    predicate = predicate.Or(x => x.GRANTNUMBER.ToLower().StartsWith(text.Trim()));
+                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().StartsWith(text.Trim()));
+                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().StartsWith(text.Trim()));
+                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.MIDDLENAME.ToLower().StartsWith(text.Trim()));
+                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.LASTNAME.ToLower().StartsWith(text.Trim()));
+                    predicate = predicate.Or(x => x.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(text.Trim()));
                 }
             }
 
