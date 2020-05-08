@@ -7,7 +7,7 @@
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showActionsWidget" id="showActionsWidget" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showActionsWidget" />
+                                   ng-disabled="ctrl.isNewAdvisorRole" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showActionsWidget" />
                             <label class="control-label" for="showActionsWidget"> Show Actions Widget </label>
                         </div>
                     </div>
@@ -16,7 +16,7 @@
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showNewsAndUpdatesWidget" id="showNewsAndUpdatesWidget" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showNewsAndUpdatesWidget" />
+                                   ng-disabled="ctrl.isNewAdvisorRole" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showNewsAndUpdatesWidget" />
                             <label class="control-label" for="showNewsAndUpdatesWidget"> Show News And Updates Widget </label>
                         </div>
                     </div>
@@ -25,7 +25,7 @@
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showActivityWidget" id="showActivityWidget" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showActivityWidget" />
+                                   ng-disabled="ctrl.isNewAdvisorRole" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showActivityWidget" />
                             <label class="control-label" for="showActivityWidget"> Show Activity Widget </label>
                         </div>
                     </div>
@@ -36,7 +36,7 @@
                     <div class="form form-group">
                         <label class="control-label" for="activityStartDate">ACTIVITY START DATE</label>
                         <date-picker-input input-id="activityStartDate" input-name="activityStartDate" is-required="true"
-                                           date-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.activityStartDate"></date-picker-input>
+                        is-disabled="ctrl.isNewAdvisorRole" date-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.activityStartDate"></date-picker-input>
                     </div>
                 </div>
             </div>
@@ -48,7 +48,7 @@
                     <div class="form form-group">
                         <div class="radio radio-primary">
                             <input type="radio" name="methodForEstimatedValueColumn" id="methodForEstimatedValueColumn-1"
-                                   value="Spread"
+                                   value="Spread" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.methodForEstimatedValueColumn"/>
                             <label class="control-label" for="methodForEstimatedValueColumn-1">Use Spread</label>
                         </div>
@@ -56,7 +56,7 @@
                     <div class="form form-group">
                         <div class="radio radio-primary">
                             <input type="radio" name="methodForEstimatedValueColumn" id="methodForEstimatedValueColumn-2"
-                                   value="Market"
+                                   value="Market" ng-disabled="ctrl.isNewAdvisorRole"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.methodForEstimatedValueColumn" />
                             <label class="control-label" for="methodForEstimatedValueColumn-2">Use Market Price</label>
                         </div>
@@ -68,7 +68,7 @@
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showFMVEstimatedValueColumnHeader" id="showFMVEstimatedValueColumnHeader" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showFMVEstimatedValueColumnHeader" />
+                             ng-disabled="ctrl.isNewAdvisorRole" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showFMVEstimatedValueColumnHeader" />
                             <label class="control-label" for="showFMVEstimatedValueColumnHeader"> Display FMV in Estimated Value Column Header</label>
                         </div>
                     </div>
@@ -77,7 +77,7 @@
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showFMVModeler" id="showFMVModeler" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showFMVModeler" />
+                             ng-disabled="ctrl.isNewAdvisorRole" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showFMVModeler" />
                             <label class="control-label" for="showFMVModeler"> Enable FMV Modeler</label>
                         </div>
                     </div>
@@ -90,7 +90,7 @@
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showChartWidget" id="showChartWidget" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showChartWidget" />
+                                  ng-disabled="ctrl.isNewAdvisorRole" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showChartWidget" />
                             <label class="control-label" for="showChartWidget"> Show Pie Chart Widget </label>
                         </div>
                     </div>
@@ -99,7 +99,7 @@
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showEstimatedValueColumn" id="showEstimatedValueColumn" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showEstimatedValueColumn" />
+                                 ng-disabled="ctrl.isNewAdvisorRole" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showEstimatedValueColumn" />
                             <label class="control-label" for="showEstimatedValueColumn"> Display Estimated Value Column in Pie Chart </label>
                         </div>
                     </div>
