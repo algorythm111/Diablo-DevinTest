@@ -22,5 +22,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             int userId, decimal? performanceFactor = 100);
 
         ProcessPerformanceAwardOptions GetPerformanceAwardOptions(int companyId);
+        ProcessPerformanceAwardOptions GetPiuAwardOptions(int companyId);
+
+        ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  int userId, ProcessEventsFilters processEventsFilters);
+        ProcessInterimPerformanceAward GetPerformanceBasedPiuAwards(int companyId, int userId, ProcessPiuAwardFilters perfAwardFilters);
     }
 }

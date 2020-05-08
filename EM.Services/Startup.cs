@@ -37,6 +37,8 @@ using EM.Entities.DataAccess;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Features;
 using System.Collections.Generic;
+using EM.Services.Services.Interfaces;
+using EM.Services.Services;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -297,6 +299,9 @@ namespace EM.Services
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
+            container.Register<ICompanyContactService, CompanyContactService>(Lifestyle.Scoped);
+            container.Register<ICompanyContactRepository, CompanyContactRepository>(Lifestyle.Scoped);
+            container.Register<IContactInfoRepository, ContactInfoRepository>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

@@ -16,6 +16,7 @@ namespace EM.DTO.Reports
         public bool IncludeTXT { get; set; }
         public bool EmailOnComplete { get; set; }
         public string EmailAddress { get; set; }
+        public bool IsHideFormulasInExcel { get; set; }
 
         public List<ReportFilterDTO> Filters { get; set; }
 
