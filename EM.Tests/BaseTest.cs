@@ -232,7 +232,6 @@ namespace EM.Tests
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
 
-
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));
 
