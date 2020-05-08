@@ -28,11 +28,12 @@
             vm.localStorage = $localStorage[pageSetting][storagePrefix];
 
             vm.gridSpinner = this.spinnerstatus;
-            if(angular.isUndefined(vm.gridSpinner)) { 
+            if (angular.isUndefined(vm.gridSpinner)) {
                 vm.gridSpinner = { active: true };
 
             };
             vm.enableServerFiltering = this.enableserverfiltering; // must be explicitly allowed to play the server side game 
+            vm.forceserverfilter = this.forceserverfilter;
             vm.serverfilterpromise = this.serverSideFilterOptions; // data for the select filters in a server side scenario
             vm.serverSideControl = false; // if we have more than the magic number of total records, server side filtering/sorting will be enabled
             vm.serverSideCutoff = 100; // magic number of how many records needed before server side filtering kicks in
@@ -127,39 +128,38 @@
                     return deferredPromise.resolve();
                 }
 
-                if (vm.pagename === "Grants" && vm.gridOptions.allRowsSelected)
-                {
+                if (vm.pagename === "Grants" && vm.gridOptions.allRowsSelected) {
                     vm.gridSpinner.active = true;
                     var promise = vm.dataPager()(vm.pageSize, nextPage, vm.currentSelectedDate, vm.filterObj, vm.sortObj, true);
-             
+
                     promise.then(function (result) {
                         $scope.data = result.data;
                         vm.gridSpinner.active = false;
                         deferredPromise.resolve();
                     });
                     return deferredPromise.promise;
-                }           
-                
+                }
+
                 if (angular.isDefined(vm.dataPager)) {
                     vm.gridSpinner.active = true;
                     if (vm.allDataLoaded === false) {
 
                         if (angular.isDefined(vm.staticData) && vm.staticData.length > 0) {
                             vm.pagesLoaded = Math.floor(vm.staticData.length / 100);
-                        }     
-                         var outstandingRecords = vm.totalRecords - $scope.data.length;    
+                        }
+                        var outstandingRecords = vm.totalRecords - $scope.data.length;
                         // if there is a lot of data to get, increase our data retrieval chunk size
                         if (outstandingRecords > 500) {
                             vm.pageSize = 1000; // kick up the page size for batch load    
                             vm.pagesLoaded = 0; // reset the data source for a bulk load
                             batchLoad = true;
-                        }                        
+                        }
                         var neededPageCount;
                         if (batchLoad) {
                             neededPageCount = Math.ceil(vm.totalRecords / vm.pageSize);
                         } else {
                             neededPageCount = Math.ceil(outstandingRecords / vm.pageSize);
-                        }                        
+                        }
 
                         var promises = [];
 
@@ -200,15 +200,15 @@
 
                     return deferredPromise.promise;
                 }
-                             
+
             }
 
             vm.getCellTemplateValue = function (cellTemplate, field) {
                 return angular.isUndefined(cellTemplate)
                     ? '<div class="ui-grid-cell-contents" ng-click="grid.appScope.onColClick(row, col, $event)">{{row.entity.' + field + '}}</div>'
                     : cellTemplate.toLowerCase().indexOf('<div ') === 0
-                    ? cellTemplate = '<div ng-click="grid.appScope.onColClick(row, col, $event)" ' + cellTemplate.substring(5)
-                    : cellTemplate;
+                        ? cellTemplate = '<div ng-click="grid.appScope.onColClick(row, col, $event)" ' + cellTemplate.substring(5)
+                        : cellTemplate;
             }
 
             // external parameter - default columns to show
@@ -216,7 +216,7 @@
 
             // set up column onClicks if defined
             vm.onClickColumns = this.columndefs
-                .filter(function(x) { return x.onClick; })
+                .filter(function (x) { return x.onClick; })
                 .map(function (x) { return x.field; });
 
             // external parameter - base URL for detail pages
@@ -282,7 +282,7 @@
 
             // external parameter - what actions to display in the upper right
             vm.actions = completeActionList(this.actionlist);
-            
+
             // this flag controls the list of action (all vs selected)
             vm.actionSelectionFlag = false;
 
@@ -302,7 +302,7 @@
                     vm.columnDefs
                         .filter(function (def) { return def.onClick; })
                         .forEach(function (def) {
-                            def.cellTemplate = vm.getCellTemplateValue(def.cellTemplate, def.field); 
+                            def.cellTemplate = vm.getCellTemplateValue(def.cellTemplate, def.field);
                         });
                 }
 
@@ -320,8 +320,7 @@
 
             if (vm.enableCheckboxRemoved) {
                 if (angular.isUndefined(vm.gridOptions.rowTemplate)) {
-                    if (vm.pagename === "Purchases")
-                    {
+                    if (vm.pagename === "Purchases") {
                         vm.gridOptions.rowTemplate =
                             "<div ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" " +
                             "class=\"ui-grid-cell\" " +
@@ -452,7 +451,7 @@
                     if (angular.isDefined(vm.dataPager)) {
                         vm.gridOptions.useExternalFiltering = true;
                     }
-                    
+
                 }
 
                 vm.gridOptions.enableFiltering = !vm.gridOptions.enableFiltering;
@@ -470,11 +469,11 @@
                     clearSessionFilters($scope.gridApi.grid);
                 }
             }
-           
+
             // control the all/filter drop down
             vm.filterPicker = 'all';
             var filterReset = false;
-            
+
 
             // pre-wire column defs with extra info
             if (angular.isDefined(vm.columnDefs)) {
@@ -545,7 +544,7 @@
                     }
                 });
             }
-            
+
 
             // external parameter - data to show
             if (angular.isDefined(this.datasourcepromise)) {
@@ -576,7 +575,7 @@
                     }
 
                     vm.totalUnfilteredRecords = vm.totalRecords;
-                    
+
                     // default the filter to on
                     if (!vm.gridOptions.enableFiltering) {
                         vm.toggleFilterDisplay();
@@ -600,7 +599,7 @@
                 var updatedData = [];
 
                 if (idsShouldNotBeDeleted && idsShouldNotBeDeleted.length > 0) {
-                    vm.selectedrows.forEach(function(row) {
+                    vm.selectedrows.forEach(function (row) {
                         if (idsShouldNotBeDeleted.indexOf(row.id) === -1) {
                             lookUpTable[row.id] = true;
                         }
@@ -611,7 +610,7 @@
                     });
                 }
 
-                $scope.data.forEach(function(row) {
+                $scope.data.forEach(function (row) {
 
                     if (!lookUpTable[row.id]) {
                         updatedData.push(row);
@@ -635,13 +634,13 @@
             if (angular.isDefined(this.refreshAfterDelFn)) {
                 vm.refreshAfterDelFn({ theDirFn: vm.refreshAfterDelDirFn });
             }
-            
+
             // server side data load. 
             vm.loadServerData = function (gridCols, sortCols, initialMode) {
 
                 initFilterObj(gridCols);
                 initSortObj(sortCols);
-                
+
                 var promise = vm.dataPager()(vm.serverSidePageSize, vm.nextPage, vm.currentSelectedDate, vm.filterObj, vm.sortObj);
                 vm.gridSpinner.active = true;
                 promise.then(function (result) {
@@ -657,7 +656,7 @@
                     vm.pagesLoaded = vm.pagesLoaded + 1;
                     if (angular.isDefined(vm.staticData) && vm.staticData.length > 0) {
                         vm.pageLoaded = Math.floor(vm.staticData.length / 100);
-                        vm.nextPage = vm.pageLoaded +1;
+                        vm.nextPage = vm.pageLoaded + 1;
                     }
 
                     var keepLoading = vm.totalRecords - (vm.pagesLoaded * vm.pageSize) > 0 && result.data.length >= vm.serverSideCutoff;
@@ -679,7 +678,7 @@
 
                             $scope.gridApi.infiniteScroll.resetScroll(false, true);
 
-                        },300);
+                        }, 300);
                     } else {
                         $scope.data = $scope.data.concat(result.data);
                     }
@@ -699,11 +698,11 @@
                     }
 
                     $scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
-                    
+
                     vm.filterStatus.filtered = true;;
                     vm.gridSpinner.active = false;
                 });
-                promise.finally(function() {
+                promise.finally(function () {
                     if (!vm.gridOptions.enableFiltering) {
                         vm.toggleFilterDisplay();
                     }
@@ -715,8 +714,8 @@
             $scope.getMoreData = function () {
 
                 if (angular.isDefined(vm.dataPager) &&
-                (angular.isUndefined(vm.staticData) ||
-                (vm.staticData.length < vm.totalAvailableRows || vm.staticData.length === 0))) {
+                    (angular.isUndefined(vm.staticData) ||
+                        (vm.staticData.length < vm.totalAvailableRows || vm.staticData.length === 0))) {
                     vm.gridSpinner.active = true;
 
                     //TODO: fix calculation issue when making multiple promise calls
@@ -734,14 +733,14 @@
                     } else {
 
                         var promise = vm.dataPager()(vm.pageSize, vm.nextPage, vm.currentSelectedDate);
-                        promise.then(function(result) {
+                        promise.then(function (result) {
                             $scope.gridApi.infiniteScroll.saveScrollPercentage();
 
                             vm.totalRecords = result.totalResults;
                             vm.totalAvailableRows = vm.totalRecords;
                             vm.totalUnfilteredRecords = vm.totalRecords;
 
-                            if (vm.totalRecords > vm.serverSideCutoff && vm.enableServerFiltering) {
+                            if ((vm.totalRecords > vm.serverSideCutoff || vm.forceserverfilter) && vm.enableServerFiltering) {
                                 vm.useInfiniteScroll = true;
                                 vm.gridOptions.useExternalFiltering = true;
                                 vm.serverSideControl = true;
@@ -764,13 +763,13 @@
                                 vm.pagesLoaded = vm.pagesLoaded + 1;
                                 var keepLoading = vm.totalRecords - (vm.pagesLoaded * vm.pageSize) > 0;
 
-                               if (vm.pagesLoaded === 1) {
+                                if (vm.pagesLoaded === 1) {
                                     $scope.data = result.data;
 
                                     // Do this after the columns and rows processors have finished and it is all rendered.
-                                    $timeout(function() {
+                                    $timeout(function () {
                                         $scope.gridApi.infiniteScroll.resetScroll(false, true);
-                                    },300);
+                                    }, 300);
 
                                 } else {
                                     $scope.data = $scope.data.concat(result.data);
@@ -786,13 +785,13 @@
                                 // When set scrollTop/scrollDown to true, we tell the grid there is more data needed to load upward or downward
                                 // This will later triggle getMoreData() when scroll
                                 $scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading)
-                                    .then(function() {
+                                    .then(function () {
                                         deferredPromise.resolve();
                                     });
                             }
 
                         });
-                        promise.finally(function() {
+                        promise.finally(function () {
                             // default the filter to on
                             if (!vm.gridOptions.enableFiltering) {
                                 vm.toggleFilterDisplay();
@@ -833,9 +832,9 @@
                         if (vm.pagesource === 'award') {
                             var extraInfo = row.entity.awardType;
                             window.location.href = vm.detailRelativeUrl + extraInfo + '/' + targetId;
-                        }else if (vm.pagesource === "ESPPOfferingPeriods") {
+                        } else if (vm.pagesource === "ESPPOfferingPeriods") {
                             window.location.href = vm.detailRelativeUrl + targetId + "#/Profile";
-                        }else if (vm.pagesource === "ESPPPurchasePeriods") {
+                        } else if (vm.pagesource === "ESPPPurchasePeriods") {
                             window.location.href = vm.detailRelativeUrl + targetId + "/PurchasePeriodsProfile";
                         } else if (vm.pagesource === "ESPPEnrollments") {
                             targetId = row.entity.enrollmentId;
@@ -870,7 +869,7 @@
                 vm.filterStatus.filtered = false;
                 vm.filteredRows = 0;
                 $scope.gridApi.grid.clearAllFilters();
-                $sessionStorage["participant_ids"]= null;
+                $sessionStorage["participant_ids"] = null;
                 $scope.$emit("filtersChanged");
                 $scope.getMoreData();
             }
@@ -894,7 +893,7 @@
                     };
                     $scope.gridApi.core.notifyDataChange(uiGridConstants.dataChange.OPTIONS);
                 }
-               
+
 
                 // when data pager is used, useInfiniteScroll will be set to true
                 // needLoadMoreData($scope, dataPagerFunction) is to register the call triggered by dataLoaded(scrollTop, scrollDown)
@@ -949,7 +948,7 @@
                             },
                                 1000);
                         }
-                        
+
                     });
 
 
@@ -970,13 +969,13 @@
                                 if (column.colDef.child) {
                                     rows = $scope.gridApi.core.getVisibleRows($scope.gridApi.grid);
                                 }
-                                rows.forEach(function(row, index) {
+                                rows.forEach(function (row, index) {
                                     var cellValue = grid.getCellDisplayValue(row, column);
                                     if (columnData.indexOf(cellValue) < 0) {
                                         columnData.push(grid.getCellDisplayValue(row, column));
                                     }
                                 });
-                                columnData.forEach(function(value, index) {
+                                columnData.forEach(function (value, index) {
                                     selectOptions.push({
                                         id: value,
                                         value: value
@@ -993,10 +992,10 @@
                                 }
                             } else {
                                 // check for the presence of fixed value overrides
-                                vm.fixedFilters.forEach(function(filt) {
+                                vm.fixedFilters.forEach(function (filt) {
                                     if (filt.id === column.field) {
                                         selectOptions = [];
-                                        filt.value.forEach(function(item) {
+                                        filt.value.forEach(function (item) {
                                             selectOptions.push({
                                                 id: item,
                                                 value: item
@@ -1006,7 +1005,7 @@
                                 });
                             }
 
-                            column.filter.selectOptions = selectOptions.sort(function(a, b) {
+                            column.filter.selectOptions = selectOptions.sort(function (a, b) {
                                 if (a.id > b.id) {
                                     return 1;
                                 } else if (a.id < b.id) {
@@ -1030,7 +1029,7 @@
                     });
                 }
 
-                 $scope.gridApi.core.on.rowsRendered($scope, function () {
+                $scope.gridApi.core.on.rowsRendered($scope, function () {
                     if (!filterReset) {
                         if (!vm.serverIsFiltered) {
                             if (vm.nothingIsFilteredWhenRender) {
@@ -1053,16 +1052,16 @@
                                 vm.filterCountFromSessionStorage = $sessionStorage["participant_ids"].length;
                             }
                         }
-                        
+
                     } else {
                         filterReset = false;
                     }
 
-                    $timeout(function() {
+                    $timeout(function () {
                         // preselect rows
                         if (vm.selectedrows && vm.selectedrows.length > 0) {
                             $scope.gridApi.grid.modifyRows($scope.data);
-                            vm.selectedrows.forEach(function(entity) {
+                            vm.selectedrows.forEach(function (entity) {
                                 $scope.gridApi.selection.selectRow(entity);
                             });
                         }
@@ -1075,12 +1074,12 @@
                         vm.restoredFiltersFromSession = true;
                     }
 
-                     //var visibleRowsCount = $scope.gridApi.core.getVisibleRows($scope.gridApi.grid).length;
-                     //if (visibleRowsCount > 0 && visibleRowsCount === $scope.data.length) {
-                     //    $timeout(function() {
-                     //        $scope.configFilterOptions();
-                     //    });
-                     //}
+                    //var visibleRowsCount = $scope.gridApi.core.getVisibleRows($scope.gridApi.grid).length;
+                    //if (visibleRowsCount > 0 && visibleRowsCount === $scope.data.length) {
+                    //    $timeout(function() {
+                    //        $scope.configFilterOptions();
+                    //    });
+                    //}
 
                     if (vm.exportFlagOnRender) {
                         if (vm.exportFormat === 'csv') {
@@ -1112,21 +1111,19 @@
                     //When user click select all checkbox in the grid, the total row is not selected and hence
                     // selection row is not always equal to grid visible rows length it is one minus the value.  
                     //The below check validates it and makes sure when select all is clicked all data is getting loaded
-                    if (vm.pagename === "Purchases" && gridApi.grid.rows[0].entity.approved === "Total")
-                    {
-                        if (selectedCount === gridApi.core.getVisibleRows(gridApi.grid).length -1)
-                        {
+                    if (vm.pagename === "Purchases" && gridApi.grid.rows[0].entity.approved === "Total") {
+                        if (selectedCount === gridApi.core.getVisibleRows(gridApi.grid).length - 1) {
                             vm.gridOptions.allRowsSelected = true;
                         }
                     }
                     else {
                         vm.gridOptions.allRowsSelected = selectedCount === gridApi.core.getVisibleRows(gridApi.grid).length;
                     }
-                    
+
                     if (vm.gridOptions.allRowsSelected && $scope.data.length < vm.totalAvailableRows) {
                         vm.loadAllGridData().then(function () {
                             vm.gridSpinner.active = true;
-                            $timeout(function() {
+                            $timeout(function () {
                                 gridApi.selection.selectAllVisibleRows();
                             }, 100);
                             $timeout(function () {
@@ -1140,7 +1137,7 @@
                     vm.selectedrows = gridApi.selection.getSelectedRows();
                     vm.actions = completeActionList(vm.actions);
                 });
-                
+
             }
 
 
@@ -1155,8 +1152,7 @@
                         //The old code checks only for col.filters[0]
                         //new code checks if date then either filters[0] or filters[1] should be defined  or if not date, checks for filters[0]
                         //check if filters is date and check for from date or to date has value else check if filter has value for regular field
-                        if ((col.filters.length == 2 && (angular.isDefined(col.filters[0].term) ||angular.isDefined(col.filters[1].term))) || (col.filters[0].term))
-                        {
+                        if ((col.filters.length == 2 && (angular.isDefined(col.filters[0].term) || angular.isDefined(col.filters[1].term))) || (col.filters[0].term)) {
                             var defName = col.field;
                             var term = col.filters[0].term;
                             if (angular.isDefined(col.filters[0].type)) {
@@ -1174,7 +1170,7 @@
                                 if (col.filters.length === 2) {
                                     var startDate = col.filters[0].term;
                                     if ((startDate != "") && angular.isDefined(startDate) && (col.cellFilter === "datetimeformat"))
-                                        startDate = convertDateCompanyFormatToDBFormat(startDate); 
+                                        startDate = convertDateCompanyFormatToDBFormat(startDate);
 
                                     var endDate = col.filters[1].term;
                                     if ((endDate != "") && angular.isDefined(endDate) && (col.cellFilter === "datetimeformat"))
@@ -1193,8 +1189,7 @@
                 }
             }
 
-            function convertDateCompanyFormatToDBFormat( dt)
-            {
+            function convertDateCompanyFormatToDBFormat(dt) {
                 var dateFormat = angular.isDefined($localStorage.companyDateFormat) ? $localStorage.companyDateFormat.toUpperCase() : 'MM/DD/YYYY';
                 var formatLowerCase = dateFormat.toLowerCase();
                 var formatItems = formatLowerCase.split("/");
@@ -1203,7 +1198,7 @@
                 var dayIndex = formatItems.indexOf("dd");
                 var yearIndex = formatItems.indexOf("yyyy");
                 var month = parseInt(dateItems[monthIndex]);
-                return month + "/" + dateItems[dayIndex]+"/"+dateItems[yearIndex];
+                return month + "/" + dateItems[dayIndex] + "/" + dateItems[yearIndex];
             }
             function initSortObj(sortCols) {
                 // set sorts
@@ -1263,14 +1258,14 @@
                     }
                     if (vm.excludeExport) return actionList;
                     actionList.push(
-                    {
-                        displayName: "EXPORT SELECTED",
-                        action: exportFunction,
-                        dataExportColumns: "all",
-                        dataExportRows: dataExportRows,
-                        dataExportFormat: "csv",
-                        disabled: disabled
-                    });
+                        {
+                            displayName: "EXPORT SELECTED",
+                            action: exportFunction,
+                            dataExportColumns: "all",
+                            dataExportRows: dataExportRows,
+                            dataExportFormat: "csv",
+                            disabled: disabled
+                        });
                     return actionList;
                 };
             }
@@ -1322,25 +1317,24 @@
                             // Note: Visible config is left off intentionally because it will be user configured 
                             // Note: headerCellClass is left off intentionally because it always gets overritten by default on line 479
                             if (sessionColumn.displayName === col.displayName &&
-                                sessionColumn.field === col.field && 
+                                sessionColumn.field === col.field &&
                                 (sessionColumn.type === col.type || (sessionColumn.type === "string" && col.type === undefined)) &&
-                                (sessionColumn.sort === col.sort || (sessionColumn.sort !== undefined && col.sort !== undefined && sessionColumn.sort.direction === col.sort.direction)) && 
-                                (sessionColumn.filter === col.filter || (sessionColumn.filter !== undefined && col.filter !== undefined && sessionColumn.filter.type === col.filter.type)) && 
-                                sessionColumn.cellFilter === col.cellFilter && 
-                                sessionColumn.cellClass === col.cellClass && 
+                                (sessionColumn.sort === col.sort || (sessionColumn.sort !== undefined && col.sort !== undefined && sessionColumn.sort.direction === col.sort.direction)) &&
+                                (sessionColumn.filter === col.filter || (sessionColumn.filter !== undefined && col.filter !== undefined && sessionColumn.filter.type === col.filter.type)) &&
+                                sessionColumn.cellFilter === col.cellFilter &&
+                                sessionColumn.cellClass === col.cellClass &&
                                 (sessionColumn.cellTemplate === col.cellTemplate || (col.cellTemplate !== undefined && sessionColumn.cellTemplate === vm.getCellTemplateValue(col.cellTemplate, col.field))) &&
                                 sessionColumn.filterCellFiltered === col.filterCellFiltered &&
                                 sessionColumn.enableCellEdit === col.enableCellEdit &&
                                 (sessionColumn.enableColumnMenu === col.enableColumnMenu || (sessionColumn.enableColumnMenu === false && col.enableColumnMenu === undefined)) &&
                                 sessionColumn.width === col.width &&
                                 (sessionColumn.minWidth === col.minWidth || (sessionColumn.minWidth === 150 && col.minWidth === undefined) || (col.displayName.length > 15 && sessionColumn.minWidth == col.displayName.length * 9.5)) &&
-                                sessionColumn.maxWidth === col.maxWidth)
-                            {
+                                sessionColumn.maxWidth === col.maxWidth) {
                                 col.visible = sessionColumn.visible;
                                 columnDefs.push(col);
                                 foundCol = true;
                                 break;
-                            } 
+                            }
                         }
                         if (!foundCol) {
                             isColsUnchanged = false;
@@ -1370,7 +1364,7 @@
             function applyColumnSelection(selectedColumns, availableColumns) {
                 var sortedDefs = [];
                 var colLocations = [];
-                selectedColumns.forEach(function(col) {
+                selectedColumns.forEach(function (col) {
                     var defIndex = findWithAttr(vm.columnDefs, 'displayName', col);
                     var def = vm.columnDefs[defIndex];
                     def.visible = true;
@@ -1395,18 +1389,16 @@
             }
             $scope.clearFiltersForInvisibleColumns = function () {
                 var columns = $scope.gridApi.grid.columns;
-                for(var i = 0; i < columns.length; i++) {
+                for (var i = 0; i < columns.length; i++) {
                     if (columns[i].enableFiltering && (!columns[i].visible)) {
-                        if (columns[i].filters.length > 0)
-                        {
-                            for (var j = 0; j < columns[i].filters.length;  j++)
-                            {
+                        if (columns[i].filters.length > 0) {
+                            for (var j = 0; j < columns[i].filters.length; j++) {
                                 if (angular.isDefined(columns[i].filters[j].term)) {
                                     columns[i].filters[j].term = '';
                                 }
                             }
                         }
-                        
+
                     }
                 }
             };
@@ -1457,17 +1449,17 @@
                 month--;
                 var mydate = new Date(dateItems[yearIndex], month, dateItems[dayIndex]);
                 return mydate;
-                };
+            };
 
             function filterSelected(term, value, row, column) {
                 var flag = false;
                 if (term.length == 0) {
                     flag = true;
                 }
-                term.forEach(function(term) {
+                term.forEach(function (term) {
                     if (term && term.value && value && term.value.toLowerCase() == value.toLowerCase()) {
                         flag = true;
-                    } 
+                    }
                 });
                 return flag;
             }
@@ -1482,7 +1474,7 @@
                             //TODO: Also, unnecessary number of checks when there is actually no filter item, should improve this 
                             gridColumns.forEach(function (col) {
                                 var sessionFilters = getFromSessionStorage(key);
-                                
+
                                 if (col.displayName == columnName && sessionFilters) {
                                     if (!vm.gridOptions.enableFiltering) {
                                         vm.gridOptions.enableFiltering = true;
@@ -1524,7 +1516,7 @@
                         });
                     }
                 });
-             //kick off any last minute initialization
+            //kick off any last minute initialization
             if (vm.useInfiniteScroll) {
 
                 if (angular.isUndefined(vm.staticData) || vm.staticData.length === 0) {
@@ -1532,9 +1524,9 @@
                 }
             }
 
-            $scope.$watch(function() {
-                    return vm.gridSpinner.active;
-                },
+            $scope.$watch(function () {
+                return vm.gridSpinner.active;
+            },
                 function (newVal, oldVal) {
                     if (angular.isDefined(newVal) && newVal !== oldVal) {
 
@@ -1588,7 +1580,8 @@
                 serverSideFilterOptions: '=?serverfilterpromise', // mapping of column defs to fixed values to appear in a select filter type
                 excludeexport: '@?excludeexport', // optional for excluding the export button
                 enableCheckboxRemoved: '=?enablecheckboxremoved', // optional, if enabled, checkboxes on the rows will be removed by having an additional properity isCheckboxRemoved in row.entity, isCheckboxRemoved has to be added manually
-                onfilterchangedfunc: '&?onfilterchangedfunc' // function to call on grid filter changed
+                onfilterchangedfunc: '&?onfilterchangedfunc', // function to call on grid filter changed
+                forceserverfilter: '@?forceserverfilter'  // force grid to use data from data pager and use filters from server.
             },
             controller: ['$scope', '$element', controller],
             controllerAs: 'vm',
