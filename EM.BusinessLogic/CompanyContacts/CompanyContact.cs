@@ -19,5 +19,6 @@ namespace EM.BusinessLogic.CompanyContacts
         public List<decimal> DistributionGroupIds { get; set; }
         public bool IsActive { get; set; }
         public string CompanyName { get; set; }
+        public DateTime LastModifiedDate { get; set; }
     }
 }

@@ -122,6 +122,7 @@
                     active: this.$scope.contact.isActive,
                     distributionGroupIds: this.$scope.contact.distributionGroups.map(dg => dg.id),
                     equityHolderId: this.$scope.contact.participant?.id,
+                    equityHolderCode: null,
                     id: null,
                     jobTitleId: this.$scope.contact.title?.id,
                     displayName: null,

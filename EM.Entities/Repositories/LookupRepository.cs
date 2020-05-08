@@ -1535,22 +1535,22 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public List<LookupCategoryDomain> GetJobTitleOptions(int companyId)
+        public LookupCategoryDomain GetJobTitleOptions(int companyId)
         {
-            return context.BS__COMPANY_LOOKUP_CATEGORIES
-                .Where(lc => lc.COMPANYID == companyId && lc.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle)
+            return context.BS__LOOKUP_CATEGORIES
+                .Where(lc => lc.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle)
                 .Select(lc => new LookupCategoryDomain()
                 {
-                    Category = lc.BS__LOOKUP_CATEGORY.LOOKUPCATEGORY,
+                    Category = lc.LOOKUPCATEGORY,
                     Id = (int)lc.LOOKUPCATEGORYID,
-                    LookupValues = lc.BS__LOOKUP_CATEGORY.BS__LOOKUP_VALUE.Select(lv => new LookupValueDomain()
+                    LookupValues = lc.BS__LOOKUP_VALUE.Where(lv => lv.COMPANYID == companyId).Select(lv => new LookupValueDomain()
                     {
                         Description = lv.DESCRIPTION,
                         Id = (int)lv.LOOKUPID,
                         Value = lv.VALUE
                     }).ToList()
                 })
-                .ToList();
+                .FirstOrDefault();
         }
     }
 }

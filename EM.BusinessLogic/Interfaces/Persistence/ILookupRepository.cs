@@ -21,6 +21,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LookupExchangeRateDate> GetExchangeRateDetails(DateTime date, int companyId);
         ExchangeRateOptions GetExhcangeRateOptions(int companyId);
         ISaveResult SaveExchangeRates(LookupExchangeRateChanges exchangeRates, int compnayId, int userId);
-        List<LookupCategoryDomain> GetJobTitleOptions(int companyId);
+        LookupCategoryDomain GetJobTitleOptions(int companyId);
     }
 }

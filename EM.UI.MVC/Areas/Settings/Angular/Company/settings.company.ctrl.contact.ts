@@ -104,7 +104,7 @@ namespace settings.company {
                         return [
                             {
                                 id: "distributionGroupsDisplay",
-                                value: [""].concat(promises[0].data.lookupValues.map(lv => lv.value))
+                                value: promises[0].data.lookupValues.map(lv => lv.value)
                             },
                             {
                                 id: "jobTitle.value",
@@ -124,6 +124,10 @@ namespace settings.company {
                     Object.keys(filters).forEach(k => {
                         if (k === "distributionGroupsDisplay") {
                             filterDictionary["distributionGroups"] = filters[k];
+                        } else if (k == "jobTitle.value") {
+                            filterDictionary["jobTitle"] = filters[k];
+                        } else if (k == "lastModifiedDateVm") {
+                            filterDictionary["lastModifiedDate"] = filters[k];
                         } else {
                             filterDictionary[k] = filters[k];
                         }

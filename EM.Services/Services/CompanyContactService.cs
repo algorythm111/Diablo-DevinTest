@@ -64,7 +64,7 @@ namespace EM.Services.Services
                 });
             }
 
-            List<LookupCategoryDomain> companyTitles = _lookupRepository.GetJobTitleOptions(companyId);
+            LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyId);
 
             return this.CreateContactDTO(newContact, companyTitles);
         }
@@ -73,7 +73,7 @@ namespace EM.Services.Services
         {
             int count = _companyContactRepository.GetContactsCount(companyID, filters);
             List<CompanyContact> contacts = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sorts);
-            List<LookupCategoryDomain> companyTitles = _lookupRepository.GetJobTitleOptions(companyID);
+            LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyID);
             return (contacts.Select(c => this.CreateContactDTO(c, companyTitles)).ToList(), count);
         }
 
@@ -111,7 +111,7 @@ namespace EM.Services.Services
             }
         }
 
-        private ContactDTO CreateContactDTO(CompanyContact companyContact, List<LookupCategoryDomain> companyTitles)
+        private ContactDTO CreateContactDTO(CompanyContact companyContact, LookupCategoryDomain companyTitles)
         {
             if (companyContact.EquityHolderId.HasValue)
             {
@@ -126,11 +126,11 @@ namespace EM.Services.Services
                     EquityHolderCode = equityHolder.EquityHolderCode,
                     FirstName = equityHolder.FirstName,
                     Id = companyContact.Id,
-                    JobTitleId = companyTitles.SelectMany(ct => ct.LookupValues).FirstOrDefault(lv => lv.Value == equityHolder.EquityHolderCompanyInfo.Title)?.Id,
+                    JobTitleId = companyTitles.LookupValues.FirstOrDefault(lv => lv.Value == equityHolder.EquityHolderCompanyInfo.Title)?.Id,
                     LastName = equityHolder.LastName,
-                    Phone = equityHolder.ResidentialAddress?.Phone,
+                    Phone = _equityHolderRepository.GetEquityHolderCell((int)companyContact.EquityHolderId.Value, DateTime.Now),
                     DisplayName = $"{equityHolder.LastName}, { equityHolder.FirstName }",
-                    LastModifiedDate = DateTime.Now // TODO: Populate from entity
+                    LastModifiedDate = companyContact.LastModifiedDate
                 };
             }
             else
@@ -150,7 +150,7 @@ namespace EM.Services.Services
                     LastName = contactInfo.LastName,
                     Phone = contactInfo.CellPhone,
                     DisplayName = $"{contactInfo.LastName}, {contactInfo.FirstName}",
-                    LastModifiedDate = DateTime.Now // TODO: Populate from entity
+                    LastModifiedDate = companyContact.LastModifiedDate
                 };
             }
         }

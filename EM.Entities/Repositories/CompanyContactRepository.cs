@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
+using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
 using EM.Entities.Users;
@@ -42,7 +43,8 @@ namespace EM.Entities.Repositories
                     CELLPHONE = companyContact.Phone,
                 },
                 JobTitleLookupValue = jobTitle,
-                ISACTIVE = companyContact.IsActive ? "Y" : "N"
+                ISACTIVE = companyContact.IsActive ? "Y" : "N",
+                LASTMODIFIEDDATE = DateTime.Now
             };
             var distGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
             {
@@ -74,7 +76,8 @@ namespace EM.Entities.Repositories
                 IsActive = contact.ISACTIVE == "Y",
                 DistributionGroupIds = contact.DistributionGroups.Select(dg => dg.DistGroupLookupValue.LOOKUPID).ToList(),
                 Id = contact.ID,
-                JobTitleId = contact.JobTitleLookupValue?.LOOKUPID
+                JobTitleId = contact.JobTitleLookupValue?.LOOKUPID,
+                LastModifiedDate = contact.LASTMODIFIEDDATE
             };
         }
 
@@ -91,6 +94,7 @@ namespace EM.Entities.Repositories
                 ISACTIVE = companyContact.IsActive ? "Y" : "N",
                 EquityHolder = eqtHolder,
                 EQUITYHOLDERID = eqtHolder.EQUITYHOLDERID,
+                LASTMODIFIEDDATE = DateTime.Now
             };
             contact.DistributionGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
             {
@@ -113,7 +117,8 @@ namespace EM.Entities.Repositories
                 IsActive = contact.ISACTIVE == "Y",
                 DistributionGroupIds = contact.DistributionGroups.Select(dg => dg.ID).ToList(),
                 EquityHolderId = eqtHolder.EQUITYHOLDERID,
-                Id = contact.ID
+                Id = contact.ID,
+                LastModifiedDate = contact.LASTMODIFIEDDATE
             };
         }
 
@@ -143,7 +148,8 @@ namespace EM.Entities.Repositories
                     DistributionGroupIds = e.Contact.DistributionGroups.Select(dg => dg.DISTGROUPLOOKUPVALUEID).ToList(),
                     EquityHolderId = e.EquityHolder.EQUITYHOLDERID,
                     Id = e.Contact.ID,
-                    JobTitleId = e.JobTitle.LOOKUPID
+                    JobTitleId = e.JobTitle.LOOKUPID,
+                    LastModifiedDate = e.Contact.LASTMODIFIEDDATE
                 }).ToList();
         }
 
@@ -169,9 +175,8 @@ namespace EM.Entities.Repositories
                     JobTitle = cc.JobTitleLookupValue,
                     Email = cc.ContactInfo.EMAILADDRESS,
                     CellPhone = cc.ContactInfo.CELLPHONE,
-                    DistributionGroups = cc.DistributionGroups.Select(dg => dg.DistGroupLookupValue),
-                    IsActive = cc.ISACTIVE
-
+                    DistributionGroups = cc.DistributionGroups,
+                    IsActive = cc.ISACTIVE,
                 });
 
             // DEFER (Oracle 19c): Oracle 11 does not support 'APPLY' so have to explicitly use query syntax to
@@ -186,8 +191,18 @@ namespace EM.Entities.Repositories
                                                               from l in lGroup.DefaultIfEmpty()
                                                               join c in _oracleContext.BS__EMS_COMPANIES on eqh.COMPANYID equals c.COMPANYID
                                                               where cc.COMPANYID == companyId &&
-                                                              (l.ASOFDATE == null || l.ASOFDATE == (from l2 in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS where l2.EQUITYHOLDERID == l.EQUITYHOLDERID select l2.ASOFDATE).Max()) &&
-                                                              (lc.ASOFDATE == null || lc.ASOFDATE == (from lc2 in _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG where lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID select lc2.ASOFDATE).Max())
+                                                              (l.ASOFDATE == null || l.ASOFDATE == (from l2
+                                                                                                    in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS
+                                                                                                    where l2.EQUITYHOLDERID == l.EQUITYHOLDERID &&
+                                                                                                        l2.ASOFDATE < DateTime.Now
+                                                                                                    select l2.ASOFDATE)
+                                                                                                    .Max()) &&
+                                                              (lc.ASOFDATE == null || lc.ASOFDATE == (from lc2
+                                                                                                      in _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                                                                                                      where lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID &&
+                                                                                                        lc2.ASOFDATE < DateTime.Now
+                                                                                                      select lc2.ASOFDATE)
+                                                                                                      .Max())
                                                               select new CompanyContactQueryEntity()
                                                               {
                                                                   Contact = cc,
@@ -200,15 +215,63 @@ namespace EM.Entities.Repositories
                                                                   JobTitle = lv,
                                                                   Email = eqh.EMAILADDRESS,
                                                                   CellPhone = l.CELLPHONE,
-                                                                  DistributionGroups = cc.DistributionGroups.Select(dg => dg.DistGroupLookupValue),
-                                                                  IsActive = cc.ISACTIVE
+                                                                  DistributionGroups = cc.DistributionGroups,
+                                                                  IsActive = cc.ISACTIVE,
                                                               });
 
             IQueryable<CompanyContactQueryEntity> query = contactQuery.Concat(eqhQuery);
             foreach (KeyValuePair<string, List<string>> filter in filters ?? new Dictionary<string, List<string>>())
             {
+                if (!filter.Value.Any())
+                {
+                    continue;
+                }
+
+                // Keys are from UI layer, should have some way to map UI layer to repo layer.
                 switch (filter.Key)
                 {
+                    case "displayName":
+                        string[] displayValues = filter.Value.First().Split(',');
+                        string lastNameValue = displayValues.First().Trim().ToUpper();
+                        string firstNameValue = displayValues.ElementAtOrDefault(1)?.Trim().ToUpper();
+                        if (string.IsNullOrEmpty(firstNameValue))
+                        {
+                            query = query.Where(c => c.LastName.ToUpper().Contains(lastNameValue) || c.FirstName.ToUpper().Contains(lastNameValue));
+                        }
+                        else
+                        {
+                            query = query.Where(c => c.LastName.ToUpper().Contains(lastNameValue) && c.FirstName.ToUpper().Contains(firstNameValue));
+                        }
+                        break;
+                    case "equityHolderCode":
+                        var filterValue = filter.Value.First().Trim().ToUpper();
+                        query = query.Where(c => c.EquityHolder.EQUITYHOLDERCODE.ToUpper().Contains(filterValue));
+                        break;
+                    case "jobTitle":
+                        var jobTitleValues = _oracleContext.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle &&
+                                lv.COMPANYID == companyId &&
+                                filter.Value.Contains(lv.VALUE)
+                            )
+                            .Select(lv => lv.LOOKUPID)
+                            .ToList();
+                        query = query.Where(c => jobTitleValues.Contains(c.JobTitle.LOOKUPID));
+                        break;
+                    case "distributionGroups":
+                        //query = query.Where(c => c.FilteredDistributionGroups.Any());
+                        break;
+                    case "email":
+                        var emailFilter = filter.Value.First().Trim().ToUpper();
+                        query = query.Where(c => c.Email.ToUpper().Contains(emailFilter));
+                        break;
+                    case "phone":
+                        var phoneFilter = filter.Value.First().Trim().ToUpper();
+                        query = query.Where(c => c.CellPhone.ToUpper().Contains(phoneFilter));
+                        break;
+                    case "lastModifiedDate":
+                        var start = DateTime.TryParse(filter.Value.First(), out DateTime temp) ? temp : DateTime.MinValue;
+                        var end = DateTime.TryParse(filter.Value.ElementAtOrDefault(1), out temp) ? temp : DateTime.MaxValue;
+                        query = query.Where(c => c.Contact.LASTMODIFIEDDATE >= start && c.Contact.LASTMODIFIEDDATE <= end);
+                        break;
                     default:
                         break;
                 }
@@ -228,7 +291,7 @@ namespace EM.Entities.Repositories
             public BS__LOOKUP_VALUE JobTitle { get; set; }
             public string Email { get; set; }
             public string CellPhone { get; set; }
-            public IEnumerable<BS__LOOKUP_VALUE> DistributionGroups { get; set; }
+            public ICollection<COMPANY_CONTACT_DISTGROUP> DistributionGroups { get; set; }
             public string IsActive { get; set; }
         }
     }
