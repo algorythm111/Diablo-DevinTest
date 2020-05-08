@@ -1,54 +1,24 @@
 namespace settings.company.contacts {
     (function () {
-        angular.module("settings.company.contacts").controller("settings.company.contacts.contactListController", [
+        angular.module("settings.company.contacts").service("settings.company.contacts.contactListControllerService", [
             "settings.company.contacts.contactService",
-            "$scope",
             "uiAlertsService",
             "$q",
-            (contactService, $scope, uiAlertsService, $q) => new CompanyContactListController(contactService, $scope, uiAlertsService, $q)]);
+            (contactService, uiAlertsService, $q) => new CompanyContactListControllerService(contactService, uiAlertsService, $q)]);
 
-
-        interface ICompanyContactControllerScope extends ng.IScope {
-            distributionGroupsPromise: angular.IPromise<angular.IHttpResponse<setttingscompanydtos.ILookupCategory >>;
-            jobTitlePromise: angular.IPromise<angular.IHttpResponse<setttingscompanydtos.ILookupCategory>>;
-            isLoaded: boolean;
-            spinnerStatus: {
-                active: boolean
-            };
-            selectedContacts: setttingscompanydtos.ICompanyContactDto[];
-            actionList: IListAction[];
-            dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]): void;
-            onClick(contact: setttingscompanydtos.ICompanyContactDto): void;
-            createContact(): void;
-            serverFilters: ng.IPromise<IServerFilter[]>;
-            columnDefs: IColumnDefinition[];
-            message: string;
-            jobTitles: setttingscompanydtos.ILookupValueDto[];
-            distributionGroups: setttingscompanydtos.ILookupValueDto[];
-        }
-
-        class CompanyContactListController implements ng.IController {
+        class CompanyContactListControllerService implements ICompanyContactListControllerService {
             constructor(private contactService: ICompanyContactService,
-                private $scope: ICompanyContactControllerScope,
                 private uiAlertsService: any,
                 private $q: ng.IQService) {
+             
+            }
 
-                $scope.dataPager = this.dataPager.bind(this);
-                $scope.onClick = this.onClick.bind(this);
-                $scope.createContact = this.createContact.bind(this);
-
+            public configure($scope: ICompanyContactControllerScope) {
                 $scope.isLoaded = true;
                 $scope.spinnerStatus = {
                     active: false
                 }
                 $scope.selectedContacts = [];
-                $scope.actionList = [
-                    {
-                        action: $scope.createContact,
-                        disabled: false,
-                        displayName: "NEW CONTACT"
-                    }
-                ];
 
                 $scope.columnDefs = [
                     { field: "displayName", displayName: "NAME", visible: true },
@@ -63,13 +33,13 @@ namespace settings.company.contacts {
 
                 $scope.message = null;
 
-                $scope.jobTitlePromise = contactService.getJobTitles();
-                $scope.jobTitlePromise.then(results => this.$scope.jobTitles = results.data.lookupValues);
+                $scope.jobTitlePromise = this.contactService.getJobTitles();
+                $scope.jobTitlePromise.then(results => $scope.jobTitles = results.data.lookupValues);
 
-                $scope.distributionGroupsPromise = contactService.getDistributionGroups();
-                $scope.distributionGroupsPromise.then(results => this.$scope.distributionGroups = results.data.lookupValues);
+                $scope.distributionGroupsPromise = this.contactService.getDistributionGroups();
+                $scope.distributionGroupsPromise.then(results => $scope.distributionGroups = results.data.lookupValues);
 
-                $scope.serverFilters = $q.all([$scope.distributionGroupsPromise, $scope.jobTitlePromise])
+                $scope.serverFilters = this.$q.all([$scope.distributionGroupsPromise, $scope.jobTitlePromise])
                     .then(promises => {
                         return [
                             {
@@ -86,7 +56,7 @@ namespace settings.company.contacts {
                 this.uiAlertsService.clearAlerts();
             }
 
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort) {
+            public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort, $scope: ICompanyContactControllerScope) {
                 this.uiAlertsService.clearAlerts();
                 var filterModel: any = {};
                 var sortModel = {};
@@ -113,11 +83,11 @@ namespace settings.company.contacts {
                     }
                 }
 
-                let promise = this.$q.all([this.$scope.jobTitlePromise, this.$scope.distributionGroupsPromise])
+                let promise = this.$q.all([$scope.jobTitlePromise, $scope.distributionGroupsPromise])
                     .then(() => {
                         return this.contactService.getContacts(pageSize, pageNum, filterModel, sort)
                             .then(res => {
-                                res.data = res.data.map(d => this.mapContactToVM(d, this.$scope.distributionGroups, this.$scope.jobTitles));
+                                res.data = res.data.map(d => this.mapContactToVM(d, $scope.distributionGroups, $scope.jobTitles));
                                 return res;
                             });
                     });
@@ -133,15 +103,15 @@ namespace settings.company.contacts {
                 return promise;
             }
 
-            private onClick(contact: setttingscompanydtos.ICompanyContactDto) {
+            public onClick(contact: setttingscompanydtos.ICompanyContactDto) {
                 alert(contact); // Row in table was clicked
             }
 
-            private createContact() {
+            public createContact() {
                 window.location.href = '/em/Settings/Company/CompanyContactDetails';
             }
 
-            private mapContactToVM(contact: setttingscompanydtos.ICompanyContactDto, distributionGroups: setttingscompanydtos.ILookupValueDto[], jobTitles: setttingscompanydtos.ILookupValueDto[]): ICompanyContactVM {
+            public mapContactToVM(contact: setttingscompanydtos.ICompanyContactDto, distributionGroups: setttingscompanydtos.ILookupValueDto[], jobTitles: setttingscompanydtos.ILookupValueDto[]): ICompanyContactVM {
                 var vm: ICompanyContactVM = {
                     active: contact.active,
                     companyName: contact.companyName,

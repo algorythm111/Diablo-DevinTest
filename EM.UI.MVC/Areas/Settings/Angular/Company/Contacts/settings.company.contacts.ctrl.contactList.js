@@ -6,35 +6,24 @@ var settings;
         var contacts;
         (function (contacts) {
             (function () {
-                angular.module("settings.company.contacts").controller("settings.company.contacts.contactListController", [
+                angular.module("settings.company.contacts").service("settings.company.contacts.contactListControllerService", [
                     "settings.company.contacts.contactService",
-                    "$scope",
                     "uiAlertsService",
                     "$q",
-                    function (contactService, $scope, uiAlertsService, $q) { return new CompanyContactListController(contactService, $scope, uiAlertsService, $q); }
+                    function (contactService, uiAlertsService, $q) { return new CompanyContactListControllerService(contactService, uiAlertsService, $q); }
                 ]);
-                var CompanyContactListController = /** @class */ (function () {
-                    function CompanyContactListController(contactService, $scope, uiAlertsService, $q) {
-                        var _this = this;
+                var CompanyContactListControllerService = /** @class */ (function () {
+                    function CompanyContactListControllerService(contactService, uiAlertsService, $q) {
                         this.contactService = contactService;
-                        this.$scope = $scope;
                         this.uiAlertsService = uiAlertsService;
                         this.$q = $q;
-                        $scope.dataPager = this.dataPager.bind(this);
-                        $scope.onClick = this.onClick.bind(this);
-                        $scope.createContact = this.createContact.bind(this);
+                    }
+                    CompanyContactListControllerService.prototype.configure = function ($scope) {
                         $scope.isLoaded = true;
                         $scope.spinnerStatus = {
                             active: false
                         };
                         $scope.selectedContacts = [];
-                        $scope.actionList = [
-                            {
-                                action: $scope.createContact,
-                                disabled: false,
-                                displayName: "NEW CONTACT"
-                            }
-                        ];
                         $scope.columnDefs = [
                             { field: "displayName", displayName: "NAME", visible: true },
                             { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
@@ -46,11 +35,11 @@ var settings;
                             { field: "lastModifiedDateVm", displayName: "LAST MODIFIED DATE", visible: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
                         ];
                         $scope.message = null;
-                        $scope.jobTitlePromise = contactService.getJobTitles();
-                        $scope.jobTitlePromise.then(function (results) { return _this.$scope.jobTitles = results.data.lookupValues; });
-                        $scope.distributionGroupsPromise = contactService.getDistributionGroups();
-                        $scope.distributionGroupsPromise.then(function (results) { return _this.$scope.distributionGroups = results.data.lookupValues; });
-                        $scope.serverFilters = $q.all([$scope.distributionGroupsPromise, $scope.jobTitlePromise])
+                        $scope.jobTitlePromise = this.contactService.getJobTitles();
+                        $scope.jobTitlePromise.then(function (results) { return $scope.jobTitles = results.data.lookupValues; });
+                        $scope.distributionGroupsPromise = this.contactService.getDistributionGroups();
+                        $scope.distributionGroupsPromise.then(function (results) { return $scope.distributionGroups = results.data.lookupValues; });
+                        $scope.serverFilters = this.$q.all([$scope.distributionGroupsPromise, $scope.jobTitlePromise])
                             .then(function (promises) {
                             return [
                                 {
@@ -64,8 +53,8 @@ var settings;
                             ];
                         });
                         this.uiAlertsService.clearAlerts();
-                    }
-                    CompanyContactListController.prototype.dataPager = function (pageSize, pageNum, asOfDat, filters, sort) {
+                    };
+                    CompanyContactListControllerService.prototype.dataPager = function (pageSize, pageNum, asOfDat, filters, sort, $scope) {
                         var _this = this;
                         this.uiAlertsService.clearAlerts();
                         var filterModel = {};
@@ -97,11 +86,11 @@ var settings;
                                 sort.sortColumn = "lastModifiedDate";
                             }
                         }
-                        var promise = this.$q.all([this.$scope.jobTitlePromise, this.$scope.distributionGroupsPromise])
+                        var promise = this.$q.all([$scope.jobTitlePromise, $scope.distributionGroupsPromise])
                             .then(function () {
                             return _this.contactService.getContacts(pageSize, pageNum, filterModel, sort)
                                 .then(function (res) {
-                                res.data = res.data.map(function (d) { return _this.mapContactToVM(d, _this.$scope.distributionGroups, _this.$scope.jobTitles); });
+                                res.data = res.data.map(function (d) { return _this.mapContactToVM(d, $scope.distributionGroups, $scope.jobTitles); });
                                 return res;
                             });
                         });
@@ -114,13 +103,13 @@ var settings;
                         });
                         return promise;
                     };
-                    CompanyContactListController.prototype.onClick = function (contact) {
+                    CompanyContactListControllerService.prototype.onClick = function (contact) {
                         alert(contact); // Row in table was clicked
                     };
-                    CompanyContactListController.prototype.createContact = function () {
+                    CompanyContactListControllerService.prototype.createContact = function () {
                         window.location.href = '/em/Settings/Company/CompanyContactDetails';
                     };
-                    CompanyContactListController.prototype.mapContactToVM = function (contact, distributionGroups, jobTitles) {
+                    CompanyContactListControllerService.prototype.mapContactToVM = function (contact, distributionGroups, jobTitles) {
                         var vm = {
                             active: contact.active,
                             companyName: contact.companyName,
@@ -143,7 +132,7 @@ var settings;
                         vm.distributionGroupsDisplay = vm.distributionGroups.map(function (dg) { return dg.value; }).join(", ");
                         return vm;
                     };
-                    return CompanyContactListController;
+                    return CompanyContactListControllerService;
                 }());
             })();
         })(contacts = company.contacts || (company.contacts = {}));
