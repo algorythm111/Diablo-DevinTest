@@ -139,7 +139,7 @@ namespace EM.Entities.Repositories
                     query = sort.SortDescending ? query.OrderByDescending(c => c.JobTitle.VALUE) : query.OrderBy(c => c.JobTitle.VALUE);
                     break;
                 case "distributionGroups":
-                    query = sort.SortDescending ? query.OrderByDescending(c => c.DistributionGroups.Min(dg => dg.VALUE)) : query.OrderBy(c => c.DistributionGroups.Min(dg => dg.VALUE));
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.Contact.DistributionGroups.Min(dg => dg.DistGroupLookupValue.VALUE)) : query.OrderBy(c => c.Contact.DistributionGroups.Min(dg => dg.DistGroupLookupValue.VALUE));
                     break;
                 case "email":
                     query = sort.SortDescending ? query.OrderByDescending(c => c.Email) : query.OrderBy(c => c.Email);
@@ -163,7 +163,7 @@ namespace EM.Entities.Repositories
                     IsActive = e.IsActive == "Y",
                     CompanyName = e.CompanyName,
                     ContactInfoId = e.ContactInfo.CONTACTINFOID,
-                    DistributionGroupIds = e.DistributionGroups.Select(dg => dg.LOOKUPID).ToList(),
+                    DistributionGroupIds = e.Contact.DistributionGroups.OrderBy(dg => dg.DistGroupLookupValue.VALUE).Select(dg => dg.DistGroupLookupValue.LOOKUPID).ToList(),
                     EquityHolderId = e.EquityHolder.EQUITYHOLDERID,
                     Id = e.Contact.ID,
                     JobTitleId = e.JobTitle.LOOKUPID,
@@ -193,7 +193,6 @@ namespace EM.Entities.Repositories
                     JobTitle = cc.JobTitleLookupValue,
                     Email = cc.ContactInfo.EMAILADDRESS,
                     CellPhone = cc.ContactInfo.CELLPHONE,
-                    DistributionGroups = cc.DistributionGroups.Select(dg => dg.DistGroupLookupValue).AsQueryable(),
                     IsActive = cc.ISACTIVE,
                 });
 
@@ -233,11 +232,10 @@ namespace EM.Entities.Repositories
                                                                   JobTitle = lv,
                                                                   Email = eqh.EMAILADDRESS,
                                                                   CellPhone = l.CELLPHONE,
-                                                                  DistributionGroups = cc.DistributionGroups.Select(dg => dg.DistGroupLookupValue).AsQueryable(),
                                                                   IsActive = cc.ISACTIVE,
                                                               });
 
-            IQueryable<CompanyContactQueryEntity> query = eqhQuery;
+            IQueryable<CompanyContactQueryEntity> query = contactQuery.Union(eqhQuery);
             foreach (KeyValuePair<string, List<string>> filter in filters ?? new Dictionary<string, List<string>>())
             {
                 if (!filter.Value.Any())
@@ -275,7 +273,12 @@ namespace EM.Entities.Repositories
                         query = query.Where(c => jobTitleValues.Contains(c.JobTitle.LOOKUPID));
                         break;
                     case "distributionGroups":
-                        //query = query.Where(c => c.FilteredDistributionGroups.Any());
+                        List<string> dgFilter = filter.Value;
+                        var contactIds = _oracleContext.COMPANY_CONTACT
+                            .Where(c => c.COMPANYID == companyId && c.DistributionGroups.Any(dg => dgFilter.Contains(dg.DistGroupLookupValue.VALUE)))
+                            .Select(c => c.ID)
+                            .ToList();
+                        query = query.Where(c => contactIds.Contains(c.Contact.ID));
                         break;
                     case "email":
                         var emailFilter = filter.Value.First().Trim().ToUpper();
@@ -309,7 +312,6 @@ namespace EM.Entities.Repositories
             public BS__LOOKUP_VALUE JobTitle { get; set; }
             public string Email { get; set; }
             public string CellPhone { get; set; }
-            public IQueryable<BS__LOOKUP_VALUE> DistributionGroups { get; set; }
             public string IsActive { get; set; }
         }
 
