@@ -1,64 +1,33 @@
-namespace settings.company {
+namespace settings.company.contacts {
     (function () {
-        angular.module("settings.company").controller("settingsCompanyContactsController", [
-            "contactService",
+        angular.module("settings.company.contacts").controller("settings.company.contacts.contactListController", [
+            "settings.company.contacts.contactService",
             "$scope",
             "uiAlertsService",
             "$q",
-            (contactService, $scope, uiAlertsService, $q) => new CompanyContactController(contactService, $scope, uiAlertsService, $q)]);
+            (contactService, $scope, uiAlertsService, $q) => new CompanyContactListController(contactService, $scope, uiAlertsService, $q)]);
 
-        interface IListAction {
-            displayName: string;
-            action: () => void;
-            disabled: boolean;
-        }
-
-        interface IServerFilter {
-            id: string,
-            value: any
-        }
-
-        interface IColumnDefinition {
-            field?: string;
-            displayName?: string;
-            visible?: boolean;
-            filter?: {
-                type: string
-            };
-            type?: string;
-            cellFilter?: string;
-            filterCellFiltered?: boolean;
-            cellClass?: string;
-            headerCellClass?: string;
-        }
-
-        interface ICompanyContactVM extends ICompanyContactDto {
-            lastModifiedDateVm: Date;
-            distributionGroups: ILookupValueDto[];
-            jobTitle: ILookupValueDto;
-            distributionGroupsDisplay: string;
-        }
 
         interface ICompanyContactControllerScope extends ng.IScope {
-            distributionGroupsPromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
-            jobTitlePromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
+            distributionGroupsPromise: angular.IPromise<angular.IHttpResponse<setttingscompanydtos.ILookupCategory >>;
+            jobTitlePromise: angular.IPromise<angular.IHttpResponse<setttingscompanydtos.ILookupCategory>>;
             isLoaded: boolean;
             spinnerStatus: {
                 active: boolean
             };
-            selectedContacts: ICompanyContactDto[];
+            selectedContacts: setttingscompanydtos.ICompanyContactDto[];
             actionList: IListAction[];
             dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]): void;
-            onClick(contact: ICompanyContactDto): void;
+            onClick(contact: setttingscompanydtos.ICompanyContactDto): void;
             createContact(): void;
             serverFilters: ng.IPromise<IServerFilter[]>;
             columnDefs: IColumnDefinition[];
             message: string;
-            jobTitles: ILookupValueDto[];
-            distributionGroups: ILookupValueDto[];
+            jobTitles: setttingscompanydtos.ILookupValueDto[];
+            distributionGroups: setttingscompanydtos.ILookupValueDto[];
         }
 
-        class CompanyContactController implements ng.IController {
+        class CompanyContactListController implements ng.IController {
             constructor(private contactService: ICompanyContactService,
                 private $scope: ICompanyContactControllerScope,
                 private uiAlertsService: any,
@@ -117,7 +86,7 @@ namespace settings.company {
                 this.uiAlertsService.clearAlerts();
             }
 
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: ISort) {
+            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort) {
                 this.uiAlertsService.clearAlerts();
                 var filterModel: any = {};
                 var sortModel = {};
@@ -164,7 +133,7 @@ namespace settings.company {
                 return promise;
             }
 
-            private onClick(contact: ICompanyContactDto) {
+            private onClick(contact: setttingscompanydtos.ICompanyContactDto) {
                 alert(contact); // Row in table was clicked
             }
 
@@ -172,7 +141,7 @@ namespace settings.company {
                 window.location.href = '/em/Settings/Company/CompanyContactDetails';
             }
 
-            private mapContactToVM(contact: ICompanyContactDto, distributionGroups: ILookupValueDto[], jobTitles: ILookupValueDto[]): ICompanyContactVM {
+            private mapContactToVM(contact: setttingscompanydtos.ICompanyContactDto, distributionGroups: setttingscompanydtos.ILookupValueDto[], jobTitles: setttingscompanydtos.ILookupValueDto[]): ICompanyContactVM {
                 var vm: ICompanyContactVM = {
                     active: contact.active,
                     companyName: contact.companyName,

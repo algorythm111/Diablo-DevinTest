@@ -1,22 +1,13 @@
-﻿namespace settings.company {
-    export interface ICompanyContactGateway {
-        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: ISort) => ng.IPromise<ng.IHttpResponse<ICompanyContactDto[]>>;
-        getJobTitles: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
-        getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
-        getEquityHolders: (filters: Map<string, string[]>, pageSize: number) => ng.IPromise<ng.IHttpResponse<IEquityHolderDto[]>>;
-        getEquityHolder: (id: number) => ng.IPromise<IEquityHolderDto>;
-        getCompany: (id: number) => ng.IPromise<ICompanyDto>;
-        createContact: (contact: ICompanyContactDto) => ng.IPromise<ICompanyContactDto>;
-    }
+﻿namespace settings.company.contacts {
 
     (function () {
-        angular.module("settings.company")
-            .service("companyContactGatewaySvc", ["gatewaySvc", (gatewaySvc) => new CompanyContactGateway(gatewaySvc)]);
+        angular.module("settings.company.contacts")
+            .service("settings.company.contacts.companyContactGatewaySvc", ["gatewaySvc", (gatewaySvc) => new CompanyContactGateway(gatewaySvc)]);
 
         class CompanyContactGateway implements ICompanyContactGateway {
             constructor(private gatewaySvc: any) { }
 
-            public getContacts(pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: ISort) {
+            public getContacts(pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: setttingscompanydtos.ISort) {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/companycontacts/contacts", {
                         pageSize: pageSize,
@@ -63,7 +54,7 @@
                     .$promise;
             }
 
-            public createContact(contact: ICompanyContactDto) {
+            public createContact(contact: setttingscompanydtos.ICompanyContactDto) {
                 return this.gatewaySvc.createResourceWithParams("/em/api/companycontacts/contacts")
                     .set(contact)
                     .$promise;

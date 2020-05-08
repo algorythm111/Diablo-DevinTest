@@ -2,7 +2,7 @@
     (function () {
         angular.module("settings.company").controller("settingsCompanyContactDetailController", [
             "$scope",
-            "contactService",
+            "settings.company.contacts.contactService",
             "$q",
             "$timeout",
             "validationService",
@@ -18,17 +18,17 @@
             contact: IContact;
             participantFilterPromise: ng.IPromise<void>;
             fetchingParticipants: boolean;
-            participants: IEquityHolderDto[];
+            participants: setttingscompanydtos.IEquityHolderDto[];
             participantFilter: string;
             isopen: boolean;
             loading: boolean;
             actionList: any[];
-            titles: ILookupValueDto[];
-            distributionGroups: ILookupValueDto[];
-            save: () => ng.IPromise<ICompanyContactDto>;
+            titles: setttingscompanydtos.ILookupValueDto[];
+            distributionGroups: setttingscompanydtos.ILookupValueDto[];
+            save: () => ng.IPromise<setttingscompanydtos.ICompanyContactDto>;
             exit: () => void;
             filterParticipants: () => void;
-            selectParticipant: (part: IEquityHolderDto) => void;
+            selectParticipant: (part: setttingscompanydtos.IEquityHolderDto) => void;
         }
 
         interface IContact {
@@ -38,15 +38,15 @@
             email: string;
             phone: string;
             isActive: boolean;
-            distributionGroups: ILookupValueDto[];
-            title: ILookupValueDto;
-            participant: IEquityHolderDto
+            distributionGroups: setttingscompanydtos.ILookupValueDto[];
+            title: setttingscompanydtos.ILookupValueDto;
+            participant: setttingscompanydtos.IEquityHolderDto
         }
 
         class CompanyContactDetailsController implements ng.IController {
 
             constructor(private $scope: ICompanyContactDetailsControllerScope,
-                private contactService: ICompanyContactService,
+                private contactService: settings.company.contacts.ICompanyContactService,
                 private $q: ng.IQService,
                 private $timeout: ng.ITimeoutService,
                 private validationService: any,
@@ -100,11 +100,11 @@
                 this.$scope.selectParticipant = this.selectParticipant.bind(this);
             }
 
-            save = (): ng.IPromise<ICompanyContactDto> => {
+            save = (): ng.IPromise<setttingscompanydtos.ICompanyContactDto> => {
                 this.uiAlertsService.clearAlerts();
                 this.validationService.setFormDirty(this.$scope.contactForm);
                 if (this.$scope.contactForm.$invalid) {
-                    var defer = this.$q.defer<ICompanyContactDto>();
+                    var defer = this.$q.defer<setttingscompanydtos.ICompanyContactDto>();
                     defer.reject();
                     return defer.promise;
                 }
@@ -113,7 +113,7 @@
                     message: "Saving..."
                 });
 
-                var newContact: ICompanyContactDto = {
+                var newContact: setttingscompanydtos.ICompanyContactDto = {
                     firstName: this.$scope.contact.firstName,
                     lastName: this.$scope.contact.lastName,
                     companyName: this.$scope.contact.company,
@@ -169,7 +169,7 @@
                 }, 1000);
             }
 
-            selectParticipant = (part: IEquityHolderDto): void => {
+            selectParticipant = (part: setttingscompanydtos.IEquityHolderDto): void => {
                 this.$scope.contact = this.createBlankContact();
                 this.$scope.isopen = false;
                 this.$scope.loading = true;

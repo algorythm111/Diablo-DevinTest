@@ -946,10 +946,12 @@
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.participantPortalSettingsSection.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.statementSettings.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settingscompany.tmpl.companyGrantTypesSelection.html" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.ctrl.contact.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.interfaces.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.module.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.ctrl.contactList.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactDetails.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.svc.companyContactGateway.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.svc.companyContactService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.companyContactGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.companyContactService.ts" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.contacts.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.contactlist.html" />
     <Content Include="Areas\Settings\Angular\DashboardEditor\settings.dashboardeditor.ctrl.header.js" />
@@ -1618,6 +1620,7 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\dtos\settings.company.dtos.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactList.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profitInterest.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.route.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.svc.planGateway.js" />

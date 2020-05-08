@@ -1,18 +1,8 @@
-﻿namespace settings.company {
-    export interface ICompanyContactService {
-        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: ISort) => ng.IPromise<ng.IHttpResponse<ICompanyContactDto[]>>;
-        getJobTitles: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
-        getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
-        getEquityHolders: (filters: string) => ng.IPromise<IEquityHolderDto[]>;
-        getEquityHolder: (id: number) => ng.IPromise<IEquityHolderDto>;
-        getCompany: (id: number) => ng.IPromise<ICompanyDto>;
-        createContact: (contact: ICompanyContactDto) => ng.IPromise<ICompanyContactDto>;
-    }
-
+﻿namespace settings.company.contacts {
     (function () {
-        angular.module("settings.company").service("contactService", [
+        angular.module("settings.company.contacts").service("settings.company.contacts.contactService", [
             "$q",
-            "companyContactGatewaySvc",
+            "settings.company.contacts.companyContactGatewaySvc",
             ($q, companyContactGatewaySvc) => new CompanyContactService($q, companyContactGatewaySvc)]);
 
         class CompanyContactService implements ICompanyContactService {
@@ -20,7 +10,7 @@
                 private $q: ng.IQService,
                 private companyContactGatewaySvc: ICompanyContactGateway) { }
 
-            public getContacts(pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: ISort){
+            public getContacts(pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: setttingscompanydtos.ISort){
                 return this.companyContactGatewaySvc.getContacts(pageSize, pageNum, filters, sort);
             }
 
@@ -44,11 +34,11 @@
                 return this.$q.all([eqhPromise, namePromise])
                     .then(results => {
                         // Map the two queries together into a single collection
-                        let map: Map<number, IEquityHolderDto> = new Map();
+                        let map: Map<number, setttingscompanydtos.IEquityHolderDto> = new Map();
                         results[0].data.forEach(d => map.set(d.id, d));
                         results[1].data.forEach(d => map.set(d.id, d));
 
-                        let ret: IEquityHolderDto[] = Array.from(map.values());
+                        let ret: setttingscompanydtos.IEquityHolderDto[] = Array.from(map.values());
                         ret.forEach(eqh => eqh.displayNameAndEquityHolderCode = eqh.displayName + " (" + eqh.equityHolderCode + ")");
 
                         return ret;
@@ -63,7 +53,7 @@
                 return this.companyContactGatewaySvc.getCompany(id);
             }
 
-            public createContact(contact: ICompanyContactDto) {
+            public createContact(contact: setttingscompanydtos.ICompanyContactDto) {
                 return this.companyContactGatewaySvc.createContact(contact);
             }
         }

@@ -1,0 +1,54 @@
+﻿import settingscompanycontacts = settings.company.contacts;
+declare namespace settings.company.contacts {
+    interface IListAction {
+        displayName: string;
+        action: () => void;
+        disabled: boolean;
+    }
+
+    interface IServerFilter {
+        id: string,
+        value: any
+    }
+
+    interface IColumnDefinition {
+        field?: string;
+        displayName?: string;
+        visible?: boolean;
+        filter?: {
+            type: string
+        };
+        type?: string;
+        cellFilter?: string;
+        filterCellFiltered?: boolean;
+        cellClass?: string;
+        headerCellClass?: string;
+    }
+
+    interface ICompanyContactVM extends setttingscompanydtos.ICompanyContactDto {
+        lastModifiedDateVm: Date;
+        distributionGroups: setttingscompanydtos.ILookupValueDto[];
+        jobTitle: setttingscompanydtos.ILookupValueDto;
+        distributionGroupsDisplay: string;
+    }
+
+    export interface ICompanyContactGateway {
+        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: setttingscompanydtos.ISort) => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ICompanyContactDto[]>>;
+        getJobTitles: () => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ILookupCategory>>;
+        getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ILookupCategory>>;
+        getEquityHolders: (filters: Map<string, string[]>, pageSize: number) => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.IEquityHolderDto[]>>;
+        getEquityHolder: (id: number) => ng.IPromise<setttingscompanydtos.IEquityHolderDto>;
+        getCompany: (id: number) => ng.IPromise<setttingscompanydtos.ICompanyDto>;
+        createContact: (contact: setttingscompanydtos.ICompanyContactDto) => ng.IPromise<setttingscompanydtos.ICompanyContactDto>;
+    }
+
+    export interface ICompanyContactService {
+        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: setttingscompanydtos.ISort) => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ICompanyContactDto[]>>;
+        getJobTitles: () => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ILookupCategory>>;
+        getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ILookupCategory>>;
+        getEquityHolders: (filters: string) => ng.IPromise<setttingscompanydtos.IEquityHolderDto[]>;
+        getEquityHolder: (id: number) => ng.IPromise<setttingscompanydtos.IEquityHolderDto>;
+        getCompany: (id: number) => ng.IPromise<setttingscompanydtos.ICompanyDto>;
+        createContact: (contact: setttingscompanydtos.ICompanyContactDto) => ng.IPromise<setttingscompanydtos.ICompanyContactDto>;
+    }
+}
