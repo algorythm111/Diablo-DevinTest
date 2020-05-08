@@ -82,13 +82,14 @@ namespace settings.company {
                 ];
 
                 $scope.columnDefs = [
-                    { field: "displayName", displayName: "Name", visible: true },
-                    { field: "equityHolderCode", displayName: "Participant Id", visible: true },
-                    { field: "jobTitle.value", displayName: "Title", visible: true, filter: { type: "select" } },
-                    { field: "distributionGroupsDisplay", displayName: "Distribution Group", visible: true, filter: { type: "select" } },
-                    { field: "email", displayName: "Email", visible: true },
-                    { field: "phone", displayName: "Phone", visible: true },
-                    { field: "lastModifiedDateVm", displayName: "Last Modified Date", visible: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
+                    { field: "displayName", displayName: "NAME", visible: true },
+                    { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
+                    { field: "jobTitle.value", displayName: "TITLE", visible: true, filter: { type: "select" } },
+                    { field: "distributionGroupsDisplay", displayName: "DISTRIBUTION GROUP", visible: true, filter: { type: "select" } },
+                    { field: "companyName", displayName: "COMPANY NAME", visible: false },
+                    { field: "email", displayName: "EMAIL", visible: true },
+                    { field: "phone", displayName: "MOBILE PHONE", visible: true },
+                    { field: "lastModifiedDateVm", displayName: "LAST MODIFIED DATE", visible: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
                 ];
 
                 $scope.message = null;

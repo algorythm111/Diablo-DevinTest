@@ -123,9 +123,10 @@ namespace EM.Entities.Repositories
             };
         }
 
-        public List<CompanyContact> GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
+        public (int totalCount, List<CompanyContact> pageData) GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
             var query = this.GetContactsQuery(companyId, filters);
+            var count = query.Count();
 
             switch (sort.SortColumn)
             {
@@ -150,11 +151,14 @@ namespace EM.Entities.Repositories
                 case "lastModifiedDate":
                     query = sort.SortDescending ? query.OrderByDescending(c => c.Contact.LASTMODIFIEDDATE) : query.OrderBy(c => c.Contact.LASTMODIFIEDDATE);
                     break;
+                case "companyName":
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.CompanyName) : query.OrderBy(c => c.CompanyName);
+                    break;
                 default:
                     query = sort.SortDescending ? query.OrderByDescending(c => c.Contact.ID) : query.OrderBy(c => c.Contact.ID);
                     break;
             }
-            return query
+            return (count, query
                 .Skip(pageSize * (page - 1))
                 .Take(pageSize)
                 .Select(e => new CompanyContact()
@@ -168,13 +172,7 @@ namespace EM.Entities.Repositories
                     Id = e.Contact.ID,
                     JobTitleId = e.JobTitle.LOOKUPID,
                     LastModifiedDate = e.Contact.LASTMODIFIEDDATE
-                }).ToList();
-        }
-
-        public int GetContactsCount(int companyId, Dictionary<string, List<string>> filters)
-        {
-            var query = this.GetContactsQuery(companyId, filters);
-            return query.Count();
+                }).ToList());
         }
 
         private IQueryable<CompanyContactQueryEntity> GetContactsQuery(int companyId, Dictionary<string, List<string>> filters)
@@ -211,6 +209,7 @@ namespace EM.Entities.Repositories
                                                               (l.ASOFDATE == null || l.ASOFDATE == (from l2
                                                                                                     in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS
                                                                                                     where l2.EQUITYHOLDERID == l.EQUITYHOLDERID &&
+                                                                                                        l.LOCATIONTYPECODE == "R" &&
                                                                                                         l2.ASOFDATE < DateTime.Now
                                                                                                     select l2.ASOFDATE)
                                                                                                     .Max()) &&
@@ -280,6 +279,10 @@ namespace EM.Entities.Repositories
                             .ToList();
                         query = query.Where(c => contactIds.Contains(c.Contact.ID));
                         break;
+                    case "companyName":
+                        string companyFilterValue = filter.Value.First().Trim().ToUpper();
+                        query = query.Where(c => c.CompanyName.ToUpper().Contains(companyFilterValue));
+                        break;
                     case "email":
                         var emailFilter = filter.Value.First().Trim().ToUpper();
                         query = query.Where(c => c.Email.ToUpper().Contains(emailFilter));
@@ -313,12 +316,6 @@ namespace EM.Entities.Repositories
             public string Email { get; set; }
             public string CellPhone { get; set; }
             public string IsActive { get; set; }
-        }
-
-        public class ContactsOrder
-        {
-            public int COMPANYCONTACTID { get; set; }
-            public int ROWORDER { get; set; }
         }
     }
 }

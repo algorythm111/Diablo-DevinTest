@@ -72,10 +72,9 @@ namespace EM.Services.Services
 
         public (List<ContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
-            int count = _companyContactRepository.GetContactsCount(companyID, filters);
-            List<CompanyContact> contacts = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sort);
+            (int totalData, List<CompanyContact> pageData) = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sort);
             LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyID);
-            return (contacts.Select(c => this.CreateContactDTO(c, companyTitles)).ToList(), count);
+            return (pageData.Select(c => this.CreateContactDTO(c, companyTitles)).ToList(), totalData);
         }
 
         public List<string> ValidateContact(int companyId, ContactDTO contactDTO)
