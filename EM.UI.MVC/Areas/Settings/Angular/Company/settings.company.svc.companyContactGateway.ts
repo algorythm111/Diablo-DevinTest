@@ -1,6 +1,6 @@
 ﻿namespace settings.company {
     export interface ICompanyContactGateway {
-        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: string[]) => ng.IPromise<ng.IHttpResponse<ICompanyContactDto[]>>;
+        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: ISort) => ng.IPromise<ng.IHttpResponse<ICompanyContactDto[]>>;
         getJobTitles: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
         getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
         getEquityHolders: (filters: Map<string, string[]>, pageSize: number) => ng.IPromise<ng.IHttpResponse<IEquityHolderDto[]>>;
@@ -16,7 +16,7 @@
         class CompanyContactGateway implements ICompanyContactGateway {
             constructor(private gatewaySvc: any) { }
 
-            public getContacts(pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: string[]) {
+            public getContacts(pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: ISort) {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/companycontacts/contacts", {
                         pageSize: pageSize,

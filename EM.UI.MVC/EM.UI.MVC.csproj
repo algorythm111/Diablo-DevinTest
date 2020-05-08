@@ -221,10 +221,13 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentLibrary.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetail.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.dir.participantList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.route.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtService.ts" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.dir.participantList.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.modal.addSigners.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentLibrary.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetail.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackages.html" />
@@ -1055,6 +1058,7 @@
     <Content Include="Areas\Administration\Content\capControls.css" />
     <Content Include="Areas\Administration\Content\transactions.css" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.types.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.addSigners.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppMilestones.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppUploadStatus.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.pricechart.ts" />

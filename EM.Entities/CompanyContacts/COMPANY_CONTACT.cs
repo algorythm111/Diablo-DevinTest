@@ -25,6 +25,7 @@ namespace EM.Entities.CompanyContacts
         public string COMPANYNAME { get; set; }
         [StringLength(1)]
         public string ISACTIVE { get; set; }
+        public DateTime LASTMODIFIEDDATE { get; set; }
 
         public virtual BS__EMS_COMPANY Company { get; set; }
         public virtual BS__EMS_CONTACT_INFO ContactInfo { get; set; }

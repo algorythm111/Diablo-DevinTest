@@ -504,12 +504,14 @@ namespace EM.Tests.RepositoryTests
             IAwardRepository awardRepository = null,
             IESPPDispositionsRepository esppDispRepsitory = null,
             IFeatureRepository featureRepo = null,
-            IPartnerAPIClientFactory partnerAPIClientFactory = null)
+            IPartnerAPIClientFactory partnerAPIClientFactory = null,
+            ILongSharesLotRepository longSharesLotRepository = null)
         {
             var uut = Substitute.For<LongSharesRepository>(
                 dbCtx, brokerRepository, null, featureRepo, null, new LongSharesEnumTranslator(),
                 new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), null, orderRepository, lsUpdFac,
-                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator());
+                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
+                longSharesLotRepository);
             return uut;
         }
 
@@ -521,12 +523,14 @@ namespace EM.Tests.RepositoryTests
             IAwardRepository awardRepository = null,
             IESPPDispositionsRepository esppDispRepsitory = null,
             IFeatureRepository featureRepo = null,
-            IPartnerAPIClientFactory partnerAPIClientFactory = null)
+            IPartnerAPIClientFactory partnerAPIClientFactory = null,
+            ILongSharesLotRepository longSharesLotRepository = null)
         {
             var uut = Substitute.ForPartsOf<LongSharesRepository>(
                 dbCtx, brokerRepository, null, featureRepo, null, new LongSharesEnumTranslator(),
                 new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), null, orderRepository, lsUpdFac,
-                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator());
+                esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
+                longSharesLotRepository);
             return uut;
         }
 

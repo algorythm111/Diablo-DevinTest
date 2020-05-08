@@ -7,21 +7,21 @@
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showAllCancelledGrants" id="showAllCancelledGrants" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showAllCanceledGrants" />
+                                  ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showAllCanceledGrants" />
                             <label class="control-label" for="showAllCancelledGrants">Show all Cancelled Grants</label>
                         </div>
                     </div>
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showAllRepricedGrants" id="showAllRepricedGrants" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showAllRepricedGrants" />
+                                  ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showAllRepricedGrants" />
                             <label class="control-label" for="showAllRepricedGrants">Show all Repriced Grants</label>
                         </div>
                     </div>
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showReviewEstimatedTaxes" id="showReviewEstimatedTaxes" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showReviewEstimatedTaxes" />
+                                  ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showReviewEstimatedTaxes" />
                             <label class="control-label" for="showReviewEstimatedTaxes">Show Review Estimated Taxes</label>
                         </div>
                     </div>
@@ -30,21 +30,21 @@
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showWarrants" id="showWarrants" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showWarrants" />
+                                 ng-disabled="headerCtrl.isNewAdvisorRole()"  ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showWarrants" />
                             <label class="control-label" for="showWarrants">Show Warrants</label>
                         </div>
                     </div>
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showFMVPortfolioInDetailsSummary" id="showFMVPortfolioInDetailsSummary" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showFMVPortfolioInDetailsSummary" />
+                                  ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showFMVPortfolioInDetailsSummary" />
                             <label class="control-label" for="showFMVPortfolioInDetailsSummary"> Display FMV in Portfolio Details Summary</label>
                         </div>
                     </div>
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showTerminationDetailsOnGrantDetailsView" id="showTerminationDetailsOnGrantDetailsView" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showTerminationDetailsOnGrantDetailsView" />
+                                  ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioPageSettings.showTerminationDetailsOnGrantDetailsView" />
                             <label class="control-label" for="showTerminationDetailsOnGrantDetailsView"> Display Termination Details on Grant Details View</label>
                         </div>
                     </div>
