@@ -29,7 +29,7 @@
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="soGrantPrice" id="soGrantPrice" element-modifier="inputValModifier"
-                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.soGrantPrice" />
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.soGrantPrice" />
                             <label class="control-label" for="soGrantPrice">Grant Price</label>
                         </div>
                     </div>
