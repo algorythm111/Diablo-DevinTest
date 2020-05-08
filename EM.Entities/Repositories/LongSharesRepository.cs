@@ -3589,7 +3589,7 @@ namespace EM.Entities.Repositories
                         e.GRANTPRICEPAYMENTMETHOD,
                         IsSdsAndTaxedIso =
                             e.SHAREELECTION.ToLower() == sellAll &&
-                            e.ISOEXERCISETAXEDASNQSOFLAG.ToLower() == "y" &&
+                            e.BS__EMS_OPTION_GRANT.ISOEXERCISETAXEDASNQSOFLAG.ToLower() == "y" &&
                             e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == grantTypeIso
                     })
                     .FirstOrDefault();
