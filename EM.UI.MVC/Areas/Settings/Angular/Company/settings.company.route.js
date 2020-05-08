@@ -42,6 +42,15 @@
                         currentContext.set('SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL');
                     }
                 })
+            .state('ContactList',
+                {
+                    url: '/ContactList',
+                    templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.contactlist.html',
+                    controller: 'settingsCompanyContactsController as ctrl',
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.COMPANY.CONTACTLIST');
+                    }
+                })
             .state('ESPPGeneral', {
                 url: '/ESPPGeneral',
                 templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.esppGeneral.html',

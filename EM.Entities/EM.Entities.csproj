@@ -329,10 +329,12 @@
     <Compile Include="Features\Configurations\EMS_FEATURE_Configuration.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_PARTNER_ISSUER_Configuration.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_PARTNER_Configuration.cs" />
+    <Compile Include="Features\Configurations\FEATUREFILTER_Configuration.cs" />
     <Compile Include="Features\EMS_FEATURE.cs" />
     <Compile Include="Features\EMS_FEATURE_COMPANY.cs" />
     <Compile Include="Features\EMS_FEATURE_PARTNER_ISSUER.cs" />
     <Compile Include="Features\EMS_FEATURE_PARTNER.cs" />
+    <Compile Include="Features\FEATURE_FILTER.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_GRANT_PREFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_GRANT_SUFFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_GET_AUTHSHRS_Convention.cs" />
@@ -393,6 +395,7 @@
     <Compile Include="Helpers\BlackoutPeriodElectionTranslator.cs" />
     <Compile Include="Helpers\CompanyTypeEnumTranslator.cs" />
     <Compile Include="Helpers\ConnectorEnumTranslator.cs" />
+    <Compile Include="Helpers\FeatureFilterKeyEnumTranslator.cs" />
     <Compile Include="Helpers\LongSharesEnumTranslator.cs" />
     <Compile Include="Helpers\ReflectionHelper.cs" />
     <Compile Include="Helpers\FeatureCodeEnumTranslator.cs" />
@@ -872,10 +875,12 @@
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
+    <Compile Include="Repositories\FeatureFilterRepository.cs" />
     <Compile Include="Repositories\Infrastructure\ConversionCalculator.cs" />
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManager.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManagerFactory.cs" />
+    <Compile Include="Repositories\LongSharesLotRepository.cs" />
     <Compile Include="Repositories\NotificationQualifierRepository.cs" />
     <Compile Include="Repositories\OrderRepository.cs" />
     <Compile Include="Repositories\SeedCapitalPaymentsRepository.cs" />

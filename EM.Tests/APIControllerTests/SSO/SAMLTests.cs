@@ -37,7 +37,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var samlResponse = helper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, signResponse, subject);
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
@@ -68,7 +70,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var samlResponse = helper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, signResponse, subject);
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
             var result = response.Content.ReadAsAsync<SSOSignInResultDTO>().Result;
@@ -97,7 +101,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var samlResponse = helper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, signResponse, subject);
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
             var result = response.Content.ReadAsAsync<SSOSignInResultDTO>().Result;
@@ -127,7 +133,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var samlResponse = helper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, signResponse, subject);
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
@@ -158,7 +166,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var samlResponse = helper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, signResponse, subject);
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
@@ -189,7 +199,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var samlResponse = helper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, signResponse, subject);
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
@@ -219,7 +231,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var samlResponse = helper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, signResponse, subject);
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
             var result = response.Content.ReadAsAsync<SSOSignInResultDTO>().Result;
@@ -248,7 +262,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var samlResponse = helper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, signResponse, subject);
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
             var result = response.Content.ReadAsAsync<SSOSignInResultDTO>().Result;
@@ -277,7 +293,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var samlResponse = helper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, signResponse, subject);
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
             var result = response.Content.ReadAsAsync<SSOSignInResultDTO>().Result;
@@ -320,7 +338,9 @@ namespace EM.Tests.APIControllerTests.SSO
             var samlResponse = helper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, signResponse, subject, attributes);
 
             var context = new ContextGenerator().GenerateEmptyControllerContext();
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
             var result = response.Content.ReadAsAsync<SSOSignInResultDTO>().Result;
@@ -365,7 +385,9 @@ namespace EM.Tests.APIControllerTests.SSO
 
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
@@ -411,7 +433,9 @@ namespace EM.Tests.APIControllerTests.SSO
 
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
@@ -457,7 +481,9 @@ namespace EM.Tests.APIControllerTests.SSO
 
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
             var result = response.Content.ReadAsAsync<SSOSignInResultDTO>().Result;
@@ -490,7 +516,9 @@ namespace EM.Tests.APIControllerTests.SSO
 
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
             var result = response.Content.ReadAsAsync<SSOSignInResultDTO>().Result;
@@ -523,7 +551,9 @@ namespace EM.Tests.APIControllerTests.SSO
 
             var suid = setup.DirectSessionGeneration(DefaultUser);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository) { ControllerContext = context };
+            var controller = new AccountController(UserRepository, CompanyRepository, LegacyRepository, PathProvider, SiteRepository, SchemaPropertiesRepository,
+                FeatureService)
+            { ControllerContext = context };
 
             var response = controller.SSOSAMLLogin(samlResponse, "127.0.0.1", 0);
             var result = response.Content.ReadAsAsync<SSOSignInResultDTO>().Result;

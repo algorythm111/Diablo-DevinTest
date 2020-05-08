@@ -2,48 +2,50 @@
     angular.module("settings.plans")
     .controller("settingsPlansHeaderController", ctrlFn);
 
-	//Injection notation needed for proper minification
+    //Injection notation needed for proper minification
     ctrlFn.$inject = ["planSvc", "$scope", "uiAlertsService", "$localStorage", "$state", "profileState"];
     function ctrlFn(planSvc, $scope, uiAlertsService, $localStorage, $state, profileState) {
-		var me = this;
+        var me = this;
         me.planService = planSvc;
         me.profileState = profileState;
-		uiAlertsService.clearAlerts();
+        uiAlertsService.clearAlerts();
 
-		if ($localStorage["userProfileLocal"] == null) {
-		    $localStorage["userProfileLocal"] = {};
-		}
-		me.localStorage = $localStorage["userProfileLocal"];
-		me.accessibleMenus = me.localStorage["accessibleMenus"];
+        if ($localStorage["userProfileLocal"] === null) {
+            $localStorage["userProfileLocal"] = {};
+        }
+        me.localStorage = $localStorage["userProfileLocal"];
+        me.accessibleMenus = me.localStorage["accessibleMenus"];
+        me.showPiuTab =  me.localStorage.showPIU;
+
         // TODO: update this to use state params
-		var pathArray = window.location.pathname.split('/');
-		var planId = pathArray.pop();
+        var pathArray = window.location.pathname.split('/');
+        var planId = pathArray.pop();
 
-		me.isNewPlan = isNewPlan(planId);
-		if (planId === "Detail") {
-		    planSvc.loadDefaults();
-		}
-		else if (me.planService.planId !== planId) {
-		    planSvc.initializeData(planId);
-		};
+        me.isNewPlan = isNewPlan(planId);
+        if (planId === "Detail") {
+            planSvc.loadDefaults();
+        }
+        else if (me.planService.planId !== planId) {
+            planSvc.initializeData(planId);
+        }
 
 
-		me.closeAlert = function(index) {
-		    uiAlertsService.closeAlert(index);
-		};
+        me.closeAlert = function(index) {
+            uiAlertsService.closeAlert(index);
+        };
 
-	    me.shouldExitAfterOperation = false;
+        me.shouldExitAfterOperation = false;
 
-	    me.persistPlan = function (shouldExit, event) {
+        me.persistPlan = function(shouldExit, event) {
             // clear errors
-	        uiAlertsService.clearAlerts();
+            uiAlertsService.clearAlerts();
 
-	        // check validation
-	        var isValid = me.planService.validationContext.isValid();
+            // check validation
+            var isValid = me.planService.validationContext.isValid();
 
-	        var alert = {};
-	        if (isValid) {
-	            me.planService.validationContext.persistTabErrors = false;
+            var alert = {};
+            if (isValid) {
+                me.planService.validationContext.persistTabErrors = false;
                 me.shouldExitAfterOperation = shouldExit;
                 alert.type = "info";
                 alert.message = "Saving...";
@@ -53,8 +55,8 @@
                     me.planService.planDetail.exercisePackage = null;
                 }
 
-	            // for the 3 rounding purposes below, the residualTreatment and/or rule are changing, so need to update those. 
-                planSvc.planRoundingRules.forEach(function (planRoundingRule) {
+                // for the 3 rounding purposes below, the residualTreatment and/or rule are changing, so need to update those. 
+                planSvc.planRoundingRules.forEach(function(planRoundingRule) {
                     var roundingParams = planRoundingRule.displayName.split(' ');
                     var roundingTreatment = roundingParams[3];
                     if (planRoundingRule.displayName.indexOf("Pay Out") > -1) roundingTreatment = "Pay Out";
@@ -74,50 +76,50 @@
                 } else {
                     me.updatePlan();
                 }
-	        } else {
-	            me.planService.validationContext.persistTabErrors = true;
+            } else {
+                me.planService.validationContext.persistTabErrors = true;
                 alert.type = "danger";
                 alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
                 uiAlertsService.addNewAlert(alert);
-	            $scope.$broadcast("manualValidation", true);
-	        }
-	        
-	    }
+                $scope.$broadcast("manualValidation", true);
+            }
 
-	    me.updatePlan = function () {
+        };
 
-	        // clear errors
-	        uiAlertsService.clearAlerts();
+        me.updatePlan = function() {
 
-	        // check validation
-	        var isValid = me.planService.validationContext.isValid();
-	        var alert = {};
-	        if (isValid) {
-	            me.planService.isInitialized.initialized = false;
-	            var combinedPlan = {};
-	            combinedPlan = planSvc.planDetail;
-	            combinedPlan.reserveShares = planSvc.planReserveShares;
-	            combinedPlan.reserveSharesParameters = planSvc.planReserveShareParameters;
-	            combinedPlan.grantNamingRules = planSvc.planGrantNamingRules;
-	            combinedPlan.planProvisions = planSvc.planProvisions;
-	            combinedPlan.fairMarketValueDefinitions = planSvc.planFMVDefinitions;
-	            combinedPlan.roundingRuleDefinitions = planSvc.planRoundingRules;
-	            combinedPlan.taxPaymentConfigurations = planSvc.planTaxPaymentConfigs;
-	            combinedPlan.dividendEquivalentConfigurations = planSvc.planDEUConfigs;
-	            combinedPlan.terminationConfigurations = planSvc.planTerminationConfigs;
-	            combinedPlan.exercisePaymentShareElections = planSvc.planExercisePaymentShareElections;
+            // clear errors
+            uiAlertsService.clearAlerts();
 
-	            var promise = planSvc.updatePlan(combinedPlan);
-	            promise.then(function result(resp) {
-	                // reload the user profile to update max share precision for the session
+            // check validation
+            var isValid = me.planService.validationContext.isValid();
+            var alert = {};
+            if (isValid) {
+                me.planService.isInitialized.initialized = false;
+                var combinedPlan = {};
+                combinedPlan = planSvc.planDetail;
+                combinedPlan.reserveShares = planSvc.planReserveShares;
+                combinedPlan.reserveSharesParameters = planSvc.planReserveShareParameters;
+                combinedPlan.grantNamingRules = planSvc.planGrantNamingRules;
+                combinedPlan.planProvisions = planSvc.planProvisions;
+                combinedPlan.fairMarketValueDefinitions = planSvc.planFMVDefinitions;
+                combinedPlan.roundingRuleDefinitions = planSvc.planRoundingRules;
+                combinedPlan.taxPaymentConfigurations = planSvc.planTaxPaymentConfigs;
+                combinedPlan.dividendEquivalentConfigurations = planSvc.planDEUConfigs;
+                combinedPlan.terminationConfigurations = planSvc.planTerminationConfigs;
+                combinedPlan.exercisePaymentShareElections = planSvc.planExercisePaymentShareElections;
+
+                var promise = planSvc.updatePlan(combinedPlan);
+                promise.then(function result(resp) {
+                    // reload the user profile to update max share precision for the session
                     profileState.reload(true);
 
-	                if (me.shouldExitAfterOperation) {
-	                    if (hasNoId()) {
-	                        window.location.href = './Index';
-	                    } else {
-	                        window.location.href = '../Index';
-	                    }
+                    if (me.shouldExitAfterOperation) {
+                        if (hasNoId()) {
+                            window.location.href = './Index';
+                        } else {
+                            window.location.href = '../Index';
+                        }
 
                     }
 
@@ -125,37 +127,37 @@
                     if (useTotango) {
                         totango.track("Update Plan", totangoModules.setting);
                     }
-                    
+
                     var alert = {};
                     alert.type = "success";
                     alert.message = "Update successful";
                     uiAlertsService.addNewAlert(alert);
-	            });
-	            promise.catch(function(err) {
-	                uiAlertsService.createErrorAlert(err);
-	            });
-	            promise.finally(function() {
-	                for (var i = 0; i < uiAlertsService.alerts.length; i += 1) {
-	                    if (uiAlertsService.alerts[i].message === "Saving...") {
-	                        uiAlertsService.closeAlert(i);
-	                    }
-	                };
-	                me.planService.isInitialized.initialized = true;
+                });
+                promise.catch(function(err) {
+                    uiAlertsService.createErrorAlert(err);
+                });
+                promise.finally(function() {
+                    for (var i = 0; i < uiAlertsService.alerts.length; i += 1) {
+                        if (uiAlertsService.alerts[i].message === "Saving...") {
+                            uiAlertsService.closeAlert(i);
+                        }
+                    }
+                    me.planService.isInitialized.initialized = true;
 
-	            });
-	        } else {
-	            me.planService.validationContext.persistTabErrors = true;
-	            alert.type = "danger";
-	            alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
-	            uiAlertsService.addNewAlert(alert);
-	            $scope.$broadcast("manualValidation", true);
-	        }
+                });
+            } else {
+                me.planService.validationContext.persistTabErrors = true;
+                alert.type = "danger";
+                alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                uiAlertsService.addNewAlert(alert);
+                $scope.$broadcast("manualValidation", true);
+            }
 
-	        
-		}
 
-	    me.createPlan = function () {
-	        me.planService.isInitialized.initialized = false;
+        };
+
+        me.createPlan = function() {
+            me.planService.isInitialized.initialized = false;
 
             var combinedPlan = {};
             combinedPlan = planSvc.planDetail;
@@ -190,41 +192,41 @@
                 if (useTotango) {
                     totango.track("Update Plan", totangoModules.grant);
                 }
-                
+
                 alert.type = "success";
                 uiAlertsService.addNewAlert(alert);
                 window.location.href = '/em/Settings/Plan/Detail/' + resp.createdPlanId + '#/' + $state.current.name;
 
             });
-            promise.catch(function (err) {
+            promise.catch(function(err) {
                 uiAlertsService.createErrorAlert(err);
             });
-            promise.finally(function () {
+            promise.finally(function() {
                 for (var i = 0; i < uiAlertsService.alerts.length; i += 1) {
                     if (uiAlertsService.alerts[i].message === "Saving...") {
                         uiAlertsService.closeAlert(i);
                     }
-                };
+                }
                 me.planService.isInitialized.initialized = true;
             });
-        }
+        };
 
-        me.savePlan = function () {
+        me.savePlan = function() {
             me.persistPlan(false);
-        }
+        };
 
-        me.savePlanAndExit = function () {
+        me.savePlanAndExit = function() {
             me.persistPlan(true);
-        }
+        };
 
-        me.exit = function () {
+        me.exit = function() {
             if (hasNoId()) {
                 window.location.href = './Index';
             } else {
                 window.location.href = '../Index';
             }
-            
-        }
+
+        };
 
 
         me.actionList = [
@@ -246,27 +248,27 @@
         if (me.isNewPlan) {
             me.actionList.pop();
         }
-	}
+    }
 
 
-	function isNewPlan(planId) {
-	    if (isNaN(planId)) {
-	        return true;
-	    } else if (planId > 0) {
-	        return false;
-	    }
-	    return true;
-	}
+    function isNewPlan(planId) {
+        if (isNaN(planId)) {
+            return true;
+        } else if (planId > 0) {
+            return false;
+        }
+        return true;
+    }
 
-	function hasNoId() {
-	    var currentPathArray = window.location.pathname.split('/');
-	    var pathId = currentPathArray.pop();
-	    if (isNaN(pathId)) {
-	        return true;
-	    } else if (pathId > 0) {
-	        return false;
-	    }
-	    return true;
-	}
+    function hasNoId() {
+        var currentPathArray = window.location.pathname.split('/');
+        var pathId = currentPathArray.pop();
+        if (isNaN(pathId)) {
+            return true;
+        } else if (pathId > 0) {
+            return false;
+        }
+        return true;
+    }
 
 })();

@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.LongShares.Enums;
+﻿using EM.BusinessLogic.LongShares;
+using EM.BusinessLogic.LongShares.Enums;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using EM.Entities.LongShares;
@@ -22,17 +23,29 @@ namespace EM.Entities.DataAccess
             this.lsEnumTranslator = lsEnumTranslator;
         }
 
-        public IQueryable<EMS_LONG_SHARES_LOT> GetActiveLotsQueryUntracked(LotSource lotSourceCode)
+        public IQueryable<HasLongShareLotDetails> GetHasLsLotsQry(LotSource lotSourceCode)
         {
-            var activeLotStatuses = new[] { LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive }
+            var createLotStatus = lsEnumTranslator.TranslateLotStatus(LotStatus.Created).ToUpper();
+            var lotStatusesToQry = new[] { LotStatus.Created, LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive }
                 .Select(s => lsEnumTranslator.TranslateLotStatus(s).ToUpper())
                 .ToArray();
             string lotSource = lsEnumTranslator.TranslateLotSource(lotSourceCode).ToUpper();
             return context.EMS_LONG_SHARES_LOTS
                 .AsNoTracking()
                 .Where(lot =>
-                    activeLotStatuses.Contains(lot.STATUS.ToUpper()) &&
-                    lot.ACQUISITIONSOURCE.ToUpper() == lotSource);
+                    lotStatusesToQry.Contains(lot.STATUS.ToUpper()) &&
+                    lot.ACQUISITIONSOURCE.ToUpper() == lotSource)
+                .Select(l => new HasLongShareLotDetails
+                {
+                    LOTID = l.LOTID,
+                    ACQUISITIONSOURCE = l.ACQUISITIONSOURCE,
+                    EMPLOYEETRANSACTIONID = l.EMPLOYEETRANSACTIONID,
+                    EQUITYHOLDERID = l.EQUITYHOLDERID,
+                    EXERCISEID = l.EXERCISEID,
+                    RSTAXABLEEVENTID = l.RSTAXABLEEVENTID,
+                    HasLongSharesLots = l.STATUS != createLotStatus,
+                    HasCreatedLongSharesLots = l.STATUS == createLotStatus
+                });
         }
     }
 }

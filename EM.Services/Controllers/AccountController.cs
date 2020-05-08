@@ -35,6 +35,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Log;
 using EM.Entities.Results;
 using EM.DTO.Brokers;
+using EM.BusinessLogic.Features.Interface;
 
 namespace EM.Services.Controllers
 {
@@ -51,11 +52,18 @@ namespace EM.Services.Controllers
         private readonly IPathProvider _pathProvider;
         private readonly ISiteRepository _siteRepo;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
+        private readonly IFeatureService _featureService;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public AccountController(IUserRepository userRepository, ICompanyRepository companyRepository, ILegacyRepository legacyRepository, IPathProvider pathProvider, ISiteRepository siteRepository, ISchemaPropertiesRepository schemaPropertiesRepository)
+        public AccountController(IUserRepository userRepository,
+            ICompanyRepository companyRepository,
+            ILegacyRepository legacyRepository,
+            IPathProvider pathProvider,
+            ISiteRepository siteRepository,
+            ISchemaPropertiesRepository schemaPropertiesRepository,
+            IFeatureService featureService)
         {
             _userRepo = userRepository;
             _companyRepo = companyRepository;
@@ -63,6 +71,7 @@ namespace EM.Services.Controllers
             _pathProvider = pathProvider;
             _siteRepo = siteRepository;
             _schemaPropertiesRepository = schemaPropertiesRepository;
+            _featureService = featureService;
         }
 
 
@@ -127,7 +136,7 @@ namespace EM.Services.Controllers
 
             var legacySession = new LegacySession();
             var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
-            var oldCookieHeader = new CookieHeaderValue(oldCookie.Name,oldCookie.Value)
+            var oldCookieHeader = new CookieHeaderValue(oldCookie.Name, oldCookie.Value)
             {
                 HttpOnly = true
             };
@@ -137,7 +146,7 @@ namespace EM.Services.Controllers
             packagedResult.TokenResponse = tokenResponse;
 
             var response = Request.CreateResponse(HttpStatusCode.OK, packagedResult);
-            
+
             response.Headers.AddCookies(new[] { oldCookieHeader });
             log.Debug("SAML attempt complete with " + packagedResult.Message);
             _userRepo.LogSsoTestDiabloMessages("2005 - Done", ssoLogId, ref messageCount);
@@ -186,7 +195,7 @@ namespace EM.Services.Controllers
                     return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
                 }
 
-                var community = new CommunitySession(_userRepo,_legacyRepository,userSession);
+                var community = new CommunitySession(_userRepo, _legacyRepository, userSession);
                 var inputUrl = community.InputReturnURL(p);
                 if (inputUrl == "") return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
 
@@ -198,14 +207,14 @@ namespace EM.Services.Controllers
                 communityResponse.Reason = SSOCommunityResponseReason.Success;
                 communityResponse.ReturnURL = returnUrl;
 
-                var response = Request.CreateResponse(HttpStatusCode.OK, communityResponse);                
+                var response = Request.CreateResponse(HttpStatusCode.OK, communityResponse);
                 log.Debug("Community login done with return url of " + communityResponse.ReturnURL);
                 return response;
             }
             catch (Exception ex)
-            {                
+            {
                 _legacyRepository.RemoveSessionVar(SessionVars.SUID, "RETURNURL");
-                log.Warn("Login request from community with no existing session",ex);
+                log.Warn("Login request from community with no existing session", ex);
                 return Request.CreateResponse(HttpStatusCode.Unauthorized, communityResponse);
             }
         }
@@ -220,11 +229,11 @@ namespace EM.Services.Controllers
         [Route("sso/community")]
         [HttpGet]
         [SkipURLCheck]
-        [ResponseType(typeof (MetaData<string>))]
+        [ResponseType(typeof(MetaData<string>))]
         public HttpResponseMessage SSOCommunityReturnURL()
         {
             string url = _legacyRepository.ReadSessionVar(SessionVars.SUID, "RETURNURL");
-            _legacyRepository.RemoveSessionVar(SessionVars.SUID,"RETURNURL");
+            _legacyRepository.RemoveSessionVar(SessionVars.SUID, "RETURNURL");
             var response = Request.CreateResponse(HttpStatusCode.OK, url);
             return response;
         }
@@ -293,7 +302,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error during logout call from SUID of " + SessionVars.SUID,ex);
+                log.Error("Error during logout call from SUID of " + SessionVars.SUID, ex);
                 return Request.CreateErrorResponse(HttpStatusCode.BadRequest,
                     $"Error during logout call from SUID of {SessionVars.SUID}");
             }
@@ -335,7 +344,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>        
         [Route("password")]
         [HttpPut]
-        [AllowAnonymous]        
+        [AllowAnonymous]
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage ChangePassword([FromBody] ChangePasswordDTO dto)
         {
@@ -526,7 +535,7 @@ namespace EM.Services.Controllers
                 }
                 catch (Exception ex)
                 {
-                    log.Error("Unable to map NetSuite SSO",ex);
+                    log.Error("Unable to map NetSuite SSO", ex);
                 }
 
                 try
@@ -538,14 +547,14 @@ namespace EM.Services.Controllers
                 {
                     log.Error("Unable to synchronize company files. SessionVars = " + SessionVars, ex);
                 }
-                
+
 
                 return Request.CreateResponse(HttpStatusCode.OK, true);
             }
 
             if (result == AssignCompanyResult.CompanySuspended)
             {
-                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, result.ToString());    
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, result.ToString());
             }
 
             return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "You do not have access to this company.");
@@ -560,7 +569,7 @@ namespace EM.Services.Controllers
         [Route("participant")]
         [HttpPost]
         [ResponseType(typeof(bool))]
-        [SkipURLCheck] 
+        [SkipURLCheck]
         public HttpResponseMessage ChooseParticipantCompanyRole()
         {
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
@@ -602,7 +611,7 @@ namespace EM.Services.Controllers
         {
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             session.AcknowledgeESPPConfigErrors();
-            return Request.CreateResponse(HttpStatusCode.OK,true);
+            return Request.CreateResponse(HttpStatusCode.OK, true);
         }
 
         /// <summary>
@@ -632,10 +641,10 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage MarkUserMessageAsRead(int emailId, int userId)
         {
-            _userRepo.MakeUserMessageAsRead(emailId,userId);
+            _userRepo.MakeUserMessageAsRead(emailId, userId);
             return Request.CreateResponse(HttpStatusCode.OK, true);
         }
-        
+
 
         /// <summary>
         /// Gets a list of proxy companies available to your currently logged in role
@@ -681,12 +690,13 @@ namespace EM.Services.Controllers
                     var synchronizer = new FileSynchronizer("/", _pathProvider);
                     synchronizer.SynchronizeCompanyFiles(SessionVars.CompanyID);
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
                     log.Error("Unable to synchronize company files. SessionVars = " + SessionVars, ex);
                 }
-                
-            }else if (result == AssignCompanyResult.CompanySuspended)
+
+            }
+            else if (result == AssignCompanyResult.CompanySuspended)
             {
                 return Request.CreateErrorResponse(HttpStatusCode.BadRequest, result.ToString());
             }
@@ -742,7 +752,7 @@ namespace EM.Services.Controllers
             catch (Exception ex)
             {
                 log.Error(ex);
-                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError,"Unable to retrieve proxy equityholders");
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Unable to retrieve proxy equityholders");
             }
         }
 
@@ -755,7 +765,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [SkipURLCheck]
         public HttpResponseMessage RefreshOldSite()
-        {            
+        {
             var refresher = new OracleSessionRefresher();
             refresher.Refresh(SessionVars.SUID);
             var response = Request.CreateResponse(HttpStatusCode.NoContent);
@@ -792,7 +802,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage LogoutOtherSessions()
         {
-            
+
             //_userRepo.LogoutOtherSessions(SessionVars.SUID,SessionVars.LoginID);
             var response = Request.CreateResponse(HttpStatusCode.NoContent);
             return response;
@@ -817,7 +827,7 @@ namespace EM.Services.Controllers
             dto.IsEmployeeOnly = _userRepo.CheckEmployeeOnlyRole(SessionVars.UserID);
             dto.IsUXFlagSet = SessionVars.AdvisorCompanyId > 0
                 ? _userRepo.IsUXFlagSet(SessionVars.RoleID, SessionVars.AdvisorCompanyId)
-                : _userRepo.IsUXFlagSet(SessionVars.RoleID,SessionVars.CompanyID);
+                : _userRepo.IsUXFlagSet(SessionVars.RoleID, SessionVars.CompanyID);
             var roleCount = _userRepo.GetRoleCount(SessionVars.UserID);
             dto.HasMultipleRoles = roleCount > 1;
             var companies = _userRepo.GetCompanies(SessionVars.UserID);
@@ -840,7 +850,7 @@ namespace EM.Services.Controllers
             var response = _userRepo.LogLogin(SessionVars, request.Url, request.UserAgent, request.ReportCode);
             return Request.CreateResponse(response);
         }
-        
+
         /// <summary>
         /// Determines if the chosen role/company pair is enabled for the new UX. 
         /// </summary>
@@ -876,13 +886,13 @@ namespace EM.Services.Controllers
             dto.UserName = SessionVars.LoginID;
             dto.BrokerId = SessionVars.BrokerID;
             dto.RootDirectory = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
-            dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(SessionVars.CompanyID));            
+            dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(SessionVars.CompanyID));
             dto.CompanyCount = _companyRepo.GetAccessCount(SessionVars.UserID);
             dto.RoleCount = _userRepo.GetRoleCount(dto.UserId);
             dto.UserEmail = _userRepo.GetUserEmail(dto.UserId);
             dto.Version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
             dto.SecurityLevel = SessionVars.SecurityLevel;
-            dto.AccessibleMenus = _siteRepo.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID);
+            dto.AccessibleMenus = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, _siteRepo.GetAccessibleMenus(SessionVars.RoleID, this.SessionVars.CompanyID));
             dto.ShowClassicExperienceSwitcher = _siteRepo.ShowClassicExperienceSwitcher(SessionVars.CompanyID, SessionVars.RoleID);
             dto.ShowChangePasswordLink = !_userRepo.GetSSOProvider(SessionVars.SUID)?.IsSSOEnabled ?? true;
             dto.ReadonlyMenusForRole = _siteRepo.GetReadonlyMenusForRole(SessionVars.RoleID);
@@ -960,7 +970,7 @@ namespace EM.Services.Controllers
             var props = CreateProperties(userName, suid, ip, clientIp, issuedUTC.LocalDateTime, expiresUTC.LocalDateTime);
 
             var ticket = new AuthenticationTicket(identity, props);
-            var ticketFormat = new TicketDataFormat(new MachineKeyDataProtector(new[] {"Access_Token"}));
+            var ticketFormat = new TicketDataFormat(new MachineKeyDataProtector(new[] { "Access_Token" }));
             var token = ticketFormat.Protect(ticket);
 
             var refreshTokenProperties = CreateProperties(userName, suid, ip, clientIp, issuedUTC.LocalDateTime, expiresUTCrefresh.LocalDateTime);

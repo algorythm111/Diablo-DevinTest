@@ -88,6 +88,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         ISaveResult SaveIndividualPurchase(int companyId, ESPPPurchase purchase, int userId);
         ISaveResult DeletePurchase(int companyId, int transactionId, int userId);
+
+        ISaveResult DeletePurchaseBatch(int[] purchaseTransactionIds, int userId);
         ISaveResult DeleteEntirePurchase(int companyId, int purchasePeriodId, int userId);
         Tuple<int, List<TempEnrollments>> GetEnrollmentsWithSprocNew(int companyId, int offeringPeriodId,
             int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id",

@@ -87,17 +87,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ISaveResult RunFormReport(int sessionId, int roleId, int userId, int companyId, FormReportFilter formReportFilter);
         
-        //Report Builder - Added by Shravan 26-Dec-18
-        List<ReportSubcategory> GetReportBuilderSourceCategory(int companyId, int sourceType, int roleId);
-
-        List<ReportSubcategory> GetReportBuilderSourceSubCategory(int companyId, int sourceType, int categoryId, int roleId);
-
-       List<ReportFilterItem> GetSourceReports(int companyId, int sourceType, int categoryId, int subCategoryId, int roleId);
-
-        ReportColumnInformation GetColumnSpecification(int columnId,  int sessionId);
-         
-        ISaveResult SaveReport(ReportDetails reportDetails, int sessionId);
-
         IEnumerable<ReportFilterItem> GetBuildableReports(int companyId, int roleId);
 
         ReportDetails GetReportDetails(int companyId, int roleId, string reportCode);

@@ -45,10 +45,11 @@ namespace EM.Entities.Repositories
         private readonly IBrokerRepository _brokerRepo;
         private readonly ISeedCapitalRepository _seedCapRepo;
         private readonly ILongSharesQueryFactory _longSharesQuery;
+        private readonly ILongSharesLotRepository _longSharesLotRepository;
 
         public TransactionRepository(IOracleContext databaseContext, IAwardRepository awardRepo, ITaxRepository taxRepo,
             IEquityHolderRepository equityHolderRepo, ISecuritiesRepository securityRepo, IBrokerRepository brokerRepo,
-            ISeedCapitalRepository seedCapRepo, ILongSharesQueryFactory longSharesQuery)
+            ISeedCapitalRepository seedCapRepo, ILongSharesQueryFactory longSharesQuery, ILongSharesLotRepository longSharesLotRepository)
             : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -58,6 +59,7 @@ namespace EM.Entities.Repositories
             _brokerRepo = brokerRepo;
             _seedCapRepo = seedCapRepo;
             _longSharesQuery = longSharesQuery;
+            _longSharesLotRepository = longSharesLotRepository;
         }
 
         public int GetPendingExerciseByStatusCount(int companyId, string status, DateTime searchStart,
@@ -125,6 +127,7 @@ namespace EM.Entities.Repositories
                 transaction.GrantPrice = entity.GrantPrice;
                 transaction.ExerciseStatusString = entity.ExerciseStatusString;
                 transaction.HasLongSharesLots = entity.HasLongSharesLots;
+                transaction.HasCreatedLongSharesLots = entity.HasCreatedLongSharesLots;
                 if (!string.IsNullOrEmpty(entity.TransactionTypeString))
                 {
                     transaction.TransactionType =
@@ -167,7 +170,7 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildRSEventFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
             }
-            var lotsQry = _longSharesQuery.GetActiveLotsQueryUntracked(BusinessLogic.LongShares.Enums.LotSource.RSRelease);
+            var lotsQry = _longSharesQuery.GetHasLsLotsQry(BusinessLogic.LongShares.Enums.LotSource.RSRelease);
             var entities = context.EMS_RS_TAXABLE_EVENTS.AsExpandable()
                 .Where(predicate)
                 .LeftJoin(
@@ -200,7 +203,8 @@ namespace EM.Entities.Repositories
                         AwardTypeString = e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
                         IsEvent = true,
                         GrantId = e.EMS_RS_AWARD.RSAWARDID,
-                        HasLongSharesLots = l != null
+                        HasLongSharesLots = l != null && l.HasLongSharesLots,
+                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots
                     });
             return entities;
         }
@@ -214,7 +218,7 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildExerciseFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
             }
-            var lotsQry = _longSharesQuery.GetActiveLotsQueryUntracked(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
+            var lotsQry = _longSharesQuery.GetHasLsLotsQry(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
             var entities = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable()
                 .Where(predicate)
                 .LeftJoin(
@@ -247,7 +251,8 @@ namespace EM.Entities.Repositories
                         AwardTypeString = e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
                         IsEvent = false,
                         GrantId = e.BS__EMS_OPTION_GRANT.GRANTID,
-                        HasLongSharesLots = l != null
+                        HasLongSharesLots = l != null && l.HasLongSharesLots,
+                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots
                     });
             return entities;
 
@@ -596,6 +601,13 @@ namespace EM.Entities.Repositories
             var exercise =
                 context.BS__EMS_STOCK_OPTION_EXERCISES.FirstOrDefault(
                     x => x.EXERCISEID == exerciseId && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId);
+
+            if (context.EMS_ORDERS.Any(x => x.EXERCISEID == exerciseId && x.COMPANYID == companyId))
+            {
+                result.AddError("Cannot delete exercise with associated broker order");
+                return result;
+            }
+
             if (exercise != null)
             {
                 var exerDate = exercise.EXERCISEDATE;
@@ -895,6 +907,11 @@ namespace EM.Entities.Repositories
                     RepurchaseSecurityIssue(companyId, originalSecurityIssue.SECURITYISSUEID, rsEvent.EVENTDATE ?? DateTime.Now, rsEvent.SHARESWITHHELDFORTAXES.ToDecimal(), 0, true);
                 }
             }
+
+            ISaveResult recalcLotResult = _longSharesLotRepository.RecalculateLotSharesForRSEvent(rsEventId, companyId);
+            result.CreatedIds.AddRange(recalcLotResult.CreatedIds);
+            result.RecordsChanged += recalcLotResult.RecordsChanged;
+
             return result;
 
         }
@@ -917,12 +934,17 @@ namespace EM.Entities.Repositories
                     "BEGIN SP_EMS_RELOAD_TAX_ITEMS_RS(InTransactionID => :InTransactionID,inTransactionTypeCode => :inTransactionTypeCode,inUserID => :inUserID); END;",
                     userParams);
                 result.RecordsChanged++;
+
+                ISaveResult recalcLotResult = _longSharesLotRepository.RecalculateLotSharesForRSEvent(rsEventId, companyId);
+                result.CreatedIds.AddRange(recalcLotResult.CreatedIds);
+                result.RecordsChanged += recalcLotResult.RecordsChanged;
             }
             catch (Exception ex)
             {
                 Log.Error("Unable to reload taxes", ex);
                 result.AddError("Unable to reload taxes");
             }
+
             return result;
         }
 
@@ -946,6 +968,10 @@ namespace EM.Entities.Repositories
             try
             {
                 context.Database.ExecuteSqlCommand(sql, parameters);
+
+                ISaveResult recalcLotResult = _longSharesLotRepository.RecalculateLotSharesForRSEvent(rsEventId, companyId);
+                result.CreatedIds.AddRange(recalcLotResult.CreatedIds);
+                result.RecordsChanged += recalcLotResult.RecordsChanged;
             }
             catch (Exception ex)
             {
@@ -2203,7 +2229,7 @@ namespace EM.Entities.Repositories
             Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, bool>> predicate, int? grantId = null,
             int? exerciseId = null, string sortColumn = "Id", bool sortDescending = false)
         {
-            var lotQry = _longSharesQuery.GetActiveLotsQueryUntracked(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
+            var lotQry = _longSharesQuery.GetHasLsLotsQry(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
 
             var entities = context.BS__EMS_STOCK_OPTION_EXERCISES
                 .AsExpandable()
@@ -2336,7 +2362,8 @@ namespace EM.Entities.Repositories
                         x.SARVALUE,
                         x.SARAPPRECIATIONSHARES,
                         NetProceeds=OracleFunctions.F_WRAP_PKG_EXER_NET_PROCEEDS(x.EXERCISEID),
-                        HasLongSharesLots = l != null
+                        HasLongSharesLots = l != null && l.HasLongSharesLots,
+                        HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots
                     })
                 .Sort(sortColumn, sortDescending);
             var materializedEntities = entities.Skip(pageSize*(page - 1)).Take(pageSize).ToList();
@@ -2371,6 +2398,7 @@ namespace EM.Entities.Repositories
                 exer.TaxPayment = taxTranslator.TranslateTaxPaymentMethod(entity.TAXPAYMENTMETHOD ?? "");
                 exer.ShareElection = awardTranslator.TranslateShareElectionMethod(entity.SHAREELECTION ?? "");
                 exer.HasLongSharesLots = entity.HasLongSharesLots;
+                exer.HasCreatedLongSharesLots = entity.HasCreatedLongSharesLots;
                 if (exer.TaxPayment == TaxPaymentMethod.SellAll && exer.ShareElection == ShareElectionMethod.SellAll) exer.PaymentMethod = AwardPaymentMethod.SellAll;
                 if (!string.IsNullOrEmpty(entity.SARROUNDINGRULE) && entity.SARROUNDINGRULE != "X")
                     exer.SarRoundingRule = planTranslator.TranslateRoundingRule(entity.SARROUNDINGRULE);

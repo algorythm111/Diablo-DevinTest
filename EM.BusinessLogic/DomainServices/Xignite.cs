@@ -34,7 +34,7 @@ namespace EM.BusinessLogic.DomainServices
             {
                 if (objGlobalHistoricalQuoteV3[0] != null && objGlobalHistoricalQuoteV3[0].Outcome == OutcomeTypes.Success && objGlobalHistoricalQuoteV3[0].Security != null)
                 {
-                    tickerName = objGlobalHistoricalQuoteV3[0].Security.Symbol;
+                    tickerName = objGlobalHistoricalQuoteV3[0].Security.Name;
                     marketName = objGlobalHistoricalQuoteV3[0].Security.Market;
                     return true;
                 }

@@ -12,10 +12,15 @@
                 perfOption: 'performanceOption'
             },
             cancellationReason: {
+                cancellation: 'Cancellation',
                 expiration: 'Expiration',
-                termination: 'Termination',
-                performance: 'Performance'
+                performance: 'Performance',
+                termination: 'Termination'
             },
+            expenseTreatments: [
+                'Accelerate',
+                'Reverse'
+            ],
             awardOrSecurityType: {
                 iso: 'ISO',
                 nqso: 'NQSO',

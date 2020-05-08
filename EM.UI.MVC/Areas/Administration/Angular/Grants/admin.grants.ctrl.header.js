@@ -1018,7 +1018,7 @@
             if (me.grantType === "ISO" && checkISOGrants(grant) && !saveflag) {
                 // confirmation pop up
                 var confirm = $confirm(
-                    { text: 'Grant Price is less than Fair Market Value this is in violation of IRS rule 422(b). Click OK to continue or Back to return without saving.' },
+                    { text: 'Grant Price is less than Fair Market Value, which is in violation of IRS rule 422(b). Click OK to continue or Cancel to return without Saving.' },
                     { size: 'sm' }
                 );
                 confirm.then(function () {

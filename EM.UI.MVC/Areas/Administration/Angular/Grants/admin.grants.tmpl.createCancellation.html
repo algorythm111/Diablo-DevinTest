@@ -5,7 +5,13 @@
                 <div class="row">
                     <div class="col-sm-12 top-buffer10">
                         <a ui-sref="Cancellations" ui-sref-opts="{ reload: true }" class="disabled-gray">Cancellations</a> <i class="fa fa-angle-right disabled-gray"></i>
-                        New Cancellation - <span class="grant-header-cancellation-information">(Any acceleration desired should be completed in Vesting Schedule screen before cancellation)</span>
+                        New Cancellation
+                        <p>
+                            <ul>
+                                <li class="grant-header-cancellation-list"><span class="grant-header-cancellation-information">Related acceleration of vesting tranches should be completed on the Vesting Schedule tab before entering a cancellation.</span></li>
+                                <li class="grant-header-cancellation-list"><span class="grant-header-cancellation-information">Cancellation Reason of Termination should only be selected if all remaining outstanding shares are being cancelled. Using this reason when cancelling a portion of the shares could negatively impact financial report calculations.</span></li>
+                            </ul>
+                        </p>
                     </div>
                     <div class="col-sm-8 pull-right">
                         <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
@@ -105,80 +111,94 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-sm-12">
-                        <div class="col-sm-1 grant-col-sm-1-3">
+                        <div class="col-sm-1 grant-col-sm-1-8">
                             <label class="form-label">
                                 VEST DATE
                             </label>
                         </div>
-                        <div class="col-sm-1 grant-col-sm-1-7">
+                        <div class="col-sm-1 grant-col-sm-7-8">
                             <label class="form-label">
                                 VESTED
                             </label>
                         </div>
-                        <div class="col-sm-2 grant-col-sm-1-7">
+                        <div class="col-sm-2 grant-col-sm-7-8">
                             <label class="form-label">
                                 PRIOR CANCELLED
                             </label>
                         </div>
-                        <div class="col-sm-2 grant-col-sm-1-7">
+                        <div class="col-sm-2 grant-col-sm-7-8">
                             <label class="form-label">
                                 UNVESTED
                             </label>
                         </div>
-                        <div class="col-sm-2 grant-col-sm-1-7">
+                        <div class="col-sm-2 grant-col-sm-7-8">
                             <label class="form-label">
                                 CONTINUE TO VEST
                             </label>
                         </div>
-                        <div class="col-sm-2 grant-col-sm-1-7">
+                        <div class="col-sm-2 grant-col-sm-7-8">
                             <label class="form-label">
                                 CANCEL/FORFEIT
                             </label>
                         </div>
-                        <div class="col-sm-2 grant-col-sm-1-7">
+                        <div class="col-sm-2 grant-col-sm-7-8">
                             <label class="form-label">
-                                CANCELLATION REASON
+                                REASON
+                            </label>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-7-8">
+                            <label class="form-label">
+                                EXPENSE TREATMENT
                             </label>
                         </div>
                     </div>
                 </div>
                 <div class="row" ng-repeat="segment in ctrl.cancellation.vestingSegments track by $index">
                     <div class="col-lg-12">
-                        <div class="col-sm-1 grant-col-sm-1-3">
+                        <div class="col-sm-1 grant-col-sm-1-8">
                             <div class="form form-group">
                                 <input class="form-control input-sm" type="text" ng-value="segment.vestDate | date: 'MM/dd/yyyy'" disabled id="vestDate-{{$index}}" />
                             </div>
                         </div>
-                        <div class="col-sm-1 grant-col-sm-1-7">
+                        <div class="col-sm-1 grant-col-sm-7-8">
                             <div class="form form-group">
                                 <input class="form-control input-sm text-right" type="text" ng-value="segment.vested | number:ctrl.grantService.sharePrecision" disabled id="vested-{{$index}}" />
                             </div>
                         </div>
-                        <div class="col-sm-2 grant-col-sm-1-7">
+                        <div class="col-sm-2 grant-col-sm-7-8">
                             <div class="form form-group">
                                 <input class="form-control input-sm text-right" type="text" ng-value="segment.cancelledShares | number:ctrl.grantService.sharePrecision" disabled id="cancelled-{{$index}}" />
                             </div>
                         </div>
-                        <div class="col-sm-2 grant-col-sm-1-7">
+                        <div class="col-sm-2 grant-col-sm-7-8">
                             <div class="form form-group">
                                 <input class="form-control input-sm text-right" type="text" ng-value="segment.unvested | number:ctrl.grantService.sharePrecision" disabled id="Unvested-{{$index}}" />
                             </div>
                         </div>
-                        <div class="col-sm-2 grant-col-sm-1-7">
+                        <div class="col-sm-2 grant-col-sm-7-8">
                             <div class="form form-group">
                                 <input class="form-control input-sm text-right" type="text" ng-model="segment.continueToVest" disabled id="continueToVest-{{$index}}" valuetype="shares" format-numbers />
                             </div>
                         </div>
-                        <div class="col-sm-2 grant-col-sm-1-7">
+                        <div class="col-sm-2 grant-col-sm-7-8">
                             <div class="form form-group">
                                 <input class="form-control input-sm text-right" type="text" ng-model="segment.cancelShares" ng-disabled="segment.disabled" id="cancelShares-{{$index}}" required
                                        ng-change="ctrl.onCancellationChange($index)" min="0" ng-max="segment.unvested" element-modifier="inputValModifier" valuetype="shares" format-numbers />
                             </div>
                         </div>
-                        <div class="col-sm-2 grant-col-sm-1-7">
+                        <div class="col-sm-2 grant-col-sm-7-8">
                             <div class="form form-group">
-                                <select name="accountingMethod" ng-model="segment.cancellationReason" class="form-control input-sm" ng-required="segment.cancelShares > 0" ng-disabled="segment.disabled || ctrl.baseType() === 'option' || (ctrl.baseType() === 'performanceOption' && ctrl.cancellation.cancellationDate >= segment.vestDate) || ctrl.baseType() === 'award'" element-modifier="inputValModifier"
+                                <select name="cancellationReason" ng-model="segment.cancellationReason" class="form-control input-sm" ng-required="segment.cancelShares > 0"
+                                        ng-disabled="segment.disabled || ((segment.cancelShares || 0) <= 0) || ((ctrl.baseType() === ctrl.constants.baseGrantType.option || ctrl.baseType() === ctrl.constants.baseGrantType.perfOption) && ctrl.cancellation.cancellationDate >= segment.vestDate)" element-modifier="inputValModifier"
+                                        ng-change="ctrl.onCancellationReasonChange($index)"
                                         id="cancellationReason-{{$index}}" ng-options="item as item disable when item === 'Expiration' for item in ctrl.reasonOptions"></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-2 grant-col-sm-7-8">
+                            <div class="form form-group">
+                                <select name="expenseTreatment" ng-model="segment.expenseTreatment" class="form-control input-sm" ng-required="((ctrl.baseType() === ctrl.constants.baseGrantType.option || ctrl.baseType() === ctrl.constants.baseGrantType.perfOption) && segment.cancellationReason == ctrl.constants.cancellationReason.cancellation && segment.vestdate > ctrl.cancellation.cancellationDate) || ((ctrl.baseType() === ctrl.constants.baseGrantType.award || ctrl.baseType() === ctrl.constants.baseGrantType.perfAward) && segment.cancellationReason == ctrl.constants.cancellationReason.cancellation)" 
+                                        ng-disabled="segment.disabled || ((segment.cancelShares || 0) <= 0) || segment.cancellationReason !== ctrl.constants.cancellationReason.cancellation || ((ctrl.baseType() === ctrl.constants.baseGrantType.option || ctrl.baseType() === ctrl.constants.baseGrantType.perfOption) && ctrl.cancellation.cancellationDate >= segment.vestDate)" element-modifier="inputValModifier"
+                                        id="expenseTreatment-{{$index}}" ng-options="item as item for item in ctrl.expenseTreatments"></select>
                             </div>
                         </div>
                     </div>

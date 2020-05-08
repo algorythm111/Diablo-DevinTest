@@ -278,6 +278,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPut]
         [Route("formulasinexcel")]
+        [SkipReadOnlyCheck]
         public HttpResponseMessage UpdateHideFormulasInExcel(ReportDTO report)
         {
             var bo = Mapper.Map<Report>(report);
@@ -1971,98 +1972,6 @@ namespace EM.Services.Controllers
         #endregion
 
 
-        //Below Complete Region Added By Shravan 26-Dec-18
-        #region Report Builder
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="sourceType"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("sourceCategory/{sourceType}")]
-        [SkipURLCheck]
-        [ResponseType(typeof(MetaData<List<ReportSubcategoryDTO>>))]
-        public HttpResponseMessage GetReportBuilderSourceCategory(int sourceType)
-        {
-            var result = _reportRepository.GetReportBuilderSourceCategory(SessionVars.CompanyID, sourceType, SessionVars.RoleID);
-            var dto = Mapper.Map<List<ReportSubcategoryDTO>>(result);
-            var response = Request.CreateResponse(dto);
-            return response;
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="sourceType"></param>
-        /// <param name="categoryId"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("sourceSubCategory/{sourceType}/{categoryId}")]
-        [SkipURLCheck]
-        [ResponseType(typeof(MetaData<List<ReportSubcategoryDTO>>))]
-        public HttpResponseMessage GetReportBuilderSourceSubCategory(int sourceType, int categoryId)
-        {
-            var result = _reportRepository.GetReportBuilderSourceSubCategory(SessionVars.CompanyID, sourceType, categoryId, SessionVars.RoleID);
-            var dto = Mapper.Map<List<ReportSubcategoryDTO>>(result);
-            var response = Request.CreateResponse(dto);
-            return response;
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="sourceType"></param>
-        /// <param name="categoryId"></param>
-        /// <param name="subCategoryId"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("sourceReports/{sourceType}/{categoryId}/{subCategoryId}")]
-        [SkipURLCheck]
-        [ResponseType(typeof(MetaData<List<ReportFilterItemDTO>>))]
-        public HttpResponseMessage GetSourceReports(int sourceType, int categoryId, int subCategoryId)
-        {
-            var result = _reportRepository.GetSourceReports(SessionVars.CompanyID, sourceType, categoryId, subCategoryId, SessionVars.RoleID);
-            var dto = Mapper.Map<List<ReportFilterItemDTO>>(result);
-            var response = Request.CreateResponse(dto);
-            return response;
-        }
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="columnId"></param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("columnSpecification/{columnId}")]
-        [SkipURLCheck]
-        [ResponseType(typeof(ReportColumnInformationDTO))]
-        public HttpResponseMessage GetColumnSpecification(int columnId)
-        {
-            var result = _reportRepository.GetColumnSpecification(columnId, SessionVars.SessionID);
-            var dto = Mapper.Map<ReportColumnInformationDTO>(result);
-            var response = Request.CreateResponse(dto);
-            return response;
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="reportDetails"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("reportBuilder/submitReport")]
-        [ResponseType(typeof(ISaveResult))]
-        [SkipURLCheck]
-        public HttpResponseMessage SubmitReport([FromBody]ReportDetails reportDetails)
-        {
-            var result = _reportRepository.SaveReport(reportDetails, SessionVars.SessionID);
-            return Request.CreateResponse(result);
-        }
-        //ISaveResult SaveReport(ReportDetails reportDetails, int sessionId)
-
-        #endregion
-
-
         #region New Report Builder
 
         /// <summary>
@@ -2097,7 +2006,7 @@ namespace EM.Services.Controllers
         }
 
 
-        #endregion
+        #endregion`
 
 
     }

@@ -16,6 +16,8 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.DataAccess;
+using EM.BusinessLogic.Features.Interface;
+using EM.BusinessLogic.Features;
 
 namespace EM.Tests
 {
@@ -91,7 +93,7 @@ namespace EM.Tests
         public ITokenStoreRepository TokenStoreRepository => _container.GetInstance<ITokenStoreRepository>();
         public IPartnerIntegrationRepository PartnerIntegrationRepository => _container.GetInstance<IPartnerIntegrationRepository>();
         public IFeatureRepository FeatureRepository => _container.GetInstance<IFeatureRepository>();
-
+        public IFeatureService FeatureService => _container.GetInstance<IFeatureService>();
 
         public IUserManagementRepository UserManagementRepository => _container.GetInstance<UserManagementRepository>();
         public ICapControlsRepository CapControlsRepository => _container.GetInstance<CapControlsRepository>();
@@ -117,7 +119,8 @@ namespace EM.Tests
             _container.BeginLifetimeScope();
 
             var tokenGenerator = new TokenGenerator(Database);
-            SessionScaffolder = new SessionScaffolder(Database, UserRepository, CompanyRepository, LegacyRepository, PathProvider, tokenGenerator, SiteRepository, SchemaPropertiesRepository);
+            SessionScaffolder = new SessionScaffolder(Database, UserRepository, CompanyRepository, LegacyRepository, PathProvider, tokenGenerator, SiteRepository, SchemaPropertiesRepository,
+                FeatureService);
 
 
         }
@@ -203,6 +206,7 @@ namespace EM.Tests
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
+            container.Register<ILongSharesLotRepository, LongSharesLotRepository>(Lifestyle.Scoped);
             container.Register<AwardEnumTranslator, AwardEnumTranslator>(Lifestyle.Scoped);
             container.Register<ExerciseEnumTranslator, ExerciseEnumTranslator>(Lifestyle.Scoped);
             container.Register<FeatureCodeEnumTranslator, FeatureCodeEnumTranslator>(Lifestyle.Scoped);
@@ -218,6 +222,12 @@ namespace EM.Tests
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
             container.Register<ESPPEnumTranslator, ESPPEnumTranslator>(Lifestyle.Scoped);
             container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>(Lifestyle.Scoped);
+            container.Register<IFeatureService, FeatureService>();
+            container.Register<IFeatureFilterRepository, FeatureFilterRepository>();
+            container.Collection.Register<IFeature>(typeof(DocumentManagementFeature));
+            // Register Partner API client and factory
+            container.RegisterSingleton<PartnerApiHttpClient>();
+            container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));
