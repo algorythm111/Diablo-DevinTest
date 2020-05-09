@@ -37,6 +37,7 @@ namespace settings.company {
             distributionGroups: ILookupValueDto[];
             jobTitle: ILookupValueDto;
             distributionGroupsDisplay: string;
+            activeVm: string;
         }
 
         interface ICompanyContactControllerScope extends ng.IScope {
@@ -89,7 +90,7 @@ namespace settings.company {
                     { field: "companyName", displayName: "COMPANY NAME", visible: false },
                     { field: "email", displayName: "EMAIL", visible: true },
                     { field: "phone", displayName: "MOBILE PHONE", visible: true },
-                    { field: "active", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } }
+                    { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } }
                 ];
 
                 $scope.message = null;
@@ -112,8 +113,8 @@ namespace settings.company {
                                 value: promises[1].data.lookupValues.map(lv => lv.value)
                             },
                             {
-                                id: "active",
-                                value: [true, false]
+                                id: "activeVm",
+                                value: ["Yes", "No"]
                             }
                         ]
                     });
@@ -132,7 +133,7 @@ namespace settings.company {
                         email: filters["email"],
                         phone: filters["phone"],
                         distributionGroups: filters["distributionGroupsDisplay"],
-                        active: filters["active"]
+                        active: filters["activeVm"]
                     }
 
                 if (sort !== undefined && sort !== null) {
@@ -142,6 +143,8 @@ namespace settings.company {
                         sort.sortColumn = "jobTitle";
                     } else if (sort.sortColumn == "lastModifiedDateVm") {
                         sort.sortColumn = "lastModifiedDate";
+                    } else if (sort.sortColumn == "activeVm") {
+                        sort.sortColumn = "active";
                     }
                 }
 
@@ -176,6 +179,7 @@ namespace settings.company {
             private mapContactToVM(contact: ICompanyContactDto, distributionGroups: ILookupValueDto[], jobTitles: ILookupValueDto[]): ICompanyContactVM {
                 var vm: ICompanyContactVM = {
                     active: contact.active,
+                    activeVm: contact.active ? "Yes" : "No",
                     companyName: contact.companyName,
                     displayName: contact.displayName,
                     distributionGroupIds: contact.distributionGroupIds,
