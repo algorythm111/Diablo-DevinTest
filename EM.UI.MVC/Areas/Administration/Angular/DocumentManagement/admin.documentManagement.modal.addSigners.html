@@ -35,13 +35,31 @@
             </div>
         </div>
     </div>
-    <!--<div ng-if="addSignerSource === 'P'">-->
+    <div ng-show="addSignerSource === 'P'">
         <particpant-selector-list selected-rows="participantSelectedRows" on-add-selected="addSelectedEquityholders()"></particpant-selector-list>
-    <!--</div>-->
-    <div ng-if="addSignerSource === 'C'">
     </div>
-    <div ng-if="addSignerSource === 'D'">
-    </div>
-    <div ng-if="addSignerSource === 'NC'">
+        <div ng-show="addSignerSource === 'C'">
+            <list-page name="Contacts"
+                       datapager="dataPager"
+                       actionlist="actionList"
+                       columndefs="columnDefs"
+                       spinnerstatus="spinnerStatus"
+                       selectedrows="selectedContacts"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="serverFilters"
+                       forceserverfilter="'true'">
+            </list-page>
+        </div>
+        <div ng-show="addSignerSource === 'D'">
+            <treasure-overlay-spinner active="loading">
+                <table>
+                    <tr ng-repeat="distributionGroup in distributionGroups">
+                        <td>{{x.value}}</td>
+                        <td>{{x.description}}</td>
+                    </tr>
+                </table>
+            </treasure-overlay-spinner>
+        </div>
+    <div ng-show="addSignerSource === 'NC'">
     </div>
 </div>

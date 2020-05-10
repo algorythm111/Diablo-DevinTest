@@ -43,8 +43,8 @@ declare namespace settings.company.contacts {
     }
 
     export interface ICompanyContactListControllerService {
-        configure: ($scope: ICompanyContactControllerScope) => void;
-        dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort, $scope: ICompanyContactControllerScope) => void;
+        configure: ($scope: any) => void;
+        dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort, $scope: any) => void;
         onClick: (contact: setttingscompanydtos.ICompanyContactDto) => void;
         createContact: () => void;
         mapContactToVM: (contact: setttingscompanydtos.ICompanyContactDto, distributionGroups: setttingscompanydtos.ILookupValueDto[], jobTitles: setttingscompanydtos.ILookupValueDto[]) => ICompanyContactVM;
