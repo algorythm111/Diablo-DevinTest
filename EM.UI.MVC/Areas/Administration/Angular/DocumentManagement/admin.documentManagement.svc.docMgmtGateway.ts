@@ -28,6 +28,11 @@
                 return deferredValue.promise;
             };
 
+            public getPptOptions = function () {
+                var getOptionsResource = this.gatewaySvc.createResource('/EM/api/equityholder/options');
+                return getOptionsResource.query().$promise;
+            }
+
 
         }
 
