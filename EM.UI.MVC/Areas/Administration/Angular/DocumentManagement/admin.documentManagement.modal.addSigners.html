@@ -52,10 +52,11 @@
         </div>
         <div ng-show="addSignerSource === 'D'">
             <treasure-overlay-spinner active="loading">
-                <table>
+                <table class="table table-striped">
                     <tr ng-repeat="distributionGroup in distributionGroups">
-                        <td>{{x.value}}</td>
-                        <td>{{x.description}}</td>
+                        <td> <input type="radio" name="groupName" ng-model="select" /></td>
+                        <td>{{distributionGroup.value}}</td>
+                        <td>{{distributionGroup.description}}</td>
                     </tr>
                 </table>
             </treasure-overlay-spinner>

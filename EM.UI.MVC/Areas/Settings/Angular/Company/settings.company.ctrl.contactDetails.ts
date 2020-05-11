@@ -2,208 +2,69 @@
     (function () {
         angular.module("settings.company").controller("settingsCompanyContactDetailController", [
             "$scope",
-            "settings.company.contacts.contactService",
-            "$q",
-            "$timeout",
-            "validationService",
             "$window",
-            "uiAlertsService",
             "$localStorage",
-            ($scope, contactService, $q, $timeout, validationService, $window, uiAlertsService, $localStorage) =>
-                new CompanyContactDetailsController($scope, contactService, $q, $timeout, validationService, $window, uiAlertsService, $localStorage)
+            "settings.company.contacts.createContactControllerService",
+            "uiAlertsService",
+            "validationService",
+            ($scope, $window, $localStorage, createContactControllerService, uiAlertsService, validationService) =>
+                new CompanyContactDetailsController($scope, $window, $localStorage, createContactControllerService, uiAlertsService, validationService)
         ]);
 
         interface ICompanyContactDetailsControllerScope extends ng.IScope {
+            actions: settings.company.contacts.IListAction[];
+            contact: settings.company.dtos.IContact;
+            contactFormFn: (form: ng.IFormController) => void;
             contactForm: ng.IFormController;
-            contact: IContact;
-            participantFilterPromise: ng.IPromise<void>;
-            fetchingParticipants: boolean;
-            participants: setttingscompanydtos.IEquityHolderDto[];
-            participantFilter: string;
-            isopen: boolean;
-            loading: boolean;
-            actionList: any[];
-            titles: setttingscompanydtos.ILookupValueDto[];
-            distributionGroups: setttingscompanydtos.ILookupValueDto[];
-            save: () => ng.IPromise<setttingscompanydtos.ICompanyContactDto>;
-            exit: () => void;
-            filterParticipants: () => void;
-            selectParticipant: (part: setttingscompanydtos.IEquityHolderDto) => void;
-        }
-
-        interface IContact {
-            firstName: string;
-            lastName: string;
-            company: string;
-            email: string;
-            phone: string;
-            isActive: boolean;
-            distributionGroups: setttingscompanydtos.ILookupValueDto[];
-            title: setttingscompanydtos.ILookupValueDto;
-            participant: setttingscompanydtos.IEquityHolderDto
         }
 
         class CompanyContactDetailsController implements ng.IController {
-
             constructor(private $scope: ICompanyContactDetailsControllerScope,
-                private contactService: settings.company.contacts.ICompanyContactService,
-                private $q: ng.IQService,
-                private $timeout: ng.ITimeoutService,
-                private validationService: any,
                 private $window: ng.IWindowService,
+                $localStorage: any,
+                private createContactControllerService: settings.company.contacts.ICreateContactControllerService,
                 private uiAlertsService: any,
-                $localStorage: any) {
+                private validationService: any) {
 
                 if ($localStorage.userProfileLocal.accessibleMenus.indexOf("SETTINGS.COMPANY.CONTACTS.DETAILS") < 0) {
                     $window.location.href = "/em/error/unauthorized";
                 }
 
-                this.$scope.contact = this.createBlankContact();
-                this.$scope.participants = [];
-                this.$scope.fetchingParticipants = false;
-                this.$scope.participantFilter = null;
-                this.$scope.loading = true;
-                this.$scope.isopen = false;
-                this.$scope.titles = [];
-                this.$scope.distributionGroups = [];
-                this.$scope.actionList = [
+                $scope.actions = [
                     {
+                        action: this.save.bind(this),
                         displayName: "SAVE",
-                        action: this.save,
                         disabled: false
                     },
                     {
+                        action: this.saveAndExit.bind(this),
                         displayName: "SAVE & EXIT",
-                        action: () => this.save().then(this.exit),
                         disabled: false
                     },
                     {
+                        action: this.exit.bind(this),
                         displayName: "EXIT WITHOUT SAVING",
-                        action: this.exit,
                         disabled: false
                     }
                 ];
-
-                // Perform Data Fetches
-                let jobTitlePromise = contactService.getJobTitles()
-                    .then(results => this.$scope.titles = results.data.lookupValues);
-                let distributionGroupsPromise = contactService.getDistributionGroups()
-                    .then(results => this.$scope.distributionGroups = results.data.lookupValues);
-
-                $q.all([jobTitlePromise, distributionGroupsPromise])
-                    .finally(() => this.$scope.loading = false);
-                this.uiAlertsService.clearAlerts();
-
-                this.$scope.save = this.save.bind(this);
-                this.$scope.exit = this.exit.bind(this);
-                this.$scope.filterParticipants = this.filterParticipants.bind(this);
-                this.$scope.selectParticipant = this.selectParticipant.bind(this);
+                $scope.contactFormFn = this.bindForm.bind(this);
             }
 
-            save = (): ng.IPromise<setttingscompanydtos.ICompanyContactDto> => {
-                this.uiAlertsService.clearAlerts();
-                this.validationService.setFormDirty(this.$scope.contactForm);
-                if (this.$scope.contactForm.$invalid) {
-                    var defer = this.$q.defer<setttingscompanydtos.ICompanyContactDto>();
-                    defer.reject();
-                    return defer.promise;
-                }
-                this.uiAlertsService.addNewAlert({
-                    type: "info",
-                    message: "Saving..."
-                });
-
-                var newContact: setttingscompanydtos.ICompanyContactDto = {
-                    firstName: this.$scope.contact.firstName,
-                    lastName: this.$scope.contact.lastName,
-                    companyName: this.$scope.contact.company,
-                    email: this.$scope.contact.email,
-                    phone: this.$scope.contact.phone,
-                    active: this.$scope.contact.isActive,
-                    distributionGroupIds: this.$scope.contact.distributionGroups.map(dg => dg.id),
-                    equityHolderId: this.$scope.contact.participant?.id,
-                    equityHolderCode: null,
-                    id: null,
-                    jobTitleId: this.$scope.contact.title?.id,
-                    displayName: null,
-                    lastModifiedDate: null
-                };
-
-                var createContactPromise = this.contactService.createContact(newContact);
-                createContactPromise.then(() => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.addNewAlert({
-                        type: "success",
-                        message: "Created Contact"
-                    });
-                })
-                    .catch(() => {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({
-                            type: "danger",
-                            message: "Failed to create contact"
-                        });
-                    });
-                return createContactPromise;
+            bindForm(form: ng.IFormController) {
+                this.$scope.contactForm = form;
             }
 
-            exit = (): void => {
+            save() {
+                this.createContactControllerService.save(this.$scope.contact, this.uiAlertsService, this.validationService, this.$scope.contactForm)
+            }
+
+            saveAndExit() {
+                this.createContactControllerService.save(this.$scope.contact, this.uiAlertsService, this.validationService, this.$scope.contactForm)
+                    .then(() => this.exit());
+            }
+
+            exit() {
                 this.$window.location.href = '/em/Settings/Company/Index#/Contacts/ContactList';
-            }
-
-            filterParticipants = (value: string): void => {
-                if (this.$scope.participantFilterPromise) {
-                    this.$timeout.cancel(this.$scope.participantFilterPromise);
-                }
-
-                this.$scope.participantFilterPromise = this.$timeout(() => {
-                    this.$scope.fetchingParticipants = true;
-                    this.contactService.getEquityHolders(value)
-                        .then(eqhs => {
-                            this.$scope.participantFilterPromise = null;
-                            this.$scope.participants = eqhs;
-                        })
-                        .finally(() => {
-                            this.$scope.fetchingParticipants = false;
-                        });
-                }, 1000);
-            }
-
-            selectParticipant = (part: setttingscompanydtos.IEquityHolderDto): void => {
-                this.$scope.contact = this.createBlankContact();
-                this.$scope.isopen = false;
-                this.$scope.loading = true;
-                this.$scope.contact.participant = part;
-
-                let company = this.contactService.getCompany(part.companyId)
-                    .then((results => this.$scope.contact.company = results.companyName));
-                let equityHolderInfo = this.contactService.getEquityHolder(part.id)
-                    .then(results => {
-                        this.$scope.contact.firstName = results.firstName;
-                        this.$scope.contact.lastName = results.lastName;
-                        this.$scope.contact.email = results.emailAddress;
-                        if (results.residentialAddress !== null) {
-                            this.$scope.contact.phone = results.residentialAddress.phone;
-                        }
-                        this.$scope.contact.title = this.$scope.titles.find(t => t.value == results.equityHolderCompanyInfo.title);
-                    });
-
-                this.$q.all([company, equityHolderInfo])
-                    .finally(() => this.$scope.loading = false);
-            }
-
-            createBlankContact = (): IContact => {
-                return {
-                    firstName: null,
-                    lastName: null,
-                    company: null,
-                    email: null,
-                    phone: null,
-                    isActive: false,
-                    distributionGroups: [],
-                    title: null,
-                    participant: null
-                }
             }
         }
     })();
