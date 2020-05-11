@@ -57,4 +57,16 @@ declare namespace settings.company.dtos {
     export interface IEquityHolderCompanyInfo {
         title: string;
     }
+
+    export interface IContact {
+        firstName: string;
+        lastName: string;
+        company: string;
+        email: string;
+        phone: string;
+        isActive: boolean;
+        distributionGroups: setttingscompanydtos.ILookupValueDto[];
+        title: setttingscompanydtos.ILookupValueDto;
+        participant: setttingscompanydtos.IEquityHolderDto
+    }
 }
