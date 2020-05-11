@@ -5,7 +5,8 @@ namespace settings.company {
             "$scope",
             "uiAlertsService",
             "$q",
-            (contactService, $scope, uiAlertsService, $q) => new CompanyContactController(contactService, $scope, uiAlertsService, $q)]);
+            "deleteService",
+            (contactService, $scope, uiAlertsService, $q, deleteService) => new CompanyContactController(contactService, $scope, uiAlertsService, $q, deleteService)]);
 
         interface IListAction {
             displayName: string;
@@ -40,7 +41,7 @@ namespace settings.company {
             activeVm: string;
         }
 
-        interface ICompanyContactControllerScope extends ng.IScope {
+        interface ICompanyContactControllerScope extends ng.IScope, util.interfaces.IDeletableScope {
             distributionGroupsPromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
             jobTitlePromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
             isLoaded: boolean;
@@ -52,22 +53,28 @@ namespace settings.company {
             dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]): void;
             onClick(contact: ICompanyContactDto): void;
             createContact(): void;
+            deleteSelectedContacts(): void;
             serverFilters: ng.IPromise<IServerFilter[]>;
             columnDefs: IColumnDefinition[];
             message: string;
             jobTitles: ILookupValueDto[];
             distributionGroups: ILookupValueDto[];
+            refreshAfterDelFn: () => void;
         }
 
         class CompanyContactController implements ng.IController {
             constructor(private contactService: ICompanyContactService,
                 private $scope: ICompanyContactControllerScope,
                 private uiAlertsService: any,
-                private $q: ng.IQService) {
+                private $q: ng.IQService,
+                private deleteService: util.interfaces.IDeleteServiceInterface) {
 
                 $scope.dataPager = this.dataPager.bind(this);
                 $scope.onClick = this.onClick.bind(this);
                 $scope.createContact = this.createContact.bind(this);
+                $scope.deleteSelectedContacts = this.deleteSelectedContacts.bind(this);
+                $scope.reloadData = this.reloadData.bind(this);
+                $scope.refreshAfterDelFn = this.refreshAfterDelFn.bind(this);
 
                 $scope.isLoaded = true;
                 $scope.spinnerStatus = {
@@ -79,6 +86,11 @@ namespace settings.company {
                         action: $scope.createContact,
                         disabled: false,
                         displayName: "NEW CONTACT"
+                    },
+                    {
+                        action: $scope.deleteSelectedContacts,
+                        disabled: false,
+                        displayName: "DELETE SELECTED CONTACTS"
                     }
                 ];
 
@@ -174,6 +186,29 @@ namespace settings.company {
 
             private createContact() {
                 window.location.href = '/em/Settings/Company/CompanyContactDetails';
+            }
+
+            private reloadData() {
+                this.$scope.reloadData();
+            }
+
+            private deleteSelectedContacts() {
+                this.deleteService.confirmAndDelete(
+                    "Deleting contacts cannot be undone. Continue?",
+                    "sm",
+                    this.$scope.selectedContacts,
+                    "contacts",
+                    this.$scope,
+                    this.$scope.spinnerStatus.active,
+                    this.uiAlertsService,
+                    this.contactService.deleteContact,
+                    null,
+                    null
+                );
+            }
+
+            private refreshAfterDelFn(fn: () => void) {
+                this.$scope.reloadData = fn;
             }
 
             private mapContactToVM(contact: ICompanyContactDto, distributionGroups: ILookupValueDto[], jobTitles: ILookupValueDto[]): ICompanyContactVM {

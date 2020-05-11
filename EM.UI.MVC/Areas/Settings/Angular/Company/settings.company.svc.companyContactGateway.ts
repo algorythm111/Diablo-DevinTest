@@ -7,6 +7,7 @@
         getEquityHolder: (id: number) => ng.IPromise<IEquityHolderDto>;
         getCompany: (id: number) => ng.IPromise<ICompanyDto>;
         createContact: (contact: ICompanyContactDto) => ng.IPromise<ICompanyContactDto>;
+        deleteContact: (id: number) => ng.IPromise<ng.IHttpResponse<void>>;
     }
 
     (function () {
@@ -66,6 +67,13 @@
             public createContact(contact: ICompanyContactDto) {
                 return this.gatewaySvc.createResourceWithParams("/em/api/companycontacts/contacts")
                     .set(contact)
+                    .$promise;
+            }
+
+            public deleteContact(id: number) {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/companycontacts/contacts/" + id)
+                    .delete()
                     .$promise;
             }
         }
