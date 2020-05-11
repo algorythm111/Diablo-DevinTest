@@ -24,7 +24,8 @@
             distributionGroups: setttingscompanydtos.ILookupValueDto[],
             selectedDistributionGroup: any,
             loading: boolean,
-            addDistributionGroup: () => void
+            addDistributionGroup: () => void,
+            onDistributionGroupSelect: (distributionGroup: any) => void
         }
 
         class DocumentManagementAddSignersController implements ng.IController {
@@ -49,6 +50,7 @@
                 this.$scope.addSelectedCompanyContacts = this.addSelectedCompanyContacts.bind(this);
                 this.$scope.addDistributionGroup = this.addDistributionGroup.bind(this);
                 this.$scope.closeModal = this.closeModal.bind(this);
+                this.$scope.onDistributionGroupSelect = this.onDistributionGroupSelect.bind(this);
 
                 //CONTACT LIST DEFINITIONS
                 $scope.dataPager = this.dataPager.bind(this);
@@ -89,11 +91,16 @@
             };
 
             private addDistributionGroup() {
-                console.log(this.$scope.selectedDistributionGroup);
+                this.$uibModalInstance.close(this.$scope.selectedDistributionGroup);
             }
 
             private closeModal() {
                 this.$uibModalInstance.close();
+            }
+
+            private onDistributionGroupSelect(distributionGroup) {
+                this.$scope.selectedDistributionGroup = distributionGroup;
+                console.log(this.$scope.selectedDistributionGroup);
             }
 
             //CONTACT LIST DEFINITIONS

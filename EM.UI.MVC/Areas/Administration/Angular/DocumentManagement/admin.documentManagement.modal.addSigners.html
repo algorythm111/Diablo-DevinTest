@@ -73,7 +73,7 @@
                         </thead>
                         <tbody>
                             <tr ng-repeat="distributionGroup in distributionGroups">
-                                <td> <input type="radio" name="groupName" ng-model="$parent.selectedDistributionGroup" ng-value="{{distributionGroup}}" /></td>
+                                <td> <input type="radio" name="groupName" ng-model="selectedDistributionGroup" ng-value="{{distributionGroup}}" ng-change="onDistributionGroupSelect(distributionGroup)" /></td>
                                 <td>{{distributionGroup.value}}</td>
                                 <td>{{distributionGroup.description}}</td>
                             </tr>
