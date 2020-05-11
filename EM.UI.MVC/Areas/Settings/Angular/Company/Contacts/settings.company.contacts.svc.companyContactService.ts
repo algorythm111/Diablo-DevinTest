@@ -10,7 +10,7 @@
                 private $q: ng.IQService,
                 private companyContactGatewaySvc: ICompanyContactGateway) { }
 
-            public getContacts(pageSize: number, pageNum: number, filters: ICompanyContactFilter, sort: ISort) {
+            public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) {
                 return this.companyContactGatewaySvc.getContacts(pageSize, pageNum, filters, sort);
             }
 
@@ -23,10 +23,10 @@
             }
 
             public getEquityHolders(filter: string) {
-                let displayNameFilter: IEquityHolderFilter = {
+                let displayNameFilter: settings.company.dtos.IEquityHolderFilter = {
                     displayName: [filter]
                 };
-                let eqHolderCodeFilter: IEquityHolderFilter = {
+                let eqHolderCodeFilter: settings.company.dtos.IEquityHolderFilter = {
                     equityHolderCode: [filter]
                 };
 
@@ -40,7 +40,7 @@
                         results[0].data.forEach(d => map[d.id] = d);
                         results[1].data.forEach(d => map[d.id] = d);
 
-                        let ret: IEquityHolderDto[] = [];
+                        let ret: settings.company.dtos.IEquityHolderDto[] = [];
                         Object.keys(map).forEach(k => {
                             ret.push(map[k]);
                         });

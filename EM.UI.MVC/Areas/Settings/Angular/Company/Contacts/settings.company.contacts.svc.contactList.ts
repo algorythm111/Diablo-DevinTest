@@ -62,7 +62,7 @@ namespace settings.company.contacts {
 
             public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort, $scope: ICompanyContactControllerScope) {
                 this.uiAlertsService.clearAlerts();
-                let filter: ICompanyContactFilter = filters === undefined || filters == null ? null :
+                let filter: settings.company.dtos.ICompanyContactFilter = filters === undefined || filters == null ? null :
                     {
                         displayName: filters["displayName"],
                         equityHolderCode: filters["equityHolderCode"],

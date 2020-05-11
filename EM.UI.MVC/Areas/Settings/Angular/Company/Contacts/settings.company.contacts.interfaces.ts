@@ -29,13 +29,14 @@
         distributionGroups: setttingscompanydtos.ILookupValueDto[];
         jobTitle: setttingscompanydtos.ILookupValueDto;
         distributionGroupsDisplay: string;
+        activeVm: string;
     }
 
     export interface ICompanyContactGateway {
-        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: setttingscompanydtos.ISort) => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ICompanyContactDto[]>>;
+        getContacts: (pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ICompanyContactDto[]>>;
         getJobTitles: () => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ILookupCategory>>;
         getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ILookupCategory>>;
-        getEquityHolders: (filters: Map<string, string[]>, pageSize: number) => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.IEquityHolderDto[]>>;
+        getEquityHolders: (filters: settings.company.dtos.IEquityHolderFilter, pageSize: number) => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.IEquityHolderDto[]>>;
         getEquityHolder: (id: number) => ng.IPromise<setttingscompanydtos.IEquityHolderDto>;
         getCompany: (id: number) => ng.IPromise<setttingscompanydtos.ICompanyDto>;
         createContact: (contact: setttingscompanydtos.ICompanyContactDto) => ng.IPromise<setttingscompanydtos.ICompanyContactDto>;
@@ -43,14 +44,14 @@
 
     export interface ICompanyContactListControllerService {
         configure: ($scope: any) => void;
-        dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort, $scope: any) => void;
+        dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort, $scope: any) => void;
         onClick: (contact: setttingscompanydtos.ICompanyContactDto) => void;
         createContact: () => void;
         mapContactToVM: (contact: setttingscompanydtos.ICompanyContactDto, distributionGroups: setttingscompanydtos.ILookupValueDto[], jobTitles: setttingscompanydtos.ILookupValueDto[]) => ICompanyContactVM;
     }
 
     export interface ICompanyContactService {
-        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: setttingscompanydtos.ISort) => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ICompanyContactDto[]>>;
+        getContacts: (pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ICompanyContactDto[]>>;
         getJobTitles: () => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ILookupCategory>>;
         getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<setttingscompanydtos.ILookupCategory>>;
         getEquityHolders: (filters: string) => ng.IPromise<setttingscompanydtos.IEquityHolderDto[]>;
@@ -68,7 +69,7 @@
         };
         selectedContacts: setttingscompanydtos.ICompanyContactDto[];
         actionList: IListAction[];
-        dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]): void;
+        dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort): void;
         onClick(contact: setttingscompanydtos.ICompanyContactDto): void;
         createContact(): void;
         serverFilters: ng.IPromise<IServerFilter[]>;

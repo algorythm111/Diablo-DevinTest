@@ -7,7 +7,7 @@
         class CompanyContactGateway implements ICompanyContactGateway {
             constructor(private gatewaySvc: any) { }
 
-            public getContacts(pageSize: number, pageNum: number, filters: ICompanyContactFilter, sort: ISort) {
+            public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/companycontacts/contacts", {
                         pageSize: pageSize,
@@ -34,7 +34,7 @@
 
             }
 
-            public getEquityHolders(filters: IEquityHolderFilter, pageSize: number) {
+            public getEquityHolders(filters: settings.company.dtos.IEquityHolderFilter, pageSize: number) {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/companycontacts/participants", { filters: filters, pageSize: pageSize })
                     .query()
