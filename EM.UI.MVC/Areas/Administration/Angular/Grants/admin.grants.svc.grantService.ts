@@ -716,7 +716,7 @@
                 vm.grant.validationMessage = "";
                 vm.grant.originalSharesGranted = 0;
                 vm.grant.originalSharesAwarded = 0;
-                vm.grant.piuVestingType = "Time Based";
+                vm.grant.piuVestingType = "";
                 vm.grant.piuReq100PctVesting = false;
                 vm.grant.piuDistributionMethod = "";
             }

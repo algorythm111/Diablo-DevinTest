@@ -2035,7 +2035,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PCW_SHARESOWNED = npo.PCWSharesOwned ? "Y" : "N";
             entity.PPT_PCW_WARRANTS = npo.PCWWarrants ? "Y" : "N";
             entity.PPT_PCW_NET_SHARES = npo.PCWNetShares ? "Y" : "N";
-            entity.PPT_PCW_SHARESWTHELDFTAXES = npo.PCWRestrictedShareAwards ? "Y" : "N";
+            entity.PPT_PCW_SHARESWTHELDFTAXES = npo.PCWSharesWithheldForTaxes ? "Y" : "N";
 
             // Other Settings 
             var os = company.ParticipantPortalConfiguration.OtherSettings;

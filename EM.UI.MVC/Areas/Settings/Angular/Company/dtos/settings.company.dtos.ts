@@ -3,6 +3,7 @@
     export interface ICompanyContactDto {
         id: number;
         equityHolderId: number;
+        equityHolderCode: string;
         jobTitleId: number;
         distributionGroupIds: number[];
         email: string;
@@ -11,7 +12,15 @@
         companyName: string;
         firstName: string;
         lastName: string;
+        displayName: string;
+        lastModifiedDate: string;
     }
+
+    export interface ISort {
+        sortDescending: boolean;
+        sortColumn: string;
+    }
+
 
     export interface ILookupCategory {
         lookupValues: ILookupValueDto[]

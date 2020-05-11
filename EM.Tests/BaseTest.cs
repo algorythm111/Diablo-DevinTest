@@ -111,6 +111,7 @@ namespace EM.Tests
         public TaxEnumTranslator TaxEnumTranslator => _container.GetInstance<TaxEnumTranslator>();
         public TransactionEnumTranslator TransactionEnumTranslator => _container.GetInstance<TransactionEnumTranslator>();
         public WorkflowEnumTranslator WorkflowEnumTranslator => _container.GetInstance<WorkflowEnumTranslator>();
+        public ICompanyContactRepository CompanyContactRepository => _container.GetInstance<ICompanyContactRepository>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -207,6 +208,7 @@ namespace EM.Tests
             container.Register<IPartnerIntegrationRepository, PartnerIntegrationRepository>(Lifestyle.Scoped);
             container.Register<IFeatureRepository, FeatureRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesRepository, LongSharesRepository>(Lifestyle.Scoped);
+            container.Register<ILongSharesLotRepository, LongSharesLotRepository>(Lifestyle.Scoped);
             container.Register<AwardEnumTranslator, AwardEnumTranslator>(Lifestyle.Scoped);
             container.Register<ExerciseEnumTranslator, ExerciseEnumTranslator>(Lifestyle.Scoped);
             container.Register<FeatureCodeEnumTranslator, FeatureCodeEnumTranslator>(Lifestyle.Scoped);
@@ -225,10 +227,10 @@ namespace EM.Tests
             container.Register<IFeatureService, FeatureService>();
             container.Register<IFeatureFilterRepository, FeatureFilterRepository>();
             container.Collection.Register(typeof(IFeature), new List<Type>() { typeof(DocumentManagementFeature), typeof(ProfitInterestFeature) });
+            container.Register<ICompanyContactRepository, CompanyContactRepository>();
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
-
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));

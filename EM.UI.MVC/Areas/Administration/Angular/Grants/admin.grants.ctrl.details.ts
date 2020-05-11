@@ -65,9 +65,13 @@
                     }
                     if (plan && plan.piuDistributionMethod) {
                         me.grantService.grant.piuDistributionMethod = plan.piuDistributionMethod;
+                    } else {
+                        me.grantService.grant.piuDistributionMethod = null;
                     }
                     if (plan && plan.piuReq100PctVesting) {
                         me.grantService.grant.piuReq100PctVesting = plan.piuReq100PctVesting;
+                    } else {
+                        me.grantService.grant.piuReq100PctVesting = false;
                     }
                     if (me.grantService.grant.awardType == "PIU" && plan && plan.piuDistributionMethod === "Cash") {
                         me.employeeAwardAccountingMethods = ["Variable"];
