@@ -77,4 +77,11 @@
         jobTitles: setttingscompanydtos.ILookupValueDto[];
         distributionGroups: setttingscompanydtos.ILookupValueDto[];
     }
+
+    interface ICreateContactControllerService {
+        save: (contact: settings.company.dtos.IContact,
+            uiAlertsService: any,
+            validationService: any,
+            contactForm: ng.IFormController) => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
+    }
 }
