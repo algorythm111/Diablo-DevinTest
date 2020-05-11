@@ -28,7 +28,7 @@ namespace settings.company.contacts {
                     { field: "companyName", displayName: "COMPANY NAME", visible: false },
                     { field: "email", displayName: "EMAIL", visible: true },
                     { field: "phone", displayName: "MOBILE PHONE", visible: true },
-                    { field: "lastModifiedDateVm", displayName: "LAST MODIFIED DATE", visible: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
+                    { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } }
                 ];
 
                 $scope.message = null;
@@ -49,6 +49,10 @@ namespace settings.company.contacts {
                             {
                                 id: "jobTitle.value",
                                 value: promises[1].data.lookupValues.map(lv => lv.value)
+                            },
+                            {
+                                id: "activeVm",
+                                value: ["Yes", "No"]
                             }
                         ]
                     });
@@ -58,21 +62,18 @@ namespace settings.company.contacts {
 
             public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort, $scope: ICompanyContactControllerScope) {
                 this.uiAlertsService.clearAlerts();
-                var filterModel: any = {};
-                var sortModel = {};
-                if (filters !== undefined && filters !== null) {
-                    Object.keys(filters).forEach(k => {
-                        if (k === "distributionGroupsDisplay") {
-                            filterModel["distributionGroups"] = filters[k];
-                        } else if (k == "jobTitle.value") {
-                            filterModel["jobTitle"] = filters[k];
-                        } else if (k == "lastModifiedDateVm") {
-                            filterModel["lastModifiedDate"] = filters[k];
-                        } else {
-                            filterModel[k] = filters[k];
-                        }
-                    });
-                }
+                let filter: ICompanyContactFilter = filters === undefined || filters == null ? null :
+                    {
+                        displayName: filters["displayName"],
+                        equityHolderCode: filters["equityHolderCode"],
+                        jobTitle: filters["jobTitle.value"],
+                        companyName: filters["companyName"],
+                        email: filters["email"],
+                        phone: filters["phone"],
+                        distributionGroups: filters["distributionGroupsDisplay"],
+                        active: filters["activeVm"]
+                    }
+
                 if (sort !== undefined && sort !== null) {
                     if (sort.sortColumn === "distributionGroupsDisplay") {
                         sort.sortColumn = "distributionGroups";
@@ -80,12 +81,14 @@ namespace settings.company.contacts {
                         sort.sortColumn = "jobTitle";
                     } else if (sort.sortColumn == "lastModifiedDateVm") {
                         sort.sortColumn = "lastModifiedDate";
+                    } else if (sort.sortColumn == "activeVm") {
+                        sort.sortColumn = "active";
                     }
                 }
 
                 let promise = this.$q.all([$scope.jobTitlePromise, $scope.distributionGroupsPromise])
                     .then(() => {
-                        return this.contactService.getContacts(pageSize, pageNum, filterModel, sort)
+                        return this.contactService.getContacts(pageSize, pageNum, filter, sort)
                             .then(res => {
                                 res.data = res.data.map(d => this.mapContactToVM(d, $scope.distributionGroups, $scope.jobTitles));
                                 return res;
@@ -114,6 +117,7 @@ namespace settings.company.contacts {
             public mapContactToVM(contact: setttingscompanydtos.ICompanyContactDto, distributionGroups: setttingscompanydtos.ILookupValueDto[], jobTitles: setttingscompanydtos.ILookupValueDto[]): ICompanyContactVM {
                 var vm: ICompanyContactVM = {
                     active: contact.active,
+                    activeVm: contact.active ? "Yes" : "No",
                     companyName: contact.companyName,
                     displayName: contact.displayName,
                     distributionGroupIds: contact.distributionGroupIds,

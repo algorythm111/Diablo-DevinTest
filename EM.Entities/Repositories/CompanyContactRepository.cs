@@ -154,6 +154,9 @@ namespace EM.Entities.Repositories
                 case "companyName":
                     query = sort.SortDescending ? query.OrderByDescending(c => c.CompanyName) : query.OrderBy(c => c.CompanyName);
                     break;
+                case "active":
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.IsActive) : query.OrderBy(c => c.IsActive);
+                    break;
                 default:
                     query = sort.SortDescending ? query.OrderByDescending(c => c.Contact.ID) : query.OrderBy(c => c.Contact.ID);
                     break;
@@ -295,6 +298,10 @@ namespace EM.Entities.Repositories
                         var start = DateTime.TryParse(filter.Value.First(), out DateTime temp) ? temp : DateTime.MinValue;
                         var end = DateTime.TryParse(filter.Value.ElementAtOrDefault(1), out temp) ? temp : DateTime.MaxValue;
                         query = query.Where(c => c.Contact.LASTMODIFIEDDATE >= start && c.Contact.LASTMODIFIEDDATE <= end);
+                        break;
+                    case "active":
+                        var activeFilters = filter.Value.Select(v => v.ToUpper() == "YES" ? true : false).Distinct().ToList();
+                        query = query.Where(c => activeFilters.Contains(c.IsActive == "Y"));
                         break;
                     default:
                         break;
