@@ -21,6 +21,21 @@
         sortColumn: string;
     }
 
+    export interface ICompanyContactFilter {
+        displayName: string[];
+        equityHolderCode: string[];
+        jobTitle: string[];
+        companyName: string[];
+        email: string[];
+        phone: string[];
+        distributionGroups: string[];
+        active: string[];
+    }
+
+    export interface IEquityHolderFilter {
+        equityHolderCode?: string[];
+        displayName?: string[];
+    }
 
     export interface ILookupCategory {
         lookupValues: ILookupValueDto[]
