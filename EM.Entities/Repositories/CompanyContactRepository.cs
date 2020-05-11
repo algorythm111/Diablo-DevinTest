@@ -123,6 +123,12 @@ namespace EM.Entities.Repositories
             };
         }
 
+        public void DeleteContact(int companyId, int companyContactId)
+        {
+            _oracleContext.COMPANY_CONTACT.RemoveRange(_oracleContext.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.ID == companyContactId));
+            _oracleContext.SaveChanges();
+        }
+
         public (int totalCount, List<CompanyContact> pageData) GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
             var query = this.GetContactsQuery(companyId, filters);

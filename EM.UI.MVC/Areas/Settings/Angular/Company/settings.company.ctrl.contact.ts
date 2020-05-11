@@ -12,6 +12,7 @@ namespace settings.company {
             displayName: string;
             action: () => void;
             disabled: boolean;
+            safeForReadOnly?: boolean;
         }
 
         interface IServerFilter {
@@ -48,7 +49,10 @@ namespace settings.company {
             spinnerStatus: {
                 active: boolean
             };
-            selectedContacts: ICompanyContactDto[];
+            vm: {
+                selectedContacts: ICompanyContactDto[];
+                refreshAfterDelFn: () => void;
+            }
             actionList: IListAction[];
             dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]): void;
             onClick(contact: ICompanyContactDto): void;
@@ -59,7 +63,9 @@ namespace settings.company {
             message: string;
             jobTitles: ILookupValueDto[];
             distributionGroups: ILookupValueDto[];
-            refreshAfterDelFn: () => void;
+            listReloadData: () => void;
+            detailRelativeUrl: string;
+            deleteContact: (id: number) => ng.IPromise<ng.IHttpResponse<void>>;
         }
 
         class CompanyContactController implements ng.IController {
@@ -69,32 +75,37 @@ namespace settings.company {
                 private $q: ng.IQService,
                 private deleteService: util.interfaces.IDeleteServiceInterface) {
 
-                $scope.dataPager = this.dataPager.bind(this);
-                $scope.onClick = this.onClick.bind(this);
-                $scope.createContact = this.createContact.bind(this);
-                $scope.deleteSelectedContacts = this.deleteSelectedContacts.bind(this);
-                $scope.reloadData = this.reloadData.bind(this);
-                $scope.refreshAfterDelFn = this.refreshAfterDelFn.bind(this);
+                this.$scope.dataPager = this.dataPager.bind(this);
+                this.$scope.onClick = this.onClick.bind(this);
+                this.$scope.createContact = this.createContact.bind(this);
+                this.$scope.deleteSelectedContacts = this.deleteSelectedContacts.bind(this);
+                this.$scope.reloadData = this.reloadData.bind(this);
+                this.$scope.deleteContact = this.deleteContact.bind(this);
 
-                $scope.isLoaded = true;
-                $scope.spinnerStatus = {
+                this.$scope.detailRelativeUrl = '/em/Settings/Company/CompanyContactDetails/';
+                this.$scope.isLoaded = true;
+                this.$scope.spinnerStatus = {
                     active: false
-                }
-                $scope.selectedContacts = [];
-                $scope.actionList = [
+                };
+                this.$scope.vm = {
+                    selectedContacts: [],
+                    refreshAfterDelFn: this.refreshAfterDelFn.bind(this)
+                };
+                this.$scope.actionList = [
                     {
-                        action: $scope.createContact,
+                        action: this.$scope.createContact,
                         disabled: false,
                         displayName: "NEW CONTACT"
                     },
                     {
                         action: $scope.deleteSelectedContacts,
                         disabled: false,
-                        displayName: "DELETE SELECTED CONTACTS"
+                        displayName: "DELETE SELECTED",
+                        safeForReadOnly: false
                     }
                 ];
 
-                $scope.columnDefs = [
+                this.$scope.columnDefs = [
                     { field: "displayName", displayName: "NAME", visible: true },
                     { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
                     { field: "jobTitle.value", displayName: "TITLE", visible: true, filter: { type: "select" } },
@@ -105,15 +116,15 @@ namespace settings.company {
                     { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } }
                 ];
 
-                $scope.message = null;
+                this.$scope.message = null;
 
-                $scope.jobTitlePromise = contactService.getJobTitles();
-                $scope.jobTitlePromise.then(results => this.$scope.jobTitles = results.data.lookupValues);
+                this.$scope.jobTitlePromise = contactService.getJobTitles();
+                this.$scope.jobTitlePromise.then(results => this.$scope.jobTitles = results.data.lookupValues);
 
-                $scope.distributionGroupsPromise = contactService.getDistributionGroups();
-                $scope.distributionGroupsPromise.then(results => this.$scope.distributionGroups = results.data.lookupValues);
+                this.$scope.distributionGroupsPromise = contactService.getDistributionGroups();
+                this.$scope.distributionGroupsPromise.then(results => this.$scope.distributionGroups = results.data.lookupValues);
 
-                $scope.serverFilters = $q.all([$scope.distributionGroupsPromise, $scope.jobTitlePromise])
+                this.$scope.serverFilters = $q.all([$scope.distributionGroupsPromise, $scope.jobTitlePromise])
                     .then(promises => {
                         return [
                             {
@@ -189,26 +200,30 @@ namespace settings.company {
             }
 
             private reloadData() {
-                this.$scope.reloadData();
+                this.$scope.listReloadData();
             }
 
             private deleteSelectedContacts() {
                 this.deleteService.confirmAndDelete(
                     "Deleting contacts cannot be undone. Continue?",
                     "sm",
-                    this.$scope.selectedContacts,
+                    this.$scope.vm.selectedContacts,
                     "contacts",
                     this.$scope,
                     this.$scope.spinnerStatus.active,
                     this.uiAlertsService,
-                    this.contactService.deleteContact,
+                    this.$scope.deleteContact,
                     null,
                     null
                 );
             }
 
+            private deleteContact(id: number): ng.IPromise<ng.IHttpResponse<void>> {
+                return this.contactService.deleteContact(id);
+            }
+
             private refreshAfterDelFn(fn: () => void) {
-                this.$scope.reloadData = fn;
+                this.$scope.listReloadData = fn;
             }
 
             private mapContactToVM(contact: ICompanyContactDto, distributionGroups: ILookupValueDto[], jobTitles: ILookupValueDto[]): ICompanyContactVM {

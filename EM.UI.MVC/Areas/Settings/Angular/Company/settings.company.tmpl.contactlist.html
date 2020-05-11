@@ -6,12 +6,12 @@
                datapager="dataPager"
                actionlist="actionList"
                columndefs="columnDefs"
-               onclickfunc="onClick"
+               detailrelativeurl="detailRelativeUrl"
+               selectedrows="vm.selectedContacts"
                spinnerstatus="spinnerStatus"
-               selectedrows="selectedContacts"
                enableserverfiltering="'true'"
                serverfilterpromise="serverFilters"
-               refreshAfterDelFn="refreshAfterDelFn"
+               refreshAfterDelFn="vm.refreshAfterDelFn(theDirFn)"
                forceserverfilter="'true'">
     </list-page>
 </div>
