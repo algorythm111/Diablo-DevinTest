@@ -19,7 +19,7 @@
             addSelectedEquityholders: () => void,
             closeModal: () => void,
             dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]): void;
-            actionList: settingscompanycontacts.IListAction[];
+            actionList: settings.company.contacts.IListAction[];
             addSelectedCompanyContacts: () => void,
             distributionGroups: setttingscompanydtos.ILookupValueDto[],
             loading: boolean;
@@ -31,8 +31,8 @@
                 $state: any,
                 private docMgmtSvc: IDocumentManagementService,
                 private $uibModalInstance: any,
-                private contactListControllerService: settingscompanycontacts.ICompanyContactListControllerService,
-                private contactService: settingscompanycontacts.ICompanyContactService,
+                private contactListControllerService: settings.company.contacts.ICompanyContactListControllerService,
+                private contactService: settings.company.contacts.ICompanyContactService,
                 private $q: ng.IQService) {
                 $scope.addSignerSource = "P";
 

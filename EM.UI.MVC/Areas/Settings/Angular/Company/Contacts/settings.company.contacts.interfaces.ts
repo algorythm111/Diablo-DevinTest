@@ -1,17 +1,16 @@
-﻿import settingscompanycontacts = settings.company.contacts;
-declare namespace settings.company.contacts {
-    interface IListAction {
+﻿declare namespace settings.company.contacts {
+    export interface IListAction {
         displayName: string;
         action: () => void;
         disabled: boolean;
     }
 
-    interface IServerFilter {
+    export interface IServerFilter {
         id: string,
         value: any
     }
 
-    interface IColumnDefinition {
+    export interface IColumnDefinition {
         field?: string;
         displayName?: string;
         visible?: boolean;
@@ -25,7 +24,7 @@ declare namespace settings.company.contacts {
         headerCellClass?: string;
     }
 
-    interface ICompanyContactVM extends setttingscompanydtos.ICompanyContactDto {
+    export interface ICompanyContactVM extends setttingscompanydtos.ICompanyContactDto {
         lastModifiedDateVm: Date;
         distributionGroups: setttingscompanydtos.ILookupValueDto[];
         jobTitle: setttingscompanydtos.ILookupValueDto;
