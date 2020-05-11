@@ -34,33 +34,54 @@
                 <label class="control-label" for="notificationsDisabled">New Contact</label>
             </div>
         </div>
+        <hr />
     </div>
     <div ng-show="addSignerSource === 'P'">
         <particpant-selector-list selected-rows="participantSelectedRows" on-add-selected="addSelectedEquityholders()"></particpant-selector-list>
     </div>
-        <div ng-show="addSignerSource === 'C'">
-            <list-page name="Contacts"
-                       datapager="dataPager"
-                       actionlist="actionList"
-                       columndefs="columnDefs"
-                       spinnerstatus="spinnerStatus"
-                       selectedrows="selectedContacts"
-                       enableserverfiltering="'true'"
-                       serverfilterpromise="serverFilters"
-                       forceserverfilter="'true'">
-            </list-page>
-        </div>
-        <div ng-show="addSignerSource === 'D'">
-            <treasure-overlay-spinner active="loading">
-                <table class="table table-striped">
-                    <tr ng-repeat="distributionGroup in distributionGroups">
-                        <td> <input type="radio" name="groupName" ng-model="select" /></td>
-                        <td>{{distributionGroup.value}}</td>
-                        <td>{{distributionGroup.description}}</td>
-                    </tr>
-                </table>
-            </treasure-overlay-spinner>
-        </div>
-    <div ng-show="addSignerSource === 'NC'">
+    <div ng-show="addSignerSource === 'C'">
+        <list-page name="Company Contacts"
+                   datapager="dataPager"
+                   actionlist="actionList"
+                   columndefs="columnDefs"
+                   spinnerstatus="spinnerStatus"
+                   selectedrows="selectedContacts"
+                   enableserverfiltering="'true'"
+                   serverfilterpromise="serverFilters"
+                   forceserverfilter="'true'">
+        </list-page>
     </div>
-</div>
+    <div ng-show="addSignerSource === 'D'">
+            <div class="card-heading">
+                Distribution Group
+                <div class="col-sm-3 pull-right text-right">
+                    <button type="button" class="input input-sm btn btn-primary" ng-click="ctrl.addDistributionGroup()">
+                        Add Selected
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <br/><br />
+                <treasure-overlay-spinner active="loading">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Name</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="distributionGroup in distributionGroups">
+                                <td> <input type="radio" name="groupName" ng-model="$parent.selectedDistributionGroup" ng-value="{{distributionGroup}}" /></td>
+                                <td>{{distributionGroup.value}}</td>
+                                <td>{{distributionGroup.description}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </treasure-overlay-spinner>
+            </div>
+    </div>
+        <div ng-show="addSignerSource === 'NC'">
+        </div>
+    </div>

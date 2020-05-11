@@ -22,7 +22,9 @@
             actionList: settings.company.contacts.IListAction[];
             addSelectedCompanyContacts: () => void,
             distributionGroups: setttingscompanydtos.ILookupValueDto[],
-            loading: boolean;
+            selectedDistributionGroup: any,
+            loading: boolean,
+            addDistributionGroup: () => void
         }
 
         class DocumentManagementAddSignersController implements ng.IController {
@@ -40,10 +42,12 @@
                 $scope.selectedContacts = [];
                 this.$scope.distributionGroups = [];
                 this.$scope.loading = true;
+                this.$scope.selectedDistributionGroup = {};
 
                 this.$scope.onSignerSourceSelectionChange = this.onSignerSourceSelectionChange.bind(this);
                 this.$scope.addSelectedEquityholders = this.addSelectedEquityholders.bind(this);
                 this.$scope.addSelectedCompanyContacts = this.addSelectedCompanyContacts.bind(this);
+                this.$scope.addDistributionGroup = this.addDistributionGroup.bind(this);
                 this.$scope.closeModal = this.closeModal.bind(this);
 
                 //CONTACT LIST DEFINITIONS
@@ -68,7 +72,8 @@
             }
 
             private onSignerSourceSelectionChange(value) {
-
+                this.$scope.participantSelectedRows = [];
+                this.$scope.selectedContacts = [];
             }
 
 
@@ -82,6 +87,10 @@
                 console.log("add signers scope property for contact signers: ", this.$scope.selectedContacts);
                 this.$uibModalInstance.close(this.$scope.selectedContacts);
             };
+
+            private addDistributionGroup() {
+                console.log(this.$scope.selectedDistributionGroup);
+            }
 
             private closeModal() {
                 this.$uibModalInstance.close();
