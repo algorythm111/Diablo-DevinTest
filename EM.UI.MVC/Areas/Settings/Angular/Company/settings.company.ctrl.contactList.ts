@@ -8,8 +8,8 @@
             (contactListControllerService, $scope, uiAlertsService, $q) => new CompanyContactListController(contactListControllerService, $scope, uiAlertsService, $q)]);
 
         class CompanyContactListController implements ng.IController {
-            constructor(private contactListControllerService: settingscompanycontacts.ICompanyContactListControllerService,
-                private $scope: settingscompanycontacts.ICompanyContactControllerScope,
+            constructor(private contactListControllerService: settings.company.contacts.ICompanyContactListControllerService,
+                private $scope: settings.company.contacts.ICompanyContactControllerScope,
                 private uiAlertsService: any,
                 private $q: ng.IQService) {
 
