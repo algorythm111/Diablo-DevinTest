@@ -524,10 +524,36 @@
         }
 
         // view/process event for piu
-        vm.getEventOptionsForPiu = function () {
-            var apiResource = gatewaySvc.createResource('/em/api/transaction/piuevents/options');
+        vm.getEventTypesForPiu = function () {
+            var apiResource = gatewaySvc.createResource('/em/api/transaction/pievents/options');
             var getPromise = apiResource.query().$promise;
             return getPromise;
+        }
+
+        vm.getRecordsForPerfPiuEvents = function (processPerfAwardFilters) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piperfevents/awards', { processPerfAwardFilters: processPerfAwardFilters });
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        }
+
+        vm.processPerfPiuEvents = function (processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piperfevents/awards/process',
+                { performanceEventType: performanceEventType, performanceAwardType: performanceAwardType, performanceFactor: performanceFactor });
+            var savePromise = apiResource.set(processPerformanceAward).$promise;
+            return savePromise;
+        }
+
+        vm.getRecordsForPiuEvents = function (processPerfAwardFilters) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pievents/awards', { processPerfAwardFilters: processPerfAwardFilters });
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        }
+
+        vm.processPiuEvents = function (processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pievents/awards/process',
+                { performanceEventType: performanceEventType, performanceAwardType: performanceAwardType, performanceFactor: performanceFactor });
+            var savePromise = apiResource.set(processPerformanceAward).$promise;
+            return savePromise;
         }
 
         vm.deleteTaxableEvents = function (taxableEventId) {

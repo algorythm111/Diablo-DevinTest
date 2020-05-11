@@ -182,7 +182,7 @@
             vm.initPiuEvents = () => {
                 vm.isInitialized.intialized = false;
 
-                var getOptionPromise = grantGateway.getEventOptionsForPiu();
+                var getOptionPromise = grantGateway.getEventTypesForPiu();
                 getOptionPromise.then(function (result) {
                     var eventItems = gatewaySvc.propToArray(result.eventTypes);
                     eventItems.forEach(function (item) {
@@ -1127,6 +1127,32 @@
                     performanceAwardType,
                     performanceFactor);
                 return getPromise;
+            }
+
+            // view/process event for PIU
+            vm.getEventTypesForPiu = function () {
+                var getPromise = grantGateway.getEventTypesForPiu();
+                return getPromise;
+            }
+
+            vm.getRecordsForPerfPiuEvents = function (eventFilters) {
+                var getPromise = grantGateway.getRecordsForPerfPiuEvents(eventFilters);
+                return getPromise;
+            }
+
+            vm.processPerfPiuEvents = function (processInterimSelectedAward) {
+                var savePromise = grantGateway.processPerfPiuEvents(processInterimSelectedAward);
+                return savePromise;
+            }
+
+            vm.getRecordsForPiuEvents = function (eventFilters) {
+                var getPromise = grantGateway.getRecordsForPiuEvents(eventFilters);
+                return getPromise;
+            }
+
+            vm.processPiuEvents = function (processInterimSelectedAward) {
+                var savePromise = grantGateway.processPiuEvents(processInterimSelectedAward);
+                return savePromise;
             }
 
             vm.deleteTaxableEvents = function(taxableEventId) {

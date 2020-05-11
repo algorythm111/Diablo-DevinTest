@@ -1,4 +1,4 @@
-﻿<div ng-form="RSViewProcessEventForm">
+﻿<div ng-form="piuViewProcessEventForm">
     <div class="card card-default">
         <treasure-overlay-spinner active="!ctrl.grantService.isInitialized.intialized">
 
@@ -38,7 +38,7 @@
                         <div class="form form-group">
                             <label></label>
                             <button type="button" class="form-control input-sm btn btn-primary" id="viewButton" name="viewButton" ng-disabled="ctrl.isFilterDisabled"
-                                    ng-click="ctrl.viewRecord()">
+                                    ng-click="ctrl.viewRecords()">
                                 VIEW RECORDS
                             </button>
                         </div>
@@ -49,7 +49,7 @@
                         <div class="form form-group">
                             <label></label>
                             <button type="button" class="form-control input-sm btn btn-default" id="resetButton" name="resetButton"
-                                    ng-click="ctrl.resetRecord()">
+                                    ng-click="ctrl.resetRecords()">
                                 RESET
                             </button>
                         </div>
@@ -75,7 +75,7 @@
                     <div class="col-sm-3" ng-if="ctrl.selectedEventType > 0">
                         <div class="form form-group">
                             <label class="control-label" for="performanceModel" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE MODEL</label>
-                            <select class="form-control input-sm" ng-model="ctrl.selectedModel" id="performanceModel" name="performanceModel" ng-required="ctrl.selectedEventType >= 2 && ctrl.selectedEventType !== 5" element-modifier="inputValModifier"
+                            <select class="form-control input-sm" ng-model="ctrl.processEventsFilters.performanceModel" id="performanceModel" name="performanceModel" ng-required="ctrl.selectedEventType >= 1" element-modifier="inputValModifier"
                                     ng-disabled="ctrl.isPerfModelSelectDisabled" ng-change="ctrl.resettingPerformanceFactor()"
                                     ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.performanceAwardTypes"></select>
                         </div>
@@ -86,9 +86,9 @@
                         <div class="form form-group">
                             <label class="control-label" for="performanceFactor" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE FACTOR (PERCENT)</label>
                             <input type="number" class="form-control input-sm" id="performanceFactor" name="performanceFactor"
-                                   ng-required="([2, 3, 4].indexOf(ctrl.selectedEventType) >= 0 && ctrl.selectedModel && ctrl.selectedModel === 1) || (ctrl.selectedEventType === 0 && ctrl.selectedModel === 2) || (ctrl.selectedEventType && ctrl.selectedEventType !== 5 && !ctrl.selectedModel)"
-                                   element-modifier="inputValModifier" ng-model="ctrl.performanceFactor"
-                                   ng-disabled="ctrl.isPerformanceFactorDisabled || (ctrl.selectedModel === 2 && [2, 3, 4].indexOf(ctrl.selectedEventType) >= 0)" ng-keyup="ctrl.resettingLabel()" />
+                                   ng-required="([1, 2, 3].indexOf(ctrl.selectedEventType) > -1)"
+                                   element-modifier="inputValModifier" ng-model="ctrl.processEventsFilter.performanceFactor"
+                                   ng-disabled="ctrl.isPerformanceFactorDisabled" ng-keyup="ctrl.resettingLabel()" />
                         </div>
                     </div>
                 </div>
@@ -148,7 +148,7 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="overrideEventDate">OVERRIDE EVENT DATE</label>
-                                <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processInterimSelectedAward.overrideEventDate"></date-picker-input>
+                                <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.processInterimSelectedAward.overrideEventDate"></date-picker-input>
                             </div>
                         </div>
 
@@ -157,7 +157,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
                                 <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
-                                       ng-model="ctrl.grantService.processInterimSelectedAward.overrideTaxCompensationFmv" />
+                                       ng-model="ctrl.processInterimSelectedAward.overrideTaxCompensationFmv" />
                             </div>
                         </div>
 
@@ -166,7 +166,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
                                 <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
-                                       ng-model="ctrl.grantService.processInterimSelectedAward.overrideWhtcFmv" />
+                                       ng-model="ctrl.processInterimSelectedAward.overrideWhtcFmv" />
                             </div>
                         </div>
                     </div>
