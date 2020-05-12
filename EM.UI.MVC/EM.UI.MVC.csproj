@@ -949,7 +949,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.createContact.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.module.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.contactList.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.contactListControllerService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.companyContactGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.companyContactService.ts" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.contacts.html" />
@@ -1619,7 +1619,7 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profile.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.createContactContrllerService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.createContactControllerService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\dtos\settings.company.dtos.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactList.ts" />

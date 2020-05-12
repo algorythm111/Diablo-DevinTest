@@ -9,59 +9,54 @@ namespace settings.company.contacts {
         class CompanyContactListControllerService implements ICompanyContactListControllerService {
             constructor(private contactService: ICompanyContactService,
                 private uiAlertsService: any,
-                private $q: ng.IQService) {
-             
-            }
+                private $q: ng.IQService) { }
 
-            public configure($scope: ICompanyContactControllerScope) {
-                $scope.isLoaded = true;
-                $scope.spinnerStatus = {
-                    active: false
+
+            public getViewModel(): ICompanyContactListVM {
+                let vm: ICompanyContactListVM = {
+                    isLoaded: true,
+                    spinnerStatus: {
+                        active: false
+                    },
+                    columnDefs: [
+                        { field: "displayName", displayName: "NAME", visible: true },
+                        { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
+                        { field: "jobTitle.value", displayName: "TITLE", visible: true, filter: { type: "select" } },
+                        { field: "distributionGroupsDisplay", displayName: "DISTRIBUTION GROUP", visible: true, filter: { type: "select" } },
+                        { field: "companyName", displayName: "COMPANY NAME", visible: false },
+                        { field: "email", displayName: "EMAIL", visible: true },
+                        { field: "phone", displayName: "MOBILE PHONE", visible: true },
+                        { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } }],
+                    selectedContacts: [],
+                    serverFilters: null,
+                    distributionGroupsPromise: this.contactService.getDistributionGroups(),
+                    jobTitlePromise: this.contactService.getJobTitles()
                 }
-                $scope.selectedContacts = [];
 
-                $scope.columnDefs = [
-                    { field: "displayName", displayName: "NAME", visible: true },
-                    { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
-                    { field: "jobTitle.value", displayName: "TITLE", visible: true, filter: { type: "select" } },
-                    { field: "distributionGroupsDisplay", displayName: "DISTRIBUTION GROUP", visible: true, filter: { type: "select" } },
-                    { field: "companyName", displayName: "COMPANY NAME", visible: false },
-                    { field: "email", displayName: "EMAIL", visible: true },
-                    { field: "phone", displayName: "MOBILE PHONE", visible: true },
-                    { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } }
-                ];
-
-                $scope.message = null;
-
-                $scope.jobTitlePromise = this.contactService.getJobTitles();
-                $scope.jobTitlePromise.then(results => $scope.jobTitles = results.data.lookupValues);
-
-                $scope.distributionGroupsPromise = this.contactService.getDistributionGroups();
-                $scope.distributionGroupsPromise.then(results => $scope.distributionGroups = results.data.lookupValues);
-
-                $scope.serverFilters = this.$q.all([$scope.distributionGroupsPromise, $scope.jobTitlePromise])
-                    .then(promises => {
+                vm.serverFilters = this.$q.all([vm.distributionGroupsPromise, vm.jobTitlePromise])
+                    .then(p => {
                         return [
                             {
                                 id: "distributionGroupsDisplay",
-                                value: promises[0].data.lookupValues.map(lv => lv.value)
+                                value: p[0].data.lookupValues.map(lv => lv.value)
                             },
                             {
                                 id: "jobTitle.value",
-                                value: promises[1].data.lookupValues.map(lv => lv.value)
+                                value: p[1].data.lookupValues.map(lv => lv.value)
                             },
                             {
                                 id: "activeVm",
                                 value: ["Yes", "No"]
                             }
-                        ]
+                        ];
                     });
 
-                this.uiAlertsService.clearAlerts();
+                return vm;
             }
 
-            public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort, $scope: ICompanyContactControllerScope) {
+            public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort, vm: ICompanyContactListVM) {
                 this.uiAlertsService.clearAlerts();
+                vm.spinnerStatus.active = true;
                 let filter: settings.company.dtos.ICompanyContactFilter = filters === undefined || filters == null ? null :
                     {
                         displayName: filters["displayName"],
@@ -86,11 +81,11 @@ namespace settings.company.contacts {
                     }
                 }
 
-                let promise = this.$q.all([$scope.jobTitlePromise, $scope.distributionGroupsPromise])
-                    .then(() => {
+                let promise = this.$q.all([vm.jobTitlePromise, vm.distributionGroupsPromise])
+                    .then(p => {
                         return this.contactService.getContacts(pageSize, pageNum, filter, sort)
                             .then(res => {
-                                res.data = res.data.map(d => this.mapContactToVM(d, $scope.distributionGroups, $scope.jobTitles));
+                                res.data = res.data.map(d => this.mapContactToVM(d, p[1].data.lookupValues, p[0].data.lookupValues));
                                 return res;
                             });
                     });
@@ -102,6 +97,8 @@ namespace settings.company.contacts {
                         message: "Unable to retrieve contacts."
                     });
                 });
+
+                promise.finally(() => vm.spinnerStatus.active = false);
 
                 return promise;
             }

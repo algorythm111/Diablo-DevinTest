@@ -2,43 +2,55 @@
     (function () {
         angular.module("settings.company").controller("settings.company.contactListController", [
             "settings.company.contacts.contactListControllerService",
-            "$scope",
             "uiAlertsService",
             "$q",
-            (contactListControllerService, $scope, uiAlertsService, $q) => new CompanyContactListController(contactListControllerService, $scope, uiAlertsService, $q)]);
+            (contactListControllerService, uiAlertsService, $q) => new CompanyContactListController(contactListControllerService, uiAlertsService)]);
 
         class CompanyContactListController implements ng.IController {
+            listVm: contacts.ICompanyContactListVM = null;
+            vm: {
+                actionList: contacts.IListAction[]
+            };
+            actions: {
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort) => ng.IHttpPromise<contacts.ICompanyContactVM>,
+                onClick: (contact: settings.company.dtos.ICompanyContactDto) => void;
+                createContact: () => void;
+            };
+
             constructor(private contactListControllerService: settings.company.contacts.ICompanyContactListControllerService,
-                private $scope: settings.company.contacts.ICompanyContactControllerScope,
-                private uiAlertsService: any,
-                private $q: ng.IQService) {
+                private uiAlertsService: any) {
 
-                $scope.dataPager = this.dataPager.bind(this);
-                $scope.onClick = this.onClick.bind(this);
-                $scope.createContact = this.createContact.bind(this);
+                this.actions = {
+                    createContact: this.createContact.bind(this),
+                    dataPager: this.dataPager.bind(this),
+                    onClick: this.onClick.bind(this)
+                }
 
-                $scope.actionList = [
-                    {
-                        action: $scope.createContact,
-                        disabled: false,
-                        displayName: "NEW CONTACT"
-                    }
-                ];
+                this.vm = {
+                    actionList: [
+                        {
+                            action: this.actions.createContact,
+                            disabled: false,
+                            displayName: "NEW CONTACT"
+                        }
+                    ]
+                };
 
-                this.contactListControllerService.configure($scope);
+                this.listVm = this.contactListControllerService.getViewModel();
+                this.uiAlertsService.clearAlerts();
             }
 
             private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort) {
-                return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.$scope);
+                return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.listVm);
             }
 
             private onClick(contact: setttingscompanydtos.ICompanyContactDto) {
                 return this.contactListControllerService.onClick(contact);
-            } 
+            }
 
             private createContact() {
                 return this.contactListControllerService.createContact();
             }
         }
-    }) ()
+    })()
 }

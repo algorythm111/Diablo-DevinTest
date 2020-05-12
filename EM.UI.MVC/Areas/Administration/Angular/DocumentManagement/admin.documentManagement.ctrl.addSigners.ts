@@ -57,7 +57,8 @@
                     }
                 ];
 
-                this.contactListControllerService.configure($scope);
+                // TODO(JAH + DHEERAJ): Fix this
+                //this.contactListControllerService.configure($scope);
 
                 //datafetch for distribution groups
                 let distributionGroupsPromise = this.contactService.getDistributionGroups()
@@ -89,7 +90,8 @@
 
             //CONTACT LIST DEFINITIONS
             private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort) {
-                return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.$scope);
+                // TODO(JAH + DHEERAJ): Fix this
+                //return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.$scope);
             }
         }
 
