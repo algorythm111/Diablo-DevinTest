@@ -40,7 +40,7 @@
         <particpant-selector-list selected-rows="participantSelectedRows" on-add-selected="addSelectedEquityholders()"></particpant-selector-list>
     </div>
     <div ng-show="addSignerSource === 'C'">
-        <list-page name="Company Contacts"
+        <!--<list-page name="Company Contacts"
                    datapager="dataPager"
                    actionlist="actionList"
                    columndefs="columnDefs"
@@ -48,6 +48,17 @@
                    selectedrows="selectedContacts"
                    enableserverfiltering="'true'"
                    serverfilterpromise="serverFilters"
+                   forceserverfilter="'true'">
+        </list-page>-->
+        <list-page name="Company Contacts"
+                   datapager="ctrl.actions.dataPager"
+                   actionlist="ctrl.vm.actionList"
+                   columndefs="ctrl.listVm.columnDefs"
+                   selectedrows="ctrl.listVm.selectedContacts"
+                   spinnerstatus="ctrl.listVm.spinnerStatus"
+                   enableserverfiltering="'true'"
+                   serverfilterpromise="ctrl.listVm.serverFilters"
+                   refreshAfterDelFn="ctrl.actions.refreshAfterDelFn(theDirFn)"
                    forceserverfilter="'true'">
         </list-page>
     </div>

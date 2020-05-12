@@ -15,12 +15,8 @@
             addSignerSource: string,
             onSignerSourceSelectionChange: () => void,
             participantSelectedRows: [];
-            selectedContacts: [];
             addSelectedEquityholders: () => void,
             closeModal: () => void,
-            dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]): void;
-            actionList: settings.company.contacts.IListAction[];
-            addSelectedCompanyContacts: () => void,
             distributionGroups: settings.company.dtos.ILookupValueDto[],
             selectedDistributionGroup: any,
             loading: boolean,
@@ -29,6 +25,14 @@
         }
 
         class DocumentManagementAddSignersController implements ng.IController {
+            listVm: settings.company.contacts.ICompanyContactListVM = null;
+            vm: {
+                actionList: settings.company.contacts.IListAction[]
+            };
+            actions: {
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort) => ng.IHttpPromise<settings.company.contacts.ICompanyContactVM>,
+                addSelectedCompanyContacts: () => void,
+            };
 
             constructor(private $scope: IDocumentManagementAddSignersControllerScope,
                 $state: any,
@@ -40,31 +44,33 @@
                 $scope.addSignerSource = "P";
 
                 $scope.participantSelectedRows = [];
-                $scope.selectedContacts = [];
                 this.$scope.distributionGroups = [];
                 this.$scope.loading = true;
                 this.$scope.selectedDistributionGroup = {};
 
                 this.$scope.onSignerSourceSelectionChange = this.onSignerSourceSelectionChange.bind(this);
                 this.$scope.addSelectedEquityholders = this.addSelectedEquityholders.bind(this);
-                this.$scope.addSelectedCompanyContacts = this.addSelectedCompanyContacts.bind(this);
                 this.$scope.addDistributionGroup = this.addDistributionGroup.bind(this);
                 this.$scope.closeModal = this.closeModal.bind(this);
                 this.$scope.onDistributionGroupSelect = this.onDistributionGroupSelect.bind(this);
 
                 //CONTACT LIST DEFINITIONS
-                $scope.dataPager = this.dataPager.bind(this);
+                this.actions = {
+                    dataPager: this.dataPager.bind(this),
+                    addSelectedCompanyContacts: this.addSelectedCompanyContacts.bind(this)
+                }
 
-                $scope.actionList = [
-                    {
-                        displayName: "Add Selected",
-                        action: this.$scope.addSelectedCompanyContacts,
-                        disabled: false
-                    }
-                ];
+                this.vm = {
+                    actionList: [
+                        {
+                            displayName: "Add Selected",
+                            action: this.actions.addSelectedCompanyContacts,
+                            disabled: false
+                        }
+                    ]
+                };
 
-                // TODO(JAH + DHEERAJ): Fix this
-                //this.contactListControllerService.configure($scope);
+                this.listVm = this.contactListControllerService.getViewModel();
 
                 //datafetch for distribution groups
                 let distributionGroupsPromise = this.contactService.getDistributionGroups()
@@ -76,7 +82,6 @@
 
             private onSignerSourceSelectionChange(value) {
                 this.$scope.participantSelectedRows = [];
-                this.$scope.selectedContacts = [];
             }
 
 
@@ -86,8 +91,8 @@
             };
 
             private addSelectedCompanyContacts() {
-                console.log("add signers scope property for contact signers: ", this.$scope.selectedContacts);
-                this.$uibModalInstance.close({ signers: this.$scope.selectedContacts, source: this.$scope.addSignerSource });
+                console.log("add signers scope property for contact signers: ", this.listVm.selectedContacts);
+                this.$uibModalInstance.close({ signers: this.listVm.selectedContacts, source: this.$scope.addSignerSource });
             };
 
             private addDistributionGroup() {
@@ -104,9 +109,8 @@
             }
 
             //CONTACT LIST DEFINITIONS
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) {
-                // TODO(JAH + DHEERAJ): Fix this
-                //return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.$scope);
+            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort) {
+                return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.listVm);
             }
         }
 
