@@ -1,9 +1,9 @@
 ﻿(function () {
-    'use strict';
+    "use strict";
 
-    angular.module('admin.comms').service('notificationService', ctrlFn);
+    angular.module("admin.comms").service("notificationService", ctrlFn);
 
-    ctrlFn.$inject = ['notificationGatewayService'];
+    ctrlFn.$inject = ["notificationGatewayService"];
 
     function ctrlFn(notificationGatewayService) {
         var me = this;
@@ -14,8 +14,9 @@
         me.preferenceObj = {};
 
         me.isLoadingNotificationConfiguration = false;
-        me.notificationConfigurationDTO = {};
+        //me.notificationConfigurationDTO = {};
         me.notificationConfigurationObj = {};
+        me.notificationConfiguration = { preferences: [] };
 
         me.getEventsForNotifications = function () {
             var getPromise = notificationGatewayService.getEventsForNotifications();
@@ -73,7 +74,7 @@
                 me.preferenceObj.masterCheck = preferenceObj.activateCheckedOrSuspendUncheckedTheNotificationsYouHaveSelectedCheckedBelow;
                 me.preferenceObj.preferences = [];
                 for (var key in preferenceObj) {
-                    if (key !== 'id' && key !== 'activateCheckedOrSuspendUncheckedTheNotificationsYouHaveSelectedCheckedBelow' && preferenceObj.hasOwnProperty(key) && angular.isObject(preferenceObj[key]) && preferenceObj[key].show) {
+                    if (key !== "id" && key !== "activateCheckedOrSuspendUncheckedTheNotificationsYouHaveSelectedCheckedBelow" && preferenceObj.hasOwnProperty(key) && angular.isObject(preferenceObj[key]) && preferenceObj[key].show) {
                         me.preferenceObj.preferences.push(preferenceObj[key]);
                     }
                 }
@@ -110,21 +111,13 @@
 
         me.initNotificationConfiguration = function () {
             me.isLoadingNotificationConfiguration = true;
-            var getPromise = notificationGatewayService.getNotificationConfiguration();
-            getPromise.then(function (result) {
-
-                me.notificationConfigurationDTO = result;
-                var notificationConfigurationObj = JSON.parse(angular.toJson(result.data));
-                me.notificationConfigurationObj.id = notificationConfigurationObj.id;
-                me.notificationConfigurationObj.preferences = [];
-  
-                for (var key in notificationConfigurationObj) {
-                    me.notificationConfigurationObj.preferences.push(notificationConfigurationObj[key]);
-                }
-            });
-            getPromise.finally(function () {
-                me.isLoadingNotificationConfiguration = false;
-            });
+            return notificationGatewayService.getNotificationConfiguration()
+                .then(function(result) {
+                    me.notificationConfigurationObj.preferences = result.data.onboardingNotifications;
+                    me.notificationConfiguration.preferences = result.data.onboardingNotifications;
+                }).finally(function() {
+                    me.isLoadingNotificationConfiguration = false;
+                });
         }
 
         me.updatenotificationConfiguration = function (notificationConfigurationDTO) {
