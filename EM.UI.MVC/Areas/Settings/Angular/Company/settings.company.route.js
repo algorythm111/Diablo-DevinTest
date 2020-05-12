@@ -56,7 +56,7 @@
                     views: {
                         "comapanyContactsView@Contacts": {
                             templateUrl: '/EM/Areas/Settings/Angular/Company/settings.company.tmpl.contactlist.html',
-                            controller: 'settingsCompanyContactsController'
+                            controller: 'settingsCompanyContactsController as ctrl'
                         }
                     },
                     onEnter: function () {
