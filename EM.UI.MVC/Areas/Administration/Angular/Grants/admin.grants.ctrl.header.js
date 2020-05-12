@@ -175,14 +175,19 @@
         }
         // init from mvc controller
         $scope.getAwardType = function (model) {
-            var performanceAwardType = $sessionStorage["PerformanceAwardType"];
             var pathArray = window.location.pathname.split('/');
             var grantId = pathArray.pop();
             // the second pop() will be PSSM, PSUB, PNQ..., so checking the first char to determine if awardType is performance
             var grantType = pathArray.pop();
-            me.isPerformanceType = grantType[0] === 'P' || grantType.substring(0, 2) === 'CP';
-            
-            me.grantService.assignAwardType(model.AwardType, performanceAwardType);
+            var grantTypePerformance = pathArray.pop();
+            // Checking the URL to see if there is a Performance Type Value
+            if (grantTypePerformance === 'Detail') {
+                me.isPerformanceType = (grantType[0] === 'P' && grantType !== 'PIU') || grantType.substring(0, 2) === 'CP';
+            } else {
+                me.isPerformanceType = true;
+            }
+
+            me.grantService.assignAwardType(model.AwardType, me.isPerformanceType);
             me.grantService.grantId = grantId;
             me.isNotIso = model.AwardType !== 'ISO';
 

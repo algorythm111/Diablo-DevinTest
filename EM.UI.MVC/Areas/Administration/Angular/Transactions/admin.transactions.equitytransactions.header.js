@@ -43,10 +43,17 @@
         vm.viewRelatedGrant = function () {
             if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
                 vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent") {
-                window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
-
+                if (vm.transactionSvc.rsEvent.restrictedAward.performanceAwardType) {
+                    window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.restrictedAward.performanceAwardType + "/"  + vm.transactionSvc.rsEvent.awardId;
+                } else {
+                    window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
+                }
             }
-            window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.exercise.grant.awardType + "/" + vm.transactionSvc.exercise.grant.id;
+            if (vm.transactionSvc.exercise.grant.performanceAwardType) {
+                window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.exercise.grant.awardType + "/" + vm.transactionSvc.exercise.grant.performanceAwardType + "/" + vm.transactionSvc.exercise.grant.id;
+            } else {
+                window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.exercise.grant.awardType + "/" + vm.transactionSvc.exercise.grant.id;
+            }
         };
 
         vm.revertToTransacted = function () {

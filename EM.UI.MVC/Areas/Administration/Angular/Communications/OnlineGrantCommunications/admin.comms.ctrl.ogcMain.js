@@ -276,6 +276,9 @@
         vm.toGrantDetailwithNewTab = function (rowEntity) {
 
             var url = "/em/Administration/Grants/Detail/" + rowEntity.awardType + "/" + rowEntity.id;
+            if (rowEntity && rowEntity.performanceAwardType) {
+                url = "/em/Administration/Grants/Detail/" + rowEntity.awardType + "/" + rowEntity.performanceAwardType +  "/" + rowEntity.id;
+            } 
             $window.open(url, '_blank');
         };
 

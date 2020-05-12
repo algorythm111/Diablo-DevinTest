@@ -691,7 +691,7 @@
                 vm.grant.piuDistributionMethod = "";
             }
 
-            function setAwardType(awardType, performanceAwardType) {
+            function setAwardType(awardType, isPerformanceAwardType) {
                 switch (awardType) {
                 case 'CPSUB':
                     updateGrantSettings(true, true, false, false);
@@ -741,7 +741,7 @@
                     updateGrantSettings(false, false, true, false);
                     break;
                 case 'PIU':
-                        updateGrantSettings(true, !(angular.isUndefined(performanceAwardType) || performanceAwardType === null), false, false);
+                    updateGrantSettings(true, isPerformanceAwardType, false, false);
                     break;
                 default:
                     updateGrantSettings(false, false, false, false);

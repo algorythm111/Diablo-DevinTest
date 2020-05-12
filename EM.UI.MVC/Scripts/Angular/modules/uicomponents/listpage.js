@@ -832,8 +832,11 @@
                         if (vm.pagesource === 'award') {
                             var extraInfo = row.entity.awardType;
                             var perfInfo = row.entity.performanceAwardType;
-                            $sessionStorage["PerformanceAwardType"] = perfInfo;
-                            window.location.href = vm.detailRelativeUrl + extraInfo + '/' + targetId;
+                            if (perfInfo) {
+                                window.location.href = vm.detailRelativeUrl + extraInfo + '/' + perfInfo + '/' + targetId;
+                            } else {
+                                window.location.href = vm.detailRelativeUrl + extraInfo + '/' + targetId;
+                            }
                         } else if (vm.pagesource === "ESPPOfferingPeriods") {
                             window.location.href = vm.detailRelativeUrl + targetId + "#/Profile";
                         } else if (vm.pagesource === "ESPPPurchasePeriods") {

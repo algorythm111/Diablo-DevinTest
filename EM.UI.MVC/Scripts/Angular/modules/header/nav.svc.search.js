@@ -51,14 +51,18 @@
                     if (roleId !== 23) {
                         results[2].data.forEach(function(item) {
                             if (actualResults < maxResults) {
-                                item.destUrl = '/em/Administration/Grants/Detail/' + item.typeInfo + '/' + item.id;
+                                if (item.performanceAwardType) {
+                                    item.destUrl = '/em/Administration/Grants/Detail/' + item.typeInfo + '/' + item.performanceAwardType + '/' + item.id;
+                                } else {
+                                    item.destUrl = '/em/Administration/Grants/Detail/' + item.typeInfo + '/' + item.id;
+                                }
                                 searchResults.push(item);
                                 actualResults = actualResults + 1;
                             }
                         });
                         results[3].data.forEach(function(item) {
                             if (actualResults < maxResults) {
-                                item.destUrl = '/em/Administration/Grants/Detail/' + item.typeInfo + '/' + item.id;
+                                    item.destUrl = '/em/Administration/Grants/Detail/' + item.typeInfo + '/' + item.id;
                                 searchResults.push(item);
                                 actualResults = actualResults + 1;
                             }
