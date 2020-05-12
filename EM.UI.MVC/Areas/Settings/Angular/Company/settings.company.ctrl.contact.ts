@@ -5,12 +5,14 @@ namespace settings.company {
             "$scope",
             "uiAlertsService",
             "$q",
-            (contactService, $scope, uiAlertsService, $q) => new CompanyContactController(contactService, $scope, uiAlertsService, $q)]);
+            "deleteService",
+            (contactService, $scope, uiAlertsService, $q, deleteService) => new CompanyContactController(contactService, $scope, uiAlertsService, $q, deleteService)]);
 
         interface IListAction {
             displayName: string;
             action: () => void;
             disabled: boolean;
+            safeForReadOnly?: boolean;
         }
 
         interface IServerFilter {
@@ -40,68 +42,87 @@ namespace settings.company {
             activeVm: string;
         }
 
-        interface ICompanyContactControllerScope extends ng.IScope {
-            distributionGroupsPromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
-            jobTitlePromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
-            isLoaded: boolean;
+        interface ICompanyContactControllerScope extends ng.IScope, util.interfaces.IDeletableScope {
             spinnerStatus: {
                 active: boolean
             };
-            selectedContacts: ICompanyContactDto[];
-            actionList: IListAction[];
-            dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]): void;
-            onClick(contact: ICompanyContactDto): void;
-            createContact(): void;
-            serverFilters: ng.IPromise<IServerFilter[]>;
-            columnDefs: IColumnDefinition[];
-            message: string;
-            jobTitles: ILookupValueDto[];
-            distributionGroups: ILookupValueDto[];
+            vm: {
+                isLoaded: boolean;
+                jobTitlePromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
+                distributionGroupsPromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
+                selectedContacts: ICompanyContactDto[];
+                refreshAfterDelFn: () => void;
+                actionList: IListAction[];
+                serverFilters: ng.IPromise<IServerFilter[]>;
+                columnDefs: IColumnDefinition[];
+                message: string;
+                jobTitles: ILookupValueDto[];
+                distributionGroups: ILookupValueDto[];
+            };
+            dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]) => void;
+            onClick: (contact: ICompanyContactDto) => void;
+            createContact: () => void;
+            deleteSelectedContacts: () => void;
+            listReloadData: () => void;
+            deleteContact: (id: number) => ng.IPromise<ng.IHttpResponse<void>>;
         }
 
         class CompanyContactController implements ng.IController {
             constructor(private contactService: ICompanyContactService,
                 private $scope: ICompanyContactControllerScope,
                 private uiAlertsService: any,
-                private $q: ng.IQService) {
+                private $q: ng.IQService,
+                private deleteService: util.interfaces.IDeleteServiceInterface) {
 
-                $scope.dataPager = this.dataPager.bind(this);
-                $scope.onClick = this.onClick.bind(this);
-                $scope.createContact = this.createContact.bind(this);
+                this.$scope.dataPager = this.dataPager.bind(this);
+                this.$scope.onClick = this.onClick.bind(this);
+                this.$scope.createContact = this.createContact.bind(this);
+                this.$scope.deleteSelectedContacts = this.deleteSelectedContacts.bind(this);
+                this.$scope.reloadData = this.reloadData.bind(this);
+                this.$scope.deleteContact = this.deleteContact.bind(this);
 
-                $scope.isLoaded = true;
-                $scope.spinnerStatus = {
+                this.$scope.spinnerStatus = {
                     active: false
-                }
-                $scope.selectedContacts = [];
-                $scope.actionList = [
-                    {
-                        action: $scope.createContact,
-                        disabled: false,
-                        displayName: "NEW CONTACT"
-                    }
-                ];
+                };
+                this.$scope.vm = {
+                    selectedContacts: [],
+                    refreshAfterDelFn: this.refreshAfterDelFn.bind(this),
+                    isLoaded: true,
+                    actionList: [
+                        {
+                            action: this.$scope.createContact,
+                            disabled: false,
+                            displayName: "NEW CONTACT"
+                        },
+                        {
+                            action: $scope.deleteSelectedContacts,
+                            disabled: false,
+                            displayName: "DELETE SELECTED",
+                            safeForReadOnly: false
+                        }
+                    ],
+                    columnDefs: [
+                        { field: "displayName", displayName: "NAME", visible: true },
+                        { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
+                        { field: "jobTitle.value", displayName: "TITLE", visible: true, filter: { type: "select" } },
+                        { field: "distributionGroupsDisplay", displayName: "DISTRIBUTION GROUP", visible: true, filter: { type: "select" } },
+                        { field: "companyName", displayName: "COMPANY NAME", visible: false },
+                        { field: "email", displayName: "EMAIL", visible: true },
+                        { field: "phone", displayName: "MOBILE PHONE", visible: true },
+                        { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } }
+                    ],
+                    message: null,
+                    jobTitlePromise: contactService.getJobTitles(),
+                    distributionGroupsPromise: contactService.getDistributionGroups(),
+                    distributionGroups: [],
+                    jobTitles: [],
+                    serverFilters: null
+                };
 
-                $scope.columnDefs = [
-                    { field: "displayName", displayName: "NAME", visible: true },
-                    { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
-                    { field: "jobTitle.value", displayName: "TITLE", visible: true, filter: { type: "select" } },
-                    { field: "distributionGroupsDisplay", displayName: "DISTRIBUTION GROUP", visible: true, filter: { type: "select" } },
-                    { field: "companyName", displayName: "COMPANY NAME", visible: false },
-                    { field: "email", displayName: "EMAIL", visible: true },
-                    { field: "phone", displayName: "MOBILE PHONE", visible: true },
-                    { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } }
-                ];
+                this.$scope.vm.jobTitlePromise.then(results => this.$scope.vm.jobTitles = results.data.lookupValues);
+                this.$scope.vm.distributionGroupsPromise.then(results => this.$scope.vm.distributionGroups = results.data.lookupValues);
 
-                $scope.message = null;
-
-                $scope.jobTitlePromise = contactService.getJobTitles();
-                $scope.jobTitlePromise.then(results => this.$scope.jobTitles = results.data.lookupValues);
-
-                $scope.distributionGroupsPromise = contactService.getDistributionGroups();
-                $scope.distributionGroupsPromise.then(results => this.$scope.distributionGroups = results.data.lookupValues);
-
-                $scope.serverFilters = $q.all([$scope.distributionGroupsPromise, $scope.jobTitlePromise])
+                this.$scope.vm.serverFilters = $q.all([$scope.vm.distributionGroupsPromise, $scope.vm.jobTitlePromise])
                     .then(promises => {
                         return [
                             {
@@ -148,11 +169,11 @@ namespace settings.company {
                     }
                 }
 
-                let promise = this.$q.all([this.$scope.jobTitlePromise, this.$scope.distributionGroupsPromise])
+                let promise = this.$q.all([this.$scope.vm.jobTitlePromise, this.$scope.vm.distributionGroupsPromise])
                     .then(() => {
                         return this.contactService.getContacts(pageSize, pageNum, filter, sort)
                             .then(res => {
-                                res.data = res.data.map(d => this.mapContactToVM(d, this.$scope.distributionGroups, this.$scope.jobTitles));
+                                res.data = res.data.map(d => this.mapContactToVM(d, this.$scope.vm.distributionGroups, this.$scope.vm.jobTitles));
                                 return res;
                             });
                     });
@@ -174,6 +195,30 @@ namespace settings.company {
 
             private createContact() {
                 window.location.href = '/em/Settings/Company/CompanyContactDetails';
+            }
+
+            private reloadData() {
+                this.$scope.listReloadData();
+            }
+
+            private deleteSelectedContacts() {
+                this.deleteService.confirmAndDelete(
+                    "Deleting contacts cannot be undone. Continue?",
+                    "sm",
+                    this.$scope.vm.selectedContacts,
+                    "contacts",
+                    this.$scope,
+                    this.$scope.spinnerStatus.active,
+                    this.uiAlertsService,
+                    this.$scope.deleteContact);
+            }
+
+            private deleteContact(id: number): ng.IPromise<ng.IHttpResponse<void>> {
+                return this.contactService.deleteContact(id);
+            }
+
+            private refreshAfterDelFn(fn: () => void) {
+                this.$scope.listReloadData = fn;
             }
 
             private mapContactToVM(contact: ICompanyContactDto, distributionGroups: ILookupValueDto[], jobTitles: ILookupValueDto[]): ICompanyContactVM {
