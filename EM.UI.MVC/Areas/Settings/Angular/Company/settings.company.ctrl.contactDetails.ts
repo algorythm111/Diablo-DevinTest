@@ -188,6 +188,7 @@
                 this.vm.isopen = false;
                 this.vm.loading = true;
                 this.vm.contact.participant = part;
+                this.vm.isopen = false;
 
                 let company = this.contactService.getCompany(part.companyId)
                     .then((results => this.vm.contact.company = results.companyName));

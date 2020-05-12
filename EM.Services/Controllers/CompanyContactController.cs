@@ -72,6 +72,14 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(newContact);
         }
 
+        [HttpGet]
+        [Route("contacts/{id:int}")]
+        [ResponseType(typeof(MetaData<ContactDTO>))]
+        public HttpResponseMessage GetCompanyContact(int id)
+        {
+            throw new NotImplementedException();
+        }
+
         [HttpDelete]
         [Route("contacts/{id:int}")]
         public HttpResponseMessage DeleteCompanyContact(int id)
