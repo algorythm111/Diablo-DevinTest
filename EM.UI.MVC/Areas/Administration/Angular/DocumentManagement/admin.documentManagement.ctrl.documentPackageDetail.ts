@@ -37,6 +37,7 @@
             signersSortableOptions: any,
             onPackageTypeChanged: (packageTypeId: number) => void,
             evaluateSigningOrder: (setSigningOrder: boolean) => void,
+            assignNewSignerSigningOrder: () => void,
             autoAssignSigningOrder: () => void,
             orderSigners: () => void,
             saveChanges: () => void,
@@ -95,6 +96,7 @@
                 this.$scope.deleteSigner = this.deleteSigner.bind(this);
                 this.$scope.onPackageTypeChanged = this.onPackageTypeChanged.bind(this);
                 this.$scope.evaluateSigningOrder = this.evaluateSigningOrder.bind(this);
+                this.$scope.assignNewSignerSigningOrder = this.assignNewSignerSigningOrder.bind(this);
                 this.$scope.autoAssignSigningOrder = this.autoAssignSigningOrder.bind(this);
                 this.$scope.orderSigners = this.orderSigners.bind(this);
                 this.$scope.saveChanges = this.saveChanges.bind(this);
@@ -248,18 +250,22 @@
                     this.uiAlertsService.clearAlerts();
                     console.log(result);
                     if (!angular.isUndefined(result)) {
-                        if (result.source === "P" || result.source === "C") {
+                        if (result.source === "P") {
                             angular.forEach(result.signers, (value, key) => {
                                 value.signingOrder = null;
                                 this.$scope.newSigner = { name: value.firstName + " " + value.lastName, signerTypeId: "1", signingOrder: null, isGrantPartSigner: false, authTypeId: "1", phone: "4432332111", email: value.emailAddress, signerSourceType: result.source, signerSourceId: value.id };
-                                if (this.$scope.package.setSigningOrder && this.$scope.package.signers.length > 0) {
-                                    this.$scope.newSigner.signingOrder = this.$scope.package.signers[this.$scope.package.signers.length - 1].signingOrder + 1;
-                                } else if (this.$scope.package.setSigningOrder && this.$scope.package.signers.length > 0) {
-                                    //if first signer
-                                    this.$scope.newSigner.signingOrder = 1;
-                                }
+                                this.$scope.assignNewSignerSigningOrder();
                                 this.$scope.package.signers.push(this.$scope.newSigner);
                             });
+                        }
+                        else if (result.source === "C") {
+                            angular.forEach(result.signers, (value, key) => {
+                                value.signingOrder = null;
+                                this.$scope.newSigner = { name: value.firstName + " " + value.lastName, signerTypeId: "1", signingOrder: null, isGrantPartSigner: false, authTypeId: "1", phone: value.phone, email: value.email, signerSourceType: result.source, signerSourceId: value.id };
+                                this.$scope.assignNewSignerSigningOrder();
+                                this.$scope.package.signers.push(this.$scope.newSigner);
+                            });
+
                         }
                         else if (result.source === "D") {
                             var alreadyHasDistGroup = false;
@@ -276,11 +282,21 @@
                             //TODO(Dheeraj): Update  this
                             if (alreadyHasDistGroup === false) {
                                 this.$scope.newSigner = { name: result.signers.value, signerTypeId: "1", signingOrder: null, isGrantPartSigner: false, authTypeId: "1", phone: null, email: null, signerSourceType: result.source, signerSourceId: result.signers.id };
+                                this.$scope.assignNewSignerSigningOrder();
                                 this.$scope.package.signers.push(this.$scope.newSigner);
                             }
                         }
                     }
                 });
+            }
+
+            private assignNewSignerSigningOrder() {
+                if (this.$scope.package.setSigningOrder && this.$scope.package.signers.length > 0) {
+                    this.$scope.newSigner.signingOrder = this.$scope.package.signers[this.$scope.package.signers.length - 1].signingOrder + 1;
+                } else if (this.$scope.package.setSigningOrder && this.$scope.package.signers.length === 0) {
+                    //if first signer
+                    this.$scope.newSigner.signingOrder = 1;
+                }
             }
 
             private evaluateSigningOrder(setSigningOrder) {
