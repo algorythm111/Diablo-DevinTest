@@ -13,5 +13,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         CompanyContact CreateCompanyContact(int companyId, CreateContactInfoContact companyContact);
         CompanyContact CreateCompanyContact(int companyId, CreateEquityHolderCompanyContact companyContact);
         (int totalCount, List<CompanyContact> pageData) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort);
+        void DeleteContact(int companyId, int companyContactId);
     }
 }

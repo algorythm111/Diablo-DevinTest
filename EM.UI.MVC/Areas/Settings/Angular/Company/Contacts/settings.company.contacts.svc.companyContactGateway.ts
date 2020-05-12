@@ -59,6 +59,13 @@
                     .set(contact)
                     .$promise;
             }
+
+            public deleteContact(id: number) {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/companycontacts/contacts/" + id)
+                    .delete()
+                    .$promise;
+            }
         }
     })();
 }

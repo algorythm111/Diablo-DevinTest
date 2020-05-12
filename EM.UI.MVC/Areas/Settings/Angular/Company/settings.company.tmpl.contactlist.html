@@ -1,16 +1,17 @@
-﻿<div class="tabbedList" ng-if="isLoaded">
+﻿<div class="tabbedList" ng-if="vm.isLoaded">
     <div class="col-sm-6 col-sm-offset-3">
         <form-alert class="borderless"></form-alert>
     </div>
     <list-page name="Contacts"
                datapager="dataPager"
-               actionlist="actionList"
-               columndefs="columnDefs"
+               actionlist="vm.actionList"
+               columndefs="vm.columnDefs"
                onclickfunc="onClick"
+               selectedrows="vm.selectedContacts"
                spinnerstatus="spinnerStatus"
-               selectedrows="selectedContacts"
                enableserverfiltering="'true'"
-               serverfilterpromise="serverFilters"
+               serverfilterpromise="vm.serverFilters"
+               refreshAfterDelFn="vm.refreshAfterDelFn(theDirFn)"
                forceserverfilter="'true'">
     </list-page>
 </div>

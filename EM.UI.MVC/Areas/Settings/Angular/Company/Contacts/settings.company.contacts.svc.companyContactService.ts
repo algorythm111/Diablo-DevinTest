@@ -61,6 +61,10 @@
             public createContact(contact: setttingscompanydtos.ICompanyContactDto) {
                 return this.companyContactGatewaySvc.createContact(contact);
             }
+
+            public deleteContact(id: number) {
+                return this.companyContactGatewaySvc.deleteContact(id);
+            }
         }
     })();
 }
