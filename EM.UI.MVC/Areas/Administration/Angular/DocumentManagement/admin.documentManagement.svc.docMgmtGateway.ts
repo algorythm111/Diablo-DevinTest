@@ -1,20 +1,34 @@
 ﻿namespace admin.documentManagement {
     export interface IDocumentManagementGateway {
         createPackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
+        getParticipantListPromise: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
     }
 
     (function () {
         angular.module('admin.documentManagement')
-            .service('docMgmtGatewaySvc', ["gatewaySvc", (gatewaySvc) => new DocumentManagementGateway(gatewaySvc)]);
+            .service('docMgmtGatewaySvc', ["gatewaySvc", "$q", (gatewaySvc, $q) => new DocumentManagementGateway(gatewaySvc, $q)]);
 
         class DocumentManagementGateway implements IDocumentManagementGateway {
-            constructor(private gatewaySvc: any) { }
+            constructor(private gatewaySvc: any, private $q: any) { }
 
            public createPackage(packageId, docPackage) {
                 var apiResource = this.gatewaySvc.createPostWithMultipleFiles('/em/api/documentmanagement/:packageId/upload', { packageId: packageId });
                 var postPromise = apiResource.set(docPackage).$promise;
                 return postPromise;
             }
+
+            public getParticipantListPromise(pageSize, pageNum, asOfDate, filters) {
+                var parsedDate = asOfDate.toJSON().slice(0, 10);
+                var participantListResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters });
+                var deferredValue = this.$q.defer();
+                var actualPromise = participantListResource.query().$promise;
+                actualPromise.then(function (result) {
+                    deferredValue.resolve(result); // not using .data as we want the metadata
+                });
+                return deferredValue.promise;
+            };
+
+
         }
 
     })();

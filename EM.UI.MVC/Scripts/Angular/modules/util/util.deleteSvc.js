@@ -3,6 +3,7 @@
 
     dlSvc.$inject = ["$confirm", "$q"];
 
+    // Implements util.interfaces.IDeleteService
     function dlSvc($confirm, $q) {
         return {
             confirmAndDelete: function (message, size, items, itemsName, vm, initialized, uiAlertsSvc, action, params, callback) {

@@ -11,6 +11,7 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.DTO.Transactions;
 using EM.Entities;
 using EM.Entities.Repositories;
 using EM.Tests.BusinessObjectTests.Awards;
@@ -1272,5 +1273,29 @@ namespace EM.Tests.RepositoryTests
         }
 
         #endregion seed capital
+
+        #region Long Shares
+        [Fact(Skip = "DevTest")]
+        [Trait("TestCategory", "DevTest")]
+        public void RecalcCreatedLot()
+        {
+            int rsId = 6784359;
+            int companyId = 108791;
+            int userId = 4032838;
+
+            var newTaxDto = new SimpleNewTaxForEventDTO
+            {
+                IsRate = false,
+                RateOrAmount = 2000,
+                TaxItemName = "FICA",
+                TaxItemCode = "FICA"
+            };
+
+            //var result = TransactionRepository.AddTaxItemToRSEvent(companyId, rsId, userId,
+            //   newTaxDto.IsRate, newTaxDto.RateOrAmount, newTaxDto.TaxItemName, newTaxDto.AnnualSalaryLimit, newTaxDto.Id, newTaxDto.TaxItemCode);
+
+            TransactionRepository.ReloadTaxesForRSEvent(companyId, rsId, userId);
+        }
+        #endregion
     }
 }

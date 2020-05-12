@@ -1,6 +1,7 @@
 ﻿namespace admin.documentManagement {
     export interface IDocumentManagementService {
         createPackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
+        searchParticipants: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
     }
 
     (function () {
@@ -15,6 +16,11 @@
             public createPackage(packageId, docPackage) {
                 return this.docMgmtGatewaySvc.createPackage(packageId, docPackage);
             }
+
+            public searchParticipants(pageSize, pageNum, asOfDate, filters) {
+                var promise = this.docMgmtGatewaySvc.getParticipantListPromise(pageSize, pageNum, asOfDate, filters);
+                return promise;
+            };
         }
     })();
 }

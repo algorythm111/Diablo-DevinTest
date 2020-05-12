@@ -2,6 +2,8 @@
 using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Lookup;
+using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Services.Services.Interfaces;
@@ -63,7 +65,21 @@ namespace EM.Services.Services
                 });
             }
 
-            return this.CreateContactDTO(companyId, newContact);
+            LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyId);
+
+            return this.CreateContactDTO(newContact, companyTitles);
+        }
+
+        public void DeleteContact(int companyId, int companyContactId)
+        {
+            _companyContactRepository.DeleteContact(companyId, companyContactId);
+        }
+
+        public (List<ContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
+        {
+            (int totalData, List<CompanyContact> pageData) = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sort);
+            LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyID);
+            return (pageData.Select(c => this.CreateContactDTO(c, companyTitles)).ToList(), totalData);
         }
 
         public List<string> ValidateContact(int companyId, ContactDTO contactDTO)
@@ -100,11 +116,11 @@ namespace EM.Services.Services
             }
         }
 
-        private ContactDTO CreateContactDTO(int companyId, CompanyContact companyContact)
+        private ContactDTO CreateContactDTO(CompanyContact companyContact, LookupCategoryDomain companyTitles)
         {
             if (companyContact.EquityHolderId.HasValue)
             {
-                EquityHolder equityHolder = _equityHolderRepository.FindById((int)companyContact.EquityHolderId.Value, companyId, DateTime.Now);
+                EquityHolder equityHolder = _equityHolderRepository.FindById((int)companyContact.EquityHolderId.Value, companyContact.CompanyId, DateTime.Now);
                 return new ContactDTO()
                 {
                     Active = companyContact.IsActive,
@@ -112,11 +128,14 @@ namespace EM.Services.Services
                     DistributionGroupIds = companyContact.DistributionGroupIds,
                     Email = equityHolder.EmailAddress,
                     EquityHolderId = equityHolder.Id,
+                    EquityHolderCode = equityHolder.EquityHolderCode,
                     FirstName = equityHolder.FirstName,
                     Id = companyContact.Id,
-                    // TODO: Figure out how this should be populated JobTitleId= _lookupRepository.getl equityHolder.EquityHolderCompanyInfo.Title
+                    JobTitleId = companyTitles.LookupValues.FirstOrDefault(lv => lv.Value == equityHolder.EquityHolderCompanyInfo.Title)?.Id,
                     LastName = equityHolder.LastName,
-                    Phone = equityHolder.ResidentialAddress?.Phone
+                    Phone = _equityHolderRepository.GetEquityHolderCell((int)companyContact.EquityHolderId.Value, DateTime.Now),
+                    DisplayName = $"{equityHolder.LastName}, { equityHolder.FirstName }",
+                    LastModifiedDate = companyContact.LastModifiedDate
                 };
             }
             else
@@ -130,10 +149,13 @@ namespace EM.Services.Services
                     CompanyName = companyContact.CompanyName,
                     Email = contactInfo.Email,
                     EquityHolderId = null,
+                    EquityHolderCode = null,
                     FirstName = contactInfo.FirstName,
                     JobTitleId = companyContact.JobTitleId,
                     LastName = contactInfo.LastName,
-                    Phone = contactInfo.OfficePhone // TODO: Verify column
+                    Phone = contactInfo.CellPhone,
+                    DisplayName = $"{contactInfo.LastName}, {contactInfo.FirstName}",
+                    LastModifiedDate = companyContact.LastModifiedDate
                 };
             }
         }
