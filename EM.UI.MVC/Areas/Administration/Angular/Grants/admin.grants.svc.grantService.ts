@@ -691,7 +691,7 @@
                 vm.grant.piuDistributionMethod = "";
             }
 
-            function setAwardType(awardType) {
+            function setAwardType(awardType, isPerformance) {
                 switch (awardType) {
                 case 'CPSUB':
                     updateGrantSettings(true, true, false, false);
@@ -741,10 +741,8 @@
                     updateGrantSettings(false, false, true, false);
                     break;
                 case 'PIU':
-                    updateGrantSettings(true, false, false, false);
-                    break;
                 case 'PPIU':
-                    updateGrantSettings(true, true, false, false);
+                    updateGrantSettings(true, isPerformance, false, false);
                     break;
                 default:
                     updateGrantSettings(false, false, false, false);
