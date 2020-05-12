@@ -15,7 +15,7 @@
         vm.spinnerStatus = { active: false };
 
         vm.viewDetail = function(rowEntity) {
-            var url = "/em/Administration/Grants/Detail/" + rowEntity.awardType + "/" + "Banking" + "/" + rowEntity.awardId;     
+            var url = "/em/Administration/Grants/Detail/" + rowEntity.awardType + "/" + rowEntity.awardId;     
             $window.open(url, '_blank');
         }
 

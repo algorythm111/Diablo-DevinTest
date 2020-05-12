@@ -179,15 +179,9 @@
             var grantId = pathArray.pop();
             // the second pop() will be PSSM, PSUB, PNQ..., so checking the first char to determine if awardType is performance
             var grantType = pathArray.pop();
-            var grantTypePerformance = pathArray.pop();
-            // Checking the URL to see if there is a Performance Type Value
-            if (grantTypePerformance === 'Detail') {
-                me.isPerformanceType = (grantType[0] === 'P' && grantType !== 'PIU') || grantType.substring(0, 2) === 'CP';
-            } else {
-                me.isPerformanceType = true;
-            }
+            me.isPerformanceType = (grantType[0] === 'P' && grantType !== 'PIU') || grantType.substring(0, 2) === 'CP' || grantType === 'PPIU';
 
-            me.grantService.assignAwardType(model.AwardType, me.isPerformanceType);
+            me.grantService.assignAwardType(model.AwardType);
             me.grantService.grantId = grantId;
             me.isNotIso = model.AwardType !== 'ISO';
 

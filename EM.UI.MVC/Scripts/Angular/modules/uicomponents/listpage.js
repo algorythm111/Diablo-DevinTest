@@ -832,8 +832,8 @@
                         if (vm.pagesource === 'award') {
                             var extraInfo = row.entity.awardType;
                             var perfInfo = row.entity.performanceAwardType;
-                            if (perfInfo) {
-                                window.location.href = vm.detailRelativeUrl + extraInfo + '/' + perfInfo + '/' + targetId;
+                            if (perfInfo && row.entity.awardType === 'PIU') {
+                                window.location.href = vm.detailRelativeUrl + 'P' + extraInfo + '/' + targetId;
                             } else {
                                 window.location.href = vm.detailRelativeUrl + extraInfo + '/' + targetId;
                             }

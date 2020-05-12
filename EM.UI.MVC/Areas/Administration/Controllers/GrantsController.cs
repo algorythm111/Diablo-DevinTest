@@ -21,15 +21,6 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
             return View("~/Areas/Administration/Views/Grants/Detail.cshtml", model);
         }
 
-        [Route("Detail/{awardType}/{PerformanceAwardType}/{awardId:int}")]
-        public ActionResult AwardDetail(string awardType, string PerformanceAwardType, int awardId)
-        {
-            var model = new GrantDetailViewModel();
-            model.AwardType = awardType;
-            model.PerformanceAwardType = PerformanceAwardType;
-            return View("~/Areas/Administration/Views/Grants/Detail.cshtml", model);
-        }
-
         [Route("Detail")]
         public ActionResult NewAward()
         {

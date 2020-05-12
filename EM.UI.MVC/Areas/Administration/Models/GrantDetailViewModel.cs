@@ -3,6 +3,5 @@
     public class GrantDetailViewModel
     {
         public string AwardType { get; set; }
-        public string PerformanceAwardType { get; set; }
     }
 }
