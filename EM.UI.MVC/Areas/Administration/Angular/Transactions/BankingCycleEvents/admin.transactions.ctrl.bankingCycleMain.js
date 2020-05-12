@@ -14,8 +14,11 @@
 
         vm.spinnerStatus = { active: false };
 
-        vm.viewDetail = function(rowEntity) {
+        vm.viewDetail = function (rowEntity) {
             var url = "/em/Administration/Grants/Detail/" + rowEntity.awardType + "/" + rowEntity.awardId;     
+            if (rowEntity.awardType === "PIU") {
+                url = "/em/Administration/Grants/Detail/P" + rowEntity.awardType + "/" + rowEntity.awardId; 
+            }
             $window.open(url, '_blank');
         }
 
