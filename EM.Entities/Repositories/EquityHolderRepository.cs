@@ -671,7 +671,7 @@ namespace EM.Entities.Repositories
                         {
                             //ADDRESSLINE1 = eqhContactInfo.ResidentialAddress.AddressLine1,
                             //ADDRESSLINE2 = eqhContactInfo.ResidentialAddress.AddressLine2,
-                            //CELLPHONE = resCellPhone,
+                            CELLPHONE = resCellPhone,
                             //CITY = eqhContactInfo.ResidentialAddress.City,
                             CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
                             //COUNTRY = eqhContactInfo.ResidentialAddress.Country,
@@ -680,7 +680,7 @@ namespace EM.Entities.Repositories
                             FIRSTNAME = eqhContactInfo.FirstName,
                             //HOMEPHONE = eqhContactInfo.ResidentialAddress.Phone,
                             LASTNAME = eqhContactInfo.LastName,
-                            //MIDDLEINITIAL = eqhContactInfo.MiddleName.Select(c => c.ToString()).FirstOrDefault(),
+                            MIDDLEINITIAL = eqhContactInfo.MiddleName.Select(c => c.ToString()).FirstOrDefault(),
                             //OFFICEPHONE = eqhContactInfo.BusinessAddress.Phone,
                             //STATE = eqhContactInfo.ResidentialAddress.State,
                             //ZIPCODE = eqhContactInfo.ResidentialAddress.PostalCode
