@@ -4,7 +4,7 @@
     {
         CompanyContact = 1,
         DistributionGroup,
-        EquityHolder,
-        Link
+        Dynamic,
+        EquityHolder
     }
 }

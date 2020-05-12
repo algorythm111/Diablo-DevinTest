@@ -3,9 +3,9 @@ using EM.Entities.Securities;
 
 namespace EM.Entities.Documents
 {
-    public class DocumentPackageLinkSecurity : DOCUMENT_PACKAGE_LINK
+    public class DocumentPackageRecipientLinkSecurity : DOCUMENT_PKG_RCPT_LINK
     {
-        public override DocumentPackageLinkType DocumentPackageLinkType { get { return DocumentPackageLinkType.Security; } }
+        public override DocumentPackageRecipientLinkType DocumentPackageRecipientLinkType { get { return DocumentPackageRecipientLinkType.Security; } }
         public decimal SECURITYID { get; set; }
 
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }

@@ -756,11 +756,17 @@ namespace EM.Entities.Repositories
 
         public void TestPackageLink()
         {
-            var a = context.DOCUMENT_PACKAGE_LINKS.OrderBy(x => x.DOCUMENTPACKAGELINKID).FirstOrDefault();
+            var a = context.DOCUMENT_PKG_RCPT_LINKS.OrderBy(x => x.DOCUMENTPKGRCPTLINKID).FirstOrDefault();
 
-            var b = a.DOCUMENT_PACKAGE;
+            var b = a.DocumentPackageRecipentDynamic;
 
-            var c = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSignature>().Select(x => x.DOCUMENT_PACKAGE_LINKS.OfType<DocumentPackageLinkEquityHolder>()).ToList();
+            var c = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSignature>().FirstOrDefault();
+
+            var d = c.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().ToList();
+
+            var e = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSignature>()
+                .Select(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>()
+                    .Select(y => y.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>())).ToList();
         }
     }
 }

@@ -2,9 +2,9 @@
 
 namespace EM.Entities.Documents.Configurations
 {
-    public class DocumentPackageRecipentEquityHolder_Configuration : EntityTypeConfiguration<DocumentPackageRecipentEquityHolder>
+    public class DocumentPackageRecipientEquityHolder_Configuration : EntityTypeConfiguration<DocumentPackageRecipientEquityHolder>
     {
-        public DocumentPackageRecipentEquityHolder_Configuration()
+        public DocumentPackageRecipientEquityHolder_Configuration()
         {
             HasRequired(x => x.EMS_EQUITYHOLDER).WithMany().HasForeignKey(x => x.EQUITYHOLDERID);
             Property(x => x.EQUITYHOLDERID).HasPrecision(38, 0);

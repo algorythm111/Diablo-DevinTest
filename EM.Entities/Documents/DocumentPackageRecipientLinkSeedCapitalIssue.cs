@@ -3,9 +3,9 @@ using EM.Entities.Securities;
 
 namespace EM.Entities.Documents
 {
-    public class DocumentPackageLinkSeedCapitalIssue : DOCUMENT_PACKAGE_LINK
+    public class DocumentPackageRecipientLinkSeedCapitalIssue : DOCUMENT_PKG_RCPT_LINK
     {
-        public override DocumentPackageLinkType DocumentPackageLinkType { get { return DocumentPackageLinkType.SeedCapitalIssue; } }
+        public override DocumentPackageRecipientLinkType DocumentPackageRecipientLinkType { get { return DocumentPackageRecipientLinkType.SeedCapitalIssue; } }
         public decimal SEEDCAPITALISSUANCEID { get; set; }
 
         public virtual EMS_SEEDCAPITAL_SECURITY_ISSUE EMS_SEEDCAPITAL_SECURITY_ISSUE { get; set; }

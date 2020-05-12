@@ -2,9 +2,9 @@
 
 namespace EM.Entities.Documents.Configurations
 {
-    public class DocumentPackageLinkGrant_Configuration : EntityTypeConfiguration<DocumentPackageLinkGrant>
+    public class DocumentPackageRecipientLinkOption_Configuration : EntityTypeConfiguration<DocumentPackageRecipientLinkOption>
     {
-        public DocumentPackageLinkGrant_Configuration()
+        public DocumentPackageRecipientLinkOption_Configuration()
         {
             HasRequired(x => x.BS__EMS_OPTION_GRANT).WithMany().HasForeignKey(x => x.GRANTID);
             Property(x => x.GRANTID).HasPrecision(38, 0).HasColumnName("ENTITYLINKID");

@@ -3,7 +3,7 @@ using EM.Entities.Lookups;
 
 namespace EM.Entities.Documents
 {
-    public class DocumentPackageRecipentDistributionGroup : DOCUMENT_PACKAGE_RECIPIENT
+    public class DocumentPackageRecipientDistributionGroup : DOCUMENT_PACKAGE_RECIPIENT
     {
         public override DocumentRecipientType DocumentRecipientType { get { return DocumentRecipientType.DistributionGroup; } }
         public decimal DISTRIBUTIONGROUPID { get; set; }

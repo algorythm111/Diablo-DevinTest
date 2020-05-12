@@ -3,9 +3,9 @@ using EM.Entities.Equityholders;
 
 namespace EM.Entities.Documents
 {
-    public class DocumentPackageLinkEquityHolder : DOCUMENT_PACKAGE_LINK
+    public class DocumentPackageRecipientLinkEquityHolder : DOCUMENT_PKG_RCPT_LINK
     {
-        public override DocumentPackageLinkType DocumentPackageLinkType { get { return DocumentPackageLinkType.EquityHolder; } }
+        public override DocumentPackageRecipientLinkType DocumentPackageRecipientLinkType { get { return DocumentPackageRecipientLinkType.EquityHolder; } }
         public decimal EQUITYHOLDERID { get; set; }
 
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }

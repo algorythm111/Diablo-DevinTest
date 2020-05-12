@@ -18,21 +18,62 @@ namespace EM.Entities.Documents.Configurations
             Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
             Property(x => x.ORDINAL).HasPrecision(38, 0);
 
-            Map<DocumentPackageRecipentCompanyContact>(x =>
+            Map<DocumentPackageRecipientCompanyContact>(x =>
             {
                 x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
                 x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.CompanyContact).HasColumnType("int");
             });
-            Map<DocumentPackageRecipentDistributionGroup>(x =>
+            Map<DocumentPackageRecipientDistributionGroup>(x =>
             {
                 x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
                 x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.DistributionGroup).HasColumnType("int");
             });
-            Map<DocumentPackageRecipentEquityHolder>(x =>
+            Map<DocumentPackageRecipientDynamic>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
+                x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.Dynamic).HasColumnType("int");
+            });
+            Map<DocumentPackageRecipientEquityHolder>(x =>
             {
                 x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
                 x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.EquityHolder).HasColumnType("int");
             });
+            //Map<DocumentPackageRecipentLinkedEquityHolders>(x =>
+            //{
+            //    x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
+            //    x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.Dynamic).HasColumnType("int");
+            //    x.Requires("DOCUMENTRCPTDYNAMICTYPEID").HasValue((int)DocumentRecipientDynamicType.LinkedEquityHolders).HasColumnType("int").IsRequired();
+            //});
+            //Map<DocumentPackageRecipentLinkedGrants>(x =>
+            //{
+            //    x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
+            //    x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.Dynamic).HasColumnType("int");
+            //    x.Requires("DOCUMENTRCPTDYNAMICTYPEID").HasValue((int)DocumentRecipientDynamicType.LinkedGrants).HasColumnType("int").IsRequired();
+            //});
+            //Map<DocumentPackageRecipentLinkedPlans>(x =>
+            //{
+            //    x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
+            //    x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.Dynamic).HasColumnType("int");
+            //    x.Requires("DOCUMENTRCPTDYNAMICTYPEID").HasValue((int)DocumentRecipientDynamicType.LinkedPlans).HasColumnType("int").IsRequired();
+            //});
+            //Map<DocumentPackageRecipentLinkedRsAwards>(x =>
+            //{
+            //    x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
+            //    x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.Dynamic).HasColumnType("int");
+            //    x.Requires("DOCUMENTRCPTDYNAMICTYPEID").HasValue((int)DocumentRecipientDynamicType.LinkedRsAwards).HasColumnType("int").IsRequired();
+            //});
+            //Map<DocumentPackageRecipentLinkedSecurities>(x =>
+            //{
+            //    x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
+            //    x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.Dynamic).HasColumnType("int");
+            //    x.Requires("DOCUMENTRCPTDYNAMICTYPEID").HasValue((int)DocumentRecipientDynamicType.LinkedSecurities).HasColumnType("int").IsRequired();
+            //});
+            //Map<DocumentPackageRecipentLinkedSecurityIssues>(x =>
+            //{
+            //    x.ToTable("DOCUMENT_PACKAGE_RECIPIENT");
+            //    x.Requires("DOCUMENTRECIPIENTTYPEID").HasValue((int)DocumentRecipientType.Dynamic).HasColumnType("int");
+            //    x.Requires("DOCUMENTRCPTDYNAMICTYPEID").HasValue((int)DocumentRecipientDynamicType.LinkedSecurityIssues).HasColumnType("int").IsRequired();
+            //});
         }
     }
 }

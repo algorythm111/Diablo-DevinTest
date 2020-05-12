@@ -3,7 +3,7 @@ using EM.Entities.Documents.Enums;
 
 namespace EM.Entities.Documents
 {
-    public class DocumentPackageRecipentCompanyContact : DOCUMENT_PACKAGE_RECIPIENT
+    public class DocumentPackageRecipientCompanyContact : DOCUMENT_PACKAGE_RECIPIENT
     {
         public override DocumentRecipientType DocumentRecipientType { get { return DocumentRecipientType.CompanyContact; } }
         public decimal COMPANYCONTACTID { get; set; }

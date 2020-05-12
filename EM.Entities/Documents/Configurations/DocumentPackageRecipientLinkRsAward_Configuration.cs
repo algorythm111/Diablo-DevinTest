@@ -2,9 +2,9 @@
 
 namespace EM.Entities.Documents.Configurations
 {
-    public class DocumentPackageLinkRsAward_Configuration : EntityTypeConfiguration<DocumentPackageLinkRsAward>
+    public class DocumentPackageRecipientLinkRsAward_Configuration : EntityTypeConfiguration<DocumentPackageRecipientLinkRsAward>
     {
-        public DocumentPackageLinkRsAward_Configuration()
+        public DocumentPackageRecipientLinkRsAward_Configuration()
         {
             HasRequired(x => x.EMS_RS_AWARD).WithMany().HasForeignKey(x => x.RSAWARDID);
             Property(x => x.RSAWARDID).HasPrecision(38, 0).HasColumnName("ENTITYLINKID");

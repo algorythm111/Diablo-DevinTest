@@ -2,9 +2,9 @@
 
 namespace EM.Entities.Documents.Configurations
 {
-    public class DocumentPackageLinkPlan_Configuration : EntityTypeConfiguration<DocumentPackageLinkPlan>
+    public class DocumentPackageRecipientLinkPlan_Configuration : EntityTypeConfiguration<DocumentPackageRecipientLinkPlan>
     {
-        public DocumentPackageLinkPlan_Configuration()
+        public DocumentPackageRecipientLinkPlan_Configuration()
         {
             HasRequired(x => x.BS__EMS_STOCK_OPTION_PLAN).WithMany().HasForeignKey(x => x.STOCKOPTIONPLANID);
             Property(x => x.STOCKOPTIONPLANID).HasPrecision(38, 0).HasColumnName("ENTITYLINKID");

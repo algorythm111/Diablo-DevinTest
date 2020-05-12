@@ -2,9 +2,9 @@
 
 namespace EM.Entities.Documents.Configurations
 {
-    public class DocumentPackageLinkSecurityIssue_Configuration : EntityTypeConfiguration<DocumentPackageLinkSecurityIssue>
+    public class DocumentPackageRecipientLinkSecurityIssue_Configuration : EntityTypeConfiguration<DocumentPackageRecipientLinkSecurityIssue>
     {
-        public DocumentPackageLinkSecurityIssue_Configuration()
+        public DocumentPackageRecipientLinkSecurityIssue_Configuration()
         {
             HasRequired(x => x.BS__EMS_SECURITY_ISSUE).WithMany().HasForeignKey(x => x.SECURITYISSUEID);
             Property(x => x.SECURITYISSUEID).HasPrecision(38, 0).HasColumnName("ENTITYLINKID");

@@ -2,9 +2,9 @@
 
 namespace EM.Entities.Documents.Configurations
 {
-    public class DocumentPackageRecipentCompanyContact_Configuration : EntityTypeConfiguration<DocumentPackageRecipentCompanyContact>
+    public class DocumentPackageRecipientCompanyContact_Configuration : EntityTypeConfiguration<DocumentPackageRecipientCompanyContact>
     {
-        public DocumentPackageRecipentCompanyContact_Configuration()
+        public DocumentPackageRecipientCompanyContact_Configuration()
         {
             HasRequired(x => x.COMPANY_CONTACT).WithMany(x => x.DocumentPackageRecipentCompanyContacts).HasForeignKey(x => x.COMPANYCONTACTID);
             Property(x => x.COMPANYCONTACTID).HasPrecision(38, 0);

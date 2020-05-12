@@ -2,9 +2,9 @@
 
 namespace EM.Entities.Documents.Configurations
 {
-    public class DocumentPackageLinkEquityHolder_Configuration : EntityTypeConfiguration<DocumentPackageLinkEquityHolder>
+    public class DocumentPackageRecipientLinkEquityHolder_Configuration : EntityTypeConfiguration<DocumentPackageRecipientLinkEquityHolder>
     {
-        public DocumentPackageLinkEquityHolder_Configuration()
+        public DocumentPackageRecipientLinkEquityHolder_Configuration()
         {
             HasRequired(x => x.EMS_EQUITYHOLDER).WithMany().HasForeignKey(x => x.EQUITYHOLDERID);
             Property(x => x.EQUITYHOLDERID).HasPrecision(38, 0).HasColumnName("ENTITYLINKID");
