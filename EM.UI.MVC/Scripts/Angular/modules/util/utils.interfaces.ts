@@ -11,7 +11,7 @@
 			scope: IDeletableScope,
 			initialized: boolean,
 			uiAlertsSvc: any,
-			actions: (id: number) => ng.IPromise<ng.IHttpResponse<void>>,
+			actions: (id: number) => ng.IHttpPromise<void>,
 			params?: any,
 			callback?: (bool) => void) => void;
 	}
