@@ -37,6 +37,7 @@
                 actionList: any[];
                 titles: ILookupValueDto[];
                 distributionGroups: ILookupValueDto[];
+                isNewContact: boolean;
             };
             actions: {
                 save: () => ng.IPromise<ICompanyContactDto>;
@@ -84,7 +85,8 @@
                         }
                     ],
                     contactForm: null,
-                    participantFilterPromise: null
+                    participantFilterPromise: null,
+                    isNewContact: true
                 }
 
                 this.actions = {
@@ -100,7 +102,14 @@
                 let distributionGroupsPromise = contactService.getDistributionGroups()
                     .then(results => this.vm.distributionGroups = results.data.lookupValues);
 
-                $q.all([jobTitlePromise, distributionGroupsPromise])
+                let contactId: number = parseInt($window.location.pathname.split('/').pop());
+                let loadContactPromise: ng.IPromise<void> = null;
+                if (!isNaN(contactId)) {
+                    this.vm.isNewContact = contactId > 0;
+                    loadContactPromise = this.loadContact(contactId, jobTitlePromise, distributionGroupsPromise);
+                }
+
+                $q.all([jobTitlePromise, distributionGroupsPromise, loadContactPromise])
                     .finally(() => this.vm.loading = false);
                 this.uiAlertsService.clearAlerts();
             }
@@ -208,6 +217,25 @@
                     participant: null
                 }
             }
+
+            private loadContact(id: number, jobTitlePromise: ng.IPromise<ILookupValueDto[]>, distGroupPromise: ng.IPromise<ILookupValueDto[]>): ng.IPromise<void> {
+                return this.$q.all([jobTitlePromise, distGroupPromise])
+                    .then(p => this.contactService.getContact(id)
+                        .then(c => {
+                            this.vm.contact = {
+                                company: null,
+                                distributionGroups: c.data.distributionGroupIds.map(i => p[1].find(dg => dg.id === i)),
+                                email: c.data.email,
+                                firstName: c.data.firstName,
+                                isActive: c.data.active,
+                                lastName: c.data.lastName,
+                                participant: null,
+                                phone: c.data.phone,
+                                title: p[0].find(t => t.id === c.data.jobTitleId)
+                            }
+                        })
+                    );
+            };
         }
     })();
 }

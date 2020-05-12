@@ -56,12 +56,12 @@ namespace settings.company {
                 message: string;
                 jobTitles: ILookupValueDto[];
                 distributionGroups: ILookupValueDto[];
+                detailrelativeurl: string;
             };
             listReloadData: () => void = null;
             actions: {
                 dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: ICompanyContactFilter, sort: ISort) => void;
                 refreshAfterDelFn: (fn: () => void) => void;
-                onClick: (contact: ICompanyContactDto) => void;
                 deleteContact: (id: number) => ng.IHttpPromise<void>;
             }
 
@@ -73,7 +73,6 @@ namespace settings.company {
 
                 this.actions = {
                     dataPager: this.dataPager.bind(this),
-                    onClick: this.onClick.bind(this),
                     refreshAfterDelFn: this.refreshAfterDelFn.bind(this),
                     deleteContact: this.deleteContact.bind(this)
                 }
@@ -112,7 +111,8 @@ namespace settings.company {
                     distributionGroupsPromise: contactService.getDistributionGroups(),
                     distributionGroups: [],
                     jobTitles: [],
-                    serverFilters: null
+                    serverFilters: null,
+                    detailrelativeurl: "/em/Settings/Company/CompanyContactDetails/"
                 };
 
                 this.vm.jobTitlePromise.then(results => this.vm.jobTitles = results.data.lookupValues);
@@ -183,10 +183,6 @@ namespace settings.company {
                 });
 
                 return promise;
-            }
-
-            public onClick(contact: ICompanyContactDto) {
-                alert(contact); // Row in table was clicked
             }
 
             private createContact() {

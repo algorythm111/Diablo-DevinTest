@@ -1,13 +1,14 @@
 ﻿namespace settings.company {
     export interface ICompanyContactService {
-        getContacts: (pageSize: number, pageNum: number, filters: ICompanyContactFilter, sort: ISort) => ng.IPromise<ng.IHttpResponse<ICompanyContactDto[]>>;
-        getJobTitles: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
-        getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
+        getContacts: (pageSize: number, pageNum: number, filters: ICompanyContactFilter, sort: ISort) => ng.IHttpPromise<ICompanyContactDto[]>;
+        getJobTitles: () => ng.IHttpPromise<ILookupCategory>;
+        getDistributionGroups: () => ng.IHttpPromise<ILookupCategory>;
         getEquityHolders: (filters: string) => ng.IPromise<IEquityHolderDto[]>;
         getEquityHolder: (id: number) => ng.IPromise<IEquityHolderDto>;
         getCompany: (id: number) => ng.IPromise<ICompanyDto>;
         createContact: (contact: ICompanyContactDto) => ng.IPromise<ICompanyContactDto>;
-        deleteContact: (id: number) => ng.IPromise<ng.IHttpResponse<void>>;
+        deleteContact: (id: number) => ng.IHttpPromise<void>;
+        getContact: (id: number) => ng.IHttpPromise<ICompanyContactDto>;
     }
 
     (function () {
@@ -75,6 +76,10 @@
 
             public deleteContact(id: number) {
                 return this.companyContactGatewaySvc.deleteContact(id);
+            }
+
+            public getContact(id: number) {
+                return this.companyContactGatewaySvc.getContact(id);
             }
         }
     })();

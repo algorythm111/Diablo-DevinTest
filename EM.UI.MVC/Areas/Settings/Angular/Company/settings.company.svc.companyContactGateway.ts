@@ -8,6 +8,7 @@
         getCompany: (id: number) => ng.IPromise<ICompanyDto>;
         createContact: (contact: ICompanyContactDto) => ng.IPromise<ICompanyContactDto>;
         deleteContact: (id: number) => ng.IPromise<ng.IHttpResponse<void>>;
+        getContact: (id: number) => ng.IHttpPromise<ICompanyContactDto>;
     }
 
     (function () {
@@ -74,6 +75,13 @@
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/companycontacts/contacts/" + id)
                     .delete()
+                    .$promise;
+            }
+
+            public getContact(id: number) {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/companycontacts/contacts/" + id)
+                    .get()
                     .$promise;
             }
         }
