@@ -212,10 +212,7 @@ namespace settings.company {
                     this.$scope,
                     this.$scope.spinnerStatus.active,
                     this.uiAlertsService,
-                    this.$scope.deleteContact,
-                    null,
-                    null
-                );
+                    this.$scope.deleteContact);
             }
 
             private deleteContact(id: number): ng.IPromise<ng.IHttpResponse<void>> {

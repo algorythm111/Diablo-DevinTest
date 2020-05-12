@@ -12,7 +12,7 @@
 			initialized: boolean,
 			uiAlertsSvc: any,
 			actions: (id: number) => ng.IPromise<ng.IHttpResponse<void>>,
-			params: any,
-			callback: (bool) => void) => void;
+			params?: any,
+			callback?: (bool) => void) => void;
 	}
 }

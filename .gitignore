@@ -187,3 +187,4 @@ EM.Services/EM.Services.XML
 
 # Document Management stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/*admin.documentManagement*.js
+/EM.UI.MVC/Scripts/Angular/modules/util/utils.interfaces.js

@@ -16,7 +16,7 @@
             "jcs-autoValidate",
             "uic",
             "userprofile",
-            "angular-confirm",
+            "angular-confirm"
         ]);
 
     angular.element(document)
