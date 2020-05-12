@@ -22,7 +22,10 @@
             actionList: settings.company.contacts.IListAction[];
             addSelectedCompanyContacts: () => void,
             distributionGroups: setttingscompanydtos.ILookupValueDto[],
-            loading: boolean;
+            selectedDistributionGroup: any,
+            loading: boolean,
+            addDistributionGroup: () => void,
+            onDistributionGroupSelect: (distributionGroup: any) => void
         }
 
         class DocumentManagementAddSignersController implements ng.IController {
@@ -40,11 +43,14 @@
                 $scope.selectedContacts = [];
                 this.$scope.distributionGroups = [];
                 this.$scope.loading = true;
+                this.$scope.selectedDistributionGroup = {};
 
                 this.$scope.onSignerSourceSelectionChange = this.onSignerSourceSelectionChange.bind(this);
                 this.$scope.addSelectedEquityholders = this.addSelectedEquityholders.bind(this);
                 this.$scope.addSelectedCompanyContacts = this.addSelectedCompanyContacts.bind(this);
+                this.$scope.addDistributionGroup = this.addDistributionGroup.bind(this);
                 this.$scope.closeModal = this.closeModal.bind(this);
+                this.$scope.onDistributionGroupSelect = this.onDistributionGroupSelect.bind(this);
 
                 //CONTACT LIST DEFINITIONS
                 $scope.dataPager = this.dataPager.bind(this);
@@ -69,23 +75,32 @@
             }
 
             private onSignerSourceSelectionChange(value) {
-
+                this.$scope.participantSelectedRows = [];
+                this.$scope.selectedContacts = [];
             }
 
 
             private addSelectedEquityholders() {
-                //console.log("add signers method parameter: ", rows);
                 console.log("add signers scope property: ", this.$scope.participantSelectedRows);
-                this.$uibModalInstance.close(this.$scope.participantSelectedRows);
+                this.$uibModalInstance.close({ signers: this.$scope.participantSelectedRows, source: this.$scope.addSignerSource  });
             };
 
             private addSelectedCompanyContacts() {
                 console.log("add signers scope property for contact signers: ", this.$scope.selectedContacts);
-                this.$uibModalInstance.close(this.$scope.selectedContacts);
+                this.$uibModalInstance.close({ signers: this.$scope.selectedContacts, source: this.$scope.addSignerSource });
             };
+
+            private addDistributionGroup() {
+                this.$uibModalInstance.close({ signers: this.$scope.selectedDistributionGroup, source: this.$scope.addSignerSource });
+            }
 
             private closeModal() {
                 this.$uibModalInstance.close();
+            }
+
+            private onDistributionGroupSelect(distributionGroup) {
+                this.$scope.selectedDistributionGroup = distributionGroup;
+                console.log(this.$scope.selectedDistributionGroup);
             }
 
             //CONTACT LIST DEFINITIONS

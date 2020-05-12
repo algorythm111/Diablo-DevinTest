@@ -1,4 +1,4 @@
-﻿<list-page name="Add Signer"
+﻿<list-page name="Participants"
            datapager="participantDataPager"
            actionlist="participantActionList"
            columndefs="participantColumnDefs"
@@ -6,6 +6,7 @@
            preventrowclick="true"
            selectedrows="selectedRows"
            spinnerstatus="isLoadingGrid"
-           enableserverfiltering="true"
+           enableserverfiltering="'true'"
+           serverfilterpromise="serverFilters"
            callingDataPager="setCallingDataPagerFn(theDirFn)">
 </list-page>
