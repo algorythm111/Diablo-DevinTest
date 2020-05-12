@@ -17,6 +17,7 @@
 
                             <select name="brokerSelected" id="brokerSelected" class="input-sm form-control short-select"
                                     ng-model="ctrl.selectedBroker"
+                                    ng-disabled="headerCtrl.isNewAdvisorRole()"
                                     ng-options="item.id as item.value for item in ctrl.companySvc.options.possiblebrokers | orderBy:'value'">
                                 <option value=""></option>
                             </select>
