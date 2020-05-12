@@ -77,7 +77,17 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<ContactDTO>))]
         public HttpResponseMessage GetCompanyContact(int id)
         {
-            throw new NotImplementedException();
+            ContactDTO contactDTO = _companyContactService.GetContact(SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(contactDTO);
+        }
+
+        [HttpPut]
+        [Route("contacts")]
+        [ResponseType(typeof(MetaData<ContactDTO>))]
+        public HttpResponseMessage UpdateCompanyContact(ContactDTO contactDTO)
+        {
+            ContactDTO updated = _companyContactService.GetContact(SessionVars.CompanyID, (int)contactDTO.Id);
+            return Request.CreateResponseMessage(updated);
         }
 
         [HttpDelete]

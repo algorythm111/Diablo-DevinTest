@@ -65,14 +65,19 @@ namespace EM.Services.Services
                 });
             }
 
-            LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyId);
 
-            return this.CreateContactDTO(newContact, companyTitles);
+            return this.CreateContactDTO(companyId, newContact);
         }
 
         public void DeleteContact(int companyId, int companyContactId)
         {
             _companyContactRepository.DeleteContact(companyId, companyContactId);
+        }
+
+        public ContactDTO GetContact(int companyId, int id)
+        {
+            CompanyContact contact = _companyContactRepository.GetContact(companyId, id);
+            return this.CreateContactDTO(companyId, contact);
         }
 
         public (List<ContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
@@ -114,6 +119,12 @@ namespace EM.Services.Services
                     yield return "Last name is required.";
                 }
             }
+        }
+
+        private ContactDTO CreateContactDTO(int companyId, CompanyContact companyContact)
+        {
+            LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyId);
+            return this.CreateContactDTO(companyContact, companyTitles);
         }
 
         private ContactDTO CreateContactDTO(CompanyContact companyContact, LookupCategoryDomain companyTitles)

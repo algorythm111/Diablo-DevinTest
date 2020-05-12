@@ -38,9 +38,10 @@
                 titles: ILookupValueDto[];
                 distributionGroups: ILookupValueDto[];
                 isNewContact: boolean;
+                title: string;
             };
             actions: {
-                save: () => ng.IPromise<ICompanyContactDto>;
+                save: () => ng.IPromise<any>;
                 exit: () => void;
                 filterParticipants: () => void;
                 selectParticipant: (part: IEquityHolderDto) => void;
@@ -86,7 +87,8 @@
                     ],
                     contactForm: null,
                     participantFilterPromise: null,
-                    isNewContact: true
+                    isNewContact: true,
+                    title: "New Company Contact"
                 }
 
                 this.actions = {
@@ -105,8 +107,10 @@
                 let contactId: number = parseInt($window.location.pathname.split('/').pop());
                 let loadContactPromise: ng.IPromise<void> = null;
                 if (!isNaN(contactId)) {
-                    this.vm.isNewContact = contactId > 0;
+                    this.vm.isNewContact = contactId <= 0;
                     loadContactPromise = this.loadContact(contactId, jobTitlePromise, distributionGroupsPromise);
+                } else {
+                    this.vm.isNewContact = true;
                 }
 
                 $q.all([jobTitlePromise, distributionGroupsPromise, loadContactPromise])
@@ -114,7 +118,7 @@
                 this.uiAlertsService.clearAlerts();
             }
 
-            save = (): ng.IPromise<ICompanyContactDto> => {
+            save = (): ng.IPromise<any> => {
                 this.uiAlertsService.clearAlerts();
                 this.validationService.setFormDirty(this.vm.contactForm);
                 if (this.vm.contactForm.$invalid) {
@@ -127,7 +131,7 @@
                     message: "Saving..."
                 });
 
-                var newContact: ICompanyContactDto = {
+                var contactDto: ICompanyContactDto = {
                     firstName: this.vm.contact.firstName,
                     lastName: this.vm.contact.lastName,
                     companyName: this.vm.contact.company,
@@ -142,23 +146,40 @@
                     displayName: null,
                     lastModifiedDate: null
                 };
-
-                var createContactPromise = this.contactService.createContact(newContact);
-                createContactPromise.then(() => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.addNewAlert({
-                        type: "success",
-                        message: "Created Contact"
-                    });
-                })
-                    .catch(() => {
+                let contactPromise: ng.IPromise<ICompanyContactDto> | ng.IHttpPromise<ICompanyContactDto>;
+                if (this.vm.isNewContact) {
+                    contactPromise = this.contactService.createContact(contactDto);
+                    contactPromise.then(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            type: "success",
+                            message: "Created Contact"
+                        });
+                    }).catch(() => {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.addNewAlert({
                             type: "danger",
                             message: "Failed to create contact"
                         });
                     });
-                return createContactPromise;
+                } else {
+                    contactPromise = this.contactService.updateContact(contactDto);
+                    contactPromise.then(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            type: "success",
+                            message: "Created Contact"
+                        });
+                    }).catch(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            type: "danger",
+                            message: "Failed to create contact"
+                        });
+                    });
+                }
+
+                return contactPromise;
             }
 
             exit = (): void => {
@@ -223,19 +244,41 @@
                 return this.$q.all([jobTitlePromise, distGroupPromise])
                     .then(p => this.contactService.getContact(id)
                         .then(c => {
-                            this.vm.contact = {
-                                company: null,
-                                distributionGroups: c.data.distributionGroupIds.map(i => p[1].find(dg => dg.id === i)),
-                                email: c.data.email,
-                                firstName: c.data.firstName,
-                                isActive: c.data.active,
-                                lastName: c.data.lastName,
-                                participant: null,
-                                phone: c.data.phone,
-                                title: p[0].find(t => t.id === c.data.jobTitleId)
+                            let eqPromise: ng.IPromise<IEquityHolderDto>;
+                            if (c.data.equityHolderId > 0) {
+                                eqPromise = this.contactService.getEquityHolder(c.data.equityHolderId);
                             }
+                            else {
+                                var defer = this.$q.defer<IEquityHolderDto>();
+                                defer.resolve(null);
+                                eqPromise = defer.promise;
+                            }
+
+                            return eqPromise.then(eqh => {
+                                this.vm.title = c.data.lastName + ", " + c.data.firstName
+                                this.vm.contact = {
+                                    company: c.data.companyName,
+                                    distributionGroups: c.data.distributionGroupIds.map(i => p[1].find(dg => dg.id === i)),
+                                    email: c.data.email,
+                                    firstName: c.data.firstName,
+                                    isActive: c.data.active,
+                                    lastName: c.data.lastName,
+                                    participant: eqh,
+                                    phone: c.data.phone,
+                                    title: p[0].find(t => t.id === c.data.jobTitleId)
+                                }
+                            });
+
                         })
-                    );
+                    )
+                    .catch(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            type: "danger",
+                            message: "Failed to fetch contact"
+                        });
+
+                    });
             };
         }
     })();

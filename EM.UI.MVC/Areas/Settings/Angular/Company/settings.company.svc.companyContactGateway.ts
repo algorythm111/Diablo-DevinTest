@@ -1,5 +1,6 @@
 ﻿namespace settings.company {
     export interface ICompanyContactGateway {
+        updateContact(contactDto: ICompanyContactDto): angular.IHttpPromise<ICompanyContactDto>;
         getContacts: (pageSize: number, pageNum: number, filters: ICompanyContactFilter, sort: ISort) => ng.IPromise<ng.IHttpResponse<ICompanyContactDto[]>>;
         getJobTitles: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
         getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
@@ -17,6 +18,12 @@
 
         class CompanyContactGateway implements ICompanyContactGateway {
             constructor(private gatewaySvc: any) { }
+
+            public updateContact(contactDto: ICompanyContactDto): angular.IHttpPromise<ICompanyContactDto> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/companycontacts/contacts")
+                    .update(contactDto)
+                    .$promise;
+            }
 
             public getContacts(pageSize: number, pageNum: number, filters: ICompanyContactFilter, sort: ISort) {
                 return this.gatewaySvc
@@ -81,7 +88,7 @@
             public getContact(id: number) {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/companycontacts/contacts/" + id)
-                    .get()
+                    .query()
                     .$promise;
             }
         }

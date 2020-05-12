@@ -13,5 +13,6 @@ namespace EM.Services.Services.Interfaces
         List<string> ValidateContact(int companyId, ContactDTO contactDTO);
         (List<ContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort);
         void DeleteContact(int companyId, int companyContactId);
+        ContactDTO GetContact(int id, int id1);
     }
 }

@@ -12,7 +12,7 @@
                         <!-- TODO: Make disabled gray classes-->
                         <a href="/em/Settings/Company/Index#/Contacts/ContactList" class="disabled-gray">Company Contacts</a>
                         <i class="fa fa-angle-right disabled-gray"></i>
-                        <span class="ng-cloak">New Company Contact</span>
+                        <span class="ng-cloak">{{ctrl.vm.title}}</span>
                     </h1>
                 </div>
                 <div class="col-sm-2 pull-right text-right">
@@ -30,13 +30,18 @@
         <div class="container static-header-view-container">
             <div id="contactDetailsCard" class="card card-default">
                 <div class="card-body" ng-form="ctrl.vm.contactForm">
-                    <treasure-overlay-spinner active="loading">
+                    <treasure-overlay-spinner active="ctrl.vm.loading">
                         <!--Row 1-->
-                        <div class="row">
+                        <div class="row" ng-if="ctrl.vm.isNewContact || ctrl.vm.contact.participant">
                             <div class="col-sm-6">
                                 <div class="form form-group">
                                     <label class="control-label" for="contactDetailsParticipantSearch">PARTICIPANT</label>
-                                    <div class="multiselect">
+                                    <input type="text"
+                                           class="form-control input-sm"
+                                           readonly
+                                           ng-model="ctrl.vm.contact.participant.displayNameAndEquityHolderCode"
+                                           ng-if="!ctrl.vm.isNewContact" />
+                                    <div class="multiselect" ng-if="ctrl.vm.isNewContact">
                                         <div class="btn-group" uib-dropdown is-open="isopen" auto-close="outsideClick">
                                             <button type="button" class="btn btn-default" uib-dropdown-toggle>
                                                 <span ng-if="ctrl.vm.contact.participant!= null">{{ctrl.vm.contact.participant.displayNameAndEquityHolderCode}}</span>

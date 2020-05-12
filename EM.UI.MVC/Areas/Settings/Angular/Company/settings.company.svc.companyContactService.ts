@@ -1,5 +1,6 @@
 ﻿namespace settings.company {
     export interface ICompanyContactService {
+        updateContact(contactDto: ICompanyContactDto): angular.IHttpPromise<ICompanyContactDto>;
         getContacts: (pageSize: number, pageNum: number, filters: ICompanyContactFilter, sort: ISort) => ng.IHttpPromise<ICompanyContactDto[]>;
         getJobTitles: () => ng.IHttpPromise<ILookupCategory>;
         getDistributionGroups: () => ng.IHttpPromise<ILookupCategory>;
@@ -21,6 +22,10 @@
             constructor(
                 private $q: ng.IQService,
                 private companyContactGatewaySvc: ICompanyContactGateway) { }
+
+            public updateContact(contactDto: ICompanyContactDto): angular.IHttpPromise<ICompanyContactDto> {
+                return this.companyContactGatewaySvc.updateContact(contactDto);
+            }
 
             public getContacts(pageSize: number, pageNum: number, filters: ICompanyContactFilter, sort: ISort) {
                 return this.companyContactGatewaySvc.getContacts(pageSize, pageNum, filters, sort);
@@ -63,7 +68,11 @@
             }
 
             public getEquityHolder(id: number) {
-                return this.companyContactGatewaySvc.getEquityHolder(id);
+                return this.companyContactGatewaySvc.getEquityHolder(id)
+                    .then(eqh => {
+                        eqh.displayNameAndEquityHolderCode = eqh.displayName + " (" + eqh.equityHolderCode + ")";
+                        return eqh;
+                    });
             }
 
             public getCompany(id: number) {

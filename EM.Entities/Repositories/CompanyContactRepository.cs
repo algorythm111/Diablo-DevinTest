@@ -10,6 +10,7 @@ using EM.Entities.Users;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -129,6 +130,14 @@ namespace EM.Entities.Repositories
             _oracleContext.SaveChanges();
         }
 
+        public CompanyContact GetContact(int companyId, int id)
+        {
+            return this.GetContactsQuery(companyId, new Dictionary<string, List<string>>())
+                .Where(cc => cc.Contact.ID == id)
+                .Select(this.GetSelectCompanyContactExpression())
+                .FirstOrDefault();
+        }
+
         public (int totalCount, List<CompanyContact> pageData) GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
             var query = this.GetContactsQuery(companyId, filters);
@@ -170,18 +179,8 @@ namespace EM.Entities.Repositories
             return (count, query
                 .Skip(pageSize * (page - 1))
                 .Take(pageSize)
-                .Select(e => new CompanyContact()
-                {
-                    CompanyId = (int)e.Contact.COMPANYID,
-                    IsActive = e.IsActive == "Y",
-                    CompanyName = e.CompanyName,
-                    ContactInfoId = e.ContactInfo.CONTACTINFOID,
-                    DistributionGroupIds = e.Contact.DistributionGroups.OrderBy(dg => dg.DistGroupLookupValue.VALUE).Select(dg => dg.DistGroupLookupValue.LOOKUPID).ToList(),
-                    EquityHolderId = e.EquityHolder.EQUITYHOLDERID,
-                    Id = e.Contact.ID,
-                    JobTitleId = e.JobTitle.LOOKUPID,
-                    LastModifiedDate = e.Contact.LASTMODIFIEDDATE
-                }).ToList());
+                .Select(this.GetSelectCompanyContactExpression())
+                .ToList());
         }
 
         private IQueryable<CompanyContactQueryEntity> GetContactsQuery(int companyId, Dictionary<string, List<string>> filters)
@@ -316,6 +315,22 @@ namespace EM.Entities.Repositories
             }
 
             return query;
+        }
+
+        private Expression<Func<CompanyContactQueryEntity, CompanyContact>> GetSelectCompanyContactExpression()
+        {
+            return entity => new CompanyContact()
+            {
+                CompanyId = (int)entity.Contact.COMPANYID,
+                IsActive = entity.IsActive == "Y",
+                CompanyName = entity.CompanyName,
+                ContactInfoId = entity.ContactInfo.CONTACTINFOID,
+                DistributionGroupIds = entity.Contact.DistributionGroups.OrderBy(dg => dg.DistGroupLookupValue.VALUE).Select(dg => dg.DistGroupLookupValue.LOOKUPID).ToList(),
+                EquityHolderId = entity.EquityHolder.EQUITYHOLDERID,
+                Id = entity.Contact.ID,
+                JobTitleId = entity.JobTitle.LOOKUPID,
+                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE
+            };
         }
 
         private class CompanyContactQueryEntity
