@@ -7,7 +7,7 @@
         class CompanyContactGateway implements ICompanyContactGateway {
             constructor(private gatewaySvc: any) { }
 
-            public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: setttingscompanydtos.ISort) {
+            public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/companycontacts/contacts", {
                         pageSize: pageSize,
@@ -54,7 +54,7 @@
                     .$promise;
             }
 
-            public createContact(contact: setttingscompanydtos.ICompanyContactDto) {
+            public createContact(contact: settings.company.dtos.ICompanyContactDto) {
                 return this.gatewaySvc.createResourceWithParams("/em/api/companycontacts/contacts")
                     .set(contact)
                     .$promise;

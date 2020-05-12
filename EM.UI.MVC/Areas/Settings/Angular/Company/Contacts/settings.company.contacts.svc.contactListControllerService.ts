@@ -54,7 +54,7 @@ namespace settings.company.contacts {
                 return vm;
             }
 
-            public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort, vm: ICompanyContactListVM) {
+            public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort, vm: ICompanyContactListVM) {
                 this.uiAlertsService.clearAlerts();
                 vm.spinnerStatus.active = true;
                 let filter: settings.company.dtos.ICompanyContactFilter = filters === undefined || filters == null ? null :
@@ -103,7 +103,7 @@ namespace settings.company.contacts {
                 return promise;
             }
 
-            public onClick(contact: setttingscompanydtos.ICompanyContactDto) {
+            public onClick(contact: settings.company.dtos.ICompanyContactDto) {
                 alert(contact); // Row in table was clicked
             }
 
@@ -111,7 +111,7 @@ namespace settings.company.contacts {
                 window.location.href = '/em/Settings/Company/CompanyContactDetails';
             }
 
-            public mapContactToVM(contact: setttingscompanydtos.ICompanyContactDto, distributionGroups: setttingscompanydtos.ILookupValueDto[], jobTitles: setttingscompanydtos.ILookupValueDto[]): ICompanyContactVM {
+            public mapContactToVM(contact: settings.company.dtos.ICompanyContactDto, distributionGroups: settings.company.dtos.ILookupValueDto[], jobTitles: settings.company.dtos.ILookupValueDto[]): ICompanyContactVM {
                 var vm: ICompanyContactVM = {
                     active: contact.active,
                     activeVm: contact.active ? "Yes" : "No",

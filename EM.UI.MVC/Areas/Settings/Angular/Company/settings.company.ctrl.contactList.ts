@@ -12,7 +12,7 @@
                 actionList: contacts.IListAction[]
             };
             actions: {
-                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort) => ng.IHttpPromise<contacts.ICompanyContactVM>,
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) => ng.IHttpPromise<contacts.ICompanyContactVM>,
                 onClick: (contact: settings.company.dtos.ICompanyContactDto) => void;
                 createContact: () => void;
             };
@@ -40,11 +40,11 @@
                 this.uiAlertsService.clearAlerts();
             }
 
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort) {
+            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) {
                 return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.listVm);
             }
 
-            private onClick(contact: setttingscompanydtos.ICompanyContactDto) {
+            private onClick(contact: settings.company.dtos.ICompanyContactDto) {
                 return this.contactListControllerService.onClick(contact);
             }
 

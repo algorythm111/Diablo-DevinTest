@@ -45,6 +45,16 @@
                             ret.push(map[k]);
                         });
                         ret.forEach(eqh => eqh.displayNameAndEquityHolderCode = eqh.displayName + " (" + eqh.equityHolderCode + ")");
+                        ret = ret.sort((e1, e2) => {
+                            if (e1.displayNameAndEquityHolderCode < e2.displayNameAndEquityHolderCode) {
+                                return -1;
+                            }
+                            if (e2.displayNameAndEquityHolderCode > e1.displayNameAndEquityHolderCode) {
+                                return 1;
+                            }
+
+                            return 0;
+                        });
 
                         return ret;
                     });
@@ -58,7 +68,7 @@
                 return this.companyContactGatewaySvc.getCompany(id);
             }
 
-            public createContact(contact: setttingscompanydtos.ICompanyContactDto) {
+            public createContact(contact: settings.company.dtos.ICompanyContactDto) {
                 return this.companyContactGatewaySvc.createContact(contact);
             }
 

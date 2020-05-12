@@ -1,5 +1,4 @@
-﻿import setttingscompanydtos = settings.company.dtos;
-declare namespace settings.company.dtos {
+﻿declare namespace settings.company.dtos {
     // DEVNOTE: This is not a good pattern at this time. Will review on a larger scope for better sharing of interfaces
     export interface ICompanyContactDto {
         id: number;
@@ -80,8 +79,8 @@ declare namespace settings.company.dtos {
         email: string;
         phone: string;
         isActive: boolean;
-        distributionGroups: setttingscompanydtos.ILookupValueDto[];
-        title: setttingscompanydtos.ILookupValueDto;
-        participant: setttingscompanydtos.IEquityHolderDto
+        distributionGroups: settings.company.dtos.ILookupValueDto[];
+        title: settings.company.dtos.ILookupValueDto;
+        participant: settings.company.dtos.IEquityHolderDto
     }
 }

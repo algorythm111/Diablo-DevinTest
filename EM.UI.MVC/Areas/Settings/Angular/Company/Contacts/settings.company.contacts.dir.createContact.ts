@@ -16,17 +16,17 @@
             contactDetailForm: ng.IFormController;
             participantFilterPromise: ng.IPromise<void>;
             fetchingParticipants: boolean;
-            participants: setttingscompanydtos.IEquityHolderDto[];
+            participants: settings.company.dtos.IEquityHolderDto[];
             participantFilter: string;
             isopen: boolean;
             loading: boolean;
             actionList: any[];
-            titles: setttingscompanydtos.ILookupValueDto[];
-            distributionGroups: setttingscompanydtos.ILookupValueDto[];
-            save: () => ng.IPromise<setttingscompanydtos.ICompanyContactDto>;
+            titles: settings.company.dtos.ILookupValueDto[];
+            distributionGroups: settings.company.dtos.ILookupValueDto[];
+            save: () => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
             exit: () => void;
             filterParticipants: () => void;
-            selectParticipant: (part: setttingscompanydtos.IEquityHolderDto) => void;
+            selectParticipant: (part: settings.company.dtos.IEquityHolderDto) => void;
         }
 
         class createContactDirective implements ng.IDirective {
@@ -97,7 +97,7 @@
                 }, 1000);
             }
 
-            selectParticipant = (part: setttingscompanydtos.IEquityHolderDto): void => {
+            selectParticipant = (part: settings.company.dtos.IEquityHolderDto): void => {
                 this.$scope.contact = this.createBlankContact();
                 this.$scope.isopen = false;
                 this.$scope.loading = true;

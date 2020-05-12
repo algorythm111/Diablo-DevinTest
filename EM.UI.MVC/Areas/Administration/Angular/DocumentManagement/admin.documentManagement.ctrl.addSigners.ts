@@ -21,7 +21,7 @@
             dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]): void;
             actionList: settings.company.contacts.IListAction[];
             addSelectedCompanyContacts: () => void,
-            distributionGroups: setttingscompanydtos.ILookupValueDto[],
+            distributionGroups: settings.company.dtos.ILookupValueDto[],
             selectedDistributionGroup: any,
             loading: boolean,
             addDistributionGroup: () => void,
@@ -104,7 +104,7 @@
             }
 
             //CONTACT LIST DEFINITIONS
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: setttingscompanydtos.ISort) {
+            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) {
                 // TODO(JAH + DHEERAJ): Fix this
                 //return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.$scope);
             }
