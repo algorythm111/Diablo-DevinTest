@@ -80,18 +80,17 @@
 
 
             private addSelectedEquityholders() {
-                //console.log("add signers method parameter: ", rows);
                 console.log("add signers scope property: ", this.$scope.participantSelectedRows);
-                this.$uibModalInstance.close(this.$scope.participantSelectedRows);
+                this.$uibModalInstance.close({ signers: this.$scope.participantSelectedRows, source: this.$scope.addSignerSource  });
             };
 
             private addSelectedCompanyContacts() {
                 console.log("add signers scope property for contact signers: ", this.$scope.selectedContacts);
-                this.$uibModalInstance.close(this.$scope.selectedContacts);
+                this.$uibModalInstance.close({ signers: this.$scope.selectedContacts, source: this.$scope.addSignerSource });
             };
 
             private addDistributionGroup() {
-                this.$uibModalInstance.close(this.$scope.selectedDistributionGroup);
+                this.$uibModalInstance.close({ signers: this.$scope.selectedDistributionGroup, source: this.$scope.addSignerSource });
             }
 
             private closeModal() {
