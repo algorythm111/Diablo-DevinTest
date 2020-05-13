@@ -23,7 +23,7 @@
                 return promise;
             }
 
-            public getPptOptions = function () {
+            public getPptOptions () {
                 var promise = this.docMgmtGatewaySvc.getPptOptions();
                 return promise;
             }
