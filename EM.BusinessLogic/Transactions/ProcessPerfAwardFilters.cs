@@ -5,16 +5,22 @@ using EM.BusinessLogic.Transactions.Enums;
 
 namespace EM.BusinessLogic.Transactions
 {
-    public class ProcessPerfAwardFilters : BaseAwardFilters
+    public class ProcessPerfAwardFilters : BaseProcessPerfAwardFilters
     {
         public PerformanceEventType PerformanceEventType { get; set; }
+        public List<AwardType> GrantTypes { get; set; }
+
+        public ProcessPerfAwardFilters()
+        {
+            GrantTypes = new List<AwardType>();
+        }
 
     }
 
     //TODO: Keeping this class in the same file. I will have to decide whether i need it later or not. Based on that I will move to a new file or delete it.
-    public class ProcessPiuAwardFilters : BaseAwardFilters
+    public class ProcessPiuAwardFilters : BaseProcessPerfAwardFilters
     {
-        public PiuEventType PiuEventType { get; set; }
+        public PiuEventType PerformanceEventType { get; set; }
 
 
         //TODO: I an not sure whether this is needed right now. This might change
@@ -24,23 +30,23 @@ namespace EM.BusinessLogic.Transactions
             {
                 PerformanceModel = PerformanceModel,
                 PerformanceFactor = PerformanceFactor,
-                GrantTypes = GrantTypes,
                 VestBeginDate = VestBeginDate,
                 VestEndDate = VestEndDate,
                 BeginDate = BeginDate,
                 EndDate = EndDate,
                 PerfGrantNumber = PerfGrantNumber,
+                GrantTypes = new List<AwardType>{AwardType.PIU}
             };
-            switch (PiuEventType)
+            switch (PerformanceEventType)
             {
                 case PiuEventType.PIUBanking:
-                    awardFilters.PerformanceEventType = PerformanceEventType.PerformanceBanking;
+                    awardFilters.PerformanceEventType = Enums.PerformanceEventType.PerformanceBanking;
                     break;
                 case PiuEventType.PIUCashDistribution:
-                    awardFilters.PerformanceEventType = PerformanceEventType.VestWithRelease;
+                    awardFilters.PerformanceEventType = Enums.PerformanceEventType.VestWithRelease;
                     break;
                 case PiuEventType.PIUStockDistribution:
-                    awardFilters.PerformanceEventType = PerformanceEventType.CpsuPayoutWithRelease;
+                    awardFilters.PerformanceEventType = Enums.PerformanceEventType.CpsuPayoutWithRelease;
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
@@ -65,11 +71,10 @@ namespace EM.BusinessLogic.Transactions
     }
 
     //TODO: Not decided whether we need this for now keeping it. later i will move it to a new file or delete it.
-    public class BaseAwardFilters
+    public class BaseProcessPerfAwardFilters
     {
         public PerformanceAwardType? PerformanceModel { get; set; }
         public decimal? PerformanceFactor { get; set; }
-        public List<AwardType> GrantTypes { get; set; }
         public DateTime VestBeginDate { get; set; }
         public DateTime VestEndDate { get; set; }
         public DateTime? BeginDate { get; set; }
@@ -78,10 +83,5 @@ namespace EM.BusinessLogic.Transactions
         public bool IsUnsuspended { get; set; }
         public DateTime? GrantDateStart { get; set; }
         public DateTime? GrantDateEnd { get; set; }
-
-        public BaseAwardFilters()
-        {
-            GrantTypes = new List<AwardType>();
-        }
     }
 }
