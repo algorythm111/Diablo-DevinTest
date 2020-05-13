@@ -799,22 +799,6 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(dto);
         }
 
-        ///// <summary>
-        ///// Gets Rs Awards for Rs Events processing
-        ///// </summary>
-        ///// <returns></returns>
-        ///// <response code="200">OK</response>
-        ///// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        //[HttpGet]
-        //[Route("rsevents/awards1")]
-        //[ResponseType(typeof(ProcessInterimAwardDTO))]
-        //public HttpResponseMessage GetRestrictedAwardEvents1(string taxEventTypeCode, string processingType)
-        //{
-        //    var processAward = _eventRepository.GetRestrictedAwards(SessionVars.CompanyID, taxEventTypeCode, processingType);
-        //    var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
-        //    return Request.CreateResponse(dto);
-        //}
-
         /// <summary>
         /// Gets the options for rs events
         /// </summary>
@@ -897,12 +881,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ProcessInterimPerformanceAwardDTO))]
         public HttpResponseMessage GetPerformanceAwardEvents([FromUri]string processPerfAwardFilters)
         {
-            var filter = processPerfAwardFilters.Replace("PSS", "PIU");
-            var perfAwardFilters = !string.IsNullOrWhiteSpace(filter) ? JsonConvert.DeserializeObject<ProcessPerfAwardFiltersDTO>(filter) : new ProcessPerfAwardFiltersDTO();
-            if(!filter.Contains("PIU")) perfAwardFilters.GrantTypes.Add("PIU");
-            //var perfAwardFilters = !string.IsNullOrWhiteSpace(processPerfAwardFilters) ? JsonConvert.DeserializeObject<ProcessPerfAwardFiltersDTO>(processPerfAwardFilters) : new ProcessPerfAwardFiltersDTO();
+            var perfAwardFilters = !string.IsNullOrWhiteSpace(processPerfAwardFilters) ? JsonConvert.DeserializeObject<ProcessPerfAwardFiltersDTO>(processPerfAwardFilters) : new ProcessPerfAwardFiltersDTO();
             var bo = Mapper.Map<ProcessPerfAwardFilters>(perfAwardFilters);
-            bo.PerformanceEventType = PerformanceEventType.CpsuPayoutWithRelease;
             var processPerformanceAward = _eventRepository.GetPerformanceAwards(SessionVars.CompanyID, SessionVars.UserID, bo);
             var dto = Mapper.Map<ProcessInterimPerformanceAwardDTO>(processPerformanceAward);
             return Request.CreateResponse(dto);
