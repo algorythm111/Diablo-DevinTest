@@ -274,7 +274,7 @@
         };
 
         vm.toGrantDetailwithNewTab = function (rowEntity) {
-
+            // No changes needed for PIU per Top Gun team discussion 5/12 - This feature is currently broken and will be replaced. 
             var url = "/em/Administration/Grants/Detail/" + rowEntity.awardType + "/" + rowEntity.id;
             $window.open(url, '_blank');
         };
