@@ -17,7 +17,7 @@
                 addSignerSource: string,
                 participantSelectedRows: [],
                 distributionGroups: settings.company.dtos.ILookupValueDto[],
-                selectedDistributionGroup: any,
+                selectedDistributionGroup: settings.company.dtos.ILookupValueDto,
                 loading: boolean,
             };
             actions: {
@@ -27,7 +27,7 @@
                 addSelectedEquityholders: () => void,
                 closeModal: () => void,
                 addDistributionGroup: () => void,
-                onDistributionGroupSelect: (distributionGroup: any) => void
+                onDistributionGroupSelect: (distributionGroup: settings.company.dtos.ILookupValueDto) => void
             };
 
             constructor(
@@ -58,7 +58,7 @@
                     addSignerSource : "P",
                     participantSelectedRows: [],
                     distributionGroups: [],
-                    selectedDistributionGroup: {},
+                    selectedDistributionGroup: null,
                     loading: true
 
                 };
