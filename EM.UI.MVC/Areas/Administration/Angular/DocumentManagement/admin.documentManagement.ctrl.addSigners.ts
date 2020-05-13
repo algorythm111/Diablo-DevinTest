@@ -1,14 +1,13 @@
 ﻿namespace admin.documentManagement {
     (function () {
         angular.module('admin.documentManagement').controller('adminDocMgmtAddSignersController', [
-            "$state",
             "docMgmtSvc",
             "$uibModalInstance",
             "settings.company.contacts.contactListControllerService",
             "settings.company.contacts.contactService",
             "$q",
-            ($state, docMgmtSvc, $uibModalInstance, contactListControllerService, contactService, $q) =>
-                new DocumentManagementAddSignersController($state, docMgmtSvc, $uibModalInstance, contactListControllerService, contactService, $q)]);
+            (docMgmtSvc, $uibModalInstance, contactListControllerService, contactService, $q) =>
+                new DocumentManagementAddSignersController(docMgmtSvc, $uibModalInstance, contactListControllerService, contactService, $q)]);
 
 
         class DocumentManagementAddSignersController implements ng.IController {
@@ -31,7 +30,7 @@
                 onDistributionGroupSelect: (distributionGroup: any) => void
             };
 
-            constructor($state: any,
+            constructor(
                 private docMgmtSvc: IDocumentManagementService,
                 private $uibModalInstance: any,
                 private contactListControllerService: settings.company.contacts.ICompanyContactListControllerService,

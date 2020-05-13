@@ -208,7 +208,17 @@
                 });
 
                 //ADD grant participant signer on constructor
-                this.$scope.newSigner = { name: "GRANT PARTICIPANT SIGNER", signerTypeId: "1", signingOrder: null, isGrantPartSigner: true, authTypeId: null, phone: null, email: null, signerSourceType: null, signerSourceId: null };
+                this.$scope.newSigner = {
+                    name: "GRANT PARTICIPANT SIGNER",
+                    signerTypeId: "1",
+                    signingOrder: null,
+                    isGrantPartSigner: true,
+                    authTypeId: null,
+                    phone: null,
+                    email: null,
+                    signerSourceType: null,
+                    signerSourceId: null
+                };
                 this.$scope.package.signers.unshift(this.$scope.newSigner);
 
 
@@ -252,7 +262,17 @@
                         if (result.source === "P") {
                             angular.forEach(result.signers, (value, key) => {
                                 value.signingOrder = null;
-                                this.$scope.newSigner = { name: value.firstName + " " + value.lastName, signerTypeId: "1", signingOrder: null, isGrantPartSigner: false, authTypeId: "1", phone: "4432332111", email: value.emailAddress, signerSourceType: result.source, signerSourceId: value.id };
+                                this.$scope.newSigner = {
+                                    name: value.firstName + " " + value.lastName,
+                                    signerTypeId: "1",
+                                    signingOrder: null,
+                                    isGrantPartSigner: false,
+                                    authTypeId: "1",
+                                    phone: "4432332111",
+                                    email: value.emailAddress,
+                                    signerSourceType: result.source,
+                                    signerSourceId: value.id
+                                };
                                 this.$scope.assignNewSignerSigningOrder();
                                 this.$scope.package.signers.push(this.$scope.newSigner);
                             });
@@ -260,7 +280,17 @@
                         else if (result.source === "C") {
                             angular.forEach(result.signers, (value, key) => {
                                 value.signingOrder = null;
-                                this.$scope.newSigner = { name: value.firstName + " " + value.lastName, signerTypeId: "1", signingOrder: null, isGrantPartSigner: false, authTypeId: "1", phone: value.phone, email: value.email, signerSourceType: result.source, signerSourceId: value.id };
+                                this.$scope.newSigner = {
+                                    name: value.firstName + " " + value.lastName,
+                                    signerTypeId: "1",
+                                    signingOrder: null,
+                                    isGrantPartSigner: false,
+                                    authTypeId: "1",
+                                    phone: value.phone,
+                                    email: value.email,
+                                    signerSourceType: result.source,
+                                    signerSourceId: value.id
+                                };
                                 this.$scope.assignNewSignerSigningOrder();
                                 this.$scope.package.signers.push(this.$scope.newSigner);
                             });
@@ -279,7 +309,17 @@
                                 }
                             }
                             if (alreadyHasDistGroup === false) {
-                                this.$scope.newSigner = { name: result.signers.value, signerTypeId: "1", signingOrder: null, isGrantPartSigner: false, authTypeId: "1", phone: null, email: null, signerSourceType: result.source, signerSourceId: result.signers.id };
+                                this.$scope.newSigner = {
+                                    name: result.signers.value,
+                                    signerTypeId: "1",
+                                    signingOrder: null,
+                                    isGrantPartSigner: false,
+                                    authTypeId: "1",
+                                    phone: null,
+                                    email: null,
+                                    signerSourceType: result.source,
+                                    signerSourceId: result.signers.id
+                                };
                                 this.$scope.assignNewSignerSigningOrder();
                                 this.$scope.package.signers.push(this.$scope.newSigner);
                             }
