@@ -80,12 +80,10 @@
 
 
             private addSelectedEquityholders() {
-                console.log("add signers scope property: ", this.vm.participantSelectedRows);
                 this.$uibModalInstance.close({ signers: this.vm.participantSelectedRows, source: this.vm.addSignerSource });
             };
 
             private addSelectedCompanyContacts() {
-                console.log("add signers scope property for contact signers: ", this.listVm.selectedContacts);
                 this.$uibModalInstance.close({ signers: this.listVm.selectedContacts, source: this.vm.addSignerSource });
             };
 
@@ -99,7 +97,6 @@
 
             private onDistributionGroupSelect(distributionGroup) {
                 this.vm.selectedDistributionGroup = distributionGroup;
-                console.log(this.vm.selectedDistributionGroup);
             }
 
             //CONTACT LIST DEFINITIONS

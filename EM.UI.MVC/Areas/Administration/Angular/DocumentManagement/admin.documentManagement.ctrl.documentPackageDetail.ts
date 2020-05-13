@@ -248,7 +248,6 @@
 
                 modalInstance.result.then((result) => {
                     this.uiAlertsService.clearAlerts();
-                    console.log(result);
                     if (!angular.isUndefined(result)) {
                         if (result.source === "P") {
                             angular.forEach(result.signers, (value, key) => {
@@ -279,7 +278,6 @@
                                     break;
                                 }
                             }
-                            //TODO(Dheeraj): Update  this
                             if (alreadyHasDistGroup === false) {
                                 this.$scope.newSigner = { name: result.signers.value, signerTypeId: "1", signingOrder: null, isGrantPartSigner: false, authTypeId: "1", phone: null, email: null, signerSourceType: result.source, signerSourceId: result.signers.id };
                                 this.$scope.assignNewSignerSigningOrder();
@@ -327,7 +325,6 @@
                     this.validationService.setFormDirty(activeForm);
                 }
                 else {
-                    console.log(this.$scope.package);
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavingAlert();
                     var savePromise = this.docMgmtSvc.createPackage(0, this.$scope.package);
