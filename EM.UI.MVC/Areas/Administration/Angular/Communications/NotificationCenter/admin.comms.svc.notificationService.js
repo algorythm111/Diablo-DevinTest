@@ -14,8 +14,7 @@
         me.preferenceObj = {};
 
         me.isLoadingNotificationConfiguration = false;
-        //me.notificationConfigurationDTO = {};
-        me.notificationConfigurationObj = {};
+        me.notificationConfigurationDto = {};
         me.notificationConfiguration = { preferences: [] };
 
         me.getEventsForNotifications = function () {
@@ -113,15 +112,15 @@
             me.isLoadingNotificationConfiguration = true;
             return notificationGatewayService.getNotificationConfiguration()
                 .then(function(result) {
-                    me.notificationConfigurationObj.preferences = result.data.onboardingNotifications;
+                    me.notificationConfigurationDto = result;
                     me.notificationConfiguration.preferences = result.data.onboardingNotifications;
                 }).finally(function() {
                     me.isLoadingNotificationConfiguration = false;
                 });
         }
 
-        me.updatenotificationConfiguration = function (notificationConfigurationDTO) {
-            var putPromise = notificationGatewayService.updatenotificationConfiguration(notificationConfigurationDTO);
+        me.updatenotificationConfiguration = function (notificationConfigurationDto) {
+            var putPromise = notificationGatewayService.updatenotificationConfiguration(notificationConfigurationDto);
             return putPromise;
         }
 
