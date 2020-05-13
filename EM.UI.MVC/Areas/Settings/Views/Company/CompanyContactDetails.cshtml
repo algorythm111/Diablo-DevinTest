@@ -5,6 +5,7 @@
 <div id="settings.company">
     <div ng-controller="settingsCompanyContactDetailController as ctrl" ng-cloak>
         @*Nav bar*@
+
         <div class="container-fluid title-bar-container">
             <div class="row title-bar static-first-row">
                 <div class="col-sm-8 pull-left">
@@ -28,176 +29,10 @@
         </div>
 
         <div class="container static-header-view-container">
-            <div id="contactDetailsCard" class="card card-default">
-                <div class="card-body" ng-form="ctrl.vm.contactForm">
-                    <treasure-overlay-spinner active="ctrl.vm.loading">
-                        <!--Row 1-->
-                        <div class="row" ng-if="ctrl.vm.isNewContact || ctrl.vm.contact.participant">
-                            <div class="col-sm-6">
-                                <div class="form form-group">
-                                    <label class="control-label" for="contactDetailsParticipantSearch">PARTICIPANT</label>
-                                    <input type="text"
-                                           class="form-control input-sm"
-                                           readonly
-                                           ng-model="ctrl.vm.contact.participant.displayNameAndEquityHolderCode"
-                                           ng-if="!ctrl.vm.isNewContact" />
-                                    <div class="multiselect" ng-if="ctrl.vm.isNewContact">
-                                        <div class="btn-group" uib-dropdown is-open="isopen" auto-close="outsideClick">
-                                            <button type="button" class="btn btn-default" uib-dropdown-toggle>
-                                                <span ng-if="ctrl.vm.contact.participant!= null">{{ctrl.vm.contact.participant.displayNameAndEquityHolderCode}}</span>
-                                                <span ng-if="ctrl.vm.contact.participant == null">Search by Name or ParticipantId</span>
-                                                <span class="caret pull-right"></span>
-                                            </button>
-                                            <ul class="dropdown-menu full-width" uib-dropdown-menu>
-                                                <li role="search">
-                                                    <div class="form-group">
-                                                        <treasure-overlay-spinner active="fetchingParticipants">
-                                                            <input class="form-control input-sm"
-                                                                   type="text"
-                                                                   ng-model="ctrl.vm.participantFilter"
-                                                                   ng-change="ctrl.actions.filterParticipants()"
-                                                                   placeholder="Participant"
-                                                                   ng-disabled="ctrl.vm.fetchingParticipants" />
-                                                        </treasure-overlay-spinner>
-                                                    </div>
-                                                </li>
-                                                <li role="menuitem" ng-repeat="part in ctrl.vm.participants | orderBy: 'dropdownDisplayName'">
-                                                    <a ng-click="ctrl.actions.selectParticipant(part)">
-                                                        <i class="glyphicon glyphicon-none"></i>
-                                                        <span>
-                                                            {{part.displayNameAndEquityHolderCode}}
-                                                        </span>
-                                                    </a>
-                                                </li>
-                                                <li ng-if="ctrl.vm.participants.length >= 50" class="divider"></li>
-                                                <li ng-if="ctrl.vm.participants.length >= 50" class="dropdown-footer warning">
-                                                    <span class="center-block">Limit Reached. Enter More Details To Narrow Search Result</span>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form form-group">
-                                    <label class="control-label" for="contactDetailsParticipantId">PARTICIPANT ID</label>
-                                    <input type="text" class="form-control input-sm"
-                                           id="contactDetailsParticipantId"
-                                           name="contactDetailsParticipantId"
-                                           readonly
-                                           ng-model="ctrl.vm.contact.participant.equityHolderCode" />
-                                </div>
-                            </div>
-                        </div>
-                        <!--Row 2-->
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <div class="form form-group">
-                                    <label class="control-label" for="contactDetailsFirstName">FIRST NAME</label>
-                                    <input type="text" class="form-control input-sm"
-                                           id="contactDetailsFirstName"
-                                           name="contactDetailsFirstName"
-                                           required
-                                           element-modifier="inputValModifier"
-                                           ng-model="ctrl.vm.contact.firstName"
-                                           ng-disabled="ctrl.vm.contact.participant !== null" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form form-group">
-                                    <label class="control-label" for="contactDetailsLastName">LAST NAME</label>
-                                    <input type="text" class="form-control input-sm"
-                                           id="contactDetailsLastName"
-                                           name="contactDetailsLastName"
-                                           required
-                                           element-modifier="inputValModifier"
-                                           ng-model="ctrl.vm.contact.lastName"
-                                           ng-disabled="ctrl.vm.contact.participant !== null" />
-                                </div>
-                            </div>
-                        </div>
-                        <!--Row 3-->
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <div class="form form-group">
-                                    <label class="control-label" for="contactDetailsCompany">COMPANY</label>
-                                    <input type="text" class="form-control input-sm"
-                                           id="contactDetailsCompany"
-                                           name="contactDetailsCompany"
-                                           ng-model="ctrl.vm.contact.company"
-                                           ng-disabled="ctrl.vm.contact.participant !== null" />
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form form-group">
-                                    <label class="control-label" for="contactDetailsTitle">TITLE</label>
-                                    <select class="form-control input-sm"
-                                            id="contactDetailsTitle"
-                                            name="contactDetailsTitle"
-                                            ng-options="title as title.value for title in ctrl.vm.titles track by title.id"
-                                            ng-model="ctrl.vm.contact.title"
-                                            ng-disabled="ctrl.vm.contact.participant !== null"></select>
-                                </div>
-                            </div>
-                        </div>
-                        <!--Row 4-->
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <div class="form form-group">
-                                    <label class="control-label" for="contactDetailsEmail">EMAIL</label>
-                                    <input type="email" class="form-control input-sm"
-                                           id="contactDetailsEmail"
-                                           name="contactDetailsEmail"
-                                           ng-model="ctrl.vm.contact.email"
-                                           ng-disabled="ctrl.vm.contact.participant !== null"
-                                           required
-                                           element-modifier="inputValModifier" />
-                                    <a ng-hide="ctrl.vm.contact.email || !ctrl.vm.contact.participant"
-                                       href="/em/Administration/Participants/Detail/{{ctrl.vm.contact.participant.id}}#/Contact">Email is required for company contact. Click here to navigate to participant details.</a>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form form-group">
-                                    <label class="control-label" for="contactDetailsPhone">MOBILE PHONE</label>
-                                    <input type="tel" class="form-control input-sm"
-                                           id="contactDetailsPhone"
-                                           name="contactDetailsPhone"
-                                           ng-model="ctrl.vm.contact.phone"
-                                           ng-disabled="ctrl.vm.contact.participant !== null" />
-                                </div>
-                            </div>
-                        </div>
-
-                        <!--Row 5-->
-                        <div class="row height-50">
-                            <div class="col-sm-6 height-100">
-                                <div class="form form-group height-100">
-                                    <label class="control-label">DISTRIBUTION GROUPS</label>
-                                    <multiselect class="multiselect" ng-model="ctrl.vm.contact.distributionGroups"
-                                                 options="distGroup.id as distGroup.value for distGroup in ctrl.vm.distributionGroups"
-                                                 header="-- Select Distribution Groups --"
-                                                 multiple="true"
-                                                 complex-models="true"
-                                                 enable-filter="true"
-                                                 filter-placeholder="Distribution Group"></multiselect>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="form form-group">
-                                    <div class="checkbox">
-                                        <input type="checkbox"
-                                               id="contactDetailsIsActive"
-                                               name="contactDetailsIsActive"
-                                               ng-model="ctrl.vm.contact.isActive" />
-                                        <label class="control-label" for="contactDetailsIsActive">IS ACTIVE</label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </treasure-overlay-spinner>
-                </div>
-
-            </div>
+            <settings-company-contacts-directives-create-contact allow-participant="true"
+                                                                 force-active="false"
+                                                                 contact-form-fn="contactFormFn"
+                                                                 contact="contact"></settings-company-contacts-directives-create-contact>
         </div>
     </div>
 </div>

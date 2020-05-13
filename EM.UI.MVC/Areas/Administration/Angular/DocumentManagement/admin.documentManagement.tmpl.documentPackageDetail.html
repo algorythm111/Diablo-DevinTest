@@ -135,13 +135,18 @@
                                                                 <div class="form form-group" ng-if="!signer.isGrantPartSigner">
                                                                     {{signer.phone | telephone}}
                                                                 </div>
-                                                                <div ng-if="signer.isGrantPartSigner"><br/><br /></div>
+                                                                <div ng-if="signer.isGrantPartSigner"><br /><br /></div>
                                                             </div>
                                                             <div class="col-sm-4">
                                                                 <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="deleteSigner(signer)" ng-if="!signer.isGrantPartSigner"></span>
                                                             </div>
                                                         </div>
-
+                                                        <div class="row" ng-if="!signer.email && !signer.isGrantPartSigner">
+                                                            <br />
+                                                        </div>
+                                                        <div class="row" ng-if="!signer.phone && !signer.isGrantPartSigner">
+                                                            <br />
+                                                        </div>
                                                         <div class="row">
                                                             <div class="col-xs-4 col-sm-4">
                                                                 <div class="form form-group">
@@ -161,7 +166,7 @@
                                                                 </div>
                                                                 <div class="form form-group" ng-if="signer.isGrantPartSigner">
                                                                     <select disabled name="authTypeForPart" id="authTypeForPart" class="input-sm form-control">
-                                                                            <option value="partPortalAuth">Participant Portal Authentication</option>
+                                                                        <option value="partPortalAuth">Participant Portal Authentication</option>
                                                                     </select>
                                                                 </div>
                                                             </div>

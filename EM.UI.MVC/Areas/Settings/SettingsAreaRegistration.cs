@@ -54,8 +54,11 @@ namespace EM.UI.MVC.Areas.Settings
                 .Include("~/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/DashboardEditor", "*.js", true)
 
+                .Include("~/Areas/Settings/Angular/Company/Contacts/settings.company.contacts.module.js")
+
                 .Include("~/Areas/Settings/Angular/Company/settings.company.module.js")
-                .IncludeDirectory("~/Areas/Settings/Angular/Company", "*.js", true));
+                .IncludeDirectory("~/Areas/Settings/Angular/Company", "*.js", true)
+                );
 
             // CSS needed for this area
             bundles.Add(new StyleBundle("~/Settings/css")
