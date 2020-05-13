@@ -2,15 +2,16 @@ namespace settings.company {
     (function () {
         angular.module("settings.company").controller("settingsCompanyContactsController", [
             "contactService",
-            "$scope",
             "uiAlertsService",
             "$q",
-            (contactService, $scope, uiAlertsService, $q) => new CompanyContactController(contactService, $scope, uiAlertsService, $q)]);
+            "deleteService",
+            (contactService, uiAlertsService, $q, deleteService) => new CompanyContactController(contactService, uiAlertsService, $q, deleteService)]);
 
         interface IListAction {
             displayName: string;
             action: () => void;
             disabled: boolean;
+            safeForReadOnly?: boolean;
         }
 
         interface IServerFilter {
@@ -37,70 +38,87 @@ namespace settings.company {
             distributionGroups: ILookupValueDto[];
             jobTitle: ILookupValueDto;
             distributionGroupsDisplay: string;
+            activeVm: string;
         }
 
-        interface ICompanyContactControllerScope extends ng.IScope {
-            distributionGroupsPromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
-            jobTitlePromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
-            isLoaded: boolean;
+        class CompanyContactController implements ng.IController, util.interfaces.IDeletableScope {
             spinnerStatus: {
                 active: boolean
             };
-            selectedContacts: ICompanyContactDto[];
-            actionList: IListAction[];
-            dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: Map<string, string[]>, sort: string[]): void;
-            onClick(contact: ICompanyContactDto): void;
-            createContact(): void;
-            serverFilters: ng.IPromise<IServerFilter[]>;
-            columnDefs: IColumnDefinition[];
-            message: string;
-            jobTitles: ILookupValueDto[];
-            distributionGroups: ILookupValueDto[];
-        }
+            vm: {
+                isLoaded: boolean;
+                jobTitlePromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
+                distributionGroupsPromise: angular.IPromise<angular.IHttpResponse<ILookupCategory>>;
+                selectedContacts: ICompanyContactDto[];
+                actionList: IListAction[];
+                serverFilters: ng.IPromise<IServerFilter[]>;
+                columnDefs: IColumnDefinition[];
+                message: string;
+                jobTitles: ILookupValueDto[];
+                distributionGroups: ILookupValueDto[];
+            };
+            listReloadData: () => void = null;
+            actions: {
+                dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: ICompanyContactFilter, sort: ISort) => void;
+                refreshAfterDelFn: (fn: () => void) => void;
+                onClick: (contact: ICompanyContactDto) => void;
+                deleteContact: (id: number) => ng.IHttpPromise<void>;
+            }
 
-        class CompanyContactController implements ng.IController {
+
             constructor(private contactService: ICompanyContactService,
-                private $scope: ICompanyContactControllerScope,
                 private uiAlertsService: any,
-                private $q: ng.IQService) {
+                private $q: ng.IQService,
+                private deleteService: util.interfaces.IDeleteServiceInterface) {
 
-                $scope.dataPager = this.dataPager.bind(this);
-                $scope.onClick = this.onClick.bind(this);
-                $scope.createContact = this.createContact.bind(this);
-
-                $scope.isLoaded = true;
-                $scope.spinnerStatus = {
-                    active: false
+                this.actions = {
+                    dataPager: this.dataPager.bind(this),
+                    onClick: this.onClick.bind(this),
+                    refreshAfterDelFn: this.refreshAfterDelFn.bind(this),
+                    deleteContact: this.deleteContact.bind(this)
                 }
-                $scope.selectedContacts = [];
-                $scope.actionList = [
-                    {
-                        action: $scope.createContact,
-                        disabled: false,
-                        displayName: "NEW CONTACT"
-                    }
-                ];
 
-                $scope.columnDefs = [
-                    { field: "displayName", displayName: "NAME", visible: true },
-                    { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
-                    { field: "jobTitle.value", displayName: "TITLE", visible: true, filter: { type: "select" } },
-                    { field: "distributionGroupsDisplay", displayName: "DISTRIBUTION GROUP", visible: true, filter: { type: "select" } },
-                    { field: "companyName", displayName: "COMPANY NAME", visible: false },
-                    { field: "email", displayName: "EMAIL", visible: true },
-                    { field: "phone", displayName: "MOBILE PHONE", visible: true },
-                    { field: "lastModifiedDateVm", displayName: "LAST MODIFIED DATE", visible: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
-                ];
+                this.spinnerStatus = {
+                    active: false
+                };
+                this.vm = {
+                    selectedContacts: [],
+                    isLoaded: true,
+                    actionList: [
+                        {
+                            action: this.createContact.bind(this),
+                            disabled: false,
+                            displayName: "NEW CONTACT"
+                        },
+                        {
+                            action: this.deleteSelectedContacts.bind(this),
+                            disabled: false,
+                            displayName: "DELETE SELECTED",
+                            safeForReadOnly: false
+                        }
+                    ],
+                    columnDefs: [
+                        { field: "displayName", displayName: "NAME", visible: true },
+                        { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
+                        { field: "jobTitle.value", displayName: "TITLE", visible: true, filter: { type: "select" } },
+                        { field: "distributionGroupsDisplay", displayName: "DISTRIBUTION GROUP", visible: true, filter: { type: "select" } },
+                        { field: "companyName", displayName: "COMPANY NAME", visible: false },
+                        { field: "email", displayName: "EMAIL", visible: true },
+                        { field: "phone", displayName: "MOBILE PHONE", visible: true },
+                        { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } }
+                    ],
+                    message: null,
+                    jobTitlePromise: contactService.getJobTitles(),
+                    distributionGroupsPromise: contactService.getDistributionGroups(),
+                    distributionGroups: [],
+                    jobTitles: [],
+                    serverFilters: null
+                };
 
-                $scope.message = null;
+                this.vm.jobTitlePromise.then(results => this.vm.jobTitles = results.data.lookupValues);
+                this.vm.distributionGroupsPromise.then(results => this.vm.distributionGroups = results.data.lookupValues);
 
-                $scope.jobTitlePromise = contactService.getJobTitles();
-                $scope.jobTitlePromise.then(results => this.$scope.jobTitles = results.data.lookupValues);
-
-                $scope.distributionGroupsPromise = contactService.getDistributionGroups();
-                $scope.distributionGroupsPromise.then(results => this.$scope.distributionGroups = results.data.lookupValues);
-
-                $scope.serverFilters = $q.all([$scope.distributionGroupsPromise, $scope.jobTitlePromise])
+                this.vm.serverFilters = $q.all([this.vm.distributionGroupsPromise, this.vm.jobTitlePromise])
                     .then(promises => {
                         return [
                             {
@@ -110,6 +128,10 @@ namespace settings.company {
                             {
                                 id: "jobTitle.value",
                                 value: promises[1].data.lookupValues.map(lv => lv.value)
+                            },
+                            {
+                                id: "activeVm",
+                                value: ["Yes", "No"]
                             }
                         ]
                     });
@@ -117,23 +139,20 @@ namespace settings.company {
                 this.uiAlertsService.clearAlerts();
             }
 
-            private dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: ISort) {
+            public dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: ISort) {
                 this.uiAlertsService.clearAlerts();
-                var filterModel: any = {};
-                var sortModel = {};
-                if (filters !== undefined && filters !== null) {
-                    Object.keys(filters).forEach(k => {
-                        if (k === "distributionGroupsDisplay") {
-                            filterModel["distributionGroups"] = filters[k];
-                        } else if (k == "jobTitle.value") {
-                            filterModel["jobTitle"] = filters[k];
-                        } else if (k == "lastModifiedDateVm") {
-                            filterModel["lastModifiedDate"] = filters[k];
-                        } else {
-                            filterModel[k] = filters[k];
-                        }
-                    });
-                }
+                let filter: ICompanyContactFilter = filters === undefined || filters == null ? null :
+                    {
+                        displayName: filters["displayName"],
+                        equityHolderCode: filters["equityHolderCode"],
+                        jobTitle: filters["jobTitle.value"],
+                        companyName: filters["companyName"],
+                        email: filters["email"],
+                        phone: filters["phone"],
+                        distributionGroups: filters["distributionGroupsDisplay"],
+                        active: filters["activeVm"]
+                    }
+
                 if (sort !== undefined && sort !== null) {
                     if (sort.sortColumn === "distributionGroupsDisplay") {
                         sort.sortColumn = "distributionGroups";
@@ -141,14 +160,16 @@ namespace settings.company {
                         sort.sortColumn = "jobTitle";
                     } else if (sort.sortColumn == "lastModifiedDateVm") {
                         sort.sortColumn = "lastModifiedDate";
+                    } else if (sort.sortColumn == "activeVm") {
+                        sort.sortColumn = "active";
                     }
                 }
 
-                let promise = this.$q.all([this.$scope.jobTitlePromise, this.$scope.distributionGroupsPromise])
+                let promise = this.$q.all([this.vm.jobTitlePromise, this.vm.distributionGroupsPromise])
                     .then(() => {
-                        return this.contactService.getContacts(pageSize, pageNum, filterModel, sort)
+                        return this.contactService.getContacts(pageSize, pageNum, filter, sort)
                             .then(res => {
-                                res.data = res.data.map(d => this.mapContactToVM(d, this.$scope.distributionGroups, this.$scope.jobTitles));
+                                res.data = res.data.map(d => this.mapContactToVM(d, this.vm.distributionGroups, this.vm.jobTitles));
                                 return res;
                             });
                     });
@@ -164,7 +185,7 @@ namespace settings.company {
                 return promise;
             }
 
-            private onClick(contact: ICompanyContactDto) {
+            public onClick(contact: ICompanyContactDto) {
                 alert(contact); // Row in table was clicked
             }
 
@@ -172,9 +193,36 @@ namespace settings.company {
                 window.location.href = '/em/Settings/Company/CompanyContactDetails';
             }
 
+            public reloadData() {
+                if (this.listReloadData !== null) {
+                    this.listReloadData();
+                }
+            }
+
+            private deleteSelectedContacts() {
+                this.deleteService.confirmAndDelete(
+                    "Deleting contacts cannot be undone. Continue?",
+                    "sm",
+                    this.vm.selectedContacts,
+                    "contacts",
+                    this,
+                    this.spinnerStatus.active,
+                    this.uiAlertsService,
+                    this.actions.deleteContact);
+            }
+
+            private deleteContact(id: number): ng.IHttpPromise<void> {
+                return this.contactService.deleteContact(id);
+            }
+
+            public refreshAfterDelFn(fn: () => void) {
+                this.listReloadData = fn;
+            }
+
             private mapContactToVM(contact: ICompanyContactDto, distributionGroups: ILookupValueDto[], jobTitles: ILookupValueDto[]): ICompanyContactVM {
                 var vm: ICompanyContactVM = {
                     active: contact.active,
+                    activeVm: contact.active ? "Yes" : "No",
                     companyName: contact.companyName,
                     displayName: contact.displayName,
                     distributionGroupIds: contact.distributionGroupIds,

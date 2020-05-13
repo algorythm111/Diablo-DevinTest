@@ -151,14 +151,14 @@
                 this.$window.location.href = '/em/Settings/Company/Index#/Contacts/ContactList';
             }
 
-            filterParticipants = (): void => {
+            filterParticipants = (value: string): void => {
                 if (this.$scope.participantFilterPromise) {
                     this.$timeout.cancel(this.$scope.participantFilterPromise);
                 }
 
                 this.$scope.participantFilterPromise = this.$timeout(() => {
                     this.$scope.fetchingParticipants = true;
-                    this.contactService.getEquityHolders(this.$scope.participantFilter)
+                    this.contactService.getEquityHolders(value)
                         .then(eqhs => {
                             this.$scope.participantFilterPromise = null;
                             this.$scope.participants = eqhs;
