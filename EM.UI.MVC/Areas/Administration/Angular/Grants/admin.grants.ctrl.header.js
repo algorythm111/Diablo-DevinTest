@@ -179,9 +179,9 @@
             var grantId = pathArray.pop();
             // the second pop() will be PSSM, PSUB, PNQ..., so checking the first char to determine if awardType is performance
             var grantType = pathArray.pop();
-            me.isPerformanceType = (grantType[0] === 'P' && grantType !== 'PIU') || grantType.substring(0, 2) === 'CP' || grantType === 'PPIU';
+            me.isPerformanceType = (grantType[0] === 'P' && grantType !== 'PIU') || grantType.substring(0, 2) === 'CP' || grantType === 'PPIU'; 
 
-            me.grantService.assignAwardType(model.AwardType);
+            me.grantService.assignAwardType(model.AwardType, me.isPerformanceType);
             me.grantService.grantId = grantId;
             me.isNotIso = model.AwardType !== 'ISO';
 
@@ -297,16 +297,25 @@
                 action: me.newRSEvent,
                 disabled: true,
                 safeForReadOnly: false,
-                hide: me.readonlyMenu
+                hide: me.readonlyMenu,
+                disabled: ["PIU"]
+                    .indexOf(me.grantType) ===
+                    -1,
             },
             {
                 displayName: "New Performance Event",
                 action: me.newPerformanceEvent,
-                disabled: ["PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "CPSU", "CPSUM", "CPSUB"]
+                disabled: ["PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "CPSU", "CPSUM", "CPSUB", "PIU"]
                     .indexOf(me.grantType) ===
                     -1,
                 safeForReadOnly: false,
                 hide: me.readonlyMenu
+            },
+            {
+                displayName: "New PIU Event",
+                action: me.newPiuEvent,
+                safeForReadOnly: false,
+                hide: me.readonlyMenu || me.grantService.showPIU
             },
             {
                 displayName: "View Participant Record",
@@ -715,7 +724,14 @@
                         action: me.exit
                     });
 
-                }
+                } else if (stateName === 'ProfitInterest') {
+                    me.title = "Process PIU Events";
+                    me.grantService.initPiuEvents();
+
+                    for (var j = me.actionList.length - 1; j >= 0; j--) {
+                        me.actionList.splice(j, 1);
+                    }
+                } 
             });
         }
 

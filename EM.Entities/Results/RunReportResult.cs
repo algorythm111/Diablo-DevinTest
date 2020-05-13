@@ -244,12 +244,6 @@ namespace EM.Entities.Results
                             break;
                         case FilterType.RadioList:
                         case FilterType.SearchAndAdd:
-                        case FilterType.Checkbox:
-                            foreach (var item in filterItems.Where(o => o.IsSelected))
-                            {
-                                ReportParameters.Add(new ReportParameter(filter.FilterCode, item.Value, paramName: filter.FilterName));
-                            }
-                            break;
                         case FilterType.CheckboxDropDown:
                             foreach (var item in filterItems)
                             {
@@ -257,6 +251,12 @@ namespace EM.Entities.Results
                                 ReportParameters.Add(item.Id.IsNumeric()
                                     ? new ReportParameter(filter.FilterCode, item.Value, Convert.ToInt32(item.Id), paramName: filter.FilterName)
                                     : new ReportParameter(filter.FilterCode, item.Id, paramName: filter.FilterName));
+                            }
+                            break;
+                        case FilterType.Checkbox:
+                            foreach (var item in filterItems.Where(o => o.IsSelected))
+                            {
+                                ReportParameters.Add(new ReportParameter(filter.FilterCode, item.Value, paramName: filter.FilterName));
                             }
                             break;
                         case FilterType.DateRange:

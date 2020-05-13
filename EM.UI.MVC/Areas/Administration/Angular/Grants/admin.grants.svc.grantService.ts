@@ -30,6 +30,7 @@
                 performanceTypes: [],
                 RSEventTypes: [],
                 performanceEventTypes: [],
+                PiuEventTypes: [],
                 divEquivalentConfigs: []
             };
 
@@ -175,6 +176,36 @@
 
                     vm.isInitialized.intialized = true;
 
+                });
+            }
+
+            vm.initPiuEvents = () => {
+                vm.isInitialized.intialized = false;
+                vm.processAward = {};
+
+                var getOptionPromise = grantGateway.getEventTypesForPiu();
+                getOptionPromise.then(function (result) {
+                    var eventItems = gatewaySvc.propToArray(result.eventTypes);
+                    eventItems.forEach(function (item) {
+                        item.id = item.id;
+                        vm.awardOptions.PiuEventTypes.push(item);
+                    });
+
+                    var modelItems = gatewaySvc.propToArray(result.performanceModel);
+                    vm.awardOptions.performanceAwardTypes = [];
+                    modelItems.forEach(function(item) {
+                        item.id = Number(item.id);
+                        vm.awardOptions.performanceAwardTypes.push(item);
+                    });
+
+                    var modelItems = gatewaySvc.propToArray(result.overrideAcctEffectiveDateTypes);
+                    vm.awardOptions.overrideAcctEffectiveDateTypes = [];
+                    modelItems.forEach(function(item) {
+                        item.id = Number(item.id);
+                        vm.awardOptions.overrideAcctEffectiveDateTypes.push(item);
+                    });
+
+                    vm.isInitialized.intialized = true;
                 });
             }
 
@@ -691,7 +722,7 @@
                 vm.grant.piuDistributionMethod = "";
             }
 
-            function setAwardType(awardType) {
+            function setAwardType(awardType, isPerformance) {
                 switch (awardType) {
                 case 'CPSUB':
                     updateGrantSettings(true, true, false, false);
@@ -741,10 +772,8 @@
                     updateGrantSettings(false, false, true, false);
                     break;
                 case 'PIU':
-                    updateGrantSettings(true, false, false, false);
-                    break;
                 case 'PPIU':
-                    updateGrantSettings(true, true, false, false);
+                    updateGrantSettings(true, isPerformance, false, false);
                     break;
                 default:
                     updateGrantSettings(false, false, false, false);
@@ -1100,6 +1129,32 @@
                     performanceAwardType,
                     performanceFactor);
                 return getPromise;
+            }
+
+            // view/process event for PIU
+            vm.getEventTypesForPiu = function () {
+                var getPromise = grantGateway.getEventTypesForPiu();
+                return getPromise;
+            }
+
+            vm.getRecordsForPerfPiuEvents = function (eventFilters) {
+                var getPromise = grantGateway.getRecordsForPerfPiuEvents(eventFilters);
+                return getPromise;
+            }
+
+            vm.processPerfPiuEvents = function (processInterimSelectedAward) {
+                var savePromise = grantGateway.processPerfPiuEvents(processInterimSelectedAward);
+                return savePromise;
+            }
+
+            vm.getRecordsForPiuEvents = function (eventFilters) {
+                var getPromise = grantGateway.getRecordsForPiuEvents(eventFilters);
+                return getPromise;
+            }
+
+            vm.processPiuEvents = function (processInterimSelectedAward) {
+                var savePromise = grantGateway.processPiuEvents(processInterimSelectedAward);
+                return savePromise;
             }
 
             vm.deleteTaxableEvents = function(taxableEventId) {

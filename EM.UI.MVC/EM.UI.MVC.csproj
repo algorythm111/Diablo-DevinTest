@@ -350,6 +350,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.viewGrantPackage.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.module.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.route.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processPIUEvents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.svc.grantService.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.svc.validation.js" />
@@ -361,6 +362,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.vestingschedules.edit.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.performance.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.processPerformanceEvents.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.processPiuEvents.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.vestingschedules.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.profile.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.transactions.html" />
@@ -2792,6 +2794,7 @@
     <Content Include="Areas\Administration\Views\DocumentManagement\Index.cshtml" />
     <Content Include="Areas\Settings\Views\Company\CompanyContactDetails.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackages.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\utils.interfaces.ts" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
