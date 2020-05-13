@@ -21,6 +21,8 @@ using Newtonsoft.Json;
 using EM.BusinessLogic.Communications.Validation;
 using EM.BusinessLogic.DomainServices;
 using System.Configuration;
+using System.Threading;
+using System.Threading.Tasks;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using EM.DTO.Workflow;
@@ -730,24 +732,24 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("notificationcenter/notificationconfiguration")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage UpdateAutomatedNotificationConfiguration(AutomatedNotificationConfigDTO dto)
+        public async Task<HttpResponseMessage> UpdateAutomatedNotificationConfiguration(AutomatedNotificationConfigDTO dto, CancellationToken token)
         {
             AutomatedNotificationConfiguration automatedNotificationConfiguration;
 
-            try
-            {
+            try {
                 automatedNotificationConfiguration = Mapper.Map<AutomatedNotificationConfiguration>(dto);
-            }
-            catch (Exception ex)
-            {
-                Log.Error("Error while mapping notification preference dto to domain", ex);
+            } catch (Exception exception) {
+                Log.Error("Error while mapping notification preference dto to domain", exception);
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping Automated Notification Config dto to domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
 
-            var result = _notificationRepository.UpdateAutomatedNotificationsConfiguration(automatedNotificationConfiguration, SessionVars.CompanyID);
-            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+            //var result = _notificationRepository.UpdateAutomatedNotificationsConfiguration(automatedNotificationConfiguration, SessionVars.CompanyID);
+            var result = await _notificationRepository
+                .UpdateCompanyAutomatedNotificationSettings(automatedNotificationConfiguration, SessionVars.CompanyID, token);
+
+            return Request.CreateResponse(result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest, result);
         }
 
         #endregion

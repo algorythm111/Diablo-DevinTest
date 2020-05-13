@@ -3,6 +3,7 @@ using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.PartnerIntegration;
@@ -29,5 +30,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int? GetTwoFactorTypeTemplateId(NotificationGroupCode notificationGroupCode, int companyId, int? partnerId);
         List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId);
         bool IsParticipantOnboardingEligible(int companyId, int equityHolderId, int? brokerId, out string message);
+
+        Task<ISaveResult> UpdateCompanyAutomatedNotificationSettings(AutomatedNotificationConfiguration configuration,
+            int companyId, CancellationToken token);
     }
 }

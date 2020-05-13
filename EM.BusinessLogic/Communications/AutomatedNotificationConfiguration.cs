@@ -9,7 +9,8 @@ namespace EM.BusinessLogic.Communications
             OnboardingNotifications = new List<NotificationConfiguration>();
         }
 
-        public NotificationConfiguration OnboardingNotificationType { get; set; }
+        // TODO Remove this property
+        //public NotificationConfiguration OnboardingNotificationType { get; set; }
 
         public IList<NotificationConfiguration> OnboardingNotifications { get; set; }
     }
