@@ -181,6 +181,7 @@
 
             vm.initPiuEvents = () => {
                 vm.isInitialized.intialized = false;
+                vm.processAward = {};
 
                 var getOptionPromise = grantGateway.getEventTypesForPiu();
                 getOptionPromise.then(function (result) {

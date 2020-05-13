@@ -26,7 +26,8 @@
             beginDate: Date,
             endDate: Date,
             isUnsuspended: boolean,
-            taxEventTypeCode: string
+            taxEventTypeCode: string,
+            grantTypes: string[]
         }
 
         interface GridOptions {
@@ -53,11 +54,14 @@
             bankingNotFullyProcessedErrorList: string[];
             noMarketPriceError: string;
             bankingNotFullyProcessedError: string;
+            totalRecords: number;
+            marketPriceDates: Date[];
+            awardsOutsideRange: number[];
 
             constructor(private grantService: any, private $scope: ProfitInterestControllerScope, private uiAlertsService: IUiAlertsService, private validationService: any, private $localStorage: Storage) {
                 this.todayDate = new Date();
                 this.beginDate = new Date("1/1/1990");
-
+                this.totalRecords = 0;
                 this.processEventsFilters = {
                     grantNumber: null,
                     vestDateStart: this.beginDate,
@@ -75,7 +79,8 @@
                     beginDate: null,
                     endDate: null,
                     isUnsuspended: false,
-                    taxEventTypeCode: null
+                    taxEventTypeCode: null,
+                    grantTypes: ['PIU']
                 }
 
                 this.gridOptions = {
@@ -234,49 +239,50 @@
                     this.grantService.isInitialized.intialized = false;
 
                     if (this.selectedEventType === '0') {
+                        let that = this;
                         this.processEventsFilters.isUnsuspended = this.isUnsuspended;
                         this.processEventsFilters.taxEventTypeCode = 'nv';
 
                         var eventFilters = JSON.stringify(this.processEventsFilters);
                         var getPromise = this.grantService.getRecordsForPiuEvents(eventFilters);
                         getPromise.then(function (rsAwards) {
-                            this.marketPriceDates = [];
-                            this.gridOptions.data = [];
+                            that.marketPriceDates = [];
+                            that.gridOptions.data = [];
                             var dateLookup = {};
                             var marketPriceDates = [];
-                            this.uiAlertsService.clearAlerts();
+                            that.uiAlertsService.clearAlerts();
                             if (rsAwards.isPlansWithoutFmvRecords) {
-                                this.uiAlertsService.createErrorAlert(rsAwards.plansWithoutFmvRecordsMessage);
+                                that.uiAlertsService.createErrorAlert(rsAwards.plansWithoutFmvRecordsMessage);
                             } else {
-                                this.uiAlertsService.clearAlerts();
-                                this.grantService.processAward = rsAwards;
-                                this.showRecords = rsAwards.awards.length > 0;
-                                this.noRecordsFound = !this.showRecords;
-                                this.isFilterDisabled = this.showRecords;
+                                that.uiAlertsService.clearAlerts();
+                                that.grantService.processAward = rsAwards;
+                                that.showRecords = rsAwards.awards.length > 0;
+                                that.noRecordsFound = !that.showRecords;
+                                that.isFilterDisabled = that.showRecords;
 
-                                if (this.grantService.processAward.isWithoutMarketPrice) {
-                                    if (['nv', 'dv', 'crsuPayout'].indexOf(this.selectedEventType) >= 0) {
-                                        var col = _.findWhere<any, any>(this.gridOptions.columnDefs, { 'field': 'vestDate' });
+                                if (that.grantService.processAward.isWithoutMarketPrice) {
+                                    if (['nv', 'dv', 'crsuPayout'].indexOf(that.selectedEventType) >= 0) {
+                                        var col = _.findWhere<any, any>(that.gridOptions.columnDefs, { 'field': 'vestDate' });
                                         if (col && col.filters) {
-                                            if (col.filters.length === 2 && this.grantService.processAward.isWithoutMarketPrice) {
-                                                var array = _.reject(this.grantService.processAward.marketPriceZeros,
+                                            if (col.filters.length === 2 && that.grantService.processAward.isWithoutMarketPrice) {
+                                                var array = _.reject(that.grantService.processAward.marketPriceZeros,
                                                     function(item) {
-                                                        return this.filterMarketPriceDates(item, col.filters[0].term, col.filters[1].term);
+                                                        return that.filterMarketPriceDates(item, col.filters[0].term, col.filters[1].term);
                                                     });
 
                                                 if (array.length > 0) {
-                                                    marketPriceDates = this.getDatesFromArrary(array);
+                                                    marketPriceDates = that.getDatesFromArray(array);
                                                 }
                                             }
                                         } else {
-                                            marketPriceDates = this.getDatesFromArrary(this.grantService.processAward.marketPriceZeros);
+                                            marketPriceDates = that.getDatesFromArray(that.grantService.processAward.marketPriceZeros);
                                         }
                                     } else {
-                                        marketPriceDates = this.getDatesFromArrary(this.grantService.processAward.marketPriceZeros);
+                                        marketPriceDates = that.getDatesFromArray(that.grantService.processAward.marketPriceZeros);
                                     }
 
-                                    if (this.grantService.processAward.isWithoutMarketPrice && marketPriceDates.length === 0) {
-                                        marketPriceDates = this.getDatesFromArrary(this.grantService.processAward.marketPriceZeros);
+                                    if (that.grantService.processAward.isWithoutMarketPrice && marketPriceDates.length === 0) {
+                                        marketPriceDates = that.getDatesFromArray(that.grantService.processAward.marketPriceZeros);
                                     }
                                 }
 
@@ -290,70 +296,71 @@
                                 // remove duplicates
                                 marketPriceDates.forEach(function (date) {
                                     if (date && dateLookup[date.formatMMDDYYYY()]) {
-                                        this.marketPriceDates.push(date);
+                                        that.marketPriceDates.push(date);
                                     }
                                 });
 
                                 // remove checkbox
-                                this.grantService.processAward.awards.forEach(function (award) {
+                                that.grantService.processAward.awards.forEach(function (award) {
                                     award.isCheckboxRemoved = dateLookup[award.marketPriceDate];
                                 });
 
-                                this.gridOptions.data = this.grantService.processAward.awards;
+                                that.gridOptions.data = that.grantService.processAward.awards;
                             }
                         });
                         getPromise.catch(function (error) {
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.createErrorAlert(error);
+                            that.uiAlertsService.clearAlerts();
+                            that.uiAlertsService.createErrorAlert(error);
                         });
                         getPromise.finally(function () {
-                            this.grantService.isInitialized.intialized = true;
+                            that.grantService.isInitialized.intialized = true;
                         });
                     } else if (['1', '2', '3'].indexOf(this.selectedEventType) > -1) {
+                        let that = this;
                         this.processEventsFilters.perfGrantNumber = this.processEventsFilters.grantNumber;
+                        this.processEventsFilters.performanceEventType = this.selectedEventType;
                         var processPerfAwardFilters = JSON.stringify(this.processEventsFilters);
                         var getPromise = this.grantService.getRecordsForPerfPiuEvents(processPerfAwardFilters);
                         getPromise.then(function (result) {
 
-                            this.grantService.processPerformanceAward = result;
+                            that.grantService.processAward = result;
             
-                            this.totalRecords = result.awards.length;
-                            this.noRecordsFound = result.awards.length === 0;
+                            that.totalRecords = result.awards.length;
+                            that.noRecordsFound = result.awards.length === 0;
             
-                            var modifiedRecords = this.constructErrorMessages(result.awards);
+                            var modifiedRecords = that.constructErrorMessages(result.awards);
             
-                            if (this.grantService.selectedEventType === 1) {
+                            if (that.grantService.selectedEventType === 1) {
                                 //banking
-                                this.bankingGridOptions.data = modifiedRecords;
+                                that.gridOptions.data = modifiedRecords;
                             }
-                            else if (this.grantService.selectedEventType === 2) {
+                            else if (that.grantService.selectedEventType === 2) {
                                 //NQ
-            
-                                this.NQVestingGridOptions.data = modifiedRecords;
+                                that.gridOptions.data = modifiedRecords;
             
                             } else {
                                 // the others
-                                this.eventGridOptions.data = modifiedRecords;
+                                that.gridOptions.data = modifiedRecords;
                             }
             
-                            if (this.grantService.processPerformanceAward.awardsOutsideRangeFlag) {
-                                this.awardsOutsideRange = result.awardsOutsideRange;
+                            if (that.grantService.processAward.awardsOutsideRangeFlag) {
+                                that.awardsOutsideRange = result.awardsOutsideRange;
                             }
             
-                            this.uiAlertsService.clearAlerts();
+                            that.uiAlertsService.clearAlerts();
                         });
                         getPromise.catch(function (error) {
-                            this.uiAlertsService.clearAlerts(alert);
-                            this.uiAlertsService.createErrorAlert(error);
+                            that.uiAlertsService.clearAlerts();
+                            that.uiAlertsService.createErrorAlert(error);
                         });
                         getPromise.finally(function () {
-                            this.grantService.isInitialized.intialized = true;
+                            that.grantService.isInitialized.intialized = true;
                         });
                     }
                 }
             }
 
-            constructErrorMessage = (records: any) : number => {
+            constructErrorMessages = (records: any) : any[] => {
                 var modifiedRecords = angular.copy(records);
                 var marketPriceDates = [];
 

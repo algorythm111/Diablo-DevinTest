@@ -59,7 +59,7 @@
             </div>
 
 
-            <div class="row" ng-if="ctrl.selectedEventType >= 0">
+            <div class="row" ng-if="ctrl.selectedEventType">
 
                 <div class="col-sm-12">
                     <div class="col-sm-3">
@@ -72,7 +72,7 @@
                     </div>
 
                     <!-- Banking or multiplier Type -->
-                    <div class="col-sm-3" ng-if="ctrl.selectedEventType > 0">
+                    <div class="col-sm-3" ng-if="ctrl.selectedEventType != '0'">
                         <div class="form form-group">
                             <label class="control-label" for="performanceModel" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE MODEL</label>
                             <select class="form-control input-sm" ng-model="ctrl.processEventsFilters.performanceModel" id="performanceModel" name="performanceModel" ng-required="ctrl.selectedEventType >= 1" element-modifier="inputValModifier"
@@ -82,24 +82,24 @@
                     </div>
 
                     <!-- Performance Factor (Percent) -->
-                    <div class="col-sm-3 grants-process-perf-perfFactor" ng-if="ctrl.selectedEventType > 0">
+                    <div class="col-sm-3 grants-process-perf-perfFactor" ng-if="ctrl.selectedEventType != '0'">
                         <div class="form form-group">
                             <label class="control-label" for="performanceFactor" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE FACTOR (PERCENT)</label>
                             <input type="number" class="form-control input-sm" id="performanceFactor" name="performanceFactor"
-                                   ng-required="([1, 2, 3].indexOf(ctrl.selectedEventType) > -1)"
-                                   element-modifier="inputValModifier" ng-model="ctrl.processEventsFilter.performanceFactor"
+                                   ng-required="(['1', '2', '3'].indexOf(ctrl.selectedEventType) > -1)"
+                                   element-modifier="inputValModifier" ng-model="ctrl.processEventsFilters.performanceFactor"
                                    ng-disabled="ctrl.isPerformanceFactorDisabled" ng-keyup="ctrl.resettingLabel()" />
                         </div>
                     </div>
                 </div>
                 
-                <div class="col-sm-12" ng-if="ctrl.selectedEventType === 1">
+                <div class="col-sm-12" ng-if="ctrl.selectedEventType === '1'">
                     <!-- Perf Date Range -->
                     <div class="col-sm-6">
                         <div class="form form-group">
                             <label class="control-label">CYCLE DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="grantDateStart" from-name="grantDateStart" to-id="grantDateEnd" to-name="grantDateEnd"
-                                        from-date="ctrl.processEventsFilters.grantDateStart" to-date="ctrl.processEventsFilters.grantDateEnd" is-disabled="ctrl.isFilterDisabled"></date-range>
+                                        from-date="ctrl.processEventsFilters.vestDateStart" to-date="ctrl.processEventsFilters.vestDateEnd" is-disabled="ctrl.isFilterDisabled"></date-range>
                         </div>
                     </div>
                 </div>
@@ -107,7 +107,7 @@
                 <div class="col-sm-12">
 
                     <!-- Vest Date Range -->
-                    <div class="col-sm-6" ng-if="ctrl.selectedEventType !== 1">
+                    <div class="col-sm-6" ng-if="ctrl.selectedEventType !== '1'">
                         <div class="form form-group">
                             <label class="control-label">VEST DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="vestDateStart" from-name="vestDateStart" to-id="vestDateEnd" to-name="vestDateEnd"
@@ -116,7 +116,7 @@
                     </div>
 
                     <!-- Award Date Range -->
-                    <div class="col-sm-6" ng-if="ctrl.selectedEventType === 0">
+                    <div class="col-sm-6" ng-if="ctrl.selectedEventType === '0'">
                         <div class="form form-group">
                             <label class="control-label">GRANT DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="grantDateStart" from-name="grantDateStart" to-id="grantDateEnd" to-name="grantDateEnd"
@@ -134,7 +134,6 @@
                 </div>
             </div>
 
-            <!--<div ng-if="ctrl.showRecords && !ctrl.noRecordsFound"> -->
             <div ng-if="ctrl.showRecords && !ctrl.noRecordsFound">
                 <hr class="grant-divider" />
                 <div class="row">
