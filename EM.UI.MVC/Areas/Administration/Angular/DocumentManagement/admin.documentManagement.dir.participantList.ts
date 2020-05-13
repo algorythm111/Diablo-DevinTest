@@ -13,7 +13,9 @@
                     "$state",
                     "docMgmtSvc",
                     "uiGridConstants",
-                    ($scope, $state, docMgmtSvc, uiGridConstants) => new ParticipantSelectorListDirective($scope, $state, docMgmtSvc, uiGridConstants)]
+                    "$q",
+                    "gatewaySvc",
+                    ($scope, $state, docMgmtSvc, uiGridConstants, $q, gatewaySvc) => new ParticipantSelectorListDirective($scope, $state, docMgmtSvc, uiGridConstants, $q, gatewaySvc)]
             };
             return ddo;
         }]);
@@ -26,7 +28,9 @@
             dataTransformer: any;
             addSelectedEquityholders: () => void,
             onAddSelected: () => void,
-            selectedRows: [];
+            selectedRows: [],
+            mashValues: (pptOption) => void,
+            serverFilters: any
         }
 
         class ParticipantSelectorListDirective implements ng.IController {
@@ -34,7 +38,9 @@
             constructor(private $scope: IParticipantSelectorListDirectiveScope,
                 $state: any,
                 private docMgmtSvc: IDocumentManagementService,
-                private uiGridConstants: any) {
+                private uiGridConstants: any,
+                private $q: ng.IQService,
+                private gatewaySvc: any) {
 
                 this.$scope.participantColumnDefs = [
                     { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, sort: { direction: uiGridConstants.ASC } },
@@ -82,9 +88,44 @@
                     { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
                 ];
 
+
+                var defer = $q.defer();
+                var pptOptionsPromise = this.docMgmtSvc.getPptOptions();
+                pptOptionsPromise.then((result) => {
+                    var filterOptionsObj = [];
+                    filterOptionsObj.push({ id: 'equityHolderInfo.securityHolderCategory', value: $scope.mashValues(result.securityHolderCategories) });
+                    filterOptionsObj.push({ id: 'equityHolderInfo.compensationSource', value: $scope.mashValues(result.compensationSources) });
+                    filterOptionsObj.push({ id: 'equityHolderInfo.exerciseTaxTreatment', value: $scope.mashValues(result.exerciseTaxTreatments) });
+                    filterOptionsObj.push({ id: 'equityHolderInfo.expatriateTaxStatus', value: $scope.mashValues(result.expatriateTaxStatuses) });
+                    filterOptionsObj.push({ id: 'equityHolderInfo.homeCountry', value: $scope.mashValues(result.homeCountries) });
+                    filterOptionsObj.push({ id: 'equityHolderInfo.hostCountry', value: $scope.mashValues(result.hostCountries) });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.relationship', value: ['Employee', 'Non-Employee'] });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.status', value: ['Active', 'Terminated'] });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.title', value: $scope.mashValues(result.titles) });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.department', value: $scope.mashValues(result.departments) });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.branch', value: $scope.mashValues(result.branches) });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.section', value: $scope.mashValues(result.sections) });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.subsidiary', value: $scope.mashValues(result.subsidiaries) });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.taxEntityCode', value: $scope.mashValues(result.taxEntities) });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.experienceGroup', value: $scope.mashValues(result.experienceGroups) });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.terminationType', value: $scope.mashValues(result.terminationTypes) });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isBlackoutInsider', value: ['Yes', 'No'] });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isSection16Insider', value: ['Yes', 'No'] });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isOfficer', value: ['Yes', 'No'] });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isNamedExecutive', value: ['Yes', 'No'] });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isOver10PercentOwner', value: ['Yes', 'No'] });
+                    filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isDirector', value: ['Yes', 'No'] });
+                    filterOptionsObj.push({ id: 'equityHolderInfo.citizenship', value: $scope.mashValues(result.citizenship) });
+
+                    defer.resolve(filterOptionsObj);
+                });
+                $scope.serverFilters = defer.promise;
+
+
                 this.$scope.getParticipantsDataPager = this.getParticipantsDataPager.bind(this);
                 this.$scope.dataTransformer = this.dataTransformer.bind(this);
                 this.$scope.addSelectedEquityholders = this.addSelectedEquityholders.bind(this);
+                this.$scope.mashValues = this.mashValues.bind(this);
 
                 this.$scope.participantDataPager = this.$scope.getParticipantsDataPager();
 
@@ -97,6 +138,15 @@
                     }
                 ];
             }
+
+            private mashValues(pptOption) {
+                var retItems = [];
+                var items = this.gatewaySvc.propToArray(pptOption);
+            items.forEach((item) => {
+                retItems.push(item.value);
+            });
+            return retItems;
+        }
 
             private getParticipantsDataPager() {
                 return (pageSize, pageNum, theDate, filters) => {
@@ -117,7 +167,7 @@
             // transforms the list page data after it has been received by the list page directive
             private dataTransformer(origData) {
                 var newData = [];
-                origData.forEach(function (item) {
+                origData.forEach((item) => {
                     // modify data here
                     newData.push(item);
                 });

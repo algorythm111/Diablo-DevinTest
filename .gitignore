@@ -184,6 +184,9 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/settings.company.dtos.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyContactGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyContactService.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/*.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.contactList.js
 
 # Document Management stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/*admin.documentManagement*.js
+/EM.UI.MVC/Scripts/Angular/modules/util/utils.interfaces.js
