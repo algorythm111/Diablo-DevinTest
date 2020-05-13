@@ -280,12 +280,12 @@
             var deleteOptionResource = gatewaySvc.createResourceWithParams('/em/api/award/pi/:id', { id: grantId });
             return deleteOptionResource.delete().$promise;
         }
-        
+
         vm.deletePpiuAward = function (grantId) {
             var deleteOptionResource = gatewaySvc.createResourceWithParams('/em/api/award/perfpi/:id', { id: grantId });
             return deleteOptionResource.delete().$promise;
         }
-        
+
         // update grants
         // performance option
         vm.updatePNQ = function (grantId, pnqObj) {
@@ -324,7 +324,7 @@
             var updatePromise = updateResource.update(piuObj).$promise;
             return updatePromise;
         }
-        
+
         // performance awards
         vm.updateCPSUB = function (grantId, cpsubObj) {
             var updateResource = gatewaySvc.createResourceWithParams('/em/api/award/perfrs/cpsub/:id', { id: grantId });
@@ -439,7 +439,7 @@
         vm.cancelRestrictedAwards = function (grantId, sharesToCancel, cancellationDate) {
             var cancelRestrictedAwardPromise = gatewaySvc
                 .createResourceWithParams('/em/api/award/rs/:id/cancel/:sharesToCancel',
-                { id: grantId, sharesToCancel: sharesToCancel });
+                    { id: grantId, sharesToCancel: sharesToCancel });
             return cancelRestrictedAwardPromise.update(cancellationDate).$promise;
         }
 
@@ -519,6 +519,39 @@
         vm.processPerfEvents = function (processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor) {
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/perfevents/awards/process',
                     { performanceEventType: performanceEventType, performanceAwardType: performanceAwardType, performanceFactor: performanceFactor });
+            var savePromise = apiResource.set(processPerformanceAward).$promise;
+            return savePromise;
+        }
+
+        // view/process event for piu
+        vm.getEventTypesForPiu = function () {
+            var apiResource = gatewaySvc.createResource('/em/api/transaction/pievents/options');
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        }
+
+        vm.getRecordsForPerfPiuEvents = function (processPerfAwardFilters) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piperfevents/awards', { processPerfAwardFilters: processPerfAwardFilters });
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        }
+
+        vm.processPerfPiuEvents = function (processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/piperfevents/awards/process',
+                { performanceEventType: performanceEventType, performanceAwardType: performanceAwardType, performanceFactor: performanceFactor });
+            var savePromise = apiResource.set(processPerformanceAward).$promise;
+            return savePromise;
+        }
+
+        vm.getRecordsForPiuEvents = function (processPerfAwardFilters) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pievents/awards', { processPerfAwardFilters: processPerfAwardFilters });
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        }
+
+        vm.processPiuEvents = function (processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pievents/awards/process',
+                { performanceEventType: performanceEventType, performanceAwardType: performanceAwardType, performanceFactor: performanceFactor });
             var savePromise = apiResource.set(processPerformanceAward).$promise;
             return savePromise;
         }

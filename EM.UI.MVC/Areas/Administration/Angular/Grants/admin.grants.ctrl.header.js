@@ -297,16 +297,25 @@
                 action: me.newRSEvent,
                 disabled: true,
                 safeForReadOnly: false,
-                hide: me.readonlyMenu
+                hide: me.readonlyMenu,
+                disabled: ["PIU"]
+                    .indexOf(me.grantType) ===
+                    -1,
             },
             {
                 displayName: "New Performance Event",
                 action: me.newPerformanceEvent,
-                disabled: ["PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "CPSU", "CPSUM", "CPSUB"]
+                disabled: ["PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "CPSU", "CPSUM", "CPSUB", "PIU"]
                     .indexOf(me.grantType) ===
                     -1,
                 safeForReadOnly: false,
                 hide: me.readonlyMenu
+            },
+            {
+                displayName: "New PIU Event",
+                action: me.newPiuEvent,
+                safeForReadOnly: false,
+                hide: me.readonlyMenu || me.grantService.showPIU
             },
             {
                 displayName: "View Participant Record",
@@ -715,7 +724,14 @@
                         action: me.exit
                     });
 
-                }
+                } else if (stateName === 'ProfitInterest') {
+                    me.title = "Process PIU Events";
+                    me.grantService.initPiuEvents();
+
+                    for (var j = me.actionList.length - 1; j >= 0; j--) {
+                        me.actionList.splice(j, 1);
+                    }
+                } 
             });
         }
 
