@@ -13,6 +13,8 @@
             grantNumber: number,
             vestDateStart: Date,
             vestDateEnd: Date,
+            vestBeginDate: Date,
+            vestEndDate: Date,
             grantDateStart: Date,
             grantDateEnd: Date,
             deferredReleaseDateStart: Date,
@@ -66,6 +68,8 @@
                     grantNumber: null,
                     vestDateStart: this.beginDate,
                     vestDateEnd: this.todayDate,
+                    vestBeginDate: this.beginDate,
+                    vestEndDate: this.todayDate,
                     grantDateStart: null,
                     grantDateEnd: null,
                     deferredReleaseDateStart: null,
@@ -317,6 +321,8 @@
                         });
                     } else if (['1', '2', '3'].indexOf(this.selectedEventType) > -1) {
                         let that = this;
+                        this.processEventsFilters.vestBeginDate = this.processEventsFilters.vestDateStart;
+                        this.processEventsFilters.vestEndDate = this.processEventsFilters.vestDateEnd;
                         this.processEventsFilters.perfGrantNumber = this.processEventsFilters.grantNumber;
                         this.processEventsFilters.performanceEventType = this.selectedEventType;
                         var processPerfAwardFilters = JSON.stringify(this.processEventsFilters);

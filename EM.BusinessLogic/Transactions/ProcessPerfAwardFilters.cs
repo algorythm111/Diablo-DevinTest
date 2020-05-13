@@ -43,10 +43,10 @@ namespace EM.BusinessLogic.Transactions
                     awardFilters.PerformanceEventType = Enums.PerformanceEventType.PerformanceBanking;
                     break;
                 case PiuEventType.PIUCashDistribution:
-                    awardFilters.PerformanceEventType = Enums.PerformanceEventType.VestWithRelease;
+                    awardFilters.PerformanceEventType = Enums.PerformanceEventType.CpsuPayoutWithRelease;
                     break;
                 case PiuEventType.PIUStockDistribution:
-                    awardFilters.PerformanceEventType = Enums.PerformanceEventType.CpsuPayoutWithRelease;
+                    awardFilters.PerformanceEventType = Enums.PerformanceEventType.VestWithRelease;
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
