@@ -231,7 +231,7 @@
                 if (activeForm.$invalid) {
                     alert = {
                         type: 'danger',
-                        message: 'There are missing fields required for view precess. See the fields indicated below....'
+                        message: 'There are missing fields required to View Records. See the fields indicated below....'
                     }
                     this.uiAlertsService.addNewAlert(alert);
                     this.validationService.setFormDirty(activeForm);
@@ -390,7 +390,7 @@
 
                 if (this.bankingNotFullyProcessedErrorList.length > 0) {
                     this.bankingNotFullyProcessedError =
-                        "Below grants cannot be processed: Please process all its banking events first.";
+                        "The selected grants cannot be processed: Please process all banking events.";
                 }
 
                 return modifiedRecords;

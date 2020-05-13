@@ -312,7 +312,7 @@
                 hide: me.readonlyMenu
             },
             {
-                displayName: "New Piu Event",
+                displayName: "New PIU Event",
                 action: me.newPiuEvent,
                 safeForReadOnly: false,
                 hide: me.readonlyMenu || me.grantService.showPIU
@@ -725,7 +725,7 @@
                     });
 
                 } else if (stateName === 'ProfitInterest') {
-                    me.title = "Process Piu Events";
+                    me.title = "Process PIU Events";
                     me.grantService.initPiuEvents();
 
                     for (var j = me.actionList.length - 1; j >= 0; j--) {
