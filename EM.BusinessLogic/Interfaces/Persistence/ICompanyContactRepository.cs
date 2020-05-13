@@ -15,5 +15,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         (int totalCount, List<CompanyContact> pageData) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort);
         void DeleteContact(int companyId, int companyContactId);
         CompanyContact GetContact(int companyId, int id);
+        CompanyContact UpdateContact(int companyID, UpdateContactInfoContact updateCompanyContact);
+        CompanyContact UpdateContact(int companyID, UpdateEquityHolderCompanyContact updateCompanyContact);
     }
 }

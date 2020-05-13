@@ -86,7 +86,14 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<ContactDTO>))]
         public HttpResponseMessage UpdateCompanyContact(ContactDTO contactDTO)
         {
-            ContactDTO updated = _companyContactService.GetContact(SessionVars.CompanyID, (int)contactDTO.Id);
+            List<string> errors = _companyContactService.ValidateContact(SessionVars.CompanyID, contactDTO);
+            if (errors.Any())
+            {
+                var errorResult = new SaveResult();
+                errorResult.Errors.AddRange(errors);
+                return Request.CreateResponse(errorResult);
+            }
+            ContactDTO updated = _companyContactService.UpdateContact(SessionVars.CompanyID, contactDTO);
             return Request.CreateResponseMessage(updated);
         }
 

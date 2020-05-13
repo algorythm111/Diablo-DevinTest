@@ -21,7 +21,8 @@
             isActive: boolean;
             distributionGroups: ILookupValueDto[];
             title: ILookupValueDto;
-            participant: IEquityHolderDto
+            participant: IEquityHolderDto,
+            id: number;
         }
 
         class CompanyContactDetailsController implements ng.IController {
@@ -141,7 +142,7 @@
                     distributionGroupIds: this.vm.contact.distributionGroups.map(dg => dg.id),
                     equityHolderId: this.vm.contact.participant?.id,
                     equityHolderCode: null,
-                    id: null,
+                    id: this.vm.contact.id,
                     jobTitleId: this.vm.contact.title?.id,
                     displayName: null,
                     lastModifiedDate: null
@@ -149,12 +150,13 @@
                 let contactPromise: ng.IPromise<ICompanyContactDto> | ng.IHttpPromise<ICompanyContactDto>;
                 if (this.vm.isNewContact) {
                     contactPromise = this.contactService.createContact(contactDto);
-                    contactPromise.then(() => {
+                    contactPromise.then(c => {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.addNewAlert({
                             type: "success",
                             message: "Created Contact"
                         });
+                        this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + c.data.id;
                     }).catch(() => {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.addNewAlert({
@@ -164,17 +166,18 @@
                     });
                 } else {
                     contactPromise = this.contactService.updateContact(contactDto);
-                    contactPromise.then(() => {
+                    contactPromise.then(c => {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.addNewAlert({
                             type: "success",
-                            message: "Created Contact"
+                            message: "Updated Contact"
                         });
+                        this.setContact(c.data, this.vm.titles, this.vm.distributionGroups);
                     }).catch(() => {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.addNewAlert({
                             type: "danger",
-                            message: "Failed to create contact"
+                            message: "Failed to update contact"
                         });
                     });
                 }
@@ -236,41 +239,15 @@
                     isActive: false,
                     distributionGroups: [],
                     title: null,
-                    participant: null
+                    participant: null,
+                    id: null
                 }
             }
 
             private loadContact(id: number, jobTitlePromise: ng.IPromise<ILookupValueDto[]>, distGroupPromise: ng.IPromise<ILookupValueDto[]>): ng.IPromise<void> {
                 return this.$q.all([jobTitlePromise, distGroupPromise])
                     .then(p => this.contactService.getContact(id)
-                        .then(c => {
-                            let eqPromise: ng.IPromise<IEquityHolderDto>;
-                            if (c.data.equityHolderId > 0) {
-                                eqPromise = this.contactService.getEquityHolder(c.data.equityHolderId);
-                            }
-                            else {
-                                var defer = this.$q.defer<IEquityHolderDto>();
-                                defer.resolve(null);
-                                eqPromise = defer.promise;
-                            }
-
-                            return eqPromise.then(eqh => {
-                                this.vm.title = c.data.lastName + ", " + c.data.firstName
-                                this.vm.contact = {
-                                    company: c.data.companyName,
-                                    distributionGroups: c.data.distributionGroupIds.map(i => p[1].find(dg => dg.id === i)),
-                                    email: c.data.email,
-                                    firstName: c.data.firstName,
-                                    isActive: c.data.active,
-                                    lastName: c.data.lastName,
-                                    participant: eqh,
-                                    phone: c.data.phone,
-                                    title: p[0].find(t => t.id === c.data.jobTitleId)
-                                }
-                            });
-
-                        })
-                    )
+                        .then(c => this.setContact(c.data, p[0], p[1])))
                     .catch(() => {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.addNewAlert({
@@ -280,6 +257,34 @@
 
                     });
             };
+
+            private setContact(c: ICompanyContactDto, jobTitles: ILookupValueDto[], distributionGroups: ILookupValueDto[]): ng.IPromise<void> {
+                let eqPromise: ng.IPromise<IEquityHolderDto>;
+                if (c.equityHolderId > 0) {
+                    eqPromise = this.contactService.getEquityHolder(c.equityHolderId);
+                }
+                else {
+                    var defer = this.$q.defer<IEquityHolderDto>();
+                    defer.resolve(null);
+                    eqPromise = defer.promise;
+                }
+
+                return eqPromise.then(eqh => {
+                    this.vm.title = c.lastName + ", " + c.firstName
+                    this.vm.contact = {
+                        company: c.companyName,
+                        distributionGroups: c.distributionGroupIds.map(i => distributionGroups.find(dg => dg.id === i)),
+                        email: c.email,
+                        firstName: c.firstName,
+                        isActive: c.active,
+                        lastName: c.lastName,
+                        participant: eqh,
+                        phone: c.phone,
+                        title: jobTitles.find(t => t.id === c.jobTitleId),
+                        id: c.id
+                    }
+                });
+            }
         }
     })();
 }

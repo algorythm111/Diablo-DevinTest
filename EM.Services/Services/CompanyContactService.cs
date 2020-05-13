@@ -61,7 +61,7 @@ namespace EM.Services.Services
                     FirstName = contactDTO.FirstName,
                     JobTitleId = contactDTO.JobTitleId,
                     LastName = contactDTO.LastName,
-                    Phone = contactDTO.Phone
+                    Phone = contactDTO.Phone,
                 });
             }
 
@@ -85,6 +85,42 @@ namespace EM.Services.Services
             (int totalData, List<CompanyContact> pageData) = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sort);
             LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyID);
             return (pageData.Select(c => this.CreateContactDTO(c, companyTitles)).ToList(), totalData);
+        }
+
+        public ContactDTO UpdateContact(int companyID, ContactDTO contactDTO)
+        {
+            CompanyContact contact = _companyContactRepository.GetContact(companyID, (int)contactDTO.Id);
+            if (contact == null)
+            {
+                return null;
+            }
+
+            if (contact.EquityHolderId.HasValue)
+            {
+                contact = _companyContactRepository.UpdateContact(companyID, new UpdateEquityHolderCompanyContact()
+                {
+                    DistributionGroupIds = contactDTO.DistributionGroupIds,
+                    IsActive = contactDTO.Active,
+                    Id = (int)contactDTO.Id
+                });
+            }
+            else if (contact.ContactInfoId.HasValue)
+            {
+                contact = _companyContactRepository.UpdateContact(companyID, new UpdateContactInfoContact()
+                {
+                    CompanyName = contactDTO.CompanyName,
+                    DistributionGroupIds = contactDTO.DistributionGroupIds,
+                    Email = contactDTO.Email,
+                    IsActive = contactDTO.Active,
+                    FirstName = contactDTO.FirstName,
+                    JobTitleId = contactDTO.JobTitleId,
+                    LastName = contactDTO.LastName,
+                    Phone = contactDTO.Phone,
+                    Id = (int)contactDTO.Id
+                });
+            }
+
+            return this.CreateContactDTO(companyID, contact);
         }
 
         public List<string> ValidateContact(int companyId, ContactDTO contactDTO)

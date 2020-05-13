@@ -14,5 +14,6 @@ namespace EM.Services.Services.Interfaces
         (List<ContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort);
         void DeleteContact(int companyId, int companyContactId);
         ContactDTO GetContact(int id, int id1);
+        ContactDTO UpdateContact(int companyID, ContactDTO contactDTO);
     }
 }

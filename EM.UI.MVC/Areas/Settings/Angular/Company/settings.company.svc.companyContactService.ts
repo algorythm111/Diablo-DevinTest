@@ -7,7 +7,7 @@
         getEquityHolders: (filters: string) => ng.IPromise<IEquityHolderDto[]>;
         getEquityHolder: (id: number) => ng.IPromise<IEquityHolderDto>;
         getCompany: (id: number) => ng.IPromise<ICompanyDto>;
-        createContact: (contact: ICompanyContactDto) => ng.IPromise<ICompanyContactDto>;
+        createContact: (contact: ICompanyContactDto) => ng.IHttpPromise<ICompanyContactDto>;
         deleteContact: (id: number) => ng.IHttpPromise<void>;
         getContact: (id: number) => ng.IHttpPromise<ICompanyContactDto>;
     }

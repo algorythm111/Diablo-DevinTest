@@ -253,6 +253,9 @@
     <Compile Include="CompanyContacts\CreateCompanyContact.cs" />
     <Compile Include="CompanyContacts\CreateContactInfoContact.cs" />
     <Compile Include="CompanyContacts\CreateEquityHolderCompanyContact.cs" />
+    <Compile Include="CompanyContacts\UpdateEquityHolderCompanyContact.cs" />
+    <Compile Include="CompanyContacts\UpdateContactInfoContact.cs" />
+    <Compile Include="CompanyContacts\UpdateCompanyContact.cs" />
     <Compile Include="Connectors\Connector.cs" />
     <Compile Include="Connectors\ConnectorCompanyFile.cs" />
     <Compile Include="Connectors\ConnectorCompanyProfile.cs" />
