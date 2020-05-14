@@ -21,8 +21,8 @@
             mergeTypesMessage: string,
             showAcceptedTypesMessage: boolean,
             showMergeTypesMessage: boolean,
-            clickAddDocumentsMessage: string,
-            clickAddSignersMessage: string,
+            clickAddDocLinksMessage: string,
+            documentLinkingCardTitle: string,
             package: IPackage,
             documentsSection: any,
             signatureWorkflowSection: any,
@@ -35,7 +35,7 @@
             documentsSortableOptions: any,
             dropindex: number,
             signersSortableOptions: any,
-            onPackageTypeChanged: (packageTypeEnum: string) => void,
+            onPackageTypeChanged: (packageTypeEnum: string, packageTypeEnumOld: string) => void,
             evaluateSigningOrder: (setSigningOrder: boolean) => void,
             assignNewSignerSigningOrder: () => void,
             autoAssignSigningOrder: () => void,
@@ -113,8 +113,8 @@
                 this.$scope.mergeTypesMessage = "doc, docx, html, htm only are merge types.";
                 this.$scope.showAcceptedTypesMessage = false;
                 this.$scope.showMergeTypesMessage = false;
-                this.$scope.clickAddDocumentsMessage = "Click 'Add Document' to add a new document template";
-                this.$scope.clickAddSignersMessage = "Click 'Add Signer' to add a signer to the workflow";
+                this.$scope.clickAddDocLinksMessage = "Click 'Add' to link a grant for acceptance.";
+                this.$scope.documentLinkingCardTitle = "GRANTS";
                 this.$scope.dropindex = 0;
 
                 this.$scope.package = this.$scope.returnPristinePackage();
@@ -221,34 +221,54 @@
                 });
             }
 
-            private onPackageTypeChanged(packageTypeEnum) {
-                this.$confirm({ text: 'Changing the Package Type will clear all data.  Continue?' }, { size: 'sm' }).then(() => {
+            private onPackageTypeChanged(packageTypeEnum, packageTypeEnumOld) {
+                //Better way to do this with $confirm?
+                let changeAccepted = false;
+                var confirmResult = this.$confirm({ text: 'Changing the Package Type will clear all data.  Continue?' }, { size: 'sm' }).then(() => {
                     //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
+                    changeAccepted = true;
                     if (packageTypeEnum == "GrantAcceptancePackage") {
                         this.$scope.package = this.$scope.returnPristinePackage();
                         this.$scope.package.packageTypeEnum = packageTypeEnum;
+
                         this.$scope.newSigner = this.returnPlaceHolderSigner();
                         this.$scope.package.signers.unshift(this.$scope.newSigner);
+
+                        this.$scope.documentLinkingCardTitle = "GRANTS";
                     }
                     else if (packageTypeEnum == "ExerciseAcceptancePackage") {
                         this.$scope.package = this.$scope.returnPristinePackage();
                         this.$scope.package.packageTypeEnum = packageTypeEnum;
+
                         this.$scope.newSigner = this.returnPlaceHolderSigner();
                         this.$scope.newSigner.name = "EXERCISE PARTICIPANT SIGNER";
                         this.$scope.package.signers.unshift(this.$scope.newSigner);
+
+                        this.$scope.documentLinkingCardTitle = "PLANS";
                     }
                     else if (packageTypeEnum == "DocumentSignaturePacakge") {
                         this.$scope.package.signers = [];
                         this.$scope.package.documents = [];
                         this.$scope.package.setSigningOrder = false;
+
+                        this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
                     }
                     else if (packageTypeEnum == "DocumentDistributionPackage") {
                         this.$scope.package.signers = [];
                         this.$scope.package.documents = [];
                         this.$scope.package.setSigningOrder = false;
+
+                        this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
                     }
                 });
-               
+
+                confirmResult.finally(() => {
+                    if (changeAccepted === false) {
+                        this.$scope.package.packageTypeEnum = packageTypeEnumOld;
+                        console.log(packageTypeEnumOld);
+                    }
+                });
+
             }
 
             private addSignerModal() {
@@ -271,6 +291,7 @@
                                     signingOrder: null,
                                     isPlaceHolderSigner: false,
                                     authTypeId: "1",
+                                    //TODO(DocMgmt): remove phone hardcoding. Make api call to get phone number
                                     phone: "4432332111",
                                     email: value.emailAddress,
                                     signerSourceType: result.source,
@@ -361,6 +382,7 @@
             };
 
             private returnPristinePackage() {
+                this.validationService.setFormPristine(this.$scope.newPackageForm);
                 return this.$scope.package = {
                     packageName: "",
                     packageDescription: "",

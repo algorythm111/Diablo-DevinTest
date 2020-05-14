@@ -19,9 +19,9 @@
                         <div class="form form-group">
                             <label class="control-label" for="packageType">Package Type</label>
                             <select name="packageType" id="packageTypes" class="input-sm form-control"
-                                    ng-model="package.packageTypeEnum"
+                                    <!--ng-model="package.packageTypeEnum"-->
                                     ng-options="package.enum as package.type for package in packageTypes"
-                                    ng-change="onPackageTypeChanged(package.packageTypeEnum)"
+                                    ng-change="onPackageTypeChanged(package.packageTypeEnum, '{{package.packageTypeEnum}}')"
                                     required></select>
                         </div>
                     </div>
@@ -59,7 +59,7 @@
                                         <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
                                         {{mergeTypesMessage}}
                                     </div>
-                                    <div ng-if="package.documents.length === 0" class="text-centerblock documentManagement-addMessage">{{clickAddDocumentsMessage }}</div>
+                                    <div ng-if="package.documents.length === 0" class="text-centerblock documentManagement-addMessage">Click 'Add Document' to add a new document template</div>
                                     <ul ui-sortable="documentsSortableOptions" ng-model="package.documents" class="list-group list-group-flush">
                                         <li ng-repeat="document in package.documents track by $index" class="list-group-item">
                                             <div class="row">
@@ -110,7 +110,7 @@
                                         </span>
                                     </uib-accordion-heading>
                                     <div class="card-body">
-                                        <div ng-if="package.signers.length === 0" class="text-centerblock documentManagement-addMessage">{{clickAddSignersMessage }}</div>
+                                        <div ng-if="package.signers.length === 0" class="text-centerblock documentManagement-addMessage">Click 'Add Signer' to add a signer to the workflow</div>
                                         <ul ui-sortable="signersSortableOptions" ng-model="package.signers" class="list-group list-group-flush">
                                             <li ng-repeat="signer in package.signers track by $index" class="list-group-item">
                                                 <div class="row">
@@ -186,7 +186,7 @@
                             <uib-accordion>
                                 <uib-accordion-group class="card card-default card-section" is-open="documentLinkingSection.open">
                                     <uib-accordion-heading>
-                                        <span class="card-heading no-border">DOCUMENT LINKING</span>
+                                        <span class="card-heading no-border">{{documentLinkingCardTitle}}</span>
                                         <span class="pull-right">
                                             <span ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="documentLinkingSection.open">
                                                 <button class="btn btn-default" name="documentLinkModal" id="documentLinkModal" ng-click="documentLinkModal();">Add</button>
@@ -195,6 +195,15 @@
                                         </span>
                                     </uib-accordion-heading>
                                     <div class="card-body">
+                                        <div ng-if="package.packageTypeEnum === 'GrantAcceptancePackage'">
+                                            Package documents will be distributed to the associated participant in each grant.
+                                            <hr />
+                                        </div>
+                                        <div ng-if="package.packageTypeEnum === 'ExerciseAcceptancePackage'">
+                                            Package documents will be distributed to each participant associated with the plan.
+                                            <hr />
+                                        </div>
+                                        <div class="text-centerblock documentManagement-addMessage">{{clickAddDocLinksMessage}}</div>
                                     </div>
                                 </uib-accordion-group>
                             </uib-accordion>
