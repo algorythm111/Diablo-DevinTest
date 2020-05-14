@@ -677,6 +677,146 @@
             }
         }
 
+        me.processSelectedEventsForPiu = function () {
+            uiAlertsService.clearAlerts();
+
+            me.grantService.isInitialized.intialized = false;
+
+            var alert = {
+                type: 'info',
+                message: 'Processing selected records....'
+            }
+            uiAlertsService.addNewAlert(alert);
+            var awards = [];
+            $scope.selectedRecords.rows.forEach(function (row) {
+                // Doesn't add duplicate id's because it will cause issues with save process
+                var idFound = false;
+                for (var i = 0; i < awards.length; i++) {
+                    if (awards[i].id === row.id && awards[i].eventDate === row.vestDate) {
+                        idFound = true;
+                        break;
+                    }
+                }
+                if (!idFound) {
+                    var award = { id: row.id, eventDate: row.vestDate };
+                    awards.push(award);
+                }
+            });
+            me.grantService.processAward.awards = awards;
+            var validData = true;
+            me.grantService.processAward.awards.forEach(function (item) {
+                if (me.grantService.processAward.overrideAcctEffectiveDateType === 2) {
+                    if (me.grantService.processAward.overrideAcctEffectiveDate) {
+                        if (me.grantService.processAward.overrideAcctEffectiveDate < new Date(item.vestDate)) {
+                            uiAlertsService.clearAlerts();
+                            var alert = {
+                                type: 'danger',
+                                message: 'Accounting Effective Date should be greater than or equal to Vest Date.'
+                            }
+                            uiAlertsService.addNewAlert(alert);
+                            validData = false;
+                            me.grantService.isInitialized.intialized = true;
+                        }
+                    } else {
+                        uiAlertsService.clearAlerts();
+                        var alert = {
+                            type: 'danger',
+                            message: 'Override Date must be selected.'
+                        }
+                        uiAlertsService.addNewAlert(alert);
+                        validData = false;
+                        me.grantService.isInitialized.intialized = true;
+                    }
+                }
+            });
+            if (validData) {
+                var savePromise;
+                if (me.grantService.selectedEventType !== '0') {
+                    savePromise = me.grantService.processPerfPiuEvents(me.grantService.processAward, me.grantService.selectedEventType, me.grantService.processEventsFilters.selectedModel, me.grantService.processEventsFilters.performanceFactor);
+                } else {
+                    savePromise = me.grantService.processPiuEvents(me.grantService.processAward);
+                }
+                savePromise.then(function (result) {
+                    if (result.successful) {
+                        alert.type = 'success';
+                        alert.message = 'Processed records sucessfully.';
+                        // totango tracking
+                        if (useTotango) {
+                            totango.track("Processing Tax Events - Profits Interest", totangoModules.grant);
+                        }
+                    } else {
+                        alert.type = 'warning';
+                        alert.message = 'Unable to process the selected records.';
+                    }
+
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNewAlert(alert);
+                    $scope.selectedRecords.rows = [];
+
+                    // set up variables for modal
+                    // since the promise result is successful, one of them must be great than 0 and the other two are 0.
+                    var eventsProcessedNum;
+                    var processedType;
+                    var showingExtraInfo = true;
+                    var eventType;
+
+                    if (me.grantService.selectedEventType !== '0') {
+                        eventType = 'PSU';
+                    } else {
+                        eventType = 'RSU';
+                    }
+
+                    if (result.taxEventsProcessed) {
+                        eventsProcessedNum = result.taxEventsProcessed;
+                        processedType = 'Tax';
+                    } else {
+                        eventsProcessedNum = result.bankingEventsProcessed;
+                        processedType = 'Banking';
+                        showingExtraInfo = false;
+                    }
+
+                    // confirmation pop up
+                    $uibModal.open({
+                        templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.rsEventConfirm.html',
+                        controller: 'adminGrantsRSEventConfirmController',
+                        controllerAs: 'ctrl',
+                        backdrop: 'static',
+                        keyboard: false,
+                        size: 'sm',
+                        resolve: {
+                            eventType: function () {
+                                return eventType;
+                            },
+                            processedType: function () {
+                                return processedType;
+                            },
+                            eventsProcessed: function () {
+                                return eventsProcessedNum;
+                            },
+                            rsuDeferralsProcessed: function () {
+                                return result.rsuDeferralsProcessed;
+                            },
+                            securityIssuesProcessed: function () {
+                                return result.securityIssuesProcessed;
+                            },
+                            showingExtraInfo: function () {
+                                return showingExtraInfo;
+                            }
+                        }
+                    });
+                });
+                savePromise.catch(function (err) {
+                    uiAlertsService.clearAlerts(alert);
+                    uiAlertsService.createErrorAlert(err);
+                    me.grantService.isInitialized.intialized = true;
+                });
+
+                savePromise.finally(function () {
+                    me.grantService.isInitialized.intialized = true;
+                });
+            }
+        }
+
         $scope.initForViewProcessEvents = function () {
             $rootScope.$on('$stateChangeStart', function (event, toState, fromState) {
                 var stateName = toState.name;
@@ -731,6 +871,17 @@
                     for (var j = me.actionList.length - 1; j >= 0; j--) {
                         me.actionList.splice(j, 1);
                     }
+
+                    me.actionList.push({
+                        displayName: "PROCESS SELECTED",
+                        action: me.processSelectedEventsForPiu,
+                        disabled: true
+                    });
+
+                    me.actionList.push({
+                        displayName: "EXIT WITHOUT SAVING",
+                        action: me.exit
+                    });
                 } 
             });
         }
