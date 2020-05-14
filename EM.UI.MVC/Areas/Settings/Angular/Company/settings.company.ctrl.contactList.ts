@@ -9,11 +9,11 @@
         class CompanyContactListController implements ng.IController {
             listVm: contacts.ICompanyContactListVM = null;
             vm: {
-                actionList: contacts.IListAction[]
+                actionList: contacts.ICallbackAction[];
+                detailrelativeurl: string;
             };
             actions: {
                 dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort) => ng.IHttpPromise<contacts.ICompanyContactVM>,
-                onClick: (contact: settings.company.dtos.ICompanyContactDto) => void;
                 createContact: () => void;
             };
 
@@ -23,7 +23,6 @@
                 this.actions = {
                     createContact: this.createContact.bind(this),
                     dataPager: this.dataPager.bind(this),
-                    onClick: this.onClick.bind(this)
                 }
 
                 this.vm = {
@@ -33,7 +32,8 @@
                             disabled: false,
                             displayName: "NEW CONTACT"
                         }
-                    ]
+                    ],
+                    detailrelativeurl: "/em/Settings/Company/CompanyContactDetails/"
                 };
 
                 this.listVm = this.contactListControllerService.getViewModel();
@@ -44,12 +44,8 @@
                 return this.contactListControllerService.dataPager(pageSize, pageNum, asOfDat, filters, sort, this.listVm);
             }
 
-            private onClick(contact: settings.company.dtos.ICompanyContactDto) {
-                return this.contactListControllerService.onClick(contact);
-            }
-
             private createContact() {
-                return this.contactListControllerService.createContact();
+                window.location.href = this.vm.detailrelativeurl;
             }
         }
     })()

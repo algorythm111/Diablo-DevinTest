@@ -103,14 +103,6 @@ namespace settings.company.contacts {
                 return promise;
             }
 
-            public onClick(contact: settings.company.dtos.ICompanyContactDto) {
-                alert(contact); // Row in table was clicked
-            }
-
-            public createContact() {
-                window.location.href = '/em/Settings/Company/CompanyContactDetails';
-            }
-
             public mapContactToVM(contact: settings.company.dtos.ICompanyContactDto, distributionGroups: settings.company.dtos.ILookupValueDto[], jobTitles: settings.company.dtos.ILookupValueDto[]): ICompanyContactVM {
                 var vm: ICompanyContactVM = {
                     active: contact.active,

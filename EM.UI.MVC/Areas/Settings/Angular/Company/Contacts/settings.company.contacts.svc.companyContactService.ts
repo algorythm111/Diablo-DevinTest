@@ -10,7 +10,7 @@
                 private $q: ng.IQService,
                 private companyContactGatewaySvc: ICompanyContactGateway) { }
 
-            public updateContact(contactDto: ICompanyContactDto): angular.IHttpPromise<ICompanyContactDto> {
+            public updateContact(contactDto: dtos.ICompanyContactDto): angular.IHttpPromise<dtos.ICompanyContactDto> {
                 return this.companyContactGatewaySvc.updateContact(contactDto);
             }
 

@@ -2,122 +2,148 @@
     (function () {
 
         angular.module("settings.company.contacts")
-            .directive("settingsCompanyContactsDirectivesCreateContact", [
-                () => new createContactDirective()
-            ]);
-
-
-        interface ICompanyContactDetailsControllerScope extends ng.IScope {
-            allowParticipants: boolean;
-            forceActive: boolean;
-            contactFormFn: (form: ng.IFormController) => void;
-            contact: settings.company.dtos.IContact;
-
-            contactDetailForm: ng.IFormController;
-            participantFilterPromise: ng.IPromise<void>;
-            fetchingParticipants: boolean;
-            participants: settings.company.dtos.IEquityHolderDto[];
-            participantFilter: string;
-            isopen: boolean;
-            loading: boolean;
-            actionList: any[];
-            titles: settings.company.dtos.ILookupValueDto[];
-            distributionGroups: settings.company.dtos.ILookupValueDto[];
-            save: () => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
-            exit: () => void;
-            filterParticipants: () => void;
-            selectParticipant: (part: settings.company.dtos.IEquityHolderDto) => void;
-        }
-
-        class createContactDirective implements ng.IDirective {
-            restrict = 'E';
-            templateUrl = "/em/areas/settings/angular/company/contacts/settings.company.contacts.tmpl.createContact.html";
-            scope = {
-                allowParticipant: "=",
-                forceActive: "=",
-                contactFormFn: "=",
-                contact: "="
-            };
-            controller = ["$scope",
-                "settings.company.contacts.contactService",
-                "$q",
-                "$timeout",
-                ($scope, companyContactService, $q, $timeout) =>
-                    new CompanyContactDetailsController($scope, companyContactService, $q, $timeout)
-            ];
-        }
+            .directive("settingsCompanyContactsDirectivesCreateContact", () => {
+                return {
+                    restrict: 'E',
+                    templateUrl: "/em/areas/settings/angular/company/contacts/settings.company.contacts.tmpl.createContact.html",
+                    scope: true,
+                    bindToController: {
+                        allowParticipant: "=?",
+                        forceActive: "=?",
+                        contact: "=",
+                        contactFormCallback: "=",
+                    },
+                    controller: [
+                        "$scope",
+                        "settings.company.contacts.contactService",
+                        "$q",
+                        "$timeout",
+                        ($scope, companyContactService, $q, $timeout) =>
+                            new CompanyContactDetailsController($scope, companyContactService, $q, $timeout)
+                    ],
+                    controllerAs: "contactDetailControl"
+                }
+            });
 
         class CompanyContactDetailsController implements ng.IController {
+            // Directive properties
+            allowParticipant: uic.interfaces.IBindable<boolean>;
+            forceActive: uic.interfaces.IBindable<boolean>;
+            contactFormCallback: (form: ng.IFormController) => void = null;
+            contact: settings.company.dtos.IContact = null;
 
-            constructor(private $scope: ICompanyContactDetailsControllerScope,
+            // Form
+            contactForm: ng.IFormController;
+
+            // View Model
+            vm: {
+                //contactDetailForm: ng.IFormController;
+                allowParticipants: boolean;
+                forceActive: boolean;
+                participantFilterPromise: ng.IPromise<void>;
+                fetchingParticipants: boolean;
+                participants: settings.company.dtos.IEquityHolderDto[];
+                participantFilter: string;
+                isopen: boolean;
+                loading: boolean;
+                actionList: any[];
+                titles: settings.company.dtos.ILookupValueDto[];
+                distributionGroups: settings.company.dtos.ILookupValueDto[];
+            };
+            // Actions
+            actions: {
+                contactFormFn: (form: ng.IFormController) => void;
+                save: () => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
+                exit: () => void;
+                filterParticipants: () => void;
+                selectParticipant: (part: settings.company.dtos.IEquityHolderDto) => void;
+            }
+            $onInit: () => void;
+
+            constructor($scope: ng.IScope,
                 private companyContact: settings.company.contacts.ICompanyContactService,
                 private $q: ng.IQService,
                 private $timeout: ng.ITimeoutService) {
 
-                this.$scope.contact = this.createBlankContact();
-                this.$scope.participants = [];
-                this.$scope.fetchingParticipants = false;
-                this.$scope.participantFilter = null;
-                this.$scope.loading = true;
-                this.$scope.isopen = false;
-                this.$scope.titles = [];
-                this.$scope.distributionGroups = [];
+                this.vm = {
+                    actionList: [],
+                    allowParticipants: false,
+                    forceActive: false,
+                    distributionGroups: [],
+                    fetchingParticipants: false,
+                    isopen: false,
+                    loading: true,
+                    participantFilter: null,
+                    participantFilterPromise: null,
+                    participants: [],
+                    titles: []
+                };
+                this.actions = {
+                    contactFormFn: null,
+                    exit: null,
+                    filterParticipants: this.filterParticipants.bind(this),
+                    save: null,
+                    selectParticipant: this.selectParticipant.bind(this)
+                };
 
                 // Perform Data Fetches
                 let jobTitlePromise = companyContact.getJobTitles()
-                    .then(results => this.$scope.titles = results.data.lookupValues);
+                    .then(results => this.vm.titles = results.data.lookupValues);
                 let distributionGroupsPromise = companyContact.getDistributionGroups()
-                    .then(results => this.$scope.distributionGroups = results.data.lookupValues);
+                    .then(results => this.vm.distributionGroups = results.data.lookupValues);
 
-                $q.all([jobTitlePromise, distributionGroupsPromise])
-                    .finally(() => this.$scope.loading = false);
-
-                this.$scope.filterParticipants = this.filterParticipants.bind(this);
-                this.$scope.selectParticipant = this.selectParticipant.bind(this);
-
-                // 1 millisecond delay as form is not bound until after this is called
-                $timeout(() => this.$scope.contactFormFn(this.$scope.contactDetailForm), 1);
+                this.$onInit = () => {
+                    let listener: () => void;
+                    listener = $scope.$watch(() => this.contactForm, () => {
+                        this.contactFormCallback(this.contactForm);
+                        listener();
+                    });
+                    $q.all([jobTitlePromise, distributionGroupsPromise])
+                        .finally(() => {
+                            this.vm.loading = false;
+                        });
+                };
             }
 
             filterParticipants = (value: string): void => {
-                if (this.$scope.participantFilterPromise) {
-                    this.$timeout.cancel(this.$scope.participantFilterPromise);
+                if (this.vm.participantFilterPromise) {
+                    this.$timeout.cancel(this.vm.participantFilterPromise);
                 }
 
-                this.$scope.participantFilterPromise = this.$timeout(() => {
-                    this.$scope.fetchingParticipants = true;
+                this.vm.participantFilterPromise = this.$timeout(() => {
+                    this.vm.fetchingParticipants = true;
                     this.companyContact.getEquityHolders(value)
                         .then(eqhs => {
-                            this.$scope.participantFilterPromise = null;
-                            this.$scope.participants = eqhs;
+                            this.vm.participantFilterPromise = null;
+                            this.vm.participants = eqhs;
                         })
                         .finally(() => {
-                            this.$scope.fetchingParticipants = false;
+                            this.vm.fetchingParticipants = false;
                         });
                 }, 1000);
             }
 
             selectParticipant = (part: settings.company.dtos.IEquityHolderDto): void => {
-                this.$scope.contact = this.createBlankContact();
-                this.$scope.isopen = false;
-                this.$scope.loading = true;
-                this.$scope.contact.participant = part;
+                this.contact = this.createBlankContact();
+                this.vm.isopen = false;
+                this.vm.loading = true;
+                this.contact.participant = part;
 
                 let company = this.companyContact.getCompany(part.companyId)
-                    .then((results => this.$scope.contact.company = results.companyName));
+                    .then((results => this.contact.company = results.companyName));
                 let equityHolderInfo = this.companyContact.getEquityHolder(part.id)
                     .then(results => {
-                        this.$scope.contact.firstName = results.firstName;
-                        this.$scope.contact.lastName = results.lastName;
-                        this.$scope.contact.email = results.emailAddress;
+                        this.contact.firstName = results.firstName;
+                        this.contact.lastName = results.lastName;
+                        this.contact.email = results.emailAddress;
                         if (results.residentialAddress !== null) {
-                            this.$scope.contact.phone = results.residentialAddress.phone;
+                            this.contact.phone = results.residentialAddress.phone;
                         }
-                        this.$scope.contact.title = this.$scope.titles.find(t => t.value == results.equityHolderCompanyInfo.title);
+                        this.contact.title = this.vm.titles.find(t => t.value == results.equityHolderCompanyInfo.title);
                     });
 
                 this.$q.all([company, equityHolderInfo])
-                    .finally(() => this.$scope.loading = false);
+                    .finally(() => this.vm.loading = false);
             }
 
             createBlankContact = (): settings.company.dtos.IContact => {
@@ -127,11 +153,11 @@
                     company: null,
                     email: null,
                     phone: null,
-                    isActive: this.$scope.forceActive,
+                    isActive: this.forceActive.value,
                     distributionGroups: [],
                     title: null,
                     participant: null
-                }
+                };
             }
         }
     })();

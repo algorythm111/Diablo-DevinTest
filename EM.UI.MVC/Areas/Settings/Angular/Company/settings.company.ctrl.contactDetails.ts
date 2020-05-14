@@ -1,59 +1,30 @@
 ﻿namespace settings.company {
     (function () {
         angular.module("settings.company").controller("settingsCompanyContactDetailController", [
-            "$scope",
             "$window",
             "$localStorage",
-            "settings.company.contacts.createContactControllerService",
+            "settings.company.contacts.contactDetailControllerService",
             "uiAlertsService",
             "validationService",
-            ($scope, $window, $localStorage, createContactControllerService, uiAlertsService, validationService) =>
-                new CompanyContactDetailsController($scope, $window, $localStorage, createContactControllerService, uiAlertsService, validationService)
+            ($window, $localStorage, createContactControllerService, uiAlertsService, validationService) =>
+                new CompanyContactDetailsController($window, $localStorage, createContactControllerService, uiAlertsService, validationService)
         ]);
-
-        interface IContact {
-            firstName: string;
-            lastName: string;
-            company: string;
-            email: string;
-            phone: string;
-            isActive: boolean;
-            distributionGroups: ILookupValueDto[];
-            title: ILookupValueDto;
-            participant: IEquityHolderDto,
-            id: number;
-        }
 
         class CompanyContactDetailsController implements ng.IController {
             vm: {
-                contactForm: ng.IFormController;
-                contact: IContact;
-                participantFilterPromise: ng.IPromise<void>;
-                fetchingParticipants: boolean;
-                participants: IEquityHolderDto[];
-                participantFilter: string;
-                isopen: boolean;
-                loading: boolean;
-                actionList: any[];
-                titles: ILookupValueDto[];
-                distributionGroups: ILookupValueDto[];
-                isNewContact: boolean;
+                form: ng.IFormController;
                 title: string;
-            };
+                actionList: contacts.ICallbackAction[],
+                allowParticipant: uic.interfaces.IBindable<boolean>
+            }
+            detailsVm: contacts.IContactDetailVM;
             actions: {
-                save: () => ng.IPromise<any>;
-                exit: () => void;
-                filterParticipants: () => void;
-                selectParticipant: (part: IEquityHolderDto) => void;
+                contactFormFn: (form: ng.IFormController) => void;
             }
 
-            constructor(private contactService: ICompanyContactService,
-                private $q: ng.IQService,
-                private $timeout: ng.ITimeoutService,
-                private validationService: any,
-                private $window: ng.IWindowService,
+            constructor(private $window: ng.IWindowService,
                 $localStorage: any,
-                private createContactControllerService: settings.company.contacts.ICreateContactControllerService,
+                private contactDetailControllerService: settings.company.contacts.IContactDetailControllerService,
                 private uiAlertsService: any,
                 private validationService: any) {
 
@@ -62,75 +33,70 @@
                 }
 
                 this.vm = {
-                    contact: this.createBlankContact(),
-                    participants: [],
-                    fetchingParticipants: false,
-                    participantFilter: null,
-                    loading: true,
-                    isopen: false,
-                    titles: [],
-                    distributionGroups: [],
+                    form: null,
+                    title: null,
                     actionList: [
                         {
                             displayName: "SAVE",
-                            action: this.save,
+                            action: this.save.bind(this),
                             disabled: false
                         },
                         {
                             displayName: "SAVE & EXIT",
-                            action: () => this.save().then(this.exit),
+                            action: () => this.saveAndExit.bind(this),
                             disabled: false
                         },
                         {
                             displayName: "EXIT WITHOUT SAVING",
-                            action: this.exit,
+                            action: this.exit.bind(this),
                             disabled: false
                         }
                     ],
-                    contactForm: null,
-                    participantFilterPromise: null,
-                    isNewContact: true,
-                    title: "New Company Contact"
-                }
+                    allowParticipant: {
+                        value: true
+                    }
+                };
 
                 this.actions = {
-                    save: this.save.bind(this),
-                    exit: this.exit.bind(this),
-                    filterParticipants: this.filterParticipants.bind(this),
-                    selectParticipant: this.selectParticipant.bind(this)
+                    contactFormFn: this.formCallback.bind(this)
                 }
-
-                // Perform Data Fetches
-                let jobTitlePromise = contactService.getJobTitles()
-                    .then(results => this.vm.titles = results.data.lookupValues);
-                let distributionGroupsPromise = contactService.getDistributionGroups()
-                    .then(results => this.vm.distributionGroups = results.data.lookupValues);
 
                 let contactId: number = parseInt($window.location.pathname.split('/').pop());
-                let loadContactPromise: ng.IPromise<void> = null;
-                if (!isNaN(contactId)) {
-                    this.vm.isNewContact = contactId <= 0;
-                    loadContactPromise = this.loadContact(contactId, jobTitlePromise, distributionGroupsPromise);
+                if (isNaN(contactId) || contactId <= 0) {
+                    this.contactDetailControllerService.getBlankContactVm()
+                        .then(detailVm => {
+                            this.detailsVm = detailVm;
+                            this.vm.title = "Create Company Contact";
+                        });
                 } else {
-                    this.vm.isNewContact = true;
+                    this.contactDetailControllerService.getExistingContactVm(contactId)
+                        .then(detailVm => {
+                            this.detailsVm = detailVm;
+                            this.vm.title = detailVm.contact.lastName + ", " + detailVm.contact.firstName;
+                        });
                 }
 
-                $q.all([jobTitlePromise, distributionGroupsPromise, loadContactPromise])
-                    .finally(() => this.vm.loading = false);
                 this.uiAlertsService.clearAlerts();
             }
 
             save() {
-                this.createContactControllerService.save(this.$scope.contact, this.uiAlertsService, this.validationService, this.$scope.contactForm)
+                this.contactDetailControllerService.save(this.detailsVm.contact, this.uiAlertsService, this.validationService, this.vm.form)
+                    .then(dto => {
+                        this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + dto.id;
+                    });
             }
 
             saveAndExit() {
-                this.createContactControllerService.save(this.$scope.contact, this.uiAlertsService, this.validationService, this.$scope.contactForm)
+                this.contactDetailControllerService.save(this.detailsVm.contact, this.uiAlertsService, this.validationService, this.vm.form)
                     .then(() => this.exit());
             }
 
             exit() {
                 this.$window.location.href = '/em/Settings/Company/Index#/Contacts/ContactList';
+            }
+
+            formCallback(form: ng.IFormController) {
+                this.vm.form = form;
             }
         }
     })();

@@ -2764,6 +2764,7 @@
     <Content Include="Scripts\Angular\modules\util\util.filterifyObject.js" />
     <Content Include="Scripts\Angular\modules\util\util.hotKeysSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\interfaces.ts" />
     <TypeScriptCompile Include="Scripts\currentContext.ts" />
     <Content Include="App.config">
       <SubType>Designer</SubType>
