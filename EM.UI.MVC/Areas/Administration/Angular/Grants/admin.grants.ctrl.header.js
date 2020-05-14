@@ -769,13 +769,9 @@
                     if (result.taxEventsProcessed) {
                         eventsProcessedNum = result.taxEventsProcessed;
                         processedType = 'Tax';
-                    } else if (result.bankingEventsProcessed) {
+                    } else {
                         eventsProcessedNum = result.bankingEventsProcessed;
                         processedType = 'Banking';
-                        showingExtraInfo = false;
-                    } else {
-                        eventsProcessedNum = result.performanceNqVestingEventProcessed;
-                        processedType = 'Performance NQ Vesting';
                         showingExtraInfo = false;
                     }
 
