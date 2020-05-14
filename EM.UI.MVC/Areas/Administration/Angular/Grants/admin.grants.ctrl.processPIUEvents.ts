@@ -175,7 +175,6 @@
                         { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
                     ];
                 } else if (this.selectedEventType === '1') { // Perf Banking
-                    this.isUnsuspendedCheckboxDisabled = false;
                     this.processEventsFilters.vestDateStart = this.beginDate;
                     this.processEventsFilters.vestDateEnd = this.todayDate;
                     this.processEventsFilters.performanceModel = 2;
@@ -197,7 +196,8 @@
             
                     ];
                 } else if (this.selectedEventType === '2') { // Perf Vest with Release
-                    this.isUnsuspendedCheckboxDisabled = false;
+                    this.processEventsFilters.vestDateStart = this.beginDate;
+                    this.processEventsFilters.vestDateEnd = this.todayDate;
                     columnDefSetVisibleFalsePerf.forEach(function (column) {
                         column.visible = true;
                     });
@@ -206,7 +206,6 @@
                         { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
                     ];
                 } else if (this.selectedEventType === '3') { // Perf CPSU Payout with Release
-                    this.isUnsuspendedCheckboxDisabled = false;
                     this.processEventsFilters.vestDateStart = this.beginDate;
                     this.processEventsFilters.vestDateEnd = this.todayDate;
                     this.isPerfModelSelectDisabled = false;
@@ -328,26 +327,12 @@
                         var processPerfAwardFilters = JSON.stringify(this.processEventsFilters);
                         var getPromise = this.grantService.getRecordsForPerfPiuEvents(processPerfAwardFilters);
                         getPromise.then(function (result) {
-
+                            var modifiedRecords = that.constructErrorMessages(result.awards);
                             that.grantService.processAward = result;
-            
                             that.totalRecords = result.awards.length;
                             that.noRecordsFound = result.awards.length === 0;
-            
-                            var modifiedRecords = that.constructErrorMessages(result.awards);
-            
-                            if (that.grantService.selectedEventType === 1) {
-                                //banking
-                                that.gridOptions.data = modifiedRecords;
-                            }
-                            else if (that.grantService.selectedEventType === 2) {
-                                //NQ
-                                that.gridOptions.data = modifiedRecords;
-            
-                            } else {
-                                // the others
-                                that.gridOptions.data = modifiedRecords;
-                            }
+                            that.showRecords = result.awards.length > 0;
+                            that.gridOptions.data = modifiedRecords;
             
                             if (that.grantService.processAward.awardsOutsideRangeFlag) {
                                 that.awardsOutsideRange = result.awardsOutsideRange;
