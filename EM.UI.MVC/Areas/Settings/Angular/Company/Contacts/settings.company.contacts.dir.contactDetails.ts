@@ -2,7 +2,7 @@
     (function () {
 
         angular.module("settings.company.contacts")
-            .directive("settingsCompanyContactsDirectivesCreateContact", () => {
+            .directive("settingsCompanyContactsDirectivesContactDetails", () => {
                 return {
                     restrict: 'E',
                     templateUrl: "/em/areas/settings/angular/company/contacts/settings.company.contacts.tmpl.createContact.html",
