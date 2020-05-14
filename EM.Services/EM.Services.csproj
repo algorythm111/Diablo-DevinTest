@@ -264,6 +264,7 @@
     <Compile Include="Controllers\ConnectorController.cs" />
     <Compile Include="Controllers\BrokerController.cs" />
     <Compile Include="Controllers\CommunicationController.cs" />
+    <Compile Include="Controllers\DocumentManagementController.cs" />
     <Compile Include="Controllers\DocumentManagementMockController.cs" />
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Services\CompanyContactService.cs" />

@@ -1,0 +1,14 @@
+﻿namespace EM.DTO.Documents
+{
+    public class DocumentDTO
+    {
+        public string ContentType { get; set; }
+        public byte[] Data { get; set; }
+        public string Description { get; set; }
+        public string FileName { get; set; }
+        public decimal? Id { get; set; }
+        public string Name { get; set; }
+        public ushort Ordinal { get; set; }
+        public bool UseMergeTags { get; set; }
+    }
+}

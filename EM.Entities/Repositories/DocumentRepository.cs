@@ -765,8 +765,9 @@ namespace EM.Entities.Repositories
             var d = c.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().ToList();
 
             var e = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSignature>()
-                .Select(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>()
-                    .Select(y => y.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>())).ToList();
+                .SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>()
+                    .SelectMany(y => y.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>())).ToList();
+            var f = e.First().EMS_EQUITYHOLDER;
         }
     }
 }

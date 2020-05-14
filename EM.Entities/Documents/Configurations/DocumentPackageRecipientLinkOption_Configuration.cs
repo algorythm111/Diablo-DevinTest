@@ -2,7 +2,7 @@
 
 namespace EM.Entities.Documents.Configurations
 {
-    public class DocumentPackageRecipientLinkOption_Configuration : EntityTypeConfiguration<DocumentPackageRecipientLinkOption>
+    public class DocumentPackageRecipientLinkOption_Configuration : EntityTypeConfiguration<DocumentPackageRecipientLinkStockOption>
     {
         public DocumentPackageRecipientLinkOption_Configuration()
         {

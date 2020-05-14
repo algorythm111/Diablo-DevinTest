@@ -10,7 +10,6 @@ namespace EM.Tests.RepositoryTests
 
         public DocumentRepositoryTests()
         {
-
         }
 
         #region document queries
@@ -248,14 +247,5 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEmpty(options);
         }
         #endregion
-
-        [Fact(Skip = "DevTest")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
-        public void TestPackageLink()
-        {
-            DocumentRepository.TestPackageLink();
-        }
-
     }
 }

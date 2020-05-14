@@ -6,7 +6,8 @@ namespace EM.Entities.Documents.Configurations
     {
         public DocumentPackageRecipientDynamic_Configuration()
         {
-            Property(x => x.DocumentRecipientDynamicType).HasColumnName("DOCUMENTRCPTDYNAMICTYPEID");
+            Property(x => x.
+            DocumentRecipientDynamicType).HasColumnName("DOCUMENTRCPTDYNAMICTYPEID");
         }
     }
 }

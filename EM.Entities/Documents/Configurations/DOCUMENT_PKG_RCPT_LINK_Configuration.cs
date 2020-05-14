@@ -25,10 +25,10 @@ namespace EM.Entities.Documents.Configurations
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
                 x.Requires("DOCUMENTPKGRCPTLINKTYPEID").HasValue((int)DocumentPackageRecipientLinkType.Exercise).HasColumnType("int");
             });
-            Map<DocumentPackageRecipientLinkOption>(x =>
+            Map<DocumentPackageRecipientLinkStockOption>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
-                x.Requires("DOCUMENTPKGRCPTLINKTYPEID").HasValue((int)DocumentPackageRecipientLinkType.Option).HasColumnType("int");
+                x.Requires("DOCUMENTPKGRCPTLINKTYPEID").HasValue((int)DocumentPackageRecipientLinkType.StockOption).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkPlan>(x =>
             {

@@ -339,7 +339,7 @@
     <Compile Include="Documents\DocumentPackageRecipientLinkSecurity.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkRsAward.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkPlan.cs" />
-    <Compile Include="Documents\DocumentPackageRecipientLinkOption.cs" />
+    <Compile Include="Documents\DocumentPackageRecipientLinkStockOption.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_DOCUMENT.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RECIPIENT.cs" />
@@ -937,6 +937,7 @@
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />
+    <Compile Include="Repositories\DocumentManagementRepository.cs" />
     <Compile Include="Repositories\FeatureFilterRepository.cs" />
     <Compile Include="Repositories\Infrastructure\ConversionCalculator.cs" />
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
