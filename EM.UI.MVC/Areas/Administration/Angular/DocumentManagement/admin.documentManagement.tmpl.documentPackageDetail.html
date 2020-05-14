@@ -19,9 +19,9 @@
                         <div class="form form-group">
                             <label class="control-label" for="packageType">Package Type</label>
                             <select name="packageType" id="packageTypes" class="input-sm form-control"
-                                    ng-model="package.packageTypeId"
-                                    ng-options="package.Id as package.type for package in packageTypes"
-                                    ng-change="onPackageTypeChanged(package.packageTypeId)"
+                                    ng-model="package.packageTypeEnum"
+                                    ng-options="package.enum as package.type for package in packageTypes"
+                                    ng-change="onPackageTypeChanged(package.packageTypeEnum)"
                                     required></select>
                         </div>
                     </div>
@@ -94,7 +94,6 @@
                         </uib-accordion>
                     </div>
                     <div class="col-sm-4">
-                        <div class="row">
                             <uib-accordion>
                                 <uib-accordion-group class="card card-default card-section" is-open="signatureWorkflowSection.open">
                                     <uib-accordion-heading>
@@ -119,7 +118,7 @@
                                                         <div class="form form-group" ng-if="package.setSigningOrder">
                                                             <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.signingOrder" min="0" max="99" ng-blur="orderSigners()" required />
                                                         </div>
-                                                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': package.setSigningOrder == true? '10px' : '40px'}" ng-if="package.signers.length > 1"><span class="icon icon-sm icon-grip-vertical"></span></div>    
+                                                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': package.setSigningOrder == true? '10px' : '40px'}" ng-if="package.signers.length > 1"><span class="icon icon-sm icon-grip-vertical"></span></div>
                                                     </div>
                                                     <div ng-class="{'col-xs-10': package.setSigningOrder ==true,'col-xs-11': package.setSigningOrder ==false  }">
                                                         <div class="row">
@@ -128,24 +127,25 @@
                                                                     {{signer.name}}
                                                                 </div>
 
-                                                                <div class="form form-group" ng-if="!signer.isGrantPartSigner">
+                                                                <div class="form form-group" ng-if="!signer.isPlaceHolderSigner">
                                                                     {{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}
                                                                 </div>
+                                                                <div class="row" ng-if="!signer.email && !signer.isPlaceHolderSigner">
+                                                                    <br />
+                                                                </div>
 
-                                                                <div class="form form-group" ng-if="!signer.isGrantPartSigner">
+                                                                <div class="form form-group" ng-if="!signer.isPlaceHolderSigner">
                                                                     {{signer.phone | telephone}}
                                                                 </div>
-                                                                <div ng-if="signer.isGrantPartSigner"><br /><br /></div>
+                                                                <div class="row" ng-if="!signer.phone && !signer.isPlaceHolderSigner">
+                                                                    <br />
+                                                                </div>
+
+                                                                <div ng-if="signer.isPlaceHolderSigner"><br /><br /></div>
                                                             </div>
                                                             <div class="col-sm-4">
-                                                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="deleteSigner(signer)" ng-if="!signer.isGrantPartSigner"></span>
+                                                                <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
                                                             </div>
-                                                        </div>
-                                                        <div class="row" ng-if="!signer.email && !signer.isGrantPartSigner">
-                                                            <br />
-                                                        </div>
-                                                        <div class="row" ng-if="!signer.phone && !signer.isGrantPartSigner">
-                                                            <br />
                                                         </div>
                                                         <div class="row">
                                                             <div class="col-xs-4 col-sm-4">
@@ -153,18 +153,18 @@
                                                                     <select name="signerTypes" id="signerTypes" class="input-sm form-control"
                                                                             ng-model="signer.signerTypeId"
                                                                             ng-options="signerType.Id as signerType.displayValue for signerType in signerTypes"
-                                                                            ng-disabled="signer.isGrantPartSigner"
+                                                                            ng-disabled="signer.isPlaceHolderSigner"
                                                                             required></select>
                                                                 </div>
                                                             </div>
                                                             <div class="col-xs-6 col-sm-6">
-                                                                <div class="form form-group" ng-if="!signer.isGrantPartSigner">
+                                                                <div class="form form-group" ng-if="!signer.isPlaceHolderSigner">
                                                                     <select name="authTypes" id="authTypes" class="input-sm form-control"
                                                                             ng-model="signer.authTypeId"
                                                                             ng-options="authType.Id as authType.displayValue for authType in authTypes"
                                                                             required></select>
                                                                 </div>
-                                                                <div class="form form-group" ng-if="signer.isGrantPartSigner">
+                                                                <div class="form form-group" ng-if="signer.isPlaceHolderSigner">
                                                                     <select disabled name="authTypeForPart" id="authTypeForPart" class="input-sm form-control">
                                                                         <option value="partPortalAuth">Participant Portal Authentication</option>
                                                                     </select>
@@ -179,7 +179,25 @@
                                     </div>
                                 </uib-accordion-group>
                             </uib-accordion>
-                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                    </div>
+                    <div class="col-sm-3">
+                            <uib-accordion>
+                                <uib-accordion-group class="card card-default card-section" is-open="documentLinkingSection.open">
+                                    <uib-accordion-heading>
+                                        <span class="card-heading no-border">DOCUMENT LINKING</span>
+                                        <span class="pull-right">
+                                            <span ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="documentLinkingSection.open">
+                                                <button class="btn btn-default" name="documentLinkModal" id="documentLinkModal" ng-click="documentLinkModal();">Add</button>
+                                            </span>
+                                            <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': documentLinkingSection.open, 'glyphicon-chevron-right': !documentLinkingSection.open}"></i>
+                                        </span>
+                                    </uib-accordion-heading>
+                                    <div class="card-body">
+                                    </div>
+                                </uib-accordion-group>
+                            </uib-accordion>
                     </div>
 
                 </div>
