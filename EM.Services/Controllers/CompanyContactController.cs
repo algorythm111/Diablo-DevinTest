@@ -72,6 +72,14 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(newContact);
         }
 
+        [HttpDelete]
+        [Route("contacts/{id:int}")]
+        public HttpResponseMessage DeleteCompanyContact(int id)
+        {
+            _companyContactService.DeleteContact(SessionVars.CompanyID, id);
+            return Request.CreateResponse(new SaveResult());
+        }
+
         /// <summary>
         /// List of participants filtered by username or participant id
         /// </summary>

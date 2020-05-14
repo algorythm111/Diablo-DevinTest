@@ -70,6 +70,11 @@ namespace EM.Services.Services
             return this.CreateContactDTO(newContact, companyTitles);
         }
 
+        public void DeleteContact(int companyId, int companyContactId)
+        {
+            _companyContactRepository.DeleteContact(companyId, companyContactId);
+        }
+
         public (List<ContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
             (int totalData, List<CompanyContact> pageData) = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sort);

@@ -123,6 +123,12 @@ namespace EM.Entities.Repositories
             };
         }
 
+        public void DeleteContact(int companyId, int companyContactId)
+        {
+            _oracleContext.COMPANY_CONTACT.RemoveRange(_oracleContext.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.ID == companyContactId));
+            _oracleContext.SaveChanges();
+        }
+
         public (int totalCount, List<CompanyContact> pageData) GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
             var query = this.GetContactsQuery(companyId, filters);
@@ -154,6 +160,9 @@ namespace EM.Entities.Repositories
                 case "companyName":
                     query = sort.SortDescending ? query.OrderByDescending(c => c.CompanyName) : query.OrderBy(c => c.CompanyName);
                     break;
+                case "active":
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.IsActive) : query.OrderBy(c => c.IsActive);
+                    break;
                 default:
                     query = sort.SortDescending ? query.OrderByDescending(c => c.Contact.ID) : query.OrderBy(c => c.Contact.ID);
                     break;
@@ -178,7 +187,7 @@ namespace EM.Entities.Repositories
         private IQueryable<CompanyContactQueryEntity> GetContactsQuery(int companyId, Dictionary<string, List<string>> filters)
         {
             IQueryable<CompanyContactQueryEntity> contactQuery = _oracleContext.COMPANY_CONTACT
-                .Where(cc => cc.EquityHolder == null)
+                .Where(cc => cc.EquityHolder == null && cc.CONTACTINFOID != null) // Safety as equityholderid gets nulled out when equity holder is deleted
                 .Select(cc => new CompanyContactQueryEntity()
                 {
                     Contact = cc,
@@ -206,6 +215,7 @@ namespace EM.Entities.Repositories
                                                               from l in lGroup.DefaultIfEmpty()
                                                               join c in _oracleContext.BS__EMS_COMPANIES on eqh.COMPANYID equals c.COMPANYID
                                                               where cc.COMPANYID == companyId &&
+                                                              cc.EQUITYHOLDERID != null && // Safety as equityholderid gets nulled out when equity holder is deleted
                                                               (l.ASOFDATE == null || l.ASOFDATE == (from l2
                                                                                                     in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS
                                                                                                     where l2.EQUITYHOLDERID == l.EQUITYHOLDERID &&
@@ -295,6 +305,10 @@ namespace EM.Entities.Repositories
                         var start = DateTime.TryParse(filter.Value.First(), out DateTime temp) ? temp : DateTime.MinValue;
                         var end = DateTime.TryParse(filter.Value.ElementAtOrDefault(1), out temp) ? temp : DateTime.MaxValue;
                         query = query.Where(c => c.Contact.LASTMODIFIEDDATE >= start && c.Contact.LASTMODIFIEDDATE <= end);
+                        break;
+                    case "active":
+                        var activeFilters = filter.Value.Select(v => v.ToUpper() == "YES" ? true : false).Distinct().ToList();
+                        query = query.Where(c => activeFilters.Contains(c.IsActive == "Y"));
                         break;
                     default:
                         break;

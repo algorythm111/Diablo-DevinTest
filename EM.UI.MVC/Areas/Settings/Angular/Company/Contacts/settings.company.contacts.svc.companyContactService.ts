@@ -1,18 +1,8 @@
-﻿namespace settings.company {
-    export interface ICompanyContactService {
-        getContacts: (pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: ISort) => ng.IPromise<ng.IHttpResponse<ICompanyContactDto[]>>;
-        getJobTitles: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
-        getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<ILookupCategory>>;
-        getEquityHolders: (filters: string) => ng.IPromise<IEquityHolderDto[]>;
-        getEquityHolder: (id: number) => ng.IPromise<IEquityHolderDto>;
-        getCompany: (id: number) => ng.IPromise<ICompanyDto>;
-        createContact: (contact: ICompanyContactDto) => ng.IPromise<ICompanyContactDto>;
-    }
-
+﻿namespace settings.company.contacts {
     (function () {
-        angular.module("settings.company").service("contactService", [
+        angular.module("settings.company.contacts").service("settings.company.contacts.contactService", [
             "$q",
-            "companyContactGatewaySvc",
+            "settings.company.contacts.companyContactGatewaySvc",
             ($q, companyContactGatewaySvc) => new CompanyContactService($q, companyContactGatewaySvc)]);
 
         class CompanyContactService implements ICompanyContactService {
@@ -20,7 +10,7 @@
                 private $q: ng.IQService,
                 private companyContactGatewaySvc: ICompanyContactGateway) { }
 
-            public getContacts(pageSize: number, pageNum: number, filters: Map<string, string[]>, sort: ISort){
+            public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) {
                 return this.companyContactGatewaySvc.getContacts(pageSize, pageNum, filters, sort);
             }
 
@@ -33,10 +23,12 @@
             }
 
             public getEquityHolders(filter: string) {
-                let eqHolderCodeFilter: Map<string, string[]> = new Map();
-                eqHolderCodeFilter.set("equityHolderCode}", [filter]);
-                let displayNameFilter: Map<string, string[]> = new Map();
-                displayNameFilter.set("displayName}", [filter]);
+                let displayNameFilter: settings.company.dtos.IEquityHolderFilter = {
+                    displayName: [filter]
+                };
+                let eqHolderCodeFilter: settings.company.dtos.IEquityHolderFilter = {
+                    equityHolderCode: [filter]
+                };
 
                 let eqhPromise = this.companyContactGatewaySvc.getEquityHolders(eqHolderCodeFilter, 50);
                 let namePromise = this.companyContactGatewaySvc.getEquityHolders(displayNameFilter, 50);
@@ -44,12 +36,25 @@
                 return this.$q.all([eqhPromise, namePromise])
                     .then(results => {
                         // Map the two queries together into a single collection
-                        let map: Map<number, IEquityHolderDto> = new Map();
-                        results[0].data.forEach(d => map.set(d.id, d));
-                        results[1].data.forEach(d => map.set(d.id, d));
+                        let map = {};
+                        results[0].data.forEach(d => map[d.id] = d);
+                        results[1].data.forEach(d => map[d.id] = d);
 
-                        let ret: IEquityHolderDto[] = Array.from(map.values());
+                        let ret: settings.company.dtos.IEquityHolderDto[] = [];
+                        Object.keys(map).forEach(k => {
+                            ret.push(map[k]);
+                        });
                         ret.forEach(eqh => eqh.displayNameAndEquityHolderCode = eqh.displayName + " (" + eqh.equityHolderCode + ")");
+                        ret = ret.sort((e1, e2) => {
+                            if (e1.displayNameAndEquityHolderCode < e2.displayNameAndEquityHolderCode) {
+                                return -1;
+                            }
+                            if (e2.displayNameAndEquityHolderCode > e1.displayNameAndEquityHolderCode) {
+                                return 1;
+                            }
+
+                            return 0;
+                        });
 
                         return ret;
                     });
@@ -63,8 +68,12 @@
                 return this.companyContactGatewaySvc.getCompany(id);
             }
 
-            public createContact(contact: ICompanyContactDto) {
+            public createContact(contact: settings.company.dtos.ICompanyContactDto) {
                 return this.companyContactGatewaySvc.createContact(contact);
+            }
+
+            public deleteContact(id: number) {
+                return this.companyContactGatewaySvc.deleteContact(id);
             }
         }
     })();

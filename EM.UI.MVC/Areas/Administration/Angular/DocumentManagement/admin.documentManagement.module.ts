@@ -13,7 +13,8 @@
             "uic",
             "userprofile",
             "angular-confirm",
-            "ui.sortable"
+            "ui.sortable",
+            "settings.company.contacts"
         ]);
 
     angular.element(document).ready(function () {
