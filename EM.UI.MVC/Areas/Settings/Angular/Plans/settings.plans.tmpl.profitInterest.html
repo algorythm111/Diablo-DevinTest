@@ -219,7 +219,7 @@
                                         class="form-control input-sm"
                                         name="selPiuTax{{ctrl.getControlId(taxPmtConfig.taxEvent)}}"
                                         ng-model="taxPmtConfig.defaultTaxPaymentMethod"
-                                        ng-options="tpm.value as tpm.description for tpm in ctrl.taxPayoutMethods"
+                                        ng-options="tpm.value as tpm.description for tpm in ctrl.getTaxPayoutMethods(taxPmtConfig)"
                                         ng-disabled="!ctrl.enableControls">
                                 </select>
                             </div>
