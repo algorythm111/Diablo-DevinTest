@@ -2,6 +2,7 @@
     export interface IDocumentManagementGateway {
         createPackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
         getParticipantListPromise: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
+        getPptOptions: () => ng.IPromise<any>;
     }
 
     (function () {
@@ -28,7 +29,10 @@
                 return deferredValue.promise;
             };
 
-
+            public getPptOptions() {
+                var getOptionsResource = this.gatewaySvc.createResource('/EM/api/equityholder/options');
+                return getOptionsResource.query().$promise;
+            }
         }
 
     })();

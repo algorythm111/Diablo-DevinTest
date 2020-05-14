@@ -1,4 +1,4 @@
-﻿namespace settings.company {
+﻿declare namespace settings.company.dtos {
     // DEVNOTE: This is not a good pattern at this time. Will review on a larger scope for better sharing of interfaces
     export interface ICompanyContactDto {
         id: number;
@@ -70,5 +70,17 @@
 
     export interface IEquityHolderCompanyInfo {
         title: string;
+    }
+
+    export interface IContact {
+        firstName: string;
+        lastName: string;
+        company: string;
+        email: string;
+        phone: string;
+        isActive: boolean;
+        distributionGroups: settings.company.dtos.ILookupValueDto[];
+        title: settings.company.dtos.ILookupValueDto;
+        participant: settings.company.dtos.IEquityHolderDto
     }
 }
