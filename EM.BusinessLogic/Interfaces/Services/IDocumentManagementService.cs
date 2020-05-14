@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Documents;
-using EM.BusinessLogic.Documents.Packages;
+using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;

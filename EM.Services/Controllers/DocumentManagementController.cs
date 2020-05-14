@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.com.netsuite.webservices;
-using EM.BusinessLogic.Documents.Packages;
+using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO.Documents;

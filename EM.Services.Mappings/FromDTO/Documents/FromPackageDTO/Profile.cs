@@ -1,4 +1,4 @@
-﻿using EM.BusinessLogic.Documents.Packages;
+﻿using EM.BusinessLogic.Documents.DocPackages;
 using EM.DTO.Documents;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO

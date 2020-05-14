@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Documents;
-using EM.BusinessLogic.Documents.Packages;
-using EM.BusinessLogic.Documents.Packages.Validation;
+using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;

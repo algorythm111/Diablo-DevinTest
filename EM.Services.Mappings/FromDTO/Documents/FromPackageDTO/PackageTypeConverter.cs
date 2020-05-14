@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Documents.Packages;
+using EM.BusinessLogic.Documents.DocPackages;
 using EM.DTO.Documents;
 using EM.Utilities.Extensions;
 using System;
