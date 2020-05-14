@@ -36,7 +36,7 @@
         vm.storage = $sessionStorage;
         vm.selectedTransactions = [];
         vm.justAddedGrantIdsToStorage = false;
-        vm.showPIU = $localStorage.userProfileLocal.ShowPIU;
+        vm.showPIU = $localStorage.userProfileLocal.showPIU;
         var fixedAwardTypes = [
             'NQSO', 'ISO', 'CSAR', 'SSAR', 'PNQ', 'RSU', 'RSA', 'RSP', 'CRSU', 'PSSB', 'PSSM', 'CPSUB', 'CPSUM', 'PSUB',
             'PSUM'

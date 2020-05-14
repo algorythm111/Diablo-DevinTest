@@ -24,7 +24,7 @@
 
                     <!-- Unsuspended -->
                     <div class="col-sm-3">
-                        <div class="form form-group">
+                        <div class="form form-group" ng-if="ctrl.selectedEventType === '0'">
                             <label></label>
                             <div class="checkbox checkbox-primary">
                                 <input type="checkbox" id="Unsuspended" name="Unsuspended" ng-model="ctrl.isUnsuspended" ng-disabled="ctrl.isUnsuspendedCheckboxDisabled || ctrl.isFilterDisabled" ng-change="ctrl.generateEventGrid()" />
@@ -111,7 +111,7 @@
                         <div class="form form-group">
                             <label class="control-label">VEST DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="vestDateStart" from-name="vestDateStart" to-id="vestDateEnd" to-name="vestDateEnd"
-                                        from-date="ctrl.processEventsFilters.vestDateStart" to-date="ctrl.processEventsFilters.vestDateEnd" is-disabled="ctrl.isFilterDisabled"></date-range>
+                                        from-date="ctrl.processEventsFilters.vestDateStart" to-date="ctrl.processEventsFilters.vestDateEnd" is-disabled="ctrl.isFilterDisabled" is-required="ctrl.selectedEventType === '2' || ctrl.selectedEventType === '3'"></date-range>
                         </div>
                     </div>
 
@@ -137,7 +137,6 @@
             <div ng-if="ctrl.showRecords && !ctrl.noRecordsFound">
                 <hr class="grant-divider" />
                 <div class="row">
-
                     <div class="col-sm-12">
                         <div class="card-heading no-border">Override Items</div>
                     </div>
@@ -169,11 +168,37 @@
                             </div>
                         </div>
                     </div>
-
                 </div>
 
+                <div class="row">
+                    <div class="col-sm-12" ng-if="(ctrl.selectedEventType === '2' || ctrl.selectedEventType === '3') && !ctrl.noRecordsFound">
+                    <!-- Override Accounting Effective Date -->
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="overrideAcctEffectiveDateType">OVERRIDE ACCOUNTING EFFECTIVE DATE</label>
+                                <select name="overrideAcctEffectiveDateType" id="overrideAcctEffectiveDateType" class="input-sm form-control"
+                                        element-modifier="inputValModifier"
+                                        ng-model="ctrl.processAward.overrideAcctEffectiveDateType"
+                                        ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.overrideAcctEffectiveDateTypes"></select>
+                            </div>
+                        </div>
 
-                <div class="row" ng-if="ctrl.selectedEventType > 0">
+                        <div class="col-sm-2 bottom-buffer" ng-if="ctrl.processAward.overrideAcctEffectiveDateType === 2">
+                            <div class="form form-group">
+                                <label class="control-label" for="overrideAcctEffectiveDate">OVERRIDE DATE</label>
+                                <date-picker-input input-id="overrideAcctEffectiveDate" input-name="overrideAcctEffectiveDate" date-model="ctrl.processAward.overrideAcctEffectiveDate"></date-picker-input>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" ng-if="ctrl.processPerformanceAward.awardsOutsideRangeFlag">
+                    <div class="col-sm-12 buffer15 hyperlink-text">
+                        <span class="buffer15 color-red" ng-click="ctrl.viewAwardsOutsideRange()">Click here to see records outside the minimum and maximum performance factor range.</span>
+                    </div>
+                </div>
+
+                <div class="row" ng-if="ctrl.selectedEventType">
                     <div class="col-sm-12" ng-if="ctrl.marketPriceDates.length > 0">
                         <div class="card-heading no-border grant-header-market-price-zero-message">{{ctrl.grantService.processAward.marketpriceZeroMessage}}</div>
                         <div class="row">
