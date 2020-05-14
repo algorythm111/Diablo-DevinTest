@@ -19,7 +19,7 @@
                         <div class="form form-group">
                             <label class="control-label" for="packageType">Package Type</label>
                             <select name="packageType" id="packageTypes" class="input-sm form-control"
-                                    <!--ng-model="package.packageTypeEnum"-->
+                                    ng-model="package.packageTypeEnum"
                                     ng-options="package.enum as package.type for package in packageTypes"
                                     ng-change="onPackageTypeChanged(package.packageTypeEnum, '{{package.packageTypeEnum}}')"
                                     required></select>
