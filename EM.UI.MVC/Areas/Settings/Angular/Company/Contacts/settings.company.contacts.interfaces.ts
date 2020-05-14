@@ -30,6 +30,7 @@
         jobTitle: settings.company.dtos.ILookupValueDto;
         distributionGroupsDisplay: string;
         activeVm: string;
+        displayName: string;
     }
 
     export interface ICompanyContactGateway {
@@ -62,6 +63,7 @@
     }
 
     export interface ICompanyContactService {
+        updateContact(contactDto: dtos.ICompanyContactDto): angular.IHttpPromise<dtos.ICompanyContactDto>
         getContact: (id: number) => ng.IHttpPromise<dtos.ICompanyContactDto>;
         getContacts: (pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) => ng.IHttpPromise<settings.company.dtos.ICompanyContactDto[]>;
         getJobTitles: () => ng.IHttpPromise<settings.company.dtos.ILookupCategory>;
@@ -125,9 +127,11 @@
     interface IContactDetailControllerService {
         getExistingContactVm(contactId: number): ng.IPromise<IContactDetailVM>;
         getBlankContactVm(): ng.IPromise<IContactDetailVM>;
-        save: (contact: settings.company.dtos.IContact,
-            uiAlertsService: any,
+        save: (vm: IContactDetailVM,
             validationService: any,
-            contactForm: ng.IFormController) => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
+            contactForm: ng.IFormController) => ng.IPromise<IContact>;
+        update: (vm: IContactDetailVM,
+            validationService: any,
+            contactForm: ng.IFormController) => ng.IPromise<IContact>;
     }
 }

@@ -239,7 +239,7 @@ namespace EM.Entities.Repositories
             _oracleContext.COMPANY_CONTACT_DISTGROUP.AddRange(addDgs);
 
             contact.ISACTIVE = updateCompanyContact.IsActive ? "Y" : "N";
-
+            contact.LASTMODIFIEDDATE = DateTime.Now;
             return contact;
         }
 

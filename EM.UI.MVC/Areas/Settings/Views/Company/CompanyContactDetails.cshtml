@@ -29,14 +29,11 @@
         </div>
 
         <div class="container static-header-view-container">
-            @*<settings-company-contacts-directives-create-contact allow-participant="true"
-                force-active="false"
-                contact-form-fn="actions.contactFormFn"
-                contact="contact"></settings-company-contacts-directives-create-contact>*@
-            <settings-company-contacts-directives-create-contact allow-participant="{value: true}"
-                                                                 force-active="{value: false}"
-                                                                 contact="ctrl.detailsVm.contact"
-                                                                 contact-form-callback="ctrl.actions.contactFormFn"></settings-company-contacts-directives-create-contact>
+                <settings-company-contacts-directives-create-contact allow-participant="{value: true}"
+                                                                     force-active="{value: false}"
+                                                                     contact="ctrl.detailsVm.contact"
+                                                                     contact-form-callback="ctrl.actions.contactFormFn"
+                                                                     saving="ctrl.vm.saving"></settings-company-contacts-directives-create-contact>
         </div>
     </div>
 </div>

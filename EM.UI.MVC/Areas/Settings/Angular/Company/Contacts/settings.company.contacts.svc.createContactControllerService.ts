@@ -18,8 +18,19 @@
                 this.nullPromise = nullDefer.promise;
 
             }
+            update(vm: IContactDetailVM, validationService: any, contactForm: angular.IFormController): angular.IPromise<IContact> {
+                validationService.setFormDirty(contactForm);
+                if (contactForm.$invalid) {
+                    var defer = this.$q.defer<IContact>();
+                    defer.reject();
+                    return defer.promise;
+                }
 
-            getBlankContactVm() {
+                return this.companyContactService.updateContact(this.mapContactToDto(vm.contact))
+                    .then(dto => this.getContactBase(dto.data, vm.titles, vm.distributionGroups));
+            }
+
+            getBlankContactVm(): ng.IPromise<IContactDetailVM> {
                 let vm: IContactDetailVM = {
                     contact: {
                         company: null,
@@ -56,7 +67,7 @@
                     .finally(() => vm.loading = false);
             }
 
-            getExistingContactVm(id: number) {
+            getExistingContactVm(id: number): ng.IPromise<IContactDetailVM> {
                 let vm: IContactDetailVM = {
                     contact: {
                         company: null,
@@ -96,55 +107,21 @@
                     });
             }
 
-            save = (contact: settings.company.dtos.IContact,
-                uiAlertsService: any,
+            save(vm: IContactDetailVM,
                 validationService: any,
-                contactForm: ng.IFormController): ng.IPromise<settings.company.dtos.ICompanyContactDto> => {
+                contactForm: ng.IFormController): ng.IPromise<IContact> {
 
-                uiAlertsService.clearAlerts();
                 validationService.setFormDirty(contactForm);
                 if (contactForm.$invalid) {
-                    var defer = this.$q.defer<settings.company.dtos.ICompanyContactDto>();
+                    var defer = this.$q.defer<IContact>();
                     defer.reject();
                     return defer.promise;
                 }
-                uiAlertsService.addNewAlert({
-                    type: "info",
-                    message: "Saving..."
-                });
 
-                var newContact: settings.company.dtos.ICompanyContactDto = {
-                    firstName: contact.firstName,
-                    lastName: contact.lastName,
-                    companyName: contact.company,
-                    email: contact.email,
-                    phone: contact.phone,
-                    active: contact.isActive,
-                    distributionGroupIds: contact.distributionGroups.map(dg => dg.id),
-                    equityHolderId: contact.participant?.id,
-                    equityHolderCode: null,
-                    id: null,
-                    jobTitleId: contact.title?.id,
-                    displayName: null,
-                    lastModifiedDate: null
-                };
+                var newContact: dtos.ICompanyContactDto = this.mapContactToDto(vm.contact);
 
-                var createContactPromise = this.companyContactService.createContact(newContact);
-                createContactPromise.then(() => {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.addNewAlert({
-                        type: "success",
-                        message: "Created Contact"
-                    });
-                }).catch(() => {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.addNewAlert({
-                        type: "danger",
-                        message: "Failed to create contact"
-                    });
-                });
-
-                return createContactPromise;
+                return this.companyContactService.createContact(newContact)
+                    .then(dto => this.getContactBase(dto, vm.titles, vm.distributionGroups));
             }
 
             getContact(id: number, jobTitlesPromise: ng.IHttpPromise<dtos.ILookupCategory>, distributionGroupsPromise: ng.IHttpPromise<dtos.ILookupCategory>) {
@@ -173,6 +150,23 @@
 
                     return contact;
                 })
+            }
+
+            mapContactToDto(contact: IContact): dtos.ICompanyContactDto {
+                return {
+                    firstName: contact.firstName,
+                    lastName: contact.lastName,
+                    companyName: contact.company,
+                    email: contact.email,
+                    phone: contact.phone,
+                    active: contact.isActive,
+                    distributionGroupIds: contact.distributionGroups.map(dg => dg.id),
+                    equityHolderId: contact.participant?.id,
+                    equityHolderCode: contact.participant?.equityHolderCode,
+                    id: contact.id,
+                    jobTitleId: contact.title?.id,
+                    lastModifiedDate: null
+                };
             }
         }
     })();

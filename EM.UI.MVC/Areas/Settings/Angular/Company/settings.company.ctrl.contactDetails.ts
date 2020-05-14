@@ -15,7 +15,7 @@
                 form: ng.IFormController;
                 title: string;
                 actionList: contacts.ICallbackAction[],
-                allowParticipant: uic.interfaces.IBindable<boolean>
+                saving: uic.interfaces.IBindable<boolean>
             }
             detailsVm: contacts.IContactDetailVM;
             actions: {
@@ -43,7 +43,7 @@
                         },
                         {
                             displayName: "SAVE & EXIT",
-                            action: () => this.saveAndExit.bind(this),
+                            action: this.saveAndExit.bind(this),
                             disabled: false
                         },
                         {
@@ -52,9 +52,7 @@
                             disabled: false
                         }
                     ],
-                    allowParticipant: {
-                        value: true
-                    }
+                    saving: { value: false }
                 };
 
                 this.actions = {
@@ -80,15 +78,50 @@
             }
 
             save() {
-                this.contactDetailControllerService.save(this.detailsVm.contact, this.uiAlertsService, this.validationService, this.vm.form)
-                    .then(dto => {
-                        this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + dto.id;
-                    });
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.addNewAlert({
+                    type: "info",
+                    message: "Saving..."
+                });
+                this.vm.saving.value = true;
+                if (this.detailsVm.contact.id > 0) {
+                    return this.contactDetailControllerService.update(this.detailsVm, this.validationService, this.vm.form)
+                        .then(contact => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({
+                                type: "success",
+                                message: "Updated Contact"
+                            });
+                            this.detailsVm.contact = contact;
+                        }).catch(() => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({
+                                type: "danger",
+                                message: "Failed to update contact"
+                            });
+                        }).finally(() => this.vm.saving.value = false);
+                } else {
+                    return this.contactDetailControllerService.save(this.detailsVm, this.validationService, this.vm.form)
+                        .then(contact => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({
+                                type: "success",
+                                message: "Created Contact"
+                            });
+                            this.detailsVm.contact = contact;
+                            this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + contact.id;
+                        }).catch(() => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({
+                                type: "danger",
+                                message: "Failed to create contact"
+                            });
+                        }).finally(() => this.vm.saving.value = false);
+                }
             }
 
             saveAndExit() {
-                this.contactDetailControllerService.save(this.detailsVm.contact, this.uiAlertsService, this.validationService, this.vm.form)
-                    .then(() => this.exit());
+                this.save().then(() => this.exit());
             }
 
             exit() {

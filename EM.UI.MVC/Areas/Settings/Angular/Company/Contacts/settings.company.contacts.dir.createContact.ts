@@ -10,6 +10,7 @@
                     bindToController: {
                         allowParticipant: "=?",
                         forceActive: "=?",
+                        saving: "=?",
                         contact: "=",
                         contactFormCallback: "=",
                     },
@@ -29,8 +30,9 @@
             // Directive properties
             allowParticipant: uic.interfaces.IBindable<boolean>;
             forceActive: uic.interfaces.IBindable<boolean>;
+            saving: uic.interfaces.IBindable<boolean>;
             contactFormCallback: (form: ng.IFormController) => void = null;
-            contact: settings.company.dtos.IContact = null;
+            contact: IContact = null;
 
             // Form
             contactForm: ng.IFormController;
@@ -146,7 +148,7 @@
                     .finally(() => this.vm.loading = false);
             }
 
-            createBlankContact = (): settings.company.dtos.IContact => {
+            createBlankContact = (): IContact => {
                 return {
                     firstName: null,
                     lastName: null,
@@ -156,7 +158,8 @@
                     isActive: this.forceActive.value,
                     distributionGroups: [],
                     title: null,
-                    participant: null
+                    participant: null,
+                    id: null
                 };
             }
         }

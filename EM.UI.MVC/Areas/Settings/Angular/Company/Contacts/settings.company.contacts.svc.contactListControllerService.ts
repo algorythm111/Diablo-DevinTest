@@ -108,7 +108,6 @@ namespace settings.company.contacts {
                     active: contact.active,
                     activeVm: contact.active ? "Yes" : "No",
                     companyName: contact.companyName,
-                    displayName: contact.displayName,
                     distributionGroupIds: contact.distributionGroupIds,
                     email: contact.email,
                     equityHolderId: contact.equityHolderId,
@@ -122,7 +121,8 @@ namespace settings.company.contacts {
                     phone: contact.phone,
                     distributionGroups: contact.distributionGroupIds.map(dgi => distributionGroups.find(dg => dg.id === dgi)),
                     jobTitle: jobTitles.find(jt => jt.id == contact.jobTitleId),
-                    distributionGroupsDisplay: null
+                    distributionGroupsDisplay: null,
+                    displayName: contact.lastName + ", " + contact.firstName
                 }
                 vm.distributionGroupsDisplay = vm.distributionGroups.map(dg => dg.value).join(", ");
 
