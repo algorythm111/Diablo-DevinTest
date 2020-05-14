@@ -19,9 +19,9 @@
                         <div class="form form-group">
                             <label class="control-label" for="packageType">Package Type</label>
                             <select name="packageType" id="packageTypes" class="input-sm form-control"
-                                    ng-model="package.packageTypeEnum"
+                                    ng-model="packageTypeSelectedOption"
                                     ng-options="package.enum as package.type for package in packageTypes"
-                                    ng-change="onPackageTypeChanged(package.packageTypeEnum, '{{package.packageTypeEnum}}')"
+                                    ng-change="onPackageTypeChanged(packageTypeSelectedOption, '{{packageTypeSelectedOption}}')"
                                     required></select>
                         </div>
                     </div>
@@ -195,12 +195,8 @@
                                         </span>
                                     </uib-accordion-heading>
                                     <div class="card-body">
-                                        <div ng-if="package.packageTypeEnum === 'GrantAcceptancePackage'">
-                                            Package documents will be distributed to the associated participant in each grant.
-                                            <hr />
-                                        </div>
-                                        <div ng-if="package.packageTypeEnum === 'ExerciseAcceptancePackage'">
-                                            Package documents will be distributed to each participant associated with the plan.
+                                        <div ng-if="addLinkDesriptionMessage">
+                                            {{addLinkDesriptionMessage}}
                                             <hr />
                                         </div>
                                         <div class="text-centerblock documentManagement-addMessage">{{clickAddDocLinksMessage}}</div>

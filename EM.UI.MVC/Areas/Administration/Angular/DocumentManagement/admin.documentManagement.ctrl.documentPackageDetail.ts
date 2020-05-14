@@ -23,6 +23,7 @@
             showMergeTypesMessage: boolean,
             clickAddDocLinksMessage: string,
             documentLinkingCardTitle: string,
+            addLinkDesriptionMessage: string,
             package: IPackage,
             documentsSection: any,
             signatureWorkflowSection: any,
@@ -35,7 +36,7 @@
             documentsSortableOptions: any,
             dropindex: number,
             signersSortableOptions: any,
-            onPackageTypeChanged: (packageTypeEnum: string, packageTypeEnumOld: string) => void,
+            onPackageTypeChanged: (packageTypeSelectedOption: string, packageTypeSelectedOptionOld: string) => void,
             evaluateSigningOrder: (setSigningOrder: boolean) => void,
             assignNewSignerSigningOrder: () => void,
             autoAssignSigningOrder: () => void,
@@ -45,8 +46,9 @@
             newSigner: ISigner,
             newPackageForm: ng.IFormController,
             addSignerModal: () => void,
-            returnPristinePackage: () => IPackage,
-            returnPlaceHolderSigner: () => ISigner
+            returnPristinePackage: (packageTypeSelectedOption: string) => IPackage,
+            returnPlaceHolderSigner: () => ISigner,
+            packageTypeSelectedOption : string,
         }
 
         interface IPackage {
@@ -115,9 +117,10 @@
                 this.$scope.showMergeTypesMessage = false;
                 this.$scope.clickAddDocLinksMessage = "Click 'Add' to link a grant for acceptance.";
                 this.$scope.documentLinkingCardTitle = "GRANTS";
+                this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                 this.$scope.dropindex = 0;
-
-                this.$scope.package = this.$scope.returnPristinePackage();
+                this.$scope.packageTypeSelectedOption = "GrantAcceptancePackage";
+                this.$scope.package = this.$scope.returnPristinePackage(this.$scope.packageTypeSelectedOption);
 
                 this.$scope.documentsSection = {};
                 this.$scope.documentsSection.open = true;
@@ -221,51 +224,51 @@
                 });
             }
 
-            private onPackageTypeChanged(packageTypeEnum, packageTypeEnumOld) {
+            private onPackageTypeChanged(packageTypeSelectedOption, packageTypeSelectedOptionOld) {
                 //Better way to do this with $confirm?
                 let changeAccepted = false;
                 var confirmResult = this.$confirm({ text: 'Changing the Package Type will clear all data.  Continue?' }, { size: 'sm' }).then(() => {
                     //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
                     changeAccepted = true;
-                    if (packageTypeEnum == "GrantAcceptancePackage") {
-                        this.$scope.package = this.$scope.returnPristinePackage();
-                        this.$scope.package.packageTypeEnum = packageTypeEnum;
+                    if (packageTypeSelectedOption == "GrantAcceptancePackage") {
+                        //set package defaults
+                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
 
+                        //set signer defaults
                         this.$scope.newSigner = this.returnPlaceHolderSigner();
                         this.$scope.package.signers.unshift(this.$scope.newSigner);
 
+                        //set default titles
                         this.$scope.documentLinkingCardTitle = "GRANTS";
+                        this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                     }
-                    else if (packageTypeEnum == "ExerciseAcceptancePackage") {
-                        this.$scope.package = this.$scope.returnPristinePackage();
-                        this.$scope.package.packageTypeEnum = packageTypeEnum;
+                    else if (packageTypeSelectedOption == "ExerciseAcceptancePackage") {
+                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
 
                         this.$scope.newSigner = this.returnPlaceHolderSigner();
                         this.$scope.newSigner.name = "EXERCISE PARTICIPANT SIGNER";
                         this.$scope.package.signers.unshift(this.$scope.newSigner);
 
                         this.$scope.documentLinkingCardTitle = "PLANS";
+                        this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
                     }
-                    else if (packageTypeEnum == "DocumentSignaturePacakge") {
-                        this.$scope.package.signers = [];
-                        this.$scope.package.documents = [];
-                        this.$scope.package.setSigningOrder = false;
+                    else if (packageTypeSelectedOption == "DocumentSignaturePacakge") {
+                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
 
                         this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
+                        this.$scope.addLinkDesriptionMessage = "";
                     }
-                    else if (packageTypeEnum == "DocumentDistributionPackage") {
-                        this.$scope.package.signers = [];
-                        this.$scope.package.documents = [];
-                        this.$scope.package.setSigningOrder = false;
+                    else if (packageTypeSelectedOption == "DocumentDistributionPackage") {
+                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
 
                         this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
+                        this.$scope.addLinkDesriptionMessage = "";
                     }
                 });
 
                 confirmResult.finally(() => {
                     if (changeAccepted === false) {
-                        this.$scope.package.packageTypeEnum = packageTypeEnumOld;
-                        console.log(packageTypeEnumOld);
+                        this.$scope.packageTypeSelectedOption = packageTypeSelectedOptionOld;
                     }
                 });
 
@@ -381,12 +384,12 @@
                 this.$scope.package.signers = this.$filter('orderBy')(this.$scope.package.signers, 'signingOrder');
             };
 
-            private returnPristinePackage() {
+            private returnPristinePackage(packageTypeEnum) {
                 this.validationService.setFormPristine(this.$scope.newPackageForm);
                 return this.$scope.package = {
                     packageName: "",
                     packageDescription: "",
-                    packageTypeEnum: "GrantAcceptancePackage",
+                    packageTypeEnum: packageTypeEnum,
                     documents: [],
                     signers: [],
                     setSigningOrder: false
