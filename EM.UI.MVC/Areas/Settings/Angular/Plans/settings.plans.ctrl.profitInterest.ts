@@ -180,6 +180,15 @@
                 }
             }
 
+            getTaxPayoutMethods(taxConfig: TaxPaymentConfigurationDTO): SelectOption[] {
+
+                if (taxConfig.taxEvent === TaxEventType.CPSUNormalVestingWithPayout || taxConfig.taxEvent === TaxEventType.CRSUNormalVestingWithPayout) {
+                    return this.taxPayoutMethods.filter(payout => payout.value !== TaxPayoutMethod.WithholdToCover);
+                }
+
+                return this.taxPayoutMethods;
+            }
+
 
             // Strips whitespace and non-word characters to create an id suitable for HTML markup
             getControlId(name: string): string {
