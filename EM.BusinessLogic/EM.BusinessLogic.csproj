@@ -250,9 +250,12 @@
     <Compile Include="Companies\PortfolioPageSettings.cs" />
     <Compile Include="Companies\Validation\LabelInfoValidator.cs" />
     <Compile Include="CompanyContacts\CompanyContact.cs" />
+    <Compile Include="CompanyContacts\ContactInfoCompanyContact.cs" />
     <Compile Include="CompanyContacts\CreateCompanyContact.cs" />
     <Compile Include="CompanyContacts\CreateContactInfoContact.cs" />
     <Compile Include="CompanyContacts\CreateEquityHolderCompanyContact.cs" />
+    <Compile Include="CompanyContacts\EquityHolderCompanyContact.cs" />
+    <Compile Include="CompanyContacts\ICompanyContact.cs" />
     <Compile Include="CompanyContacts\UpdateEquityHolderCompanyContact.cs" />
     <Compile Include="CompanyContacts\UpdateContactInfoContact.cs" />
     <Compile Include="CompanyContacts\UpdateCompanyContact.cs" />

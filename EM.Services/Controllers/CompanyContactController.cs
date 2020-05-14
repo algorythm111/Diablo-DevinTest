@@ -46,20 +46,20 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("contacts")]
-        [ResponseType(typeof(MetaData<List<ContactDTO>>))]
+        [ResponseType(typeof(MetaData<List<CompanyContactDTO>>))]
         public HttpResponseMessage GetCompanyContacts(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             Dictionary<string, List<string>> filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
             SortDTO sortDto = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO();
-            (List<ContactDTO> pageData, int filterCount) = _companyContactService.GetContacts(SessionVars.CompanyID, pageSize, page, filterDict, sortDto);
+            (List<CompanyContactDTO> pageData, int filterCount) = _companyContactService.GetContacts(SessionVars.CompanyID, pageSize, page, filterDict, sortDto);
 
             return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
         }
 
         [HttpPost]
         [Route("contacts")]
-        [ResponseType(typeof(MetaData<ContactDTO>))]
-        public HttpResponseMessage CreateCompanyContact(ContactDTO contactDTO)
+        [ResponseType(typeof(MetaData<CompanyContactDTO>))]
+        public HttpResponseMessage CreateCompanyContact(CompanyContactDTO contactDTO)
         {
             List<string> errors = _companyContactService.ValidateContact(SessionVars.CompanyID, contactDTO);
             if (errors.Any())
@@ -68,23 +68,23 @@ namespace EM.Services.Controllers
                 errorResult.Errors.AddRange(errors);
                 return Request.CreateResponse(errorResult);
             }
-            ContactDTO newContact = _companyContactService.CreateContact(SessionVars.CompanyID, contactDTO);
+            CompanyContactDTO newContact = _companyContactService.CreateContact(SessionVars.CompanyID, contactDTO);
             return Request.CreateResponseMessage(newContact);
         }
 
         [HttpGet]
         [Route("contacts/{id:int}")]
-        [ResponseType(typeof(MetaData<ContactDTO>))]
+        [ResponseType(typeof(MetaData<CompanyContactDTO>))]
         public HttpResponseMessage GetCompanyContact(int id)
         {
-            ContactDTO contactDTO = _companyContactService.GetContact(SessionVars.CompanyID, id);
+            CompanyContactDTO contactDTO = _companyContactService.GetContact(SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(contactDTO);
         }
 
         [HttpPut]
         [Route("contacts")]
-        [ResponseType(typeof(MetaData<ContactDTO>))]
-        public HttpResponseMessage UpdateCompanyContact(ContactDTO contactDTO)
+        [ResponseType(typeof(MetaData<CompanyContactDTO>))]
+        public HttpResponseMessage UpdateCompanyContact(CompanyContactDTO contactDTO)
         {
             List<string> errors = _companyContactService.ValidateContact(SessionVars.CompanyID, contactDTO);
             if (errors.Any())
@@ -93,7 +93,7 @@ namespace EM.Services.Controllers
                 errorResult.Errors.AddRange(errors);
                 return Request.CreateResponse(errorResult);
             }
-            ContactDTO updated = _companyContactService.UpdateContact(SessionVars.CompanyID, contactDTO);
+            CompanyContactDTO updated = _companyContactService.UpdateContact(SessionVars.CompanyID, contactDTO);
             return Request.CreateResponseMessage(updated);
         }
 

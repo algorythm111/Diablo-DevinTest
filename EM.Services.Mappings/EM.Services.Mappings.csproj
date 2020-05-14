@@ -141,6 +141,7 @@
     <Compile Include="FromDTO\Communications\FromOgcNotificationDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromWorkflowItemDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromBasicCompanyDTOProfile.cs" />
+    <Compile Include="FromDTO\Companies\FromCompanyContactDtoProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyTransactionFeesDTOProfile.cs" />
