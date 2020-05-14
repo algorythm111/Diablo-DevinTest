@@ -25,11 +25,11 @@ namespace EM.Entities.Repositories
             _oracleContext = oracleContext;
         }
 
-        public CompanyContact CreateCompanyContact(int companyId, CreateContactInfoContact companyContact)
+        public ContactInfoCompanyContact CreateCompanyContact(int companyId, CreateContactInfoContact companyContact)
         {
             var dgValues = _oracleContext.BS__LOOKUP_VALUES
                 .Where(this.GetDistributionGroups(companyId))
-                .Where(v => companyContact.DistributionGroupIds.Contains(v.LOOKUPID))
+                .Where(v => companyContact.DistributionGroupIds.Contains((int)v.LOOKUPID))
                 .ToList();
 
             BS__LOOKUP_VALUE jobTitle = _oracleContext.BS__LOOKUP_VALUES
@@ -76,24 +76,24 @@ namespace EM.Entities.Repositories
                 tx.Commit();
             }
 
-            return new CompanyContact()
+            return new ContactInfoCompanyContact()
             {
                 CompanyId = (int)company.COMPANYID,
                 CompanyName = contact.COMPANYNAME,
-                ContactInfoId = contact.ContactInfo.CONTACTINFOID,
+                ContactInfoId = (int)contact.ContactInfo.CONTACTINFOID,
                 IsActive = contact.ISACTIVE == "Y",
-                DistributionGroupIds = contact.DistributionGroups.Select(dg => dg.DistGroupLookupValue.LOOKUPID).ToList(),
-                Id = contact.ID,
-                JobTitleId = contact.JobTitleLookupValue?.LOOKUPID,
+                DistributionGroupIds = contact.DistributionGroups.Select(dg => (int)dg.DistGroupLookupValue.LOOKUPID).ToList(),
+                Id = (int)contact.ID,
+                JobTitleId = (int?)contact.JobTitleLookupValue?.LOOKUPID,
                 LastModifiedDate = contact.LASTMODIFIEDDATE
             };
         }
 
-        public CompanyContact CreateCompanyContact(int companyId, CreateEquityHolderCompanyContact companyContact)
+        public EquityHolderCompanyContact CreateCompanyContact(int companyId, CreateEquityHolderCompanyContact companyContact)
         {
             var dgValues = _oracleContext.BS__LOOKUP_VALUES
                 .Where(this.GetDistributionGroups(companyId))
-                .Where(v => companyContact.DistributionGroupIds.Contains(v.LOOKUPID))
+                .Where(v => companyContact.DistributionGroupIds.Contains((int)v.LOOKUPID))
                 .ToList();
             EMS_EQUITYHOLDER eqtHolder = _oracleContext.EMS_EQUITYHOLDERS.Single(eqh => eqh.EQUITYHOLDERID == companyContact.EquityHolderId);
             BS__EMS_COMPANY company = _oracleContext.BS__EMS_COMPANIES.Single(c => c.COMPANYID == companyId);
@@ -122,13 +122,13 @@ namespace EM.Entities.Repositories
                 tx.Commit();
             }
 
-            return new CompanyContact()
+            return new EquityHolderCompanyContact()
             {
                 CompanyId = (int)company.COMPANYID,
                 IsActive = contact.ISACTIVE == "Y",
-                DistributionGroupIds = contact.DistributionGroups.Select(dg => dg.ID).ToList(),
-                EquityHolderId = eqtHolder.EQUITYHOLDERID,
-                Id = contact.ID,
+                DistributionGroupIds = contact.DistributionGroups.Select(dg => (int)dg.ID).ToList(),
+                EquityHolderId = (int)eqtHolder.EQUITYHOLDERID,
+                Id = (int)contact.ID,
                 LastModifiedDate = contact.LASTMODIFIEDDATE
             };
         }
@@ -139,15 +139,16 @@ namespace EM.Entities.Repositories
             _oracleContext.SaveChanges();
         }
 
-        public CompanyContact GetContact(int companyId, int id)
+        public ICompanyContact GetContact(int companyId, int id)
         {
             return this.GetContactsQuery(companyId, new Dictionary<string, List<string>>())
                 .Where(cc => cc.Contact.ID == id)
-                .Select(this.GetSelectCompanyContactExpression())
+                .ToList()
+                .Select(e => this.ContactFromEntity(e))
                 .FirstOrDefault();
         }
 
-        public (int totalCount, List<CompanyContact> pageData) GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
+        public (int totalCount, List<ICompanyContact> pageData) GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
             var query = this.GetContactsQuery(companyId, filters);
             var count = query.Count();
@@ -188,11 +189,12 @@ namespace EM.Entities.Repositories
             return (count, query
                 .Skip(pageSize * (page - 1))
                 .Take(pageSize)
-                .Select(this.GetSelectCompanyContactExpression())
+                .ToList()
+                .Select(e => this.ContactFromEntity(e))
                 .ToList());
         }
 
-        public CompanyContact UpdateContact(int companyID, UpdateContactInfoContact updateCompanyContact)
+        public ContactInfoCompanyContact UpdateContact(int companyID, UpdateContactInfoContact updateCompanyContact)
         {
             var contact = this.UpdateCommonContact(companyID, updateCompanyContact);
             contact.ContactInfo.CELLPHONE = updateCompanyContact.Phone;
@@ -203,14 +205,14 @@ namespace EM.Entities.Repositories
             contact.COMPANYNAME = updateCompanyContact.CompanyName;
             _oracleContext.SaveChanges();
 
-            return this.GetContact(companyID, (int)contact.ID);
+            return this.GetContact(companyID, (int)contact.ID) as ContactInfoCompanyContact;
         }
 
-        public CompanyContact UpdateContact(int companyID, UpdateEquityHolderCompanyContact updateCompanyContact)
+        public EquityHolderCompanyContact UpdateContact(int companyID, UpdateEquityHolderCompanyContact updateCompanyContact)
         {
             var contact = this.UpdateCommonContact(companyID, updateCompanyContact);
             _oracleContext.SaveChanges();
-            return this.GetContact(companyID, (int)contact.ID);
+            return this.GetContact(companyID, (int)contact.ID) as EquityHolderCompanyContact;
         }
 
         private COMPANY_CONTACT UpdateCommonContact(int companyID, UpdateCompanyContact updateCompanyContact)
@@ -222,10 +224,10 @@ namespace EM.Entities.Repositories
             }
 
             var effectiveDgs = _oracleContext.BS__LOOKUP_VALUES.Where(this.GetDistributionGroups(companyID))
-                .Where(dg => updateCompanyContact.DistributionGroupIds.Contains(dg.LOOKUPID))
+                .Where(dg => updateCompanyContact.DistributionGroupIds.Contains((int)dg.LOOKUPID))
                 .ToList();
 
-            var removeDgs = contact.DistributionGroups.Where(dg => !updateCompanyContact.DistributionGroupIds.Contains(dg.DISTGROUPLOOKUPVALUEID)).ToList();
+            var removeDgs = contact.DistributionGroups.Where(dg => !updateCompanyContact.DistributionGroupIds.Contains((int)dg.DISTGROUPLOOKUPVALUEID)).ToList();
             var addDgs = effectiveDgs.Where(dg => contact.DistributionGroups.All(cdg => cdg.DISTGROUPLOOKUPVALUEID != dg.LOOKUPID))
                 .Select(dg => new COMPANY_CONTACT_DISTGROUP()
                 {
@@ -377,24 +379,95 @@ namespace EM.Entities.Repositories
             return query;
         }
 
-        private Expression<Func<CompanyContactQueryEntity, CompanyContact>> GetSelectCompanyContactExpression()
+        private Expression<Func<BS__LOOKUP_VALUE, bool>> GetDistributionGroups(int companyId) => lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.DistributionGroup;
+        private Expression<Func<BS__LOOKUP_VALUE, bool>> GetJobTitles(int companyId) => lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle;
+
+
+        private ICompanyContact ContactFromEntity(CompanyContactQueryEntity entity)
         {
-            return entity => new CompanyContact()
+            return entity.EquityHolder != null ? (ICompanyContact)new EquityHolderCompanyContact()
             {
                 CompanyId = (int)entity.Contact.COMPANYID,
+                DistributionGroupIds = entity.Contact.DistributionGroups.Select(dg => (int)dg.DISTGROUPLOOKUPVALUEID).ToList(),
+                EquityHolderId = (int)entity.EquityHolder.EQUITYHOLDERID,
+                Id = (int)entity.Contact.ID,
                 IsActive = entity.IsActive == "Y",
-                CompanyName = entity.CompanyName,
-                ContactInfoId = entity.ContactInfo.CONTACTINFOID,
-                DistributionGroupIds = entity.Contact.DistributionGroups.OrderBy(dg => dg.DistGroupLookupValue.VALUE).Select(dg => dg.DistGroupLookupValue.LOOKUPID).ToList(),
-                EquityHolderId = entity.EquityHolder.EQUITYHOLDERID,
-                Id = entity.Contact.ID,
-                JobTitleId = entity.JobTitle.LOOKUPID,
+                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE
+            } : (ICompanyContact)new ContactInfoCompanyContact()
+            {
+                CompanyId = (int)entity.Contact.COMPANYID,
+                DistributionGroupIds = entity.Contact.DistributionGroups.Select(dg => (int)dg.DISTGROUPLOOKUPVALUEID).ToList(),
+                Id = (int)entity.Contact.ID,
+                IsActive = entity.IsActive == "Y",
+                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE,
+                CompanyName = entity.Contact.COMPANYNAME,
+                ContactInfoId = (int)entity.ContactInfo.CONTACTINFOID,
+                Email = entity.Email,
+                FirstName = entity.FirstName,
+                JobTitleId = (int?)entity.JobTitle?.LOOKUPID,
+                LastName = entity.LastName,
+                Phone = entity.CellPhone
+            };
+        }
+
+        private Expression<Func<CompanyContactQueryEntity, ICompanyContact>> CompanyContactQueryEntityToContact()
+        {
+            return entity => entity.EquityHolder != null ? (ICompanyContact)new EquityHolderCompanyContact()
+            {
+                CompanyId = (int)entity.Contact.COMPANYID,
+                DistributionGroupIds = entity.Contact.DistributionGroups.Select(dg => (int)dg.DISTGROUPLOOKUPVALUEID).ToList(),
+                EquityHolderId = (int)entity.EquityHolder.EQUITYHOLDERID,
+                Id = (int)entity.Contact.ID,
+                IsActive = entity.IsActive == "Y",
+                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE
+            } : (ICompanyContact)new ContactInfoCompanyContact()
+            {
+                CompanyId = (int)entity.Contact.COMPANYID,
+                DistributionGroupIds = entity.Contact.DistributionGroups.Select(dg => (int)dg.DISTGROUPLOOKUPVALUEID).ToList(),
+                Id = (int)entity.Contact.ID,
+                IsActive = entity.IsActive == "Y",
+                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE,
+                CompanyName = entity.Contact.COMPANYNAME,
+                ContactInfoId = (int)entity.ContactInfo.CONTACTINFOID,
+                Email = entity.Email,
+                FirstName = entity.FirstName,
+                JobTitleId = (int?)entity.JobTitle.LOOKUPID,
+                LastName = entity.LastName,
+                Phone = entity.CellPhone
+            };
+        }
+
+        private Expression<Func<CompanyContactQueryEntity, ICompanyContact>> CompanyContactQueryEntityToEquityHolderContact()
+        {
+            return entity => new EquityHolderCompanyContact()
+            {
+                CompanyId = (int)entity.Contact.COMPANYID,
+                DistributionGroupIds = entity.Contact.DistributionGroups.Select(dg => (int)dg.DISTGROUPLOOKUPVALUEID).ToList(),
+                EquityHolderId = (int)entity.EquityHolder.EQUITYHOLDERID,
+                Id = (int)entity.Contact.ID,
+                IsActive = entity.IsActive == "Y",
                 LastModifiedDate = entity.Contact.LASTMODIFIEDDATE
             };
         }
 
-        private Expression<Func<BS__LOOKUP_VALUE, bool>> GetDistributionGroups(int companyId) => lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.DistributionGroup;
-        private Expression<Func<BS__LOOKUP_VALUE, bool>> GetJobTitles(int companyId) => lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle;
+        private Expression<Func<CompanyContactQueryEntity, ICompanyContact>> CompanyContactQueryEntityToContactInfoContact()
+        {
+            return entity => new ContactInfoCompanyContact()
+            {
+                CompanyId = (int)entity.Contact.COMPANYID,
+                DistributionGroupIds = entity.Contact.DistributionGroups.Select(dg => (int)dg.DISTGROUPLOOKUPVALUEID).ToList(),
+                Id = (int)entity.Contact.ID,
+                IsActive = entity.IsActive == "Y",
+                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE,
+                CompanyName = entity.Contact.COMPANYNAME,
+                ContactInfoId = (int)entity.ContactInfo.CONTACTINFOID,
+                Email = entity.Email,
+                FirstName = entity.FirstName,
+                JobTitleId = (int?)entity.JobTitle.LOOKUPID,
+                LastName = entity.LastName,
+                Phone = entity.CellPhone
+            };
+        }
 
         private class CompanyContactQueryEntity
         {

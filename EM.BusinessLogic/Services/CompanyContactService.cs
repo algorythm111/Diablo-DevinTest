@@ -3,6 +3,7 @@ using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Common;
@@ -37,14 +38,29 @@ namespace EM.Services.Services
             _contactInfoRepository = contactInfoRepository;
         }
 
-        public CompanyContactDTO CreateContact(int companyId, CompanyContactDTO contactDTO)
+        public ISaveResultOfT<CompanyContactDTO> CreateContact(int companyId, CompanyContactDTO contactDTO)
         {
             ICompanyContact companyContact = Mapper.Map<ICompanyContact>(contactDTO);
-            return companyContact.Create(this);
+            return companyContact.Create(this); ;
         }
 
-        public CompanyContactDTO CreateContact(EquityHolderCompanyContact companyContact)
+        public ISaveResultOfT<CompanyContactDTO> CreateContact(EquityHolderCompanyContact companyContact)
         {
+            var validations = Validate(companyContact).ToList();
+            if (validations.Any())
+            {
+                return new CompanyContactSaveResult()
+                {
+                    CreatedIds = null,
+                    Errors = null,
+                    Messages = validations,
+                    RecordsChanged = 0,
+                    Value = null,
+                    Warnings = null,
+                    Successful = false
+                };
+            }
+
             EquityHolderCompanyContact newContact = _companyContactRepository.CreateCompanyContact(companyContact.CompanyId, new CreateEquityHolderCompanyContact()
             {
                 EquityHolderId = companyContact.EquityHolderId,
@@ -52,11 +68,35 @@ namespace EM.Services.Services
                 DistributionGroupIds = companyContact.DistributionGroupIds
             });
 
-            return this.CreateContactDTO(newContact);
+            return new CompanyContactSaveResult()
+            {
+                CreatedIds = new List<int>() { newContact.Id },
+                Errors = null,
+                Messages = null,
+                RecordsChanged = 1,
+                Value = this.CreateContactDTO(newContact),
+                Warnings = null,
+                Successful = true
+            };
         }
 
-        public CompanyContactDTO CreateContact(ContactInfoCompanyContact companyContact)
+        public ISaveResultOfT<CompanyContactDTO> CreateContact(ContactInfoCompanyContact companyContact)
         {
+            var validations = Validate(companyContact).ToList();
+            if (validations.Any())
+            {
+                return new CompanyContactSaveResult()
+                {
+                    CreatedIds = null,
+                    Errors = null,
+                    Messages = validations,
+                    RecordsChanged = 0,
+                    Value = null,
+                    Warnings = null,
+                    Successful = false
+                };
+            }
+
             ContactInfoCompanyContact newContact = _companyContactRepository.CreateCompanyContact(companyContact.CompanyId, new CreateContactInfoContact()
             {
                 CompanyName = companyContact.CompanyName,
@@ -69,7 +109,16 @@ namespace EM.Services.Services
                 Phone = companyContact.Phone,
             });
 
-            return this.CreateContactDTO(newContact);
+            return new CompanyContactSaveResult()
+            {
+                CreatedIds = new List<int>() { newContact.Id },
+                Errors = null,
+                Messages = null,
+                RecordsChanged = 1,
+                Value = this.CreateContactDTO(newContact),
+                Warnings = null,
+                Successful = true
+            };
         }
 
         public CompanyContactDTO GetContact(int companyId, int id)
@@ -85,40 +134,88 @@ namespace EM.Services.Services
             return (pageData.Select(c => c.ToDto(this, companyTitles)).ToList(), totalData);
         }
 
-        public CompanyContactDTO UpdateContact(int companyID, CompanyContactDTO contactDTO)
+        public ISaveResultOfT<CompanyContactDTO> UpdateContact(int companyID, CompanyContactDTO contactDTO)
         {
             ICompanyContact companyContact = Mapper.Map<ICompanyContact>(contactDTO);
             return companyContact.Update(this);
         }
 
-        public CompanyContactDTO UpdateContact(EquityHolderCompanyContact contact)
+        public ISaveResultOfT<CompanyContactDTO> UpdateContact(EquityHolderCompanyContact companyContact)
         {
-            EquityHolderCompanyContact updated = _companyContactRepository.UpdateContact(contact.CompanyId, new UpdateEquityHolderCompanyContact()
+            var validations = this.Validate(companyContact).ToList();
+            if (validations.Any())
             {
-                DistributionGroupIds = contact.DistributionGroupIds,
-                IsActive = contact.IsActive,
-                Id = contact.Id
+                return new CompanyContactSaveResult()
+                {
+                    CreatedIds = null,
+                    Errors = null,
+                    Messages = validations,
+                    RecordsChanged = 0,
+                    Value = null,
+                    Warnings = null,
+                    Successful = false
+                };
+            }
+
+            EquityHolderCompanyContact updated = _companyContactRepository.UpdateContact(companyContact.CompanyId, new UpdateEquityHolderCompanyContact()
+            {
+                DistributionGroupIds = companyContact.DistributionGroupIds,
+                IsActive = companyContact.IsActive,
+                Id = companyContact.Id
             });
 
-            return this.CreateContactDTO(updated);
+            return new CompanyContactSaveResult()
+            {
+                CreatedIds = new List<int>() { updated.Id },
+                Errors = null,
+                Messages = null,
+                RecordsChanged = 1,
+                Value = this.CreateContactDTO(updated),
+                Warnings = null,
+                Successful = true
+            };
         }
 
-        public CompanyContactDTO UpdateContact(ContactInfoCompanyContact contact)
+        public ISaveResultOfT<CompanyContactDTO> UpdateContact(ContactInfoCompanyContact companyContact)
         {
-            ContactInfoCompanyContact updated = _companyContactRepository.UpdateContact(contact.CompanyId, new UpdateContactInfoContact()
+            var validations = this.Validate(companyContact).ToList();
+            if (validations.Any())
             {
-                CompanyName = contact.CompanyName,
-                DistributionGroupIds = contact.DistributionGroupIds,
-                Email = contact.Email,
-                IsActive = contact.IsActive,
-                FirstName = contact.FirstName,
-                JobTitleId = contact.JobTitleId,
-                LastName = contact.LastName,
-                Phone = contact.Phone,
-                Id = contact.Id
+                return new CompanyContactSaveResult()
+                {
+                    CreatedIds = null,
+                    Errors = null,
+                    Messages = validations,
+                    RecordsChanged = 0,
+                    Value = null,
+                    Warnings = null,
+                    Successful = false
+                };
+            }
+
+            ContactInfoCompanyContact updated = _companyContactRepository.UpdateContact(companyContact.CompanyId, new UpdateContactInfoContact()
+            {
+                CompanyName = companyContact.CompanyName,
+                DistributionGroupIds = companyContact.DistributionGroupIds,
+                Email = companyContact.Email,
+                IsActive = companyContact.IsActive,
+                FirstName = companyContact.FirstName,
+                JobTitleId = companyContact.JobTitleId,
+                LastName = companyContact.LastName,
+                Phone = companyContact.Phone,
+                Id = companyContact.Id
             });
 
-            return this.CreateContactDTO(updated);
+            return new CompanyContactSaveResult()
+            {
+                CreatedIds = new List<int>() { updated.Id },
+                Errors = null,
+                Messages = null,
+                RecordsChanged = 1,
+                Value = this.CreateContactDTO(updated),
+                Warnings = null,
+                Successful = true
+            };
         }
 
         public void DeleteContact(int companyId, int companyContactId)
@@ -126,44 +223,20 @@ namespace EM.Services.Services
             _companyContactRepository.DeleteContact(companyId, companyContactId);
         }
 
-        public List<string> ValidateContact(int companyId, CompanyContactDTO contactDTO)
-        {
-            return validate().ToList();
-            IEnumerable<string> validate()
-            {
-                // If equity holder contact, verify equity holder exists. Everything else is derivied from equity holder.
-                if (contactDTO.EquityHolderId.HasValue && contactDTO.EquityHolderId > 0)
-                {
-                    EquityHolder eqh = _equityHolderRepository.FindById((int)contactDTO.EquityHolderId, companyId, DateTime.Now);
-                    if (eqh == null)
-                    {
-                        yield return "Participant not found.";
-                    }
-                    yield break;
-                }
-
-                // Logical else
-                if (string.IsNullOrWhiteSpace(contactDTO.Email))
-                {
-                    yield return "Email is required.";
-                }
-
-                if (string.IsNullOrWhiteSpace(contactDTO.FirstName))
-                {
-                    yield return "First name is required.";
-                }
-
-                if (string.IsNullOrWhiteSpace(contactDTO.LastName))
-                {
-                    yield return "Last name is required.";
-                }
-            }
-        }
-
-
-        private CompanyContactDTO CreateContactDTO(EquityHolderCompanyContact companyContact)
+        public CompanyContactDTO CreateContactDTO(EquityHolderCompanyContact companyContact)
         {
             LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyContact.CompanyId);
+            return this.CreateContactDTO(companyContact, companyTitles);
+        }
+
+        public CompanyContactDTO CreateContactDTO(ContactInfoCompanyContact companyContact)
+        {
+            LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyContact.CompanyId);
+            return this.CreateContactDTO(companyContact, companyTitles);
+        }
+
+        public CompanyContactDTO CreateContactDTO(EquityHolderCompanyContact companyContact, LookupCategoryDomain companyTitles)
+        {
             EquityHolder equityHolder = _equityHolderRepository.FindById(companyContact.EquityHolderId, companyContact.CompanyId, DateTime.Now);
             return new CompanyContactDTO()
             {
@@ -182,7 +255,7 @@ namespace EM.Services.Services
             };
         }
 
-        private CompanyContactDTO CreateContactDTO(ContactInfoCompanyContact companyContact)
+        public CompanyContactDTO CreateContactDTO(ContactInfoCompanyContact companyContact, LookupCategoryDomain companyTitles)
         {
             ContactInfo contactInfo = _contactInfoRepository.GetContactInfo(companyContact.ContactInfoId);
             return new CompanyContactDTO()
@@ -202,5 +275,44 @@ namespace EM.Services.Services
             };
         }
 
+        private IEnumerable<string> Validate(EquityHolderCompanyContact companyContact)
+        {
+            // If equity holder contact, verify equity holder exists. Everything else is derivied from equity holder.
+            EquityHolder eqh = _equityHolderRepository.FindById(companyContact.EquityHolderId, companyContact.CompanyId, DateTime.Now);
+            if (eqh == null)
+            {
+                yield return "Participant not found.";
+            }
+            yield break;
+        }
+
+        private IEnumerable<string> Validate(ContactInfoCompanyContact companyContact)
+        {
+            if (string.IsNullOrWhiteSpace(companyContact.Email))
+            {
+                yield return "Email is required.";
+            }
+
+            if (string.IsNullOrWhiteSpace(companyContact.FirstName))
+            {
+                yield return "First name is required.";
+            }
+
+            if (string.IsNullOrWhiteSpace(companyContact.LastName))
+            {
+                yield return "Last name is required.";
+            }
+        }
+
+        private class CompanyContactSaveResult : ISaveResultOfT<CompanyContactDTO>
+        {
+            public CompanyContactDTO Value { get; set; }
+            public bool Successful { get; set; }
+            public IList<string> Errors { get; set; }
+            public IList<string> Messages { get; set; }
+            public IList<string> Warnings { get; set; }
+            public int RecordsChanged { get; set; }
+            public List<int> CreatedIds { get; set; }
+        }
     }
 }

@@ -1,5 +1,7 @@
 ﻿using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Companies;
 using EM.Services.Services;
@@ -15,17 +17,12 @@ namespace EM.BusinessLogic.CompanyContacts
     {
         public int Id { get; set; }
         public int CompanyId { get; set; }
-        //public decimal? ContactInfoId { get; set; }
-        //public decimal? EquityHolderId { get; set; }
-        //public decimal? JobTitleId { get; set; }
         public List<int> DistributionGroupIds { get; set; }
         public bool IsActive { get; set; }
-        //public string CompanyName { get; set; }
         public DateTime LastModifiedDate { get; set; }
-
-        internal CompanyContactDTO Update(CompanyContactService companyContactService, CompanyContactDTO contactDTO)
-        {
-            throw new NotImplementedException();
-        }
+        public abstract ISaveResultOfT<CompanyContactDTO> Create(ICompanyContactService companyContactService);
+        public abstract CompanyContactDTO ToDto(ICompanyContactService companyContactService, LookupCategoryDomain companyTitles);
+        public abstract CompanyContactDTO ToDto(ICompanyContactService companyContactService);
+        public abstract ISaveResultOfT<CompanyContactDTO> Update(ICompanyContactService companyContactService);
     }
 }

@@ -1,12 +1,13 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.DTO.Equityholders;
 using EM.Entities.Results;
 using EM.Services.Helpers;
-using EM.Services.Services.Interfaces;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using System;
@@ -61,15 +62,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<CompanyContactDTO>))]
         public HttpResponseMessage CreateCompanyContact(CompanyContactDTO contactDTO)
         {
-            List<string> errors = _companyContactService.ValidateContact(SessionVars.CompanyID, contactDTO);
-            if (errors.Any())
-            {
-                var errorResult = new SaveResult();
-                errorResult.Errors.AddRange(errors);
-                return Request.CreateResponse(errorResult);
-            }
-            CompanyContactDTO newContact = _companyContactService.CreateContact(SessionVars.CompanyID, contactDTO);
-            return Request.CreateResponseMessage(newContact);
+            ISaveResultOfT<CompanyContactDTO> saveResult = _companyContactService.CreateContact(SessionVars.CompanyID, contactDTO);
+            return Request.CreateResponse(saveResult);
         }
 
         [HttpGet]
@@ -86,15 +80,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<CompanyContactDTO>))]
         public HttpResponseMessage UpdateCompanyContact(CompanyContactDTO contactDTO)
         {
-            List<string> errors = _companyContactService.ValidateContact(SessionVars.CompanyID, contactDTO);
-            if (errors.Any())
-            {
-                var errorResult = new SaveResult();
-                errorResult.Errors.AddRange(errors);
-                return Request.CreateResponse(errorResult);
-            }
-            CompanyContactDTO updated = _companyContactService.UpdateContact(SessionVars.CompanyID, contactDTO);
-            return Request.CreateResponseMessage(updated);
+            ISaveResultOfT<CompanyContactDTO> saveResult = _companyContactService.UpdateContact(SessionVars.CompanyID, contactDTO);
+            return Request.CreateResponse(saveResult);
         }
 
         [HttpDelete]

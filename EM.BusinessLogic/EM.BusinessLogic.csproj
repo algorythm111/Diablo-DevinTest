@@ -411,6 +411,7 @@
     <Compile Include="Interfaces\Persistence\IContactInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
+    <Compile Include="Interfaces\Results\ISaveResultOfT.cs" />
     <Compile Include="Interfaces\Services\ICompanyContactService.cs" />
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
