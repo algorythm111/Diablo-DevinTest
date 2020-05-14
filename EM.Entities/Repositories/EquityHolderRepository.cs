@@ -30,6 +30,7 @@ using System.Text;
 using System.Data.Entity.Infrastructure;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.Entities.CompanyContacts;
 
 namespace EM.Entities.Repositories
 {
@@ -106,7 +107,7 @@ namespace EM.Entities.Repositories
         /// Returns list of equity holders to popuate the participant search field when creating new disposition.
         /// </summary>
         /// <param name="companyID">Which company to pull equityholders from</param>
-       /// <param name="asOfDate">AsOfDate</param>
+        /// <param name="asOfDate">AsOfDate</param>
         /// <param name="filters"></param>
         /// <returns></returns>
         public List<EquityHolder> GetEsppParticipantsForDisposition(int companyID, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
@@ -134,25 +135,25 @@ namespace EM.Entities.Repositories
                             where tr.TRANSACTIONTYPECODE == "PURCHASE"
                             && e.EQUITYHOLDERID == tr.EQUITYHOLDERID
                             select new
-                                {
-                                    Id = e.EQUITYHOLDERID,
-                                    CompanyId = e.COMPANYID,
-                                    Firstname = e.FIRSTNAME,
-                                    MiddleName = e.MIDDLENAME,
-                                    Lastname = e.LASTNAME,
-                                    EquityHolderCode = e.EQUITYHOLDERCODE,
-                                    OwnerName = e.OWNERNAME,
-                                    NickName = e.NICKNAME,
-                                    Email = e.EMAILADDRESS,
-                                    RefField = e.REFERENCEFIELD,
-                                    DateOfBirth = e.DATEOFBIRTH
+                            {
+                                Id = e.EQUITYHOLDERID,
+                                CompanyId = e.COMPANYID,
+                                Firstname = e.FIRSTNAME,
+                                MiddleName = e.MIDDLENAME,
+                                Lastname = e.LASTNAME,
+                                EquityHolderCode = e.EQUITYHOLDERCODE,
+                                OwnerName = e.OWNERNAME,
+                                NickName = e.NICKNAME,
+                                Email = e.EMAILADDRESS,
+                                RefField = e.REFERENCEFIELD,
+                                DateOfBirth = e.DATEOFBIRTH
                             });
 
             var distincts = entities.Distinct(x => x.Id);
             var translator = new EquityHolderEnumTranslator();
 
             var equityHolders = new List<EquityHolder>();
-            
+
             foreach (var entity in distincts)
             {
                 var eqh = new EquityHolder();
@@ -184,22 +185,22 @@ namespace EM.Entities.Repositories
         {
 
             var entities = (from en in context.ESPP_EMPLOYEE_ENROLLMENTS
-                from eqh in context.EMS_EQUITYHOLDERS
-                from pp in context.ESPP_PURCHASE_PERIODS
-                where
-                    en.EQUITYHOLDERID == eqh.EQUITYHOLDERID && pp.OFFERINGPERIODID == en.OFFERINGPERIODID &&
-                    en.ENROLLMENTSTATUS == "Y" && pp.PURCHASEPERIODID == purchasePeriodId && eqh.COMPANYID == companyId
+                            from eqh in context.EMS_EQUITYHOLDERS
+                            from pp in context.ESPP_PURCHASE_PERIODS
+                            where
+                                en.EQUITYHOLDERID == eqh.EQUITYHOLDERID && pp.OFFERINGPERIODID == en.OFFERINGPERIODID &&
+                                en.ENROLLMENTSTATUS == "Y" && pp.PURCHASEPERIODID == purchasePeriodId && eqh.COMPANYID == companyId
                             select new
-                {
-                    Id = eqh.EQUITYHOLDERID,
-                    CompanyId = eqh.COMPANYID,
-                    FirstName = eqh.FIRSTNAME,
-                    MiddleName = eqh.MIDDLENAME,
-                    LastName = eqh.LASTNAME,
-                    EquityHolderCode = eqh.EQUITYHOLDERCODE,
-                    OwnerName = eqh.OWNERNAME,
-                    NickName = eqh.NICKNAME,
-                });
+                            {
+                                Id = eqh.EQUITYHOLDERID,
+                                CompanyId = eqh.COMPANYID,
+                                FirstName = eqh.FIRSTNAME,
+                                MiddleName = eqh.MIDDLENAME,
+                                LastName = eqh.LASTNAME,
+                                EquityHolderCode = eqh.EQUITYHOLDERCODE,
+                                OwnerName = eqh.OWNERNAME,
+                                NickName = eqh.NICKNAME,
+                            });
 
             var equityHolders = new List<EquityHolder>();
 
@@ -274,7 +275,7 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.EQUITYHOLDERID == equityHolderID);
 
             var equityholder = QueryEquityHolders(asOfDate, 1, 1, predicate, equityHolderID).FirstOrDefault();
-            if(equityholder == null)
+            if (equityholder == null)
                 return null;
 
             string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", equityHolderID).FirstOrDefault();
@@ -372,7 +373,7 @@ namespace EM.Entities.Repositories
             eqh.Comments = entity.PARTICIPANTCOMMENT;
             return eqh;
         }
-        
+
         public int? FindIdByQualifier(int companyId, EquityHolderQualifier qualifier)
         {
             if (qualifier != null && !string.IsNullOrWhiteSpace(qualifier.ResidentialPostalCodeFirstFive) && !string.IsNullOrWhiteSpace(qualifier.TaxIdLastFour))
@@ -651,6 +652,43 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
+                    EquityHolder eqhContactInfo = this.FindById(id, companyId, DateTime.Now);
+                    List<COMPANY_CONTACT> contacts = context.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.EQUITYHOLDERID == id).ToList();
+                    decimal jobLookup = context.BS__LOOKUP_VALUES
+                            .Where(v => v.COMPANYID == eqhContactInfo.CompanyId &&
+                                v.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle &&
+                                v.VALUE == eqhContactInfo.EquityHolderCompanyInfo.Title)
+                            .Select(v => v.LOOKUPID)
+                            .FirstOrDefault();
+                    string resCellPhone = context.EMS_EQUITYHOLDERS.Where(eqh => eqh.COMPANYID == companyId && eqh.EQUITYHOLDERID == id)
+                        .SelectMany(eqh => eqh.EMS_EQUITYHOLDER_LOCATION)
+                        .Where(l => l.LOCATIONTYPECODE == "R")
+                        .Select(l => l.CELLPHONE)
+                        .FirstOrDefault();
+                    foreach (var contact in contacts)
+                    {
+                        contact.ContactInfo = new Users.BS__EMS_CONTACT_INFO()
+                        {
+                            //ADDRESSLINE1 = eqhContactInfo.ResidentialAddress.AddressLine1,
+                            //ADDRESSLINE2 = eqhContactInfo.ResidentialAddress.AddressLine2,
+                            CELLPHONE = resCellPhone,
+                            //CITY = eqhContactInfo.ResidentialAddress.City,
+                            CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
+                            //COUNTRY = eqhContactInfo.ResidentialAddress.Country,
+                            EMAILADDRESS = eqhContactInfo.EmailAddress,
+                            //FAXPHONE = eqhContactInfo.ResidentialAddress.Fax,
+                            FIRSTNAME = eqhContactInfo.FirstName,
+                            //HOMEPHONE = eqhContactInfo.ResidentialAddress.Phone,
+                            LASTNAME = eqhContactInfo.LastName,
+                            MIDDLEINITIAL = eqhContactInfo.MiddleName.Select(c => c.ToString()).FirstOrDefault(),
+                            //OFFICEPHONE = eqhContactInfo.BusinessAddress.Phone,
+                            //STATE = eqhContactInfo.ResidentialAddress.State,
+                            //ZIPCODE = eqhContactInfo.ResidentialAddress.PostalCode
+                        };
+                        contact.JOBTITLELOOKUPVALUEID = jobLookup;
+                    }
+                    context.SaveChanges();
+
                     result.RecordsChanged +=
                         context.Database.ExecuteSqlCommand(
                             "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid", id);
@@ -687,7 +725,8 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
 
             // if the Role is "ESPP Plan Admin" (roleID = 23)
-            if (roleID == 23) {
+            if (roleID == 23)
+            {
                 var CompIDParam = new OracleParameter("InCompanyId", OracleDbType.Int32);
                 CompIDParam.Value = companyID;
                 var UserIDParam = new OracleParameter("InUserId", OracleDbType.Int32);
@@ -1920,8 +1959,8 @@ namespace EM.Entities.Repositories
                 var translator = new EquityHolderEnumTranslator();
                 var code = translator.TranslateEquityHolderStatus(status);
                 var firstEntity = context.EMS_EQUITYHOLDER_DATA.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == asOfDate && x.EMS_EQUITYHOLDER.COMPANYID == companyId);
-                
-                if(firstEntity == null || firstEntity.STATUSCODE == code)
+
+                if (firstEntity == null || firstEntity.STATUSCODE == code)
                 {
                     firstEntity = context.EMS_EQUITYHOLDER_DATA.First(x => x.EQUITYHOLDERID == equityHolderId
                                     && x.ASOFDATE <= context.EMS_EQUITYHOLDER_DATA.Where(y => y.EQUITYHOLDERID == equityHolderId).Min(y => y.ASOFDATE));
@@ -1936,10 +1975,10 @@ namespace EM.Entities.Repositories
                     var warrantCancCode = transactionEnumTranslator.TranslateWarrantStatus(WarrantStatus.Cancelled);
                     var securityEnumTranslator = new SecurityEnumTranslator();
                     var securityCancCode = securityEnumTranslator.TranslateIssueStatus(IssueStatus.Cancelled);
-                    
+
                     var grantEntity = context.BS__EMS_OPTION_GRANTS.FirstOrDefault(x =>
                         x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId && x.STATUS != grantCancCode && x.STATUS != grantReplCode
-                        && x.GRANTDATE < asOfDate)?.GRANTDATE ;
+                        && x.GRANTDATE < asOfDate)?.GRANTDATE;
                     var awardEntity = context.EMS_RS_AWARDS.FirstOrDefault(x =>
                         x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId && x.STATUS != grantCancCode
                         && x.AWARDDATE < asOfDate)?.AWARDDATE;
@@ -2668,7 +2707,7 @@ namespace EM.Entities.Repositories
 
             //return DeleteFromLookupTable(LookupCategory.Department, equityHolderId, companyId, asOfDate);
         }
-                
+
         public ISaveResult DeleteDepartmentHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -2871,7 +2910,7 @@ namespace EM.Entities.Repositories
             var statusCode = translator.TranslateEquityHolderStatus(status);
             var terminationTypeEnum = string.IsNullOrEmpty(terminationType) ? null : translator.TranslateTerminationType(terminationType);
 
-            if (data != null && !string.IsNullOrEmpty(terminationType) && statusCode  == "T" && data.STATUSCODE == "T" && data.TERMINATIONTYPELOOKUPID == (int)terminationTypeEnum) return;
+            if (data != null && !string.IsNullOrEmpty(terminationType) && statusCode == "T" && data.STATUSCODE == "T" && data.TERMINATIONTYPELOOKUPID == (int)terminationTypeEnum) return;
 
             var userParams = new[]
             {
@@ -2911,7 +2950,7 @@ namespace EM.Entities.Repositories
         private SaveEquityHolderResult PersistEquityHolder(EquityHolder equityHolder, int companyId, int userId, bool createNew)
         {
             var result = new SaveEquityHolderResult();
-            
+
             //check for min as of date as validation
 
 
@@ -3389,7 +3428,8 @@ namespace EM.Entities.Repositories
                     {
                         if (existingEntity.STATUSCODE != rollForward.STATUSCODE && existingEntity.STATUSCODE != null)
                             rollForward.STATUSCODE = "X";
-                        else {
+                        else
+                        {
                             existingEntity.STATUSCODE = settingValue;
                             if (equityHolder.EquityHolderCompanyInfo.Status != EquityHolderStatus.Terminated)
                             {
@@ -3420,7 +3460,7 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-                
+
                 hasRollfwd = rollForward.RELATIONSHIPTOCOMPANYCODE != null && rollForward.RELATIONSHIPTOCOMPANYCODE != "X";
                 if (equityHolder.EquityHolderCompanyInfo.RelationshipAsOf.Date == comparisonDate || hasRollfwd)
                 {
@@ -3429,14 +3469,14 @@ namespace EM.Entities.Repositories
                     {
                         if (existingEntity.RELATIONSHIPTOCOMPANYCODE != rollForward.RELATIONSHIPTOCOMPANYCODE && existingEntity.RELATIONSHIPTOCOMPANYCODE != null)
                             rollForward.RELATIONSHIPTOCOMPANYCODE = "X";
-                        else 
+                        else
                             existingEntity.RELATIONSHIPTOCOMPANYCODE = settingValue;
                     }
                     else
                     {
                         if (existingEntity.RELATIONSHIPTOCOMPANYCODE != settingValue && rollForward.RELATIONSHIPTOCOMPANYCODE != "X")
                             rollForward.RELATIONSHIPTOCOMPANYCODE = existingEntity.RELATIONSHIPTOCOMPANYCODE;
-                        
+
                         existingEntity.RELATIONSHIPTOCOMPANYCODE = settingValue;
                     }
                 }
@@ -3813,7 +3853,8 @@ namespace EM.Entities.Repositories
                 {
                     newArray.RemoveAt(newArray.Count - 1);
                 }
-                else {
+                else
+                {
                     break;
                 }
             }
@@ -3937,7 +3978,7 @@ namespace EM.Entities.Repositories
             return addresses;
         }
 
-            private EMS_EQUITYHOLDER_LOCATION CreateAddressEntity(Address model, int equityHolderId, int companyId)
+        private EMS_EQUITYHOLDER_LOCATION CreateAddressEntity(Address model, int equityHolderId, int companyId)
         {
             if (model == null) return null;
             string addressCode = "";
@@ -5181,7 +5222,8 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "OWNERSHIPPERCENT") == searchItem);
             }
 
-            if (filters.ContainsKey("validBrokerageAccount") && filters["validBrokerageAccount"].Count == 1) {
+            if (filters.ContainsKey("validBrokerageAccount") && filters["validBrokerageAccount"].Count == 1)
+            {
                 var filterValue = filters["validBrokerageAccount"].FirstOrDefault();
                 var searchItem = string.IsNullOrWhiteSpace(filterValue)
                     ? 0
@@ -5259,7 +5301,7 @@ namespace EM.Entities.Repositories
 
             //must use cross joins to figure out max AsOfDate, as Oracle11g does not support APPLY
             var entities = (from e in baseEntities // base table
-                            //from t in e.EMS_EQUITYHOLDER_TAX_ENTITY.Where(y => y.ASOFDATE == context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(x => x.ASOFDATE <= comparisonDate).Max(x => x.ASOFDATE)).DefaultIfEmpty()//tax entity
+                                                   //from t in e.EMS_EQUITYHOLDER_TAX_ENTITY.Where(y => y.ASOFDATE == context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(x => x.ASOFDATE <= comparisonDate).Max(x => x.ASOFDATE)).DefaultIfEmpty()//tax entity
                             select new
                             {
                                 Id = e.EQUITYHOLDERID,
@@ -5456,7 +5498,7 @@ namespace EM.Entities.Repositories
                 {
                     eqh.EquityHolderInfo.AnnualSalaryAsOf = annualSalary.AsOfDate;
                 }
-                eqh.EquityHolderInfo.CompensationSource = entity.CompensationSource ??  "--None--";
+                eqh.EquityHolderInfo.CompensationSource = entity.CompensationSource ?? "--None--";
                 var compensationSource = GetCompensationSourcesHistory(eqh.Id, eqh.CompanyId).LastOrDefault();
                 if (compensationSource != null)
                 {
@@ -5631,7 +5673,8 @@ namespace EM.Entities.Repositories
                     });
 
                     // Default values will not have a web site object record but the user code values still need to be displayed
-                    if (code.USERCODE1 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE1")) {
+                    if (code.USERCODE1 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE1"))
+                    {
                         userCodes.Add(new UserCodes() { ObjectKey = "USERCODE1", ObjectValue = "PARTICIPANT UDP1", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE1 });
                     }
                     if (code.USERCODE2 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE2"))
@@ -5743,7 +5786,7 @@ namespace EM.Entities.Repositories
                 result.HeaderInfo = headerInfo;
 
                 //if termination before reportenddate, then use termination date as the asOfDate
-                if (headerInfo?.TermDate!=null && headerInfo?.TermDate <= asOfDate)
+                if (headerInfo?.TermDate != null && headerInfo?.TermDate <= asOfDate)
                 {
                     reportOrTermDate = headerInfo.TermDate;
                     term = 1;
@@ -5842,12 +5885,12 @@ namespace EM.Entities.Repositories
                     try
                     {
                         var valueDisplay = "";
-                      
+
                         // Format as TXT, DECIMAL, CURRENCY, SSN, OR DATE
                         if (!String.IsNullOrWhiteSpace(value) && columnType.ContainsKey(col.ColumnName.ToLower()))
                         {
                             var dataInfo = columnType[col.ColumnName.ToLower()];
-                            value = (dataInfo == "text" || dataInfo.Substring(0, 3) == "cur")? value : value.GetFormattedValue(dataInfo);
+                            value = (dataInfo == "text" || dataInfo.Substring(0, 3) == "cur") ? value : value.GetFormattedValue(dataInfo);
                             valueDisplay = (dataInfo == "text") ? value : value.GetFormattedValue(dataInfo);
                         }
                         // summary row
@@ -5881,9 +5924,9 @@ namespace EM.Entities.Repositories
                 if (value != "" && col.ColumnName != "isSummary")
                 {
                     var dataInfo = columnType[col.ColumnName.ToLower()];
-                    
-                    summaryRow[col.ColumnName] =  dataInfo == "text" ? value : value.GetFormattedValue(dataInfo);
-                    
+
+                    summaryRow[col.ColumnName] = dataInfo == "text" ? value : value.GetFormattedValue(dataInfo);
+
                 }
             }
 
@@ -5921,7 +5964,7 @@ namespace EM.Entities.Repositories
                             from lv in temp.DefaultIfEmpty()
                             where c.COMPANYID == companyId
                             && eqh.EQUITYHOLDERID == equityholderId
-                            && ( eql.EQUITYHOLDERID == null || eql.LOCATIONTYPECODE == "R")
+                            && (eql.EQUITYHOLDERID == null || eql.LOCATIONTYPECODE == "R")
                             select new EquityholderStatementHeader
                             {
                                 Name = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(eqh.EQUITYHOLDERID, "H", null, null),
@@ -6165,53 +6208,53 @@ namespace EM.Entities.Repositories
 
             result.Add(1, string.Join(",", (from code in context.EMS_OPTIONEE_USER_CODES
                                             join equityholder in context.EMS_EQUITYHOLDERS on code.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                                           where code.USERCODE1 != null && equityholder.COMPANYID == companyId
-                                          select code.USERCODE1).Distinct().ToArray()));
+                                            where code.USERCODE1 != null && equityholder.COMPANYID == companyId
+                                            select code.USERCODE1).Distinct().ToArray()));
 
             result.Add(2, string.Join(",", (from code in context.EMS_OPTIONEE_USER_CODES
                                             join equityholder in context.EMS_EQUITYHOLDERS on code.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                                           where code.USERCODE2 != null && equityholder.COMPANYID == companyId
-                                          select code.USERCODE2).Distinct().ToArray()));
+                                            where code.USERCODE2 != null && equityholder.COMPANYID == companyId
+                                            select code.USERCODE2).Distinct().ToArray()));
 
             result.Add(3, string.Join(",", (from code in context.EMS_OPTIONEE_USER_CODES
                                             join equityholder in context.EMS_EQUITYHOLDERS on code.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                                           where code.USERCODE3 != null && equityholder.COMPANYID == companyId
-                                          select code.USERCODE3).Distinct().ToArray()));
+                                            where code.USERCODE3 != null && equityholder.COMPANYID == companyId
+                                            select code.USERCODE3).Distinct().ToArray()));
 
             result.Add(4, string.Join(",", (from code in context.EMS_OPTIONEE_USER_CODES
                                             join equityholder in context.EMS_EQUITYHOLDERS on code.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                                           where code.USERCODE4 != null && equityholder.COMPANYID == companyId
-                                          select code.USERCODE4).Distinct().ToArray()));
+                                            where code.USERCODE4 != null && equityholder.COMPANYID == companyId
+                                            select code.USERCODE4).Distinct().ToArray()));
 
             result.Add(5, string.Join(",", (from code in context.EMS_OPTIONEE_USER_CODES
                                             join equityholder in context.EMS_EQUITYHOLDERS on code.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                                           where code.USERCODE5 != null && equityholder.COMPANYID == companyId
-                                          select code.USERCODE5).Distinct().ToArray()));
+                                            where code.USERCODE5 != null && equityholder.COMPANYID == companyId
+                                            select code.USERCODE5).Distinct().ToArray()));
 
             result.Add(6, string.Join(",", (from code in context.EMS_OPTIONEE_USER_CODES
                                             join equityholder in context.EMS_EQUITYHOLDERS on code.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                                           where code.USERCODE6 != null && equityholder.COMPANYID == companyId
-                                          select code.USERCODE6).Distinct().ToArray()));
+                                            where code.USERCODE6 != null && equityholder.COMPANYID == companyId
+                                            select code.USERCODE6).Distinct().ToArray()));
 
             result.Add(7, string.Join(",", (from code in context.EMS_OPTIONEE_USER_CODES
                                             join equityholder in context.EMS_EQUITYHOLDERS on code.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                                           where code.USERCODE7 != null && equityholder.COMPANYID == companyId
-                                          select code.USERCODE7).Distinct().ToArray()));
+                                            where code.USERCODE7 != null && equityholder.COMPANYID == companyId
+                                            select code.USERCODE7).Distinct().ToArray()));
 
             result.Add(8, string.Join(",", (from code in context.EMS_OPTIONEE_USER_CODES
                                             join equityholder in context.EMS_EQUITYHOLDERS on code.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                                           where code.USERCODE8 != null && equityholder.COMPANYID == companyId
-                                          select code.USERCODE8).Distinct().ToArray()));
+                                            where code.USERCODE8 != null && equityholder.COMPANYID == companyId
+                                            select code.USERCODE8).Distinct().ToArray()));
 
             result.Add(9, string.Join(",", (from code in context.EMS_OPTIONEE_USER_CODES
                                             join equityholder in context.EMS_EQUITYHOLDERS on code.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                                           where code.USERCODE9 != null && equityholder.COMPANYID == companyId
-                                          select code.USERCODE9).Distinct().ToArray()));
+                                            where code.USERCODE9 != null && equityholder.COMPANYID == companyId
+                                            select code.USERCODE9).Distinct().ToArray()));
 
             result.Add(10, string.Join(",", (from code in context.EMS_OPTIONEE_USER_CODES
-                                            join equityholder in context.EMS_EQUITYHOLDERS on code.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                                           where code.USERCODE10 != null && equityholder.COMPANYID == companyId
-                                          select code.USERCODE10).Distinct().ToArray()));
+                                             join equityholder in context.EMS_EQUITYHOLDERS on code.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
+                                             where code.USERCODE10 != null && equityholder.COMPANYID == companyId
+                                             select code.USERCODE10).Distinct().ToArray()));
 
             return result;
         }
@@ -6240,8 +6283,8 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-        
-        private Dictionary<string,string> GetAccountTypeCode()
+
+        private Dictionary<string, string> GetAccountTypeCode()
         {
             var data = new Dictionary<string, string>();
             data.Add("X", "-- Not Designated --");
@@ -6352,12 +6395,12 @@ namespace EM.Entities.Repositories
                 Log.Error("Unable to get the total number of equityholders", ex);
             }
 
-            
+
             return result;
 
         }
 
-        private List<TempEquityholder> GetEquityholdersUsingProc(int companyId, DateTime asOfDate, int page, int pageSize, string sort, bool sortDescending, int? equityholderId=null)
+        private List<TempEquityholder> GetEquityholdersUsingProc(int companyId, DateTime asOfDate, int page, int pageSize, string sort, bool sortDescending, int? equityholderId = null)
         {
             var p1 = new OracleParameter("incompanyid", companyId);
             var p2 = new OracleParameter("insortcol", sort);
@@ -6394,7 +6437,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private List<EquityHolder> QueryEquityHoldersWithSproc(DateTime asOfDate, int pageSize, int page, int companyId, string sort, bool sortDescending, int? equityholderId=null)
+        private List<EquityHolder> QueryEquityHoldersWithSproc(DateTime asOfDate, int pageSize, int page, int companyId, string sort, bool sortDescending, int? equityholderId = null)
         {
             var comparisonDate = asOfDate.Date;
 
@@ -6748,7 +6791,7 @@ namespace EM.Entities.Repositories
                 {
                     FilterName = "SEARCHEQUITYHOLDER",
                     FilterType = FilterType.Text,
-                    ReportFilterItems = new List<ReportFilterItem> {new ReportFilterItem {Value = searchItem}}
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                 });
             }
 
@@ -6848,7 +6891,7 @@ namespace EM.Entities.Repositories
                 });
             }
 
-           if (filters.ContainsKey("dateOfBirth") && filters["dateOfBirth"].Count == 2)
+            if (filters.ContainsKey("dateOfBirth") && filters["dateOfBirth"].Count == 2)
             {
                 var startDate = filters["dateOfBirth"][0].ToDateTime();
                 var endDate = filters["dateOfBirth"][1].ToDateTime();
@@ -7340,21 +7383,22 @@ namespace EM.Entities.Repositories
                 });
             }
 
-            if (filters.ContainsKey("validBrokerageAccount") && filters["validBrokerageAccount"].Count == 1) {
+            if (filters.ContainsKey("validBrokerageAccount") && filters["validBrokerageAccount"].Count == 1)
+            {
                 var filterValue = filters["validBrokerageAccount"].FirstOrDefault();
                 var searchItem = string.IsNullOrWhiteSpace(filterValue)
                     ? 0
                     : filterValue.Equals("Yes", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
 
                 filterGraph.Filters.Add(new ReportFilter
-                                        {
-                                            FilterName = "VALIDBROKERAGEACCOUNT",
-                                            FilterType = FilterType.Text,
-                                            ReportFilterItems = new List<ReportFilterItem>
+                {
+                    FilterName = "VALIDBROKERAGEACCOUNT",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem>
                                                                 {
                                                                     new ReportFilterItem {Value = searchItem.ToString()}
                                                                 }
-                                        });
+                });
             }
 
             SaveReportParameters(filterGraph);
@@ -7363,42 +7407,42 @@ namespace EM.Entities.Repositories
         public ParticipantAdvisor GetParticipantAdvisor(int equityHolderId, int companyId)
         {
             ParticipantAdvisor participantAdvisor = null;
-            
+
             if (Exists(equityHolderId, companyId))
+            {
+                var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
+                var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
+                if (brokerId.HasValue)
                 {
-                    var brokerRelation = _brokerRepository.GetBrokerRelation(companyId);
-                    var brokerId = brokerRelation.DefaultBrokerId ?? brokerRelation.FixBrokerId;
-                    if (brokerId.HasValue)
+                    var entity = context.EMS_PARTICIPANT_ADVISORS.SingleOrDefault(x => x.BROKERID == brokerId.Value && x.EQUITYHOLDERID == equityHolderId);
+                    if (entity != null)
                     {
-                        var entity = context.EMS_PARTICIPANT_ADVISORS.SingleOrDefault(x => x.BROKERID == brokerId.Value && x.EQUITYHOLDERID == equityHolderId);
-                        if (entity != null)
+                        var accountNumber = context.Database.SqlQuery<string>(
+                                "select decrypt(accountnumber) from ems_participant_advisor where participantadvisorid = :PARTICIPANTADVISORID",
+                                entity.PARTICIPANTADVISORID).FirstOrDefault();
+                        participantAdvisor = new ParticipantAdvisor()
                         {
-                            var accountNumber = context.Database.SqlQuery<string>(
-                                    "select decrypt(accountnumber) from ems_participant_advisor where participantadvisorid = :PARTICIPANTADVISORID",
-                                    entity.PARTICIPANTADVISORID).FirstOrDefault();
-                            participantAdvisor = new ParticipantAdvisor()
-                            {
-                                AccountActive = string.IsNullOrWhiteSpace(entity.ACCOUNTACTIVEFLAG) ? false
-                                    : entity.ACCOUNTACTIVEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                                AccountAssociationCode = entity.ACCOUNTASSOCIATIONCODE,
-                                AccountNumber = accountNumber,
-                                AccountTypeCode = entity.ACCOUNTTYPECODE,
-                                AdvisorId = entity.ADVISORID?.ToInt(),
-                                BrokerId = entity.BROKERID.ToInt(),
-                                EquityHolderId = entity.EQUITYHOLDERID.ToInt(),
-                                Id = entity.PARTICIPANTADVISORID.ToInt(),
-                                OnlineTradingAgreementOnFile = string.IsNullOrWhiteSpace(entity.ONLINETRADINGAGREEMENTONFILE) ? false
-                                    : entity.ONLINETRADINGAGREEMENTONFILE.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                                SloaOnFile = string.IsNullOrWhiteSpace(entity.SLOAONFILEFLAG) ? false
-                                    : entity.SLOAONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                                W8OnFile = string.IsNullOrWhiteSpace(entity.W8ONFILEFLAG) ? false
-                                    : entity.W8ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
-                                W9OnFile = string.IsNullOrWhiteSpace(entity.W9ONFILEFLAG) ? false
-                                    : entity.W9ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase)
-                            };
-                        }
+                            AccountActive = string.IsNullOrWhiteSpace(entity.ACCOUNTACTIVEFLAG) ? false
+                                : entity.ACCOUNTACTIVEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
+                            AccountAssociationCode = entity.ACCOUNTASSOCIATIONCODE,
+                            AccountNumber = accountNumber,
+                            AccountTypeCode = entity.ACCOUNTTYPECODE,
+                            AdvisorId = entity.ADVISORID?.ToInt(),
+                            BrokerId = entity.BROKERID.ToInt(),
+                            EquityHolderId = entity.EQUITYHOLDERID.ToInt(),
+                            Id = entity.PARTICIPANTADVISORID.ToInt(),
+                            OnlineTradingAgreementOnFile = string.IsNullOrWhiteSpace(entity.ONLINETRADINGAGREEMENTONFILE) ? false
+                                : entity.ONLINETRADINGAGREEMENTONFILE.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
+                            SloaOnFile = string.IsNullOrWhiteSpace(entity.SLOAONFILEFLAG) ? false
+                                : entity.SLOAONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
+                            W8OnFile = string.IsNullOrWhiteSpace(entity.W8ONFILEFLAG) ? false
+                                : entity.W8ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase),
+                            W9OnFile = string.IsNullOrWhiteSpace(entity.W9ONFILEFLAG) ? false
+                                : entity.W9ONFILEFLAG.Trim().ToUpper().Equals("Y", StringComparison.InvariantCultureIgnoreCase)
+                        };
                     }
                 }
+            }
 
             return participantAdvisor;
         }
@@ -7732,17 +7776,29 @@ namespace EM.Entities.Repositories
                 Log.Error($"Equity holder account number collision (Broker ID: {brokerId}, Equity Holder IDs: {string.Join(", ", equityHolderIds)}).");
                 return null;
             }
-            return equityHolderIds[0].ToInt(); 
+            return equityHolderIds[0].ToInt();
         }
 
         public string GetTickerSymbolByEquityHolderId(int equityHolderId)
         {
             string tickerSymbol = (from equityHolder in context.EMS_EQUITYHOLDERS
-                                  join company in context.BS__EMS_COMPANIES on equityHolder.COMPANYID equals company.COMPANYID
-                                  where equityHolder.EQUITYHOLDERID == equityHolderId
-                                  select company.TICKERSYMBOL).FirstOrDefault();
+                                   join company in context.BS__EMS_COMPANIES on equityHolder.COMPANYID equals company.COMPANYID
+                                   where equityHolder.EQUITYHOLDERID == equityHolderId
+                                   select company.TICKERSYMBOL).FirstOrDefault();
 
             return tickerSymbol;
+        }
+
+        public string GetEquityHolderCell(int equityHolderId, DateTime now)
+        {
+            return context.EMS_EQUITYHOLDERS.Where(eqh => eqh.EQUITYHOLDERID == equityHolderId)
+                .SelectMany(eqh => eqh.EMS_EQUITYHOLDER_LOCATION
+                    .Where(l => l.ASOFDATE == context.EMS_EQUITYHOLDER_LOCATIONS
+                        .Where(l2 => l2.EQUITYHOLDERID == equityHolderId && l2.ASOFDATE < DateTime.Now)
+                        .Max(l2 => l2.ASOFDATE)))
+                .OrderByDescending(l => l.ASOFDATE)
+                .Select(l => l.CELLPHONE)
+                .FirstOrDefault();
         }
     }
 }

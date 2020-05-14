@@ -12,13 +12,18 @@ namespace EM.DTO.Companies
     /// </summary>
     public class ContactDTO
     {
-        public int Id { get;  set; }
-        public string Name { get;  set; }
-        public string ParticipantId { get;  set; }
-        public string Title { get;  set; }
-        public string DistributionGroups { get;  set; }
+        public decimal Id { get; set; }
+        public decimal? EquityHolderId { get; set; }
+        public decimal? JobTitleId { get; set; }
+        public List<decimal> DistributionGroupIds { get; set; }
         public string Email { get; set; }
         public string Phone { get; set; }
-        public DateTimeOffset LastModifiedDate { get; set; }
+        public bool Active { get; set; }
+        public string CompanyName { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string DisplayName { get; set; }
+        public DateTime LastModifiedDate { get; set; }
+        public string EquityHolderCode { get; set; }
     }
 }

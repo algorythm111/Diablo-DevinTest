@@ -5,7 +5,6 @@
             <label class="control-label" for="brokerCompanies">BROKER COMPANY</label>
             <!-- TODO(Dheeraj): Default this? -->
             <select name="brokerCompanies" id="brokerCompanies" class="input-sm form-control short-select" element-modifier="inputValModifier"
-                    ng-disabled="!headerCtrl.isNewAdvisorRole()"
                     ng-model="ctrl.companySvc.company.brokerId"
                     ng-options="broker.brokerId as broker.brokerName for broker in ctrl.companySvc.options.companybrokers"
                     ng-change="ctrl.companySvc.changeSelectedBroker()"></select>

@@ -1,16 +1,16 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Lookup;
+﻿using AutoMapper;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Companies;
-using EM.Entities.Enums;
+using EM.DTO.Equityholders;
+using EM.Entities.Results;
 using EM.Services.Helpers;
+using EM.Services.Services.Interfaces;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Linq;
 using System.Net.Http;
 using System.Web.Http;
@@ -21,17 +21,23 @@ namespace EM.Services.Controllers
     /// <summary>
     /// Handles managing company contacts
     /// </summary>
-    [RoutePrefix("company")]
+    [RoutePrefix("companycontacts")]
     public class CompanyContactController : BaseController
     {
         private readonly ILookupRepository _lookupRepository;
+        private readonly IEquityHolderRepository _equityHolderRepository;
+        private readonly ICompanyContactService _companyContactService;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public CompanyContactController(ILookupRepository lookupRepository)
+        public CompanyContactController(ILookupRepository lookupRepository,
+            IEquityHolderRepository equityHolderRepository,
+            ICompanyContactService companyContactService)
         {
             _lookupRepository = lookupRepository;
+            _equityHolderRepository = equityHolderRepository;
+            _companyContactService = companyContactService;
         }
 
         /// <summary>
@@ -41,23 +47,54 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("contacts")]
         [ResponseType(typeof(MetaData<List<ContactDTO>>))]
-        public HttpResponseMessage GetContacts(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetCompanyContacts(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
-            var data = new List<ContactDTO>();
-            return Request.CreateResponseMessage(data, totalRecords: data.Count);
+            Dictionary<string, List<string>> filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
+            SortDTO sortDto = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO();
+            (List<ContactDTO> pageData, int filterCount) = _companyContactService.GetContacts(SessionVars.CompanyID, pageSize, page, filterDict, sortDto);
+
+            return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
+        }
+
+        [HttpPost]
+        [Route("contacts")]
+        [ResponseType(typeof(MetaData<ContactDTO>))]
+        public HttpResponseMessage CreateCompanyContact(ContactDTO contactDTO)
+        {
+            List<string> errors = _companyContactService.ValidateContact(SessionVars.CompanyID, contactDTO);
+            if (errors.Any())
+            {
+                var errorResult = new SaveResult();
+                errorResult.Errors.AddRange(errors);
+                return Request.CreateResponse(errorResult);
+            }
+            ContactDTO newContact = _companyContactService.CreateContact(SessionVars.CompanyID, contactDTO);
+            return Request.CreateResponseMessage(newContact);
+        }
+
+        [HttpDelete]
+        [Route("contacts/{id:int}")]
+        public HttpResponseMessage DeleteCompanyContact(int id)
+        {
+            _companyContactService.DeleteContact(SessionVars.CompanyID, id);
+            return Request.CreateResponse(new SaveResult());
         }
 
         /// <summary>
-        /// Get list of values for distribution group lookup
+        /// List of participants filtered by username or participant id
         /// </summary>
+        /// <param name="filters"></param>
         /// <returns></returns>
         [HttpGet]
-        [Route("distributionGroups")]
-        [ResponseType(typeof(List<LookupValueDomain>))]
-        public HttpResponseMessage GetDistributionGroups()
+        [Route("participants")]
+        [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        public HttpResponseMessage GetParticipants(int pageSize, string filters)
         {
-            LookupCategoryDomain categoryDomain = _lookupRepository.GetLookupCategoriesByLookupId((int)LookupCategory.DistributionGroup, SessionVars.CompanyID);
-            return Request.CreateResponseMessage(categoryDomain.LookupValues);
+            Dictionary<string, List<string>> filterDictionary = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
+            Tuple<int, List<BusinessLogic.Equityholders.EquityHolder>> parts = _equityHolderRepository.GetEquityholdersWithSprocNew(SessionVars.CompanyID, pageSize, 1, DateTime.Now, filters: filterDictionary);
+            List<EquityHolderDTO> dtos = Mapper.Map<List<EquityHolderDTO>>(parts.Item2);
+
+            return Request.CreateResponseMessage(dtos, parts.Item1);
         }
     }
 }

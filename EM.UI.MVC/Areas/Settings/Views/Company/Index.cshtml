@@ -18,7 +18,7 @@
                 </div>
 
                 <!-- actions -->
-                <div class="col-sm-2 pull-right text-right">
+                <div class="col-sm-2 pull-right text-right" ng-if="headerCtrl.currentContext.get().indexOf( 'SETTINGS.COMPANY.CONTACTS') < 0">
                     <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
                 </div>
             </div>
@@ -47,9 +47,9 @@
                             ng-class="headerCtrl.companySvc.validationContext.configpptPortalForm || !headerCtrl.companySvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" ui-sref="ConfigureParticipantPortal" ui-sref-active="tab-title-active" data-target="#/ConfigureParticipantPortal">Configure Participant Portal</a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.COMPANY.CONTACTLIST') > 0"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.COMPANY.CONTACTS.CONTACTLIST') > 0"
                             ng-class="headerCtrl.companySvc.validationContext.contactform || !headerCtrl.companySvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
-                            <a href="#" ui-sref="ContactList" ui-sref-active="tab-title-active" data-target="#/ContactList">Contacts</a>
+                            <a href="#" ui-sref="Contacts.ContactList" ui-sref-active="tab-title-active" data-target="#/ContactList">Contacts</a>
                         </li>
                     </ul>
 

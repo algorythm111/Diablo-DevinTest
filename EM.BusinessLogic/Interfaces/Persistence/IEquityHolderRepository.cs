@@ -66,6 +66,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateHostCountryHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
         ISaveResult UpdateExpatriateTaxStatusHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
         ISaveResult UpdateRelationshipHistory(int equityHolderId, int companyId, DateTime asOfDate, EquityHolderRelationship relationship, int userId);
+        string GetEquityHolderCell(int equityHolderId, DateTime now);
         ISaveResult UpdateHireDateHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId);
         ISaveResult UpdateTerminationDateHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId);
         ISaveResult UpdateTerminationTypeHistory(int equityHolderId, int companyId, DateTime asOfDate, string newIdentifier, int userId);
