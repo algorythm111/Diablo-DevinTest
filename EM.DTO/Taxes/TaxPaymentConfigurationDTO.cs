@@ -13,6 +13,7 @@ namespace EM.DTO.Taxes
         public bool ParticipantTaxPaymentElectionPermitted { get; set; }
         public int OpenElectionDaysBeforeTaxEvent { get; set; }
         public int CloseElectionDaysBeforeTaxEvent { get; set; }
+        public string PiuVestingType { get; set; } // enum
 
         public TaxPaymentConfigurationDTO()
         {

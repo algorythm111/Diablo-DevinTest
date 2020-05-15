@@ -213,6 +213,17 @@ namespace EM.Entities.Awards
 
         public DateTime? GRANTACTIONACCEPTBYDATE { get; set; }
 
+        [StringLength(1)]
+        public string PIUVESTINGTYPE { get; set; } // T = time based, P = performance based
+
+        [StringLength(1)]
+        public string PIUDISTRIBUTIONMETHOD { get; set; } // C = Cash, S = Stock
+
+        [StringLength(1)]
+        public string PIUREQ100PCTVESTING { get; set; } // Y/N
+
+        public decimal? GRANTPRICE { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUE { get; set; }

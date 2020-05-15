@@ -1,4 +1,277 @@
-﻿<div ng-if="ctrl.showWarning">
-    <div uib-alert class="warning"><i class="fa fa-exclamation-triangle"></i> Profit Interest is only applicable for plans using Common or Preferred stock.</div>
+﻿<div class="row">
+    <div class="col-sm-12">
+        <div ng-if="ctrl.showWarning">
+            <div uib-alert class="warning"><i class="fa fa-exclamation-triangle"></i> Profit Interest is only applicable for plans using Common or Preferred stock.</div>
+        </div>
+    </div>
 </div>
 
+<div ng-form="profitInterestForm">
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 pull-right">
+            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAllCards()">{{ctrl.getToggleText()}}</button>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-12">
+
+            <uib-accordion close-others="false">
+
+                <uib-accordion-group class="card card-default" is-open="ctrl.cards.general.isOpen">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">General PIU Settings</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.cards.general.isOpen, 'glyphicon-chevron-right': !ctrl.cards.general.isOpen}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-sm-4"></div>
+                            <div class="col-sm-2"><label>Default</label></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1 top-buffer10"></div>
+                            <div class="col-sm-3 top-buffer10">Vesting Type</div>
+                            <div class="col-sm-3 form-group">
+                                <select id="selPiuVestType"
+                                        class="form-control input-sm"
+                                        name="piuVestType" required
+                                        ng-model="ctrl.planSvc.planDetail.piuVestingType"
+                                        ng-options="vm for vm in ctrl.vestingTypeOptions"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1 top-buffer10"></div>
+                            <div class="col-sm-3 top-buffer10">Distribution Method</div>
+                            <div class="col-sm-3 form-group">
+                                <select id="selPiuDistMethod"
+                                        class="form-control input-sm"
+                                        name="piuDistMethod"
+                                        ng-model="ctrl.planSvc.planDetail.piuDistributionMethod"
+                                        ng-options="dm for dm in ctrl.distributionMethodOptions"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                            <div class="col-sm-5 form-group">
+                                <div class="checkbox checkbox-primary">
+                                    <input id="cbReq100PctVesting" type="checkbox"
+                                           ng-model="ctrl.planSvc.planDetail.piuReq100PctVesting"
+                                           ng-disabled="!ctrl.enableControls" />
+                                    <label class="control-label" for="cbReq100PctVesting">
+                                        Require 100% Vesting for Distribution
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1 top-buffer10"></div>
+                            <div class="col-sm-3 top-buffer10">PIU - Stock Distribution Rounding</div>
+                            <div class="col-sm-3 form-group">
+                                <select id="selPiuStockDistRounding"
+                                        class="form-control input-sm"
+                                        name="piuStockDistRounding" required
+                                        ng-model="ctrl.stockDistRoundingRule"
+                                        ng-change="ctrl.updateStockDistRounding()"
+                                        ng-options="sdr for sdr in ctrl.stockDistRoundingOptions"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1 top-buffer10"></div>
+                            <div class="col-sm-3 top-buffer10"></div>
+                            <div class="col-sm-8 form-group">
+                                <div class="checkbox checkbox-primary">
+                                    <input id="cbIncludePiuInCapTable" type="checkbox"
+                                           name="includePiuInCapTable"
+                                           ng-model="ctrl.planSvc.planDetail.piuIncludeInCapTable"
+                                           ng-disabled="!ctrl.enableControls" />
+                                    <label class="control-label" for="cbIncludePiuInCapTable">
+                                        Include PIUs in Capitalization Table Reports
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1 top-buffer10"></div>
+                            <div class="col-sm-3 top-buffer10"></div>
+                            <div class="col-sm-8">
+                                <div class="checkbox checkbox-primary">
+                                    <input id="cbWithholdTaxDistAtPayout" type="checkbox"
+                                           name="withholdTaxDistAtPayout"
+                                           ng-model="ctrl.planSvc.planDetail.piuWithholdDistAtPayout"
+                                           ng-disabled="!ctrl.enableControls" />
+                                    <label class="control-label" for="cbWithholdTaxDistAtPayout">
+                                        Withhold Tax Distribution at Payout
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+            </uib-accordion>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-12">
+
+            <uib-accordion close-others="false">
+
+                <uib-accordion-group class="card card-default" is-open="ctrl.cards.accounting.isOpen">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">PIU Accounting</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.cards.accounting.isOpen, 'glyphicon-chevron-right': !ctrl.cards.accounting.isOpen}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-3"><label>Cash Distribution Accounting Type</label></div>
+                            <div class="col-sm-3"><label>Cash Distribution Accounting Method</label></div>
+                        </div>
+
+                        <div class="row bottom-buffer">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-3">
+                                <select id="selPiuCashDistAccountingType"
+                                        class="form-control input-sm"
+                                        ng-options="at for at in ctrl.getDistributionAccountingTypeOptions()"
+                                        ng-model="ctrl.planSvc.planDetail.piuCashDistAccountingType"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select id="selPiuCashDistAccountingMethod"
+                                        class="form-control input-sm"
+                                        ng-options="x for x in ctrl.getDistributionAccountingMethodOptions('Cash')"
+                                        ng-model="ctrl.planSvc.planDetail.piuCashDistAccountingMethod"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-3"><label>Stock Distribution Accounting Type</label></div>
+                            <div class="col-sm-3"><label>Stock Distribution Accounting Method</label></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-3">
+                                <select id="selPiuStockDistAccountingType"
+                                        class="form-control input-sm"
+                                        ng-options="at for at in ctrl.getDistributionAccountingTypeOptions()"
+                                        ng-model="ctrl.planSvc.planDetail.piuStockDistAccountingType"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <select id="selPiuStockDistAccountingMethod"
+                                        class="form-control input-sm"
+                                        ng-options="x for x in ctrl.getDistributionAccountingMethodOptions('Stock')"
+                                        ng-model="ctrl.planSvc.planDetail.piuStockDistAccountingMethod"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+            </uib-accordion>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-sm-12">
+
+            <uib-accordion close-others="false">
+
+                <uib-accordion-group class="card card-default" is-open="ctrl.cards.taxPayment.isOpen">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">PIU Tax Payment</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.cards.taxPayment.isOpen, 'glyphicon-chevron-right': !ctrl.cards.taxPayment.isOpen}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-3"><label>Payout Method</label></div>
+                            <div class="col-sm-2"><label>Default</label></div>
+                        </div>
+
+                        <div class="row" ng-repeat="taxPmtConfig in ctrl.planSvc.planTaxPaymentConfigs | filter: { awardType : 'PIU' } | orderBy: ctrl.getTaxEventDisplayOrder">
+                            <div class="col-sm-1 top-buffer10"><label>PIU</label></div>
+                            <div class="col-sm-3 top-buffer10" ng-bind="ctrl.getTaxEventDescription(taxPmtConfig)"></div>
+                            <div class="col-sm-3 form-group">
+                                <select id="selPiuTax{{ctrl.getControlId(taxPmtConfig.taxEvent)}}"
+                                        class="form-control input-sm"
+                                        name="selPiuTax{{ctrl.getControlId(taxPmtConfig.taxEvent)}}"
+                                        ng-model="taxPmtConfig.defaultTaxPaymentMethod"
+                                        ng-options="tpm.value as tpm.description for tpm in ctrl.getTaxPayoutMethods(taxPmtConfig)"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+            </uib-accordion>
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-12">
+
+            <uib-accordion close-others="false">
+
+                <uib-accordion-group class="card card-default" is-open="ctrl.cards.termination.isOpen">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">PIU Termination Settings</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.cards.termination.isOpen, 'glyphicon-chevron-right': !ctrl.cards.termination.isOpen}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+
+                        <div class="row">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-3"><label>Termination</label></div>
+                            <div class="col-sm-2"><label>Action</label></div>
+                        </div>
+
+                        <div class="row" ng-repeat="term in ctrl.piuTerminationConfigurations">
+                            <div class="col-sm-1 top-buffer10"></div>
+                            <div class="col-sm-3 top-buffer10">{{term.terminationType}}</div>
+                            <div class="col-sm-3 form-group">
+                                <select id="selPiuTerm{{ctrl.getControlId(term.terminationType)}}"
+                                        class="form-control input-sm"
+                                        name="selPiuTerm{{ctrl.getControlId(term.terminationType)}}"
+                                        ng-model="term.terminationAction"
+                                        ng-options="ta for ta in ctrl.terminationActionOptions"
+                                        ng-disabled="!ctrl.enableControls">
+                                </select>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </uib-accordion-group>
+
+            </uib-accordion>
+
+        </div>
+    </div>
+
+</div>
