@@ -1,15 +1,9 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.com.netsuite.webservices;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO.Documents;
 using EM.Entities.Results;
-using EM.Services.Services.Interfaces;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Web;
 using System.Web.Http;
