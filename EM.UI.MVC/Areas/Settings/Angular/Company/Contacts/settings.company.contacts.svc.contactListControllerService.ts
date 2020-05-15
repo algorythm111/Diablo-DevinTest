@@ -4,13 +4,16 @@ namespace settings.company.contacts {
             "settings.company.contacts.contactService",
             "uiAlertsService",
             "$q",
-            (contactService, uiAlertsService, $q) => new CompanyContactListControllerService(contactService, uiAlertsService, $q)]);
+            "$filter",
+            "deleteService",
+            (contactService, uiAlertsService, $q, $filter, deleteService) => new CompanyContactListControllerService(contactService, uiAlertsService, $q, $filter, deleteService)]);
 
         class CompanyContactListControllerService implements ICompanyContactListControllerService {
             constructor(private contactService: ICompanyContactService,
                 private uiAlertsService: any,
-                private $q: ng.IQService) { }
-
+                private $q: ng.IQService,
+                private $filter: ng.IFilterService,
+                private deleteService: util.interfaces.IDeleteServiceInterface) { }
 
             public getViewModel(): ICompanyContactListVM {
                 let vm: ICompanyContactListVM = {
@@ -119,7 +122,7 @@ namespace settings.company.contacts {
                     lastModifiedDateVm: new Date(contact.lastModifiedDate),
                     lastName: contact.lastName,
                     phone: contact.phone,
-                    distributionGroups: contact.distributionGroupIds.map(dgi => distributionGroups.find(dg => dg.id === dgi)),
+                    distributionGroups: this.$filter("orderBy")(contact.distributionGroupIds.map(dgi => distributionGroups.find(dg => dg.id === dgi)), dg => dg.value),
                     jobTitle: jobTitles.find(jt => jt.id == contact.jobTitleId),
                     distributionGroupsDisplay: null,
                     displayName: contact.lastName + ", " + contact.firstName
@@ -127,6 +130,20 @@ namespace settings.company.contacts {
                 vm.distributionGroupsDisplay = vm.distributionGroups.map(dg => dg.value).join(", ");
 
                 return vm;
+            }
+
+            public deleteSelectedContacts(listVm: ICompanyContactListVM, refreshAfterDelCallback: () => void) {
+                this.deleteService.confirmAndDelete(
+                    "Deleting contacts cannot be undone. Continue?",
+                    "sm",
+                    listVm.selectedContacts,
+                    "contacts",
+                    {
+                        reloadData: refreshAfterDelCallback
+                    },
+                    listVm.spinnerStatus.active,
+                    this.uiAlertsService,
+                    (id: number) => this.contactService.deleteContact(id));
             }
         }
     })();

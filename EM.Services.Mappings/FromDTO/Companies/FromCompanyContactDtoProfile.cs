@@ -5,11 +5,11 @@ using System;
 
 namespace EM.Services.Mappings.FromDTO.Companies
 {
-    class FromCompanyContactDtoProfile : Profile
+    public class FromCompanyContactDtoProfile : Profile
     {
         protected override void Configure()
         {
-            Mapper.CreateMap<CompanyContactDTO, CompanyContact>()
+            Mapper.CreateMap<CompanyContactDTO, ICompanyContact>()
                 .ConstructUsing(dto =>
                 {
                     if (dto.EquityHolderId.HasValue && dto.EquityHolderId.Value > 0)
@@ -24,18 +24,22 @@ namespace EM.Services.Mappings.FromDTO.Companies
                             LastModifiedDate = dto.LastModifiedDate
                         };
                     }
-                    else if (dto.ContactInfoId.HasValue && dto.ContactInfoId.Value > 0)
+                    else
                     {
                         return new ContactInfoCompanyContact()
                         {
                             CompanyId = dto.CompanyId,
                             CompanyName = dto.CompanyName,
                             IsActive = dto.Active,
-                            ContactInfoId = dto.ContactInfoId.Value,
+                            ContactInfoId = dto.ContactInfoId.GetValueOrDefault(0),
                             DistributionGroupIds = dto.DistributionGroupIds,
                             Id = dto.Id,
                             JobTitleId = dto.JobTitleId,
-                            LastModifiedDate = dto.LastModifiedDate
+                            LastModifiedDate = dto.LastModifiedDate,
+                            Email = dto.Email,
+                            FirstName = dto.FirstName,
+                            LastName = dto.LastName,
+                            Phone = dto.Phone
                         };
                     }
 

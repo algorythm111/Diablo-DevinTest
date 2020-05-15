@@ -8,7 +8,7 @@
                     <div class="form form-group">
                         <label class="control-label" for="contactDetailsParticipantSearch">PARTICIPANT</label>
                         <div class="multiselect" ng-if="!(contactDetailControl.contact.id > 0)">
-                            <div class="btn-group" uib-dropdown is-open="isopen" auto-close="outsideClick">
+                            <div class="btn-group" uib-dropdown is-open="contactDetailControl.vm.isopen" auto-close="outsideClick">
                                 <button type="button" class="btn btn-default" uib-dropdown-toggle>
                                     <span ng-if="contactDetailControl.contact.participant!= null">{{contactDetailControl.contact.participant.displayNameAndEquityHolderCode}}</span>
                                     <span ng-if="contactDetailControl.contact.participant == null">Search by Name or ParticipantId</span>
@@ -17,7 +17,7 @@
                                 <ul class="dropdown-menu full-width" uib-dropdown-menu>
                                     <li role="search">
                                         <div class="form-group">
-                                            <treasure-overlay-spinner active="fetchingParticipants">
+                                            <treasure-overlay-spinner active="contactDetailControl.vm.fetchingParticipants">
                                                 <input class="form-control input-sm"
                                                        type="text"
                                                        ng-model="contactDetailControl.vm.participantFilter"
@@ -124,7 +124,7 @@
                                ng-disabled="contactDetailControl.contact.participant !== null"
                                required
                                element-modifier="inputValModifier" />
-                        <a ng-hide="contactDetailControl.contact.email || !contactDetailControl.contact.participant"
+                        <a class="control-label" ng-hide="contactDetailControl.contact.email || !contactDetailControl.contact.participant"
                            href="/em/Administration/Participants/Detail/{{contactDetailControl.contact.participant.id}}#/Contact">Email is required for company contact. Click here to navigate to participant details.</a>
                     </div>
                 </div>

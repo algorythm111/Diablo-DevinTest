@@ -34,14 +34,14 @@
     }
 
     export interface ICompanyContactGateway {
-        updateContact(contactDto: dtos.ICompanyContactDto): angular.IHttpPromise<dtos.ICompanyContactDto>;
+        updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ISaveResultOfT<dtos.ICompanyContactDto>>;
         getContacts: (pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) => ng.IPromise<ng.IHttpResponse<settings.company.dtos.ICompanyContactDto[]>>;
         getJobTitles: () => ng.IPromise<ng.IHttpResponse<settings.company.dtos.ILookupCategory>>;
         getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<settings.company.dtos.ILookupCategory>>;
         getEquityHolders: (filters: settings.company.dtos.IEquityHolderFilter, pageSize: number) => ng.IPromise<ng.IHttpResponse<settings.company.dtos.IEquityHolderDto[]>>;
         getEquityHolder: (id: number) => ng.IPromise<settings.company.dtos.IEquityHolderDto>;
         getCompany: (id: number) => ng.IPromise<settings.company.dtos.ICompanyDto>;
-        createContact: (contact: settings.company.dtos.ICompanyContactDto) => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
+        createContact: (contact: settings.company.dtos.ICompanyContactDto) => ng.IPromise<dtos.ISaveResultOfT<dtos.ICompanyContactDto>>;
         deleteContact: (id: number) => ng.IHttpPromise<void>;
         getContact: (id: number) => ng.IHttpPromise<dtos.ICompanyContactDto>;
     }
@@ -57,13 +57,14 @@
     }
 
     export interface ICompanyContactListControllerService {
+        deleteSelectedContacts(listVm: ICompanyContactListVM, refreshAfterDelCallback: () => void);
         getViewModel(): ICompanyContactListVM;
         dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort, vm: ICompanyContactListVM) => void;
         mapContactToVM: (contact: settings.company.dtos.ICompanyContactDto, distributionGroups: settings.company.dtos.ILookupValueDto[], jobTitles: settings.company.dtos.ILookupValueDto[]) => ICompanyContactVM;
     }
 
     export interface ICompanyContactService {
-        updateContact(contactDto: dtos.ICompanyContactDto): angular.IHttpPromise<dtos.ICompanyContactDto>
+        updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ICompanyContactDto>
         getContact: (id: number) => ng.IHttpPromise<dtos.ICompanyContactDto>;
         getContacts: (pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) => ng.IHttpPromise<settings.company.dtos.ICompanyContactDto[]>;
         getJobTitles: () => ng.IHttpPromise<settings.company.dtos.ILookupCategory>;
@@ -71,7 +72,7 @@
         getEquityHolders: (filters: string) => ng.IPromise<settings.company.dtos.IEquityHolderDto[]>;
         getEquityHolder: (id: number) => ng.IPromise<settings.company.dtos.IEquityHolderDto>;
         getCompany: (id: number) => ng.IPromise<settings.company.dtos.ICompanyDto>;
-        createContact: (contact: settings.company.dtos.ICompanyContactDto) => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
+        createContact: (contact: settings.company.dtos.ICompanyContactDto) => ng.IPromise<dtos.ICompanyContactDto>;
         deleteContact: (id: number) => ng.IHttpPromise<void>;
     }
 

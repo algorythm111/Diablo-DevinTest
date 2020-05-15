@@ -38,12 +38,6 @@ namespace EM.Services.Services
             _contactInfoRepository = contactInfoRepository;
         }
 
-        public ISaveResultOfT<CompanyContactDTO> CreateContact(int companyId, CompanyContactDTO contactDTO)
-        {
-            ICompanyContact companyContact = Mapper.Map<ICompanyContact>(contactDTO);
-            return companyContact.Create(this); ;
-        }
-
         public ISaveResultOfT<CompanyContactDTO> CreateContact(EquityHolderCompanyContact companyContact)
         {
             var validations = Validate(companyContact).ToList();
@@ -132,12 +126,6 @@ namespace EM.Services.Services
             (int totalData, List<ICompanyContact> pageData) = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sort);
             LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyID);
             return (pageData.Select(c => c.ToDto(this, companyTitles)).ToList(), totalData);
-        }
-
-        public ISaveResultOfT<CompanyContactDTO> UpdateContact(int companyID, CompanyContactDTO contactDTO)
-        {
-            ICompanyContact companyContact = Mapper.Map<ICompanyContact>(contactDTO);
-            return companyContact.Update(this);
         }
 
         public ISaveResultOfT<CompanyContactDTO> UpdateContact(EquityHolderCompanyContact companyContact)

@@ -12,12 +12,10 @@ namespace EM.BusinessLogic.Interfaces.Services
     /// </summary>
     public interface ICompanyContactService
     {
-        ISaveResultOfT<CompanyContactDTO> CreateContact(int companyId, CompanyContactDTO contactDTO);
         ISaveResultOfT<CompanyContactDTO> CreateContact(EquityHolderCompanyContact equityHolderCompanyContact);
         ISaveResultOfT<CompanyContactDTO> CreateContact(ContactInfoCompanyContact contactInfoCompanyContact);
         CompanyContactDTO GetContact(int id, int id1);
         (List<CompanyContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort);
-        ISaveResultOfT<CompanyContactDTO> UpdateContact(int companyID, CompanyContactDTO contactDTO);
         ISaveResultOfT<CompanyContactDTO> UpdateContact(EquityHolderCompanyContact equityHolderCompanyContact);
         ISaveResultOfT<CompanyContactDTO> UpdateContact(ContactInfoCompanyContact contactInfoCompanyContact);
         void DeleteContact(int companyId, int companyContactId);

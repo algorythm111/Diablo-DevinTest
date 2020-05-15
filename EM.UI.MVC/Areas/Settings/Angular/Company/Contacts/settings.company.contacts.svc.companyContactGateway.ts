@@ -7,7 +7,7 @@
         class CompanyContactGateway implements ICompanyContactGateway {
             constructor(private gatewaySvc: any) { }
 
-            public updateContact(contactDto: dtos.ICompanyContactDto): angular.IHttpPromise<dtos.ICompanyContactDto> {
+            public updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ISaveResultOfT<dtos.ICompanyContactDto>> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/companycontacts/contacts")
                     .update(contactDto)
                     .$promise;

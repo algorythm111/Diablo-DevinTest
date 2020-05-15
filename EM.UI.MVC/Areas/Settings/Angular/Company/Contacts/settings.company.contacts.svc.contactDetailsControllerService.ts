@@ -27,7 +27,7 @@
                 }
 
                 return this.companyContactService.updateContact(this.mapContactToDto(vm.contact))
-                    .then(dto => this.getContactBase(dto.data, vm.titles, vm.distributionGroups));
+                    .then(dto => this.getContactBase(dto, vm.titles, vm.distributionGroups));
             }
 
             getBlankContactVm(): ng.IPromise<IContactDetailVM> {

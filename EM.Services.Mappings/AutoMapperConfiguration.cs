@@ -451,7 +451,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToTerminationTypeEnumDTOProfile());
 
                 // reports
-                
+
                 config.AddProfile(new ToReportDTOProfile());
                 config.AddProfile(new ToReportDetailsDTOProfile());
                 config.AddProfile(new ToReportFilterDTOProfile());
@@ -519,7 +519,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToImportErrorDTOProfile());
                 config.AddProfile(new ToJobPriorityEnumDTOProfile());
                 config.AddProfile(new ToImportErrorTypeEnumDTOProfile());
-                
+
                 // taxes
                 config.AddProfile(new ToTaxPaymentConfigurationDTOProfile());
                 config.AddProfile(new ToTaxEntityDTOProfile());
@@ -532,11 +532,11 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToTaxItemRateDTOProfile());
                 config.AddProfile(new ToTaxItemTransactionsDTOProfile());
                 config.AddProfile(new ToExerciseTaxItemDTOProfile());
-                
+
                 // transactions
                 config.AddProfile(new ToOptionExerciseDTOProfile());
                 config.AddProfile(new ToOrderDTOProfile());
-                config.AddProfile(new ToExerciseSubmissionDTOProfile());                
+                config.AddProfile(new ToExerciseSubmissionDTOProfile());
                 config.AddProfile(new ToExerciseStatusEnumDTOProfile());
                 config.AddProfile(new ToTransactionTypeEnumDTOProfile());
                 config.AddProfile(new ToOrderTypeEnumDtoProfile());
@@ -646,7 +646,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromContactInfoDTOProfile());
                 config.AddProfile(new FromDateSensitivePrimitiveDTOProfile());
                 config.AddProfile(new FromEquityHolderBulkUpdateDTOProfile());
-                
+
                 // communications
                 config.AddProfile(new FromDocumentDTOProfile());
                 config.AddProfile(new FromDocumentCategoryDTOProfile());
@@ -679,6 +679,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new FromEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new FromDecimalizationSettingsDTOProfile());
+                config.AddProfile(new FromCompanyContactDtoProfile());
 
                 // dividends
                 config.AddProfile(new FromDividendDTOProfile());

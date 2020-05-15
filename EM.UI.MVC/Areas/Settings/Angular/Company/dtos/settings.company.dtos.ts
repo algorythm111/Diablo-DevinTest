@@ -15,6 +15,10 @@
         lastModifiedDate: string;
     }
 
+    export interface ISaveResultOfT<T> {
+        value: T;
+    }
+
     export interface ISort {
         sortDescending: boolean;
         sortColumn: string;

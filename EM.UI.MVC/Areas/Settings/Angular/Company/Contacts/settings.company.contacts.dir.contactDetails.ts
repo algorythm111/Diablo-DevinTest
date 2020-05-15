@@ -107,14 +107,14 @@
                 };
             }
 
-            filterParticipants = (value: string): void => {
+            filterParticipants = (): void => {
                 if (this.vm.participantFilterPromise) {
                     this.$timeout.cancel(this.vm.participantFilterPromise);
                 }
 
                 this.vm.participantFilterPromise = this.$timeout(() => {
                     this.vm.fetchingParticipants = true;
-                    this.companyContact.getEquityHolders(value)
+                    this.companyContact.getEquityHolders(this.vm.participantFilter)
                         .then(eqhs => {
                             this.vm.participantFilterPromise = null;
                             this.vm.participants = eqhs;
@@ -145,7 +145,10 @@
                     });
 
                 this.$q.all([company, equityHolderInfo])
-                    .finally(() => this.vm.loading = false);
+                    .finally(() => {
+                        this.vm.loading = false;
+                        this.vm.isopen = false;
+                    });
             }
 
             createBlankContact = (): IContact => {

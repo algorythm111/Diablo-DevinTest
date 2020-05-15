@@ -10,8 +10,9 @@
                 private $q: ng.IQService,
                 private companyContactGatewaySvc: ICompanyContactGateway) { }
 
-            public updateContact(contactDto: dtos.ICompanyContactDto): angular.IHttpPromise<dtos.ICompanyContactDto> {
-                return this.companyContactGatewaySvc.updateContact(contactDto);
+            public updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ICompanyContactDto> {
+                return this.companyContactGatewaySvc.updateContact(contactDto)
+                    .then(dto => dto.value);
             }
 
             public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) {
@@ -77,7 +78,8 @@
             }
 
             public createContact(contact: settings.company.dtos.ICompanyContactDto) {
-                return this.companyContactGatewaySvc.createContact(contact);
+                return this.companyContactGatewaySvc.createContact(contact)
+                    .then(c => c.value);
             }
 
             public deleteContact(id: number) {

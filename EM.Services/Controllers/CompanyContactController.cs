@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
@@ -62,7 +63,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<CompanyContactDTO>))]
         public HttpResponseMessage CreateCompanyContact(CompanyContactDTO contactDTO)
         {
-            ISaveResultOfT<CompanyContactDTO> saveResult = _companyContactService.CreateContact(SessionVars.CompanyID, contactDTO);
+            contactDTO.CompanyId = SessionVars.CompanyID;
+            ISaveResultOfT<CompanyContactDTO> saveResult = Mapper.Map<ICompanyContact>(contactDTO).Create(_companyContactService);
             return Request.CreateResponse(saveResult);
         }
 
@@ -80,7 +82,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<CompanyContactDTO>))]
         public HttpResponseMessage UpdateCompanyContact(CompanyContactDTO contactDTO)
         {
-            ISaveResultOfT<CompanyContactDTO> saveResult = _companyContactService.UpdateContact(SessionVars.CompanyID, contactDTO);
+            contactDTO.CompanyId = SessionVars.CompanyID;
+            ISaveResultOfT<CompanyContactDTO> saveResult = Mapper.Map<ICompanyContact>(contactDTO).Update(_companyContactService);
             return Request.CreateResponse(saveResult);
         }
 
