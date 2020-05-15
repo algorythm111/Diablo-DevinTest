@@ -851,7 +851,7 @@
                                     <select name="opted83b" ng-model="ctrl.grantService.grant.opted83bElection" class="form-control input-sm" element-modifier="inputValModifier" id="opted83b"
                                             ng-options="item.value as item.label for item in ctrl.YNValues"
                                             ng-disabled="ctrl.grantService.grant.awardType === 'RSU' || ctrl.grantService.grant.awardType === 'CRSU' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'PSUM' ||
-                                                ctrl.grantService.grant.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM'">
+                                                ctrl.grantService.grant.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || (ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuDistributionMethod === 'Cash')">
                                         <option value="Yes">Yes</option>
                                         <option value="No">No</option>
                                     </select>

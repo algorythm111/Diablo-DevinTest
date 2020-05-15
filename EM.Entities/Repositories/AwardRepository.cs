@@ -7773,7 +7773,7 @@ namespace EM.Entities.Repositories
                     var schedules = context.EMS_PERF_SCHEDULES.Where(x => x.VESTINGTEMPLATEID == template.VESTINGTEMPLATEID).ToList();
                     foreach (var sched in schedules)
                     {
-                        sched.VESTINGTEMPLATEID = null;
+                        sched.VESTINGTEMPLATEID = 0;
                     }
                     context.BS__EMS_VESTING_TEMPLATES.Remove(template);
                     result.RecordsChanged += context.SaveChanges();
