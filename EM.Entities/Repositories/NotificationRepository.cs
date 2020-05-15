@@ -1226,7 +1226,8 @@ namespace EM.Entities.Repositories
         {
             var baseQuery = isReadOnlyQuery ? context.NOTIFICATION_TYPES.AsNoTracking() : context.NOTIFICATION_TYPES;
 
-            return baseQuery.Join(context.NOTIFICATION_TYPE_TEMPLATES,
+            return baseQuery.Where(nt => "N".Equals(nt.SYSTEMTYPE))
+                .Join(context.NOTIFICATION_TYPE_TEMPLATES,
                     nt => nt.TYPEID,
                     ntt => ntt.TYPEID,
                     (nt, ntt) => new
