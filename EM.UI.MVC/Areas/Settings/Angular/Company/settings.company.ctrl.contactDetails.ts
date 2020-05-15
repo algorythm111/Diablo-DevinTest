@@ -1,28 +1,30 @@
 ﻿namespace settings.company {
     (function () {
         angular.module("settings.company").controller("settingsCompanyContactDetailController", [
-            "$scope",
             "$window",
             "$localStorage",
-            "settings.company.contacts.createContactControllerService",
+            "settings.company.contacts.contactDetailControllerService",
             "uiAlertsService",
             "validationService",
-            ($scope, $window, $localStorage, createContactControllerService, uiAlertsService, validationService) =>
-                new CompanyContactDetailsController($scope, $window, $localStorage, createContactControllerService, uiAlertsService, validationService)
+            ($window, $localStorage, createContactControllerService, uiAlertsService, validationService) =>
+                new CompanyContactDetailsController($window, $localStorage, createContactControllerService, uiAlertsService, validationService)
         ]);
 
-        interface ICompanyContactDetailsControllerScope extends ng.IScope {
-            actions: settings.company.contacts.IListAction[];
-            contact: settings.company.dtos.IContact;
-            contactFormFn: (form: ng.IFormController) => void;
-            contactForm: ng.IFormController;
-        }
-
         class CompanyContactDetailsController implements ng.IController {
-            constructor(private $scope: ICompanyContactDetailsControllerScope,
-                private $window: ng.IWindowService,
+            vm: {
+                form: ng.IFormController;
+                title: string;
+                actionList: contacts.ICallbackAction[],
+                saving: uic.interfaces.IBindable<boolean>
+            }
+            detailsVm: contacts.IContactDetailVM;
+            actions: {
+                contactFormFn: (form: ng.IFormController) => void;
+            }
+
+            constructor(private $window: ng.IWindowService,
                 $localStorage: any,
-                private createContactControllerService: settings.company.contacts.ICreateContactControllerService,
+                private contactDetailControllerService: settings.company.contacts.IContactDetailControllerService,
                 private uiAlertsService: any,
                 private validationService: any) {
 
@@ -30,41 +32,104 @@
                     $window.location.href = "/em/error/unauthorized";
                 }
 
-                $scope.actions = [
-                    {
-                        action: this.save.bind(this),
-                        displayName: "SAVE",
-                        disabled: false
-                    },
-                    {
-                        action: this.saveAndExit.bind(this),
-                        displayName: "SAVE & EXIT",
-                        disabled: false
-                    },
-                    {
-                        action: this.exit.bind(this),
-                        displayName: "EXIT WITHOUT SAVING",
-                        disabled: false
-                    }
-                ];
-                $scope.contactFormFn = this.bindForm.bind(this);
-            }
+                this.vm = {
+                    form: null,
+                    title: null,
+                    actionList: [
+                        {
+                            displayName: "SAVE",
+                            action: this.save.bind(this),
+                            disabled: false
+                        },
+                        {
+                            displayName: "SAVE & EXIT",
+                            action: this.saveAndExit.bind(this),
+                            disabled: false
+                        },
+                        {
+                            displayName: "EXIT WITHOUT SAVING",
+                            action: this.exit.bind(this),
+                            disabled: false
+                        }
+                    ],
+                    saving: { value: false }
+                };
 
-            bindForm(form: ng.IFormController) {
-                this.$scope.contactForm = form;
+                this.actions = {
+                    contactFormFn: this.formCallback.bind(this)
+                }
+
+                let contactId: number = parseInt($window.location.pathname.split('/').pop());
+                if (isNaN(contactId) || contactId <= 0) {
+                    this.contactDetailControllerService.getBlankContactVm()
+                        .then(detailVm => {
+                            this.detailsVm = detailVm;
+                            this.vm.title = "Create Company Contact";
+                        });
+                } else {
+                    this.contactDetailControllerService.getExistingContactVm(contactId)
+                        .then(detailVm => {
+                            this.detailsVm = detailVm;
+                            this.vm.title = detailVm.contact.lastName + ", " + detailVm.contact.firstName;
+                        });
+                }
+
+                this.uiAlertsService.clearAlerts();
             }
 
             save() {
-                this.createContactControllerService.save(this.$scope.contact, this.uiAlertsService, this.validationService, this.$scope.contactForm)
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.addNewAlert({
+                    type: "info",
+                    message: "Saving..."
+                });
+                this.vm.saving.value = true;
+                if (this.detailsVm.contact.id > 0) {
+                    return this.contactDetailControllerService.update(this.detailsVm, this.validationService, this.vm.form)
+                        .then(contact => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({
+                                type: "success",
+                                message: "Updated Contact"
+                            });
+                            this.detailsVm.contact = contact;
+                        }).catch(() => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({
+                                type: "danger",
+                                message: "Failed to update contact"
+                            });
+                        }).finally(() => this.vm.saving.value = false);
+                } else {
+                    return this.contactDetailControllerService.save(this.detailsVm, this.validationService, this.vm.form)
+                        .then(contact => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({
+                                type: "success",
+                                message: "Created Contact"
+                            });
+                            this.detailsVm.contact = contact;
+                            this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + contact.id;
+                        }).catch(() => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({
+                                type: "danger",
+                                message: "Failed to create contact"
+                            });
+                        }).finally(() => this.vm.saving.value = false);
+                }
             }
 
             saveAndExit() {
-                this.createContactControllerService.save(this.$scope.contact, this.uiAlertsService, this.validationService, this.$scope.contactForm)
-                    .then(() => this.exit());
+                this.save().then(() => this.exit());
             }
 
             exit() {
                 this.$window.location.href = '/em/Settings/Company/Index#/Contacts/ContactList';
+            }
+
+            formCallback(form: ng.IFormController) {
+                this.vm.form = form;
             }
         }
     })();

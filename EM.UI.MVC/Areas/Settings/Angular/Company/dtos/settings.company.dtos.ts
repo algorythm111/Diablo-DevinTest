@@ -12,8 +12,11 @@
         companyName: string;
         firstName: string;
         lastName: string;
-        displayName: string;
         lastModifiedDate: string;
+    }
+
+    export interface ISaveResultOfT<T> {
+        value: T;
     }
 
     export interface ISort {
@@ -70,17 +73,5 @@
 
     export interface IEquityHolderCompanyInfo {
         title: string;
-    }
-
-    export interface IContact {
-        firstName: string;
-        lastName: string;
-        company: string;
-        email: string;
-        phone: string;
-        isActive: boolean;
-        distributionGroups: settings.company.dtos.ILookupValueDto[];
-        title: settings.company.dtos.ILookupValueDto;
-        participant: settings.company.dtos.IEquityHolderDto
     }
 }

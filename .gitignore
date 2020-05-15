@@ -169,7 +169,14 @@ EM.Services/EM.Services.XML
 # PIU stuff that's in TypeScript
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.route.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/*profitinterest*.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.types.js
 
+# Grant area file that converted to TypeScript until is fully converted
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.details.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.grantService.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.gateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.types.js
 
 *.js.map
 
@@ -190,3 +197,5 @@ EM.Services/EM.Services.XML
 # Document Management stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/*admin.documentManagement*.js
 /EM.UI.MVC/Scripts/Angular/modules/util/utils.interfaces.js
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/interfaces.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js

@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Taxes;
 using EM.DTO.Taxes;
 using EM.Services.Mappings.FromDTO.Awards;
+using EM.Services.Mappings.FromDTO.Plans;
 using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.Taxes
@@ -21,6 +22,7 @@ namespace EM.Services.Mappings.FromDTO.Taxes
                 .ForMember(dest => dest.DefaultTaxPaymentMethod, src => src.ResolveUsing(x => ReverseTaxEnumMapping.MapTaxPaymentMethod(x.DefaultTaxPaymentMethod)))
                 .ForMember(dest => dest.DefaultTaxPaymentMethodDuringBlackout, src => src.ResolveUsing(x => ReverseTaxEnumMapping.MapTaxPaymentMethod(x.DefaultTaxPaymentMethodDuringBlackout)))
                 .ForMember(dest => dest.TaxPaymentElectionChoices, src => src.ResolveUsing(x => ReverseTaxEnumMapping.MapTaxPaymentMethodCollection(x.TaxPaymentElectionChoices)))
+                .ForMember(dest => dest.PiuVestingType, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapPiuVestingMethod(x.PiuVestingType)))
                 .IgnoreAllNonExisting();
         }
     }

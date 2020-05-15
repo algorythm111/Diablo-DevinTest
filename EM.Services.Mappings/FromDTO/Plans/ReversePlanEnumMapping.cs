@@ -97,7 +97,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// <returns></returns>
         public static RoundingResidualTreatment MapRoundingResidualTreatment(string roundingResidualTreatment, string displayName = "")
         {
-            var treatment =  roundingResidualTreatment.GetValueFromDescription<RoundingResidualTreatment>();
+            var treatment = roundingResidualTreatment.GetValueFromDescription<RoundingResidualTreatment>();
             if (displayName.Trim().Contains(" ") && displayName != "Standard 5/4")
             {
                 var split = displayName.Split(new string[] { "and" }, StringSplitOptions.None);
@@ -113,7 +113,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// <returns></returns>
         public static TerminationType MapTerminationType(string terminationType)
         {
-            return terminationType.GetValueFromDescription<TerminationType>();   
+            return terminationType.GetValueFromDescription<TerminationType>();
         }
 
         /// <summary>
@@ -224,6 +224,46 @@ namespace EM.Services.Mappings.FromDTO.Plans
         public static RSTaxPaymentMethodTiming MapRSTaxPaymentMethodTiming(string rsTaxPaymentMethodTiming)
         {
             return rsTaxPaymentMethodTiming.GetValueFromDescription<RSTaxPaymentMethodTiming>();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="piuVestingMethod"></param>
+        /// <returns></returns>
+        public static PiuVestingType MapPiuVestingMethod(string piuVestingMethod)
+        {
+            return piuVestingMethod.GetValueFromDescription<PiuVestingType>();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="piuDistributionMethod"></param>
+        /// <returns></returns>
+        public static PiuDistributionMethod MapPiuDistributionMethod(string piuDistributionMethod)
+        {
+            return piuDistributionMethod.GetValueFromDescription<PiuDistributionMethod>();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="piuDistAccountingType"></param>
+        /// <returns></returns>
+        public static PiuDistributionAccountingType MapPiuDistributionAccountingType(string piuDistAccountingType)
+        {
+            return piuDistAccountingType.GetValueFromDescription<PiuDistributionAccountingType>();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="piuCashDistAccountingMethod"></param>
+        /// <returns></returns>
+        public static PiuDistributionAccountingMethod MapPiuDistributionAccountingMethod(string piuDistAccountingMethod)
+        {
+            return piuDistAccountingMethod.GetValueFromDescription<PiuDistributionAccountingMethod>();
         }
     }
 }
