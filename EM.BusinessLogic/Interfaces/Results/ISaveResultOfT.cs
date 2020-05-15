@@ -8,6 +8,6 @@ namespace EM.BusinessLogic.Interfaces.Results
 {
     public interface ISaveResultOfT<T> : ISaveResult
     {
-        public T Value { get; set; }
+        T Value { get; set; }
     }
 }
