@@ -21,7 +21,7 @@
       <div ng-repeat="option in ctrl.notificationService.notificationConfiguration.preferences track by $index">
         <div class="col-sm-6 col-lg-4">
           <div class="checkbox checkbox-primary">
-            <input type="checkbox" id="preference-{{::$index}}" name="preference-{{::$index}}" ng-model="option.value" />
+            <input id="preference-{{::$index}}" name="preference-{{::$index}}" ng-model="option.enabled" type="checkbox" />
             <label for="preference-{{::$index}}"><strong>{{::option.label}}</strong><br /><br />{{::option.description}}</label>
           </div>
         </div>

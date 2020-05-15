@@ -1,36 +1,27 @@
 ﻿using EM.BusinessLogic.Communications;
-using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
-using EM.BusinessLogic.Notifications.TypeCodeData;
 using EM.BusinessLogic.PartnerIntegration;
 using EM.BusinessLogic.TokenStore;
 using EM.BusinessLogic.TokenStore.Enums;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using EM.Entities.Notifications;
-using EM.Entities.PartnerIntegration;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Configuration;
-using System.Data;
 using System.Data.Entity;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using EM.BusinessLogic.Communications.Enums;
 using LinqKit;
-using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
 {
@@ -926,261 +917,81 @@ namespace EM.Entities.Repositories
 
         public AutomatedNotificationConfiguration GetAutomatedNotificationsConfiguration(int companyId)
         {
-            var configuration = new AutomatedNotificationConfiguration();
-
             var featureTranslator = new FeatureCodeEnumTranslator();
             var onboardingFeatureCode = featureTranslator.TranslateFeatureCode(FeatureCode.Onboarding);
             var isOnboardingFeatureEnabled = _featureRepository.IsFeatureEnabled(onboardingFeatureCode, companyId).Enabled;
+
+            var onboardingNotifications = new List<NotificationConfiguration>();
 
             if (isOnboardingFeatureEnabled) {
-                var notificationTypeEntities = context.NOTIFICATION_TYPES.AsNoTracking()
-                    .Join(context.NOTIFICATION_TYPE_TEMPLATES,
-                        nt => nt.TYPEID,
-                        ntt => ntt.TYPEID,
-                        (nt, ntt) => new
-                                     {
-                                         NotificationType = nt,
-                                         TemplateId = ntt.TEMPLATEID,
-                                         TypeTemplateId = ntt.TYPETEMPLATEID
-                                     })
-                    .LeftJoin(context.NOTIFICATION_AUTOMATIONS,
-                        jt => jt.TypeTemplateId,
-                        na => na.TYPETEMPLATEID,
-                        (jt, na) => new
-                                    {
-                                        Description = jt.NotificationType.DESCRIPTION,
-                                        Name = jt.NotificationType.NAME,
-                                        NotificationAutomation = na,
-                                        jt.TemplateId,
-                                        TypeCode = jt.NotificationType.TYPECODE,
-                                        TypeId = jt.NotificationType.TYPEID,
-                                        jt.TypeTemplateId
-                                    })
-                    .Where(n => n.NotificationAutomation == null || n.NotificationAutomation.COMPANYID == companyId)
+                var notificationSettingEntities = GetAutomatedNotificationSettingsQuery(companyId)
                     .ToList();
 
-                // TODO change to eliminate foreach loop; use .AddRange with LINQ
-                foreach (var entity in notificationTypeEntities) {
-                    configuration.OnboardingNotifications
-                        .Add(new NotificationConfiguration
-                             {
-                                 AutomationId = entity.NotificationAutomation?.NOTIFICATIONAUTOMATIONID.ToInt(),
-                                 Description = entity.Description,
-                                 Label = entity.Name,
-                                 TypeId = entity.TypeId.ToInt(),
-                                 TypeTemplateId = entity.TypeTemplateId.ToInt(),
-                                 Value = entity.NotificationAutomation != null &&
-                                         "Y".Equals(entity.NotificationAutomation.ENABLED, StringComparison.OrdinalIgnoreCase)
-                             });
-                }
-
-                //IQueryable<NOTIFICATION_AUTOMATION> entities = context.NOTIFICATION_AUTOMATIONS
-                //    .Include(n => n.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE)
-                //    .Where(a => a.COMPANYID == companyId &&
-                //                a.ENABLED == "Y" &&
-                //                a.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE.ToUpper() == onboardingNotificationTypeCode.ToUpper());
-                
-                //automatedNotificationConfiguration.OnboardingNotificationType = new NotificationConfiguration();
-                //automatedNotificationConfiguration.OnboardingNotificationType.Label = "Automatic Onboarding notifications for company";
-                //automatedNotificationConfiguration.OnboardingNotificationType.Value = entities.Count() > 0 ? true : false;
-                //automatedNotificationConfiguration.OnboardingNotificationType.Description = "Initial onboarding notifications are sent to eligible participants automatically on a fixed schedule";
+                onboardingNotifications.AddRange(notificationSettingEntities
+                    .Select(entity => new NotificationConfiguration
+                                      {
+                                          Description = entity.NotificationType.DESCRIPTION,
+                                          Enabled = entity.NotificationAutomation != null &&
+                                                    "Y".Equals(entity.NotificationAutomation.ENABLED, StringComparison.OrdinalIgnoreCase),
+                                          Label = entity.NotificationType.NAME,
+                                          TypeId = entity.NotificationType.TYPEID.ToInt(),
+                                          TypeTemplateId = entity.NotificationTypeTemplate.TYPETEMPLATEID.ToInt()
+                                      }));
             } else {
-                log.Info($"Tried to access a feature flagged item for company ID '{companyId}'");
+                log.Warn($"Tried to access a feature flagged item for company ID '{companyId}'");
             }
 
-            return configuration;
+            return new AutomatedNotificationConfiguration {OnboardingNotifications = onboardingNotifications};
         }
 
-        private IQueryable<NotificationSetting> GetAutomatedNotificationSettingsQuery(int companyId, bool isReadOnlyQuery = true)
-        {
-            var baseQuery = isReadOnlyQuery ? context.NOTIFICATION_TYPES.AsNoTracking() : context.NOTIFICATION_TYPES;
-
-            return baseQuery.Join(context.NOTIFICATION_TYPE_TEMPLATES,
-                    nt => nt.TYPEID,
-                    ntt => ntt.TYPEID,
-                    (nt, ntt) => new
-                                 {
-                                     NotificationType = nt,
-                                     TemplateId = ntt.TEMPLATEID,
-                                     TypeTemplateId = ntt.TYPETEMPLATEID
-                                 })
-                .LeftJoin(context.NOTIFICATION_AUTOMATIONS,
-                    jt => jt.TypeTemplateId,
-                    na => na.TYPETEMPLATEID,
-                    (jt, na) => new NotificationSetting
-                                {
-                                    Description = jt.NotificationType.DESCRIPTION,
-                                    Name = jt.NotificationType.NAME,
-                                    NotificationAutomation = na,
-                                    TemplateId = jt.TemplateId,
-                                    TypeCode = jt.NotificationType.TYPECODE,
-                                    TypeId = jt.NotificationType.TYPEID,
-                                    TypeTemplateId = jt.TypeTemplateId
-                                })
-                .Where(n => n.NotificationAutomation == null || n.NotificationAutomation.COMPANYID == companyId);
-        }
-
-        private IQueryable<NotificationSettingEntities> GetAutomatedNotificationSettingEntities(int companyId, bool isReadOnlyQuery = true)
-        {
-            var baseQuery = isReadOnlyQuery ? context.NOTIFICATION_TYPES.AsNoTracking() : context.NOTIFICATION_TYPES;
-
-            return baseQuery.Join(context.NOTIFICATION_TYPE_TEMPLATES,
-                    nt => nt.TYPEID,
-                    ntt => ntt.TYPEID,
-                    (nt, ntt) => new
-                                 {
-                                     NotificationType = nt,
-                                     NotificationTypeTemplate = ntt
-                                 })
-                .LeftJoin(context.NOTIFICATION_AUTOMATIONS,
-                    jt => jt.NotificationTypeTemplate.TYPETEMPLATEID,
-                    na => na.TYPETEMPLATEID,
-                    (jt, na) => new NotificationSettingEntities
-                                {
-                                    NotificationAutomation = na,
-                                    NotificationType = jt.NotificationType,
-                                    NotificationTypeTemplate = jt.NotificationTypeTemplate
-                                })
-                .Where(ne => ne.NotificationAutomation == null || ne.NotificationAutomation.COMPANYID == companyId);
-        }
-
-        private class NotificationSettingEntities
-        {
-            public NOTIFICATION_TYPE NotificationType { get; set; }
-            public NOTIFICATION_TYPE_TEMPLATE NotificationTypeTemplate { get; set; }
-            public NOTIFICATION_AUTOMATION NotificationAutomation { get; set; }
-        }
-
-        private class NotificationSetting
-        {
-            public string Description { get; set; }
-            public string Name { get; set; }
-            public NOTIFICATION_AUTOMATION NotificationAutomation { get; set; }
-            public decimal? TemplateId { get; set; }
-            public string TypeCode { get; set; }
-            public decimal TypeId { get; set; }
-            public decimal TypeTemplateId { get; set; }
-        }
-
-        private static NOTIFICATION_AUTOMATION GetNotificationAutomationEntity(int automationId,
-            IEnumerable<NotificationSettingEntities> entities)
-        {
-            return entities.Where(ne => ne.NotificationAutomation != null &&
-                                        ne.NotificationAutomation.NOTIFICATIONAUTOMATIONID == automationId)
-                .Select(ne => ne.NotificationAutomation)
-                .FirstOrDefault();
-        }
-
-        public virtual async Task<ISaveResult> UpdateCompanyAutomatedNotificationSettings(AutomatedNotificationConfiguration configuration,
-            int companyId, CancellationToken token)
-        {
-            var result = new SaveResult();
-
-            var featureTranslator = new FeatureCodeEnumTranslator();
-            var onboardingFeatureCode = featureTranslator.TranslateFeatureCode(FeatureCode.Onboarding);
-            var isOnboardingFeatureEnabled = _featureRepository.IsFeatureEnabled(onboardingFeatureCode, companyId).Enabled;
-
-            var entities = await GetAutomatedNotificationSettingEntities(companyId, false)
-                .ToListAsync(token);
-
-            foreach (var onboardingNotification in configuration.OnboardingNotifications) {
-                var entityToUpdate = onboardingNotification.AutomationId.HasValue
-                    ? GetNotificationAutomationEntity(onboardingNotification.AutomationId.Value, entities)
-                    : null;
-
-                if (entityToUpdate == null) {
-                    // Create a new entity
-                    var newId = (await context.Database
-                        .SqlQuery<decimal>("SELECT SEQ_NOTIFICATION_AUTOMATION.NEXTVAL FROM DUAL")
-                        .FirstOrDefaultAsync(token))
-                        .ToInt();
-
-                    result.CreatedIds.Add(newId);
-
-                    context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION
-                                                         {
-                                                             COMPANYID = companyId,
-                                                             ENABLED = isOnboardingFeatureEnabled && onboardingNotification.Value
-                                                                 ? "Y"
-                                                                 : "N",
-                                                             NOTIFICATIONAUTOMATIONID = newId,
-                                                             TYPETEMPLATEID = onboardingNotification.TypeTemplateId
-                                                         });
-                } else {
-                    // Update the existing entity
-                    entityToUpdate.ENABLED = isOnboardingFeatureEnabled && onboardingNotification.Value ? "Y" : "N";
-                }
-            }
-
-            result.RecordsChanged += await context.SaveChangesAsync(token);
-            return result;
-        }
-
-        public ISaveResult UpdateAutomatedNotificationsConfiguration(AutomatedNotificationConfiguration automatedNotificationConfiguration,
+        public ISaveResult UpdateAutomatedNotificationConfiguration(AutomatedNotificationConfiguration configuration,
             int companyId)
         {
             var result = new SaveResult();
 
-            //setup translator
-            var translator = new NotificationEnumTranslator();
-            //var featureTranslator = new FeatureCodeEnumTranslator();
+            var featureTranslator = new FeatureCodeEnumTranslator();
+            var onboardingFeatureCode = featureTranslator.TranslateFeatureCode(FeatureCode.Onboarding);
+            var isOnboardingFeatureEnabled = _featureRepository.IsFeatureEnabled(onboardingFeatureCode, companyId).Enabled;
 
-            var onboardingNotificationTypeCode = translator.TranslateNotificationTypeCode(NotificationTypeCode.OnBoardingIntro);
-            var isOnboardingFeatureEnabled = _featureRepository.IsFeatureEnabled(onboardingNotificationTypeCode, companyId).Enabled;
+            var automationEntities = context.NOTIFICATION_AUTOMATIONS
+                .Include(na => na.NOTIFICATION_TYPE_TEMPLATE)
+                .Where(na => na.COMPANYID == companyId)
+                .ToList();
 
-            if (isOnboardingFeatureEnabled) {
-                var notificationEntities = GetAutomatedNotificationSettingsQuery(companyId, false).ToList();
+            foreach (var onboardingNotification in configuration.OnboardingNotifications) {
+                var notificationEnabled = isOnboardingFeatureEnabled && onboardingNotification.Enabled ? "Y" : "N";
+                var notificationAutomationEntity = automationEntities
+                    .FirstOrDefault(na => na.NOTIFICATION_TYPE_TEMPLATE.TYPEID == onboardingNotification.TypeId &&
+                                          na.NOTIFICATION_TYPE_TEMPLATE.TYPETEMPLATEID == onboardingNotification.TypeTemplateId);
 
-                //var entities = context.NOTIFICATION_AUTOMATIONS
-                //    .Include(n => n.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE)
-                //    .Where(a => a.COMPANYID == companyId &&
-                //                onboardingNotificationTypeCode.Equals(a.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE))
-                //    .ToList();
+                if (notificationAutomationEntity == null) {
+                    // Create a new notification automation entity/record
+                    var newEntity = context.NOTIFICATION_AUTOMATIONS
+                        .Add(new NOTIFICATION_AUTOMATION
+                             {
+                                 COMPANYID = companyId,
+                                 ENABLED = notificationEnabled,
+                                 NOTIFICATIONAUTOMATIONID = context.Database
+                                     .SqlQuery<decimal>("SELECT SEQ_NOTIFICATION_AUTOMATION.NEXTVAL FROM DUAL")
+                                     .FirstOrDefault(),
+                                 TYPETEMPLATEID = onboardingNotification.TypeTemplateId
+                             });
 
-                if (notificationEntities.Count == 0)
-                {
-                    NOTIFICATION_TYPE_TEMPLATE notificationTypeTemplate = context.NOTIFICATION_TYPE_TEMPLATES
-                        .First(n => n.NOTIFICATION_TYPE.TYPECODE == onboardingNotificationTypeCode);
-                        //.FirstOrDefault(n => n.NOTIFICATION_TYPE.TYPECODE == onboardingNotificationTypeCode);
-
-                    //NOTIFICATION_AUTOMATION entity = new NOTIFICATION_AUTOMATION
-                    //                                 {
-                    //                                     COMPANYID = companyId,
-                    //                                     ENABLED = "Y",
-                    //                                     NOTIFICATIONAUTOMATIONID = context.Database
-                    //                                         .SqlQuery<decimal>("SELECT SEQ_NOTIFICATION_AUTOMATION.NEXTVAL FROM DUAL")
-                    //                                         .FirstOrDefault()
-                    //                                         .ToInt(),
-                    //                                     TYPETEMPLATEID = notificationTypeTemplate.TYPETEMPLATEID
-                    //                                 };
-
-                    context.NOTIFICATION_AUTOMATIONS.Add(new NOTIFICATION_AUTOMATION
-                                                         {
-                                                             COMPANYID = companyId,
-                                                             ENABLED = "Y",
-                                                             NOTIFICATIONAUTOMATIONID = context.Database
-                                                                 .SqlQuery<decimal>("SELECT SEQ_NOTIFICATION_AUTOMATION.NEXTVAL FROM DUAL")
-                                                                 .FirstOrDefault()
-                                                                 .ToInt(),
-                                                             TYPETEMPLATEID = notificationTypeTemplate.TYPETEMPLATEID
-                                                         });
-                }
-                else
-                {
-                    //notificationEntities
-                    //    .ForEach(na => na.ENABLED = automatedNotificationConfiguration.OnboardingNotificationType.Value ? "Y" : "N");
-                    //if (automatedNotificationConfiguration.OnboardingNotificationType.Value == true)
-                    //{
-                    //    notificationEntities.ForEach(n => n.ENABLED = "Y");
-                    //}
-                    //else
-                    //{
-                    //    notificationEntities.ForEach(n => n.ENABLED = "N");
-                    //}
+                    result.CreatedIds.Add(newEntity.NOTIFICATIONAUTOMATIONID.ToInt());
+                } else if (!notificationAutomationEntity.ENABLED.Equals(notificationEnabled, StringComparison.Ordinal)) {
+                    // Update the existing record if the "enabled" value has changed
+                    notificationAutomationEntity.ENABLED = notificationEnabled;
                 }
             }
 
-            context.SaveChanges();
+            try {
+                result.RecordsChanged += context.SaveChanges();
+            } catch (Exception exception) {
+                log.Error($"An error occurred saving changes to automated notification settings for company ID '{companyId}'", exception);
+                result.Errors.Add("Failed to save notification settings");
+                result.CreatedIds.Clear();
+            }
+
             return result;
         }
 
@@ -1370,6 +1181,7 @@ namespace EM.Entities.Repositories
         }
 
         #region Notification Status
+
         public List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId)
         {
             NotificationEnumTranslator translator = new NotificationEnumTranslator();
@@ -1395,6 +1207,57 @@ namespace EM.Entities.Repositories
 
             return entities.ToList();
         }
+
+        #endregion
+
+        #region private methods
+
+        /// <summary>
+        /// Generates a query that - when executed - will result in a flattened notification automation and type
+        /// list of entities.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="isReadOnlyQuery">An optional <see cref="bool"/> value. If <c>true</c> (the default) the <c>AsNoTracking</c>
+        /// extension method is applied to the EF <see cref="DbSet"/>.</param>
+        /// <returns>An <see cref="IQueryable{NotificationSettingsAggregate}"/> representing the deferred query used to return
+        /// an flattened set of notification settings related entities.</returns>
+        private IQueryable<NotificationSettingsAggregate> GetAutomatedNotificationSettingsQuery(int companyId,
+            bool isReadOnlyQuery = true)
+        {
+            var baseQuery = isReadOnlyQuery ? context.NOTIFICATION_TYPES.AsNoTracking() : context.NOTIFICATION_TYPES;
+
+            return baseQuery.Join(context.NOTIFICATION_TYPE_TEMPLATES,
+                    nt => nt.TYPEID,
+                    ntt => ntt.TYPEID,
+                    (nt, ntt) => new
+                                 {
+                                     NotificationType = nt,
+                                     NotificationTypeTemplate = ntt
+                                 })
+                .LeftJoin(context.NOTIFICATION_AUTOMATIONS,
+                    jt => jt.NotificationTypeTemplate.TYPETEMPLATEID,
+                    na => na.TYPETEMPLATEID,
+                    (jt, na) => new NotificationSettingsAggregate
+                                {
+                                    NotificationAutomation = na,
+                                    NotificationType = jt.NotificationType,
+                                    NotificationTypeTemplate = jt.NotificationTypeTemplate
+                                })
+                .Where(nsa => nsa.NotificationAutomation == null ||
+                              nsa.NotificationAutomation.COMPANYID == companyId);
+        }
+
+        #endregion
+
+        #region nested types
+
+        private class NotificationSettingsAggregate
+        {
+            public NOTIFICATION_TYPE          NotificationType         { get; set; }
+            public NOTIFICATION_TYPE_TEMPLATE NotificationTypeTemplate { get; set; }
+            public NOTIFICATION_AUTOMATION    NotificationAutomation   { get; set; }
+        }
+
         #endregion
     }
 }
