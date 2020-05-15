@@ -233,8 +233,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
         {
             award.AwardNumber = uniqueId;
             award.CompanyId = companyId;
-            award.AccountingCreateDate = new DateTime(2016, 1, 1);
-            award.GrantDate = new DateTime(2016, 1, 1);
+            award.AccountingCreateDate = DateTime.Now.Date;
+            award.GrantDate = DateTime.Now.Date;
             award.SharesGranted = 10;
             award.GrantStatus = GrantStatus.Pending;
             award.PlanId = 75252; // rsa reg
@@ -242,13 +242,13 @@ namespace EM.Tests.BusinessObjectTests.Awards
             award.VestingTemplateId = 123793; // 4 year 1 yr cliff
             award.EquityHolder = new EquityHolder { Id = equityHolderId };
             award.EquityHolder.EquityHolderCompanyInfo.HireDate = new DateTime(1990, 1, 1);
-            award.VestingStartDate = new DateTime(2016, 1, 1);
-            award.VestingStopDate = new DateTime(2020, 1, 1);
+            award.VestingStartDate = DateTime.Now.Date;
+            award.VestingStopDate = DateTime.Now.Date.AddYears(4);
             award.AwardComment = "test";
             award.PerformanceScheduleId = 255833;
             award.PerformanceSchedule = "Conversion Schedule";
-            award.MinimumPerformanceFactor = 5;
-            award.MaximumPerformanceFactor = 400;
+            award.MinimumPerformanceFactor = 2;
+            award.MaximumPerformanceFactor = 125;
             award.PlanProvisionOverride.TerminationOverrides.Add(new TerminationConfiguration
             {
                 TerminationAction = TerminationAction.Forfeit,
@@ -309,7 +309,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
                     {
                         ActualPerformanceFactor= 0,
                         MaximumPerformanceFactor = 125,
-                        MinimumPerformanceFactor = 5,
+                        MinimumPerformanceFactor = 2,
                         MetricName = award.PerformanceSchedule,
                         MetricIncrementalShares = 0,
                         MetricCancelledShares = 0,

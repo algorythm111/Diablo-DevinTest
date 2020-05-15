@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 
 namespace EM.BusinessLogic.Taxes
@@ -15,6 +16,7 @@ namespace EM.BusinessLogic.Taxes
         public bool ParticipantTaxPaymentElectionPermitted { get; set; }
         public int OpenElectionDaysBeforeTaxEvent { get; set; }
         public int CloseElectionDaysBeforeTaxEvent { get; set; }
+        public PiuVestingType PiuVestingType { get; set; }
 
         public TaxPaymentConfiguration()
         {

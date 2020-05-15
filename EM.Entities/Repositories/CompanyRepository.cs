@@ -767,7 +767,9 @@ namespace EM.Entities.Repositories
 
         public bool IsPIUEnabled(int companyId)
         {
-            return false;
+            var showPiu = _featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId);
+            var checkSchemaProperty = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET");
+            return showPiu.Enabled && checkSchemaProperty?.ToUpper() == "ON";
         }
 
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)

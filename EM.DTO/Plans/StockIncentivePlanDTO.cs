@@ -48,6 +48,15 @@ namespace EM.DTO.Plans
         public List<string> LinkedAwardTypes { get; set; } // enum
         public string ExercisePackage { get; set; }
         public int SharePrecision { get; set; }
+        public string PiuVestingType { get; set; }
+        public string PiuDistributionMethod { get; set; }
+        public bool PiuIncludeInCapTable { get; set; }
+        public bool PiuWithholdDistAtPayout { get; set; }
+        public bool PiuReq100PctVesting { get; set; }
+        public string PiuCashDistAccountingType { get; set; } // enum
+        public string PiuCashDistAccountingMethod { get; set; } // enum
+        public string PiuStockDistAccountingType { get; set; } // enum
+        public string PiuStockDistAccountingMethod { get; set; } // enum
 
         public List<ReserveSharesDTO> ReserveShares { get; set; }
         public List<ReserveSharesParameterDTO> ReserveSharesParameters { get; set; }

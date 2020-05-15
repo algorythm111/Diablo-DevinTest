@@ -36,6 +36,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "PSU-M") return AwardType.PSUM;
             if (code.ToUpper().Trim() == "CPSU-B") return AwardType.CPSUB;
             if (code.ToUpper().Trim() == "CPSU-M") return AwardType.CPSUM;
+            if (code.ToUpper().Trim() == "PIU") return AwardType.PIU;
             throw new ArgumentException("Cannot translate " + code + " to a AwardType enum");
         }
 
@@ -95,6 +96,7 @@ namespace EM.Entities.Helpers
             if (code == AwardType.RSA) return "A";
             if (code == AwardType.RSP) return "P";
             if (code == AwardType.RSU) return "U";
+            if (code == AwardType.PIU) return "PIU";
 
             throw new ArgumentException("Unsupported value for " + code);
         }

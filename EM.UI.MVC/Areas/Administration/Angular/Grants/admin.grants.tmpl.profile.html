@@ -93,7 +93,7 @@
 
                             <!--GRANT PRICE-->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' ||
-                                 ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR'">
+                                 ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PIU'">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantPrice">GRANT PRICE</label>
                                     <input type="text" class="form-control input-sm text-right" name="grantPrice" id="grantPrice" required element-modifier="inputValModifier"
@@ -110,7 +110,7 @@
                                            ng-required="ctrl.grantService.grant.awardType !== 'PNQ' && ctrl.grantService.grant.awardType !== 'ISO' &&
                                  ctrl.grantService.grant.awardType !== 'NQSO' && ctrl.grantService.grant.awardType !== 'SSAR' && ctrl.grantService.grant.awardType !== 'CSAR'"
                                            ng-readonly="ctrl.grantService.grant.isGrantActionStatusAccepted || ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' ||
-                                 ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR'"
+                                 ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PIU'"
                                            ng-model="ctrl.grantService.grant.marketPriceAtAward" format-numbers />
                                 </div>
                             </div>
@@ -219,6 +219,28 @@
                                 </div>
                             </div>
 
+                            <div ng-if="ctrl.grantService.grant.awardType === 'PIU'">
+
+                                <!-- Profit Interest Vesting Types -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="vestingType">VESTING TYPE</label>
+                                        <input type="text" ng-model="ctrl.grantService.grant.piuVestingType" class="form-control input-sm" id="vestingType" name="vestingType" readonly />
+                                    </div>
+                                </div>
+
+                                <!-- PIU DISTRIBUTION METHOD -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="distributionMethod">DISTRIBUTION METHOD</label>
+                                        <select id="veestingType" class="form-control input-sm" name="distributionMethod" element-modifier="inputValModifier" required
+                                                ng-change="ctrl.updateAccountingMethodPiu()"
+                                                ng-model="ctrl.grantService.grant.piuDistributionMethod"
+                                                ng-options="item as item for item in ctrl.grantService.awardOptions.piuDistributionMethods"></select>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
 
                         <!-- row 5: Some Types -->
@@ -273,7 +295,7 @@
                             </div>
 
                             <!--DIVIDEND EQUIVALENT-->
-                            <div class="col-sm-3">
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType !== 'PIU'">
                                 <div class="form form-group">
                                     <label class="control-label" for="deu">DIVIDEND EQUIVALENT</label>
                                     <select name="deu" ng-model="ctrl.grantService.grant.dividendEquivalentType" class="form-control input-sm" required element-modifier="inputValModifier"
@@ -282,6 +304,15 @@
                                     </select>
                                 </div>
                             </div>
+
+                            <!-- PERFORMANCE AWARD TYPE -->
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.performanceAwardType">
+                                <div class="form form-group">
+                                    <label class="control-label" for="perfAwardType">PERFORMANCE AWARD TYPE</label>
+                                    <input type="text" ng-model="ctrl.grantService.grant.performanceAwardType" class="form-control input-sm" id="perfAwardType" name="perfAwardType" readonly />
+                                </div>
+                            </div>
+
                         </div>
 
                         <!-- row 7 : Some Types -->
@@ -305,7 +336,7 @@
                             </div>
 
                             <!--RETIREMENT ELIGIBILITY DATE-->
-                            <div class="col-sm-3">
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType !== 'PIU'">
                                 <div class="form form-group">
                                     <label class="control-label" for="retEligDate">RETIREMENT ELIGIBILITY DATE</label>
                                     <date-picker-input input-id="retEligDate" input-name="retEligDate" date-model="ctrl.grantService.grant.retirementEligibilityDate"></date-picker-input>
@@ -323,6 +354,12 @@
                                 </div>
                             </div>
 
+                            <div class="col-sm-3 pull-right">
+                                <div ng-if="ctrl.grantService.grant.awardType === 'PIU'" class="top-buffer25 checkbox checkbox-primary">
+                                    <input type="checkbox" id="planProvisionOverride.participateInEarning" ng-model="ctrl.grantService.grant.piureQ100PCTVESTING">
+                                    <label class="control-label" for="planProvisionOverride.participateInEarning">Require 100% Vesting for Distribution</label>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- row 8 : Some Types -->
@@ -658,7 +695,7 @@
                         </div>
 
                         <!-- terminations for RS -->
-                        <div ng-if="['RSA', 'RSP', 'RSU', 'CRSU', 'PSSM', 'PSSB', 'PSUM', 'PSUB', 'CPSUM', 'CPSUB'].indexOf(ctrl.grantService.grant.awardType) >= 0">
+                        <div ng-if="['RSA', 'RSP', 'RSU', 'CRSU', 'PSSM', 'PSSB', 'PSUM', 'PSUB', 'CPSUM', 'CPSUB', 'PIU'].indexOf(ctrl.grantService.grant.awardType) >= 0">
                             <div class="row">
                                 <div class="col-sm-6" ng-repeat="terminationOverride in ctrl.grantService.grant.planProvisionOverride.terminationOverrides">
                                     <div class="row">
