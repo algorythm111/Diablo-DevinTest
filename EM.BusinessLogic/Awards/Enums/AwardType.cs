@@ -29,6 +29,8 @@
         PSUM,
         PSUB,
 
+        PIU,  // Profits Interest Units Time Type, can be performance based or regular vesting time based
+
         // are these dead?
         SEC,
         SAR,

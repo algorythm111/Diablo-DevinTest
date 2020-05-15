@@ -18,6 +18,7 @@ using EM.Tests.Helpers;
 using SimpleInjector;
 using SimpleInjector.Extensions.LifetimeScoping;
 using System;
+using System.Collections.Generic;
 using System.Configuration;
 
 namespace EM.Tests
@@ -228,7 +229,7 @@ namespace EM.Tests
             container.Register<ILongSharesQueryFactory, LongSharesQueryFactory>(Lifestyle.Scoped);
             container.Register<IFeatureService, FeatureService>();
             container.Register<IFeatureFilterRepository, FeatureFilterRepository>();
-            container.Collection.Register<IFeature>(typeof(DocumentManagementFeature));
+            container.Collection.Register(typeof(IFeature), new List<Type>() { typeof(DocumentManagementFeature), typeof(ProfitInterestFeature) });
             container.Register<ICompanyContactRepository, CompanyContactRepository>();
             container.Register<IDocumentManagementService, DocumentManagementService>(Lifestyle.Scoped);
             container.Register<IDocumentManagementRepository, DocumentManagementRepository>(Lifestyle.Scoped);

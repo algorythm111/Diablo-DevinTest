@@ -267,8 +267,6 @@
     <Compile Include="Controllers\DocumentManagementController.cs" />
     <Compile Include="Controllers\DocumentManagementMockController.cs" />
     <Compile Include="Controllers\FeatureFlagController.cs" />
-    <Compile Include="Services\CompanyContactService.cs" />
-    <Compile Include="Services\Interfaces\ICompanyContactService.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
     <Compile Include="Controllers\ParticipantPortalController.cs" />
     <Compile Include="Controllers\PartnerController.cs" />

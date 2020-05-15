@@ -105,7 +105,7 @@ namespace EM.Services.Controllers
                 }
                 else if (awardsAndOption.AwardType == AwardType.PSSB || awardsAndOption.AwardType == AwardType.PSSM || 
                     awardsAndOption.AwardType == AwardType.CPSUM || awardsAndOption.AwardType == AwardType.CPSUB ||
-                    awardsAndOption.AwardType == AwardType.PSUM || awardsAndOption.AwardType == AwardType.PSUB)
+                    awardsAndOption.AwardType == AwardType.PSUM || awardsAndOption.AwardType == AwardType.PSUB || awardsAndOption is IPerformanceProfitInterest)
                 {
                     var perfAwardDto = Mapper.Map<PerformanceRestrictedAwardDTO>(awardsAndOption);
                     awardDtos.Add(perfAwardDto);
@@ -1219,6 +1219,9 @@ namespace EM.Services.Controllers
                 case AwardType.CRSU:
                     response = Request.CreateResponse(Mapper.Map<CRSUDTO>(award));
                     break;
+                case AwardType.PIU:
+                    response = Request.CreateResponse(Mapper.Map<PIUDTO>(award));
+                    break;
                 default:
                     response = Request.CreateResponse(Mapper.Map<RestrictedAwardDTO>(award));
                     break;
@@ -1752,6 +1755,246 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets profit interest units details 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("pi/piu/{id}")]
+        [ResponseType(typeof(MetaData<List<PIUDTO>>))]
+        public HttpResponseMessage GetPIUDetails(int id)
+        {
+            try
+            {
+                var PIUDetails = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
+                var response = Request.CreateResponseMessage(Mapper.Map<PIUDTO>(PIUDetails));
+                return response;
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error retrieveing PIU details for ID " + id, ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing PIU details");
+            }
+        }
+
+        /// <summary>
+        /// Saves time based profit interest units details 
+        /// </summary>
+        /// <param name="id">Award ID</param>
+        /// <param name="models">piu dto</param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("pi/piu")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateTimeBasedPIU(List<PIUDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<PIU>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+
+        /// <summary>
+        /// Updates an existing PIU award. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("pi/piu/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateTimeBasedPIU(int id, PIUDTO model)
+        {
+            var bo = Mapper.Map<PIU>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+        /// <summary>
+        /// Deletes an existing profit interest units 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("pi/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteTimeBasedPIU(int id)
+        {
+            var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
+            var result = award.Delete(_awardRepository, SessionVars.CompanyID, id);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Saves performance based profit interest units details 
+        /// </summary>
+        /// <param name="id">Award ID</param>
+        /// <param name="models">ppiu dto</param>
+        /// <param name="isValidateOnly"></param>
+        /// <param name="isCancelReplace"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("perfpi/piu")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreatePerformanceBasedPIU(List<PPIUDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
+        {
+            var boList = Mapper.Map<List<PPIU>>(models);
+
+            ISaveResult masterResult;
+            if (isCancelReplace)
+            {
+                var grantIdModified = boList[0].Id;
+                masterResult = CheckIfOriginalGrantCancelled(grantIdModified, boList[0].GrantTypeModified);
+                if (!masterResult.Successful) return ProcessResponse(masterResult);
+                boList[0].GrantIdModified = grantIdModified;
+                boList[0].Id = 0; //set Id to 0 to treat it as a new grant
+            }
+
+            masterResult = CheckEnoughSharesForRS(boList);
+            if (!masterResult.Successful) return ProcessResponse(masterResult);
+
+            if (isValidateOnly)
+            {
+                foreach (var bo in boList)
+                {
+                    bo.CompanyId = SessionVars.CompanyID;
+                    var validationResult = bo.Validate(_validationRepository);
+                    if (!validationResult.IsValid)
+                    {
+                        masterResult.Errors.Add(validationResult.Errors.Any()
+                            ? validationResult.Errors[0].ToString()
+                            : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var bo in boList)
+                {
+                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                    if (result.Successful)
+                    {
+                        masterResult.Messages.Add("");
+                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                    }
+                    else
+                    {
+                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                    }
+                    masterResult.RecordsChanged += result.RecordsChanged;
+                }
+            }
+
+            return ProcessResponse(masterResult);
+        }
+
+
+        /// <summary>
+        /// Updates an existing performance based PIU. Partial updates are unsupported.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="model"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("perfpi/piu/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdatePerformanceBasedPIU(int id, PPIUDTO model)
+        {
+            var bo = Mapper.Map<PPIU>(model);
+            var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
+            return ProcessResponse(result);
+        }
+
+
+        /// <summary>
+        /// Deletes an existing perfomance based profit interest units 
+        /// </summary>
+        /// <param name="id"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("perfpi/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeletePerformanceBasedPIU(int id)
+        {
+            var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
+            var result = award.Delete(_awardRepository, SessionVars.CompanyID, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+
+        /// <summary>
         /// Gets all performance restricted stock 
         /// </summary>
         /// <returns></returns>
@@ -1843,6 +2086,9 @@ namespace EM.Services.Controllers
                     break;
                 case AwardType.PSUM:
                     response = Request.CreateResponse(Mapper.Map<PSUMDTO>(award));
+                    break;
+                case AwardType.PIU:
+                    response = Request.CreateResponse(Mapper.Map<PPIUDTO>(award));
                     break;
                 default:
                     response = Request.CreateResponse(Mapper.Map<PerformanceRestrictedAwardDTO>(award));

@@ -99,9 +99,12 @@
     <Compile Include="FromDTO\Awards\FromPerformanceMetricSegmentDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceRestrictedAwardDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceStockOptionDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromPIUDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPlanProvisionOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPNQDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromPPIUDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromProcessedBankingEventDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromProfitInterestDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPSSBDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPSSMDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPSUBDTOProfile.cs" />
@@ -141,6 +144,7 @@
     <Compile Include="FromDTO\Communications\FromOgcNotificationDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromWorkflowItemDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromBasicCompanyDTOProfile.cs" />
+    <Compile Include="FromDTO\Companies\FromCompanyContactDtoProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyTransactionFeesDTOProfile.cs" />
@@ -244,6 +248,7 @@
     <Compile Include="FromDTO\ESPP\FromESPPVolatilityRateDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPVolatilityRateOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\ReverseESPPEnumMapping.cs" />
+    <Compile Include="FromDTO\Awards\FromPerformanceProfitInterestDTOProfile.cs" />
     <Compile Include="FromDTO\Home\FromDashboardMessageDTOProfile.cs" />
     <Compile Include="FromDTO\Home\FromESPPMilestoneDTOProfile.cs" />
     <Compile Include="FromDTO\Home\ReverseWidgetMapping.cs" />
@@ -414,11 +419,15 @@
     <Compile Include="ToDTO\Awards\ToPerformanceCycleParameterDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPerformanceCycleSegmentDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPerformanceMetricSegmentDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToPerformanceProfitInterestDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPerformanceRestrictedAwardDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPerformanceStockOptionDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToPIUDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPlanProvisionOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPNQDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToPPIUDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToProcessedBankingEventDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToProfitInterestDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPSSBDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPSSMDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPSUBDTOProfile.cs" />
@@ -655,6 +664,10 @@
     <Compile Include="ToDTO\Plans\Enums\ToGrantDateMarketPriceTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToGrantLifeModelEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToGrantNumberLevelEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Plans\Enums\ToPiuDistributionAccountingMethodEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Plans\Enums\ToPiuDistributionAccountingTypeEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Plans\Enums\ToPiuDistributionMethodEnumDTO.cs" />
+    <Compile Include="ToDTO\Plans\Enums\ToPiuVestingTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToPriceDayEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToPricingModelEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToReleaseTermTypeEnumDTOProfile.cs" />

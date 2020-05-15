@@ -4,13 +4,16 @@ namespace settings.company.contacts {
             "settings.company.contacts.contactService",
             "uiAlertsService",
             "$q",
-            (contactService, uiAlertsService, $q) => new CompanyContactListControllerService(contactService, uiAlertsService, $q)]);
+            "$filter",
+            "deleteService",
+            (contactService, uiAlertsService, $q, $filter, deleteService) => new CompanyContactListControllerService(contactService, uiAlertsService, $q, $filter, deleteService)]);
 
         class CompanyContactListControllerService implements ICompanyContactListControllerService {
             constructor(private contactService: ICompanyContactService,
                 private uiAlertsService: any,
-                private $q: ng.IQService) { }
-
+                private $q: ng.IQService,
+                private $filter: ng.IFilterService,
+                private deleteService: util.interfaces.IDeleteService) { }
 
             public getViewModel(): ICompanyContactListVM {
                 let vm: ICompanyContactListVM = {
@@ -103,20 +106,11 @@ namespace settings.company.contacts {
                 return promise;
             }
 
-            public onClick(contact: settings.company.dtos.ICompanyContactDto) {
-                alert(contact); // Row in table was clicked
-            }
-
-            public createContact() {
-                window.location.href = '/em/Settings/Company/CompanyContactDetails';
-            }
-
             public mapContactToVM(contact: settings.company.dtos.ICompanyContactDto, distributionGroups: settings.company.dtos.ILookupValueDto[], jobTitles: settings.company.dtos.ILookupValueDto[]): ICompanyContactVM {
                 var vm: ICompanyContactVM = {
                     active: contact.active,
                     activeVm: contact.active ? "Yes" : "No",
                     companyName: contact.companyName,
-                    displayName: contact.displayName,
                     distributionGroupIds: contact.distributionGroupIds,
                     email: contact.email,
                     equityHolderId: contact.equityHolderId,
@@ -128,13 +122,28 @@ namespace settings.company.contacts {
                     lastModifiedDateVm: new Date(contact.lastModifiedDate),
                     lastName: contact.lastName,
                     phone: contact.phone,
-                    distributionGroups: contact.distributionGroupIds.map(dgi => distributionGroups.find(dg => dg.id === dgi)),
+                    distributionGroups: this.$filter("orderBy")(contact.distributionGroupIds.map(dgi => distributionGroups.find(dg => dg.id === dgi)), dg => dg.value),
                     jobTitle: jobTitles.find(jt => jt.id == contact.jobTitleId),
-                    distributionGroupsDisplay: null
+                    distributionGroupsDisplay: null,
+                    displayName: contact.lastName + ", " + contact.firstName
                 }
                 vm.distributionGroupsDisplay = vm.distributionGroups.map(dg => dg.value).join(", ");
 
                 return vm;
+            }
+
+            public deleteSelectedContacts(listVm: ICompanyContactListVM, refreshAfterDelCallback: () => void) {
+                this.deleteService.confirmAndDelete(
+                    "Deleting contacts cannot be undone. Continue?",
+                    "sm",
+                    listVm.selectedContacts,
+                    "contacts",
+                    {
+                        reloadData: refreshAfterDelCallback
+                    },
+                    listVm.spinnerStatus.active,
+                    this.uiAlertsService,
+                    (id: number) => this.contactService.deleteContact(id));
             }
         }
     })();
