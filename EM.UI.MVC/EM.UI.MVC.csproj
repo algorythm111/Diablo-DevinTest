@@ -946,7 +946,7 @@
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.participantPortalSettingsSection.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.statementSettings.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settingscompany.tmpl.companyGrantTypesSelection.html" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.createContact.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.contactListControllerService.ts" />
@@ -1620,7 +1620,7 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profile.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.createContactControllerService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.contactDetailsControllerService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\dtos\settings.company.dtos.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactList.ts" />
@@ -2765,6 +2765,7 @@
     <Content Include="Scripts\Angular\modules\util\util.filterifyObject.js" />
     <Content Include="Scripts\Angular\modules\util\util.hotKeysSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\interfaces.ts" />
     <TypeScriptCompile Include="Scripts\currentContext.ts" />
     <Content Include="App.config">
       <SubType>Designer</SubType>
@@ -2798,7 +2799,7 @@
     <Content Include="Areas\Settings\Views\Company\CompanyContactDetails.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackages.ts" />
     <Content Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.tmpl.createContact.html" />
-    <TypeScriptCompile Include="Scripts\Angular\modules\util\utils.interfaces.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.interfaces.ts" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />

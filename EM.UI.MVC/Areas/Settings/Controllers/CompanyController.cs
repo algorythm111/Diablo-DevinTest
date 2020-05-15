@@ -18,5 +18,11 @@ namespace EM.UI.MVC.Areas.Settings.Controllers
         {
             return View("CompanyContactDetails");
         }
+
+        [Route("CompanyContactDetails/{id:int}")]
+        public ActionResult CompanyContactDetail(int id = 0)
+        {
+            return View("CompanyContactDetails");
+        }
     }
 }

@@ -260,9 +260,15 @@
     <Compile Include="Companies\PortfolioPageSettings.cs" />
     <Compile Include="Companies\Validation\LabelInfoValidator.cs" />
     <Compile Include="CompanyContacts\CompanyContact.cs" />
+    <Compile Include="CompanyContacts\ContactInfoCompanyContact.cs" />
     <Compile Include="CompanyContacts\CreateCompanyContact.cs" />
     <Compile Include="CompanyContacts\CreateContactInfoContact.cs" />
     <Compile Include="CompanyContacts\CreateEquityHolderCompanyContact.cs" />
+    <Compile Include="CompanyContacts\EquityHolderCompanyContact.cs" />
+    <Compile Include="CompanyContacts\ICompanyContact.cs" />
+    <Compile Include="CompanyContacts\UpdateEquityHolderCompanyContact.cs" />
+    <Compile Include="CompanyContacts\UpdateContactInfoContact.cs" />
+    <Compile Include="CompanyContacts\UpdateCompanyContact.cs" />
     <Compile Include="Connectors\Connector.cs" />
     <Compile Include="Connectors\ConnectorCompanyFile.cs" />
     <Compile Include="Connectors\ConnectorCompanyProfile.cs" />
@@ -420,8 +426,11 @@
     <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />
     <Compile Include="Plans\Enums\PiuVestingType.cs" />
+    <Compile Include="Interfaces\Results\ISaveResultOfT.cs" />
+    <Compile Include="Interfaces\Services\ICompanyContactService.cs" />
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
+    <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />
     <Compile Include="Features\Feature.cs" />
