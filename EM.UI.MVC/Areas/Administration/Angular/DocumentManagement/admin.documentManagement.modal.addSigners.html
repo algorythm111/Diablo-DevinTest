@@ -42,7 +42,7 @@
     <div ng-show="ctrl.vm.addSignerSource === 'C'">
         <list-page name="Company Contacts"
                    datapager="ctrl.actions.dataPager"
-                   actionlist="ctrl.vm.actionList"
+                   actionlist="ctrl.vm.contactListActionList"
                    columndefs="ctrl.listVm.columnDefs"
                    selectedrows="ctrl.listVm.selectedContacts"
                    spinnerstatus="ctrl.listVm.spinnerStatus"
@@ -83,6 +83,24 @@
                 </treasure-overlay-spinner>
             </div>
     </div>
-        <div ng-show="ctrl.vm.addSignerSource === 'NC'">
+    <div ng-show="ctrl.vm.addSignerSource === 'NC'">
+        <div class="card-heading">
+                    Create New Contact
+            <div class="col-sm-2 pull-right text-right">
+                <actions-dropdown action-list="ctrl.vm.newContactActionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
         </div>
+        <br /><br />
+        <div class="row">
+            <!-- alerts -->
+            <div class="col-sm-6 col-sm-offset-3">
+                <form-alert class="borderless"></form-alert>
+            </div>
+        </div>
+        <settings-company-contacts-directives-contact-details allow-participant="{value: false}"
+                                                              force-active="{value: false}"
+                                                              contact="ctrl.detailsVm.contact"
+                                                              contact-form-callback="ctrl.actions.contactFormFn"
+                                                              saving="ctrl.vm.contactSaving"></settings-company-contacts-directives-contact-details>
+    </div>
     </div>

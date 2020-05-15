@@ -48,7 +48,7 @@
             addSignerModal: () => void,
             returnPristinePackage: (packageTypeSelectedOption: string) => IPackage,
             returnPlaceHolderSigner: () => ISigner,
-            packageTypeSelectedOption : string,
+            packageTypeSelectedOption: string,
         }
 
         interface IPackage {
@@ -79,7 +79,13 @@
             signerSourceId: number
         }
 
-
+        interface IAddSignerResult {
+            source: string,
+            participantSigners: any[],
+            contactSigners: settings.company.contacts.ICompanyContactVM[],
+            distributionGroup: settings.company.dtos.ILookupValueDto,
+            newContact: settings.company.contacts.IContact;
+        }
 
         class DocumentPackageDetailController implements ng.IController {
 
@@ -282,12 +288,11 @@
                     size: 'bulk-edit'
                 });
 
-                modalInstance.result.then((result) => {
+                modalInstance.result.then((result: IAddSignerResult) => {
                     this.uiAlertsService.clearAlerts();
                     if (!angular.isUndefined(result)) {
                         if (result.source === "P") {
-                            angular.forEach(result.signers, (value, key) => {
-                                value.signingOrder = null;
+                            angular.forEach(result.participantSigners, (value, key) => {
                                 this.$scope.newSigner = {
                                     name: value.firstName + " " + value.lastName,
                                     signerTypeId: "1",
@@ -305,8 +310,7 @@
                             });
                         }
                         else if (result.source === "C") {
-                            angular.forEach(result.signers, (value, key) => {
-                                value.signingOrder = null;
+                            angular.forEach(result.contactSigners, (value, key) => {
                                 this.$scope.newSigner = {
                                     name: value.firstName + " " + value.lastName,
                                     signerTypeId: "1",
@@ -337,7 +341,7 @@
                             }
                             if (alreadyHasDistGroup === false) {
                                 this.$scope.newSigner = {
-                                    name: result.signers.value,
+                                    name: result.distributionGroup.value,
                                     signerTypeId: "1",
                                     signingOrder: null,
                                     isPlaceHolderSigner: false,
@@ -345,11 +349,26 @@
                                     phone: null,
                                     email: null,
                                     signerSourceType: result.source,
-                                    signerSourceId: result.signers.id
+                                    signerSourceId: result.distributionGroup.id
                                 };
                                 this.$scope.assignNewSignerSigningOrder();
                                 this.$scope.package.signers.push(this.$scope.newSigner);
                             }
+                        }
+                        else if (result.source === "NC") {
+                            this.$scope.newSigner = {
+                                name: result.newContact.firstName + result.newContact.lastName,
+                                signerTypeId: "1",
+                                signingOrder: null,
+                                isPlaceHolderSigner: false,
+                                authTypeId: "1",
+                                phone: result.newContact.phone,
+                                email: result.newContact.email,
+                                signerSourceType: result.source,
+                                signerSourceId: result.newContact.id
+                            };
+                            this.$scope.assignNewSignerSigningOrder();
+                            this.$scope.package.signers.push(this.$scope.newSigner);
                         }
                     }
                 });
