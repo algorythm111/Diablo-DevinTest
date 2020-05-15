@@ -197,11 +197,11 @@ namespace EM.Entities.Helpers
                 case "CASH":
                 case "LOAN":
                 case "PAYROLL":
-                case "PROCEEDS":
                 case "STOCKSWAP":
                      return "IssuerCash";
                 case "ACCOUNT":
                      return "TDACash";
+                case "PROCEEDS":
                 case "STC":
                      return "Sell";
                 case "WHTC":
