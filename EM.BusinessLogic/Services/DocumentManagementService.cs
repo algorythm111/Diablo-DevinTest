@@ -67,10 +67,7 @@ namespace EM.BusinessLogic.Services
                     var saveResult = CreatePackage(package, companyId, userId);
                     return saveResult;
                 }
-
-                // persist their updated data
                 var updateResult = UpdatePackage(package, companyId, userId);
-
                 return updateResult;
             }
 

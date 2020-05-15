@@ -1,9 +1,7 @@
-﻿using FluentValidation;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EM.BusinessLogic.Common.Validation;
+using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Documents.Validation;
+using FluentValidation;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
@@ -11,7 +9,14 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
     {
         public PackageBaseValidator()
         {
+            RuleFor(x => x.Id.Value).GreaterThan(0).When(x => x.Id.HasValue);
             RuleFor(x => x.Name).NotEmpty();
+            RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
+            RuleForEach(x => x.Recipients).SetValidator(new PolymorphicValidator<IRecipient>()
+                .Add(new Recipients.Validation.CompanyContactValidator())
+                .Add(new Recipients.Validation.DistributionGroupValidator())
+                .Add(new Recipients.Validation.DynamicValidator())
+                .Add(new Recipients.Validation.EquityHolderValidator()));
         }
     }
 }
