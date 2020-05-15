@@ -3,7 +3,7 @@
 		reloadData: () => void;
 	}
 
-	export interface IDeleteServiceInterface {
+	export interface IDeleteService {
 		confirmAndDelete: (message: string,
 			size: string,
 			items: { id: number }[],

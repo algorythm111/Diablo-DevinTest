@@ -13,7 +13,7 @@ namespace settings.company.contacts {
                 private uiAlertsService: any,
                 private $q: ng.IQService,
                 private $filter: ng.IFilterService,
-                private deleteService: util.interfaces.IDeleteServiceInterface) { }
+                private deleteService: util.interfaces.IDeleteService) { }
 
             public getViewModel(): ICompanyContactListVM {
                 let vm: ICompanyContactListVM = {
