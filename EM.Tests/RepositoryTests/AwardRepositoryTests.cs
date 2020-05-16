@@ -1497,7 +1497,7 @@ namespace EM.Tests.RepositoryTests
                 rsAwardId = result.CreatedIds.First();
 
                 // need vesting schedules to test perf segments
-                AwardRepository.CreateVestingSchedules(rsAwardId, userId, "RS");
+                AwardRepository.CreateVestingSchedules(rsAwardId, userId, "RS", null);
 
 
                 if (!award.AwardType.IsBankingModel(award.PerformanceAwardType))
@@ -1747,7 +1747,7 @@ namespace EM.Tests.RepositoryTests
 
                 AwardRepository.CreateRestrictedAwardBankingSchedule(result.CreatedIds.First(), userId); // our generic save test is banking model, so do that
                 // need vesting schedules to test perf segments
-                AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS");
+                AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS", null);
 
                 if (!originalAward.AwardType.IsBankingModel(originalAward.PerformanceAwardType))
                 {
@@ -1760,7 +1760,7 @@ namespace EM.Tests.RepositoryTests
                 result = AwardRepository.UpdatePerformanceRestrictedAward(companyId, userId, updatedAward);
                 Assert.True(result.Successful);
 
-                AwardRepository.CreateVestingSchedules(id, userId, "RS");
+                AwardRepository.CreateVestingSchedules(id, userId, "RS", null);
 
                 if (!originalAward.AwardType.IsBankingModel(originalAward.PerformanceAwardType))
                 {
@@ -1947,7 +1947,7 @@ namespace EM.Tests.RepositoryTests
                 rsAwardId = result.CreatedIds.First();
 
                 // need vesting schedules to test perf segments
-                AwardRepository.CreateVestingSchedules(rsAwardId, userId, "RS");
+                AwardRepository.CreateVestingSchedules(rsAwardId, userId, "RS", null);
 
 
                 if (!award.AwardType.IsBankingModel(award.PerformanceAwardType))
@@ -2197,7 +2197,7 @@ namespace EM.Tests.RepositoryTests
 
                 AwardRepository.CreateRestrictedAwardBankingSchedule(result.CreatedIds.First(), userId); // our generic save test is banking model, so do that
                 // need vesting schedules to test perf segments
-                AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS");
+                AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS", null);
 
                 if (!originalAward.AwardType.IsBankingModel(originalAward.PerformanceAwardType))
                 {
@@ -2210,7 +2210,7 @@ namespace EM.Tests.RepositoryTests
                 result = AwardRepository.UpdatePerformanceRestrictedAward(companyId, userId, updatedAward);
                 Assert.True(result.Successful);
 
-                AwardRepository.CreateVestingSchedules(id, userId, "RS");
+                AwardRepository.CreateVestingSchedules(id, userId, "RS", null);
 
                 if (!originalAward.AwardType.IsBankingModel(originalAward.PerformanceAwardType))
                 {
@@ -3310,7 +3310,7 @@ namespace EM.Tests.RepositoryTests
                 var result = AwardRepository.CreateRestrictedAward(companyId, userId, award);
                 Assert.Equal(true, result.Successful);
                 // create vesting scheudles
-                AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS");
+                AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS", null);
 
                 // reload the award and verify
                 var reload = AwardRepository.GetRestrictedAward(companyId, result.CreatedIds.First());
@@ -3464,7 +3464,7 @@ namespace EM.Tests.RepositoryTests
                 var result = AwardRepository.CreateRestrictedAward(companyId, userId, award);
                 Assert.Equal(true, result.Successful);
                 // create vesting scheudles
-                AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS");
+                AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS", null);
 
                 // reload the award and verify
                 var reload = AwardRepository.GetRestrictedAward(companyId, result.CreatedIds.First());
@@ -3585,7 +3585,7 @@ namespace EM.Tests.RepositoryTests
                 var result = AwardRepository.CreateRestrictedAward(companyId, userId, award);
                 Assert.Equal(true, result.Successful);
                 // create vesting scheudles
-                AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS");
+                AwardRepository.CreateVestingSchedules(result.CreatedIds.First(), userId, "RS", null);
 
                 // reload the award and verify
                 var reload = AwardRepository.GetRestrictedAward(companyId, result.CreatedIds.First());

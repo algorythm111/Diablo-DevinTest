@@ -1475,17 +1475,18 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
-        public void CreateVestingSchedules(int awardId, int userId, string targetCode)
+        public void CreateVestingSchedules(int awardId, int userId, string targetCode, DateTime? originalVestingStartDate)
         {
             // targetCode magic strings are GRT (grant), SAR, RSA, RS
             var p1 = new OracleParameter("InScheduleTarget", targetCode);
             var p2 = new OracleParameter("InTargetID", awardId);
             var p3 = new OracleParameter("InUserID", userId);
+            var p4 = new OracleParameter("InOriginalVestingStartDate", originalVestingStartDate);
 
-            var parameters = new object[] { p1, p2, p3 };
+            var parameters = new object[] { p1, p2, p3, p4 };
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN SP_EMS__CREATE_VESTING_SCHED(InScheduleTarget => :InScheduleTarget,InTargetID => :InTargetID,InUserID => :InUserID);END;",
+                "BEGIN SP_EMS__CREATE_VESTING_SCHED(InScheduleTarget => :InScheduleTarget,InTargetID => :InTargetID,InUserID => :InUserID, InOriginalVestingStartDate => :InOriginalVestingStartDate);END;",
                 parameters);
 
         }
@@ -8461,7 +8462,7 @@ namespace EM.Entities.Repositories
                 if (!grant.VESTINGSCHEDULEID.HasValue && grant.VESTINGTEMPLATEID.HasValue &&
                     grant.VESTINGTEMPLATEID != 0)
                 {
-                    CreateVestingSchedules(grantId, userId, "GRT");
+                    CreateVestingSchedules(grantId, userId, "GRT", null);
                     return true;
                 }
 
@@ -8475,7 +8476,7 @@ namespace EM.Entities.Repositories
 
                     if (segments == 0 && grant.VESTINGTEMPLATEID.HasValue && grant.VESTINGTEMPLATEID != 0)
                     {
-                        CreateVestingSchedules(grantId, userId, "GRT");
+                        CreateVestingSchedules(grantId, userId, "GRT", null);
                         return true;
                     }
 
@@ -8495,7 +8496,7 @@ namespace EM.Entities.Repositories
                     {
                         grant.VESTINGTEMPLATEID = defaultTemplate.VESTINGTEMPLATEID;
                         context.SaveChanges();
-                        CreateVestingSchedules(grantId, userId, "GRT");
+                        CreateVestingSchedules(grantId, userId, "GRT", null);
                         result = true;
                     }
                 }

@@ -111,7 +111,7 @@ namespace EM.BusinessLogic.Awards
                     }
 
                     // create vesting schedules
-                    repo.CreateVestingSchedules(Id, userId, "RS");
+                    repo.CreateVestingSchedules(Id, userId, "RS", null);
 
                     if (!AwardType.IsBankingModel(PerformanceAwardType))
                     {
@@ -149,7 +149,7 @@ namespace EM.BusinessLogic.Awards
                      VestingTemplateId > 0) || original.VestingStartDate != VestingStartDate ||
                     !original.VestingSchedules[original.VestingSchedules.Count - 1].VestingSegments.Any())
                 {
-                    repo.CreateVestingSchedules(Id, userId, "RS");
+                    repo.CreateVestingSchedules(Id, userId, "RS", original.VestingStartDate);
                     vestingScheduleUpdated = true;
                 }
 
