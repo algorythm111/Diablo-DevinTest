@@ -52,13 +52,27 @@
                     </div>
                 </div>
                 <div class="col-sm-6">
-                    <div class="form form-group">
+                    <div>
                         <label class="control-label" for="contactDetailsParticipantId">PARTICIPANT ID</label>
-                        <input type="text" class="form-control input-sm"
-                               id="contactDetailsParticipantId"
-                               name="contactDetailsParticipantId"
-                               readonly
-                               ng-model="contactDetailControl.contact.participant.equityHolderCode" />
+                        <div ng-if="!contactDetailControl.contact.participant || !(contactDetailControl.contact.id > 0)">
+                            <input type="text" class="form-control input-sm"
+                                   id="contactDetailsParticipantId"
+                                   name="contactDetailsParticipantId"
+                                   readonly
+                                   ng-model="contactDetailControl.contact.participant.equityHolderCode" />
+                        </div>
+                        <div class="input-group" ng-if="contactDetailControl.contact.participant && contactDetailControl.contact.id > 0">
+                            <input type="text" class="form-control input-sm"
+                                   id="contactDetailsParticipantId"
+                                   name="contactDetailsParticipantId"
+                                   readonly
+                                   ng-model="contactDetailControl.contact.participant.equityHolderCode" />
+                            <span class="input-group-btn">
+                                <button class="btn btn-lg btn-default color-gray" type="button" ng-click="contactDetailControl.actions.openParticipant()">
+                                    <i class="glyphicon glyphicon-eye-open glyp"></i>
+                                </button>
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -22,7 +22,7 @@
                 validationService.setFormDirty(contactForm);
                 if (contactForm.$invalid) {
                     var defer = this.$q.defer<IContact>();
-                    defer.reject();
+                    defer.reject(true);
                     return defer.promise;
                 }
 
@@ -38,7 +38,7 @@
                         email: null,
                         firstName: null,
                         id: null,
-                        isActive: false,
+                        isActive: true,
                         lastName: null,
                         participant: null,
                         phone: null,
@@ -114,7 +114,7 @@
                 validationService.setFormDirty(contactForm);
                 if (contactForm.$invalid) {
                     var defer = this.$q.defer<IContact>();
-                    defer.reject();
+                    defer.reject(true);
                     return defer.promise;
                 }
 
