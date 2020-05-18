@@ -30,21 +30,12 @@
             }
         }
 
-        me.updateAccountingMethodPiu = function () {
-            if (me.grantService.grant.awardType == "PIU" && me.grantService.grant.piuDistributionMethod === "Cash") {
-                me.grantService.grant.employeeAwardAccountingMethod = "Variable";
-            }
-        }
-
         // option lists for ng-options
         me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
         me.performanceTypes = ["Market", "Performance"];
         me.awardSuspensionTypes = ["None", "Termination", "Other"];
         me.grantActionSetups = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"];
         me.grantActionStatuses = ["None", "Pending", "Acknowledged", "Accepted", "Declined"];
-
-        // PIU specific initalization
-        me.updateAccountingMethodPiu();
 
         me.settingPerformanceCycleForMultiplier = function () {
             if (me.grantService.grant.performanceAwardType === 'Multiplier') {
