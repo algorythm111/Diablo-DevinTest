@@ -732,7 +732,7 @@
             if (validData) {
                 var savePromise;
                 if (me.grantService.selectedEventType !== '0') {
-                    savePromise = me.grantService.processPerfPiuEvents(me.grantService.processAward, me.grantService.selectedEventType, me.grantService.processEventsFilters.selectedModel, me.grantService.processEventsFilters.performanceFactor);
+                    savePromise = me.grantService.processPerfPiuEvents(me.grantService.processAward, me.grantService.selectedEventType, me.grantService.processEventsFilters.performanceModel, me.grantService.processEventsFilters.performanceFactor);
                 } else {
                     savePromise = me.grantService.processPiuEvents(me.grantService.processAward);
                 }
