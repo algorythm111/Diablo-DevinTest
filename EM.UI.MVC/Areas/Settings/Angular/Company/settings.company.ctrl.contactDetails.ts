@@ -98,7 +98,7 @@
                         if (invalid) {
                             this.uiAlertsService.addNewAlert({
                                 type: "danger",
-                                message: "There are missing fields required for save. See the fields indicated below."
+                                message: "There are missing or invalid fields required for save. See the fields indicated below."
                             });
                         } else {
                             this.uiAlertsService.addNewAlert({
@@ -123,7 +123,7 @@
                         if (invalid) {
                             this.uiAlertsService.addNewAlert({
                                 type: "danger",
-                                message: "There are missing fields required for save. See the fields indicated below."
+                                message: "There are missing or invalid fields required for save. See the fields indicated below."
                             });
                         } else {
                             this.uiAlertsService.addNewAlert({
