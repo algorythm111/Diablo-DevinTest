@@ -49,11 +49,8 @@
                     window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
                 }
             }
-            if (vm.transactionSvc.exercise.grant.performanceAwardType && vm.transactionSvc.rsEvent.restrictedAward.awardType === "PIU") {
-                window.location.href = "/em/Administration/Grants/Detail/P" + vm.transactionSvc.exercise.grant.awardType + "/" + vm.transactionSvc.exercise.grant.id;
-            } else {
-                window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.exercise.grant.awardType + "/" + vm.transactionSvc.exercise.grant.id;
-            }
+
+            window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.exercise.grant.awardType + "/" + vm.transactionSvc.exercise.grant.id;
         };
 
         vm.revertToTransacted = function () {
