@@ -4153,7 +4153,7 @@ namespace EM.Entities.Repositories
                     var perfScheduleEntity =
                         context.EMS_PERF_SCHEDULES.FirstOrDefault(x => x.PERFSCHEDULEID == entity.PERFSCHEDULEID);
 
-                    if (performanceModel.AwardType.IsBankingModel(performanceModel.PerformanceAwardType == PerformanceAwardType.Banking))
+                    if (performanceModel.AwardType.IsBankingModel(performanceModel.PerformanceAwardType))
                     {
                         entity.MINIMUMPOSSIBLEMULTIPLIER = 0;
                         entity.MAXIMUMPOSSIBLEMULTIPLIER = 100;

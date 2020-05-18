@@ -65,8 +65,10 @@
                     }
                     if (plan && plan.piuDistributionMethod) {
                         me.grantService.grant.piuDistributionMethod = plan.piuDistributionMethod;
+                        me.grantService.piuPlanDistributionMethod = plan.piuDistributionMethod;
                     } else {
                         me.grantService.grant.piuDistributionMethod = null;
+                        me.grantService.piuPlanDistributionMethod = null;
                     }
                     if (plan && plan.piuReq100PctVesting) {
                         me.grantService.grant.piuReq100PctVesting = plan.piuReq100PctVesting;
@@ -74,12 +76,10 @@
                         me.grantService.grant.piuReq100PctVesting = false;
                     }
                     if (me.grantService.grant.awardType == "PIU" && plan && plan.piuDistributionMethod === "Cash") {
-                        me.employeeAwardAccountingMethods = ["Variable"];
                         if (plan.piuCashDistAccountingMethod && me.employeeAwardAccountingMethods.indexOf(plan.piuCashDistAccountingMethod) > -1) {
                             me.grantService.grant.employeeAwardAccountingMethod = plan.piuCashDistAccountingMethod;
                         }
                     } else {
-                        me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
                         if (plan.piuStockDistAccountingMethod && me.employeeAwardAccountingMethods.indexOf(plan.piuStockDistAccountingMethod) > -1) {
                             me.grantService.grant.employeeAwardAccountingMethod = plan.piuStockDistAccountingMethod;
                         }
@@ -157,11 +157,6 @@
             me.grantService.grant.performanceAwardType = null;
             me.grantService.grant.performanceScheduleId = null;
             me.grantService.grant.vestingTemplateId = null;
-            if (me.grantService.grant.awardType == "PIU" && me.grantService.grant.piuDistributionMethod === "Cash") {
-                me.employeeAwardAccountingMethods = ["Variable"];
-            } else {
-                me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
-            }
         }
 
         // validation

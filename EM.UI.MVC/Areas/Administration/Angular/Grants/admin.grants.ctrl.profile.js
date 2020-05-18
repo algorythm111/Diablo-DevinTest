@@ -30,24 +30,12 @@
             }
         }
 
-        me.updateAccountingMethodPiu = function () {
-            if (me.grantService.grant.awardType == "PIU" && me.grantService.grant.piuDistributionMethod === "Cash") {
-                me.employeeAwardAccountingMethods = ["Variable"];
-                me.grantService.grant.employeeAwardAccountingMethod = "Variable";
-            } else {
-                me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
-            }
-        }
-
         // option lists for ng-options
         me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
         me.performanceTypes = ["Market", "Performance"];
         me.awardSuspensionTypes = ["None", "Termination", "Other"];
         me.grantActionSetups = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"];
         me.grantActionStatuses = ["None", "Pending", "Acknowledged", "Accepted", "Declined"];
-
-        // PIU specific initalization
-        me.updateAccountingMethodPiu();
 
         me.settingPerformanceCycleForMultiplier = function () {
             if (me.grantService.grant.performanceAwardType === 'Multiplier') {
@@ -165,6 +153,20 @@
 
             return true;
 
+        }
+
+        me.loadDefaultGrantAction = function () {
+            if (me.grantService.grant.planId !== 0) {
+                var planPromise = me.grantService.getPlan(me.grantService.grant.planId);
+                planPromise.then(function (result) {
+                    var plan = result;                
+                    if (plan && plan.piuDistributionMethod) {
+                        me.grantService.piuPlanDistributionMethod = plan.piuDistributionMethod;
+                    } else {
+                        me.grantService.piuPlanDistributionMethod = null;
+                    }            
+                });
+            }
         }
 
         $scope.prorateContinueVestAlert = function (value) {

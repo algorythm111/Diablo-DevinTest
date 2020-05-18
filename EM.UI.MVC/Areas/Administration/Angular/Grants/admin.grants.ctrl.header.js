@@ -830,7 +830,7 @@
                 else if (grantType === 'ISO' && isAnyNonemployee()) {
                     alert.message = "ISO cannot be granted to a non-employee. Please re-select participant(s).";
                 }
-                else if (grantType === 'PIU' && !grant.piuDistributionMethod) {
+                else if (grantType === 'PIU' && !me.grantService.piuPlanDistributionMethod) {
                     alert.message = "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan";
                 }
                 //else if (isGrantDateAfterAnyTerminationDate()) {//TODO: need more clarification on this
@@ -1026,6 +1026,16 @@
                 confirm.then(function () {
                     updateAwards(shouldExitAfterwards, grant, grantType, true);
                 });
+                return;
+            }
+            // check piu plan settings
+            if (grantType === 'PIU' && !me.grantService.piuPlanDistributionMethod) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert({
+                    "type": "danger",
+                    "message": "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan"
+                });
+                me.grantService.isInitialized.initialized = true;
                 return;
             }
 
