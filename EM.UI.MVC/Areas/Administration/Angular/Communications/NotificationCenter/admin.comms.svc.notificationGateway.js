@@ -97,9 +97,9 @@
             return getPromise;
         }
 
-        me.updatenotificationConfiguration = function (notificationConfigurationDTO) {
+        me.updatenotificationConfiguration = function (notificationConfigurationDto) {
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/communication/notificationcenter/notificationconfiguration');
-            var putPromise = apiResource.update(notificationConfigurationDTO).$promise;
+            var putPromise = apiResource.update(notificationConfigurationDto).$promise;
             return putPromise;
         }
 

@@ -35,6 +35,7 @@
 
             vm.grantPackageModels = {};
             vm.retirementEligibilityDateHolder = null;
+            vm.piuPlanDistributionMethod = null;
             vm.showPIU = $localStorage.userProfileLocal.showPIU;
 
             //setting fixed options
