@@ -125,7 +125,7 @@ namespace EM.BusinessLogic.Awards
                     Id = saveResult.CreatedIds.First();
 
                     // create vesting scheudles
-                    repo.CreateVestingSchedules(Id, userId, "RS", null);
+                    repo.CreateVestingSchedules(Id, userId, "RS");
 
                     return saveResult;
                 }

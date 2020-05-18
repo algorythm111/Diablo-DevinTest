@@ -80,7 +80,7 @@ namespace EM.BusinessLogic.Awards
                     Id = saveResult.CreatedIds.First();
 
                     // create vesting scheudles
-                    repo.CreateVestingSchedules(Id, userId, "GRT", null);
+                    repo.CreateVestingSchedules(Id, userId, "GRT");
 
                     // create performance schedules
                     // metric name always appears blank in legacy
@@ -107,7 +107,7 @@ namespace EM.BusinessLogic.Awards
                      VestingTemplateId > 0) || original.VestingStartDate != VestingStartDate ||
                     !original.VestingSchedules[original.VestingSchedules.Count - 1].VestingSegments.Any())
                 {
-                    repo.CreateVestingSchedules(Id, userId, "GRT", null);
+                    repo.CreateVestingSchedules(Id, userId, "GRT");
                     vestingScheduleUpdated = true;
                 }
 

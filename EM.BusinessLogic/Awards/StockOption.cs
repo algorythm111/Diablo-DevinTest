@@ -74,7 +74,7 @@ namespace EM.BusinessLogic.Awards
                     Id = saveResult.CreatedIds.First();
 
                     // create vesting scheudles
-                    repo.CreateVestingSchedules(Id, userId, "GRT", null);
+                    repo.CreateVestingSchedules(Id, userId, "GRT");
 
                     return saveResult;
                 }
@@ -91,7 +91,7 @@ namespace EM.BusinessLogic.Awards
                     (original.SharesGranted != SharesGranted && GrantStatus == GrantStatus.Pending &&
                      VestingTemplateId > 0) || original.VestingStartDate != VestingStartDate ||
                     !original.VestingSchedules[original.VestingSchedules.Count - 1].VestingSegments.Any())
-                    repo.CreateVestingSchedules(Id, userId, "GRT", null);
+                    repo.CreateVestingSchedules(Id, userId, "GRT");
 
                 return updateResult;
             }

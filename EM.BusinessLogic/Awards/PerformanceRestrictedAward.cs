@@ -111,7 +111,7 @@ namespace EM.BusinessLogic.Awards
                     }
 
                     // create vesting schedules
-                    repo.CreateVestingSchedules(Id, userId, "RS", null);
+                    repo.CreateVestingSchedules(Id, userId, "RS");
 
                     if (!AwardType.IsBankingModel(PerformanceAwardType))
                     {

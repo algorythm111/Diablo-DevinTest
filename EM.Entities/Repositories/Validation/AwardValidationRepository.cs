@@ -169,7 +169,7 @@ namespace EM.Entities.Repositories.Validation
                     var newGrantId = result.CreatedIds.First();
 
                     // create vesting scheudles
-                    _awardRepository.CreateVestingSchedules(newGrantId, userId, "GRT", null);
+                    _awardRepository.CreateVestingSchedules(newGrantId, userId, "GRT");
                     
                     var invalid422dISO = Validate422dISO(newGrantId);
                     var invalid422bISO = model.GrantPrice < model.MarketPriceAtAward;

@@ -1475,7 +1475,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
-        public void CreateVestingSchedules(int awardId, int userId, string targetCode, DateTime? originalVestingStartDate)
+        public void CreateVestingSchedules(int awardId, int userId, string targetCode, DateTime? originalVestingStartDate = null)
         {
             // targetCode magic strings are GRT (grant), SAR, RSA, RS
             var p1 = new OracleParameter("InScheduleTarget", targetCode);
@@ -8462,7 +8462,7 @@ namespace EM.Entities.Repositories
                 if (!grant.VESTINGSCHEDULEID.HasValue && grant.VESTINGTEMPLATEID.HasValue &&
                     grant.VESTINGTEMPLATEID != 0)
                 {
-                    CreateVestingSchedules(grantId, userId, "GRT", null);
+                    CreateVestingSchedules(grantId, userId, "GRT");
                     return true;
                 }
 
@@ -8476,7 +8476,7 @@ namespace EM.Entities.Repositories
 
                     if (segments == 0 && grant.VESTINGTEMPLATEID.HasValue && grant.VESTINGTEMPLATEID != 0)
                     {
-                        CreateVestingSchedules(grantId, userId, "GRT", null);
+                        CreateVestingSchedules(grantId, userId, "GRT");
                         return true;
                     }
 
@@ -8496,7 +8496,7 @@ namespace EM.Entities.Repositories
                     {
                         grant.VESTINGTEMPLATEID = defaultTemplate.VESTINGTEMPLATEID;
                         context.SaveChanges();
-                        CreateVestingSchedules(grantId, userId, "GRT", null);
+                        CreateVestingSchedules(grantId, userId, "GRT");
                         result = true;
                     }
                 }
