@@ -32,10 +32,7 @@
 
         me.updateAccountingMethodPiu = function () {
             if (me.grantService.grant.awardType == "PIU" && me.grantService.grant.piuDistributionMethod === "Cash") {
-                me.employeeAwardAccountingMethods = ["Variable"];
                 me.grantService.grant.employeeAwardAccountingMethod = "Variable";
-            } else {
-                me.employeeAwardAccountingMethods = ["Fixed", "Variable"];
             }
         }
 
@@ -165,6 +162,20 @@
 
             return true;
 
+        }
+
+        me.loadDefaultGrantAction = function () {
+            if (me.grantService.grant.planId !== 0) {
+                var planPromise = me.grantService.getPlan(me.grantService.grant.planId);
+                planPromise.then(function (result) {
+                    var plan = result;                
+                    if (plan && plan.piuDistributionMethod) {
+                        me.grantService.piuPlanDistributionMethod = plan.piuDistributionMethod;
+                    } else {
+                        me.grantService.piuPlanDistributionMethod = null;
+                    }            
+                });
+            }
         }
 
         $scope.prorateContinueVestAlert = function (value) {
