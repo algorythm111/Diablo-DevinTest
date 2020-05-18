@@ -1,5 +1,5 @@
 ﻿declare namespace settings.company.contacts {
-    export interface IListAction {
+    export interface ICallbackAction {
         displayName: string;
         action: () => void;
         disabled: boolean;
@@ -30,17 +30,20 @@
         jobTitle: settings.company.dtos.ILookupValueDto;
         distributionGroupsDisplay: string;
         activeVm: string;
+        displayName: string;
     }
 
     export interface ICompanyContactGateway {
+        updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ISaveResultOfT<dtos.ICompanyContactDto>>;
         getContacts: (pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) => ng.IPromise<ng.IHttpResponse<settings.company.dtos.ICompanyContactDto[]>>;
         getJobTitles: () => ng.IPromise<ng.IHttpResponse<settings.company.dtos.ILookupCategory>>;
         getDistributionGroups: () => ng.IPromise<ng.IHttpResponse<settings.company.dtos.ILookupCategory>>;
         getEquityHolders: (filters: settings.company.dtos.IEquityHolderFilter, pageSize: number) => ng.IPromise<ng.IHttpResponse<settings.company.dtos.IEquityHolderDto[]>>;
         getEquityHolder: (id: number) => ng.IPromise<settings.company.dtos.IEquityHolderDto>;
         getCompany: (id: number) => ng.IPromise<settings.company.dtos.ICompanyDto>;
-        createContact: (contact: settings.company.dtos.ICompanyContactDto) => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
+        createContact: (contact: settings.company.dtos.ICompanyContactDto) => ng.IPromise<dtos.ISaveResultOfT<dtos.ICompanyContactDto>>;
         deleteContact: (id: number) => ng.IHttpPromise<void>;
+        getContact: (id: number) => ng.IHttpPromise<dtos.ICompanyContactDto>;
     }
 
     export interface ICompanyContactListVM {
@@ -54,21 +57,22 @@
     }
 
     export interface ICompanyContactListControllerService {
+        deleteSelectedContacts(listVm: ICompanyContactListVM, refreshAfterDelCallback: () => void);
         getViewModel(): ICompanyContactListVM;
-        dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort, $scope: ICompanyContactListVM) => void;
-        onClick: (contact: settings.company.dtos.ICompanyContactDto) => void;
-        createContact: () => void;
+        dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: settings.company.dtos.ISort, vm: ICompanyContactListVM) => void;
         mapContactToVM: (contact: settings.company.dtos.ICompanyContactDto, distributionGroups: settings.company.dtos.ILookupValueDto[], jobTitles: settings.company.dtos.ILookupValueDto[]) => ICompanyContactVM;
     }
 
     export interface ICompanyContactService {
+        updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ICompanyContactDto>
+        getContact: (id: number) => ng.IHttpPromise<dtos.ICompanyContactDto>;
         getContacts: (pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) => ng.IHttpPromise<settings.company.dtos.ICompanyContactDto[]>;
         getJobTitles: () => ng.IHttpPromise<settings.company.dtos.ILookupCategory>;
         getDistributionGroups: () => ng.IHttpPromise<settings.company.dtos.ILookupCategory>;
         getEquityHolders: (filters: string) => ng.IPromise<settings.company.dtos.IEquityHolderDto[]>;
         getEquityHolder: (id: number) => ng.IPromise<settings.company.dtos.IEquityHolderDto>;
         getCompany: (id: number) => ng.IPromise<settings.company.dtos.ICompanyDto>;
-        createContact: (contact: settings.company.dtos.ICompanyContactDto) => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
+        createContact: (contact: settings.company.dtos.ICompanyContactDto) => ng.IPromise<dtos.ICompanyContactDto>;
         deleteContact: (id: number) => ng.IHttpPromise<void>;
     }
 
@@ -80,7 +84,7 @@
             active: boolean
         };
         selectedContacts: settings.company.dtos.ICompanyContactDto[];
-        actionList: IListAction[];
+        actionList: ICallbackAction[];
         dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort): void;
         onClick(contact: settings.company.dtos.ICompanyContactDto): void;
         createContact(): void;
@@ -91,10 +95,44 @@
         distributionGroups: settings.company.dtos.ILookupValueDto[];
     }
 
-    interface ICreateContactControllerService {
-        save: (contact: settings.company.dtos.IContact,
-            uiAlertsService: any,
+    export interface IContact {
+        firstName: string;
+        lastName: string;
+        company: string;
+        email: string;
+        phone: string;
+        isActive: boolean;
+        distributionGroups: dtos.ILookupValueDto[];
+        title: dtos.ILookupValueDto;
+        participant: dtos.IEquityHolderDto,
+        id: number;
+    }
+
+    export interface IContactDetailVM {
+        contact: IContact;
+        participantFilterPromise: ng.IPromise<void>;
+        fetchingParticipants: boolean;
+        participants: dtos.IEquityHolderDto[];
+        participantFilter: string;
+        isopen: boolean;
+        loading: boolean;
+        titles: dtos.ILookupValueDto[];
+        distributionGroups: dtos.ILookupValueDto[];
+        isNewContact: boolean;
+        contactForm: ng.IFormController;
+    }
+    export interface IContactDetailActions {
+        contactFormCallback: (form: ng.IFormController) => void;
+    }
+
+    interface IContactDetailControllerService {
+        getExistingContactVm(contactId: number): ng.IPromise<IContactDetailVM>;
+        getBlankContactVm(): ng.IPromise<IContactDetailVM>;
+        save: (vm: IContactDetailVM,
             validationService: any,
-            contactForm: ng.IFormController) => ng.IPromise<settings.company.dtos.ICompanyContactDto>;
+            contactForm: ng.IFormController) => ng.IPromise<IContact>;
+        update: (vm: IContactDetailVM,
+            validationService: any,
+            contactForm: ng.IFormController) => ng.IPromise<IContact>;
     }
 }

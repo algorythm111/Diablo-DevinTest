@@ -3,7 +3,7 @@
     Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
 }
 <div id="settings.company">
-    <div ng-controller="settingsCompanyContactDetailController" ng-cloak>
+    <div ng-controller="settingsCompanyContactDetailController as ctrl" ng-cloak>
         @*Nav bar*@
 
         <div class="container-fluid title-bar-container">
@@ -13,11 +13,11 @@
                         <!-- TODO: Make disabled gray classes-->
                         <a href="/em/Settings/Company/Index#/Contacts/ContactList" class="disabled-gray">Company Contacts</a>
                         <i class="fa fa-angle-right disabled-gray"></i>
-                        <span class="ng-cloak">New Company Contact</span>
+                        <span class="ng-cloak">{{ctrl.vm.title}}</span>
                     </h1>
                 </div>
                 <div class="col-sm-2 pull-right text-right">
-                    <actions-dropdown action-list="actions" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                    <actions-dropdown action-list="ctrl.vm.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
                 </div>
             </div>
             <div class="row static-second-row">
@@ -29,10 +29,11 @@
         </div>
 
         <div class="container static-header-view-container">
-            <settings-company-contacts-directives-create-contact allow-participant="true"
-                                                                 force-active="false"
-                                                                 contact-form-fn="contactFormFn"
-                                                                 contact="contact"></settings-company-contacts-directives-create-contact>
+                <settings-company-contacts-directives-contact-details allow-participant="{value: true}"
+                                                                     force-active="{value: false}"
+                                                                     contact="ctrl.detailsVm.contact"
+                                                                     contact-form-callback="ctrl.actions.contactFormFn"
+                                                                     saving="ctrl.vm.saving"></settings-company-contacts-directives-contact-details>
         </div>
     </div>
 </div>

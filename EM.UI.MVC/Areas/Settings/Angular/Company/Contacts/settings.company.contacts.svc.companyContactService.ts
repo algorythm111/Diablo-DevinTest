@@ -10,6 +10,11 @@
                 private $q: ng.IQService,
                 private companyContactGatewaySvc: ICompanyContactGateway) { }
 
+            public updateContact(contactDto: dtos.ICompanyContactDto): angular.IPromise<dtos.ICompanyContactDto> {
+                return this.companyContactGatewaySvc.updateContact(contactDto)
+                    .then(dto => dto.value);
+            }
+
             public getContacts(pageSize: number, pageNum: number, filters: settings.company.dtos.ICompanyContactFilter, sort: settings.company.dtos.ISort) {
                 return this.companyContactGatewaySvc.getContacts(pageSize, pageNum, filters, sort);
             }
@@ -61,7 +66,11 @@
             }
 
             public getEquityHolder(id: number) {
-                return this.companyContactGatewaySvc.getEquityHolder(id);
+                return this.companyContactGatewaySvc.getEquityHolder(id)
+                    .then(eqh => {
+                        eqh.displayNameAndEquityHolderCode = eqh.displayName + " (" + eqh.equityHolderCode + ")";
+                        return eqh;
+                    });
             }
 
             public getCompany(id: number) {
@@ -69,11 +78,16 @@
             }
 
             public createContact(contact: settings.company.dtos.ICompanyContactDto) {
-                return this.companyContactGatewaySvc.createContact(contact);
+                return this.companyContactGatewaySvc.createContact(contact)
+                    .then(c => c.value);
             }
 
             public deleteContact(id: number) {
                 return this.companyContactGatewaySvc.deleteContact(id);
+            }
+
+            public getContact(id: number) {
+                return this.companyContactGatewaySvc.getContact(id);
             }
         }
     })();
