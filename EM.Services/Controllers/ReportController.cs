@@ -538,7 +538,21 @@ namespace EM.Services.Controllers
 
             #endregion
         }
-
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="batchId"></param>
+        /// <returns></returns>
+        [Route("batch/CancelReport")]
+        [HttpPost]
+        [ResponseType(typeof(ReportPoolingResultDTO))]
+        [SkipURLCheck]
+        public HttpResponseMessage CancelReport(ReportPoolingtFilterDTO filter)
+        {
+            var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
+            var result = _reportRepository.CancelBatchReportJob(batchJob.Id);
+            return Request.CreateResponse(result);
+        }
         //Method added by Shravan 22-Oct-18 for submitting run standard job to que
         /// <summary>
         /// 
@@ -573,6 +587,9 @@ namespace EM.Services.Controllers
                     case "R2":
                     case "R3":
                         dto.JobStatus = "Building report data...";
+                        break;
+                    case "D":
+                        dto.JobStatus = "Canceled Report Run.";
                         break;
                     case "C":
                         dto.JobStatus = "Completed without errors";

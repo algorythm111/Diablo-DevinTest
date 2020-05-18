@@ -1151,7 +1151,28 @@ namespace EM.Entities.Repositories
 
             return entityList;
         }
-
+        /// <summary>
+        /// Cancel batch report job
+        /// </summary>
+        /// <param name="batchReportJobId"></param>
+        /// <returns></returns>
+        public ISaveResult CancelBatchReportJob(int batchReportJobId)
+        {
+            var result = new SaveResult();            
+            var parameters = new[] { new OracleParameter("jobid", OracleDbType.Int64).Value = batchReportJobId };
+            var sql = @"update EMS_JOB_QUEUE
+                               set jobstatus = 'D'
+                             where jobid = :jobid";  
+            try
+            {
+                context.Database.ExecuteSqlCommand(sql, parameters);
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add(ex.Message);
+            }
+            return result;
+        }
         /// <summary>
         /// deletes a batch report job by using utility DeleteByPrimaryKey
         /// </summary>

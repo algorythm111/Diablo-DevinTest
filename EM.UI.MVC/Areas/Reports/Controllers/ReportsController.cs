@@ -169,6 +169,29 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 return Json(dto);
             }
         }
+        [Route("standard/cancel/{batchID}")]
+        public ActionResult StandardReport(int batchID)
+        {
+            var dto = new ReportPoolingResultDTO();
+            _apiPath = HttpContext.GetAPIPath();
+            _bearerToken = HttpContext.GetBearerToken();
+            try
+            {
+                var api = new API(_apiPath, _bearerToken);
+                var resource = "reports/batch/CancelReport";
+
+                Log.Debug("Querying WebApi for resource reports/standard/cancel");
+
+                ReportPoolingtFilterDTO filter = new ReportPoolingtFilterDTO();
+                filter.BatchId = batchID;
+                dto = api.SharpPost<ReportPoolingResultDTO>(resource, JsonConvert.SerializeObject(filter));
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error getting the dto " + ex);
+            }
+            return Json(dto);
+        }
 
         [Route("standard")]
         public ActionResult StandardReport(ReportFilterGraphDTO filterGraph)
