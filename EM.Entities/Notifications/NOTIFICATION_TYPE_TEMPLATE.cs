@@ -1,15 +1,13 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Diagnostics.CodeAnalysis;
+
 namespace EM.Entities.Notifications
 {
-    using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
-    using System.ComponentModel.DataAnnotations.Schema;
-    using System.Data.Entity.Spatial;
-
     [Table("NOTIFICATION_TYPE_TEMPLATE")]
-    public partial class NOTIFICATION_TYPE_TEMPLATE
+    public class NOTIFICATION_TYPE_TEMPLATE
     {
-        //[System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        [SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public NOTIFICATION_TYPE_TEMPLATE()
         {
             //NOTIFICATION_QUEUE = new HashSet<NOTIFICATION_QUEUE>();
