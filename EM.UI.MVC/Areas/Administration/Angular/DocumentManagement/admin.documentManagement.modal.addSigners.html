@@ -43,21 +43,23 @@
         <list-page name="Company Contacts"
                    datapager="ctrl.actions.dataPager"
                    actionlist="ctrl.vm.contactListActionList"
-                   columndefs="ctrl.listVm.columnDefs"
+                   columndefs="ctrl.vm.columnDefs"
+                   preventrowclick="true"
                    selectedrows="ctrl.listVm.selectedContacts"
                    spinnerstatus="ctrl.listVm.spinnerStatus"
                    enableserverfiltering="'true'"
                    serverfilterpromise="ctrl.listVm.serverFilters"
                    refreshAfterDelFn="ctrl.actions.refreshAfterDelFn(theDirFn)"
-                   forceserverfilter="'true'">
+                   forceserverfilter="'true'"
+                   excludeexport="'true'">
         </list-page>
     </div>
     <div ng-show="ctrl.vm.addSignerSource === 'D'">
             <div class="card-heading">
                 Distribution Group
-                <div class="col-sm-3 pull-right text-right">
-                    <button type="button" class="input input-sm btn btn-primary" ng-click="ctrl.actions.addDistributionGroup()">
-                        Add Selected
+                <div class="col-sm-2 pull-right text-right">
+                    <button type="button" class="input input-sm btn btn-primary" btn-sz-class="btn-lg" ng-click="ctrl.actions.addDistributionGroup()">
+                        ADD SELECTED
                     </button>
                 </div>
             </div>
