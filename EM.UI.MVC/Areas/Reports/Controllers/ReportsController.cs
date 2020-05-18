@@ -170,7 +170,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             }
         }
         [Route("standard/cancel/{batchID}")]
-        public ActionResult StandardReport(int batchID)
+        public ActionResult CancelStandardReport(int batchID)
         {
             var dto = new ReportPoolingResultDTO();
             _apiPath = HttpContext.GetAPIPath();
