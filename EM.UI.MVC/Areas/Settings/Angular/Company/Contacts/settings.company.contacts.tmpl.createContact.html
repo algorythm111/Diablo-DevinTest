@@ -145,7 +145,7 @@
                 </div>
                 <div class="col-sm-6">
                     <div class="form form-group">
-                        <label class="control-label" for="contactDetailsPhone">MOBILE PHONE</label>
+                        <label class="control-label" for="contactDetailsPhone">HOME CELL PHONE</label>
                         <input type="tel" class="form-control input-sm"
                                id="contactDetailsPhone"
                                name="contactDetailsPhone"
@@ -180,6 +180,21 @@
                                    ng-disabled="contactDetailControl.forceActive.value" />
                             <label class="control-label" for="contactDetailsIsActive">IS ACTIVE</label>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!--Row 6-->
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="form form-group">
+                        <label class="control-label" for="contactDetailsAuth">DEFAULT AUTHENTICATION</label>
+                        {{contactDetailControl.contact.authType}}
+                        <select class="form-control input-sm"
+                                id="contactDetailsAuth"
+                                name="contactDetailsAuth"
+                                ng-options="auth.enum as auth.description for auth in contactDetailControl.vm.documentManagementAuthentication track by auth.enum"
+                                ng-model="contactDetailControl.contact.authType"></select>
                     </div>
                 </div>
             </div>

@@ -5,14 +5,16 @@
             .service("settings.company.contacts.contactDetailControllerService", [
                 "settings.company.contacts.contactService",
                 "$q",
-                (contactService, $q) => new ContactDetailControllerService(contactService, $q)
+                "admin.documentmanagement.contactinfo.enumDetailLookup",
+                (contactService, $q, enumDetailLookup) => new ContactDetailControllerService(contactService, $q, enumDetailLookup)
             ]);
 
         class ContactDetailControllerService implements IContactDetailControllerService {
             nullPromise: ng.IPromise<any>;
 
             constructor(private companyContactService: ICompanyContactService,
-                private $q: ng.IQService) {
+                private $q: ng.IQService,
+                private enumDetailLookup: admin.documentManagement.contactinfo.IEnumDetailsProvider) {
                 let nullDefer = $q.defer<any>();
                 nullDefer.resolve(null);
                 this.nullPromise = nullDefer.promise;
@@ -42,7 +44,8 @@
                         lastName: null,
                         participant: null,
                         phone: null,
-                        title: null
+                        title: null,
+                        authType: this.enumDetailLookup.AuthenticationLookup[admin.documentManagement.contactinfo.AuthenticationType.EmailTwoFactor]
                     },
                     distributionGroups: [],
                     fetchingParticipants: false,
@@ -79,7 +82,8 @@
                         lastName: null,
                         participant: null,
                         phone: null,
-                        title: null
+                        title: null,
+                        authType: this.enumDetailLookup.AuthenticationLookup[admin.documentManagement.contactinfo.AuthenticationType.EmailTwoFactor]
                     },
                     distributionGroups: [],
                     fetchingParticipants: false,
@@ -145,7 +149,8 @@
                         lastName: contactDto.lastName,
                         participant: eqh,
                         phone: contactDto.phone,
-                        title: jobTitles.find(jt => jt.id === contactDto.jobTitleId)
+                        title: jobTitles.find(jt => jt.id === contactDto.jobTitleId),
+                        authType: this.enumDetailLookup.AuthenticationLookup[contactDto.authType]
                     };
 
                     return contact;
@@ -165,7 +170,8 @@
                     equityHolderCode: contact.participant?.equityHolderCode,
                     id: contact.id,
                     jobTitleId: contact.title?.id,
-                    lastModifiedDate: null
+                    lastModifiedDate: null,
+                    authType: contact.authType.enum
                 };
             }
         }

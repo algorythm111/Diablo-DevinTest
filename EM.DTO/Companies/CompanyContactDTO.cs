@@ -6,6 +6,12 @@ using System.Threading.Tasks;
 
 namespace EM.DTO.Companies
 {
+    public enum DocumentManagementAuthType
+    {
+        ParticipantPortal = 0,
+        SMSTwoFactor = 1,
+        EmailTwoFactor = 2
+    }
 
     /// <summary>
     /// Company Contact (Dummy dto until implementation to create/get contacts
@@ -26,5 +32,6 @@ namespace EM.DTO.Companies
         public string EquityHolderCode { get; set; }
         public int? ContactInfoId { get; set; }
         public int CompanyId { get; set; }
+        public DocumentManagementAuthType AuthType { get; set; }
     }
 }

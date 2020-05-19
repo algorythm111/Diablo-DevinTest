@@ -125,7 +125,8 @@ namespace settings.company.contacts {
                     distributionGroups: this.$filter("orderBy")(contact.distributionGroupIds.map(dgi => distributionGroups.find(dg => dg.id === dgi)), dg => dg.value),
                     jobTitle: jobTitles.find(jt => jt.id == contact.jobTitleId),
                     distributionGroupsDisplay: null,
-                    displayName: contact.lastName + ", " + contact.firstName
+                    displayName: contact.lastName + ", " + contact.firstName,
+                    authType: contact.authType
                 }
                 vm.distributionGroupsDisplay = vm.distributionGroups.map(dg => dg.value).join(", ");
 

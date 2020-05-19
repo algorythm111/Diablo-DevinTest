@@ -13,6 +13,7 @@
         firstName: string;
         lastName: string;
         lastModifiedDate: string;
+        authType: admin.documentManagement.contactinfo.AuthenticationType
     }
 
     export interface ISaveResultOfT<T> {
