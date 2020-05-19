@@ -153,7 +153,8 @@ namespace EM.Services.Services
             {
                 DistributionGroupIds = companyContact.DistributionGroupIds,
                 IsActive = companyContact.IsActive,
-                Id = companyContact.Id
+                Id = companyContact.Id,
+                AuthType = companyContact.AuthType
             });
 
             return new CompanyContactSaveResult()
@@ -195,7 +196,8 @@ namespace EM.Services.Services
                 JobTitleId = companyContact.JobTitleId,
                 LastName = companyContact.LastName,
                 Phone = companyContact.Phone,
-                Id = companyContact.Id
+                Id = companyContact.Id,
+                AuthType = companyContact.AuthType
             });
 
             return new CompanyContactSaveResult()

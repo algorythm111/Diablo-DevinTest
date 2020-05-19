@@ -32,7 +32,7 @@ namespace settings.company.contacts {
                         { field: "email", displayName: "EMAIL", visible: true },
                         { field: "phone", displayName: "MOBILE PHONE", visible: true },
                         { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } },
-                        { field: "authType", displayName: "AUTH TYPE", visible: true, filter: { type: "select" } }],
+                        { field: "authType", displayName: "DEFAULT AUTHENTICATION", visible: true, filter: { type: "select" } }],
                     selectedContacts: [],
                     serverFilters: null,
                     distributionGroupsPromise: this.contactService.getDistributionGroups(),
@@ -56,11 +56,11 @@ namespace settings.company.contacts {
                             },
                             {
                                 id: "authType",
-                                value: _.values(this.enumDetailLookup.AuthenticationLookup)
+                                value: _.keys(this.enumDetailLookup.AuthenticationLookup)
                             }
                         ];
                     });
-
+                console.dir(_.keys(this.enumDetailLookup.AuthenticationLookup));
                 return vm;
             }
 
@@ -76,7 +76,8 @@ namespace settings.company.contacts {
                         email: filters["email"],
                         phone: filters["phone"],
                         distributionGroups: filters["distributionGroupsDisplay"],
-                        active: filters["activeVm"]
+                        active: filters["activeVm"],
+                        authType: filters["authType"]
                     }
 
                 if (sort !== undefined && sort !== null) {

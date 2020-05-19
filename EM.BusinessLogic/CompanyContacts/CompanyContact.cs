@@ -16,9 +16,10 @@ namespace EM.BusinessLogic.CompanyContacts
     // TODO: This is should be pulled from Doc Management, which is in Jody's branch.
     public enum DocumentRecipientAuth
     {
-        ParticipantPortal = 0,
-        SMSTwoFactor = 1,
-        EmailTwoFactor = 2
+        EmailTwoFactor = 1,
+        None,
+        ParticipantPortal,
+        SMSTwoFactor
     }
 
     public abstract class CompanyContact : ICompanyContact

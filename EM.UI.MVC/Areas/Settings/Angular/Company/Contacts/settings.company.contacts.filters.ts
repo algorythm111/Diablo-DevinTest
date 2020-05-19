@@ -7,7 +7,7 @@
                 }, contact: IContact) => {
 
                     if (contact?.participant) {
-                        return true;
+                        return _.values(values);
                     }
 
                     return _.values(values).filter(v => v.enum !== admin.documentManagement.contactinfo.AuthenticationType.ParticipantPortal);

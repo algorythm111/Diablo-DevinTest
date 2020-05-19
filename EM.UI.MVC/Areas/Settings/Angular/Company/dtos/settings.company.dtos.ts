@@ -34,6 +34,7 @@
         phone: string[];
         distributionGroups: string[];
         active: string[];
+        authType: string[];
     }
 
     export interface IEquityHolderFilter {

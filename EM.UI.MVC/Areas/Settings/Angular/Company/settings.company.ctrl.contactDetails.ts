@@ -93,17 +93,17 @@
                             message: "Updated Contact"
                         });
                         this.detailsVm.contact = contact;
-                    }).catch(invalid => {
+                    }).catch(invalid => { // invalid here represents the response from server
                         this.uiAlertsService.clearAlerts();
                         if (invalid) {
                             this.uiAlertsService.addNewAlert({
                                 type: "danger",
-                                message: "There are missing or invalid fields required for save. See the fields indicated below."
+                                message: "Failed to update contact"
                             });
                         } else {
                             this.uiAlertsService.addNewAlert({
                                 type: "danger",
-                                message: "Failed to update contact"
+                                message: "There are missing or invalid fields required for save. See the fields indicated below."
                             });
                         }
                     }).finally(() => this.vm.saving.value = false);
@@ -118,17 +118,17 @@
                         });
                         this.detailsVm.contact = contact;
                         this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + contact.id;
-                    }).catch(invalid => {
+                    }).catch(invalid => { // invalid here represents the response from server
                         this.uiAlertsService.clearAlerts();
                         if (invalid) {
                             this.uiAlertsService.addNewAlert({
                                 type: "danger",
-                                message: "There are missing or invalid fields required for save. See the fields indicated below."
+                                message: "Failed to create contact"
                             });
                         } else {
                             this.uiAlertsService.addNewAlert({
                                 type: "danger",
-                                message: "Failed to create contact"
+                                message: "There are missing or invalid fields required for save. See the fields indicated below."
                             });
                         }
                     }).finally(() => this.vm.saving.value = false);

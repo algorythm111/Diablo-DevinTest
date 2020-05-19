@@ -7,6 +7,7 @@ using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
 using EM.Entities.Users;
+using EM.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +20,7 @@ namespace EM.Entities.Repositories
     public class CompanyContactRepository : ICompanyContactRepository
     {
         private readonly IOracleContext _oracleContext;
+        private static readonly LazyEnumLookup<DocumentRecipientAuth> _documentAuthLookup = new LazyEnumLookup<DocumentRecipientAuth>();
 
         public CompanyContactRepository(IOracleContext oracleContext)
         {
@@ -383,7 +385,7 @@ namespace EM.Entities.Repositories
                         query = query.Where(c => activeFilters.Contains(c.IsActive == "Y"));
                         break;
                     case "authType":
-                        var docAuthTypes = filter.Value.Select(v => (DocumentRecipientAuth)int.Parse(v)).ToList();
+                        var docAuthTypes = filter.Value.Select(v => _documentAuthLookup.Value[v.ToUpper()]).ToList();
                         query = query.Where(c => docAuthTypes.Contains(c.DocumentRecipientAuthId));
                         break;
                     default:
