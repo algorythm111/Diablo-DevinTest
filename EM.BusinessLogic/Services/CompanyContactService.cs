@@ -25,7 +25,7 @@ namespace EM.Services.Services
         private readonly ICompanyRepository _companyRepository;
         private readonly ILookupRepository _lookupRepository;
         private readonly IContactInfoRepository _contactInfoRepository;
-        private static readonly LazyEnumNameLookup<DocumentManagementAuthType> _docAuthTypes = new LazyEnumNameLookup<DocumentManagementAuthType>();
+        private static readonly LazyEnumNameLookup<DocumentRecipientAuth> _docAuthTypes = new LazyEnumNameLookup<DocumentRecipientAuth>();
 
         public CompanyContactService(ICompanyContactRepository companyContactRepository,
             IEquityHolderRepository equityHolderRepository,
@@ -299,7 +299,7 @@ namespace EM.Services.Services
 
             switch (companyContact.AuthType)
             {
-                case DocumentManagementAuthType.ParticipantPortal:
+                case DocumentRecipientAuth.ParticipantPortal:
                     yield return "Participant Portal is not a valid selection for contact.";
                     break;
                 default:

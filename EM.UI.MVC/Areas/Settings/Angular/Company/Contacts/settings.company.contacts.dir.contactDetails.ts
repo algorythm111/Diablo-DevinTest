@@ -53,7 +53,6 @@
                 actionList: any[];
                 titles: settings.company.dtos.ILookupValueDto[];
                 distributionGroups: settings.company.dtos.ILookupValueDto[];
-                documentManagementAuthentication: admin.documentManagement.contactinfo.IEnumDetail[];
             };
             // Actions
             actions: {
@@ -73,9 +72,6 @@
                 private $window: ng.IWindowService,
                 private enumDetailLookup: admin.documentManagement.contactinfo.IEnumDetailsProvider) {
 
-                console.dir((this.enumDetailLookup.AuthenticationLookup));
-                console.dir(Object.keys(this.enumDetailLookup.AuthenticationLookup));
-
                 this.vm = {
                     actionList: [],
                     allowParticipants: false,
@@ -87,8 +83,7 @@
                     participantFilter: null,
                     participantFilterPromise: null,
                     participants: [],
-                    titles: [],
-                    documentManagementAuthentication: Object.values(this.enumDetailLookup.AuthenticationLookup)
+                    titles: []
                 };
                 this.actions = {
                     contactFormFn: null,
@@ -141,7 +136,7 @@
                 this.vm.isopen = false;
                 this.vm.loading = true;
                 this.contact.participant = part;
-                this.contact.authType = this.enumDetailLookup.AuthenticationLookup[admin.documentManagement.contactinfo.AuthenticationType.ParticipantPortal];
+                this.contact.authType = admin.documentManagement.contactinfo.AuthenticationType.ParticipantPortal;
 
                 let company = this.companyContactService.getCompany(part.companyId)
                     .then((results => this.contact.company = results.companyName));
@@ -175,7 +170,7 @@
                     title: null,
                     participant: null,
                     id: null,
-                    authType: this.enumDetailLookup.AuthenticationLookup[admin.documentManagement.contactinfo.AuthenticationType.EmailTwoFactor]
+                    authType: admin.documentManagement.contactinfo.AuthenticationType.EmailTwoFactor
                 };
             }
 

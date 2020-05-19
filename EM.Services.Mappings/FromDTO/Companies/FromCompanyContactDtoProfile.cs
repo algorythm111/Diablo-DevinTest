@@ -8,7 +8,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
 {
     public class FromCompanyContactDtoProfile : Profile
     {
-        private LazyEnumLookup<DocumentManagementAuthType> _nameLookup = new LazyEnumLookup<DocumentManagementAuthType>();
+        private LazyEnumLookup<DocumentRecipientAuth> _nameLookup = new LazyEnumLookup<DocumentRecipientAuth>();
 
         protected override void Configure()
         {

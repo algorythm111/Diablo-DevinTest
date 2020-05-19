@@ -189,10 +189,11 @@
                 <div class="col-sm-6">
                     <div class="form form-group">
                         <label class="control-label" for="contactDetailsAuth">DEFAULT AUTHENTICATION</label>
+                        {{contactDetailControl.contact.authType}}
                         <select class="form-control input-sm"
                                 id="contactDetailsAuth"
                                 name="contactDetailsAuth"
-                                ng-options="auth.enum as auth.description for auth in contactDetailControl.vm.documentManagementAuthentication track by auth.enum"
+                                ng-options="value.enum as value.description for (key, value) in contactDetailControl.enumDetailLookup.AuthenticationLookup"
                                 ng-model="contactDetailControl.contact.authType"></select>
                     </div>
                 </div>

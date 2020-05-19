@@ -6,14 +6,16 @@ namespace settings.company.contacts {
             "$q",
             "$filter",
             "deleteService",
-            (contactService, uiAlertsService, $q, $filter, deleteService) => new CompanyContactListControllerService(contactService, uiAlertsService, $q, $filter, deleteService)]);
+            "admin.documentmanagement.contactinfo.enumDetailLookup",
+            (contactService, uiAlertsService, $q, $filter, deleteService, enumDetailLookup) => new CompanyContactListControllerService(contactService, uiAlertsService, $q, $filter, deleteService, enumDetailLookup)]);
 
         class CompanyContactListControllerService implements ICompanyContactListControllerService {
             constructor(private contactService: ICompanyContactService,
                 private uiAlertsService: any,
                 private $q: ng.IQService,
                 private $filter: ng.IFilterService,
-                private deleteService: util.interfaces.IDeleteService) { }
+                private deleteService: util.interfaces.IDeleteService,
+                private enumDetailLookup: admin.documentManagement.contactinfo.IEnumDetailsProvider) { }
 
             public getViewModel(): ICompanyContactListVM {
                 let vm: ICompanyContactListVM = {
@@ -29,7 +31,8 @@ namespace settings.company.contacts {
                         { field: "companyName", displayName: "COMPANY NAME", visible: false },
                         { field: "email", displayName: "EMAIL", visible: true },
                         { field: "phone", displayName: "MOBILE PHONE", visible: true },
-                        { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } }],
+                        { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } },
+                        { field: "authType", displayName: "AUTH TYPE", visible: true, filter: { type: "select" } }],
                     selectedContacts: [],
                     serverFilters: null,
                     distributionGroupsPromise: this.contactService.getDistributionGroups(),
@@ -50,6 +53,10 @@ namespace settings.company.contacts {
                             {
                                 id: "activeVm",
                                 value: ["Yes", "No"]
+                            },
+                            {
+                                id: "authType",
+                                value: _.values(this.enumDetailLookup.AuthenticationLookup)
                             }
                         ];
                     });

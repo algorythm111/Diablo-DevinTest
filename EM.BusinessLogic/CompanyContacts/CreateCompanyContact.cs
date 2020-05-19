@@ -10,6 +10,6 @@ namespace EM.BusinessLogic.CompanyContacts
     {
         public List<int> DistributionGroupIds { get; set; }
         public bool IsActive { get; set; }
-        public DocumentManagementAuthType AuthType { get; internal set; }
+        public DocumentRecipientAuth AuthType { get; internal set; }
     }
 }

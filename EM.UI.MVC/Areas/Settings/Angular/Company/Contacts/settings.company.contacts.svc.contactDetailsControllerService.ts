@@ -45,7 +45,7 @@
                         participant: null,
                         phone: null,
                         title: null,
-                        authType: this.enumDetailLookup.AuthenticationLookup[admin.documentManagement.contactinfo.AuthenticationType.EmailTwoFactor]
+                        authType: admin.documentManagement.contactinfo.AuthenticationType.EmailTwoFactor
                     },
                     distributionGroups: [],
                     fetchingParticipants: false,
@@ -83,7 +83,7 @@
                         participant: null,
                         phone: null,
                         title: null,
-                        authType: this.enumDetailLookup.AuthenticationLookup[admin.documentManagement.contactinfo.AuthenticationType.EmailTwoFactor]
+                        authType: admin.documentManagement.contactinfo.AuthenticationType.EmailTwoFactor
                     },
                     distributionGroups: [],
                     fetchingParticipants: false,
@@ -150,7 +150,7 @@
                         participant: eqh,
                         phone: contactDto.phone,
                         title: jobTitles.find(jt => jt.id === contactDto.jobTitleId),
-                        authType: Object.values(this.enumDetailLookup.AuthenticationLookup).find(al => al.name == contactDto.authType)
+                        authType: this.enumDetailLookup.AuthenticationLookup[contactDto.authType].enum
                     };
 
                     return contact;
@@ -171,7 +171,7 @@
                     id: contact.id,
                     jobTitleId: contact.title?.id,
                     lastModifiedDate: null,
-                    authType: contact.authType.name
+                    authType: contact.authType
                 };
             }
         }

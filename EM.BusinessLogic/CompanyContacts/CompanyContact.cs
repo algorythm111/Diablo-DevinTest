@@ -13,7 +13,8 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.CompanyContacts
 {
-    public enum DocumentManagementAuthType
+    // TODO: This is should be pulled from Doc Management, which is in Jody's branch.
+    public enum DocumentRecipientAuth
     {
         ParticipantPortal = 0,
         SMSTwoFactor = 1,
@@ -27,7 +28,7 @@ namespace EM.BusinessLogic.CompanyContacts
         public List<int> DistributionGroupIds { get; set; }
         public bool IsActive { get; set; }
         public DateTime LastModifiedDate { get; set; }
-        public DocumentManagementAuthType AuthType { get; set; }
+        public DocumentRecipientAuth AuthType { get; set; }
 
         public abstract ISaveResultOfT<CompanyContactDTO> Create(ICompanyContactService companyContactService);
         public abstract CompanyContactDTO ToDto(ICompanyContactService companyContactService, LookupCategoryDomain companyTitles);
