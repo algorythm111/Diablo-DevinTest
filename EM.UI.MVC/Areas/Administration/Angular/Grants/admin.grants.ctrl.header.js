@@ -687,52 +687,61 @@
                 message: 'Processing selected records....'
             }
             uiAlertsService.addNewAlert(alert);
-            var awards = [];
-            $scope.selectedRecords.rows.forEach(function (row) {
-                // Doesn't add duplicate id's because it will cause issues with save process
-                var idFound = false;
-                for (var i = 0; i < awards.length; i++) {
-                    if (awards[i].id === row.id && awards[i].eventDate === row.vestDate) {
-                        idFound = true;
-                        break;
-                    }
-                }
-                if (!idFound) {
-                    var award = { id: row.id, eventDate: row.vestDate };
-                    awards.push(award);
-                }
-            });
-            me.grantService.processAward.awards = awards;
+
             var validData = true;
-            me.grantService.processAward.awards.forEach(function (item) {
-                if (me.grantService.processAward.overrideAcctEffectiveDateType === 2) {
-                    if (me.grantService.processAward.overrideAcctEffectiveDate) {
-                        if (me.grantService.processAward.overrideAcctEffectiveDate < new Date(item.vestDate)) {
+            if (me.grantService.selectedEventType === '0') {
+                var awards = [];
+                $scope.selectedRecords.rows.forEach(function(row) {
+                    // Doesn't add duplicate id's because it will cause issues with save process
+                    var idFound = false;
+                    for (var i = 0; i < awards.length; i++) {
+                        if (awards[i].id === row.id && awards[i].eventDate === row.vestDate) {
+                            idFound = true;
+                            break;
+                        }
+                    }
+                    if (!idFound) {
+                        var award = { id: row.id, eventDate: row.vestDate };
+                        awards.push(award);
+                    }
+                });
+                me.grantService.processAward.awards = awards;
+            } else {
+                me.grantService.processPerformanceAward.awards = $scope.selectedRecords.rows;
+                me.grantService.processPerformanceAward.awards.forEach(function (item) {
+                    if (me.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2) {
+                        if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate) {
+                            if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate < new Date(item.vestDate)) {
+                                uiAlertsService.clearAlerts();
+                                var alert = {
+                                    type: 'danger',
+                                    message: 'Accounting Effective Date should be greater than or equal to Vest Date.'
+                                }
+                                uiAlertsService.addNewAlert(alert);
+                                validData = false;
+                                me.grantService.isInitialized.intialized = true;
+                            }
+                        } else {
                             uiAlertsService.clearAlerts();
                             var alert = {
                                 type: 'danger',
-                                message: 'Accounting Effective Date should be greater than or equal to Vest Date.'
+                                message: 'Override Date must be selected.'
                             }
                             uiAlertsService.addNewAlert(alert);
                             validData = false;
                             me.grantService.isInitialized.intialized = true;
                         }
-                    } else {
-                        uiAlertsService.clearAlerts();
-                        var alert = {
-                            type: 'danger',
-                            message: 'Override Date must be selected.'
-                        }
-                        uiAlertsService.addNewAlert(alert);
-                        validData = false;
-                        me.grantService.isInitialized.intialized = true;
                     }
-                }
-            });
+                });
+            }
+
             if (validData) {
                 var savePromise;
                 if (me.grantService.selectedEventType !== '0') {
-                    savePromise = me.grantService.processPerfPiuEvents(me.grantService.processAward, me.grantService.selectedEventType, me.grantService.processEventsFilters.performanceModel, me.grantService.processEventsFilters.performanceFactor);
+                    savePromise = me.grantService.processPerfPiuEvents(me.grantService.processPerformanceAward,
+                        me.grantService.selectedEventType,
+                        me.grantService.processEventsFilters.performanceModel,
+                        me.grantService.processEventsFilters.performanceFactor);
                 } else {
                     savePromise = me.grantService.processPiuEvents(me.grantService.processAward);
                 }
