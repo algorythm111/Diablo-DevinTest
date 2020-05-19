@@ -116,7 +116,6 @@
                                     </span>
                                 </uib-accordion-heading>
                                 <div class="card-body">
-                                    <div ng-if="package.signers.length === 0" class="text-centerblock documentManagement-addMessage">Click 'Add Signer' to add a signer to the workflow</div>
                                     <ul ui-sortable="signersSortableOptions" ng-model="package.signers" class="list-group list-group-flush">
                                         <li ng-repeat="signer in package.signers track by $index" class="list-group-item">
                                             <div class="row">
@@ -131,6 +130,7 @@
                                                         <div class="col-sm-8">
                                                             <div class="form form-group">
                                                                 {{signer.name}}
+                                                                <i class="fa fa-info-circle" title="Each contact in the distribution group will receive their own unique copy of the document to sign." ng-if="signer.isDistributionGroupSigner"></i>
                                                             </div>
 
                                                             <div class="form form-group" ng-if="!signer.isPlaceHolderSigner">
@@ -164,15 +164,16 @@
                                                             </div>
                                                         </div>
                                                         <div class="col-xs-6 col-sm-6">
-                                                            <div class="form form-group" ng-if="!signer.isPlaceHolderSigner">
+                                                            <div class="form form-group" ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">
                                                                 <select name="authTypes" id="authTypes" class="input-sm form-control"
                                                                         ng-model="signer.authTypeId"
                                                                         ng-options="authType.Id as authType.displayValue for authType in authTypes"
                                                                         required></select>
                                                             </div>
-                                                            <div class="form form-group" ng-if="signer.isPlaceHolderSigner">
+                                                            <div class="form form-group" ng-if="signer.isPlaceHolderSigner || signer.isDistributionGroupSigner">
                                                                 <select disabled name="authTypeForPart" id="authTypeForPart" class="input-sm form-control">
-                                                                    <option value="partPortalAuth">Participant Portal Authentication</option>
+                                                                    <option ng-if="signer.isPlaceHolderSigner" value="partPortalAuth">Participant Portal Authentication</option>
+                                                                    <option ng-if="signer.isDistributionGroupSigner" value="partPortalAuth">Conditional Authentication</option>
                                                                 </select>
                                                             </div>
                                                         </div>
@@ -181,7 +182,11 @@
                                             </div>
                                         </li>
                                     </ul>
-
+                                    <div  class="list-group-item" ng-click="addSignerModal();">
+                                        <span class="row text-centerblock documentManagement-addMessage">
+                                            <i class="fa fa-user-plus fa-3x" aria-hidden="true"></i>
+                                        </span>
+                                    </div>
                                 </div>
                             </uib-accordion-group>
                         </uib-accordion>

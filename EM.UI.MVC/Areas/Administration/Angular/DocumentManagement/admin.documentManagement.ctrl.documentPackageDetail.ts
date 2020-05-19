@@ -75,6 +75,7 @@
             phone: string,
             signingOrder: number,
             isPlaceHolderSigner: boolean,
+            isDistributionGroupSigner: boolean,
             signerSourceType: string,
             signerSourceId: number
         }
@@ -300,6 +301,7 @@
                                             signerTypeId: "1",
                                             signingOrder: null,
                                             isPlaceHolderSigner: false,
+                                            isDistributionGroupSigner: false,
                                             authTypeId: "1",
                                             //TODO(DocMgmt): remove phone hardcoding. Make api call to get phone number
                                             phone: addressResult.cellPhone,
@@ -319,6 +321,7 @@
                                     signerTypeId: "1",
                                     signingOrder: null,
                                     isPlaceHolderSigner: false,
+                                    isDistributionGroupSigner: false,
                                     authTypeId: "1",
                                     phone: value.phone,
                                     email: value.email,
@@ -348,6 +351,7 @@
                                     signerTypeId: "1",
                                     signingOrder: null,
                                     isPlaceHolderSigner: false,
+                                    isDistributionGroupSigner: true,
                                     authTypeId: "1",
                                     phone: null,
                                     email: null,
@@ -364,6 +368,7 @@
                                 signerTypeId: "1",
                                 signingOrder: null,
                                 isPlaceHolderSigner: false,
+                                isDistributionGroupSigner: false,
                                 authTypeId: "1",
                                 phone: result.newContact.phone,
                                 email: result.newContact.email,
@@ -424,6 +429,7 @@
                     signerTypeId: "1",
                     signingOrder: null,
                     isPlaceHolderSigner: true,
+                    isDistributionGroupSigner: false,
                     authTypeId: null,
                     phone: null,
                     email: null,
