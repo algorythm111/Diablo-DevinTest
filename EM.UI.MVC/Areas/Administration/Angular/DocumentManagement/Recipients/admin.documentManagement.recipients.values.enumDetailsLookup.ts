@@ -5,13 +5,17 @@
             description: "Email Two-Factor",
             enum: AuthenticationType.EmailTwoFactor,
         };
-        lookup[AuthenticationType.ParticipantPortal] = {
+        lookup[AuthenticationType.Portal] = {
             description: "Participant Portal",
-            enum: AuthenticationType.ParticipantPortal,
+            enum: AuthenticationType.Portal,
         };
-        lookup[AuthenticationType.SMSTwoFactor] = {
+        lookup[AuthenticationType.SmsTwoFactor] = {
             description: "SMS Two-Factor",
-            enum: AuthenticationType.SMSTwoFactor,
+            enum: AuthenticationType.SmsTwoFactor,
+        };
+        lookup[AuthenticationType.None] = {
+            description: "None",
+            enum: AuthenticationType.None,
         };
 
         let enumDetailLookup: IEnumDetailsProvider = {

@@ -18,8 +18,8 @@ namespace EM.BusinessLogic.CompanyContacts
     {
         EmailTwoFactor = 1,
         None,
-        ParticipantPortal,
-        SMSTwoFactor
+        Portal,
+        SmsTwoFactor
     }
 
     public abstract class CompanyContact : ICompanyContact

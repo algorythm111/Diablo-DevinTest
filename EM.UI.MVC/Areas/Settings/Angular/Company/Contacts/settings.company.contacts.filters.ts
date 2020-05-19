@@ -10,7 +10,7 @@
                         return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AuthenticationType.None);
                     }
 
-                    return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AuthenticationType.ParticipantPortal && v.enum !== admin.documentManagement.recipients.AuthenticationType.None);
+                    return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AuthenticationType.Portal && v.enum !== admin.documentManagement.recipients.AuthenticationType.None);
                 };
             });
     })();

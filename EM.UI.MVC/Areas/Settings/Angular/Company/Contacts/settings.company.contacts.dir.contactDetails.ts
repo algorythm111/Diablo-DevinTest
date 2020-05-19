@@ -136,7 +136,7 @@
                 this.vm.isopen = false;
                 this.vm.loading = true;
                 this.contact.participant = part;
-                this.contact.authType = admin.documentManagement.recipients.AuthenticationType.ParticipantPortal;
+                this.contact.authType = admin.documentManagement.recipients.AuthenticationType.Portal;
 
                 let company = this.companyContactService.getCompany(part.companyId)
                     .then((results => this.contact.company = results.companyName));

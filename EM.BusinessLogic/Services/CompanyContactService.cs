@@ -301,7 +301,7 @@ namespace EM.Services.Services
 
             switch (companyContact.AuthType)
             {
-                case DocumentRecipientAuth.ParticipantPortal:
+                case DocumentRecipientAuth.Portal:
                     yield return "Participant Portal is not a valid selection for contact.";
                     break;
                 default:
