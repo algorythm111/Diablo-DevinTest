@@ -168,16 +168,10 @@
 
 
             getDistributionAccountingMethodOptions(distributionType: ("Cash" | "Stock")): PiuDistributionAccountingMethod[] {
-                if (distributionType === "Cash") {
-                    return [PiuDistributionAccountingMethod.Variable];
-                }
-
-                if (distributionType === "Stock") {
-                    return [
-                        PiuDistributionAccountingMethod.Fixed,
-                        PiuDistributionAccountingMethod.Variable
-                    ];
-                }
+                return [
+                    PiuDistributionAccountingMethod.Fixed,
+                    PiuDistributionAccountingMethod.Variable
+                ];
             }
 
             getTaxPayoutMethods(taxConfig: TaxPaymentConfigurationDTO): SelectOption[] {

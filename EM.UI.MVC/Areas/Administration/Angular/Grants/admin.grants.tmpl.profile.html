@@ -145,7 +145,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="optionPlanList">PLAN</label>
-                                    <select name="optionPlanList" ng-model="ctrl.grantService.grant.planId" class="form-control input-sm" required element-modifier="inputValModifier"
+                                    <select name="optionPlanList" ng-model="ctrl.grantService.grant.planId" class="form-control input-sm" required element-modifier="inputValModifier" ng-change="ctrl.loadDefaultGrantAction()"
                                             ng-options="item.id * 1 as item.value for item in ctrl.grantService.awardOptions.plans | orderBy: 'value'" id="optionPlanList">
                                         <option></option>
                                     </select>
@@ -234,7 +234,6 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="distributionMethod">DISTRIBUTION METHOD</label>
                                         <select id="veestingType" class="form-control input-sm" name="distributionMethod" element-modifier="inputValModifier" required
-                                                ng-change="ctrl.updateAccountingMethodPiu()"
                                                 ng-model="ctrl.grantService.grant.piuDistributionMethod"
                                                 ng-options="item as item for item in ctrl.grantService.awardOptions.piuDistributionMethods"></select>
                                     </div>
@@ -851,7 +850,7 @@
                                     <select name="opted83b" ng-model="ctrl.grantService.grant.opted83bElection" class="form-control input-sm" element-modifier="inputValModifier" id="opted83b"
                                             ng-options="item.value as item.label for item in ctrl.YNValues"
                                             ng-disabled="ctrl.grantService.grant.awardType === 'RSU' || ctrl.grantService.grant.awardType === 'CRSU' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'PSUM' ||
-                                                ctrl.grantService.grant.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM'">
+                                                ctrl.grantService.grant.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || (ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuDistributionMethod === 'Cash')">
                                         <option value="Yes">Yes</option>
                                         <option value="No">No</option>
                                     </select>

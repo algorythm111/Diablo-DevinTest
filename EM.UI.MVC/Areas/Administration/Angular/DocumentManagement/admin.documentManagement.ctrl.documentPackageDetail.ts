@@ -9,8 +9,8 @@
             "validationService",
             "$filter",
             "$uibModal",
-                ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal) =>
-            new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal)
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal) =>
+                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal)
         ]);
 
 
@@ -21,12 +21,13 @@
             mergeTypesMessage: string,
             showAcceptedTypesMessage: boolean,
             showMergeTypesMessage: boolean,
-            clickAddDocumentsMessage: string,
-            clickAddSignersMessage: string,
-            grantAcceptanceType: boolean,
+            clickAddDocLinksMessage: string,
+            documentLinkingCardTitle: string,
+            addLinkDesriptionMessage: string,
             package: IPackage,
             documentsSection: any,
             signatureWorkflowSection: any,
+            documentLinkingSection: any,
             packageTypes: any[],
             signerTypes: any[],
             authTypes: any[],
@@ -35,7 +36,7 @@
             documentsSortableOptions: any,
             dropindex: number,
             signersSortableOptions: any,
-            onPackageTypeChanged: (packageTypeId: number) => void,
+            onPackageTypeChanged: (packageTypeSelectedOption: string, packageTypeSelectedOptionOld: string) => void,
             evaluateSigningOrder: (setSigningOrder: boolean) => void,
             assignNewSignerSigningOrder: () => void,
             autoAssignSigningOrder: () => void,
@@ -44,13 +45,16 @@
             cancelChanges: () => void,
             newSigner: ISigner,
             newPackageForm: ng.IFormController,
-            addSignerModal: () => void
+            addSignerModal: () => void,
+            returnPristinePackage: (packageTypeSelectedOption: string) => IPackage,
+            returnPlaceHolderSigner: () => ISigner,
+            packageTypeSelectedOption : string,
         }
 
         interface IPackage {
             packageName: string,
             packageDescription: string,
-            packageTypeId: string,
+            packageTypeEnum: string,
             documents: IDocument[],
             signers: ISigner[],
             setSigningOrder: boolean
@@ -70,7 +74,7 @@
             email: string,
             phone: string,
             signingOrder: number,
-            isGrantPartSigner: boolean,
+            isPlaceHolderSigner: boolean,
             signerSourceType: string,
             signerSourceId: number
         }
@@ -102,8 +106,8 @@
                 this.$scope.saveChanges = this.saveChanges.bind(this);
                 this.$scope.cancelChanges = this.cancelChanges.bind(this);
                 this.$scope.addSignerModal = this.addSignerModal.bind(this);
-
-
+                this.$scope.returnPristinePackage = this.returnPristinePackage.bind(this);
+                this.$scope.returnPlaceHolderSigner = this.returnPlaceHolderSigner.bind(this);
 
                 this.$scope.acceptedTypes = ["htm", "html", "doc", "docx", "pdf"];
                 this.$scope.acceptedTypesMessage = "Some files were not accepted.doc, docx, html, htm, pdf files only.";
@@ -111,25 +115,19 @@
                 this.$scope.mergeTypesMessage = "doc, docx, html, htm only are merge types.";
                 this.$scope.showAcceptedTypesMessage = false;
                 this.$scope.showMergeTypesMessage = false;
-                this.$scope.clickAddDocumentsMessage = "Click 'Add Document' to add a new document template";
-                this.$scope.clickAddSignersMessage = "Click 'Add Signer' to add a signer to the workflow";
-                this.$scope.grantAcceptanceType = true;
+                this.$scope.clickAddDocLinksMessage = "Click 'Add' to link a grant for acceptance.";
+                this.$scope.documentLinkingCardTitle = "GRANTS";
+                this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                 this.$scope.dropindex = 0;
-
-                this.$scope.package = {
-                    packageName: "",
-                    packageDescription: "",
-                    packageTypeId: "1",
-                    documents: [],
-                    signers: [],
-                    setSigningOrder: false
-
-                };
+                this.$scope.packageTypeSelectedOption = "GrantAcceptancePackage";
+                this.$scope.package = this.$scope.returnPristinePackage(this.$scope.packageTypeSelectedOption);
 
                 this.$scope.documentsSection = {};
                 this.$scope.documentsSection.open = true;
                 this.$scope.signatureWorkflowSection = {};
                 this.$scope.signatureWorkflowSection.open = true;
+                this.$scope.documentLinkingSection = {};
+                this.$scope.documentLinkingSection.open = true;
 
                 //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
                 this.$scope.packageTypes = [
@@ -208,20 +206,8 @@
                 });
 
                 //ADD grant participant signer on constructor
-                this.$scope.newSigner = {
-                    name: "GRANT PARTICIPANT SIGNER",
-                    signerTypeId: "1",
-                    signingOrder: null,
-                    isGrantPartSigner: true,
-                    authTypeId: null,
-                    phone: null,
-                    email: null,
-                    signerSourceType: null,
-                    signerSourceId: null
-                };
+                this.$scope.newSigner = this.$scope.returnPlaceHolderSigner();
                 this.$scope.package.signers.unshift(this.$scope.newSigner);
-
-
             }
 
             private deleteDocument(file) {
@@ -238,14 +224,54 @@
                 });
             }
 
-            private onPackageTypeChanged(packageTypeId) {
-                //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
-                if (packageTypeId == 1) {
-                    this.$scope.grantAcceptanceType = true;
-                }
-                else {
-                    this.$scope.grantAcceptanceType = false;
-                }
+            private onPackageTypeChanged(packageTypeSelectedOption, packageTypeSelectedOptionOld) {
+                //Better way to do this with $confirm?
+                let changeAccepted = false;
+                var confirmResult = this.$confirm({ text: 'Changing the Package Type will clear all data.  Continue?' }, { size: 'sm' }).then(() => {
+                    //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
+                    changeAccepted = true;
+                    if (packageTypeSelectedOption == "GrantAcceptancePackage") {
+                        //set package defaults
+                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
+
+                        //set signer defaults
+                        this.$scope.newSigner = this.returnPlaceHolderSigner();
+                        this.$scope.package.signers.unshift(this.$scope.newSigner);
+
+                        //set default titles
+                        this.$scope.documentLinkingCardTitle = "GRANTS";
+                        this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
+                    }
+                    else if (packageTypeSelectedOption == "ExerciseAcceptancePackage") {
+                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
+
+                        this.$scope.newSigner = this.returnPlaceHolderSigner();
+                        this.$scope.newSigner.name = "EXERCISE PARTICIPANT SIGNER";
+                        this.$scope.package.signers.unshift(this.$scope.newSigner);
+
+                        this.$scope.documentLinkingCardTitle = "PLANS";
+                        this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
+                    }
+                    else if (packageTypeSelectedOption == "DocumentSignaturePacakge") {
+                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
+
+                        this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
+                        this.$scope.addLinkDesriptionMessage = "";
+                    }
+                    else if (packageTypeSelectedOption == "DocumentDistributionPackage") {
+                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
+
+                        this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
+                        this.$scope.addLinkDesriptionMessage = "";
+                    }
+                });
+
+                confirmResult.finally(() => {
+                    if (changeAccepted === false) {
+                        this.$scope.packageTypeSelectedOption = packageTypeSelectedOptionOld;
+                    }
+                });
+
             }
 
             private addSignerModal() {
@@ -266,8 +292,9 @@
                                     name: value.firstName + " " + value.lastName,
                                     signerTypeId: "1",
                                     signingOrder: null,
-                                    isGrantPartSigner: false,
+                                    isPlaceHolderSigner: false,
                                     authTypeId: "1",
+                                    //TODO(DocMgmt): remove phone hardcoding. Make api call to get phone number
                                     phone: "4432332111",
                                     email: value.emailAddress,
                                     signerSourceType: result.source,
@@ -284,7 +311,7 @@
                                     name: value.firstName + " " + value.lastName,
                                     signerTypeId: "1",
                                     signingOrder: null,
-                                    isGrantPartSigner: false,
+                                    isPlaceHolderSigner: false,
                                     authTypeId: "1",
                                     phone: value.phone,
                                     email: value.email,
@@ -313,7 +340,7 @@
                                     name: result.signers.value,
                                     signerTypeId: "1",
                                     signingOrder: null,
-                                    isGrantPartSigner: false,
+                                    isPlaceHolderSigner: false,
                                     authTypeId: "1",
                                     phone: null,
                                     email: null,
@@ -356,6 +383,32 @@
             private orderSigners() {
                 this.$scope.package.signers = this.$filter('orderBy')(this.$scope.package.signers, 'signingOrder');
             };
+
+            private returnPristinePackage(packageTypeEnum) {
+                this.validationService.setFormPristine(this.$scope.newPackageForm);
+                return this.$scope.package = {
+                    packageName: "",
+                    packageDescription: "",
+                    packageTypeEnum: packageTypeEnum,
+                    documents: [],
+                    signers: [],
+                    setSigningOrder: false
+                };
+            }
+
+            private returnPlaceHolderSigner() {
+                return this.$scope.newSigner = {
+                    name: "GRANT PARTICIPANT SIGNER",
+                    signerTypeId: "1",
+                    signingOrder: null,
+                    isPlaceHolderSigner: true,
+                    authTypeId: null,
+                    phone: null,
+                    email: null,
+                    signerSourceType: null,
+                    signerSourceId: null
+                };  
+            }
 
             private saveChanges() {
                 var activeForm = this.$scope.newPackageForm;
