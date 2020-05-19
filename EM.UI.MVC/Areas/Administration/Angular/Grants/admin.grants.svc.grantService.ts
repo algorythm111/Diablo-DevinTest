@@ -474,6 +474,9 @@
                         vm.grant.equityHolder.equityHolderCompanyInfo.hireDate =
                             new Date(vm.grant.equityHolder.equityHolderCompanyInfo.hireDate);
                     }
+                    if (vm.grant.piuDistributionMethod) {
+                        vm.piuPlanDistributionMethod = vm.grant.piuDistributionMethod;
+                    }
 
                     // rearrange termination overrides 
                     if (vm.grant.planProvisionOverride.terminationOverrides) {
