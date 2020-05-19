@@ -34,15 +34,20 @@
 }
 
 #packageCreationId .card-body {
-    padding: 5px;
+    padding: 0px;
 }
 
 #packageCreationId .card-body .list-group-item {
-    margin-bottom: 1px;
+    margin-bottom: 0px;
+}
+
+#packageCreationId .place-holder {
+    background-color: #eee;
+    font-weight: bold;
 }
 
 #packageCreationId .list-group {
-    margin-bottom: 3px;
+    margin-bottom: 0px;
 }
 
 .documentManagement-left-margin-padding {

@@ -6,6 +6,7 @@
                 <div class="col-md-9 pull-right text-right"><button class="btn btn-primary" name="save" id="save" ng-click="saveChanges()">Save</button><button class="btn btn-default" name="cancel" id="cancel" ng-click="cancelChanges()">Cancel</button></div>
             </div>
         </div>
+        <br/>
         <div class="card-body">
             <div ng-form="newPackageForm" role="form">
                 <div class="row">
@@ -117,7 +118,7 @@
                                 </uib-accordion-heading>
                                 <div class="card-body">
                                     <ul ui-sortable="signersSortableOptions" ng-model="package.signers" class="list-group list-group-flush">
-                                        <li ng-repeat="signer in package.signers track by $index" class="list-group-item">
+                                        <li ng-repeat="signer in package.signers track by $index" ng-class="{'list-group-item place-holder': signer.isDistributionGroupSigner == true || signer.isPlaceHolderSigner ==true, 'list-group-item': signer.isDistributionGroupSigner == false && signer.isPlaceHolderSigner ==false}">
                                             <div class="row">
                                                 <div ng-class="{'col-xs-2': package.setSigningOrder == true,'col-xs-1': package.setSigningOrder == false}">
                                                     <div class="form form-group" ng-if="package.setSigningOrder">
