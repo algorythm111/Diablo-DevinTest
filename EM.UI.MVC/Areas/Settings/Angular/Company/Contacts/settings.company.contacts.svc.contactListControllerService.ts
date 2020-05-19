@@ -15,7 +15,7 @@ namespace settings.company.contacts {
                 private $q: ng.IQService,
                 private $filter: ng.IFilterService,
                 private deleteService: util.interfaces.IDeleteService,
-                private enumDetailLookup: admin.documentManagement.contactinfo.IEnumDetailsProvider) { }
+                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider) { }
 
             public getViewModel(): ICompanyContactListVM {
                 let vm: ICompanyContactListVM = {
@@ -32,7 +32,7 @@ namespace settings.company.contacts {
                         { field: "email", displayName: "EMAIL", visible: true },
                         { field: "phone", displayName: "MOBILE PHONE", visible: true },
                         { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } },
-                        { field: "authType", displayName: "DEFAULT AUTHENTICATION", visible: true, filter: { type: "select" } }],
+                        { field: "authType.description", displayName: "DEFAULT AUTHENTICATION", visible: true, filter: { type: "select" } }],
                     selectedContacts: [],
                     serverFilters: null,
                     distributionGroupsPromise: this.contactService.getDistributionGroups(),
@@ -56,11 +56,10 @@ namespace settings.company.contacts {
                             },
                             {
                                 id: "authType",
-                                value: _.keys(this.enumDetailLookup.AuthenticationLookup)
+                                value: _.values(this.enumDetailLookup.AuthenticationLookup)
                             }
                         ];
                     });
-                console.dir(_.keys(this.enumDetailLookup.AuthenticationLookup));
                 return vm;
             }
 

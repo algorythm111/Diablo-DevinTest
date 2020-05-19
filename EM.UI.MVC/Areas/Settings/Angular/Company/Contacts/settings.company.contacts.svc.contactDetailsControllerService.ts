@@ -14,7 +14,7 @@
 
             constructor(private companyContactService: ICompanyContactService,
                 private $q: ng.IQService,
-                private enumDetailLookup: admin.documentManagement.contactinfo.IEnumDetailsProvider) {
+                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider) {
                 let nullDefer = $q.defer<any>();
                 nullDefer.resolve(null);
                 this.nullPromise = nullDefer.promise;
@@ -45,7 +45,7 @@
                         participant: null,
                         phone: null,
                         title: null,
-                        authType: admin.documentManagement.contactinfo.AuthenticationType.EmailTwoFactor
+                        authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor
                     },
                     distributionGroups: [],
                     fetchingParticipants: false,
@@ -83,7 +83,7 @@
                         participant: null,
                         phone: null,
                         title: null,
-                        authType: admin.documentManagement.contactinfo.AuthenticationType.EmailTwoFactor
+                        authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor
                     },
                     distributionGroups: [],
                     fetchingParticipants: false,

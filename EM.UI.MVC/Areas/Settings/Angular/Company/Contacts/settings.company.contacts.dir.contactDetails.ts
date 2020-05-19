@@ -70,7 +70,7 @@
                 private $q: ng.IQService,
                 private $timeout: ng.ITimeoutService,
                 private $window: ng.IWindowService,
-                private enumDetailLookup: admin.documentManagement.contactinfo.IEnumDetailsProvider) {
+                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider) {
 
                 this.vm = {
                     actionList: [],
@@ -136,7 +136,7 @@
                 this.vm.isopen = false;
                 this.vm.loading = true;
                 this.contact.participant = part;
-                this.contact.authType = admin.documentManagement.contactinfo.AuthenticationType.ParticipantPortal;
+                this.contact.authType = admin.documentManagement.recipients.AuthenticationType.ParticipantPortal;
 
                 let company = this.companyContactService.getCompany(part.companyId)
                     .then((results => this.contact.company = results.companyName));
@@ -170,7 +170,7 @@
                     title: null,
                     participant: null,
                     id: null,
-                    authType: admin.documentManagement.contactinfo.AuthenticationType.EmailTwoFactor
+                    authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor
                 };
             }
 

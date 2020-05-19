@@ -1,7 +1,8 @@
-﻿declare namespace admin.documentManagement.contactinfo {
+﻿declare namespace admin.documentManagement.recipients {
     const enum AuthenticationType {
         ParticipantPortal = "ParticipantPortal",
         SMSTwoFactor = "SMSTwoFactor",
-        EmailTwoFactor = "EmailTwoFactor"
+        EmailTwoFactor = "EmailTwoFactor",
+        None = "None"
     }
 }

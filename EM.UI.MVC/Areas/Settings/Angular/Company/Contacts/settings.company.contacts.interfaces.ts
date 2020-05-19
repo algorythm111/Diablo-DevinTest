@@ -106,7 +106,7 @@
         title: dtos.ILookupValueDto;
         participant: dtos.IEquityHolderDto;
         id: number;
-        authType: admin.documentManagement.contactinfo.AuthenticationType;
+        authType: admin.documentManagement.recipients.AuthenticationType;
     }
 
     export interface IContactDetailVM {

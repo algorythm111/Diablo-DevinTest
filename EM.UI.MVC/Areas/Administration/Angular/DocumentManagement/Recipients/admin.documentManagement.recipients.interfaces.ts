@@ -1,4 +1,4 @@
-﻿declare namespace admin.documentManagement.contactinfo {
+﻿declare namespace admin.documentManagement.recipients {
     export interface IEnumDetail {
         description: string;
         enum: AuthenticationType;
@@ -7,7 +7,7 @@
 
     export interface IEnumDetailsProvider {
         AuthenticationLookup: {
-            [key: number]: IEnumDetail // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+            [key: string]: IEnumDetail // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
         };
     }
 }

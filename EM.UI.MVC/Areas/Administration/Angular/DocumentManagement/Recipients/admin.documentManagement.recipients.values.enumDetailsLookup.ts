@@ -1,6 +1,6 @@
-﻿namespace admin.documentManagement.contactinfo {
+﻿namespace admin.documentManagement.recipients {
     (function () {
-        let lookup = [];
+        let lookup = {};
         lookup[AuthenticationType.EmailTwoFactor] = {
             description: "Email Two-Factor",
             enum: AuthenticationType.EmailTwoFactor,
