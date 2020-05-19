@@ -60,7 +60,6 @@
                                         <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
                                         {{mergeTypesMessage}}
                                     </div>
-                                    <div ng-if="package.documents.length === 0" class="text-centerblock documentManagement-addMessage">Click 'Add Document' to add a new document template</div>
                                     <ul ui-sortable="documentsSortableOptions" ng-model="package.documents" class="list-group list-group-flush">
                                         <li ng-repeat="document in package.documents track by $index" class="list-group-item">
                                             <div class="row">
@@ -90,6 +89,12 @@
 
                                         </li>
                                     </ul>
+                                        <label for="documentUpload" class="list-group-item">                                        
+                                            <span class="row text-centerblock documentManagement-addMessage">
+                                                <span class="icon icon-lg icon-add-file"></span>
+                                            </span>
+                                        </label>
+                                        <input id="documentUpload" name="documentUpload" type="file" ng-file-model="package.documents" emit-message="docsUploaded" multiple />
                                 </div>
                             </uib-accordion-group>
                         </uib-accordion>
