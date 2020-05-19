@@ -978,67 +978,33 @@ namespace EM.Entities.Repositories
                     break;
                 case PerformanceEventType.VestWithRelease:
 
-                    predicate =
-                        predicate.And(
-                            a =>
 
-                                translatedGrantTypes.Contains(a.RESTRICTEDSTOCKTYPECODE) &&
-                                a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
-                                (a.GRANTACTIONCHANGEDATETIME == null ||
-                                 a.GRANTACTIONCHANGEDATETIME != null && a.GRANTACTIONSTATUSCODE == 2) &&
-                                ((a.RESTRICTEDSTOCKTYPECODE.Equals("PSS") &&
-                                  (string.IsNullOrEmpty(a.TAKE83BELECTION) || a.TAKE83BELECTION.Equals("N"))) ||
-                                 a.RESTRICTEDSTOCKTYPECODE.Equals("PSU") && a.RELEASEDATE == null &&
-                                 (string.IsNullOrEmpty(a.RELEASEATTERMINATIONFLAG) ||
-                                  a.RELEASEATTERMINATIONFLAG.Equals("N"))));
+                    predicate = predicate.And(a =>
+                        a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
+                        (a.GRANTACTIONCHANGEDATETIME == null ||
+                         a.GRANTACTIONCHANGEDATETIME != null && a.GRANTACTIONSTATUSCODE == 2));
+
+                    if (isPiuBased)
+                    {
+                        predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE.Equals("PIU") && a.PIUVESTINGTYPE.Equals("P") && a.PIUDISTRIBUTIONMETHOD.Equals("S"));
+                    }
+                    else
+                    {
+
+                        predicate = predicate.And(a =>
+                            translatedGrantTypes.Contains(a.RESTRICTEDSTOCKTYPECODE) &&
+                            ((a.RESTRICTEDSTOCKTYPECODE.Equals("PSS") &&
+                              (string.IsNullOrEmpty(a.TAKE83BELECTION) || a.TAKE83BELECTION.Equals("N"))) ||
+                             a.RESTRICTEDSTOCKTYPECODE.Equals("PSU") && a.RELEASEDATE == null &&
+                             (string.IsNullOrEmpty(a.RELEASEATTERMINATIONFLAG) ||
+                              a.RELEASEATTERMINATIONFLAG.Equals("N"))));
+                    }
 
                     awards = performanceAwardType == PerformanceAwardType.Multiplier
                         ? GetAwardsToProcessForMultiplierOption(companyId, predicate, performanceFactor, vestBeginDate,
                             vestEndDate)
                         : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate);
                     break;
-
-                    //TODO: The code below is commented as this will be used for PIU iun a different story
-                    //predicate = predicate.And(a =>
-                    //    a.SUSPENDVESTPROCESS == 0 && a.GRANTACTIONSETUPCODE != 4 &&
-                    //    (a.GRANTACTIONCHANGEDATETIME == null ||
-                    //     a.GRANTACTIONCHANGEDATETIME != null && a.GRANTACTIONSTATUSCODE == 2));
-
-                    //if (isPiuBased)
-                    //{
-                    //    predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE == "PIU" && a.PIUVESTINGTYPE == "P");
-                    //}
-                    //else
-                    //{
-                    //    var inner1 = PredicateBuilder.False<EMS_RS_AWARD>();
-                    //    translatedGrantTypes.ForEach(type =>
-                    //    {
-                    //        var inner2 = PredicateBuilder.True<EMS_RS_AWARD>();
-                    //        inner2 = inner2.And(a => a.RESTRICTEDSTOCKTYPECODE.Equals(type));
-                    //        switch (type)
-                    //        {
-                    //            case "PSS":
-                    //                inner2 = inner2.And(a =>
-                    //                    string.IsNullOrEmpty(a.TAKE83BELECTION) || a.TAKE83BELECTION.Equals("N"));
-                    //                break;
-                    //            case "PSU":
-                    //                inner2 = inner2.And(a =>
-                    //                    a.RELEASEDATE == null &&
-                    //                    (string.IsNullOrEmpty(a.RELEASEATTERMINATIONFLAG) ||
-                    //                     a.RELEASEATTERMINATIONFLAG.Equals("N")));
-                    //                break;
-                    //        }
-                    //        inner1.Or(inner2);
-                    //    });
-
-                    //    predicate = predicate.And(inner1);
-                    //}
-
-                    //awards = performanceAwardType == PerformanceAwardType.Multiplier
-                    //    ? GetAwardsToProcessForMultiplierOption(companyId, predicate, performanceFactor, vestBeginDate,
-                    //        vestEndDate)
-                    //    : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate);
-                    //break;
                 case PerformanceEventType.VestWithDeferral:
 
                     predicate =
@@ -1171,13 +1137,11 @@ namespace EM.Entities.Repositories
                     MaxVestDate = grp.Max(a => a.VESTDATE)
                 };
 
+
             var awardFiltersFor100PercentReq = from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                join segment in segmentForAwardFilters on new {award.COMPANYID, award.VESTINGSCHEDULEID} equals new
-                    {segment.COMPANYID, segment.VESTINGSCHEDULEID}
-                where !award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") ||
-                      (award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") &&
-                       (!award.PIUREQ100PCTVESTING.Equals("Y") ||
-                        (award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= vestEndDate)))
+                join segment in segmentForAwardFilters on new {award.COMPANYID, award.VESTINGSCHEDULEID} equals
+                    new {segment.COMPANYID, segment.VESTINGSCHEDULEID}
+                where !award.PIUREQ100PCTVESTING.Equals("Y") || award.RESTRICTEDSTOCKTYPECODE.Equals("PIU") && award.PIUREQ100PCTVESTING.Equals("Y") && segment.MaxVestDate <= vestEndDate
                 select new {award.RSAWARDID, award.AWARDNUMBER, award.PIUREQ100PCTVESTING};
 
 

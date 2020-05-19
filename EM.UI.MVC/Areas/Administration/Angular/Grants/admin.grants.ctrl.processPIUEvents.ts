@@ -4,7 +4,7 @@
             .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage",
             (grantService, $scope, uiAlertsService, validationService, $localStorage) => new GrantsProcessPiuEventsController(grantService, $scope, uiAlertsService, validationService, $localStorage)]);
 
-        interface ProfitInterestControllerScope extends ng.IScope {
+        interface IProfitInterestControllerScope extends ng.IScope {
             piuViewProcessEventForm: ng.IFormController;
             selectedRecords: any;
             $parent: any;
@@ -60,7 +60,7 @@
             marketPriceDates: Date[];
             awardsOutsideRange: number[];
 
-            constructor(private grantService: any, private $scope: ProfitInterestControllerScope, private uiAlertsService: IUiAlertsService, private validationService: any, private $localStorage: Storage) {
+            constructor(private grantService: any, private $scope: IProfitInterestControllerScope, private uiAlertsService: IUiAlertsService, private validationService: any, private $localStorage: Storage) {
                 this.todayDate = new Date();
                 this.beginDate = new Date("1/1/1990");
                 this.totalRecords = 0;
@@ -133,9 +133,9 @@
                 this.isFilterDisabled = false;
                 this.processEventsFilters.vestDateStart = null;
                 this.processEventsFilters.vestDateEnd = null;
-                var columns = [];
+                let columns = [];
 
-                var columnDefSetRS = [
+                let columnDefSetRS = [
                     { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
                     { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
                     { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
@@ -146,7 +146,7 @@
                     { field: 'eventDate', displayName: 'EVENT DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 }
                 ];
 
-                 var columnDefSetVisibleFalsePerf = [
+                 let columnDefSetVisibleFalsePerf = [
                     //hidden
                     { field: 'sharesGranted', displayName: 'TARGET SHARES AWARDED', visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: this.grantService.formatShareNumber() },
                     { field: 'deuEventShares', displayName: 'TARGET DEUs AWARDED', visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 280, cellFilter: this.formatNumber() },
@@ -161,7 +161,7 @@
                     { field: 'deusToEarn', displayName: "NO. OF DEUs TO BE EARNED AND VESTING", visible: false, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 250, cellFilter: this.formatNumber() }
                 ];
 
-                var columnDefSetlastPerf = [
+                let columnDefSetlastPerf = [
                     { field: 'grantPackageCode', displayName: 'GRANT PACKAGE CODE', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 200 },
                     { field: 'country', displayName: 'COUNTRY', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
                     { field: 'subsidiary', displayName: 'SUBSIDIARY', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
@@ -235,8 +235,8 @@
             };
 
             viewRecords = () => {
-                var alert = {} as IAlert;
-                var activeForm = this.$scope.piuViewProcessEventForm;
+                let alert = {} as IAlert;
+                const activeForm = this.$scope.piuViewProcessEventForm;
                 this.noMarketPriceError = "";
                 this.bankingNotFullyProcessedError = "";
                 this.noMarketPriceErrorList = [];
@@ -255,110 +255,107 @@
                     this.grantService.isInitialized.intialized = false;
 
                     if (this.grantService.selectedEventType === '0') {
-                        let that = this;
                         this.processEventsFilters.isUnsuspended = this.isUnsuspended;
                         this.processEventsFilters.taxEventTypeCode = 'nv';
 
-                        var eventFilters = JSON.stringify(this.processEventsFilters);
-                        var getPromise = this.grantService.getRecordsForPiuEvents(eventFilters);
-                        getPromise.then(function (rsAwards) {
-                            that.marketPriceDates = [];
-                            that.gridOptions.data = [];
-                            var dateLookup = {};
-                            var marketPriceDates = [];
-                            that.uiAlertsService.clearAlerts();
+                        const eventFilters = JSON.stringify(this.processEventsFilters);
+                        const getPromise = this.grantService.getRecordsForPiuEvents(eventFilters);
+                        getPromise.then(rsAwards => {
+                            this.marketPriceDates = [];
+                            this.gridOptions.data = [];
+                            let dateLookup = {};
+                            let marketPriceDates = [];
+                            this.uiAlertsService.clearAlerts();
                             if (rsAwards.isPlansWithoutFmvRecords) {
-                                that.uiAlertsService.createErrorAlert(rsAwards.plansWithoutFmvRecordsMessage);
+                                this.uiAlertsService.createErrorAlert(rsAwards.plansWithoutFmvRecordsMessage);
                             } else {
-                                that.uiAlertsService.clearAlerts();
-                                that.grantService.processAward = rsAwards;
-                                that.showRecords = rsAwards.awards.length > 0;
-                                that.noRecordsFound = !that.showRecords;
-                                that.isFilterDisabled = that.showRecords;
+                                this.uiAlertsService.clearAlerts();
+                                this.grantService.processAward = rsAwards;
+                                this.showRecords = rsAwards.awards.length > 0;
+                                this.noRecordsFound = !this.showRecords;
+                                this.isFilterDisabled = this.showRecords;
 
-                                if (that.grantService.processAward.isWithoutMarketPrice) {
-                                    if (['nv', 'dv', 'crsuPayout'].indexOf(that.grantService.selectedEventType) >= 0) {
-                                        var col = _.findWhere<any, any>(that.gridOptions.columnDefs, { 'field': 'vestDate' });
+                                if (this.grantService.processAward.isWithoutMarketPrice) {
+                                    if (['nv', 'dv', 'crsuPayout'].indexOf(this.grantService.selectedEventType) >= 0) {
+                                        const col = _.findWhere<any, any>(this.gridOptions.columnDefs, { 'field': 'vestDate' });
                                         if (col && col.filters) {
-                                            if (col.filters.length === 2 && that.grantService.processAward.isWithoutMarketPrice) {
-                                                var array = _.reject(that.grantService.processAward.marketPriceZeros,
-                                                    function(item) {
-                                                        return that.filterMarketPriceDates(item, col.filters[0].term, col.filters[1].term);
-                                                    });
-
+                                            if (col.filters.length === 2 && this.grantService.processAward.isWithoutMarketPrice) {
+                                                const array = _.reject(this.grantService.processAward.marketPriceZeros, item => this.filterMarketPriceDates(item, col.filters[0].term, col.filters[1].term));
                                                 if (array.length > 0) {
-                                                    marketPriceDates = that.getDatesFromArray(array);
+                                                    marketPriceDates = this.getDatesFromArray(array);
                                                 }
                                             }
                                         } else {
-                                            marketPriceDates = that.getDatesFromArray(that.grantService.processAward.marketPriceZeros);
+                                            marketPriceDates = this.getDatesFromArray(this.grantService.processAward.marketPriceZeros);
                                         }
                                     } else {
-                                        marketPriceDates = that.getDatesFromArray(that.grantService.processAward.marketPriceZeros);
+                                        marketPriceDates = this.getDatesFromArray(this.grantService.processAward.marketPriceZeros);
                                     }
 
-                                    if (that.grantService.processAward.isWithoutMarketPrice && marketPriceDates.length === 0) {
-                                        marketPriceDates = that.getDatesFromArray(that.grantService.processAward.marketPriceZeros);
+                                    if (this.grantService.processAward.isWithoutMarketPrice && marketPriceDates.length === 0) {
+                                        marketPriceDates = this.getDatesFromArray(this.grantService.processAward.marketPriceZeros);
                                     }
                                 }
 
                                 // set the prices to the look up hash table for the purpose of fast lookup and the removal of duplicates
-                                marketPriceDates.forEach(function (date) {
+                                marketPriceDates.forEach(date => {
                                     if (date) {
                                         dateLookup[date.formatMMDDYYYY()] = true;
                                     }
                                 });
 
                                 // remove duplicates
-                                marketPriceDates.forEach(function (date) {
+                                marketPriceDates.forEach(date => {
                                     if (date && dateLookup[date.formatMMDDYYYY()]) {
-                                        that.marketPriceDates.push(date);
+                                        this.marketPriceDates.push(date);
                                     }
                                 });
 
                                 // remove checkbox
-                                that.grantService.processAward.awards.forEach(function (award) {
+                                this.grantService.processAward.awards.forEach(award => {
                                     award.isCheckboxRemoved = dateLookup[award.marketPriceDate];
                                 });
 
-                                that.gridOptions.data = that.grantService.processAward.awards;
+                                this.gridOptions.data = this.grantService.processAward.awards;
                             }
                         });
-                        getPromise.catch(function (error) {
-                            that.uiAlertsService.clearAlerts();
-                            that.uiAlertsService.createErrorAlert(error);
+                        getPromise.catch(error => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createErrorAlert(error);
                         });
-                        getPromise.finally(function () {
-                            that.grantService.isInitialized.intialized = true;
+                        getPromise.finally(() => {
+                            this.grantService.isInitialized.intialized = true;
                         });
                     } else if (['1', '2', '3'].indexOf(this.grantService.selectedEventType) > -1) {
-                        let that = this;
                         this.processEventsFilters.vestBeginDate = this.processEventsFilters.vestDateStart;
                         this.processEventsFilters.vestEndDate = this.processEventsFilters.vestDateEnd;
                         this.processEventsFilters.perfGrantNumber = this.processEventsFilters.grantNumber;
                         this.processEventsFilters.performanceEventType = this.grantService.selectedEventType;
-                        var processPerfAwardFilters = JSON.stringify(this.processEventsFilters);
-                        var getPromise = this.grantService.getRecordsForPerfPiuEvents(processPerfAwardFilters);
-                        getPromise.then(function (result) {
-                            var modifiedRecords = that.constructErrorMessages(result.awards);
-                            that.grantService.processAward = result;
-                            that.totalRecords = result.awards.length;
-                            that.noRecordsFound = result.awards.length === 0;
-                            that.showRecords = result.awards.length > 0;
-                            that.gridOptions.data = modifiedRecords;
+                        const processPerfAwardFilters = JSON.stringify(this.processEventsFilters);
+                        const getPromise = this.grantService.getRecordsForPerfPiuEvents(processPerfAwardFilters);
+                        getPromise.then(result => {
+                            this.marketPriceDates = [];
+                            this.gridOptions.data = [];
+                            const modifiedRecords = this.constructErrorMessages(result.awards);
+                            this.grantService.processPerformanceAward = result;
+                            this.totalRecords = result.awards.length;
+                            this.noRecordsFound = result.awards.length === 0;
+                            this.showRecords = result.awards.length > 0;
+
+                            this.gridOptions.data = modifiedRecords;
             
-                            if (that.grantService.processAward.awardsOutsideRangeFlag) {
-                                that.awardsOutsideRange = result.awardsOutsideRange;
+                            if (this.grantService.processAward.awardsOutsideRangeFlag) {
+                                this.awardsOutsideRange = result.awardsOutsideRange;
                             }
             
-                            that.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.clearAlerts();
                         });
-                        getPromise.catch(function (error) {
-                            that.uiAlertsService.clearAlerts();
-                            that.uiAlertsService.createErrorAlert(error);
+                        getPromise.catch(error => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createErrorAlert(error);
                         });
-                        getPromise.finally(function () {
-                            that.grantService.isInitialized.intialized = true;
+                        getPromise.finally(() => {
+                            this.grantService.isInitialized.intialized = true;
                         });
                     }
                 }

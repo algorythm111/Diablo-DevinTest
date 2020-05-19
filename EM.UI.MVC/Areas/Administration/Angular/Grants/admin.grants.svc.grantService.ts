@@ -1145,8 +1145,14 @@
                 return getPromise;
             }
 
-            vm.processPerfPiuEvents = function (processInterimSelectedAward) {
-                var savePromise = grantGateway.processPerfPiuEvents(processInterimSelectedAward);
+            vm.processPerfPiuEvents = function (processInterimSelectedAward,
+                performanceEventType,
+                performanceAwardType,
+                performanceFactor) {
+                var savePromise = grantGateway.processPerfPiuEvents(processInterimSelectedAward,
+                    performanceEventType,
+                    performanceAwardType,
+                    performanceFactor);
                 return savePromise;
             }
 
