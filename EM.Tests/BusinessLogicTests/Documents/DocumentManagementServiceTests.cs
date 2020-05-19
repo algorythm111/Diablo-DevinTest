@@ -47,7 +47,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     new EquityHolder()
                     {
                         Authentication = RecipientAuth.None,
-                        EquityHolderId = 5437046,
+                        EquityHolderId = 5470498,
                         Ordinal = 2,
                         Role = RecipientRole.CarbonCopy
                     }

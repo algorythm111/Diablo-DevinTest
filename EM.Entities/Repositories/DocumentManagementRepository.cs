@@ -156,7 +156,7 @@ namespace EM.Entities.Repositories
             if (package == null) throw new ArgumentNullException(nameof(package));
 
             package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
-            var entity = new DocumentPackageDistribution()
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageDistribution()
             {
                 COMPANYID = package.CompanyId,
                 DESCRIPTION = package.Description,
@@ -164,7 +164,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 NAME = package.Name,
-            };
+            });
 
             if (package.Documents != null && package.Documents.Any())
             {
@@ -174,20 +174,12 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal AddNewPackage(ExerciseAcceptance package, decimal userId)
+        public decimal AddNewPackage(ExerciseAcceptance package, decimal? exercisePackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            var lookUpCategoryId = _lookUpCategoryTranslator.translateLookUpCategory(LookupCategory.ExercisePackageCode);
-            var exercisePackageCodeId = context.BS__LOOKUP_VALUES
-                .Where(x => x.COMPANYID == package.CompanyId
-                    && x.LOOKUPCATEGORYID == lookUpCategoryId
-                    && x.VALUE != null
-                    && x.VALUE.ToUpper() == package.Name.ToUpper())
-                .FirstOrDefault()?.LOOKUPID;
-
             package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
-            var entity = new DocumentPackageExerciseAcceptance()
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageExerciseAcceptance()
             {
                 COMPANYID = package.CompanyId,
                 DESCRIPTION = package.Description,
@@ -196,7 +188,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 NAME = package.Name,
-            };
+            });
 
             if (package.Documents != null && package.Documents.Any())
             {
@@ -206,20 +198,12 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal AddNewPackage(GrantAcceptance package, decimal userId)
+        public decimal AddNewPackage(GrantAcceptance package, decimal? grantPackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
-            var lookUpCategoryId = _lookUpCategoryTranslator.translateLookUpCategory(LookupCategory.GrantPackageCode);
-            var grantPackageCodeId = context.BS__LOOKUP_VALUES
-                .Where(x => x.COMPANYID == package.CompanyId
-                    && x.LOOKUPCATEGORYID == lookUpCategoryId
-                    && x.VALUE != null
-                    && x.VALUE.ToUpper() == package.Name.ToUpper())
-                .FirstOrDefault()?.LOOKUPID;
-
             package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
-            var entity = new DocumentPackageGrantAcceptance()
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageGrantAcceptance()
             {
                 COMPANYID = package.CompanyId,
                 DESCRIPTION = package.Description,
@@ -228,7 +212,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 NAME = package.Name,
-            };
+            });
 
             if (package.Documents != null && package.Documents.Any())
             {
@@ -243,7 +227,7 @@ namespace EM.Entities.Repositories
             if (package == null) throw new ArgumentNullException(nameof(package));
 
             package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
-            var entity = new DocumentPackageSeedCapitalAcceptance()
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageSeedCapitalAcceptance()
             {
                 COMPANYID = package.CompanyId,
                 DESCRIPTION = package.Description,
@@ -251,7 +235,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 NAME = package.Name,
-            };
+            });
 
             if (package.Documents != null && package.Documents.Any())
             {
@@ -266,7 +250,7 @@ namespace EM.Entities.Repositories
             if (package == null) throw new ArgumentNullException(nameof(package));
 
             package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
-            var entity = new DocumentPackageSignature()
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageSignature()
             {
                 COMPANYID = package.CompanyId,
                 DESCRIPTION = package.Description,
@@ -274,7 +258,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 NAME = package.Name,
-            };
+            });
 
             if (package.Documents != null && package.Documents.Any())
             {
@@ -358,6 +342,30 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
         #endregion
+
+        public decimal? GetExercisePackageCodeId(decimal companyId, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            var lookUpCategoryId = _lookUpCategoryTranslator.translateLookUpCategory(LookupCategory.ExercisePackageCode);
+            return context.BS__LOOKUP_VALUES
+                .Where(x => x.COMPANYID == companyId
+                    && x.LOOKUPCATEGORYID == lookUpCategoryId
+                    && x.VALUE != null
+                    && x.VALUE.ToUpper() == value.ToUpper())
+                .FirstOrDefault()?.LOOKUPID;
+        }
+
+        public decimal? GetGrantPackageCodeId(decimal companyId, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            var lookUpCategoryId = _lookUpCategoryTranslator.translateLookUpCategory(LookupCategory.GrantPackageCode);
+            return context.BS__LOOKUP_VALUES
+                .Where(x => x.COMPANYID == companyId
+                    && x.LOOKUPCATEGORYID == lookUpCategoryId
+                    && x.VALUE != null
+                    && x.VALUE.ToUpper() == value.ToUpper())
+                .FirstOrDefault()?.LOOKUPID;
+        }
 
         public IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId)
         {

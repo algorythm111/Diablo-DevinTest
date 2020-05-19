@@ -7,6 +7,7 @@ using System.Linq;
 
 namespace EM.BusinessLogic.Common.Validation
 {
+    //Taken from GitHub FluentValidation issue #111: https://github.com/FluentValidation/FluentValidation/issues/111
     public class PolymorphicValidator<TBaseClass> : NoopPropertyValidator
     {
         Dictionary<Type, IValidator> derivedValidators = new Dictionary<Type, IValidator>();

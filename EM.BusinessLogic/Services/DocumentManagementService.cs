@@ -7,6 +7,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.Utilities.Extensions;
 using FluentValidation.Results;
 using System;
 using System.Collections.Generic;
@@ -102,9 +103,12 @@ namespace EM.BusinessLogic.Services
         public decimal AddNewRecipient(Dynamic recipient, decimal packageId, decimal userId)
         {
             var recipientId = _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
-            foreach(var link in recipient.Links)
+            if (recipient.Links != null)
             {
-                link.AddNew(this, recipient.Id.Value, userId);
+                foreach (var link in recipient.Links)
+                {
+                    link.AddNew(this, recipient.Id.Value, userId);
+                }
             }
             return recipientId;
         }
@@ -158,9 +162,12 @@ namespace EM.BusinessLogic.Services
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, userId);
-                    foreach (var recipient in package.Recipients)
+                    if (package.Recipients != null)
                     {
-                        recipient.AddNew(this, packageId, userId);
+                        foreach (var recipient in package.Recipients)
+                        {
+                            recipient.AddNew(this, packageId, userId);
+                        }
                     }
                     return packageId;
                 });
@@ -171,12 +178,16 @@ namespace EM.BusinessLogic.Services
         {
             return ValidateWrapper(package, userId, companyId, _exerciseAcceptanceCreateValidator.Validate, CreatePackage, () =>
             {
+                var exercisePackageCodeId = _documentManagementRepository.GetExercisePackageCodeId(companyId, package.Name);
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
-                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
-                    foreach (var recipient in package.Recipients)
+                    var packageId = _documentManagementRepository.AddNewPackage(package, exercisePackageCodeId, userId);
+                    if (package.Recipients != null)
                     {
-                        recipient.AddNew(this, packageId, userId);
+                        foreach (var recipient in package.Recipients)
+                        {
+                            recipient.AddNew(this, packageId, userId);
+                        }
                     }
                     return packageId;
                 });
@@ -187,12 +198,16 @@ namespace EM.BusinessLogic.Services
         {
             return ValidateWrapper(package, userId, companyId, _grantAcceptanceCreateValidator.Validate, CreatePackage, () =>
             {
+                var grantPackageCodeId = _documentManagementRepository.GetGrantPackageCodeId(companyId, package.Name);
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
-                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
-                    foreach(var recipient in package.Recipients)
+                    var packageId = _documentManagementRepository.AddNewPackage(package, grantPackageCodeId, userId);
+                    if (package.Recipients != null)
                     {
-                        recipient.AddNew(this, packageId, userId);
+                        foreach (var recipient in package.Recipients)
+                        {
+                            recipient.AddNew(this, packageId, userId);
+                        }
                     }
                     return packageId;
                 });
@@ -206,9 +221,12 @@ namespace EM.BusinessLogic.Services
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, userId);
-                    foreach (var recipient in package.Recipients)
+                    if (package.Recipients != null)
                     {
-                        recipient.AddNew(this, packageId, userId);
+                        foreach (var recipient in package.Recipients)
+                        {
+                            recipient.AddNew(this, packageId, userId);
+                        }
                     }
                     return packageId;
                 });
@@ -222,9 +240,12 @@ namespace EM.BusinessLogic.Services
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, userId);
-                    foreach (var recipient in package.Recipients)
+                    if (package.Recipients != null)
                     {
-                        recipient.AddNew(this, packageId, userId);
+                        foreach (var recipient in package.Recipients)
+                        {
+                            recipient.AddNew(this, packageId, userId);
+                        }
                     }
                     return packageId;
                 });
