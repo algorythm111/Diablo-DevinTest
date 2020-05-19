@@ -9,7 +9,6 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
     {
         public PackageBaseValidator()
         {
-            RuleFor(x => x.Id.Value).GreaterThan(0).When(x => x.Id.HasValue);
             RuleFor(x => x.Name).NotEmpty();
             RuleForEach(x => x.Documents).SetValidator(new DocumentValidator());
             RuleForEach(x => x.Recipients).SetValidator(new PolymorphicValidator<IRecipient>()

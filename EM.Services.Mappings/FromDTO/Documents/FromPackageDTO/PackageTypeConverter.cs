@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Enums;
 using EM.DTO.Documents;
 using EM.Utilities.Extensions;
 using System;
@@ -19,7 +19,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
             {
                 throw new InvalidOperationException($"Property \"{nameof(source.Type)}\" must not be null or whitespace.");
             }
-            var packageType = source.Type.GetValueFromDescription<PackageType>();
+            var packageType = source.Type.EnumParse<PackageType>();
             switch(packageType)
             {
                 case PackageType.Distribution:

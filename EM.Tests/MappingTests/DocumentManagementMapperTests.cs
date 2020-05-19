@@ -1,11 +1,11 @@
 ﻿using AutoMapper;
+using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Links;
-using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.DTO.Documents;
 using EM.Services.Mappings;
-using EM.Utilities.Extensions;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
@@ -27,7 +27,7 @@ namespace EM.Tests.MappingTests
             {
                 Description = "Package to test mapping",
                 Name = "Mapping Test Package",
-                Type = PackageType.GrantAcceptance.GetDescription(),
+                Type = nameof(PackageType.GrantAcceptance),
                 Documents = new List<DocumentDTO>()
                 {
                     new DocumentDTO()
@@ -44,36 +44,37 @@ namespace EM.Tests.MappingTests
                 {
                     new RecipientDTO()
                     {
-                        Authentication = RecipientAuth.Portal.GetDescription(),
-                        DynamicType = RecipientDynamicType.LinkedGrants.GetDescription(),
+                        Authentication = nameof(RecipientAuth.Portal),
+                        DynamicType = nameof(RecipientDynamicType.LinkedPlans),
                         Ordinal = 1,
-                        Role = RecipientRole.Signer.GetDescription(),
-                        Type = RecipientType.Dynamic.GetDescription(),
+                        Role = nameof(RecipientRole.Signer),
+                        Type = nameof(RecipientType.Dynamic),
                         Links = new List<LinkDTO>()
                         {
                             new LinkDTO()
                             {
                                 EntityId = 1234567,
-                                Type = RecipientLinkType.StockOption.GetDescription()
+                                Type = nameof(RecipientLinkType.StockOption)
                             }
                         }
                     },
                     new RecipientDTO()
                     {
-                        Authentication = RecipientAuth.SmsTwoFactor.GetDescription(),
+                        Authentication = nameof(RecipientAuth.SmsTwoFactor),
                         Email = "f.ox@certent.com",
                         EntityId = 8901234,
                         FirstName = "Flint",
                         LastName = "Fox",
                         Ordinal = 2,
                         Phone = "925-555-1212",
-                        Role = RecipientRole.Signer.GetDescription(),
-                        Type = RecipientType.CompanyContact.GetDescription(),
+                        Role = nameof(RecipientRole.Signer),
+                        Type = nameof(RecipientType.CompanyContact),
                     }
                 }
             };
             var package = Mapper.Map<IPackage>(dto);
             Assert.NotNull(package);
+            Assert.IsType<GrantAcceptance>(package);
             Assert.NotNull(package.Documents);
             Assert.NotEmpty(package.Documents);
             Assert.NotNull(package.Recipients);

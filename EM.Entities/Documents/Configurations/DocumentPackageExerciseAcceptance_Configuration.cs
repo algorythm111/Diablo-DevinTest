@@ -6,9 +6,7 @@ namespace EM.Entities.Documents.Configurations
     {
         public DocumentPackageExerciseAcceptance_Configuration()
         {
-            HasRequired(x => x.BS__LOOKUP_VALUE_ExercisePackageCode).WithMany().HasForeignKey(x => x.EXERCISEPACKAGECODEID);
-            Ignore(x => x.DESCRIPTION);
-            Ignore(x => x.NAME);
+            HasOptional(x => x.BS__LOOKUP_VALUE_ExercisePackageCode).WithMany().HasForeignKey(x => x.EXERCISEPACKAGECODEID);
             Property(x => x.EXERCISEPACKAGECODEID).HasPrecision(38, 0);
         }
     }

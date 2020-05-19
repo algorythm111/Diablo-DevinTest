@@ -19,7 +19,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
             {
                 throw new InvalidOperationException($"Property \"{nameof(source.Type)}\" must not be null or whitespace.");
             }
-            var linkType = source.Type.GetValueFromDescription<RecipientLinkType>();
+            var linkType = source.Type.EnumParse<RecipientLinkType>();
             switch (linkType)
             {
                 case RecipientLinkType.EquityHolder:

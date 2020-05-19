@@ -12,7 +12,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
         {
             Mapper.CreateMap<RecipientDTO, Dynamic>()
                 .IncludeBase<RecipientDTO, RecipientBase>()
-                .ForMember(dest => dest.DynamicType, src => src.ResolveUsing(x => x.DynamicType.GetValueFromDescription<RecipientDynamicType>()))
+                .ForMember(dest => dest.DynamicType, src => src.ResolveUsing(x => x.DynamicType.EnumParse<RecipientDynamicType>()))
                 .IgnoreAllNonExisting();
         }
     }

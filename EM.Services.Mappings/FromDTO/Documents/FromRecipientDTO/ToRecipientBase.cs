@@ -11,8 +11,8 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
         protected override void Configure()
         {
             Mapper.CreateMap<RecipientDTO, RecipientBase>()
-                .ForMember(dest => dest.Authentication, src => src.ResolveUsing(x => x.Authentication.GetValueFromDescription<RecipientAuth>()))
-                .ForMember(dest => dest.Role, src => src.ResolveUsing(x => x.Role.GetValueFromDescription<RecipientRole>()))
+                .ForMember(dest => dest.Authentication, src => src.ResolveUsing(x => x.Authentication.EnumParse<RecipientAuth>()))
+                .ForMember(dest => dest.Role, src => src.ResolveUsing(x => x.Role.EnumParse<RecipientRole>()))
                 .IgnoreAllNonExisting();
         }
     }

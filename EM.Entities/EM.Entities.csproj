@@ -301,12 +301,9 @@
     <Compile Include="DataAccess\NotificationQualifierDal.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientDynamic_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkExercise_Configuration.cs" />
-    <Compile Include="Documents\Configurations\DocumentPackageSignature_Configuration.cs" />
-    <Compile Include="Documents\Configurations\DocumentPackageSeedCapitalAcceptance_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageGrantAcceptance_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageExerciseAcceptance_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkEquityHolder_Configuration.cs" />
-    <Compile Include="Documents\Configurations\DocumentPackageDistribution_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientCompanyContact_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientDistributionGroup_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientEquityHolder_Configuration.cs" />

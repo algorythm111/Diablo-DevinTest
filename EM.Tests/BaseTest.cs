@@ -1,4 +1,6 @@
-﻿using EM.BusinessLogic.DomainServices;
+﻿using EM.BusinessLogic.Documents.DocPackages.Validation;
+using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
@@ -112,9 +114,17 @@ namespace EM.Tests
         public TaxEnumTranslator TaxEnumTranslator => _container.GetInstance<TaxEnumTranslator>();
         public TransactionEnumTranslator TransactionEnumTranslator => _container.GetInstance<TransactionEnumTranslator>();
         public WorkflowEnumTranslator WorkflowEnumTranslator => _container.GetInstance<WorkflowEnumTranslator>();
+        public LookUpCategoryTranslator LookUpCategoryTranslator => _container.GetInstance<LookUpCategoryTranslator>();
         public ICompanyContactRepository CompanyContactRepository => _container.GetInstance<ICompanyContactRepository>();
         public IDocumentManagementService DocumentManagementService => _container.GetInstance<IDocumentManagementService>();
         public IDocumentManagementRepository DocumentManagementRepository => _container.GetInstance<IDocumentManagementRepository>();
+        public IDistributionCreateValidator DistributionCreateValidator => _container.GetInstance<IDistributionCreateValidator>();
+        public IExerciseAcceptanceCreateValidator ExerciseAcceptanceCreateValidator => _container.GetInstance<IExerciseAcceptanceCreateValidator>();
+        public IGrantAcceptanceCreateValidator GrantAcceptanceCreateValidator => _container.GetInstance<IGrantAcceptanceCreateValidator>();
+        public IGrantAcceptanceUpdateValidator GrantAcceptanceUpdateValidator => _container.GetInstance<IGrantAcceptanceUpdateValidator>();
+        public IPackageDeleteValidator PackageDeleteValidator => _container.GetInstance<IPackageDeleteValidator>();
+        public ISeedCapitalAcceptanceCreateValidator SeedCapitalAcceptanceCreateValidator => _container.GetInstance<ISeedCapitalAcceptanceCreateValidator>();
+        public ISignatureCreateValidator SignatureCreateValidator => _container.GetInstance<ISignatureCreateValidator>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -222,6 +232,7 @@ namespace EM.Tests
             container.Register<TransactionEnumTranslator, TransactionEnumTranslator>(Lifestyle.Scoped);
             container.Register<WorkflowEnumTranslator, WorkflowEnumTranslator>(Lifestyle.Scoped);
             container.Register<BlackoutPeriodElectionTranslator, BlackoutPeriodElectionTranslator>(Lifestyle.Scoped);
+            container.Register<LookUpCategoryTranslator, LookUpCategoryTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
@@ -233,6 +244,13 @@ namespace EM.Tests
             container.Register<ICompanyContactRepository, CompanyContactRepository>();
             container.Register<IDocumentManagementService, DocumentManagementService>(Lifestyle.Scoped);
             container.Register<IDocumentManagementRepository, DocumentManagementRepository>(Lifestyle.Scoped);
+            container.Register<IDistributionCreateValidator, DistributionCreateValidator>(Lifestyle.Scoped);
+            container.Register<IExerciseAcceptanceCreateValidator, ExerciseAcceptanceCreateValidator>(Lifestyle.Scoped);
+            container.Register<IGrantAcceptanceCreateValidator, GrantAcceptanceCreateValidator>(Lifestyle.Scoped);
+            container.Register<IGrantAcceptanceUpdateValidator, GrantAcceptanceUpdateValidator>(Lifestyle.Scoped);
+            container.Register<IPackageDeleteValidator, PackageDeleteValidator>(Lifestyle.Scoped);
+            container.Register<ISeedCapitalAcceptanceCreateValidator, SeedCapitalAcceptanceCreateValidator>(Lifestyle.Scoped);
+            container.Register<ISignatureCreateValidator, SignatureCreateValidator>(Lifestyle.Scoped);
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

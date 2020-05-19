@@ -12,8 +12,10 @@ namespace EM.Entities.Documents.Configurations
             HasRequired(x => x.BS__EMS_COMPANY).WithMany().HasForeignKey(x => x.COMPANYID);
             Ignore(x => x.DocumentPackageType);
             Property(x => x.COMPANYID).HasPrecision(38, 0);
+            Property(x => x.DESCRIPTION).IsUnicode(false).HasMaxLength(256);
             Property(x => x.DOCUMENTPACKAGEID).HasPrecision(38, 0);
             Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
+            Property(x => x.NAME).IsRequired().IsUnicode(false).HasMaxLength(100);
 
             Map<DocumentPackageDistribution>(x =>
             {

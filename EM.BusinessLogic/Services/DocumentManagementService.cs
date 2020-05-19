@@ -1,16 +1,16 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Documents.DocPackages.Validation;
+using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
+using EM.BusinessLogic.Documents.Links;
+using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using FluentValidation.Results;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Web;
 
 namespace EM.BusinessLogic.Services
@@ -18,13 +18,105 @@ namespace EM.BusinessLogic.Services
     public class DocumentManagementService : IDocumentManagementService
     {
         private readonly IDocumentManagementRepository _documentManagementRepository;
+        private readonly IDistributionCreateValidator _distributionCreateValidator;
+        private readonly IExerciseAcceptanceCreateValidator _exerciseAcceptanceCreateValidator;
+        private readonly IGrantAcceptanceCreateValidator _grantAcceptanceCreateValidator;
+        private readonly IGrantAcceptanceUpdateValidator _grantAcceptanceUpdateValidator;
+        private readonly IPackageDeleteValidator _packageDeleteValidator;
+        private readonly ISeedCapitalAcceptanceCreateValidator _seedCapitalAcceptanceCreateValidator;
+        private readonly ISignatureCreateValidator _signatureCreateValidator;
 
-        public DocumentManagementService(IDocumentManagementRepository documentManagementRepository)
+        public DocumentManagementService(
+            IDocumentManagementRepository documentManagementRepository,
+            IDistributionCreateValidator distributionCreateValidator,
+            IExerciseAcceptanceCreateValidator exerciseAcceptanceCreateValidator,
+            IGrantAcceptanceCreateValidator grantAcceptanceCreateValidator,
+            IGrantAcceptanceUpdateValidator grantAcceptanceUpdateValidator,
+            IPackageDeleteValidator packageDeleteValidator,
+            ISeedCapitalAcceptanceCreateValidator seedCapitalAcceptanceCreateValidator,
+            ISignatureCreateValidator signatureCreateValidator)
         {
             _documentManagementRepository = documentManagementRepository;
+            _distributionCreateValidator = distributionCreateValidator;
+            _exerciseAcceptanceCreateValidator = exerciseAcceptanceCreateValidator;
+            _grantAcceptanceCreateValidator = grantAcceptanceCreateValidator;
+            _grantAcceptanceUpdateValidator = grantAcceptanceUpdateValidator;
+            _packageDeleteValidator = packageDeleteValidator;
+            _seedCapitalAcceptanceCreateValidator = seedCapitalAcceptanceCreateValidator;
+            _signatureCreateValidator = signatureCreateValidator;
         }
 
-        public void AttachFiles(IList<Document> documents, HttpFileCollection files)
+        #region link
+        public decimal AddNewLink(Documents.Links.EquityHolder link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
+        public decimal AddNewLink(Exercise link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
+        public decimal AddNewLink(Plan link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
+        public decimal AddNewLink(RsAward link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
+        public decimal AddNewLink(Security link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
+        public decimal AddNewLink(SecurityIssue link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
+        public decimal AddNewLink(SeedCapitalIssue link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
+        public decimal AddNewLink(StockOption link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+        #endregion
+
+        #region recipient
+        public decimal AddNewRecipient(CompanyContact recipient, decimal packageId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
+        }
+
+        public decimal AddNewRecipient(DistributionGroup recipient, decimal packageId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
+        }
+
+        public decimal AddNewRecipient(Dynamic recipient, decimal packageId, decimal userId)
+        {
+            var recipientId = _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
+            foreach(var link in recipient.Links)
+            {
+                link.AddNew(this, recipient.Id.Value, userId);
+            }
+            return recipientId;
+        }
+
+        public decimal AddNewRecipient(Documents.Recipients.EquityHolder recipient, decimal packageId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
+        }
+        #endregion
+
+        #region package
+        public void AttachPackageFiles(IList<Document> documents, HttpFileCollection files)
         {
             if (files?.AllKeys != null)
             {
@@ -41,6 +133,7 @@ namespace EM.BusinessLogic.Services
                     {
                         documents.Add(new Document()
                         {
+                            ContentLength = file.ContentLength,
                             ContentType = file.ContentType,
                             Data = buffer,
                             FileName = file.FileName,
@@ -58,38 +151,132 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        public ISaveResult Save(GrantAcceptance package, int userId, int companyId)
+        public ISaveResult CreatePackage(Distribution package, decimal userId, decimal companyId)
+        {
+            return ValidateWrapper(package, userId, companyId, _distributionCreateValidator.Validate, CreatePackage, () =>
+            {
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
+                    foreach (var recipient in package.Recipients)
+                    {
+                        recipient.AddNew(this, packageId, userId);
+                    }
+                    return packageId;
+                });
+            });
+        }
+
+        public ISaveResult CreatePackage(ExerciseAcceptance package, decimal userId, decimal companyId)
+        {
+            return ValidateWrapper(package, userId, companyId, _exerciseAcceptanceCreateValidator.Validate, CreatePackage, () =>
+            {
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
+                    foreach (var recipient in package.Recipients)
+                    {
+                        recipient.AddNew(this, packageId, userId);
+                    }
+                    return packageId;
+                });
+            });
+        }
+
+        public ISaveResult CreatePackage(GrantAcceptance package, decimal userId, decimal companyId)
+        {
+            return ValidateWrapper(package, userId, companyId, _grantAcceptanceCreateValidator.Validate, CreatePackage, () =>
+            {
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
+                    foreach(var recipient in package.Recipients)
+                    {
+                        recipient.AddNew(this, packageId, userId);
+                    }
+                    return packageId;
+                });
+            }); 
+        }
+
+        public ISaveResult CreatePackage(SeedCapitalAcceptance package, decimal userId, decimal companyId)
+        {
+            return ValidateWrapper(package, userId, companyId, _seedCapitalAcceptanceCreateValidator.Validate, CreatePackage, () =>
+            {
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
+                    foreach (var recipient in package.Recipients)
+                    {
+                        recipient.AddNew(this, packageId, userId);
+                    }
+                    return packageId;
+                });
+            });
+        }
+
+        public ISaveResult CreatePackage(Signature package, decimal userId, decimal companyId)
+        {
+            return ValidateWrapper(package, userId, companyId, _signatureCreateValidator.Validate, CreatePackage, () =>
+            {
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
+                    foreach (var recipient in package.Recipients)
+                    {
+                        recipient.AddNew(this, packageId, userId);
+                    }
+                    return packageId;
+                });
+            });
+        }
+
+        public ISaveResult DeletePackage(decimal id, decimal companyId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public ISaveResult UpdatePackage(Distribution package, decimal userId, decimal companyId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public ISaveResult UpdatePackage(ExerciseAcceptance package, decimal userId, decimal companyId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public ISaveResult UpdatePackage(GrantAcceptance package, decimal userId, decimal companyId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public ISaveResult UpdatePackage(SeedCapitalAcceptance package, decimal userId, decimal companyId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public ISaveResult UpdatePackage(Signature package, decimal userId, decimal companyId)
+        {
+            throw new NotImplementedException();
+        }
+        #endregion
+
+        #region private
+        private ISaveResult ValidateWrapper<T>(T package, decimal userId, decimal companyId,
+            Func<T, ValidationResult> validate,
+            Func<T, decimal, decimal, ISaveResult> createPackage,
+            Func<ISaveResult> func) where T : PackageBase
         {
             if (package.IsValid)
             {
-                if (!package.Id.HasValue)
-                {
-                    var saveResult = CreatePackage(package, companyId, userId);
-                    return saveResult;
-                }
-                var updateResult = UpdatePackage(package, companyId, userId);
-                return updateResult;
+                return func();
             }
-
-            var result = new GrantAcceptanceValidator().Validate(package);
+            package.CompanyId = companyId;
+            var result = validate(package);
             package.IsValid = result.IsValid;
-            if (result.IsValid)
-            {
-                var saveResult = Save(package, userId, companyId);
-                return saveResult;
-            }
-            var errFac = new ResultErrorFactory();
-            return errFac.GetErrorResult(result);
+            return result.IsValid ? createPackage(package, userId, companyId) : new ResultErrorFactory().GetErrorResult(result);
         }
-
-        private ISaveResult CreatePackage(GrantAcceptance package, int userId, int companyId)
-        {
-            throw new NotImplementedException();
-        }
-
-        private ISaveResult UpdatePackage(GrantAcceptance package, int userId, int companyId)
-        {
-            throw new NotImplementedException();
-        }
+        #endregion
     }
 }

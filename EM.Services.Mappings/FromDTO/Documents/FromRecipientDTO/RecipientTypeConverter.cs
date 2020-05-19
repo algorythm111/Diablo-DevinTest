@@ -19,7 +19,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
             {
                 throw new InvalidOperationException($"Property \"{nameof(source.Type)}\" must not be null or whitespace.");
             }
-            var recipientType = source.Type.GetValueFromDescription<RecipientType>();
+            var recipientType = source.Type.EnumParse<RecipientType>();
             switch (recipientType)
             {
                 case RecipientType.CompanyContact:

@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Interfaces.Services;
 
 namespace EM.BusinessLogic.Documents.Recipients
 {
@@ -12,5 +13,7 @@ namespace EM.BusinessLogic.Documents.Recipients
         ushort Ordinal { get; set; }
         string Phone { get; set; }
         RecipientRole Role { get; set; }
+
+        decimal AddNew(IDocumentManagementService documentManagementService, decimal packageId, decimal userId);
     }
 }

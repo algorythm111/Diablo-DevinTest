@@ -6,9 +6,10 @@ namespace EM.BusinessLogic.Documents.DocPackages
 {
     public class Distribution : PackageBase
     {
-        public override ISaveResult Save(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)
+        public override ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)
         {
-            throw new System.NotImplementedException();
+            documentManagementService.AttachPackageFiles(Documents, files);
+            return documentManagementService.CreatePackage(this, userId, companyId);
         }
     }
 }

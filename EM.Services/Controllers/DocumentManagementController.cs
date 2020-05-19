@@ -37,16 +37,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage CreatePackage(PackageDTO model)
         {
             var package = Mapper.Map<IPackage>(model);
-            package.Save(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
-            if (HttpContext.Current?.Request?.Files?.AllKeys != null)
-            {
-                HttpPostedFile file;
-                foreach (var key in HttpContext.Current.Request.Files.AllKeys)
-                {
-                    file = HttpContext.Current.Request.Files[key];
-                }
-            }
-            var result = new SaveResult();
+            var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
             return Request.CreateResponse(result);
         }
     }

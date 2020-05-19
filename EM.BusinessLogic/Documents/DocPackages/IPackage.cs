@@ -10,10 +10,11 @@ namespace EM.BusinessLogic.Documents.DocPackages
     {
         string Description { get; set; }
         IList<Document> Documents { get; set; }
+        decimal CompanyId { get; set; }
         decimal? Id { get; set; }
         string Name { get; set; }
         IList<IRecipient> Recipients { get; set; }
 
-        ISaveResult Save(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null);
+        ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null);
     }
 }

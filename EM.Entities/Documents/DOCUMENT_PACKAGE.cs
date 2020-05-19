@@ -10,6 +10,8 @@ namespace EM.Entities.Documents
         public decimal DOCUMENTPACKAGEID { get; set; }
         public decimal COMPANYID { get; set; }
         public abstract DocumentPackageType DocumentPackageType { get; }
+        public string NAME { get; set; }
+        public string DESCRIPTION { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
 
