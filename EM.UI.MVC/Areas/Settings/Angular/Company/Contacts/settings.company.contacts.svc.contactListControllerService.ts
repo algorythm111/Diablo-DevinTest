@@ -32,7 +32,7 @@ namespace settings.company.contacts {
                         { field: "email", displayName: "EMAIL", visible: true },
                         { field: "phone", displayName: "MOBILE PHONE", visible: true },
                         { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } },
-                        { field: "authType.description", displayName: "DEFAULT AUTHENTICATION", visible: true, filter: { type: "select" } }],
+                        { field: "authTypeDetails.description", displayName: "DEFAULT AUTHENTICATION", visible: true, filter: { type: "select" } }],
                     selectedContacts: [],
                     serverFilters: null,
                     distributionGroupsPromise: this.contactService.getDistributionGroups(),
@@ -55,11 +55,12 @@ namespace settings.company.contacts {
                                 value: ["Yes", "No"]
                             },
                             {
-                                id: "authType",
-                                value: _.values(this.enumDetailLookup.AuthenticationLookup)
+                                id: "authTypeDetails.description",
+                                value: _.values(this.enumDetailLookup.AuthenticationLookup).map(a => a.description)
                             }
                         ];
                     });
+
                 return vm;
             }
 
@@ -76,7 +77,7 @@ namespace settings.company.contacts {
                         phone: filters["phone"],
                         distributionGroups: filters["distributionGroupsDisplay"],
                         active: filters["activeVm"],
-                        authType: filters["authType"]
+                        authType: filters["authTypeDetails.description"]?.map(v => _.values(this.enumDetailLookup.AuthenticationLookup).find(a => a.description == v)?.enum)
                     }
 
                 if (sort !== undefined && sort !== null) {
@@ -88,6 +89,8 @@ namespace settings.company.contacts {
                         sort.sortColumn = "lastModifiedDate";
                     } else if (sort.sortColumn == "activeVm") {
                         sort.sortColumn = "active";
+                    } else if (sort.sortColumn == "authTypeDetails.description") {
+                        sort.sortColumn = "authType";
                     }
                 }
 
@@ -133,7 +136,8 @@ namespace settings.company.contacts {
                     jobTitle: jobTitles.find(jt => jt.id == contact.jobTitleId),
                     distributionGroupsDisplay: null,
                     displayName: contact.lastName + ", " + contact.firstName,
-                    authType: contact.authType
+                    authType: contact.authType,
+                    authTypeDetails: this.enumDetailLookup.AuthenticationLookup[contact.authType]
                 }
                 vm.distributionGroupsDisplay = vm.distributionGroups.map(dg => dg.value).join(", ");
 

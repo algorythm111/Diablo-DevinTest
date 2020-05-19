@@ -13,7 +13,8 @@
         firstName: string;
         lastName: string;
         lastModifiedDate: string;
-        authType: string
+        authType: string;
+        authTypeDetails: admin.documentManagement.recipients.IEnumDetail;
     }
 
     export interface ISaveResultOfT<T> {
