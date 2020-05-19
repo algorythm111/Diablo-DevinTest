@@ -171,7 +171,8 @@
                     id: contact.id,
                     jobTitleId: contact.title?.id,
                     lastModifiedDate: null,
-                    authType: contact.authType
+                    authType: contact.authType,
+                    authTypeDetails: this.enumDetailLookup.AuthenticationLookup[contact.authType]
                 };
             }
         }
