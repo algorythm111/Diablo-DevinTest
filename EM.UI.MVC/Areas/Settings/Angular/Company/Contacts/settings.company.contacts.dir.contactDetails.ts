@@ -91,7 +91,7 @@
                     filterParticipants: this.filterParticipants.bind(this),
                     save: null,
                     selectParticipant: this.selectParticipant.bind(this),
-                    openParticipant: this.openParticipant.bind(this)
+                    openParticipant: this.openParticipant.bind(this),
                 };
 
                 // Perform Data Fetches
