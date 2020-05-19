@@ -6,9 +6,8 @@
     }
 
     export interface IEnumDetailsProvider {
-        AuthenticationTypes: IEnumDetail[];
         AuthenticationLookup: {
-            [key: number]: IEnumDetail
+            [key: number]: IEnumDetail // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
         };
     }
 }

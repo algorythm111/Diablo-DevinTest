@@ -6,19 +6,18 @@
             enum: AuthenticationType.EmailTwoFactor,
             name: "EmailTwoFactor"
         };
-        lookup[AuthenticationType.EmailTwoFactor] = {
+        lookup[AuthenticationType.ParticipantPortal] = {
             description: "Participant Portal",
             enum: AuthenticationType.ParticipantPortal,
             name: "EmailTwoFactor"
         };
-        lookup[AuthenticationType.EmailTwoFactor] = {
+        lookup[AuthenticationType.SMSTwoFactor] = {
             description: "SMS Two-Factor",
             enum: AuthenticationType.SMSTwoFactor,
             name: "EmailTwoFactor"
         };
 
         let enumDetailLookup: IEnumDetailsProvider = {
-            AuthenticationTypes: lookup.map(l => l),
             AuthenticationLookup: lookup
         }
 

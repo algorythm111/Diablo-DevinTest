@@ -150,7 +150,7 @@
                         participant: eqh,
                         phone: contactDto.phone,
                         title: jobTitles.find(jt => jt.id === contactDto.jobTitleId),
-                        authType: this.enumDetailLookup.AuthenticationLookup[contactDto.authType]
+                        authType: Object.values(this.enumDetailLookup.AuthenticationLookup).find(al => al.name == contactDto.authType)
                     };
 
                     return contact;
@@ -171,7 +171,7 @@
                     id: contact.id,
                     jobTitleId: contact.title?.id,
                     lastModifiedDate: null,
-                    authType: contact.authType.enum
+                    authType: contact.authType.name
                 };
             }
         }

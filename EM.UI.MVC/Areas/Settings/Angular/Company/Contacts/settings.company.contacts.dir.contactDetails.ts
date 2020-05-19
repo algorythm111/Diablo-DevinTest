@@ -73,6 +73,9 @@
                 private $window: ng.IWindowService,
                 private enumDetailLookup: admin.documentManagement.contactinfo.IEnumDetailsProvider) {
 
+                console.dir((this.enumDetailLookup.AuthenticationLookup));
+                console.dir(Object.keys(this.enumDetailLookup.AuthenticationLookup));
+
                 this.vm = {
                     actionList: [],
                     allowParticipants: false,
@@ -85,7 +88,7 @@
                     participantFilterPromise: null,
                     participants: [],
                     titles: [],
-                    documentManagementAuthentication: this.enumDetailLookup.AuthenticationTypes
+                    documentManagementAuthentication: Object.values(this.enumDetailLookup.AuthenticationLookup)
                 };
                 this.actions = {
                     contactFormFn: null,
