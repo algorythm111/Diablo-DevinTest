@@ -14,7 +14,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         //[Trait("TestCategory", "IntegrationTest")]
         [Fact(Skip = "DevTest")]
         [Trait("TestCategory", "DevTest")]
-        public void CreatePlanTest()
+        public void CreateDocumentPackageTest()
         {
             var package = new GrantAcceptance()
             {
