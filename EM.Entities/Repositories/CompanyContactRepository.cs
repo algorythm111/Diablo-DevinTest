@@ -259,7 +259,7 @@ namespace EM.Entities.Repositories
         private IQueryable<CompanyContactQueryEntity> GetContactsQuery(int companyId, Dictionary<string, List<string>> filters)
         {
             IQueryable<CompanyContactQueryEntity> contactQuery = _oracleContext.COMPANY_CONTACT
-                .Where(cc => cc.EquityHolder == null && cc.CONTACTINFOID != null) // Safety as equityholderid gets nulled out when equity holder is deleted
+                .Where(cc => cc.EquityHolder == null && cc.CONTACTINFOID != null && cc.COMPANYID == companyId) // Safety as equityholderid gets nulled out when equity holder is deleted
                 .Select(cc => new CompanyContactQueryEntity()
                 {
                     Contact = cc,
