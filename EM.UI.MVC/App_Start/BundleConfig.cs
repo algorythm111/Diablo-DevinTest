@@ -5,7 +5,7 @@ namespace EM.UI.MVC
 {
     public class BundleConfig
     {
-       
+
         public static void RegisterBundles(BundleCollection bundles)
         {
             bundles.IgnoreList.Ignore("*.spec.js");
@@ -26,7 +26,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/jquery/dist/jquery.js")
                 .Include("~/Content/node_modules/angular/angular.js")
                 );
-            
+
             bundles.Add(new ScriptBundle("~/bundles/angularLibraries")
                 .Include("~/Content/node_modules/angular-resource/angular-resource.js")
                 .Include("~/Content/bower_components/jquery-ui/jquery-ui.js")
@@ -78,6 +78,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/checklist-model/checklist-model.js")
                 .Include("~/Scripts/d3-mitch-tree.min.js")
                 .Include("~/Content/node_modules/bluebird/js/browser/bluebird.js")
+                .Include("~/Content/node_modules/angular-input-masks/releases/angular-input-masks-standalone.min.js")
             );
 
             bundles.Add(new ScriptBundle("~/bundles/app")
@@ -129,7 +130,7 @@ namespace EM.UI.MVC
             bundles.Add(new ScriptBundle("~/bundles/js/navearch/")
                 .Include("~/Scripts/jquery-ui-1.11.4.min.js")
                 .Include("~/Scripts/navsearch.js"));
-            
+
             bundles.Add(new StyleBundle("~/Content/css").Include(
                       "~/Content/bootstrap.css",
                       "~/Content/site.css",
@@ -162,10 +163,10 @@ namespace EM.UI.MVC
                 );
 
             bundles.Add(new ScriptBundle("~/bundles/angularMenu")
-                .Include(           "~/Areas/AdminHeader/Angular/AdminHeader.module.js")
-                .IncludeDirectory(  "~/Areas/AdminHeader/Angular", "*.js"));
+                .Include("~/Areas/AdminHeader/Angular/AdminHeader.module.js")
+                .IncludeDirectory("~/Areas/AdminHeader/Angular", "*.js"));
 
-            
+
             BundleTable.EnableOptimizations = true;
 #if DEBUG
             // force minification even in debug mode

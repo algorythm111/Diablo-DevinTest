@@ -13,6 +13,7 @@
         firstName: string;
         lastName: string;
         lastModifiedDate: string;
+        authType: string
     }
 
     export interface ISaveResultOfT<T> {

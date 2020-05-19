@@ -13,6 +13,13 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.CompanyContacts
 {
+    public enum DocumentManagementAuthType
+    {
+        ParticipantPortal = 0,
+        SMSTwoFactor = 1,
+        EmailTwoFactor = 2
+    }
+
     public abstract class CompanyContact : ICompanyContact
     {
         public int Id { get; set; }
@@ -20,6 +27,8 @@ namespace EM.BusinessLogic.CompanyContacts
         public List<int> DistributionGroupIds { get; set; }
         public bool IsActive { get; set; }
         public DateTime LastModifiedDate { get; set; }
+        public DocumentManagementAuthType AuthType { get; set; }
+
         public abstract ISaveResultOfT<CompanyContactDTO> Create(ICompanyContactService companyContactService);
         public abstract CompanyContactDTO ToDto(ICompanyContactService companyContactService, LookupCategoryDomain companyTitles);
         public abstract CompanyContactDTO ToDto(ICompanyContactService companyContactService);
