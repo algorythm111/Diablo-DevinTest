@@ -1516,24 +1516,29 @@ namespace EM.Entities.Repositories
 
         private List<ActivationNoticeType> GetActivationNoticeTypes(int companyId)
         {
-            var query = context.NOTIFICATION_TYPES.AsNoTracking()
+            var result = new List<ActivationNoticeType>();
+
+            var notificationTypesQuery = context.NOTIFICATION_TYPES.AsNoTracking()
                 .Include(nt => nt.NOTIFICATION_GROUP)
                 .Where(nt => nt.SYSTEMTYPE == "N" && nt.NOTIFICATION_GROUP != null)
                 .ToList();
 
             // which group does this type belong to - is this feature enabled for company or not
-            var result = from type in query
-                         let featureId = type.NOTIFICATION_GROUP.FEATUREID?.ToInt() ?? 0
-                         let isFeatureEnabled = _featureRepository.IsFeatureEnabled(featureId, companyId).Enabled
-                         where featureId > 0 && isFeatureEnabled
-                         select new ActivationNoticeType
-                                {
-                                    typecode = type.TYPECODE,
-                                    typeid = type.TYPEID.ToInt(),
-                                    typename = type.NAME
-                                };
+            foreach (var notificationType in notificationTypesQuery) {
+                var featureId = notificationType.NOTIFICATION_GROUP.FEATUREID?.ToInt() ?? 0;
+                var isFeatureEnabled = _featureRepository.IsFeatureEnabled(featureId, companyId).Enabled;
+                if (!isFeatureEnabled) {
+                    continue;
+                }
+                result.Add(new ActivationNoticeType
+                           {
+                               typecode = notificationType.TYPECODE,
+                               typeid = notificationType.TYPEID.ToInt(),
+                               typename = notificationType.NAME
+                           });
+            }
 
-            return result.ToList();
+            return result;
         }
 
         private List<ActivationNoticeTypeTemplate> GetActivationNoticeTypeTemplates(int companyId)
