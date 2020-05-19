@@ -293,20 +293,23 @@
                     if (!angular.isUndefined(result)) {
                         if (result.source === "P") {
                             angular.forEach(result.participantSigners, (value, key) => {
-                                this.$scope.newSigner = {
-                                    name: value.firstName + " " + value.lastName,
-                                    signerTypeId: "1",
-                                    signingOrder: null,
-                                    isPlaceHolderSigner: false,
-                                    authTypeId: "1",
-                                    //TODO(DocMgmt): remove phone hardcoding. Make api call to get phone number
-                                    phone: "4432332111",
-                                    email: value.emailAddress,
-                                    signerSourceType: result.source,
-                                    signerSourceId: value.id
-                                };
-                                this.$scope.assignNewSignerSigningOrder();
-                                this.$scope.package.signers.push(this.$scope.newSigner);
+                                let addressPromise = this.docMgmtSvc.getParticipantAddress(value.id, new Date(), 'residential');
+                                addressPromise.then((addressResult) => {
+                                        this.$scope.newSigner = {
+                                            name: value.firstName + " " + value.lastName,
+                                            signerTypeId: "1",
+                                            signingOrder: null,
+                                            isPlaceHolderSigner: false,
+                                            authTypeId: "1",
+                                            //TODO(DocMgmt): remove phone hardcoding. Make api call to get phone number
+                                            phone: addressResult.cellPhone,
+                                            email: value.emailAddress,
+                                            signerSourceType: result.source,
+                                            signerSourceId: value.id
+                                        };
+                                        this.$scope.assignNewSignerSigningOrder();
+                                        this.$scope.package.signers.push(this.$scope.newSigner);
+                                });
                             });
                         }
                         else if (result.source === "C") {

@@ -3905,7 +3905,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        private Address GetAddress(int equityHolderID, int companyId, DateTime asOfDate, AddressType addressType)
+        public Address GetAddress(int equityHolderID, int companyId, DateTime asOfDate, AddressType addressType)
         {
             string addressCode = "";
             if (addressType == AddressType.Residential) addressCode = "R";
@@ -3937,6 +3937,7 @@ namespace EM.Entities.Repositories
             address.CountryCode = entity.COUNTRYCODE;
             address.Phone = entity.OFFICEPHONE;
             address.Fax = entity.FAXPHONE;
+            address.CellPhone = entity.CELLPHONE;
             address.AddressType = addressType;
 
             return address;

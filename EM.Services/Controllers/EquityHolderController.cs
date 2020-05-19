@@ -521,7 +521,7 @@ namespace EM.Services.Controllers
                     awardDtos.Add(award);
                 }
             }
-                        
+
             var response = Request.CreateResponseMessage(awardDtos);
             return response;
 
@@ -1872,6 +1872,23 @@ namespace EM.Services.Controllers
             ISaveResult result = _equityHolderRepository.DeleteBusinessAddressHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
             if (result.Successful) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Gets the residential phone numbers for the given equityholder
+        /// </summary>
+        /// <returns>phone numbers DTO</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/address")]
+        [ResponseType(typeof(AddressDTO))]
+        public HttpResponseMessage GetEquityHolderAddress(int equityHolderId, DateTime asOfDate, AddressType addressType)
+        {
+            var address = _equityHolderRepository.GetAddress(equityHolderId, SessionVars.CompanyID, asOfDate, addressType);
+            var dto = Mapper.Map<AddressDTO>(address);
+            var response = Request.CreateResponse(dto);
+            return response;
         }
 
         /// <summary>
