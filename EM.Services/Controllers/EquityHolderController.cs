@@ -1875,9 +1875,9 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Gets the residential phone numbers for the given equityholder
+        /// Gets the address for the given equityholder
         /// </summary>
-        /// <returns>phone numbers DTO</returns>
+        /// <returns>AddressDTO</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
