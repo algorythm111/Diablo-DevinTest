@@ -232,6 +232,7 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetail.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackages.html" />
     <Content Include="Content\assets\certent\add-file.png" />
+    <Content Include="Content\assets\certent\circle-loop.png" />
     <Content Include="Scripts\Angular\modules\util\util.phoneNumberFormatter.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.svc.enrollmentsGateway.js" />
     <Content Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.ctrl.list.js" />

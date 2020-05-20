@@ -45,7 +45,7 @@
                                     <span class="pull-right">
                                         <span ng-click="$event.stopPropagation();" ng-if="documentsSection.open">
                                             <label for="documentUpload" class="btn btn-default">
-                                                Add documents
+                                                Add document(s)
                                             </label>
                                             <input id="documentUpload" name="documentUpload" type="file" ng-file-model="package.documents" emit-message="docsUploaded" multiple />
                                         </span>
@@ -131,7 +131,7 @@
                                                         <div class="col-sm-8">
                                                             <div class="form form-group">
                                                                 {{signer.name}}
-                                                                <i class="fa fa-info-circle" title="Each contact in the distribution group will receive their own unique copy of the document to sign." ng-if="signer.isDistributionGroupSigner"></i>
+                                                                <i class="fa fa-info-circle" title="Each contact in the distribution group will receive their own unique copy of the document to sign." ng-if="signer.isDistributionGroupSigner"></i>                                                    
                                                             </div>
 
                                                             <div class="form form-group" ng-if="!signer.isPlaceHolderSigner">
@@ -152,6 +152,7 @@
                                                         </div>
                                                         <div class="col-sm-4">
                                                             <span class="glyphicon glyphicon-trash pull-right" name="signerDelete-{{::$index}}" id="signerDelete-{{::$index}}" ng-click="deleteSigner(signer)" ng-if="!signer.isPlaceHolderSigner"></span>
+                                                            <span class="icon icon-med icon-circle-loop pull-right" ng-if="signer.isPlaceHolderSigner"></span>
                                                         </div>
                                                     </div>
                                                     <div class="row">
@@ -217,8 +218,8 @@
                                 </uib-accordion-heading>
                                 <div class="card-body">
                                     <div ng-if="addLinkDesriptionMessage" class="row">
-                                        <div class="col-sm-1"><br/></div>
-                                        <div class="col-sm-11"><br/>{{addLinkDesriptionMessage}}</div>
+                                        <div class="col-sm-1"><span class="icon icon-med icon-circle-loop"></span></div>
+                                        <div class="col-sm-11"><br />{{addLinkDesriptionMessage}}</div>
                                     </div>
                                     <div ng-if="addLinkDesriptionMessage">
                                         <hr/>
