@@ -22,7 +22,6 @@ using EM.Services.Providers;
 using EM.Services.Security;
 using EM.Services.Services;
 using EM.Utilities.Extensions;
-using FluentValidation;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
 using Hangfire.Storage;
