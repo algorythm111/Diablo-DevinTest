@@ -13,15 +13,6 @@
             (docMgmtSvc, $uibModalInstance, contactListControllerService, createContactControllerService, contactService, $q, uiAlertsService, validationService, packageType) =>
                 new DocumentManagementAddSignersController(docMgmtSvc, $uibModalInstance, contactListControllerService, createContactControllerService, contactService, $q, uiAlertsService, validationService, packageType)]);
 
-        //TODO(DocMgmt): shared interface namespace
-        interface IAddSignerResult {
-            source: string,
-            participantSigners: any[],
-            contactSigners: settings.company.contacts.ICompanyContactVM[],
-            distributionGroup: settings.company.dtos.ILookupValueDto,
-            newContact: settings.company.contacts.IContact;
-        }
-
         class DocumentManagementAddSignersController implements ng.IController {
             listVm: settings.company.contacts.ICompanyContactListVM = null;
             vm: {

@@ -16,79 +16,41 @@
 
 
         interface IDocumentPackageDetailControllerScope extends ng.IScope {
-            acceptedTypes: string[],
-            acceptedTypesMessage: string,
-            mergeTypes: string[],
-            mergeTypesMessage: string,
-            showAcceptedTypesMessage: boolean,
-            showMergeTypesMessage: boolean,
-            clickAddDocLinksMessage: string,
-            documentLinkingCardTitle: string,
-            addLinkDesriptionMessage: string,
-            package: IPackage,
-            documentsSection: any,
-            signatureWorkflowSection: any,
-            documentLinkingSection: any,
-            packageTypes: any[],
-            signerTypes: any[],
-            authTypes: any[],
-            deleteDocument: (file: IDocument) => void,
-            deleteSigner: (singer: ISigner) => void,
-            documentsSortableOptions: any,
-            dropindex: number,
-            signersSortableOptions: any,
-            onPackageTypeChanged: (packageTypeSelectedOption: string, packageTypeSelectedOptionOld: string) => void,
-            evaluateSigningOrder: (setSigningOrder: boolean) => void,
-            assignNewSignerSigningOrder: () => void,
-            autoAssignSigningOrder: () => void,
-            orderSigners: () => void,
-            saveChanges: () => void,
-            cancelChanges: () => void,
-            newSigner: ISigner,
-            newPackageForm: ng.IFormController,
-            addSignerModal: () => void,
-            returnPristinePackage: (packageTypeSelectedOption: string) => IPackage,
-            returnPlaceHolderSigner: () => ISigner,
-            packageTypeSelectedOption: string,
-        }
-
-        interface IPackage {
-            packageName: string,
-            packageDescription: string,
-            packageTypeEnum: string,
-            documents: IDocument[],
-            signers: ISigner[],
-            setSigningOrder: boolean
-        }
-
-        interface IDocument {
-            name: string,
-            displayName: string,
-            fileData: any,
-            mergeType: boolean
-        }
-
-        interface ISigner {
-            name: string,
-            signerTypeId: string,
-            authTypeId: string,
-            email: string,
-            phone: string,
-            signingOrder: number,
-            isPlaceHolderSigner: boolean,
-            isDistributionGroupSigner: boolean,
-            signerSourceType: string,
-            signerSourceId: number
-        }
-
-        interface IAddSignerResult {
-            source: string,
-            participantSigners: any[],
-            contactSigners: settings.company.contacts.ICompanyContactVM[],
-            distributionGroup: settings.company.dtos.ILookupValueDto,
-            newContact: settings.company.contacts.IContact;
-        }
-
+        acceptedTypes: string[],
+        acceptedTypesMessage: string,
+        mergeTypes: string[],
+        mergeTypesMessage: string,
+        showAcceptedTypesMessage: boolean,
+        showMergeTypesMessage: boolean,
+        clickAddDocLinksMessage: string,
+        documentLinkingCardTitle: string,
+        addLinkDesriptionMessage: string,
+        package: IPackage,
+        documentsSection: any,
+        signatureWorkflowSection: any,
+        documentLinkingSection: any,
+        packageTypes: any[],
+        signerTypes: any[],
+        authTypes: any[],
+        deleteDocument: (file: IDocument) => void,
+        deleteSigner: (singer: ISigner) => void,
+        documentsSortableOptions: any,
+        dropindex: number,
+        signersSortableOptions: any,
+        onPackageTypeChanged: (packageTypeSelectedOption: string, packageTypeSelectedOptionOld: string) => void,
+        evaluateSigningOrder: (setSigningOrder: boolean) => void,
+        assignNewSignerSigningOrder: () => void,
+        autoAssignSigningOrder: () => void,
+        orderSigners: () => void,
+        saveChanges: () => void,
+        cancelChanges: () => void,
+        newSigner: ISigner,
+        newPackageForm: ng.IFormController,
+        addSignerModal: () => void,
+        returnPristinePackage: (packageTypeSelectedOption: string) => IPackage,
+        returnPlaceHolderSigner: () => ISigner,
+        packageTypeSelectedOption: string,
+    }
         class DocumentPackageDetailController implements ng.IController {
 
             constructor(private $scope: IDocumentPackageDetailControllerScope,
@@ -311,7 +273,6 @@
                                             isPlaceHolderSigner: false,
                                             isDistributionGroupSigner: false,
                                             authTypeId: "1",
-                                            //TODO(DocMgmt): remove phone hardcoding. Make api call to get phone number
                                             phone: addressResult.cellPhone,
                                             email: value.emailAddress,
                                             signerSourceType: result.source,
