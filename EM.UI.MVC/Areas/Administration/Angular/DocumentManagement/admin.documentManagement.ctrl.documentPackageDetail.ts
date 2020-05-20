@@ -9,78 +9,48 @@
             "validationService",
             "$filter",
             "$uibModal",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal) =>
-                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal)
+            "admin.documentmanagement.contactinfo.enumDetailLookup",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider) =>
+                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider)
         ]);
 
 
         interface IDocumentPackageDetailControllerScope extends ng.IScope {
-            acceptedTypes: string[],
-            acceptedTypesMessage: string,
-            mergeTypes: string[],
-            mergeTypesMessage: string,
-            showAcceptedTypesMessage: boolean,
-            showMergeTypesMessage: boolean,
-            clickAddDocLinksMessage: string,
-            documentLinkingCardTitle: string,
-            addLinkDesriptionMessage: string,
-            package: IPackage,
-            documentsSection: any,
-            signatureWorkflowSection: any,
-            documentLinkingSection: any,
-            packageTypes: any[],
-            signerTypes: any[],
-            authTypes: any[],
-            deleteDocument: (file: IDocument) => void,
-            deleteSigner: (singer: ISigner) => void,
-            documentsSortableOptions: any,
-            dropindex: number,
-            signersSortableOptions: any,
-            onPackageTypeChanged: (packageTypeSelectedOption: string, packageTypeSelectedOptionOld: string) => void,
-            evaluateSigningOrder: (setSigningOrder: boolean) => void,
-            assignNewSignerSigningOrder: () => void,
-            autoAssignSigningOrder: () => void,
-            orderSigners: () => void,
-            saveChanges: () => void,
-            cancelChanges: () => void,
-            newSigner: ISigner,
-            newPackageForm: ng.IFormController,
-            addSignerModal: () => void,
-            returnPristinePackage: (packageTypeSelectedOption: string) => IPackage,
-            returnPlaceHolderSigner: () => ISigner,
-            packageTypeSelectedOption : string,
-        }
-
-        interface IPackage {
-            packageName: string,
-            packageDescription: string,
-            packageTypeEnum: string,
-            documents: IDocument[],
-            signers: ISigner[],
-            setSigningOrder: boolean
-        }
-
-        interface IDocument {
-            name: string,
-            displayName: string,
-            fileData: any,
-            mergeType: boolean
-        }
-
-        interface ISigner {
-            name: string,
-            signerTypeId: string,
-            authTypeId: string,
-            email: string,
-            phone: string,
-            signingOrder: number,
-            isPlaceHolderSigner: boolean,
-            signerSourceType: string,
-            signerSourceId: number
-        }
-
-
-
+        acceptedTypes: string[],
+        acceptedTypesMessage: string,
+        mergeTypes: string[],
+        mergeTypesMessage: string,
+        showAcceptedTypesMessage: boolean,
+        showMergeTypesMessage: boolean,
+        documentLinkingCardTitle: string,
+        addLinkDesriptionMessage: string,
+        package: IPackage,
+        documentsSection: any,
+        signatureWorkflowSection: any,
+        documentLinkingSection: any,
+        packageTypes: any[],
+        deleteDocument: (file: IDocument) => void,
+        deleteSigner: (singer: ISigner) => void,
+        dockLinkDelete: (docLink: IDocumentLink) => void,
+        documentsSortableOptions: any,
+        dropindex: number,
+        signersSortableOptions: any,
+        onPackageTypeChanged: (packageTypeSelectedOption: string, packageTypeSelectedOptionOld: string) => void,
+        evaluateSigningOrder: (setSigningOrder: boolean) => void,
+        assignNewSignerSigningOrder: () => void,
+        autoAssignSigningOrder: () => void,
+        orderSigners: () => void,
+        saveChanges: () => void,
+        cancelChanges: () => void,
+        newSigner: ISigner,
+        newPackageForm: ng.IFormController,
+        addSignerModal: () => void,
+        returnPristinePackage: (packageTypeSelectedOption: string) => IPackage,
+        addDocLinks: () => void,
+        returnPlaceHolderSigner: () => ISigner,
+        packageTypeSelectedOption: string,
+        enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider
+    }
         class DocumentPackageDetailController implements ng.IController {
 
             constructor(private $scope: IDocumentPackageDetailControllerScope,
@@ -90,7 +60,8 @@
                 private uiAlertsService: any,
                 private validationService: any,
                 private $filter: any,
-                private $uibModal: any) {
+                private $uibModal: any,
+                private enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider) {
 
                 uiAlertsService.clearAlerts();
 
@@ -98,6 +69,7 @@
 
                 this.$scope.deleteDocument = this.deleteDocument.bind(this);
                 this.$scope.deleteSigner = this.deleteSigner.bind(this);
+                this.$scope.dockLinkDelete = this.dockLinkDelete.bind(this);
                 this.$scope.onPackageTypeChanged = this.onPackageTypeChanged.bind(this);
                 this.$scope.evaluateSigningOrder = this.evaluateSigningOrder.bind(this);
                 this.$scope.assignNewSignerSigningOrder = this.assignNewSignerSigningOrder.bind(this);
@@ -107,6 +79,7 @@
                 this.$scope.cancelChanges = this.cancelChanges.bind(this);
                 this.$scope.addSignerModal = this.addSignerModal.bind(this);
                 this.$scope.returnPristinePackage = this.returnPristinePackage.bind(this);
+                this.$scope.addDocLinks = this.addDocLinks.bind(this);
                 this.$scope.returnPlaceHolderSigner = this.returnPlaceHolderSigner.bind(this);
 
                 this.$scope.acceptedTypes = ["htm", "html", "doc", "docx", "pdf"];
@@ -115,7 +88,6 @@
                 this.$scope.mergeTypesMessage = "doc, docx, html, htm only are merge types.";
                 this.$scope.showAcceptedTypesMessage = false;
                 this.$scope.showMergeTypesMessage = false;
-                this.$scope.clickAddDocLinksMessage = "Click 'Add' to link a grant for acceptance.";
                 this.$scope.documentLinkingCardTitle = "GRANTS";
                 this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                 this.$scope.dropindex = 0;
@@ -135,19 +107,6 @@
                     { Id: "2", enum: "ExerciseAcceptancePackage", type: "Exercise Acceptance Package" },
                     { Id: "3", enum: "DocumentSignaturePacakge", type: "Document Signature Pacakge" },
                     { Id: "4", enum: "DocumentDistributionPackage", type: "Document Distribution Package" }
-                ];
-
-                //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
-                this.$scope.signerTypes = [
-                    { Id: "1", enum: "Signer", displayValue: "Signer" },
-                    { Id: "3", enum: "CarbonCopy", displayValue: "Carbon Copy" },
-                    { Id: "4", enum: "Approver", displayValue: "Approver" },
-                ];
-
-                //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
-                this.$scope.authTypes = [
-                    { Id: "1", enum: "NoAuthentication", displayValue: "No Authentication" },
-                    { Id: "2", enum: "TwoFactorAuthentication", displayValue: "SMS Two-Factor Authentication" }
                 ];
 
                 this.$scope.documentsSortableOptions = {
@@ -208,6 +167,8 @@
                 //ADD grant participant signer on constructor
                 this.$scope.newSigner = this.$scope.returnPlaceHolderSigner();
                 this.$scope.package.signers.unshift(this.$scope.newSigner);
+
+                this.$scope.enumDetailProvider = enumDetailProvider;
             }
 
             private deleteDocument(file) {
@@ -221,6 +182,13 @@
                 this.$confirm({ text: 'Deleting this signer cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.$scope.package.signers.indexOf(signer);
                     this.$scope.package.signers.splice(index, 1);
+                });
+            }
+
+            private dockLinkDelete(docLink) {
+                this.$confirm({ text: 'Deleting this document link cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
+                    var index = this.$scope.package.docLinks.indexOf(docLink);
+                    this.$scope.package.docLinks.splice(index, 1);
                 });
             }
 
@@ -256,7 +224,7 @@
                         this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
 
                         this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
-                        this.$scope.addLinkDesriptionMessage = "";
+                        this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
                     }
                     else if (packageTypeSelectedOption == "DocumentDistributionPackage") {
                         this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
@@ -275,44 +243,54 @@
             }
 
             private addSignerModal() {
+                let packageType = this.$scope.package.packageTypeEnum;
                 var modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.modal.addSigners.html',
                     controller: 'adminDocMgmtAddSignersController',
                     controllerAs: 'ctrl',
-                    size: 'bulk-edit'
+                    size: 'bulk-edit',
+                    resolve: {
+                        packageType: function () {
+                            return packageType;
+                        }
+                    }
                 });
 
-                modalInstance.result.then((result) => {
+                modalInstance.result.then((result: IAddSignerResult) => {
                     this.uiAlertsService.clearAlerts();
                     if (!angular.isUndefined(result)) {
                         if (result.source === "P") {
-                            angular.forEach(result.signers, (value, key) => {
-                                value.signingOrder = null;
-                                this.$scope.newSigner = {
-                                    name: value.firstName + " " + value.lastName,
-                                    signerTypeId: "1",
-                                    signingOrder: null,
-                                    isPlaceHolderSigner: false,
-                                    authTypeId: "1",
-                                    //TODO(DocMgmt): remove phone hardcoding. Make api call to get phone number
-                                    phone: "4432332111",
-                                    email: value.emailAddress,
-                                    signerSourceType: result.source,
-                                    signerSourceId: value.id
-                                };
-                                this.$scope.assignNewSignerSigningOrder();
-                                this.$scope.package.signers.push(this.$scope.newSigner);
+                            angular.forEach(result.participantSigners, (value, key) => {
+                                let addressPromise = this.docMgmtSvc.getParticipantAddress(value.id, new Date(), 'residential');
+                                addressPromise.then((addressResult) => {
+                                        this.$scope.newSigner = {
+                                            name: value.firstName + " " + value.lastName,
+                                            signerType: admin.documentManagement.recipients.SignerRole.Signer,
+                                            signingOrder: null,
+                                            isPlaceHolderSigner: false,
+                                            isDistributionGroupSigner: false,
+                                            isParticipantContact: false,
+                                            authType: admin.documentManagement.recipients.AuthenticationType.Portal,
+                                            phone: addressResult.cellPhone,
+                                            email: value.emailAddress,
+                                            signerSourceType: result.source,
+                                            signerSourceId: value.id
+                                        };
+                                        this.$scope.assignNewSignerSigningOrder();
+                                        this.$scope.package.signers.push(this.$scope.newSigner);
+                                });
                             });
                         }
                         else if (result.source === "C") {
-                            angular.forEach(result.signers, (value, key) => {
-                                value.signingOrder = null;
+                            angular.forEach(result.contactSigners, (value, key) => {
                                 this.$scope.newSigner = {
                                     name: value.firstName + " " + value.lastName,
-                                    signerTypeId: "1",
+                                    signerType: admin.documentManagement.recipients.SignerRole.Signer,
                                     signingOrder: null,
                                     isPlaceHolderSigner: false,
-                                    authTypeId: "1",
+                                    isDistributionGroupSigner: false,
+                                    isParticipantContact: value.equityHolderId ? true : false,
+                                    authType: this.enumDetailProvider.AuthenticationLookup[value.authType].enum,
                                     phone: value.phone,
                                     email: value.email,
                                     signerSourceType: result.source,
@@ -337,19 +315,38 @@
                             }
                             if (alreadyHasDistGroup === false) {
                                 this.$scope.newSigner = {
-                                    name: result.signers.value,
-                                    signerTypeId: "1",
+                                    name: result.distributionGroup.value,
+                                    signerType: admin.documentManagement.recipients.SignerRole.Signer,
                                     signingOrder: null,
                                     isPlaceHolderSigner: false,
-                                    authTypeId: "1",
+                                    isDistributionGroupSigner: true,
+                                    isParticipantContact: false,
+                                    authType: admin.documentManagement.recipients.AuthenticationType.None,
                                     phone: null,
                                     email: null,
                                     signerSourceType: result.source,
-                                    signerSourceId: result.signers.id
+                                    signerSourceId: result.distributionGroup.id
                                 };
                                 this.$scope.assignNewSignerSigningOrder();
                                 this.$scope.package.signers.push(this.$scope.newSigner);
                             }
+                        }
+                        else if (result.source === "NC") {
+                            this.$scope.newSigner = {
+                                name: result.newContact.firstName +' '+ result.newContact.lastName,
+                                signerType: admin.documentManagement.recipients.SignerRole.Signer,
+                                signingOrder: null,
+                                isPlaceHolderSigner: false,
+                                isDistributionGroupSigner: false,
+                                isParticipantContact: result.newContact.participant == null ? true : false,
+                                authType: this.enumDetailProvider.AuthenticationLookup[result.newContact.authType].enum,
+                                phone: result.newContact.phone,
+                                email: result.newContact.email,
+                                signerSourceType: result.source,
+                                signerSourceId: result.newContact.id
+                            };
+                            this.$scope.assignNewSignerSigningOrder();
+                            this.$scope.package.signers.push(this.$scope.newSigner);
                         }
                     }
                 });
@@ -392,17 +389,33 @@
                     packageTypeEnum: packageTypeEnum,
                     documents: [],
                     signers: [],
+                    docLinks: [],
                     setSigningOrder: false
                 };
+            }
+
+            //TODO(DocMgmt): Hardcoded until implemented
+            private addDocLinks() {
+                if (this.$scope.package.packageTypeEnum === "DocumentSignaturePacakge") {
+                    this.$scope.package.docLinks = [{ equityHolderId: 13434, participantName: "Test Plan 2020" }, { equityHolderId: 200043, participantName: "Quarterly Stock Option Plan" }, { equityHolderId: 641578, participantName: "Annual Stock Option Plan" }];
+                    console.log(this.$scope.package.signers.filter(e => e.isPlaceHolderSigner === true).length);
+                    if (this.$scope.package.signers.filter(e => e.isPlaceHolderSigner === true).length === 0) {
+                        this.$scope.newSigner = this.returnPlaceHolderSigner();
+                        this.$scope.newSigner.name = "PARTICIPANT SIGNER";
+                        this.$scope.package.signers.unshift(this.$scope.newSigner);
+                    }
+                }
             }
 
             private returnPlaceHolderSigner() {
                 return this.$scope.newSigner = {
                     name: "GRANT PARTICIPANT SIGNER",
-                    signerTypeId: "1",
+                    signerType: admin.documentManagement.recipients.SignerRole.Signer,
                     signingOrder: null,
                     isPlaceHolderSigner: true,
-                    authTypeId: null,
+                    isDistributionGroupSigner: false,
+                    isParticipantContact: false,
+                    authType: admin.documentManagement.recipients.AuthenticationType.Portal,
                     phone: null,
                     email: null,
                     signerSourceType: null,
@@ -411,6 +424,7 @@
             }
 
             private saveChanges() {
+                console.log(this.$scope.package);
                 var activeForm = this.$scope.newPackageForm;
                 if (activeForm.$invalid) {
                     this.uiAlertsService.clearAlerts();

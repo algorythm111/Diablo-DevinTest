@@ -22,6 +22,7 @@
         filterCellFiltered?: boolean;
         cellClass?: string;
         headerCellClass?: string;
+        minWidth?: number;
     }
 
     export interface ICompanyContactVM extends settings.company.dtos.ICompanyContactDto {

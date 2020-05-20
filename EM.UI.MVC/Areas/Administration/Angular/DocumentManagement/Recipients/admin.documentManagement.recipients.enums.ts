@@ -5,4 +5,10 @@
         Portal = "Portal",
         SmsTwoFactor = "SmsTwoFactor"
     }
+
+    const enum SignerRole {
+        Signer = "Signer",
+        CarbonCopy = "CarbonCopy",
+        Approver = "Approver"
+    }
 }

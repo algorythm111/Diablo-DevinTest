@@ -1,0 +1,33 @@
+﻿namespace admin.documentManagement {
+    (function () {
+        angular.module("admin.documentManagement")
+            .filter("recipientAuthFilter", () => {
+                return (values: {
+                    [key: string]: admin.documentManagement.recipients.IEnumDetail // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+                }, recipient: ISigner) => {
+
+                    if (recipient?.signerSourceType == "P") {
+                        return _.values(values).filter(v => v.enum === admin.documentManagement.recipients.AuthenticationType.Portal);
+                    }
+
+                    if (recipient?.isParticipantContact || recipient.isPlaceHolderSigner) {
+                        return _.values(values);
+                    }
+
+                    return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AuthenticationType.Portal);
+                };
+            })
+            .filter("recipientRoleFilter", () => {
+                return (values: {
+                    [key: string]: admin.documentManagement.recipients.ISignerRoleEnumDetail // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+                }, recipient: ISigner) => {
+
+                    if (recipient?.isDistributionGroupSigner) {
+                        return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.SignerRole.Approver);
+                    }
+
+                    return _.values(values);
+                };
+            });
+    })();
+}
