@@ -6,6 +6,7 @@
         packageTypeEnum: string,
         documents: IDocument[],
         signers: ISigner[],
+        docLinks: IDocumentLink[],
         setSigningOrder: boolean
     }
 
@@ -28,6 +29,11 @@
         isParticipantContact: boolean,
         signerSourceType: string,
         signerSourceId: number
+    }
+
+    interface IDocumentLink {
+        participantName: string,
+        equityHolderId: number,
     }
 
     interface IAddSignerResult {

@@ -6,7 +6,7 @@
                 <div class="col-md-9 pull-right text-right"><button class="btn btn-primary" name="save" id="save" ng-click="saveChanges()">Save</button><button class="btn btn-default" name="cancel" id="cancel" ng-click="cancelChanges()">Cancel</button></div>
             </div>
         </div>
-        <br/>
+        <br />
         <div class="card-body">
             <div ng-form="newPackageForm" role="form">
                 <div class="row">
@@ -35,7 +35,7 @@
                         </div>
                     </div>
                 </div>
-                <br/>
+                <br />
                 <div class="row">
                     <div class="col-sm-4">
                         <uib-accordion>
@@ -90,12 +90,12 @@
 
                                         </li>
                                     </ul>
-                                        <label for="documentUpload" class="list-group-item">                                        
-                                            <span class="row text-centerblock documentManagement-addMessage">
-                                                <span class="icon icon-lg icon-add-file"></span>
-                                            </span>
-                                        </label>
-                                        <input id="documentUpload" name="documentUpload" type="file" ng-file-model="package.documents" emit-message="docsUploaded" multiple />
+                                    <label for="documentUpload" class="list-group-item">
+                                        <span class="row text-centerblock documentManagement-addMessage">
+                                            <span class="icon icon-lg icon-add-file"></span>
+                                        </span>
+                                    </label>
+                                    <input id="documentUpload" name="documentUpload" type="file" ng-file-model="package.documents" emit-message="docsUploaded" multiple />
                                 </div>
                             </uib-accordion-group>
                         </uib-accordion>
@@ -131,7 +131,7 @@
                                                         <div class="col-sm-8">
                                                             <div class="form form-group">
                                                                 {{signer.name}}
-                                                                <i class="fa fa-info-circle" title="Each contact in the distribution group will receive their own unique copy of the document to sign." ng-if="signer.isDistributionGroupSigner"></i>                                                    
+                                                                <i class="fa fa-info-circle" title="Each contact in the distribution group will receive their own unique copy of the document to sign." ng-if="signer.isDistributionGroupSigner"></i>
                                                             </div>
 
                                                             <div class="form form-group" ng-if="!signer.isPlaceHolderSigner">
@@ -184,7 +184,7 @@
                                             </div>
                                         </li>
                                     </ul>
-                                    <div  class="list-group-item" ng-click="addSignerModal();">
+                                    <div class="list-group-item" ng-click="addSignerModal();">
                                         <span class="row text-centerblock documentManagement-addMessage">
                                             <i class="fa fa-user-plus fa-3x" aria-hidden="true"></i>
                                         </span>
@@ -211,7 +211,7 @@
                                             </select>
                                         </span>
                                         <span ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="documentLinkingSection.open">
-                                            <button class="btn btn-default" name="documentLinkModal" id="documentLinkModal" ng-click="documentLinkModal();">Add</button>
+                                            <button class="btn btn-default" name="documentLinkModal" id="documentLinkModal" ng-click="addDocLinks();">Add</button>
                                         </span>
                                         <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': documentLinkingSection.open, 'glyphicon-chevron-right': !documentLinkingSection.open}"></i>
                                     </span>
@@ -222,10 +222,40 @@
                                         <div class="col-sm-11"><br />{{addLinkDesriptionMessage}}</div>
                                     </div>
                                     <div ng-if="addLinkDesriptionMessage">
-                                        <hr/>
+                                        <hr />
                                     </div>
-
-                                    <div class="text-centerblock documentManagement-addMessage">{{clickAddDocLinksMessage}}</div>
+                                    <ul class="list-group list-group-flush">
+                                        <li ng-repeat="docLink in package.docLinks track by $index" class="list-group-item">
+                                            <div class="row">
+                                                <div class="col-xs-8 col-sm-8">
+                                                    <div class="form form-group">
+                                                        Participant
+                                                    </div>
+                                                </div>
+                                                <div class="col-xs-4 col-sm-4">
+                                                    <div class="form form-group pull-right">
+                                                        {{docLink.equityHolderId}}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <br/>
+                                            <div class="row">
+                                                <div class="col-xs-8 col-sm-8">
+                                                    <div class="form form-group">
+                                                        {{docLink.participantName}}
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <span class="glyphicon glyphicon-trash pull-right" name="dockLinkDelete-{{::$index}}" id="dockLinkDelete-{{::$index}}" ng-click="dockLinkDelete(docLink)"></span>
+                                                </div>
+                                            </div>
+</li>
+                                    </ul>
+                                    <div class="list-group-item" ng-click="addDocLinks()">
+                                        <span class="row text-centerblock documentManagement-addMessage">
+                                            <i class="fa fa-plus fa-3x" aria-hidden="true"></i>
+                                        </span>
+                                    </div>
                                 </div>
                             </uib-accordion-group>
                         </uib-accordion>

@@ -22,7 +22,6 @@
         mergeTypesMessage: string,
         showAcceptedTypesMessage: boolean,
         showMergeTypesMessage: boolean,
-        clickAddDocLinksMessage: string,
         documentLinkingCardTitle: string,
         addLinkDesriptionMessage: string,
         package: IPackage,
@@ -32,6 +31,7 @@
         packageTypes: any[],
         deleteDocument: (file: IDocument) => void,
         deleteSigner: (singer: ISigner) => void,
+        dockLinkDelete: (docLink: IDocumentLink) => void,
         documentsSortableOptions: any,
         dropindex: number,
         signersSortableOptions: any,
@@ -46,6 +46,7 @@
         newPackageForm: ng.IFormController,
         addSignerModal: () => void,
         returnPristinePackage: (packageTypeSelectedOption: string) => IPackage,
+        addDocLinks: () => void,
         returnPlaceHolderSigner: () => ISigner,
         packageTypeSelectedOption: string,
         enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider
@@ -68,6 +69,7 @@
 
                 this.$scope.deleteDocument = this.deleteDocument.bind(this);
                 this.$scope.deleteSigner = this.deleteSigner.bind(this);
+                this.$scope.dockLinkDelete = this.dockLinkDelete.bind(this);
                 this.$scope.onPackageTypeChanged = this.onPackageTypeChanged.bind(this);
                 this.$scope.evaluateSigningOrder = this.evaluateSigningOrder.bind(this);
                 this.$scope.assignNewSignerSigningOrder = this.assignNewSignerSigningOrder.bind(this);
@@ -77,6 +79,7 @@
                 this.$scope.cancelChanges = this.cancelChanges.bind(this);
                 this.$scope.addSignerModal = this.addSignerModal.bind(this);
                 this.$scope.returnPristinePackage = this.returnPristinePackage.bind(this);
+                this.$scope.addDocLinks = this.addDocLinks.bind(this);
                 this.$scope.returnPlaceHolderSigner = this.returnPlaceHolderSigner.bind(this);
 
                 this.$scope.acceptedTypes = ["htm", "html", "doc", "docx", "pdf"];
@@ -85,7 +88,6 @@
                 this.$scope.mergeTypesMessage = "doc, docx, html, htm only are merge types.";
                 this.$scope.showAcceptedTypesMessage = false;
                 this.$scope.showMergeTypesMessage = false;
-                this.$scope.clickAddDocLinksMessage = "Click 'Add' to link a grant for acceptance.";
                 this.$scope.documentLinkingCardTitle = "GRANTS";
                 this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                 this.$scope.dropindex = 0;
@@ -183,6 +185,13 @@
                 });
             }
 
+            private dockLinkDelete(docLink) {
+                this.$confirm({ text: 'Deleting this document link cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
+                    var index = this.$scope.package.docLinks.indexOf(docLink);
+                    this.$scope.package.docLinks.splice(index, 1);
+                });
+            }
+
             private onPackageTypeChanged(packageTypeSelectedOption, packageTypeSelectedOptionOld) {
                 //Better way to do this with $confirm?
                 let changeAccepted = false;
@@ -215,7 +224,7 @@
                         this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
 
                         this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
-                        this.$scope.addLinkDesriptionMessage = "";
+                        this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
                     }
                     else if (packageTypeSelectedOption == "DocumentDistributionPackage") {
                         this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
@@ -380,8 +389,22 @@
                     packageTypeEnum: packageTypeEnum,
                     documents: [],
                     signers: [],
+                    docLinks: [],
                     setSigningOrder: false
                 };
+            }
+
+            //TODO(DocMgmt): Hardcoded until implemented
+            private addDocLinks() {
+                if (this.$scope.package.packageTypeEnum === "DocumentSignaturePacakge") {
+                    this.$scope.package.docLinks = [{ equityHolderId: 13434, participantName: "Test Plan 2020" }, { equityHolderId: 200043, participantName: "Quarterly Stock Option Plan" }, { equityHolderId: 641578, participantName: "Annual Stock Option Plan" }];
+                    console.log(this.$scope.package.signers.filter(e => e.isPlaceHolderSigner === true).length);
+                    if (this.$scope.package.signers.filter(e => e.isPlaceHolderSigner === true).length === 0) {
+                        this.$scope.newSigner = this.returnPlaceHolderSigner();
+                        this.$scope.newSigner.name = "PARTICIPANT SIGNER";
+                        this.$scope.package.signers.unshift(this.$scope.newSigner);
+                    }
+                }
             }
 
             private returnPlaceHolderSigner() {
