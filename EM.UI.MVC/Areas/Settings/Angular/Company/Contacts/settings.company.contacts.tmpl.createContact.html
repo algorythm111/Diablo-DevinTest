@@ -47,6 +47,7 @@
                                id="contactDetailsParticipantId"
                                name="contactDetailsParticipantId"
                                readonly
+                               ng-disabled="true"
                                ng-model="contactDetailControl.contact.participant.displayNameAndEquityHolderCode"
                                ng-if="contactDetailControl.contact.id > 0" />
                     </div>
@@ -66,6 +67,7 @@
                                    id="contactDetailsParticipantId"
                                    name="contactDetailsParticipantId"
                                    readonly
+                                   ng-disabled="true"
                                    ng-model="contactDetailControl.contact.participant.equityHolderCode" />
                             <span class="input-group-btn">
                                 <button class="btn btn-lg btn-default color-gray" type="button" ng-click="contactDetailControl.actions.openParticipant()">
@@ -150,8 +152,15 @@
                                id="contactDetailsPhone"
                                name="contactDetailsPhone"
                                ng-model="contactDetailControl.contact.phone"
-                               ng-disabled="contactDetailControl.contact.participant !== null"
+                               ng-if="!(contactDetailControl.contact.participant)"
+                               ng-disabled="false"
                                ui-us-phone-number-mask />
+                        <input type="tel" class="form-control input-sm"
+                               id="contactDetailsPhone"
+                               name="contactDetailsPhone"
+                               ng-model="contactDetailControl.contact.phone"
+                               ng-if="contactDetailControl.contact.participant"
+                               ng-disabled="true" />
                     </div>
                 </div>
             </div>
