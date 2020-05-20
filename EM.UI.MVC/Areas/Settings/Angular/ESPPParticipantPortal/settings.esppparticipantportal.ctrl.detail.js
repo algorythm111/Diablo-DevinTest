@@ -1,5 +1,4 @@
-﻿'use strict';
-(function () {
+﻿(function () {
     angular.module("settings.esppparticipantportal").controller("settingsEsppParticipantPortalController", ctrlFn);
     ctrlFn.$inject = ["settingsEsppParticipantPortalService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "validationService", "deleteService", "$localStorage", "$state", "uiGridConstants", "$sessionStorage"];
 
