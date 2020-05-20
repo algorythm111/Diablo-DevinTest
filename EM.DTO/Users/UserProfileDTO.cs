@@ -35,5 +35,6 @@ namespace EM.DTO.Users
         public bool CertentSupport { get; set; }
         public bool EnableAuditUI { get; set; }
         public bool ShowPIU { get; set; }
+        public bool EnableStatisticalVolatality { get; set; }
     }
 }
