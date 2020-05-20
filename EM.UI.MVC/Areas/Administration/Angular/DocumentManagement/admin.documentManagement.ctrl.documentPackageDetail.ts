@@ -9,8 +9,9 @@
             "validationService",
             "$filter",
             "$uibModal",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal) =>
-                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal)
+            "admin.documentmanagement.contactinfo.enumDetailLookup",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider) =>
+                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider)
         ]);
 
 
@@ -97,7 +98,8 @@
                 private uiAlertsService: any,
                 private validationService: any,
                 private $filter: any,
-                private $uibModal: any) {
+                private $uibModal: any,
+                private enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider) {
 
                 uiAlertsService.clearAlerts();
 
