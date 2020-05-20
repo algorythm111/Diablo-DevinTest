@@ -133,14 +133,14 @@
                 </div>
             </div>
 
-            <div ng-if="ctrl.showRecords && !ctrl.noRecordsFound">
+            <div ng-if="ctrl.isViewClicked">
                 <hr class="grant-divider" />
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="card-heading no-border">Override Items</div>
                     </div>
 
-                    <div class="col-sm-12">
+                    <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType !== '0' && !ctrl.noRecordsFound">
                         <!-- Override Event Date -->
                         <div class="col-sm-3">
                             <div class="form form-group">
@@ -150,11 +150,11 @@
                         </div>
 
                         <!-- Override Tax Comp FMV -->
-                        <div class="col-sm-3">
+                        <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType !== '0' && !ctrl.noRecordsFound">
                             <div class="form form-group">
                                 <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
                                 <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
-                                       ng-model="ctrl.processInterimSelectedAward.overrideTaxCompensationFmv" />
+                                       ng-model="ctrl.processAward.overrideTaxCompensationFmv" />
                             </div>
                         </div>
 
@@ -163,7 +163,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
                                 <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
-                                       ng-model="ctrl.processInterimSelectedAward.overrideWhtcFmv" />
+                                       ng-model="ctrl.processAward.overrideWhtcFmv" />
                             </div>
                         </div>
                     </div>
@@ -191,13 +191,13 @@
                     </div>
                 </div>
 
-                <div class="row" ng-if="ctrl.processPerformanceAward.awardsOutsideRangeFlag">
+                <div class="row" ng-if="ctrl.grantService.processAward.awardsOutsideRangeFlag">
                     <div class="col-sm-12 buffer15 hyperlink-text">
                         <span class="buffer15 color-red" ng-click="ctrl.viewAwardsOutsideRange()">Click here to see records outside the minimum and maximum performance factor range.</span>
                     </div>
                 </div>
 
-                <div class="row" ng-if="ctrl.grantService.selectedEventType">
+                <div class="row" ng-if="ctrl.grantService.selectedEventType && !ctrl.noRecordsFound">
                     <div class="col-sm-12" ng-if="ctrl.marketPriceDates.length > 0">
                         <div class="card-heading no-border grant-header-market-price-zero-message">{{ctrl.grantService.processAward.marketpriceZeroMessage}}</div>
                         <div class="row">
@@ -215,7 +215,7 @@
                         <div class="card-heading no-border no-padding-top">Selected records: {{selectedRecords.rows.length}}</div>
                     </div>
 
-                    <div class="col-sm-12">
+                    <div class="col-sm-12" ng-if="ctrl.gridOptions.data.length > 0">
 
                         <list-page name="Records"
                                    staticdata="ctrl.gridOptions.data"

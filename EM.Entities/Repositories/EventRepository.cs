@@ -968,6 +968,8 @@ namespace EM.Entities.Repositories
                     if (isPiuBased)
                     {
                         predicate = predicate.And(a => a.RESTRICTEDSTOCKTYPECODE == "PIU" && a.PIUVESTINGTYPE == "P");
+                        // Will always be false because options table doesn't contain PIU. This is used to filter non piu options from being showing in events list
+                        optionPredicate = optionPredicate.And(a => a.OPTIONTYPECODE == "PIU"); 
                     }
                     else
                     {
