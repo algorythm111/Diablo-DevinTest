@@ -191,12 +191,19 @@
                             newContact: this.detailsVm.contact
                         };
                         this.$uibModalInstance.close(signers);
-                    }).catch(() => {
+                    }).catch(invalid => { // invalid here represents the response from server
                         this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({
-                            type: "danger",
-                            message: "Failed to create contact"
-                        });
+                        if (invalid) {
+                            this.uiAlertsService.addNewAlert({
+                                type: "danger",
+                                message: "Failed to create contact"
+                            });
+                        } else {
+                            this.uiAlertsService.addNewAlert({
+                                type: "danger",
+                                message: "There are missing or invalid fields required for save. See the fields indicated below."
+                            });
+                        }
                     }).finally(() => this.vm.contactSaving.value = false);
             }
         }
