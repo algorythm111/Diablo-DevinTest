@@ -26,5 +26,6 @@ namespace EM.DTO.Companies
         public string EquityHolderCode { get; set; }
         public int? ContactInfoId { get; set; }
         public int CompanyId { get; set; }
+        public string AuthType { get; set; }
     }
 }

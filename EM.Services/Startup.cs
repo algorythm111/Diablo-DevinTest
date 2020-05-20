@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.DomainServices;
+﻿using EM.BusinessLogic.CompanyContacts.Validators;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
@@ -302,6 +303,7 @@ namespace EM.Services
             container.Register<ICompanyContactService, CompanyContactService>(Lifestyle.Scoped);
             container.Register<ICompanyContactRepository, CompanyContactRepository>(Lifestyle.Scoped);
             container.Register<IContactInfoRepository, ContactInfoRepository>(Lifestyle.Scoped);
+            container.Register<PhoneValidator>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

@@ -1,12 +1,15 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.CompanyContacts;
 using EM.DTO.Companies;
+using EM.Utilities;
 using System;
 
 namespace EM.Services.Mappings.FromDTO.Companies
 {
     public class FromCompanyContactDtoProfile : Profile
     {
+        private LazyEnumLookup<DocumentRecipientAuth> _nameLookup = new LazyEnumLookup<DocumentRecipientAuth>();
+
         protected override void Configure()
         {
             Mapper.CreateMap<CompanyContactDTO, ICompanyContact>()
@@ -21,7 +24,8 @@ namespace EM.Services.Mappings.FromDTO.Companies
                             DistributionGroupIds = dto.DistributionGroupIds,
                             IsActive = dto.Active,
                             Id = dto.Id,
-                            LastModifiedDate = dto.LastModifiedDate
+                            LastModifiedDate = dto.LastModifiedDate,
+                            AuthType = _nameLookup.Value[dto.AuthType.ToUpper()]
                         };
                     }
                     else
@@ -39,7 +43,8 @@ namespace EM.Services.Mappings.FromDTO.Companies
                             Email = dto.Email,
                             FirstName = dto.FirstName,
                             LastName = dto.LastName,
-                            Phone = dto.Phone
+                            Phone = dto.Phone,
+                            AuthType = _nameLookup.Value[dto.AuthType.ToUpper()]
                         };
                     }
 
