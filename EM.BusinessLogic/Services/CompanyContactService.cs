@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
+using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -25,19 +26,22 @@ namespace EM.Services.Services
         private readonly ICompanyRepository _companyRepository;
         private readonly ILookupRepository _lookupRepository;
         private readonly IContactInfoRepository _contactInfoRepository;
+        private readonly PhoneValidator _phoneValidator;
         private static readonly LazyEnumNameLookup<DocumentRecipientAuth> _docAuthTypes = new LazyEnumNameLookup<DocumentRecipientAuth>();
 
         public CompanyContactService(ICompanyContactRepository companyContactRepository,
             IEquityHolderRepository equityHolderRepository,
             ICompanyRepository companyRepository,
             ILookupRepository lookupRepository,
-            IContactInfoRepository contactInfoRepository)
+            IContactInfoRepository contactInfoRepository,
+            PhoneValidator phoneValidator)
         {
             _companyContactRepository = companyContactRepository;
             _equityHolderRepository = equityHolderRepository;
             _companyRepository = companyRepository;
             _lookupRepository = lookupRepository;
             _contactInfoRepository = contactInfoRepository;
+            _phoneValidator = phoneValidator;
         }
 
         public ISaveResultOfT<CompanyContactDTO> CreateContact(EquityHolderCompanyContact companyContact)
@@ -297,6 +301,11 @@ namespace EM.Services.Services
             if (string.IsNullOrWhiteSpace(companyContact.LastName))
             {
                 yield return "Last name is required.";
+            }
+
+            if (!_phoneValidator.Validate(companyContact.Phone).IsValid)
+            {
+                yield return "Phone number invalid.";
             }
 
             switch (companyContact.AuthType)
