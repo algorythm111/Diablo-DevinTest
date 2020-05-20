@@ -2,8 +2,12 @@
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO;
+using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.Entities.Results;
+using Newtonsoft.Json;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Web;
 using System.Web.Http;
@@ -39,6 +43,18 @@ namespace EM.Services.Controllers
             var package = Mapper.Map<IPackage>(model);
             var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
             return Request.CreateResponse(result);
+        }
+
+        [HttpGet]
+        [Route("")]
+        [ResponseType(typeof(MetaData<List<PackageDTO>>))]
+        public HttpResponseMessage GetPackages(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        {
+            Dictionary<string, List<string>> filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
+            SortDTO sortDto = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO();
+            (List<PackageDTO> pageData, int filterCount) = _documentManagementService.GetPackages(this.SessionVars.CompanyID, pageSize, page, filterDict, sortDto);
+
+            return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
         }
     }
 }

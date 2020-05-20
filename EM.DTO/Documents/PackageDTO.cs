@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace EM.DTO.Documents
 {
@@ -10,6 +11,12 @@ namespace EM.DTO.Documents
         public string Name { get; set; }
         public List<RecipientDTO> Recipients { get; set; }
         public string Type { get; set; }
+        public string Status { get; set; }
+        public int TotalCompleted { get; set; }
+        public int TotalReleased { get; set; }
+        public string LinkedType { get; set; }
+        public DateTime LastModDateTime { get; set; }
+        public int LastModUserId { get; set; }
 
         public PackageDTO()
         {

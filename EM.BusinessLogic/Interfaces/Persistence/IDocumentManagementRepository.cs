@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Common;
 using System;
 using System.Collections.Generic;
 
@@ -32,5 +33,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<string> GetPackageNames(decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         ISaveResult SaveTransaction(Func<decimal> work);
+        (int totalData, List<IPackage> packages) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> dictionary, SortDTO sortDTO);
     }
 }

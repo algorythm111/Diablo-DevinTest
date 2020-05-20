@@ -7,6 +7,8 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO.Common;
+using EM.DTO.Documents;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
 using System;
@@ -211,7 +213,7 @@ namespace EM.BusinessLogic.Services
                     }
                     return packageId;
                 });
-            }); 
+            });
         }
 
         public ISaveResult CreatePackage(SeedCapitalAcceptance package, decimal userId, decimal companyId)
@@ -255,6 +257,13 @@ namespace EM.BusinessLogic.Services
         public ISaveResult DeletePackage(decimal id, decimal companyId)
         {
             throw new NotImplementedException();
+        }
+
+        public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
+        {
+            (int totalData, List<IPackage> packages) = _documentManagementRepository.GetPackages(companyId, pageSize, page, filter ?? new Dictionary<string, List<string>>(), sortDto ?? new SortDTO());
+
+            return (packages.Select(p => p.CreateDto(this)).ToList(), totalData);
         }
 
         public ISaveResult UpdatePackage(Distribution package, decimal userId, decimal companyId)

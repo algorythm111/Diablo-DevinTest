@@ -4,6 +4,7 @@ using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Common;
 using EM.Entities.Documents;
 using EM.Entities.Documents.Enums;
 using EM.Entities.Enums;
@@ -267,6 +268,53 @@ namespace EM.Entities.Repositories
             }
             return package.Id.Value;
         }
+
+        public (int totalData, List<IPackage> packages) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDTO)
+        {
+            IQueryable<PackageEntity> query = this.GetPackagesQuery(companyId, filter)
+                .OrderBy(p => p.Id);
+            int count = query.Count();
+
+            switch (sortDTO.SortColumn)
+            {
+                case "name":
+                    query = sortDTO.SortDescending ? query.OrderByDescending(q => q.Name) : query.OrderBy(q => q.Name);
+                    break;
+                default: break;
+            }
+
+            return (count, query.Skip((page - 1) * pageSize)
+                        .Take(pageSize)
+                        .Select(p => null as IPackage)
+                        .ToList());
+        }
+
+        private IQueryable<PackageEntity> GetPackagesQuery(int companyId, Dictionary<string, List<string>> filter)
+        {
+            IQueryable<PackageEntity> query = this.context.DOCUMENT_PACKAGES
+                .Where(dp => dp.COMPANYID == companyId)
+                .Select(dp => new PackageEntity()
+                {
+                    Description = dp.DESCRIPTION,
+                    Id = dp.DOCUMENTPACKAGEID,
+                    Name = dp.NAME,
+                    DocumentPackageType = dp.DocumentPackageType,
+                    Status = dp.DOCUMENT_ENVELOPES.Any(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Pending) ? DocumentPackageStatus.Released : DocumentPackageStatus.PendingRelease,
+                    TotalCompleted = dp.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Completed),
+                    TotalReleased = dp.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Pending),
+                    LinkedType = dp.DOCUMENT_PACKAGE_RECIPIENTS.Select(r => r.DocumentRecipientType).FirstOrDefault(),
+                    LastModDateTime = dp.LASTMODDATETIME,
+                    LastModUserId = dp.LASTMODUSERID
+                });
+
+            if (filter.TryGetValue("name", out List<string> filterValues))
+            {
+                string name = filterValues.Select(fv => fv.ToUpper()).FirstOrDefault();
+                query = query.Where(p => p.Name.ToUpper().Contains(name));
+            }
+
+            return query;
+        }
         #endregion
 
         #region recipient
@@ -477,5 +525,25 @@ namespace EM.Entities.Repositories
             return entity;
         }
         #endregion
+
+        private enum DocumentPackageStatus
+        {
+            PendingRelease,
+            Released
+        }
+
+        private class PackageEntity
+        {
+            public string Description { get; internal set; }
+            public decimal Id { get; internal set; }
+            public string Name { get; internal set; }
+            public DocumentPackageType DocumentPackageType { get; internal set; }
+            public DocumentPackageStatus Status { get; internal set; }
+            public int TotalCompleted { get; internal set; }
+            public int TotalReleased { get; internal set; }
+            public DocumentRecipientType LinkedType { get; internal set; }
+            public DateTime LastModDateTime { get; internal set; }
+            public decimal? LastModUserId { get; internal set; }
+        }
     }
 }
