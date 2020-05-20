@@ -6,14 +6,16 @@ namespace settings.company.contacts {
             "$q",
             "$filter",
             "deleteService",
-            (contactService, uiAlertsService, $q, $filter, deleteService) => new CompanyContactListControllerService(contactService, uiAlertsService, $q, $filter, deleteService)]);
+            "admin.documentmanagement.contactinfo.enumDetailLookup",
+            (contactService, uiAlertsService, $q, $filter, deleteService, enumDetailLookup) => new CompanyContactListControllerService(contactService, uiAlertsService, $q, $filter, deleteService, enumDetailLookup)]);
 
         class CompanyContactListControllerService implements ICompanyContactListControllerService {
             constructor(private contactService: ICompanyContactService,
                 private uiAlertsService: any,
                 private $q: ng.IQService,
                 private $filter: ng.IFilterService,
-                private deleteService: util.interfaces.IDeleteService) { }
+                private deleteService: util.interfaces.IDeleteService,
+                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider) { }
 
             public getViewModel(): ICompanyContactListVM {
                 let vm: ICompanyContactListVM = {
@@ -29,7 +31,8 @@ namespace settings.company.contacts {
                         { field: "companyName", displayName: "COMPANY NAME", visible: false },
                         { field: "email", displayName: "EMAIL", visible: true },
                         { field: "phone", displayName: "MOBILE PHONE", visible: true },
-                        { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } }],
+                        { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } },
+                        { field: "authTypeDetails.description", displayName: "DEFAULT AUTHENTICATION", visible: true, filter: { type: "select" } }],
                     selectedContacts: [],
                     serverFilters: null,
                     distributionGroupsPromise: this.contactService.getDistributionGroups(),
@@ -50,6 +53,10 @@ namespace settings.company.contacts {
                             {
                                 id: "activeVm",
                                 value: ["Yes", "No"]
+                            },
+                            {
+                                id: "authTypeDetails.description",
+                                value: _.values(this.enumDetailLookup.AuthenticationLookup).map(a => a.description)
                             }
                         ];
                     });
@@ -69,7 +76,8 @@ namespace settings.company.contacts {
                         email: filters["email"],
                         phone: filters["phone"],
                         distributionGroups: filters["distributionGroupsDisplay"],
-                        active: filters["activeVm"]
+                        active: filters["activeVm"],
+                        authType: filters["authTypeDetails.description"]?.map(v => _.values(this.enumDetailLookup.AuthenticationLookup).find(a => a.description == v)?.enum)
                     }
 
                 if (sort !== undefined && sort !== null) {
@@ -81,6 +89,8 @@ namespace settings.company.contacts {
                         sort.sortColumn = "lastModifiedDate";
                     } else if (sort.sortColumn == "activeVm") {
                         sort.sortColumn = "active";
+                    } else if (sort.sortColumn == "authTypeDetails.description") {
+                        sort.sortColumn = "authType";
                     }
                 }
 
@@ -125,7 +135,9 @@ namespace settings.company.contacts {
                     distributionGroups: this.$filter("orderBy")(contact.distributionGroupIds.map(dgi => distributionGroups.find(dg => dg.id === dgi)), dg => dg.value),
                     jobTitle: jobTitles.find(jt => jt.id == contact.jobTitleId),
                     distributionGroupsDisplay: null,
-                    displayName: contact.lastName + ", " + contact.firstName
+                    displayName: contact.lastName + ", " + contact.firstName,
+                    authType: contact.authType,
+                    authTypeDetails: this.enumDetailLookup.AuthenticationLookup[contact.authType]
                 }
                 vm.distributionGroupsDisplay = vm.distributionGroups.map(dg => dg.value).join(", ");
 

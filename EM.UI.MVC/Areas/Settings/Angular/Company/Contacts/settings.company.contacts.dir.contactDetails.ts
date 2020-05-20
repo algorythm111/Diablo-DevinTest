@@ -19,8 +19,10 @@
                         "settings.company.contacts.contactService",
                         "$q",
                         "$timeout",
-                        ($scope, companyContactService, $q, $timeout) =>
-                            new CompanyContactDetailsController($scope, companyContactService, $q, $timeout)
+                        "$window",
+                        "admin.documentmanagement.contactinfo.enumDetailLookup",
+                        ($scope, companyContactService, $q, $timeout, $window, enumDetailProvider) =>
+                            new CompanyContactDetailsController($scope, companyContactService, $q, $timeout, $window, enumDetailProvider)
                     ],
                     controllerAs: "contactDetailControl"
                 }
@@ -59,13 +61,16 @@
                 exit: () => void;
                 filterParticipants: () => void;
                 selectParticipant: (part: settings.company.dtos.IEquityHolderDto) => void;
-            }
+                openParticipant: () => void;
+            };
             $onInit: () => void;
 
             constructor($scope: ng.IScope,
-                private companyContact: settings.company.contacts.ICompanyContactService,
+                private companyContactService: settings.company.contacts.ICompanyContactService,
                 private $q: ng.IQService,
-                private $timeout: ng.ITimeoutService) {
+                private $timeout: ng.ITimeoutService,
+                private $window: ng.IWindowService,
+                private enumDetailLookup: admin.documentManagement.recipients.IEnumDetailsProvider) {
 
                 this.vm = {
                     actionList: [],
@@ -85,13 +90,14 @@
                     exit: null,
                     filterParticipants: this.filterParticipants.bind(this),
                     save: null,
-                    selectParticipant: this.selectParticipant.bind(this)
+                    selectParticipant: this.selectParticipant.bind(this),
+                    openParticipant: this.openParticipant.bind(this),
                 };
 
                 // Perform Data Fetches
-                let jobTitlePromise = companyContact.getJobTitles()
+                let jobTitlePromise = companyContactService.getJobTitles()
                     .then(results => this.vm.titles = results.data.lookupValues);
-                let distributionGroupsPromise = companyContact.getDistributionGroups()
+                let distributionGroupsPromise = companyContactService.getDistributionGroups()
                     .then(results => this.vm.distributionGroups = results.data.lookupValues);
 
                 this.$onInit = () => {
@@ -114,7 +120,7 @@
 
                 this.vm.participantFilterPromise = this.$timeout(() => {
                     this.vm.fetchingParticipants = true;
-                    this.companyContact.getEquityHolders(this.vm.participantFilter)
+                    this.companyContactService.getEquityHolders(this.vm.participantFilter)
                         .then(eqhs => {
                             this.vm.participantFilterPromise = null;
                             this.vm.participants = eqhs;
@@ -130,10 +136,11 @@
                 this.vm.isopen = false;
                 this.vm.loading = true;
                 this.contact.participant = part;
+                this.contact.authType = admin.documentManagement.recipients.AuthenticationType.Portal;
 
-                let company = this.companyContact.getCompany(part.companyId)
+                let company = this.companyContactService.getCompany(part.companyId)
                     .then((results => this.contact.company = results.companyName));
-                let equityHolderInfo = this.companyContact.getEquityHolder(part.id)
+                let equityHolderInfo = this.companyContactService.getEquityHolder(part.id)
                     .then(results => {
                         this.contact.firstName = results.firstName;
                         this.contact.lastName = results.lastName;
@@ -158,12 +165,19 @@
                     company: null,
                     email: null,
                     phone: null,
-                    isActive: this.forceActive.value,
+                    isActive: true,
                     distributionGroups: [],
                     title: null,
                     participant: null,
-                    id: null
+                    id: null,
+                    authType: admin.documentManagement.recipients.AuthenticationType.EmailTwoFactor
                 };
+            }
+
+            openParticipant(): void {
+                if (this.contact.participant?.id > 0) {
+                    this.$window.open("/em/Administration/Participants/Detail/" + this.contact.participant.id, "_blank");
+                }
             }
         }
     })();

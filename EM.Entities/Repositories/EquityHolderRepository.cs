@@ -654,18 +654,20 @@ namespace EM.Entities.Repositories
                 {
                     EquityHolder eqhContactInfo = this.FindById(id, companyId, DateTime.Now);
                     List<COMPANY_CONTACT> contacts = context.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.EQUITYHOLDERID == id).ToList();
-                    decimal jobLookup = context.BS__LOOKUP_VALUES
+                    string title = eqhContactInfo.EquityHolderCompanyInfo?.Title;
+                    decimal? jobLookup = string.IsNullOrEmpty(title) ? null as decimal? : context.BS__LOOKUP_VALUES
                             .Where(v => v.COMPANYID == eqhContactInfo.CompanyId &&
                                 v.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle &&
-                                v.VALUE == eqhContactInfo.EquityHolderCompanyInfo.Title)
+                                v.VALUE == title)
                             .Select(v => v.LOOKUPID)
                             .FirstOrDefault();
-                    string resCellPhone = context.EMS_EQUITYHOLDERS.Where(eqh => eqh.COMPANYID == companyId && eqh.EQUITYHOLDERID == id)
+                    string resCellPhone = context.EMS_EQUITYHOLDERS
+                        .Where(eqh => eqh.COMPANYID == companyId && eqh.EQUITYHOLDERID == id)
                         .SelectMany(eqh => eqh.EMS_EQUITYHOLDER_LOCATION)
                         .Where(l => l.LOCATIONTYPECODE == "R")
                         .Select(l => l.CELLPHONE)
                         .FirstOrDefault();
-                    foreach (var contact in contacts)
+                    foreach (COMPANY_CONTACT contact in contacts)
                     {
                         contact.ContactInfo = new Users.BS__EMS_CONTACT_INFO()
                         {
@@ -680,7 +682,7 @@ namespace EM.Entities.Repositories
                             FIRSTNAME = eqhContactInfo.FirstName,
                             //HOMEPHONE = eqhContactInfo.ResidentialAddress.Phone,
                             LASTNAME = eqhContactInfo.LastName,
-                            MIDDLEINITIAL = eqhContactInfo.MiddleName.Select(c => c.ToString()).FirstOrDefault(),
+                            MIDDLEINITIAL = eqhContactInfo.MiddleName?.Select(c => c.ToString()).FirstOrDefault(),
                             //OFFICEPHONE = eqhContactInfo.BusinessAddress.Phone,
                             //STATE = eqhContactInfo.ResidentialAddress.State,
                             //ZIPCODE = eqhContactInfo.ResidentialAddress.PostalCode
