@@ -1,4 +1,5 @@
-﻿(function () {
+﻿'use strict';
+(function () {
     angular.module("settings.esppparticipantportal").controller("settingsEsppParticipantPortalController", ctrlFn);
     ctrlFn.$inject = ["settingsEsppParticipantPortalService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "validationService", "deleteService", "$localStorage", "$state", "uiGridConstants", "$sessionStorage"];
 
@@ -23,11 +24,11 @@
             vm.refreshAfterDelDirFn = directiveFn;
         };
 
-        vm.persistParticipantPortal = function(shouldExit, event) {
+        vm.persistParticipantPortal = function (shouldExit, event) {
             vm.shouldExitAfterOperation = shouldExit;
             uiAlertsService.clearAlerts();
             vm.settingsEsppParticipantPortalService.isInitialized.initialized = false;
-            pp = vm.participantportal;
+            let pp = vm.participantportal;
             var promise = settingsEsppParticipantPortalService.updateEsppParticipantPortal(pp);
             promise.then(function result(resp) {
                 var alert = {};
@@ -70,7 +71,7 @@
 
         // Data load
         var dataPromise = vm.settingsEsppParticipantPortalService.getEsppParticipantPortalDetail();
-        dataPromise.then(function(result) {
+        dataPromise.then(function (result) {
             vm.participantportal = result;
             vm.spinnerStatus.active = false;
             vm.settingsEsppParticipantPortalService.isInitialized.initialized = true;
