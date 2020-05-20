@@ -1,11 +1,10 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.DTO.Documents;
-using EM.Services.Mappings;
+using EM.Tests.Fixtures;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
@@ -16,7 +15,7 @@ namespace EM.Tests.MappingTests
     {
         public DocumentManagementMapperTests()
         {
-            AutoMapperConfiguration.Configure();
+            AutomapperFixture.Initialize();
         }
 
         [Fact]

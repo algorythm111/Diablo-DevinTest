@@ -1,31 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web.Http;
-using EM.Entities;
+﻿using EM.Entities;
 using EM.Identity;
 using EM.Services;
-using EM.Services.Mappings;
 using EM.Services.Providers;
 using EM.Services.Security;
+using EM.Tests.Fixtures;
 using EM.Utilities.Extensions;
 using Microsoft.Owin;
 using Microsoft.Owin.Cors;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
 using Owin;
-using SimpleInjector.Integration.WebApi;
+using System;
+using System.Configuration;
+using System.Web.Http;
 
 namespace EM.Tests.Helpers
 {
     public class TestingConfig : Startup
     {
-        private static bool _automapperInit;
-        private static readonly object _locker = new object();
-
         public override void Configuration(IAppBuilder app)
         {
             // This must happen FIRST otherwise CORS will not work.
@@ -34,14 +26,7 @@ namespace EM.Tests.Helpers
             app.Use(typeof(TestMiddleware));
 
             // wire up automapper 
-            lock (_locker)
-            {
-                if (!_automapperInit)
-                {
-                    _automapperInit = true;
-                    AutoMapperConfiguration.Configure();
-                }
-            }
+            AutomapperFixture.Initialize();
 
             // setup our http configuration
             HttpConfiguration config = new HttpConfiguration();

@@ -8,19 +8,19 @@ namespace EM.Tests.Fixtures
 
         static AutomapperFixture()
         {
-            if (!IsInitialized)
-            {
-                IsInitialized = true;
-                AutoMapperConfiguration.Configure();
-            }
+            Initialize();
         }
-
+        
+        private static readonly object lockObj = new object();
         public static void Initialize()
         {
-            if (!IsInitialized)
+            lock (lockObj)
             {
-                IsInitialized = true;
-                AutoMapperConfiguration.Configure();
+                if (!IsInitialized)
+                {
+                    IsInitialized = true;
+                    AutoMapperConfiguration.Configure();
+                }
             }
         }
     }
