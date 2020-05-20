@@ -946,6 +946,10 @@
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.participantPortalSettingsSection.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settings.company.tmpl.statementSettings.html" />
     <Content Include="Areas\Settings\Angular\Company\configpptportal.partials\settingscompany.tmpl.companyGrantTypesSelection.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.interfaces.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.values.enumDetailsLookup.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.enums.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.module.ts" />
@@ -1621,6 +1625,7 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.contactDetailsControllerService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.filters.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\dtos\settings.company.dtos.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactList.ts" />

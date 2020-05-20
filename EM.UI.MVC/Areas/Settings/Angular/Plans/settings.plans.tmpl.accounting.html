@@ -87,7 +87,7 @@
                                 </div>
                             </div>
                             <div class="checkbox checkbox-primary">
-                                <div class="row">
+                                <div class="row" ng-if="ctrl.planService.planDetail.useCalculateVolatilityDynamic">
                                     <div class="col-sm-7 form-inline top-buffer20">
                                         <input type="checkbox" class="col-sm-1" id="planDetail.calculateVolatilityDynamically" ng-model="ctrl.planService.planDetail.calculateVolatilityDynamically">
                                         <label class="control-label" for="planDetail.calculateVolatilityDynamically">Calculate volatility dynamically, looking back</label>

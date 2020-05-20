@@ -528,6 +528,10 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.HIDESTATISTICALVOLATILITY)
+                .IsFixedLength()
+                .IsUnicode(false);
+
         }
     }
 }

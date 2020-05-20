@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Documents.DocPackages.Validation;
+﻿using EM.BusinessLogic.CompanyContacts.Validators;
+using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features;
@@ -312,6 +313,7 @@ namespace EM.Services
             container.Register<IPackageDeleteValidator, PackageDeleteValidator>(Lifestyle.Scoped);
             container.Register<ISeedCapitalAcceptanceCreateValidator, SeedCapitalAcceptanceCreateValidator>(Lifestyle.Scoped);
             container.Register<ISignatureCreateValidator, SignatureCreateValidator>(Lifestyle.Scoped);
+            container.Register<PhoneValidator>(Lifestyle.Scoped);
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

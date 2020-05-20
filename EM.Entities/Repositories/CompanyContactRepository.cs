@@ -7,6 +7,7 @@ using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
 using EM.Entities.Users;
+using EM.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +20,7 @@ namespace EM.Entities.Repositories
     public class CompanyContactRepository : ICompanyContactRepository
     {
         private readonly IOracleContext _oracleContext;
+        private static readonly LazyEnumLookup<DocumentRecipientAuth> _documentAuthLookup = new LazyEnumLookup<DocumentRecipientAuth>();
 
         public CompanyContactRepository(IOracleContext oracleContext)
         {
@@ -52,7 +54,8 @@ namespace EM.Entities.Repositories
                 },
                 JobTitleLookupValue = jobTitle,
                 ISACTIVE = companyContact.IsActive ? "Y" : "N",
-                LASTMODIFIEDDATE = DateTime.Now
+                LASTMODIFIEDDATE = DateTime.Now,
+                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType
             };
             var distGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
             {
@@ -85,7 +88,8 @@ namespace EM.Entities.Repositories
                 DistributionGroupIds = contact.DistributionGroups.Select(dg => (int)dg.DistGroupLookupValue.LOOKUPID).ToList(),
                 Id = (int)contact.ID,
                 JobTitleId = (int?)contact.JobTitleLookupValue?.LOOKUPID,
-                LastModifiedDate = contact.LASTMODIFIEDDATE
+                LastModifiedDate = contact.LASTMODIFIEDDATE,
+                AuthType = contact.DOCUMENTRECIPIENTAUTHID
             };
         }
 
@@ -105,7 +109,8 @@ namespace EM.Entities.Repositories
                 ISACTIVE = companyContact.IsActive ? "Y" : "N",
                 EquityHolder = eqtHolder,
                 EQUITYHOLDERID = eqtHolder.EQUITYHOLDERID,
-                LASTMODIFIEDDATE = DateTime.Now
+                LASTMODIFIEDDATE = DateTime.Now,
+                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType
             };
             contact.DistributionGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
             {
@@ -129,7 +134,8 @@ namespace EM.Entities.Repositories
                 DistributionGroupIds = contact.DistributionGroups.Select(dg => (int)dg.ID).ToList(),
                 EquityHolderId = (int)eqtHolder.EQUITYHOLDERID,
                 Id = (int)contact.ID,
-                LastModifiedDate = contact.LASTMODIFIEDDATE
+                LastModifiedDate = contact.LASTMODIFIEDDATE,
+                AuthType = contact.DOCUMENTRECIPIENTAUTHID
             };
         }
 
@@ -181,6 +187,9 @@ namespace EM.Entities.Repositories
                     break;
                 case "active":
                     query = sort.SortDescending ? query.OrderByDescending(c => c.IsActive) : query.OrderBy(c => c.IsActive);
+                    break;
+                case "authType":
+                    query = sort.SortDescending ? query.OrderByDescending(c => c.DocumentRecipientAuthId) : query.OrderBy(c => c.DocumentRecipientAuthId);
                     break;
                 default:
                     query = sort.SortDescending ? query.OrderByDescending(c => c.Contact.ID) : query.OrderBy(c => c.Contact.ID);
@@ -242,13 +251,15 @@ namespace EM.Entities.Repositories
 
             contact.ISACTIVE = updateCompanyContact.IsActive ? "Y" : "N";
             contact.LASTMODIFIEDDATE = DateTime.Now;
+            contact.DOCUMENTRECIPIENTAUTHID = updateCompanyContact.AuthType;
+
             return contact;
         }
 
         private IQueryable<CompanyContactQueryEntity> GetContactsQuery(int companyId, Dictionary<string, List<string>> filters)
         {
             IQueryable<CompanyContactQueryEntity> contactQuery = _oracleContext.COMPANY_CONTACT
-                .Where(cc => cc.EquityHolder == null && cc.CONTACTINFOID != null) // Safety as equityholderid gets nulled out when equity holder is deleted
+                .Where(cc => cc.EquityHolder == null && cc.CONTACTINFOID != null && cc.COMPANYID == companyId) // Safety as equityholderid gets nulled out when equity holder is deleted
                 .Select(cc => new CompanyContactQueryEntity()
                 {
                     Contact = cc,
@@ -262,6 +273,7 @@ namespace EM.Entities.Repositories
                     Email = cc.ContactInfo.EMAILADDRESS,
                     CellPhone = cc.ContactInfo.CELLPHONE,
                     IsActive = cc.ISACTIVE,
+                    DocumentRecipientAuthId = cc.DOCUMENTRECIPIENTAUTHID
                 });
 
             // DEFER (Oracle 19c): Oracle 11 does not support 'APPLY' so have to explicitly use query syntax to
@@ -303,6 +315,7 @@ namespace EM.Entities.Repositories
                                                                   Email = eqh.EMAILADDRESS,
                                                                   CellPhone = l.CELLPHONE,
                                                                   IsActive = cc.ISACTIVE,
+                                                                  DocumentRecipientAuthId = cc.DOCUMENTRECIPIENTAUTHID
                                                               });
 
             IQueryable<CompanyContactQueryEntity> query = contactQuery.Union(eqhQuery);
@@ -371,6 +384,10 @@ namespace EM.Entities.Repositories
                         var activeFilters = filter.Value.Select(v => v.ToUpper() == "YES" ? true : false).Distinct().ToList();
                         query = query.Where(c => activeFilters.Contains(c.IsActive == "Y"));
                         break;
+                    case "authType":
+                        var docAuthTypes = filter.Value.Select(v => _documentAuthLookup.Value[v.ToUpper()]).ToList();
+                        query = query.Where(c => docAuthTypes.Contains(c.DocumentRecipientAuthId));
+                        break;
                     default:
                         break;
                 }
@@ -392,7 +409,8 @@ namespace EM.Entities.Repositories
                 EquityHolderId = (int)entity.EquityHolder.EQUITYHOLDERID,
                 Id = (int)entity.Contact.ID,
                 IsActive = entity.IsActive == "Y",
-                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE
+                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE,
+                AuthType = entity.DocumentRecipientAuthId
             } : (ICompanyContact)new ContactInfoCompanyContact()
             {
                 CompanyId = (int)entity.Contact.COMPANYID,
@@ -406,66 +424,8 @@ namespace EM.Entities.Repositories
                 FirstName = entity.FirstName,
                 JobTitleId = (int?)entity.JobTitle?.LOOKUPID,
                 LastName = entity.LastName,
-                Phone = entity.CellPhone
-            };
-        }
-
-        private Expression<Func<CompanyContactQueryEntity, ICompanyContact>> CompanyContactQueryEntityToContact()
-        {
-            return entity => entity.EquityHolder != null ? (ICompanyContact)new EquityHolderCompanyContact()
-            {
-                CompanyId = (int)entity.Contact.COMPANYID,
-                DistributionGroupIds = entity.Contact.DistributionGroups.Select(dg => (int)dg.DISTGROUPLOOKUPVALUEID).ToList(),
-                EquityHolderId = (int)entity.EquityHolder.EQUITYHOLDERID,
-                Id = (int)entity.Contact.ID,
-                IsActive = entity.IsActive == "Y",
-                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE
-            } : (ICompanyContact)new ContactInfoCompanyContact()
-            {
-                CompanyId = (int)entity.Contact.COMPANYID,
-                DistributionGroupIds = entity.Contact.DistributionGroups.Select(dg => (int)dg.DISTGROUPLOOKUPVALUEID).ToList(),
-                Id = (int)entity.Contact.ID,
-                IsActive = entity.IsActive == "Y",
-                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE,
-                CompanyName = entity.Contact.COMPANYNAME,
-                ContactInfoId = (int)entity.ContactInfo.CONTACTINFOID,
-                Email = entity.Email,
-                FirstName = entity.FirstName,
-                JobTitleId = (int?)entity.JobTitle.LOOKUPID,
-                LastName = entity.LastName,
-                Phone = entity.CellPhone
-            };
-        }
-
-        private Expression<Func<CompanyContactQueryEntity, ICompanyContact>> CompanyContactQueryEntityToEquityHolderContact()
-        {
-            return entity => new EquityHolderCompanyContact()
-            {
-                CompanyId = (int)entity.Contact.COMPANYID,
-                DistributionGroupIds = entity.Contact.DistributionGroups.Select(dg => (int)dg.DISTGROUPLOOKUPVALUEID).ToList(),
-                EquityHolderId = (int)entity.EquityHolder.EQUITYHOLDERID,
-                Id = (int)entity.Contact.ID,
-                IsActive = entity.IsActive == "Y",
-                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE
-            };
-        }
-
-        private Expression<Func<CompanyContactQueryEntity, ICompanyContact>> CompanyContactQueryEntityToContactInfoContact()
-        {
-            return entity => new ContactInfoCompanyContact()
-            {
-                CompanyId = (int)entity.Contact.COMPANYID,
-                DistributionGroupIds = entity.Contact.DistributionGroups.Select(dg => (int)dg.DISTGROUPLOOKUPVALUEID).ToList(),
-                Id = (int)entity.Contact.ID,
-                IsActive = entity.IsActive == "Y",
-                LastModifiedDate = entity.Contact.LASTMODIFIEDDATE,
-                CompanyName = entity.Contact.COMPANYNAME,
-                ContactInfoId = (int)entity.ContactInfo.CONTACTINFOID,
-                Email = entity.Email,
-                FirstName = entity.FirstName,
-                JobTitleId = (int?)entity.JobTitle.LOOKUPID,
-                LastName = entity.LastName,
-                Phone = entity.CellPhone
+                Phone = entity.CellPhone,
+                AuthType = entity.DocumentRecipientAuthId
             };
         }
 
@@ -481,6 +441,7 @@ namespace EM.Entities.Repositories
             public string Email { get; set; }
             public string CellPhone { get; set; }
             public string IsActive { get; set; }
+            public DocumentRecipientAuth DocumentRecipientAuthId { get; internal set; }
         }
     }
 }

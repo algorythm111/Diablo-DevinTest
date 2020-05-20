@@ -104,8 +104,9 @@
         isActive: boolean;
         distributionGroups: dtos.ILookupValueDto[];
         title: dtos.ILookupValueDto;
-        participant: dtos.IEquityHolderDto,
+        participant: dtos.IEquityHolderDto;
         id: number;
+        authType: admin.documentManagement.recipients.AuthenticationType;
     }
 
     export interface IContactDetailVM {
