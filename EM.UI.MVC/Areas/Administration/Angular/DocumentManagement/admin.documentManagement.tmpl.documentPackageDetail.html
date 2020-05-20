@@ -159,22 +159,22 @@
                                                         <div class="col-xs-4 col-sm-4">
                                                             <div class="form form-group">
                                                                 <select name="signerTypes" id="signerTypes" class="input-sm form-control"
-                                                                        ng-model="signer.signerTypeId"
-                                                                        ng-options="signerType.Id as signerType.displayValue for signerType in signerTypes"
+                                                                        ng-model="signer.signerType"
+                                                                        ng-options="value.enum as value.description for (key, value) in enumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
                                                                         ng-disabled="signer.isPlaceHolderSigner"
                                                                         required></select>
                                                             </div>
                                                         </div>
                                                         <div class="col-xs-6 col-sm-6">
-                                                            <div class="form form-group" ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">
+                                                            <div class="form form-group" ng-if="!signer.isDistributionGroupSigner">
                                                                 <select name="authTypes" id="authTypes" class="input-sm form-control"
-                                                                        ng-model="signer.authTypeId"
-                                                                        ng-options="authType.Id as authType.displayValue for authType in authTypes"
+                                                                        ng-model="signer.authType"
+                                                                        ng-disabled="signer.isPlaceHolderSigner || signer.signerSourceType == 'P'"
+                                                                        ng-options="value.enum as value.description for (key, value) in enumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
                                                                         required></select>
                                                             </div>
-                                                            <div class="form form-group" ng-if="signer.isPlaceHolderSigner || signer.isDistributionGroupSigner">
+                                                            <div class="form form-group" ng-if="signer.isDistributionGroupSigner">
                                                                 <select disabled name="authTypeForPart" id="authTypeForPart" class="input-sm form-control">
-                                                                    <option ng-if="signer.isPlaceHolderSigner" value="partPortalAuth">Participant Portal Authentication</option>
                                                                     <option ng-if="signer.isDistributionGroupSigner" value="partPortalAuth">Conditional Authentication</option>
                                                                 </select>
                                                             </div>

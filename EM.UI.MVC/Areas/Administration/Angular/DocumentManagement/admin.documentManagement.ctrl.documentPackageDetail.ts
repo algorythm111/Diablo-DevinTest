@@ -30,8 +30,6 @@
         signatureWorkflowSection: any,
         documentLinkingSection: any,
         packageTypes: any[],
-        signerTypes: any[],
-        authTypes: any[],
         deleteDocument: (file: IDocument) => void,
         deleteSigner: (singer: ISigner) => void,
         documentsSortableOptions: any,
@@ -50,6 +48,7 @@
         returnPristinePackage: (packageTypeSelectedOption: string) => IPackage,
         returnPlaceHolderSigner: () => ISigner,
         packageTypeSelectedOption: string,
+        enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider
     }
         class DocumentPackageDetailController implements ng.IController {
 
@@ -106,19 +105,6 @@
                     { Id: "2", enum: "ExerciseAcceptancePackage", type: "Exercise Acceptance Package" },
                     { Id: "3", enum: "DocumentSignaturePacakge", type: "Document Signature Pacakge" },
                     { Id: "4", enum: "DocumentDistributionPackage", type: "Document Distribution Package" }
-                ];
-
-                //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
-                this.$scope.signerTypes = [
-                    { Id: "1", enum: "Signer", displayValue: "Signer" },
-                    { Id: "3", enum: "CarbonCopy", displayValue: "Carbon Copy" },
-                    { Id: "4", enum: "Approver", displayValue: "Approver" },
-                ];
-
-                //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
-                this.$scope.authTypes = [
-                    { Id: "1", enum: "NoAuthentication", displayValue: "No Authentication" },
-                    { Id: "2", enum: "TwoFactorAuthentication", displayValue: "SMS Two-Factor Authentication" }
                 ];
 
                 this.$scope.documentsSortableOptions = {
@@ -179,6 +165,8 @@
                 //ADD grant participant signer on constructor
                 this.$scope.newSigner = this.$scope.returnPlaceHolderSigner();
                 this.$scope.package.signers.unshift(this.$scope.newSigner);
+
+                this.$scope.enumDetailProvider = enumDetailProvider;
             }
 
             private deleteDocument(file) {
@@ -268,11 +256,12 @@
                                 addressPromise.then((addressResult) => {
                                         this.$scope.newSigner = {
                                             name: value.firstName + " " + value.lastName,
-                                            signerTypeId: "1",
+                                            signerType: admin.documentManagement.recipients.SignerRole.Signer,
                                             signingOrder: null,
                                             isPlaceHolderSigner: false,
                                             isDistributionGroupSigner: false,
-                                            authTypeId: "1",
+                                            isParticipantContact: false,
+                                            authType: admin.documentManagement.recipients.AuthenticationType.Portal,
                                             phone: addressResult.cellPhone,
                                             email: value.emailAddress,
                                             signerSourceType: result.source,
@@ -287,11 +276,12 @@
                             angular.forEach(result.contactSigners, (value, key) => {
                                 this.$scope.newSigner = {
                                     name: value.firstName + " " + value.lastName,
-                                    signerTypeId: "1",
+                                    signerType: admin.documentManagement.recipients.SignerRole.Signer,
                                     signingOrder: null,
                                     isPlaceHolderSigner: false,
                                     isDistributionGroupSigner: false,
-                                    authTypeId: "1",
+                                    isParticipantContact: value.equityHolderId ? true : false,
+                                    authType: this.enumDetailProvider.AuthenticationLookup[value.authType].enum,
                                     phone: value.phone,
                                     email: value.email,
                                     signerSourceType: result.source,
@@ -317,11 +307,12 @@
                             if (alreadyHasDistGroup === false) {
                                 this.$scope.newSigner = {
                                     name: result.distributionGroup.value,
-                                    signerTypeId: "1",
+                                    signerType: admin.documentManagement.recipients.SignerRole.Signer,
                                     signingOrder: null,
                                     isPlaceHolderSigner: false,
                                     isDistributionGroupSigner: true,
-                                    authTypeId: "1",
+                                    isParticipantContact: false,
+                                    authType: admin.documentManagement.recipients.AuthenticationType.None,
                                     phone: null,
                                     email: null,
                                     signerSourceType: result.source,
@@ -333,12 +324,13 @@
                         }
                         else if (result.source === "NC") {
                             this.$scope.newSigner = {
-                                name: result.newContact.firstName + result.newContact.lastName,
-                                signerTypeId: "1",
+                                name: result.newContact.firstName +' '+ result.newContact.lastName,
+                                signerType: admin.documentManagement.recipients.SignerRole.Signer,
                                 signingOrder: null,
                                 isPlaceHolderSigner: false,
                                 isDistributionGroupSigner: false,
-                                authTypeId: "1",
+                                isParticipantContact: result.newContact.participant == null ? true : false,
+                                authType: this.enumDetailProvider.AuthenticationLookup[result.newContact.authType].enum,
                                 phone: result.newContact.phone,
                                 email: result.newContact.email,
                                 signerSourceType: result.source,
@@ -395,11 +387,12 @@
             private returnPlaceHolderSigner() {
                 return this.$scope.newSigner = {
                     name: "GRANT PARTICIPANT SIGNER",
-                    signerTypeId: "1",
+                    signerType: admin.documentManagement.recipients.SignerRole.Signer,
                     signingOrder: null,
                     isPlaceHolderSigner: true,
                     isDistributionGroupSigner: false,
-                    authTypeId: null,
+                    isParticipantContact: false,
+                    authType: admin.documentManagement.recipients.AuthenticationType.Portal,
                     phone: null,
                     email: null,
                     signerSourceType: null,
@@ -408,6 +401,7 @@
             }
 
             private saveChanges() {
+                console.log(this.$scope.package);
                 var activeForm = this.$scope.newPackageForm;
                 if (activeForm.$invalid) {
                     this.uiAlertsService.clearAlerts();

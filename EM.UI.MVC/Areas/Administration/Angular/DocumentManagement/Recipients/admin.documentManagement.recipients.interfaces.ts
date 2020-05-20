@@ -4,9 +4,18 @@
         enum: AuthenticationType;
     }
 
+    export interface ISignerRoleEnumDetail {
+        description: string;
+        enum: SignerRole;
+    }
+
     export interface IEnumDetailsProvider {
         AuthenticationLookup: {
             [key: string]: IEnumDetail // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
         };
+
+        SignerRoleLookup: {
+            [key: string]: ISignerRoleEnumDetail 
+        }
     }
 }

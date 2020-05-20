@@ -18,13 +18,14 @@
 
     interface ISigner {
         name: string,
-        signerTypeId: string,
-        authTypeId: string,
+        signerType: string,
+        authType: string,
         email: string,
         phone: string,
         signingOrder: number,
         isPlaceHolderSigner: boolean,
         isDistributionGroupSigner: boolean,
+        isParticipantContact: boolean,
         signerSourceType: string,
         signerSourceId: number
     }
