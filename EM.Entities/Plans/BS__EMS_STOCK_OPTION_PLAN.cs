@@ -202,6 +202,9 @@ namespace EM.Entities.Plans
         [StringLength(1)]
         public string PIUSTOCKDISTACCOUNTINGMETHOD { get; set; } // V = Variable, F = Fixed
 
+        [StringLength(1)]
+        public string USE_CALCVOLATILITYDYNAMIC { get; set; }
+
 
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }
 

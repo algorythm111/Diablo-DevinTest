@@ -1675,7 +1675,8 @@ namespace EM.Entities.Repositories
                     PiuCashDistAccountingType = x.PIUCASHDISTACCOUNTINGTYPE,
                     PiuCashDistAccountingMethod = x.PIUCASHDISTACCOUNTINGMETHOD,
                     PiuStockDistAccountingType = x.PIUSTOCKDISTACCOUNTINGTYPE,
-                    PiuStockDistAccountingMethod = x.PIUSTOCKDISTACCOUNTINGMETHOD
+                    PiuStockDistAccountingMethod = x.PIUSTOCKDISTACCOUNTINGMETHOD,
+                    UseCalculateVolatilityDynamic = x.USE_CALCVOLATILITYDYNAMIC ?? "N"
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -1729,6 +1730,7 @@ namespace EM.Entities.Repositories
                 plan.PiuCashDistAccountingMethod = translator.TranslatePiuDistributionAccountingMethod(entity.PiuCashDistAccountingMethod);
                 plan.PiuStockDistAccountingType = translator.TranslatePiuDistributionAccountingType(entity.PiuStockDistAccountingType);
                 plan.PiuStockDistAccountingMethod = translator.TranslatePiuDistributionAccountingMethod(entity.PiuStockDistAccountingMethod);
+                plan.UseCalculateVolatilityDynamic = entity.UseCalculateVolatilityDynamic.ToBoolean();
 
 
                 // only get Grant Naming Rules if getting a specific plan
