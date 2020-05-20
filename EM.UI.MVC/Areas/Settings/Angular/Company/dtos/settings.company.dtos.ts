@@ -13,6 +13,8 @@
         firstName: string;
         lastName: string;
         lastModifiedDate: string;
+        authType: string;
+        authTypeDetails: admin.documentManagement.recipients.IEnumDetail;
     }
 
     export interface ISaveResultOfT<T> {
@@ -33,6 +35,7 @@
         phone: string[];
         distributionGroups: string[];
         active: string[];
+        authType: string[];
     }
 
     export interface IEquityHolderFilter {

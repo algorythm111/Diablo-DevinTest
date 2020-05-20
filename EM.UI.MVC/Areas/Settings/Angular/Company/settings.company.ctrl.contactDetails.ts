@@ -85,38 +85,54 @@
                 });
                 this.vm.saving.value = true;
                 if (this.detailsVm.contact.id > 0) {
-                    return this.contactDetailControllerService.update(this.detailsVm, this.validationService, this.vm.form)
-                        .then(contact => {
-                            this.uiAlertsService.clearAlerts();
-                            this.uiAlertsService.addNewAlert({
-                                type: "success",
-                                message: "Updated Contact"
-                            });
-                            this.detailsVm.contact = contact;
-                        }).catch(() => {
-                            this.uiAlertsService.clearAlerts();
+                    let innerPromise = this.contactDetailControllerService.update(this.detailsVm, this.validationService, this.vm.form);
+                    innerPromise.then(contact => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            type: "success",
+                            message: "Updated Contact"
+                        });
+                        this.detailsVm.contact = contact;
+                    }).catch(invalid => { // invalid here represents the response from server
+                        this.uiAlertsService.clearAlerts();
+                        if (invalid) {
                             this.uiAlertsService.addNewAlert({
                                 type: "danger",
                                 message: "Failed to update contact"
                             });
-                        }).finally(() => this.vm.saving.value = false);
-                } else {
-                    return this.contactDetailControllerService.save(this.detailsVm, this.validationService, this.vm.form)
-                        .then(contact => {
-                            this.uiAlertsService.clearAlerts();
+                        } else {
                             this.uiAlertsService.addNewAlert({
-                                type: "success",
-                                message: "Created Contact"
+                                type: "danger",
+                                message: "There are missing or invalid fields required for save. See the fields indicated below."
                             });
-                            this.detailsVm.contact = contact;
-                            this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + contact.id;
-                        }).catch(() => {
-                            this.uiAlertsService.clearAlerts();
+                        }
+                    }).finally(() => this.vm.saving.value = false);
+                    return innerPromise;
+                } else {
+                    let innerPromise = this.contactDetailControllerService.save(this.detailsVm, this.validationService, this.vm.form);
+                    innerPromise.then(contact => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            type: "success",
+                            message: "Created Contact"
+                        });
+                        this.detailsVm.contact = contact;
+                        this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + contact.id;
+                    }).catch(invalid => { // invalid here represents the response from server
+                        this.uiAlertsService.clearAlerts();
+                        if (invalid) {
                             this.uiAlertsService.addNewAlert({
                                 type: "danger",
                                 message: "Failed to create contact"
                             });
-                        }).finally(() => this.vm.saving.value = false);
+                        } else {
+                            this.uiAlertsService.addNewAlert({
+                                type: "danger",
+                                message: "There are missing or invalid fields required for save. See the fields indicated below."
+                            });
+                        }
+                    }).finally(() => this.vm.saving.value = false);
+                    return innerPromise;
                 }
             }
 

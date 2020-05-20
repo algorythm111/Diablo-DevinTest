@@ -75,15 +75,13 @@
                     } else {
                         me.grantService.grant.piuReq100PctVesting = false;
                     }
-                    if (me.grantService.grant.awardType == "PIU" && plan && plan.piuDistributionMethod === "Cash") {
-                        if (plan.piuCashDistAccountingMethod && me.employeeAwardAccountingMethods.indexOf(plan.piuCashDistAccountingMethod) > -1) {
+                    if (plan && me.grantService.grant.awardType == "PIU") {
+                        if (plan.piuDistributionMethod === "Cash" && plan.piuCashDistAccountingMethod && me.employeeAwardAccountingMethods.indexOf(plan.piuCashDistAccountingMethod) > -1) {
                             me.grantService.grant.employeeAwardAccountingMethod = plan.piuCashDistAccountingMethod;
-                        }
-                    } else {
-                        if (plan.piuStockDistAccountingMethod && me.employeeAwardAccountingMethods.indexOf(plan.piuStockDistAccountingMethod) > -1) {
+                        } else if (plan.piuDistributionMethod === "Stock" && plan.piuStockDistAccountingMethod && me.employeeAwardAccountingMethods.indexOf(plan.piuStockDistAccountingMethod) > -1) {
                             me.grantService.grant.employeeAwardAccountingMethod = plan.piuStockDistAccountingMethod;
                         }
-                    }
+                    } 
                     me.grantService.grant.grantActionSetup = plan.defaultGrantActionSetup;
                 });
             }
@@ -157,6 +155,7 @@
             me.grantService.grant.performanceAwardType = null;
             me.grantService.grant.performanceScheduleId = null;
             me.grantService.grant.vestingTemplateId = null;
+            me.grantService.grant.employeeAwardAccountingMethod = "Fixed";
         }
 
         // validation

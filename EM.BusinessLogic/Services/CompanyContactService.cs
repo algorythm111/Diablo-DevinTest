@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
+using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -8,6 +9,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Common;
 using EM.DTO.Companies;
+using EM.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,18 +26,22 @@ namespace EM.Services.Services
         private readonly ICompanyRepository _companyRepository;
         private readonly ILookupRepository _lookupRepository;
         private readonly IContactInfoRepository _contactInfoRepository;
+        private readonly PhoneValidator _phoneValidator;
+        private static readonly LazyEnumNameLookup<DocumentRecipientAuth> _docAuthTypes = new LazyEnumNameLookup<DocumentRecipientAuth>();
 
         public CompanyContactService(ICompanyContactRepository companyContactRepository,
             IEquityHolderRepository equityHolderRepository,
             ICompanyRepository companyRepository,
             ILookupRepository lookupRepository,
-            IContactInfoRepository contactInfoRepository)
+            IContactInfoRepository contactInfoRepository,
+            PhoneValidator phoneValidator)
         {
             _companyContactRepository = companyContactRepository;
             _equityHolderRepository = equityHolderRepository;
             _companyRepository = companyRepository;
             _lookupRepository = lookupRepository;
             _contactInfoRepository = contactInfoRepository;
+            _phoneValidator = phoneValidator;
         }
 
         public ISaveResultOfT<CompanyContactDTO> CreateContact(EquityHolderCompanyContact companyContact)
@@ -59,7 +65,8 @@ namespace EM.Services.Services
             {
                 EquityHolderId = companyContact.EquityHolderId,
                 IsActive = companyContact.IsActive,
-                DistributionGroupIds = companyContact.DistributionGroupIds
+                DistributionGroupIds = companyContact.DistributionGroupIds,
+                AuthType = companyContact.AuthType
             });
 
             return new CompanyContactSaveResult()
@@ -101,6 +108,7 @@ namespace EM.Services.Services
                 JobTitleId = companyContact.JobTitleId,
                 LastName = companyContact.LastName,
                 Phone = companyContact.Phone,
+                AuthType = companyContact.AuthType
             });
 
             return new CompanyContactSaveResult()
@@ -149,7 +157,8 @@ namespace EM.Services.Services
             {
                 DistributionGroupIds = companyContact.DistributionGroupIds,
                 IsActive = companyContact.IsActive,
-                Id = companyContact.Id
+                Id = companyContact.Id,
+                AuthType = companyContact.AuthType
             });
 
             return new CompanyContactSaveResult()
@@ -191,7 +200,8 @@ namespace EM.Services.Services
                 JobTitleId = companyContact.JobTitleId,
                 LastName = companyContact.LastName,
                 Phone = companyContact.Phone,
-                Id = companyContact.Id
+                Id = companyContact.Id,
+                AuthType = companyContact.AuthType
             });
 
             return new CompanyContactSaveResult()
@@ -239,7 +249,8 @@ namespace EM.Services.Services
                 JobTitleId = companyTitles.LookupValues.FirstOrDefault(lv => lv.Value == equityHolder.EquityHolderCompanyInfo.Title)?.Id,
                 LastName = equityHolder.LastName,
                 Phone = _equityHolderRepository.GetEquityHolderCell((int)companyContact.EquityHolderId, DateTime.Now),
-                LastModifiedDate = companyContact.LastModifiedDate
+                LastModifiedDate = companyContact.LastModifiedDate,
+                AuthType = _docAuthTypes.Value[companyContact.AuthType]
             };
         }
 
@@ -259,7 +270,8 @@ namespace EM.Services.Services
                 JobTitleId = companyContact.JobTitleId,
                 LastName = contactInfo.LastName,
                 Phone = contactInfo.CellPhone,
-                LastModifiedDate = companyContact.LastModifiedDate
+                LastModifiedDate = companyContact.LastModifiedDate,
+                AuthType = _docAuthTypes.Value[companyContact.AuthType]
             };
         }
 
@@ -289,6 +301,20 @@ namespace EM.Services.Services
             if (string.IsNullOrWhiteSpace(companyContact.LastName))
             {
                 yield return "Last name is required.";
+            }
+
+            if (!string.IsNullOrWhiteSpace(companyContact.Phone) &&  !_phoneValidator.Validate(companyContact.Phone).IsValid)
+            {
+                yield return "Phone number invalid.";
+            }
+
+            switch (companyContact.AuthType)
+            {
+                case DocumentRecipientAuth.Portal:
+                    yield return "Participant Portal is not a valid selection for contact.";
+                    break;
+                default:
+                    break;
             }
         }
 
