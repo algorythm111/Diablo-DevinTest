@@ -1,4 +1,5 @@
 ﻿declare namespace admin.documentManagement.recipients {
+    //TODO(DocMgmt): Make this generic and update all consumers
     export interface IEnumDetail {
         description: string;
         enum: AuthenticationType;

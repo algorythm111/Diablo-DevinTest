@@ -25,7 +25,6 @@
                 loading: boolean,
                 contactForm: ng.IFormController,
                 contactSaving: uic.interfaces.IBindable<boolean>,
-                columnDefs: settings.company.contacts.IColumnDefinition[]
             };
             detailsVm: settings.company.contacts.IContactDetailVM;
             actions: {
@@ -76,16 +75,6 @@
                             disabled: false
                         }
                     ],
-                    columnDefs: [
-                        { field: "displayName", displayName: "NAME", visible: true, minWidth: 300 },
-                        { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true, minWidth: 300 },
-                        { field: "jobTitle.value", displayName: "TITLE", visible: true, filter: { type: "select" } },
-                        { field: "distributionGroupsDisplay", displayName: "DISTRIBUTION GROUP", visible: true, filter: { type: "select" }, minWidth: 300 },
-                        { field: "companyName", displayName: "COMPANY NAME", visible: false },
-                        { field: "email", displayName: "EMAIL", visible: true, minWidth: 300 },
-                        { field: "phone", displayName: "MOBILE PHONE", visible: true },
-                        { field: "activeVm", displayName: "IS ACTIVE", visible: true, type: "boolean", filter: { type: "select" } },
-                        { field: "authTypeDetails.description", displayName: "DEFAULT AUTHENTICATION", visible: true, filter: { type: "select" } }],
                     addSignerSource : "P",
                     participantSelectedRows: [],
                     distributionGroups: [],
