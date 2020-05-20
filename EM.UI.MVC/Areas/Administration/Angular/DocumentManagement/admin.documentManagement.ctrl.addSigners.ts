@@ -9,8 +9,9 @@
             "$q",
             "uiAlertsService",
             "validationService",
-            (docMgmtSvc, $uibModalInstance, contactListControllerService, createContactControllerService, contactService, $q, uiAlertsService, validationService) =>
-            new DocumentManagementAddSignersController(docMgmtSvc, $uibModalInstance, contactListControllerService, createContactControllerService, contactService, $q, uiAlertsService, validationService)]);
+            "packageType",
+            (docMgmtSvc, $uibModalInstance, contactListControllerService, createContactControllerService, contactService, $q, uiAlertsService, validationService, packageType) =>
+                new DocumentManagementAddSignersController(docMgmtSvc, $uibModalInstance, contactListControllerService, createContactControllerService, contactService, $q, uiAlertsService, validationService, packageType)]);
 
         //TODO(DocMgmt): shared interface namespace
         interface IAddSignerResult {
@@ -55,7 +56,8 @@
                 private contactService: settings.company.contacts.ICompanyContactService,
                 private $q: ng.IQService,
                 private uiAlertsService: any,
-                private validationService: any) {
+                private validationService: any,
+                private packageType: string) {
 
                 this.actions = {
                     dataPager: this.dataPager.bind(this),

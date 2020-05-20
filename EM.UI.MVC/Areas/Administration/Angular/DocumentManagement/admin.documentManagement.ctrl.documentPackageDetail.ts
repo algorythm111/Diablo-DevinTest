@@ -282,11 +282,17 @@
             }
 
             private addSignerModal() {
+                let packageType = this.$scope.package.packageTypeEnum;
                 var modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.modal.addSigners.html',
                     controller: 'adminDocMgmtAddSignersController',
                     controllerAs: 'ctrl',
-                    size: 'bulk-edit'
+                    size: 'bulk-edit',
+                    resolve: {
+                        packageType: function () {
+                            return packageType;
+                        }
+                    }
                 });
 
                 modalInstance.result.then((result: IAddSignerResult) => {
