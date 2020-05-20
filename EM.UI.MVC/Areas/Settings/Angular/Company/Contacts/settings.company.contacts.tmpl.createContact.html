@@ -1,5 +1,6 @@
 ﻿
 <div id="contactDetailsCard" class="card card-default">
+    <div class="card-heading">Contact Information</div>
     <div class="card-body" ng-form="contactDetailControl.contactForm">
         <treasure-overlay-spinner active="!contactDetailControl.contact || contactDetailControl.vm.loading || contactDetailControl.saving.value">
             <!--Row 1-->
@@ -46,18 +47,34 @@
                                id="contactDetailsParticipantId"
                                name="contactDetailsParticipantId"
                                readonly
+                               ng-disabled="true"
                                ng-model="contactDetailControl.contact.participant.displayNameAndEquityHolderCode"
                                ng-if="contactDetailControl.contact.id > 0" />
                     </div>
                 </div>
                 <div class="col-sm-6">
-                    <div class="form form-group">
+                    <div>
                         <label class="control-label" for="contactDetailsParticipantId">PARTICIPANT ID</label>
-                        <input type="text" class="form-control input-sm"
-                               id="contactDetailsParticipantId"
-                               name="contactDetailsParticipantId"
-                               readonly
-                               ng-model="contactDetailControl.contact.participant.equityHolderCode" />
+                        <div ng-if="!contactDetailControl.contact.participant || !(contactDetailControl.contact.id > 0)">
+                            <input type="text" class="form-control input-sm"
+                                   id="contactDetailsParticipantId"
+                                   name="contactDetailsParticipantId"
+                                   readonly
+                                   ng-model="contactDetailControl.contact.participant.equityHolderCode" />
+                        </div>
+                        <div class="input-group" ng-if="contactDetailControl.contact.participant && contactDetailControl.contact.id > 0">
+                            <input type="text" class="form-control input-sm"
+                                   id="contactDetailsParticipantId"
+                                   name="contactDetailsParticipantId"
+                                   readonly
+                                   ng-disabled="true"
+                                   ng-model="contactDetailControl.contact.participant.equityHolderCode" />
+                            <span class="input-group-btn">
+                                <button class="btn btn-lg btn-default color-gray" type="button" ng-click="contactDetailControl.actions.openParticipant()">
+                                    <i class="glyphicon glyphicon-eye-open glyp"></i>
+                                </button>
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -130,12 +147,20 @@
                 </div>
                 <div class="col-sm-6">
                     <div class="form form-group">
-                        <label class="control-label" for="contactDetailsPhone">MOBILE PHONE</label>
+                        <label class="control-label" for="contactDetailsPhone">HOME CELL PHONE</label>
                         <input type="tel" class="form-control input-sm"
                                id="contactDetailsPhone"
                                name="contactDetailsPhone"
                                ng-model="contactDetailControl.contact.phone"
-                               ng-disabled="contactDetailControl.contact.participant !== null" />
+                               ng-if="!(contactDetailControl.contact.participant)"
+                               ng-disabled="false"
+                               ui-us-phone-number-mask />
+                        <input type="tel" class="form-control input-sm"
+                               id="contactDetailsPhone"
+                               name="contactDetailsPhone"
+                               ng-model="contactDetailControl.contact.phone"
+                               ng-if="contactDetailControl.contact.participant"
+                               ng-disabled="true" />
                     </div>
                 </div>
             </div>
@@ -164,6 +189,20 @@
                                    ng-disabled="contactDetailControl.forceActive.value" />
                             <label class="control-label" for="contactDetailsIsActive">IS ACTIVE</label>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!--Row 6-->
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="form form-group">
+                        <label class="control-label" for="contactDetailsAuth">DEFAULT AUTHENTICATION</label>
+                        <select class="form-control input-sm"
+                                id="contactDetailsAuth"
+                                name="contactDetailsAuth"
+                                ng-options="value.enum as value.description for (key, value) in contactDetailControl.enumDetailLookup.AuthenticationLookup | contactAuthFilter:contactDetailControl.contact"
+                                ng-model="contactDetailControl.contact.authType"></select>
                     </div>
                 </div>
             </div>

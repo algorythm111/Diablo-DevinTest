@@ -3,6 +3,7 @@
         createPackage: (packageId: number, docPackage: any) => ng.IPromise<any>;
         getParticipantListPromise: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
+        getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
     }
 
     (function () {
@@ -32,6 +33,12 @@
             public getPptOptions() {
                 var getOptionsResource = this.gatewaySvc.createResource('/EM/api/equityholder/options');
                 return getOptionsResource.query().$promise;
+            }
+
+            public getParticipantAddress(equityHolderId, asOfDate, addressType) {
+                var parsedDate = asOfDate.toJSON().slice(0, 10);
+                var getParticipantAddressPromise = this.gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/address', { id: equityHolderId, asOfDate: parsedDate, addressType: addressType });
+                return getParticipantAddressPromise.query().$promise;
             }
         }
 

@@ -103,6 +103,7 @@
             me.brokerPartner = null;
             me.enableAuditUI = false;
             me.showPIU = false;
+            me.enableStatisticalVolatality = false;
         }
 
         me.reload = function (forceReload) {
@@ -185,6 +186,7 @@
                     me.certentSupport = result.certentSupport;
                     me.enableAuditUI = result.enableAuditUI;
                     me.showPIU = result.showPIU;
+                    me.enableStatisticalVolatality = result.enableStatisticalVolatality;
                     saveToCache();
                     me.initializing = false;
                     me.initialized = true;
@@ -248,6 +250,7 @@
             me.certentSupport = me.storage["certentSupport"];
             me.enableAuditUI = me.storage["enableAuditUI"];
             me.showPIU = me.storage["showPIU"];
+            me.enableStatisticalVolatality = me.storage["enableStatisticalVolatality"];
         }
 
         function saveToCache() {
@@ -303,6 +306,7 @@
             me.storage["certentSupport"] = me.certentSupport;
             me.storage["enableAuditUI"] = me.enableAuditUI;
             me.storage["showPIU"] = me.showPIU;
+            me.storage["enableStatisticalVolatality"] = me.enableStatisticalVolatality;
         }
 
     }

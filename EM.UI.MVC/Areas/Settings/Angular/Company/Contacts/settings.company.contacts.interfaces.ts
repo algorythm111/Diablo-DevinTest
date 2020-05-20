@@ -22,6 +22,7 @@
         filterCellFiltered?: boolean;
         cellClass?: string;
         headerCellClass?: string;
+        minWidth?: number;
     }
 
     export interface ICompanyContactVM extends settings.company.dtos.ICompanyContactDto {
@@ -104,8 +105,9 @@
         isActive: boolean;
         distributionGroups: dtos.ILookupValueDto[];
         title: dtos.ILookupValueDto;
-        participant: dtos.IEquityHolderDto,
+        participant: dtos.IEquityHolderDto;
         id: number;
+        authType: admin.documentManagement.recipients.AuthenticationType;
     }
 
     export interface IContactDetailVM {

@@ -13,6 +13,15 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.CompanyContacts
 {
+    // TODO: This is should be pulled from Doc Management, which is in Jody's branch.
+    public enum DocumentRecipientAuth
+    {
+        EmailTwoFactor = 1,
+        None,
+        Portal,
+        SmsTwoFactor
+    }
+
     public abstract class CompanyContact : ICompanyContact
     {
         public int Id { get; set; }
@@ -20,6 +29,8 @@ namespace EM.BusinessLogic.CompanyContacts
         public List<int> DistributionGroupIds { get; set; }
         public bool IsActive { get; set; }
         public DateTime LastModifiedDate { get; set; }
+        public DocumentRecipientAuth AuthType { get; set; }
+
         public abstract ISaveResultOfT<CompanyContactDTO> Create(ICompanyContactService companyContactService);
         public abstract CompanyContactDTO ToDto(ICompanyContactService companyContactService, LookupCategoryDomain companyTitles);
         public abstract CompanyContactDTO ToDto(ICompanyContactService companyContactService);

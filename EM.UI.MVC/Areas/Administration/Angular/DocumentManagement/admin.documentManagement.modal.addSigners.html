@@ -25,7 +25,7 @@
                 <input type="radio" id="companyContactSignerSelection" name="companyContactSignerSelection" ng-model="ctrl.vm.addSignerSource" value="C" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsDisabled">Company Contact</label>
             </div>
-            <div class="radio radio-primary documentManagement-display-inline-block">
+            <div class="radio radio-primary documentManagement-display-inline-block" ng-if="ctrl.packageType === 'DocumentSignaturePacakge'">
                 <input type="radio" id="distributionGroupSelection" name="distributionGroupSelection" ng-model="ctrl.vm.addSignerSource" value="D" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsDisabled">Distribution Group</label>
             </div>
@@ -42,27 +42,30 @@
     <div ng-show="ctrl.vm.addSignerSource === 'C'">
         <list-page name="Company Contacts"
                    datapager="ctrl.actions.dataPager"
-                   actionlist="ctrl.vm.actionList"
+                   actionlist="ctrl.vm.contactListActionList"
                    columndefs="ctrl.listVm.columnDefs"
+                   preventrowclick="true"
                    selectedrows="ctrl.listVm.selectedContacts"
                    spinnerstatus="ctrl.listVm.spinnerStatus"
                    enableserverfiltering="'true'"
                    serverfilterpromise="ctrl.listVm.serverFilters"
                    refreshAfterDelFn="ctrl.actions.refreshAfterDelFn(theDirFn)"
-                   forceserverfilter="'true'">
+                   forceserverfilter="'true'"
+                   excludeexport="'true'">
         </list-page>
     </div>
-    <div ng-show="ctrl.vm.addSignerSource === 'D'">
+    <div ng-show="ctrl.vm.addSignerSource === 'D' && ctrl.packageType === 'DocumentSignaturePacakge'">
             <div class="card-heading">
                 Distribution Group
-                <div class="col-sm-3 pull-right text-right">
-                    <button type="button" class="input input-sm btn btn-primary" ng-click="ctrl.actions.addDistributionGroup()">
-                        Add Selected
+                <div class="col-sm-2 pull-right text-right">
+                    <button type="button" class="input input-sm btn btn-primary" btn-sz-class="btn-lg" ng-click="ctrl.actions.addDistributionGroup()">
+                        ADD SELECTED
                     </button>
                 </div>
             </div>
             <div class="card-body">
-                <br/><br />
+                Each contact in the distribution group will receive their own unique copy of the document to sign.
+                <br /><br /><br/>
                 <treasure-overlay-spinner active="ctrl.vm.loading">
                     <table class="table table-bordered">
                         <thead>
@@ -83,6 +86,24 @@
                 </treasure-overlay-spinner>
             </div>
     </div>
-        <div ng-show="ctrl.vm.addSignerSource === 'NC'">
+    <div ng-show="ctrl.vm.addSignerSource === 'NC'">
+        <div class="card-heading">
+                    Create New Contact
+            <div class="col-sm-2 pull-right text-right">
+                <actions-dropdown action-list="ctrl.vm.newContactActionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
         </div>
+        <br /><br />
+        <div class="row">
+            <!-- alerts -->
+            <div class="col-sm-6 col-sm-offset-3">
+                <form-alert class="borderless"></form-alert>
+            </div>
+        </div>
+        <settings-company-contacts-directives-contact-details allow-participant="{value: false}"
+                                                              force-active="{value: true}"
+                                                              contact="ctrl.detailsVm.contact"
+                                                              contact-form-callback="ctrl.actions.contactFormFn"
+                                                              saving="ctrl.vm.contactSaving"></settings-company-contacts-directives-contact-details>
+    </div>
     </div>
