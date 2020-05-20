@@ -14,6 +14,7 @@
         vm.volatilityRate.expectedTerm = null;
         vm.selectedVolatilities = [];
         vm.isInitialized = false;
+        vm.enableStatisticalVolatality = $localStorage.userProfileLocal.enableStatisticalVolatality;
 
         function gettingAccountingOptions() {
             vm.isInitialized = false;
@@ -113,8 +114,12 @@
                     cellClass: 'grid-align-number-right',
                     headerCellClass: 'grid-align-number-right-header',
                     type: "number"
-                },
-                {
+                }
+            ]
+        };
+
+        if(vm.enableStatisticalVolatality) {
+            vm.gridOptions.columnDefs.push({
                     field: 'statisticalVolatilityRate',
                     displayName: 'Statistical Volatility Percentage',
                     enableColumnMenu: false,
@@ -122,9 +127,8 @@
                     cellClass: 'grid-align-number-right',
                     headerCellClass: 'grid-align-number-right-header',
                     type: "number"
-                }
-            ]
-        };
+                })
+        }
 
 
 

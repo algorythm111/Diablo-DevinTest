@@ -24,6 +24,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup, int? brokerId);
         bool IsPublicCompany(int companyId);
         int GetAccessCount(int userId);
+        bool EnabledStatisticalVolatality(int companyId);
         BrokerPartner GetBrokerPartnerByCompanyId(int companyId);
         ISaveResult UpdateCompanyAndBrokerSettings(Company company, int userId, int roleId);
         int GetMaxPlanSharePrecision(int companyId);
