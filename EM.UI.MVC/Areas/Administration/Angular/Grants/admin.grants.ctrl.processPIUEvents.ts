@@ -246,7 +246,7 @@
                 this.awardsOutsideRange = [];
                 this.uiAlertsService.clearAlerts();
                 this.grantService.processEventsFilters = this.processEventsFilters;
-                this.grantService.processAward.awardsOutsideRangeFlag = false;
+                this.grantService.processPerformanceAward.awardsOutsideRangeFlag = false;
                 this.isViewClicked = true;
                 this.gridOptions.data = [];
                 this.$scope.selectedRecords.rows = [];
@@ -343,14 +343,14 @@
                         getPromise.then(result => {
                             this.marketPriceDates = [];
                             const modifiedRecords = this.constructErrorMessages(result.awards);
-                            this.grantService.processAward = result;
+                            this.grantService.processPerformanceAward = result;
                             this.totalRecords = result.awards.length;
                             this.noRecordsFound = result.awards.length === 0;
                             this.showRecords = result.awards.length > 0;
 
                             this.gridOptions.data = modifiedRecords;
             
-                            if (this.grantService.processAward.awardsOutsideRangeFlag) {
+                            if (this.grantService.processPerformanceAward.awardsOutsideRangeFlag) {
                                 this.awardsOutsideRange = result.awardsOutsideRange;
                             }
             

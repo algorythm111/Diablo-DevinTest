@@ -183,6 +183,7 @@
             vm.initPiuEvents = () => {
                 vm.isInitialized.intialized = false;
                 vm.processAward = {};
+                vm.processPerformanceAward = {};
                 vm.processEventsFilters = {};
                 vm.selectedEventType;
 

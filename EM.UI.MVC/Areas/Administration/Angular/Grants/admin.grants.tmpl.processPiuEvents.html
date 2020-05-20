@@ -154,7 +154,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
                                 <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
-                                       ng-model="ctrl.processAward.overrideTaxCompensationFmv" />
+                                       ng-model="ctrl.processPerformanceAward.overrideTaxCompensationFmv" />
                             </div>
                         </div>
 
@@ -163,7 +163,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
                                 <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
-                                       ng-model="ctrl.processAward.overrideWhtcFmv" />
+                                       ng-model="ctrl.processPerformanceAward.overrideWhtcFmv" />
                             </div>
                         </div>
                     </div>
@@ -191,7 +191,7 @@
                     </div>
                 </div>
 
-                <div class="row" ng-if="ctrl.grantService.processAward.awardsOutsideRangeFlag">
+                <div class="row" ng-if="ctrl.grantService.processPerformanceAward.awardsOutsideRangeFlag">
                     <div class="col-sm-12 buffer15 hyperlink-text">
                         <span class="buffer15 color-red" ng-click="ctrl.viewAwardsOutsideRange()">Click here to see records outside the minimum and maximum performance factor range.</span>
                     </div>
