@@ -303,7 +303,7 @@ namespace EM.Services.Services
                 yield return "Last name is required.";
             }
 
-            if (!_phoneValidator.Validate(companyContact.Phone).IsValid)
+            if (!string.IsNullOrWhiteSpace(companyContact.Phone) &&  !_phoneValidator.Validate(companyContact.Phone).IsValid)
             {
                 yield return "Phone number invalid.";
             }

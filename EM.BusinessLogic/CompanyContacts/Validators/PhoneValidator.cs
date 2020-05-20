@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.CompanyContacts.Validators
         public PhoneValidator()
         {
             this.RuleFor(s => s)
-                .Matches(@"^\d{10,13}$");
+                .Matches(@"^\d{10,14}$");
         }
     }
 }
