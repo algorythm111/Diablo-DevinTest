@@ -98,6 +98,7 @@ namespace EM.BusinessLogic.Plans
         public PiuDistributionAccountingMethod PiuCashDistAccountingMethod { get; set; }
         public PiuDistributionAccountingType PiuStockDistAccountingType { get; set; }
         public PiuDistributionAccountingMethod PiuStockDistAccountingMethod { get; set; }
+        public bool UseCalculateVolatilityDynamic { get; set; }
 
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }
