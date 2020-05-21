@@ -2349,13 +2349,14 @@ namespace EM.Entities.Repositories
                         .FirstOrDefault()
                         .ToInt();
             }
-            else if ((awardType == "PSS" || awardType == "PSU") && awardNumber != "")
+            else if ((awardType == "PSS" || awardType == "PSU" || awardType ==  "PIU") && awardNumber != "")
             {
                 awardId =
                     context.EMS_RS_AWARDS.Where(
                         x =>
                             x.COMPANYID == companyId && x.RESTRICTEDSTOCKTYPECODE == awardType &&
-                            x.AWARDNUMBER == awardNumber)
+                            x.AWARDNUMBER == awardNumber && 
+                            x.PIUVESTINGTYPE != "T") 
                         .Select(x => x.RSAWARDID)
                         .FirstOrDefault()
                         .ToInt();
