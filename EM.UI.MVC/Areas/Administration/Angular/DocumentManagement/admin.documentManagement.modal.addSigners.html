@@ -25,7 +25,7 @@
                 <input type="radio" id="companyContactSignerSelection" name="companyContactSignerSelection" ng-model="ctrl.vm.addSignerSource" value="C" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsDisabled">Company Contact</label>
             </div>
-            <div class="radio radio-primary documentManagement-display-inline-block" ng-if="ctrl.packageType === 'DocumentSignaturePacakge'">
+            <div class="radio radio-primary documentManagement-display-inline-block" ng-if="ctrl.packageType === 'DocumentSignaturePackage'">
                 <input type="radio" id="distributionGroupSelection" name="distributionGroupSelection" ng-model="ctrl.vm.addSignerSource" value="D" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsDisabled">Distribution Group</label>
             </div>
@@ -54,7 +54,7 @@
                    excludeexport="'true'">
         </list-page>
     </div>
-    <div ng-show="ctrl.vm.addSignerSource === 'D' && ctrl.packageType === 'DocumentSignaturePacakge'">
+    <div ng-show="ctrl.vm.addSignerSource === 'D' && ctrl.packageType === 'DocumentSignaturePackage'">
             <div class="card-heading">
                 Distribution Group
                 <div class="col-sm-2 pull-right text-right">

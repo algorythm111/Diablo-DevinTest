@@ -21,7 +21,7 @@
                             <label class="control-label" for="packageType">Package Type</label>
                             <select name="packageType" id="packageTypes" class="input-sm form-control"
                                     ng-model="packageTypeSelectedOption"
-                                    ng-options="package.enum as package.type for package in packageTypes"
+                                    ng-options="value.enum as value.description for (key, value) in enumDetailProvider.PackageTypeLookup"
                                     ng-change="onPackageTypeChanged(packageTypeSelectedOption, '{{packageTypeSelectedOption}}')"
                                     required></select>
                         </div>
@@ -200,7 +200,7 @@
                                     <span class="card-heading no-border">{{documentLinkingCardTitle}}</span>
                                     <span class="pull-right">
                                         <!--TODO(DocMgmt): Remove hardcoding when doing modal-->
-                                        <span class="form form-group" ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="documentLinkingSection.open && package.packageTypeEnum == 'DocumentSignaturePacakge'">
+                                        <span class="form form-group" ng-click="$event.stopPropagation(); $event.preventDefault();" ng-if="documentLinkingSection.open && package.packageTypeEnum == 'DocumentSignaturePackage'">
                                             <select style="width:110px" name="dockLinkType" id="dockLinkTypes">
                                                 <option value="Participant">Participant</option>
                                                 <option value="Grant">Grant</option>

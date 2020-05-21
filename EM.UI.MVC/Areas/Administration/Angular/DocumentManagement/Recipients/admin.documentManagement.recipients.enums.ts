@@ -11,4 +11,11 @@
         CarbonCopy = "CarbonCopy",
         Approver = "Approver"
     }
+
+    const enum PackageType {
+        GrantAcceptancePackage = "GrantAcceptancePackage",
+        ExerciseAcceptancePackage = "ExerciseAcceptancePackage",
+        DocumentSignaturePackage = "DocumentSignaturePackage",
+        DocumentDistributionPackage = "DocumentDistributionPackage"
+    }
 }

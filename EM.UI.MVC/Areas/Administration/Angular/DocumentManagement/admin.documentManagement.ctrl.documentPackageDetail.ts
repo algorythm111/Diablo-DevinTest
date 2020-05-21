@@ -28,7 +28,6 @@
         documentsSection: any,
         signatureWorkflowSection: any,
         documentLinkingSection: any,
-        packageTypes: any[],
         deleteDocument: (file: IDocument) => void,
         deleteSigner: (singer: ISigner) => void,
         dockLinkDelete: (docLink: IDocumentLink) => void,
@@ -91,7 +90,7 @@
                 this.$scope.documentLinkingCardTitle = "GRANTS";
                 this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                 this.$scope.dropindex = 0;
-                this.$scope.packageTypeSelectedOption = "GrantAcceptancePackage";
+                this.$scope.packageTypeSelectedOption = admin.documentManagement.recipients.PackageType.GrantAcceptancePackage;
                 this.$scope.package = this.$scope.returnPristinePackage(this.$scope.packageTypeSelectedOption);
 
                 this.$scope.documentsSection = {};
@@ -100,14 +99,6 @@
                 this.$scope.signatureWorkflowSection.open = true;
                 this.$scope.documentLinkingSection = {};
                 this.$scope.documentLinkingSection.open = true;
-
-                //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
-                this.$scope.packageTypes = [
-                    { Id: "1", enum: "GrantAcceptancePackage", type: "Grant Acceptance Package" },
-                    { Id: "2", enum: "ExerciseAcceptancePackage", type: "Exercise Acceptance Package" },
-                    { Id: "3", enum: "DocumentSignaturePacakge", type: "Document Signature Pacakge" },
-                    { Id: "4", enum: "DocumentDistributionPackage", type: "Document Distribution Package" }
-                ];
 
                 this.$scope.documentsSortableOptions = {
                     handle: '.documentManagement-myHandle'
@@ -198,7 +189,7 @@
                 var confirmResult = this.$confirm({ text: 'Changing the Package Type will clear all data.  Continue?' }, { size: 'sm' }).then(() => {
                     //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
                     changeAccepted = true;
-                    if (packageTypeSelectedOption == "GrantAcceptancePackage") {
+                    if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.GrantAcceptancePackage) {
                         //set package defaults
                         this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
 
@@ -210,7 +201,7 @@
                         this.$scope.documentLinkingCardTitle = "GRANTS";
                         this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                     }
-                    else if (packageTypeSelectedOption == "ExerciseAcceptancePackage") {
+                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.ExerciseAcceptancePackage) {
                         this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
 
                         this.$scope.newSigner = this.returnPlaceHolderSigner();
@@ -220,13 +211,13 @@
                         this.$scope.documentLinkingCardTitle = "PLANS";
                         this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
                     }
-                    else if (packageTypeSelectedOption == "DocumentSignaturePacakge") {
+                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.DocumentSignaturePackage) {
                         this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
 
                         this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
                         this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
                     }
-                    else if (packageTypeSelectedOption == "DocumentDistributionPackage") {
+                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.DocumentDistributionPackage) {
                         this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
 
                         this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
@@ -396,7 +387,7 @@
 
             //TODO(DocMgmt): Hardcoded until implemented
             private addDocLinks() {
-                if (this.$scope.package.packageTypeEnum === "DocumentSignaturePacakge") {
+                if (this.$scope.package.packageTypeEnum === admin.documentManagement.recipients.PackageType.DocumentSignaturePackage) {
                     this.$scope.package.docLinks = [{ equityHolderId: 13434, participantName: "Test Plan 2020" }, { equityHolderId: 200043, participantName: "Quarterly Stock Option Plan" }, { equityHolderId: 641578, participantName: "Annual Stock Option Plan" }];
                     console.log(this.$scope.package.signers.filter(e => e.isPlaceHolderSigner === true).length);
                     if (this.$scope.package.signers.filter(e => e.isPlaceHolderSigner === true).length === 0) {

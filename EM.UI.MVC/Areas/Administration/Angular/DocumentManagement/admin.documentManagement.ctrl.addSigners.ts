@@ -36,7 +36,7 @@
                 addDistributionGroup: () => void,
                 onDistributionGroupSelect: (distributionGroup: settings.company.dtos.ILookupValueDto) => void,
                 contactFormFn: (form: ng.IFormController) => void;
-            };
+            };           
 
             constructor(
                 private docMgmtSvc: IDocumentManagementService,
