@@ -209,16 +209,18 @@ namespace EM.Entities.Repositories
             return defs;
         }
 
-        public List<RoundingRuleDefinition> GetRoundingRuleDefinitions(int planId, int companyId)
+        public List<RoundingRuleDefinition> GetRoundingRuleDefinitions(int companyId, int? planId = null)
         {
+            var query = context.EMS_ROUNDINGS.Where(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
 
-            var entities =
-                context.EMS_ROUNDINGS.Where(
-                    x =>
-                        x.STOCKOPTIONPLANID == planId &&
-                        x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
+            if (planId.HasValue)
+                query = query.Where(o => o.STOCKOPTIONPLANID == planId);
+
+            var entities = query.Select(x => new
                         {
                             RuleCode = x.RULE,
+                            StockOptionPlanId = x.STOCKOPTIONPLANID,
+                            RoundingPurposeCode = x.EMS_ROUNDING_PURPOSE.ROUNDINGPURPOSECODE,
                             RoundingPurpose = x.EMS_ROUNDING_PURPOSE.ROUNDINGPURPOSE,
                             CategoryCode = x.EMS_ROUNDING_PURPOSE.ROUNDINGCATEGORY,
                             ResidualTreatmentCode = x.SHPAYRESCODE
@@ -229,7 +231,9 @@ namespace EM.Entities.Repositories
             foreach (var entity in entities.ToList())
             {
                 var def = new RoundingRuleDefinition();
+                def.RoundingPurposeCode = translator.TranslateRoundingPurposeCode(entity.RoundingPurposeCode);
                 def.RoundingPurpose = entity.RoundingPurpose;
+                def.StockOptionPlanId = entity.StockOptionPlanId;
                 def.RoundingCategory = translator.TranslateRoundingCategory(entity.CategoryCode);
                 def.RoundingRule = translator.TranslateRoundingRule(entity.RuleCode);
                 if (!string.IsNullOrEmpty(entity.ResidualTreatmentCode))

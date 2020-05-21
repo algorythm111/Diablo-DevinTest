@@ -118,7 +118,7 @@ namespace EM.Tests.RepositoryTests
             int companyId = 106371; // abcc sample
             int planId = 72664; // RSA Reg
 
-            var defs = PlanRepository.GetRoundingRuleDefinitions(planId, companyId);
+            var defs = PlanRepository.GetRoundingRuleDefinitions(companyId, planId);
             Assert.NotEmpty(defs);
             //Assert.Equal(13,defs.Count);
             Assert.Equal(true, defs.Any(x => x.RoundingPurpose == "Vesting"));
@@ -259,7 +259,7 @@ namespace EM.Tests.RepositoryTests
             var rules = PlanRepository.GetPlanOptionGrantNamingRules(planId, companyId);
             var provisions = PlanRepository.GetPlanProvisions(planId, companyId);
             var fmvs = PlanRepository.GetFairMarketValueDefinitions(planId, companyId);
-            var roundings = PlanRepository.GetRoundingRuleDefinitions(planId, companyId);
+            var roundings = PlanRepository.GetRoundingRuleDefinitions(companyId, planId);
             var taxes = PlanRepository.GetPlanTaxPaymentConfigurations(planId, companyId);
             var deus = PlanRepository.GetPlanDividendEquivalentConfigurations(planId, companyId);
             var terms = PlanRepository.GetPlanTerminationConfigurations(planId, companyId);
