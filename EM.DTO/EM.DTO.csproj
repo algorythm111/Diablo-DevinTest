@@ -149,6 +149,10 @@
     <Compile Include="Dividend\DEUVestingScheduleDetailsDTO.cs" />
     <Compile Include="Dividend\DEVestingSegmentDTO.cs" />
     <Compile Include="Dividend\DividendAndDeuDTO.cs" />
+    <Compile Include="Documents\DocumentDTO.cs" />
+    <Compile Include="Documents\LinkDTO.cs" />
+    <Compile Include="Documents\PackageDTO.cs" />
+    <Compile Include="Documents\RecipientDTO.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />
     <Compile Include="Equityholders\ParticipantAdvisorDTO.cs" />

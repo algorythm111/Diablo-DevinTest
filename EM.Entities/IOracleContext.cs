@@ -1,9 +1,11 @@
 ﻿using EM.Entities.Accounting;
+using EM.Entities.Audits;
 using EM.Entities.Awards;
 using EM.Entities.Brokers;
 using EM.Entities.Communications;
 using EM.Entities.Companies;
 using EM.Entities.Connectors;
+using EM.Entities.Documents;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
@@ -32,7 +34,6 @@ using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
-using EM.Entities.Audits;
 using EM.Entities.CompanyContacts;
 
 namespace EM.Entities
@@ -475,6 +476,16 @@ namespace EM.Entities
         DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
         DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
         DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
+
+        //Document Management
+        DbSet<DOCUMENT_ENVELOPE> DOCUMENT_ENVELOPES { get; set; }
+        DbSet<DOCUMENT_ENVELOPE_DOCUMENT> DOCUMENT_ENVELOPE_DOCUMENTS { get; set; }
+        DbSet<DOCUMENT_ENVELOPE_RECIPIENT> DOCUMENT_ENVELOPE_RECIPIENTS { get; set; }
+        DbSet<DOCUMENT_PACKAGE> DOCUMENT_PACKAGES { get; set; }
+        DbSet<DOCUMENT_PACKAGE_DOCUMENT> DOCUMENT_PACKAGE_DOCUMENTS { get; set; }
+        DbSet<DOCUMENT_PKG_RCPT_LINK> DOCUMENT_PKG_RCPT_LINKS { get; set; }
+        DbSet<DOCUMENT_PACKAGE_RECIPIENT> DOCUMENT_PACKAGE_RECIPIENTS { get; set; }
+
 
         // Company Contact related properties
         DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }

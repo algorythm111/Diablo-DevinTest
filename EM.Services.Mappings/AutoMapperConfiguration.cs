@@ -944,6 +944,30 @@ namespace EM.Services.Mappings
 
                 //Partner Integrations
                 config.AddProfile(new ToPartnerDTOProfile());
+
+                //document management
+                config.AddProfile(new FromDTO.Documents.FromDocumentDTOProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.Profile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToEquityHolderProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToExerciseProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToPlanProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToRsAwardProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSecurityIssueProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSecurityProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSeedCapitalIssueProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToStockOptionProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.Profile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToDistributionProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToExerciseAcceptanceProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToGrantAcceptanceProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSeedCapitalAcceptanceProfile());
+                config.AddProfile(new FromDTO.Documents.FromPackageDTO.ToSignatureProfile());
+                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.Profile());
+                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToCompanyContactProfile());
+                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDistributionGroupProfile());
+                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToDynamicProfile());
+                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToEquityHolderProfile());
+                config.AddProfile(new FromDTO.Documents.FromRecipientDTO.ToRecipientBase());
             });
             log.Debug("Automapper initialization complete");
         }

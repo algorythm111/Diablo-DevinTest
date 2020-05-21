@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Audits;
 using EM.DTO.Audits;
-using EM.Services.Mappings;
+using EM.Tests.Fixtures;
 using Xunit;
 
 namespace EM.Tests.MappingTests
@@ -10,7 +10,7 @@ namespace EM.Tests.MappingTests
     {
         public AuditLogMapperTests()
         {
-            AutoMapperConfiguration.Configure();
+            AutomapperFixture.Initialize();
         }
 
         [Fact(Skip = "Ignore")]

@@ -1,13 +1,16 @@
 ﻿using EM.BusinessLogic.CompanyContacts;
+using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Common;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
+using EM.Entities.Documents.Enums;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
 using EM.Entities.Users;
 using EM.Utilities;
+using EM.Utilities.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,7 +58,7 @@ namespace EM.Entities.Repositories
                 JobTitleLookupValue = jobTitle,
                 ISACTIVE = companyContact.IsActive ? "Y" : "N",
                 LASTMODIFIEDDATE = DateTime.Now,
-                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType
+                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType.Convert<DocumentRecipientAuth>()
             };
             var distGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
             {
@@ -89,7 +92,7 @@ namespace EM.Entities.Repositories
                 Id = (int)contact.ID,
                 JobTitleId = (int?)contact.JobTitleLookupValue?.LOOKUPID,
                 LastModifiedDate = contact.LASTMODIFIEDDATE,
-                AuthType = contact.DOCUMENTRECIPIENTAUTHID
+                AuthType = contact.DOCUMENTRECIPIENTAUTHID.Convert<RecipientAuth>()
             };
         }
 
@@ -110,7 +113,7 @@ namespace EM.Entities.Repositories
                 EquityHolder = eqtHolder,
                 EQUITYHOLDERID = eqtHolder.EQUITYHOLDERID,
                 LASTMODIFIEDDATE = DateTime.Now,
-                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType
+                DOCUMENTRECIPIENTAUTHID = companyContact.AuthType.Convert<DocumentRecipientAuth>()
             };
             contact.DistributionGroups = dgValues.Select(dg => new COMPANY_CONTACT_DISTGROUP()
             {
@@ -135,7 +138,7 @@ namespace EM.Entities.Repositories
                 EquityHolderId = (int)eqtHolder.EQUITYHOLDERID,
                 Id = (int)contact.ID,
                 LastModifiedDate = contact.LASTMODIFIEDDATE,
-                AuthType = contact.DOCUMENTRECIPIENTAUTHID
+                AuthType = contact.DOCUMENTRECIPIENTAUTHID.Convert<RecipientAuth>()
             };
         }
 
@@ -251,7 +254,7 @@ namespace EM.Entities.Repositories
 
             contact.ISACTIVE = updateCompanyContact.IsActive ? "Y" : "N";
             contact.LASTMODIFIEDDATE = DateTime.Now;
-            contact.DOCUMENTRECIPIENTAUTHID = updateCompanyContact.AuthType;
+            contact.DOCUMENTRECIPIENTAUTHID = updateCompanyContact.AuthType.Convert<DocumentRecipientAuth>();
 
             return contact;
         }
@@ -410,7 +413,7 @@ namespace EM.Entities.Repositories
                 Id = (int)entity.Contact.ID,
                 IsActive = entity.IsActive == "Y",
                 LastModifiedDate = entity.Contact.LASTMODIFIEDDATE,
-                AuthType = entity.DocumentRecipientAuthId
+                AuthType = entity.DocumentRecipientAuthId.Convert<RecipientAuth>()
             } : (ICompanyContact)new ContactInfoCompanyContact()
             {
                 CompanyId = (int)entity.Contact.COMPANYID,
@@ -425,7 +428,7 @@ namespace EM.Entities.Repositories
                 JobTitleId = (int?)entity.JobTitle?.LOOKUPID,
                 LastName = entity.LastName,
                 Phone = entity.CellPhone,
-                AuthType = entity.DocumentRecipientAuthId
+                AuthType = entity.DocumentRecipientAuthId.Convert<RecipientAuth>()
             };
         }
 

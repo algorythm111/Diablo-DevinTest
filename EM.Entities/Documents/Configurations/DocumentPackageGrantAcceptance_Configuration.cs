@@ -1,0 +1,13 @@
+﻿using System.Data.Entity.ModelConfiguration;
+
+namespace EM.Entities.Documents.Configurations
+{
+    public class DocumentPackageGrantAcceptance_Configuration : EntityTypeConfiguration<DocumentPackageGrantAcceptance>
+    {
+        public DocumentPackageGrantAcceptance_Configuration()
+        {
+            HasOptional(x => x.BS__LOOKUP_VALUE_GrantPackageCode).WithMany().HasForeignKey(x => x.GRANTPACKAGECODEID);
+            Property(x => x.GRANTPACKAGECODEID).HasPrecision(38, 0);
+        }
+    }
+}

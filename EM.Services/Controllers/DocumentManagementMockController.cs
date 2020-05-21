@@ -14,7 +14,7 @@ namespace EM.Services.Controllers
     /// <summary>
     /// This is a mock controller only. For testing of feature under feature flag
     /// </summary>
-    [RoutePrefix("documentmanagement")]
+    [RoutePrefix("documentmanagementmock")]
     public class DocumentManagementMockController : BaseController
     {
         /// <summary>

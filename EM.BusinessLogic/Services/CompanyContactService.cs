@@ -1,7 +1,7 @@
-﻿using AutoMapper;
-using EM.BusinessLogic.Common;
+﻿using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.CompanyContacts.Validators;
+using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -27,7 +27,7 @@ namespace EM.Services.Services
         private readonly ILookupRepository _lookupRepository;
         private readonly IContactInfoRepository _contactInfoRepository;
         private readonly PhoneValidator _phoneValidator;
-        private static readonly LazyEnumNameLookup<DocumentRecipientAuth> _docAuthTypes = new LazyEnumNameLookup<DocumentRecipientAuth>();
+        private static readonly LazyEnumNameLookup<RecipientAuth> _docAuthTypes = new LazyEnumNameLookup<RecipientAuth>();
 
         public CompanyContactService(ICompanyContactRepository companyContactRepository,
             IEquityHolderRepository equityHolderRepository,
@@ -310,7 +310,7 @@ namespace EM.Services.Services
 
             switch (companyContact.AuthType)
             {
-                case DocumentRecipientAuth.Portal:
+                case RecipientAuth.Portal:
                     yield return "Participant Portal is not a valid selection for contact.";
                     break;
                 default:
