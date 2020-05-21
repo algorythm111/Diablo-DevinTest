@@ -233,7 +233,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<RoundingRuleDefinitionDTO>>))]
         public HttpResponseMessage GetRoundingRuleDefinitions(int planId)
         {
-            var rules = _planRepository.GetRoundingRuleDefinitions(planId, SessionVars.CompanyID);
+            var rules = _planRepository.GetRoundingRuleDefinitions(SessionVars.CompanyID, planId);
             var dtos = Mapper.Map<List<RoundingRuleDefinitionDTO>>(rules);
             var response = Request.CreateResponseMessage(dtos);
             return response;
