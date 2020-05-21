@@ -59,7 +59,6 @@
             bankingNotFullyProcessedError: string;
             totalRecords: number;
             marketPriceDates: Date[];
-            awardsOutsideRange: any[];
 
             constructor(private grantService: any, private $scope: IProfitInterestControllerScope, private uiAlertsService: IUiAlertsService, private validationService: any, private $localStorage: Storage, private $uibModal: ng.ui.bootstrap.IModalService) {
                 this.todayDate = new Date();
@@ -243,7 +242,7 @@
                 this.bankingNotFullyProcessedError = "";
                 this.noMarketPriceErrorList = [];
                 this.bankingNotFullyProcessedErrorList = [];
-                this.awardsOutsideRange = [];
+                this.grantService.processPerformanceAward.awardsOutsideRange = [];
                 this.uiAlertsService.clearAlerts();
                 this.grantService.processEventsFilters = this.processEventsFilters;
                 this.grantService.processPerformanceAward.awardsOutsideRangeFlag = false;
@@ -351,7 +350,7 @@
                             this.gridOptions.data = modifiedRecords;
             
                             if (this.grantService.processPerformanceAward.awardsOutsideRangeFlag) {
-                                this.awardsOutsideRange = result.awardsOutsideRange;
+                                this.grantService.processPerformanceAward.awardsOutsideRange = result.awardsOutsideRange;
                             }
             
                             this.uiAlertsService.clearAlerts();
@@ -430,7 +429,7 @@
                     size: 'new-grant-confirm',
                     resolve: {
                         param: () => {
-                            return { data: this.awardsOutsideRange, performanceFactor: this.processEventsFilters.performanceFactor };
+                            return { data: this.grantService.processPerformanceAward.awardsOutsideRange, performanceFactor: this.processEventsFilters.performanceFactor };
                         }
                     }
                 });
