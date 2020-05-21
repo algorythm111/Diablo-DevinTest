@@ -170,6 +170,11 @@
         me.newPerformanceEvent = function () {
             window.location.href = "/em/Administration/Grants/ViewProcessEvents#/Performance";
         }
+
+        me.newPiuEvent = function () {
+            window.location.href = '/em/Administration/Grants/ViewProcessEvents#/ProfitInterest';
+        }
+
         me.viewRelatedParticipant = function () {
             window.location.href = '/em/Administration/Participants/Detail/' + me.grantService.grant.equityHolder.id;
         }
@@ -192,7 +197,6 @@
                         me.grantHeading = me.grantService.grant.grantNumberWithPrefixAndSuffix;
 
                         if (angular.isUndefined(me.grantService.grant.marketPriceAtAward)) {
-
                             var getMarketPricePromise = me.grantService
                                 .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId);
                             getMarketPricePromise.then(function (result) {
@@ -295,12 +299,9 @@
             {
                 displayName: "New RS Event",
                 action: me.newRSEvent,
-                disabled: true,
                 safeForReadOnly: false,
                 hide: me.readonlyMenu,
-                disabled: ["PIU"]
-                    .indexOf(me.grantType) ===
-                    -1,
+                disabled: ["PIU"].indexOf(me.grantType) === -1,
             },
             {
                 displayName: "New Performance Event",
@@ -315,7 +316,8 @@
                 displayName: "New PIU Event",
                 action: me.newPiuEvent,
                 safeForReadOnly: false,
-                hide: me.readonlyMenu || me.grantService.showPIU
+                hide: me.readonlyMenu || !me.grantService.showPIU,
+                disabled: "PIU" !== me.grantType,
             },
             {
                 displayName: "View Participant Record",

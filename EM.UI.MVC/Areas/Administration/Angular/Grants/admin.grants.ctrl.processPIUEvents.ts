@@ -1,8 +1,8 @@
 ﻿namespace admin.grants {
     (function() {
         angular.module("admin.grants")
-            .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage",
-            (grantService, $scope, uiAlertsService, validationService, $localStorage) => new GrantsProcessPiuEventsController(grantService, $scope, uiAlertsService, validationService, $localStorage)]);
+            .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage", "$uibModal",
+                (grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal) => new GrantsProcessPiuEventsController(grantService, $scope, uiAlertsService, validationService, $localStorage, $uibModal)]);
 
         interface IProfitInterestControllerScope extends ng.IScope {
             piuViewProcessEventForm: ng.IFormController;
@@ -44,6 +44,7 @@
             showRecords: boolean;
             noRecordsFound: boolean;
             isFilterDisabled: boolean;
+            isViewClicked: boolean;
             processEventsFilters: ProcessEventsFilters;
             gridOptions: GridOptions;
             isUnsuspendedCheckboxDisabled: boolean;
@@ -58,12 +59,12 @@
             bankingNotFullyProcessedError: string;
             totalRecords: number;
             marketPriceDates: Date[];
-            awardsOutsideRange: number[];
 
-            constructor(private grantService: any, private $scope: IProfitInterestControllerScope, private uiAlertsService: IUiAlertsService, private validationService: any, private $localStorage: Storage) {
+            constructor(private grantService: any, private $scope: IProfitInterestControllerScope, private uiAlertsService: IUiAlertsService, private validationService: any, private $localStorage: Storage, private $uibModal: ng.ui.bootstrap.IModalService) {
                 this.todayDate = new Date();
                 this.beginDate = new Date("1/1/1990");
                 this.totalRecords = 0;
+                this.isViewClicked = false;
                 this.processEventsFilters = {
                     grantNumber: null,
                     vestDateStart: this.beginDate,
@@ -241,9 +242,14 @@
                 this.bankingNotFullyProcessedError = "";
                 this.noMarketPriceErrorList = [];
                 this.bankingNotFullyProcessedErrorList = [];
+                this.grantService.processPerformanceAward.awardsOutsideRange = [];
                 this.uiAlertsService.clearAlerts();
                 this.grantService.processEventsFilters = this.processEventsFilters;
-                
+                this.grantService.processPerformanceAward.awardsOutsideRangeFlag = false;
+                this.isViewClicked = true;
+                this.gridOptions.data = [];
+                this.$scope.selectedRecords.rows = [];
+
                 if (activeForm.$invalid) {
                     alert = {
                         type: 'danger',
@@ -335,7 +341,6 @@
                         const getPromise = this.grantService.getRecordsForPerfPiuEvents(processPerfAwardFilters);
                         getPromise.then(result => {
                             this.marketPriceDates = [];
-                            this.gridOptions.data = [];
                             const modifiedRecords = this.constructErrorMessages(result.awards);
                             this.grantService.processPerformanceAward = result;
                             this.totalRecords = result.awards.length;
@@ -344,8 +349,8 @@
 
                             this.gridOptions.data = modifiedRecords;
             
-                            if (this.grantService.processAward.awardsOutsideRangeFlag) {
-                                this.awardsOutsideRange = result.awardsOutsideRange;
+                            if (this.grantService.processPerformanceAward.awardsOutsideRangeFlag) {
+                                this.grantService.processPerformanceAward.awardsOutsideRange = result.awardsOutsideRange;
                             }
             
                             this.uiAlertsService.clearAlerts();
@@ -409,14 +414,26 @@
                 this.processEventsFilters.vestDateStart = this.beginDate;
                 this.processEventsFilters.vestDateEnd = this.todayDate;
                 this.gridOptions.data = [];
-
                 this.$scope.selectedRecords.rows = [];
-
                 this.grantService.grantService.selectedEventType = null;
                 this.isUnsuspended = false;
                 this.isUnsuspendedCheckboxDisabled = true;
                 this.validationService.setFormPristine(this.$scope.piuViewProcessEventForm);
             }
+
+            viewAwardsOutsideRange = () => {
+                this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.awardsOutOfRange.details.html',
+                    controller: 'adminGrantsAwardsOutOfRangeDetailsController',
+                    controllerAs: 'ctrl',
+                    size: 'new-grant-confirm',
+                    resolve: {
+                        param: () => {
+                            return { data: this.grantService.processPerformanceAward.awardsOutsideRange, performanceFactor: this.processEventsFilters.performanceFactor };
+                        }
+                    }
+                });
+            };
 
             formatNumber = () : string => {
                 return 'this.formatNumberLocale:' + this.precision;
