@@ -7,6 +7,8 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Plans.Providers;
+using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
 using EM.Entities;
 using EM.Entities.DataAccess;
@@ -21,8 +23,6 @@ using SimpleInjector;
 using SimpleInjector.Extensions.LifetimeScoping;
 using System;
 using System.Collections.Generic;
-using EM.BusinessLogic.Plans.Providers;
-using EM.BusinessLogic.Plans.Providers.Interfaces;
 using System.Configuration;
 
 namespace EM.Tests
