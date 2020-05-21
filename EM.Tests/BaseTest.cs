@@ -19,6 +19,8 @@ using EM.Entities.DataAccess;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Features;
 using System.Collections.Generic;
+using EM.BusinessLogic.Plans.Providers;
+using EM.BusinessLogic.Plans.Providers.Interfaces;
 
 namespace EM.Tests
 {
@@ -228,6 +230,7 @@ namespace EM.Tests
             container.Register<IFeatureFilterRepository, FeatureFilterRepository>();
             container.Collection.Register(typeof(IFeature), new List<Type>() { typeof(DocumentManagementFeature), typeof(ProfitInterestFeature) });
             container.Register<ICompanyContactRepository, CompanyContactRepository>();
+            container.Register<IPlanRoundingProvider, PlanRoundingProvider>(Lifestyle.Scoped);
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
