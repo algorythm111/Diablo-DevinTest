@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.DomainServices;
@@ -47,6 +48,22 @@ namespace EM.BusinessLogic.Services
             _packageDeleteValidator = packageDeleteValidator;
             _seedCapitalAcceptanceCreateValidator = seedCapitalAcceptanceCreateValidator;
             _signatureCreateValidator = signatureCreateValidator;
+        }
+
+        /// <summary>
+        /// Quick and dirty for adding envelope
+        /// </summary>
+        /// <param name="envelope"></param>
+        /// <param name="v"></param>
+        public void AddEnvelope(Envelope envelope, int packageId)
+        {
+            this._documentManagementRepository.SaveTransaction(() =>
+            {
+                decimal envelopeId = _documentManagementRepository.AddEnvelope(envelope, packageId);
+                envelope.Documents.ForEach(d => _documentManagementRepository.AddEnvelopeDocument(d, envelopeId));
+                envelope.Recipients.ForEach(r => _documentManagementRepository.AddDocumentRecipient(r, envelopeId));
+                return envelopeId;
+            });
         }
 
         #region link

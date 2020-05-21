@@ -1,8 +1,15 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Documents.Envelopes;
+using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Documents;
+using EM.Entities.Documents.Enums;
 using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Documents
@@ -44,7 +51,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Ordinal = 1,
                         Role = RecipientRole.Signer
                     },
-                    new EquityHolder()
+                    new BusinessLogic.Documents.Recipients.EquityHolder()
                     {
                         Authentication = RecipientAuth.None,
                         EquityHolderId = 5470498,
@@ -54,6 +61,211 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 }
             };
             var result = DocumentManagementService.CreatePackage(package, 0, 153962);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void CreateGrantAcceptancePackage()
+        {
+            var package = new GrantAcceptance()
+            {
+                CompanyId = 153323,
+                Description = "Grant Acceptance Package 1 Doc, Pending Release, 0 Complete, 0 Released, Linked to 1 Grant",
+                Documents = new List<Document>() {
+                    new Document()
+                    {
+                        ContentLength = 0,
+                        ContentType = "xml",
+                        Data = new byte[0],
+                        Description = "bleh",
+                        FileName = "FileName",
+                        Name = "Name",
+                        Ordinal = 0,
+                        UseMergeTags = false
+                    }
+                },
+                Name = "JAH Grant 1",
+                Recipients = new List<IRecipient>()
+                {
+                    new Dynamic()
+                    {
+                        Authentication = RecipientAuth.Portal,
+                        DynamicType = RecipientDynamicType.LinkedGrants,
+                        Email = null,
+                        FirstName = null,
+                        LastName = null,
+                        Ordinal = 1,
+                        Phone = null,
+                        Role = RecipientRole.Signer,
+                        Links = new List<ILink>()
+                        {
+                            new StockOption()
+                            {
+                                GrantId = 7875760
+                            }
+                        }
+                    }
+                }
+            };
+
+            var saveResult = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void CreateSignature()
+        {
+            var package = new Signature()
+            {
+                CompanyId = 0,
+                Description = "Signature Package, 1 doc, Released, 1 completed, 2 released, linked to 1 Participant",
+                Documents = new List<Document>() {
+                    new Document()
+                    {
+                        ContentLength = 0,
+                        ContentType = "xml",
+                        Data = new byte[0],
+                        Description = "bleh",
+                        FileName = "FileName",
+                        Name = "Name",
+                        Ordinal = 0,
+                        UseMergeTags = false
+                    }
+                },
+                Name = "name",
+                Recipients = new List<IRecipient>()
+                {
+                    new Dynamic()
+                    {
+                        Authentication = RecipientAuth.EmailTwoFactor,
+                        DynamicType = RecipientDynamicType.LinkedEquityHolders,
+                        Email = null,
+                        FirstName = null,
+                        Id = default,
+                        LastName = null,
+                        Ordinal = 1,
+                        Phone =null,
+                        Role = RecipientRole.Signer,
+                        Links = new List<ILink>()
+                        {
+                            new BusinessLogic.Documents.Links.EquityHolder()
+                            {
+                                EquityHolderId = 5470500
+                            }
+                        }
+                    }
+                }
+            };
+
+            var saveResult = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void CreateDistributionPackage_1Document_1EquityholderLinking_0ReleasedEnvelopes()
+        {
+            var package = new Distribution()
+            {
+                Description = nameof(CreateDistributionPackage_1Document_1EquityholderLinking_0ReleasedEnvelopes),
+                Name = "name" + nameof(CreateDistributionPackage_1Document_1EquityholderLinking_0ReleasedEnvelopes),
+                Documents = new List<Document>()
+                {
+                    this.CreateDummyDoc()
+                },
+                Recipients = new List<IRecipient>()
+                {
+                    new BusinessLogic.Documents.Recipients.EquityHolder()
+                    {
+                        Authentication = RecipientAuth.EmailTwoFactor,
+                        Email = null,
+                        EquityHolderId = 5470500,
+                        FirstName = null,
+                        LastName = null,
+                        Ordinal = 1,
+                        Phone = null,
+                        Role = RecipientRole.Signer
+                    }
+                }
+            };
+
+            DocumentManagementService.CreatePackage(package, 0, 153323);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void CreateDistributionPackage_1Document_1EquityholderLinking_1ReleasedEnvelopes()
+        {
+            var package = new Distribution()
+            {
+                Description = nameof(CreateDistributionPackage_1Document_1EquityholderLinking_1ReleasedEnvelopes),
+                Name = "name" + nameof(CreateDistributionPackage_1Document_1EquityholderLinking_1ReleasedEnvelopes),
+                Documents = new List<Document>()
+                {
+                    this.CreateDummyDoc()
+                },
+                Recipients = new List<IRecipient>()
+                {
+                    new BusinessLogic.Documents.Recipients.EquityHolder()
+                    {
+                        Authentication = RecipientAuth.EmailTwoFactor,
+                        Email = null,
+                        EquityHolderId = 5470500,
+                        FirstName = null,
+                        LastName = null,
+                        Ordinal = 1,
+                        Phone = null,
+                        Role = RecipientRole.Signer
+                    }
+                }
+            };
+
+            ISaveResult result = DocumentManagementService.CreatePackage(package, 0, 153323);
+            DocumentManagementService.AddEnvelope(new Envelope()
+            {
+                ExternalId = "externalId 1",
+                Status = EnvelopeStatus.Pending,
+                Documents = new List<EnvelopeDocument>()
+                {
+                    new EnvelopeDocument()
+                    {
+                        DocumentId = result.CreatedIds[1],
+                        Ordinal = 1,
+                        ExternalId = "externalId 2"
+                    }
+
+                },
+                Recipients = new List<EnvelopeRecipient>()
+                {
+                    new EnvelopeRecipient()
+                    {
+                        ExternalId = "externalId 3",
+                        Ordinal = 1,
+                        Status = EnvelopeRecipientStatus.Pending,
+                        Type = RecipientType.EquityHolder,
+                        Role = RecipientRole.Signer,
+                        Auth = RecipientAuth.EmailTwoFactor,
+                        FirstName = "JOhn",
+                        LastName = "Doe",
+                        SmsPhone = "1018675309",
+                        EquityHolderId = 5470500
+                    }
+                }
+            }, result.CreatedIds[0]);
+        }
+
+        private Document CreateDummyDoc()
+        {
+            return new Document()
+            {
+                ContentLength = 0,
+                ContentType = "xml",
+                Data = new byte[0],
+                Description = "bleh",
+                FileName = "FileName",
+                Name = "Name",
+                Ordinal = 0,
+                UseMergeTags = false
+            };
         }
     }
 }

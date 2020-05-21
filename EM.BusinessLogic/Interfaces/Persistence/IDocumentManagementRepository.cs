@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
@@ -27,6 +28,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewRecipient(DistributionGroup recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(Dynamic recipient, decimal packageId, decimal userId);
         decimal AddNewRecipient(Documents.Recipients.EquityHolder recipient, decimal packageId, decimal userId);
+        decimal AddEnvelope(Envelope envelope, decimal packageId);
         decimal? GetExercisePackageCodeId(decimal companyId, string value);
         decimal? GetGrantPackageCodeId(decimal companyId, string value);
         IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId);
@@ -34,5 +36,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool PackageExists(decimal id, decimal companyId);
         ISaveResult SaveTransaction(Func<decimal> work);
         (int totalData, List<IPackage> packages) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> dictionary, SortDTO sortDTO);
+        decimal AddEnvelopeDocument(EnvelopeDocument d, decimal envelopeId);
+        decimal AddDocumentRecipient(EnvelopeRecipient r, decimal envelopeId);
     }
 }

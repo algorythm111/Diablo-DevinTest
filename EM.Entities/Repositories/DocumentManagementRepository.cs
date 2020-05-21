@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -453,6 +454,63 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+
+        /// <summary>
+        /// Not fully fleshed out functionality. Quick and dirty for adding envelope for testing GetPackages
+        /// </summary>
+        /// <param name="envelope"></param>
+        /// <param name="packageId"></param>
+        /// <returns></returns>
+        public decimal AddEnvelope(Envelope envelope, decimal packageId)
+        {
+            return this.context.DOCUMENT_ENVELOPES.Add(new DOCUMENT_ENVELOPE()
+            {
+                CREATED = DateTime.Now,
+                DOCUMENTENVELOPEID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope.nextval from dual;").First(),
+                DocumentEnvelopeStatus = envelope.Status.Convert<DocumentEnvelopeStatus>(),
+                EXTERNALID = envelope.ExternalId,
+                DOCUMENTPACKAGEID = packageId,
+                STATUSLASTMODDATETIME = DateTime.Now
+            }).DOCUMENTENVELOPEID;
+        }
+
+        public decimal AddEnvelopeDocument(EnvelopeDocument document, decimal envelopeId)
+        {
+            return this.context.DOCUMENT_ENVELOPE_DOCUMENTS.Add(new DOCUMENT_ENVELOPE_DOCUMENT()
+            {
+                DOCUMENTENVELOPEDOCUMENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_document.nextval from dual;").First(),
+                DOCID = document.DocumentId,
+                DOCUMENTENVELOPEID = envelopeId,
+                EXTERNALID = document.ExternalId,
+                ORDINAL = document.Ordinal
+            }).DOCUMENTENVELOPEDOCUMENTID;
+        }
+
+        public decimal AddDocumentRecipient(EnvelopeRecipient r, decimal envelopeId)
+        {
+            return this.context.DOCUMENT_ENVELOPE_RECIPIENTS.Add(new DOCUMENT_ENVELOPE_RECIPIENT()
+            {
+                BS__LOOKUP_VALUE_DistributionGroup = null,
+                COMPANYCONTACTID = null,
+                COMPANY_CONTACT = null,
+                DISTRIBUTIONGROUPID = null,
+                DOCUMENTENVELOPEID = envelopeId,
+                DOCUMENTENVELOPERECIPIENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_rcpt.nextval from dual;").First(),
+                DocumentEnvelopeRecipientStatus = r.Status.Convert<DocumentEnvelopeRecipientStatus>(),
+                DOCUMENTPKGRCPTLINKID = null, // Not sure what this is for yet
+                DocumentRecipientAuth = r.Auth.Convert<DocumentRecipientAuth>(),
+                DocumentRecipientRole = r.Role.Convert<DocumentRecipientRole>(),
+                DocumentRecipientType = r.Type.Convert<DocumentRecipientType>(),
+                EMAIL = r.Email,
+                EXTERNALID = r.ExternalId,
+                FIRSTNAME = r.FirstName,
+                LASTNAME = r.LastName,
+                ORDINAL = r.Ordinal,
+                STATUSLASTMODDATETIME = DateTime.Now
+
+            }).DOCUMENTENVELOPERECIPIENTID;
+        }
+
         #region private
         private void AddNewDocuments(IList<Document> documents, decimal categoryId, decimal packageId, decimal userId, decimal companyId)
         {
@@ -531,6 +589,7 @@ namespace EM.Entities.Repositories
             PendingRelease,
             Released
         }
+
 
         private class PackageEntity
         {

@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
@@ -37,5 +38,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult UpdatePackage(GrantAcceptance package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(SeedCapitalAcceptance package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(Signature package, decimal userId, decimal companyId);
+        void AddEnvelope(Envelope envelope, int packageId);
     }
 }
