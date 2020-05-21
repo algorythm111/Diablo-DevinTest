@@ -39,19 +39,6 @@
             return filtered;
         };
 
-        //get piuTerminationConfigurations(): TerminationConfigurationDTO[] {
-        //    let piuTermConfig = this.planSvc.planTerminationConfigs
-        //        .filter(tc => tc.awardType === "PIU")
-        //        .map(tc => tc.terminationConfigurations);
-
-        //    if (piuTermConfig.length === 0) {
-        //        return null;
-        //    }
-
-        //    return piuTermConfig[0];
-        //}
-
-
 		// validation
 		$scope.$watch('termForm.$valid', function(value) {
 			if (!angular.isUndefined(value)) {
