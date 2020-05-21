@@ -280,6 +280,16 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a RoundingCategory enum");
         }
 
+        public RoundingPurposeCodes TranslateRoundingPurposeCode(decimal code)
+        {
+            if (code != default)
+            {
+                return (RoundingPurposeCodes)Convert.ToInt32(code);
+            }
+
+            throw new ArgumentException("Cannot translate " + code + " to a RoundingPurposeCodes enum");
+        }
+
         public string TranslateRoundingCategory(RoundingCategory code)
         {
             if (code == RoundingCategory.ShareCalculation) return "C";

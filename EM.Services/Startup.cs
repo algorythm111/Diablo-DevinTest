@@ -1,4 +1,6 @@
 ﻿using EM.BusinessLogic.CompanyContacts.Validators;
+using EM.BusinessLogic.Documents.DocPackages.Validation;
+using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
@@ -6,6 +8,8 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Plans.Providers;
+using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
 using EM.Entities;
 using EM.Entities.DataAccess;
@@ -289,7 +293,8 @@ namespace EM.Services
             container.Register<TransactionEnumTranslator>(Lifestyle.Scoped);
             container.Register<WorkflowEnumTranslator>(Lifestyle.Scoped);
             container.Register<FeatureFilterKeyEnumTranslator>(Lifestyle.Scoped);
-            container.Register<BlackoutPeriodElectionTranslator>(Lifestyle.Scoped);
+            container.Register<BlackoutPeriodElectionTranslator>(Lifestyle.Scoped); 
+            container.Register<LookUpCategoryTranslator>(Lifestyle.Scoped);
             container.Register<IFIXService, FIXService>(Lifestyle.Scoped);
             container.Register<IOrderRepository, OrderRepository>(Lifestyle.Scoped);
             container.Register<ILongSharesLotUpdateManagerFactory, LongSharesLotUpdateManagerFactory>(Lifestyle.Scoped);
@@ -297,13 +302,23 @@ namespace EM.Services
             container.Register<IFeatureService, FeatureService>(Lifestyle.Scoped);
             container.Collection.Register(typeof(IFeature), new List<Type>() { typeof(DocumentManagementFeature), typeof(ProfitInterestFeature) });
             container.Register<IFeatureFilterRepository, FeatureFilterRepository>(Lifestyle.Scoped);
-            // Register Partner API client and factory
-            container.RegisterSingleton<PartnerApiHttpClient>();
-            container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             container.Register<ICompanyContactService, CompanyContactService>(Lifestyle.Scoped);
             container.Register<ICompanyContactRepository, CompanyContactRepository>(Lifestyle.Scoped);
             container.Register<IContactInfoRepository, ContactInfoRepository>(Lifestyle.Scoped);
+            container.Register<IDocumentManagementService, DocumentManagementService>(Lifestyle.Scoped);
+            container.Register<IDocumentManagementRepository, DocumentManagementRepository>(Lifestyle.Scoped);
+            container.Register<IDistributionCreateValidator, DistributionCreateValidator>(Lifestyle.Scoped);
+            container.Register<IExerciseAcceptanceCreateValidator, ExerciseAcceptanceCreateValidator>(Lifestyle.Scoped);
+            container.Register<IGrantAcceptanceCreateValidator, GrantAcceptanceCreateValidator>(Lifestyle.Scoped);
+            container.Register<IGrantAcceptanceUpdateValidator, GrantAcceptanceUpdateValidator>(Lifestyle.Scoped);
+            container.Register<IPackageDeleteValidator, PackageDeleteValidator>(Lifestyle.Scoped);
+            container.Register<ISeedCapitalAcceptanceCreateValidator, SeedCapitalAcceptanceCreateValidator>(Lifestyle.Scoped);
+            container.Register<ISignatureCreateValidator, SignatureCreateValidator>(Lifestyle.Scoped);
             container.Register<PhoneValidator>(Lifestyle.Scoped);
+            // Register Partner API client and factory
+            container.RegisterSingleton<PartnerApiHttpClient>();
+            container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
+            container.Register<IPlanRoundingProvider, PlanRoundingProvider>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

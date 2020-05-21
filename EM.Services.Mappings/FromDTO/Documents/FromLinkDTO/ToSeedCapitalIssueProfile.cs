@@ -1,0 +1,17 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Documents.Links;
+using EM.DTO.Documents;
+using EM.Utilities.Extensions;
+
+namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
+{
+    class ToSeedCapitalIssueProfile : Profile
+    {
+        protected override void Configure()
+        {
+            Mapper.CreateMap<LinkDTO, SeedCapitalIssue>()
+                .ForMember(dest => dest.SeedCapitalIssuanceId, opt => opt.MapFrom(src => src.EntityId))
+                .IgnoreAllNonExisting();
+        }
+    }
+}

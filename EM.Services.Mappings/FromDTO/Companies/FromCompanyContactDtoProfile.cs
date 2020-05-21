@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.CompanyContacts;
+using EM.BusinessLogic.Documents.Enums;
 using EM.DTO.Companies;
 using EM.Utilities;
 using System;
@@ -8,7 +9,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
 {
     public class FromCompanyContactDtoProfile : Profile
     {
-        private LazyEnumLookup<DocumentRecipientAuth> _nameLookup = new LazyEnumLookup<DocumentRecipientAuth>();
+        private LazyEnumLookup<RecipientAuth> _nameLookup = new LazyEnumLookup<RecipientAuth>();
 
         protected override void Configure()
         {

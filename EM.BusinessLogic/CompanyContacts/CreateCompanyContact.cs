@@ -1,8 +1,5 @@
-﻿using System;
+﻿using EM.BusinessLogic.Documents.Enums;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.CompanyContacts
 {
@@ -10,6 +7,6 @@ namespace EM.BusinessLogic.CompanyContacts
     {
         public List<int> DistributionGroupIds { get; set; }
         public bool IsActive { get; set; }
-        public DocumentRecipientAuth AuthType { get; internal set; }
+        public RecipientAuth AuthType { get; internal set; }
     }
 }

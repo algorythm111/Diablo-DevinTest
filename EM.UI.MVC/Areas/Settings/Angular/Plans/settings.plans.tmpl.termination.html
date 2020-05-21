@@ -7,7 +7,7 @@
                 <div class="card-heading">Termination Settings</div>
                 <div class="card-body">
 
-                    <div ng-repeat="termConfig in ctrl.planService.planTerminationConfigs track by termConfig.awardType">
+                    <div ng-repeat="termConfig in ctrl.filterPiusFromTermSettings() track by termConfig.awardType">
                         <h4>{{::termConfig.awardType}}</h4>
 
                         <div class="row">

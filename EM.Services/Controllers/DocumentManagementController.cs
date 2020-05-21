@@ -1,0 +1,44 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO.Documents;
+using EM.Entities.Results;
+using System.Net.Http;
+using System.Web;
+using System.Web.Http;
+using System.Web.Http.Description;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// 
+    /// </summary>
+    [RoutePrefix("documentmanagement")]
+    public class DocumentManagementController : BaseController
+    {
+        private readonly IDocumentManagementService _documentManagementService;
+        /// <summary>
+        /// ctor for DI
+        /// </summary>
+        public DocumentManagementController(IDocumentManagementService documentManagementService)
+        {
+            _documentManagementService = documentManagementService;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="model">Document package detailed data</param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreatePackage(PackageDTO model)
+        {
+            var package = Mapper.Map<IPackage>(model);
+            var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
+            return Request.CreateResponse(result);
+        }
+    }
+}
