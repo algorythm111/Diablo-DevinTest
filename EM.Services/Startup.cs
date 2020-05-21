@@ -8,6 +8,8 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Plans.Providers;
+using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
 using EM.Entities;
 using EM.Entities.DataAccess;
@@ -316,6 +318,7 @@ namespace EM.Services
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
+            container.Register<IPlanRoundingProvider, PlanRoundingProvider>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

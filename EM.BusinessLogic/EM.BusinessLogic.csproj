@@ -493,8 +493,11 @@
     <Compile Include="Interfaces\Services\ICompanyContactService.cs" />
     <Compile Include="Interfaces\Services\IDocumentManagementService.cs" />
     <Compile Include="LongShares\HasLongShareLotDetails.cs" />
+    <Compile Include="Plans\Enums\RoundingPurposeCodes.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
+    <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
+    <Compile Include="Plans\Providers\PlanRoundingProvider.cs" />
     <Compile Include="Services\DocumentManagementService.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />

@@ -21,6 +21,8 @@ using SimpleInjector;
 using SimpleInjector.Extensions.LifetimeScoping;
 using System;
 using System.Collections.Generic;
+using EM.BusinessLogic.Plans.Providers;
+using EM.BusinessLogic.Plans.Providers.Interfaces;
 using System.Configuration;
 
 namespace EM.Tests
@@ -251,6 +253,7 @@ namespace EM.Tests
             container.Register<IPackageDeleteValidator, PackageDeleteValidator>(Lifestyle.Scoped);
             container.Register<ISeedCapitalAcceptanceCreateValidator, SeedCapitalAcceptanceCreateValidator>(Lifestyle.Scoped);
             container.Register<ISignatureCreateValidator, SignatureCreateValidator>(Lifestyle.Scoped);
+            container.Register<IPlanRoundingProvider, PlanRoundingProvider>(Lifestyle.Scoped);
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
