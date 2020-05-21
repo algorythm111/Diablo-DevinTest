@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.Common;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Results;
@@ -66,6 +67,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateHostCountryHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
         ISaveResult UpdateExpatriateTaxStatusHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
         ISaveResult UpdateRelationshipHistory(int equityHolderId, int companyId, DateTime asOfDate, EquityHolderRelationship relationship, int userId);
+        string GetEquityHolderCell(int equityHolderId, DateTime now);
         ISaveResult UpdateHireDateHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId);
         ISaveResult UpdateTerminationDateHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId);
         ISaveResult UpdateTerminationTypeHistory(int equityHolderId, int companyId, DateTime asOfDate, string newIdentifier, int userId);
@@ -113,6 +115,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteExperienceGroupHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteResidenceAddressHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteBusinessAddressHistory(int equityHolderId, int companyId, DateTime asOfDate);
+        Address GetAddress(int equityHolderID, int companyId, DateTime asOfDate, AddressType addressType);
 
         ISaveResult GetEquityholderReport(int companyId, int equityholderId, DateTime asOfDate);
 

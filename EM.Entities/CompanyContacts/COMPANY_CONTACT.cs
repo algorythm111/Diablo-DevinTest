@@ -1,4 +1,5 @@
-﻿using EM.Entities.Companies;
+﻿using EM.BusinessLogic.CompanyContacts;
+using EM.Entities.Companies;
 using EM.Entities.Equityholders;
 using EM.Entities.Lookups;
 using EM.Entities.Users;
@@ -25,11 +26,13 @@ namespace EM.Entities.CompanyContacts
         public string COMPANYNAME { get; set; }
         [StringLength(1)]
         public string ISACTIVE { get; set; }
+        public DateTime LASTMODIFIEDDATE { get; set; }
 
         public virtual BS__EMS_COMPANY Company { get; set; }
         public virtual BS__EMS_CONTACT_INFO ContactInfo { get; set; }
         public virtual EMS_EQUITYHOLDER EquityHolder { get; set; }
         public virtual BS__LOOKUP_VALUE JobTitleLookupValue { get; set; }
         public virtual ICollection<COMPANY_CONTACT_DISTGROUP> DistributionGroups { get; set; }
+        public DocumentRecipientAuth DOCUMENTRECIPIENTAUTHID { get; internal set; }
     }
 }

@@ -179,6 +179,14 @@
                 return grantService.createPNQ(newGrants, isValidateOnly);
             }
 
+            if (grantType === 'PIU') {
+                if (grantService.grant.piuVestingType === "Time Based") {
+                    return grantService.createPIU(newGrants, isValidateOnly);
+                } else if (grantService.grant.piuVestingType === "Performance Based") {
+                    return grantService.createPPIU(newGrants, isValidateOnly);
+                }
+            }
+
             return "";
         };
 

@@ -60,6 +60,7 @@ namespace EM.Entities.Repositories
         private readonly INotificationRepository _notificationRepository;
         private readonly IPartnerAPIClientFactory _partnerApiFactory;
         private readonly BlackoutPeriodElectionTranslator _blackoutElectionTranslator;
+        private readonly ILongSharesLotRepository _longSharesLotRepository;
 
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
@@ -83,7 +84,8 @@ namespace EM.Entities.Repositories
             ESPPEnumTranslator esppTrans,
             INotificationRepository notificationRepository,
             IPartnerAPIClientFactory partnerApiFactory,
-            BlackoutPeriodElectionTranslator blackoutElectionTranslator) : base(databaseContext)
+            BlackoutPeriodElectionTranslator blackoutElectionTranslator,
+            ILongSharesLotRepository longSharesLotRepository) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
             _taxEnumTranslator = taxEnumTranslator;
@@ -103,6 +105,7 @@ namespace EM.Entities.Repositories
             _notificationRepository = notificationRepository;
             _partnerApiFactory = partnerApiFactory;
             _blackoutElectionTranslator = blackoutElectionTranslator;
+            _longSharesLotRepository = longSharesLotRepository;
         }
 
         /// <summary>
@@ -134,7 +137,7 @@ namespace EM.Entities.Repositories
         }
 
         public TransferIntoOrOutOfLotResponse TransactWithLot(int companyId, int userId, Lot bo)
-     {
+        {
             TransferIntoOrOutOfLotResponse transferIntoOrOutOfLotResponse = new TransferIntoOrOutOfLotResponse();
             List<LotOutstandingShares> lotsOutstandingShares = new List<LotOutstandingShares>();
             var resultDetails = new List<int>();
@@ -755,15 +758,16 @@ namespace EM.Entities.Repositories
             var settled = _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Settled);
 
             //Get all long shares lots with status of 'Created' for OptionExercise source only
-            IQueryable<EMS_LONG_SHARES_LOT> entities = context.EMS_LONG_SHARES_LOTS
-                .Include(l => l.BS__EMS_STOCK_OPTION_EXERCISE)
+            IList<EMS_LONG_SHARES_LOT> entities = context.EMS_LONG_SHARES_LOTS
+                .Include(l => l.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT)
                 .Where(n => n.STATUS == lotStatus
                          && n.ACQUISITIONSOURCE == lotSource
                          && !context.EMS_LONG_SHARES_EVENT_LOG
                             .Any(l =>
                                 l.LOTID == n.LOTID &&
                                 l.EVENTTYPE == lotEventType &&
-                                l.EVENTSTATUS == lotEventStatus));
+                                l.EVENTSTATUS == lotEventStatus))
+                .ToList();
 
             foreach (EMS_LONG_SHARES_LOT entity in entities)
             {
@@ -786,7 +790,7 @@ namespace EM.Entities.Repositories
 
                         // Update the lot created from exercise with the latest netshares and marketprice
                         entity.NUMBEROFSHARES = netshares;
-                        entity.COSTBASIS = entity.BS__EMS_STOCK_OPTION_EXERCISE.MARKETPRICE;
+                        entity.COSTBASIS = entity.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT.GRANTPRICE;
                         entity.LASTMODUSERID = entity.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODUSERID;
                         entity.LASTMODDATETIME = entity.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODDATETIME;
                     }
@@ -2321,7 +2325,7 @@ namespace EM.Entities.Repositories
                 lsEventLog.EVENTID = key.FirstOrDefault();
                 lsEventLog.EVENTDATE = DateTime.Now;
                 lsEventLog.LOTID = lot.LOTID;
-                lsEventLog.DATEACQUIRED = lot.LOTDATE.Value;
+                lsEventLog.DATEACQUIRED = lot.LOTDATE.GetValueOrDefault();
                 lsEventLog.LASTMODDATETIME = DateTime.Now;
 
                 if (lsEventLog.EVENTTYPE == _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit))
@@ -2332,21 +2336,19 @@ namespace EM.Entities.Repositories
                         var grantpaymentmethod = _awardEnumTranslator.TranslateAwardPaymentMethod(lot.BS__EMS_STOCK_OPTION_EXERCISE.GRANTPRICEPAYMENTMETHOD ?? "");
                         var isWTC = (taxpaymentmethod == TaxPaymentMethod.WithholdToCover || grantpaymentmethod == AwardPaymentMethod.WithholdToCover);
 
-                        lsEventLog.NUMBEROFSHARES = (isWTC) ? lot.NUMBEROFSHARES.Value : lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED;
-                    }
-                    else if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease))
-                    {
-                        lsEventLog.NUMBEROFSHARES = lot.EMS_RS_TAXABLE_EVENT.SHARESTAXED.Value;
+                        lsEventLog.NUMBEROFSHARES = (isWTC) ? lot.NUMBEROFSHARES.GetValueOrDefault() : lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED;
                     }
                     else
                     {
-                        lsEventLog.NUMBEROFSHARES = lot.NUMBEROFSHARES.Value;
+                        lsEventLog.NUMBEROFSHARES = lot.NUMBEROFSHARES.GetValueOrDefault();
                     }
 
-                    lsEventLog.COSTBASIS = lot.COSTBASIS.Value;
+                    lsEventLog.COSTBASIS = lot.COSTBASIS.GetValueOrDefault();
                     lsEventLog.TAXFUNDAMOUNT = GetTaxFundingAmount(lot);
                     lsEventLog.EXERCISEFUNDAMOUNT = GetExerciseFundingAmount(lot);
-                    lsEventLog.PURCHASESOURCE = lsEventLog.TAXSOURCE = GetTaxSource(lot);
+                    (string taxSource, string purchaseSource) = GetTaxAndPurchaseSources(lot);
+                    lsEventLog.PURCHASESOURCE = purchaseSource;
+                    lsEventLog.TAXSOURCE = taxSource;
                     if (lsEventLog.EVENTSTATUS == _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued))
                     {
                         lsEventLog.DEPOSITID = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_LONG_SHARES_DEPOSIT_ID.NEXTVAL FROM DUAL").FirstOrDefault();
@@ -3442,7 +3444,8 @@ namespace EM.Entities.Repositories
                           OptionTypeCode = ex.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
                           SecurityId = ex.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.SECURITYID,
                           GrantPaymentMethod = ex.GRANTPRICEPAYMENTMETHOD,
-                          TaxPaymentMethod = ex.TAXPAYMENTMETHOD
+                          TaxPaymentMethod = ex.TAXPAYMENTMETHOD,
+                          GrantPrice = ex.BS__EMS_OPTION_GRANT.GRANTPRICE
                       })
                 .Where(ex => exerciseIds.Contains(ex.ExerciseId))
                 .ToArray();
@@ -3503,7 +3506,7 @@ namespace EM.Entities.Repositories
                         // Update Existing Lot
                         lotId = exerciseData.Lot.LOTID.ToInt();
                         exerciseData.Lot.NUMBEROFSHARES = netshares;
-                        exerciseData.Lot.COSTBASIS = exerciseData.MarketPrice;
+                        exerciseData.Lot.COSTBASIS = exerciseData.GrantPrice;
                         exerciseData.Lot.LASTMODUSERID = exerciseData.LastModUserId;
                         exerciseData.Lot.LASTMODDATETIME = DateTime.Now;
                     }
@@ -3518,7 +3521,7 @@ namespace EM.Entities.Repositories
                             SECURITYID = exerciseData.SecurityId,
                             EXERCISEID = exerciseData.ExerciseId,
                             NUMBEROFSHARES = netshares,
-                            COSTBASIS = exerciseData.MarketPrice,
+                            COSTBASIS = exerciseData.GrantPrice,
                             ACQUISITIONSOURCE = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise),
                             STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created),
                             LASTMODUSERID = exerciseData.LastModUserId
@@ -3570,34 +3573,47 @@ namespace EM.Entities.Repositories
             return lotId;
         }
 
-        private string GetTaxSource(EMS_LONG_SHARES_LOT lot)
+        private (string taxSource, string purchaseSource) GetTaxAndPurchaseSources(EMS_LONG_SHARES_LOT lot)
         {
             string taxSource = _lsEnumTranslator.TranslateTaxSource(string.Empty);
+            string purchaseSource = _lsEnumTranslator.TranslateTaxSource(string.Empty);
+            string grantTypeIso = _awardEnumTranslator.TranslateAwardType(AwardType.ISO, "BS__EMS_OPTION_GRANT");
+            string sellAll = _awardEnumTranslator.TranslateElectionMethod(ElectionMethod.SellAll).ToLower();
             if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise))
             {
                 var exercise = context.BS__EMS_STOCK_OPTION_EXERCISES
-                                      .Where(e => e.EXERCISEID == lot.EXERCISEID)
-                                      .Select(e => new
-                                      {
-                                          TaxPaymentMethod = e.TAXPAYMENTMETHOD
-                                      }).FirstOrDefault();
+                    .Where(e => e.EXERCISEID == lot.EXERCISEID)
+                    .Select(e => new
+                    {
+                        e.TAXPAYMENTMETHOD,
+                        e.GRANTPRICEPAYMENTMETHOD,
+                        IsSdsAndTaxedIso =
+                            e.SHAREELECTION.ToLower() == sellAll &&
+                            e.BS__EMS_OPTION_GRANT.ISOEXERCISETAXEDASNQSOFLAG.ToLower() == "y" &&
+                            e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == grantTypeIso
+                    })
+                    .FirstOrDefault();
 
-                taxSource = _lsEnumTranslator.TranslateTaxSource(exercise.TaxPaymentMethod);
-
+                if (exercise != null)
+                {
+                    purchaseSource = _lsEnumTranslator.TranslateTaxSource(exercise.GRANTPRICEPAYMENTMETHOD);
+                    taxSource = _lsEnumTranslator.TranslateTaxSource(exercise.TAXPAYMENTMETHOD);
+                    if (taxSource == "None" && exercise.IsSdsAndTaxedIso)
+                    {
+                        taxSource = purchaseSource;
+                    }
+                }
             }
             else if (lot.ACQUISITIONSOURCE == _lsEnumTranslator.TranslateLotSource(LotSource.RSRelease))
             {
-                var rstaxevent = context.EMS_RS_TAXABLE_EVENTS
-                                      .Where(e => e.RSTAXABLEEVENTID == lot.RSTAXABLEEVENTID)
-                                      .Select(e => new
-                                      {
-                                          TaxPaymentMethod = e.TAXPAYMENTMETHOD
-                                      }).FirstOrDefault();
-
-                taxSource = _lsEnumTranslator.TranslateTaxSource(rstaxevent.TaxPaymentMethod);
+                var rstaxeventTaxPaymentMethod = context.EMS_RS_TAXABLE_EVENTS
+                    .Where(e => e.RSTAXABLEEVENTID == lot.RSTAXABLEEVENTID)
+                    .Select(e => e.TAXPAYMENTMETHOD)
+                    .FirstOrDefault();
+                taxSource = purchaseSource = _lsEnumTranslator.TranslateTaxSource(rstaxeventTaxPaymentMethod);
             }
 
-            return taxSource;
+            return (taxSource, purchaseSource);
         }
 
         private CoverData GetCoverDetail(int userId, int depositId)
@@ -3835,7 +3851,8 @@ namespace EM.Entities.Repositories
                     x.order.FILLEDPRICE,
                     x.order.FILLEDQUANTITY,
                     x.order.EMS_FIX_ORDER.TRANSACTIONDATETIME,
-                    ORDERID = x.parentOrder == null ? x.order.ORDERID : x.parentOrder.ORDERID
+                    ORDERID = x.parentOrder == null ? x.order.ORDERID : x.parentOrder.ORDERID,
+                    x.exericise.BS__EMS_OPTION_GRANT.GRANTPRICE
                 }).ToList();
 
             if (!missingLotData.Any()) return;
@@ -3863,7 +3880,7 @@ namespace EM.Entities.Repositories
                         {
                             ACQUISITIONSOURCE = lotSource,
                             COMPANYID = datum.COMPANYID,
-                            COSTBASIS = datum.FILLEDPRICE,
+                            COSTBASIS = datum.GRANTPRICE,
                             EQUITYHOLDERID = datum.EQUITYHOLDERID,
                             EXERCISEID = datum.EXERCISEID,
                             LASTMODUSERID = datum.LASTMODUSERID,
@@ -4711,5 +4728,6 @@ namespace EM.Entities.Repositories
         public decimal? SecurityId { get; set; }
         public string GrantPaymentMethod { get; set; }
         public string TaxPaymentMethod { get; set; }
+        public decimal? GrantPrice { get; set; }
     }
 }

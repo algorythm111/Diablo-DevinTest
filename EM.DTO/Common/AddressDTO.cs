@@ -17,6 +17,7 @@ namespace EM.DTO.Common
         public string Country { get; set; }
         public string CountryCode { get; set; }
         public string Phone { get; set; }
+        public string CellPhone { get; set; }
         public string Fax { get; set; }
         public string AddressType { get; set; }
         public DateTime AsOfDate { get; set; }

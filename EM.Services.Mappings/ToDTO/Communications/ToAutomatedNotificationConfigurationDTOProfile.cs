@@ -1,11 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Communications;
 using EM.DTO.Communications;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Services.Mappings.ToDTO.Communications
 {

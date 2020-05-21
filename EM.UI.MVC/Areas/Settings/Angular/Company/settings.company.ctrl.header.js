@@ -32,15 +32,18 @@
             uiAlertsService.closeAlert(index);
         };
 
-        me.displayConfigurePptTab = function () {
-            return this.accessibleMenus.indexOf("SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL") > 0 &&
-                !this.isNewAdvisorRole();
+        me.displayConfigurePptTab = function() {
+            return this.accessibleMenus.indexOf("SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL") > 0 
+
         };
 
         me.isNewAdvisorRole = function () {
             return this.localStorage.roleId === roleEnum.NewAdvisor;
         };
 
+        me.isSOA = function () {
+            return this.localStorage.roleId === roleEnum.Stock_Option_Admin;
+        };
         //me.isNewCompany = isNewCompany(me.companySvc.companyId);
         me.isNewCompany = false;
 
@@ -78,7 +81,6 @@
         me.saveCompanyandExit = function () {
             me.persistCompany(true);
         };
-
         me.exit = function () {
             window.location.href = "../../Dashboard/Index";
         };

@@ -765,9 +765,17 @@ namespace EM.Entities.Repositories
             return enableAuditUI?.ToUpper() == "Y";
         }
 
+        public bool EnabledStatisticalVolatality(int companyId)
+        {
+            return context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId)
+                .Select(x => x.HIDESTATISTICALVOLATILITY).FirstOrDefault()?.ToUpper() == "N";
+        }
+
         public bool IsPIUEnabled(int companyId)
         {
-            return false;
+            var showPiu = _featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId);
+            var checkSchemaProperty = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET");
+            return showPiu.Enabled && checkSchemaProperty?.ToUpper() == "ON";
         }
 
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)

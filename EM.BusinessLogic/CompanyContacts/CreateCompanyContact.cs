@@ -8,7 +8,8 @@ namespace EM.BusinessLogic.CompanyContacts
 {
     public abstract class CreateCompanyContact
     {
-        public List<decimal> DistributionGroupIds { get; set; }
+        public List<int> DistributionGroupIds { get; set; }
         public bool IsActive { get; set; }
+        public DocumentRecipientAuth AuthType { get; internal set; }
     }
 }
