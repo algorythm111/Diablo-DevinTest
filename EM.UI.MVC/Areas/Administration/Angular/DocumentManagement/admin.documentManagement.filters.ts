@@ -6,7 +6,7 @@
                     [key: string]: admin.documentManagement.recipients.IEnumDetail // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }, recipient: ISigner) => {
 
-                    if (recipient?.signerSourceType == "P") {
+                    if (recipient?.signerSourceType == admin.documentManagement.recipients.SignerSource.Participant) {
                         return _.values(values).filter(v => v.enum === admin.documentManagement.recipients.AuthenticationType.Portal);
                     }
 

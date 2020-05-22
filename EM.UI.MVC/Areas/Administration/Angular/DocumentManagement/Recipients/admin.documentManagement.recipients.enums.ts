@@ -18,4 +18,11 @@
         DocumentSignaturePackage = "DocumentSignaturePackage",
         DocumentDistributionPackage = "DocumentDistributionPackage"
     }
+
+    const enum SignerSource {
+        Participant = "Participant",
+        Contact = "Contact",
+        DistributionGroup = "DistributionGroup",
+        NewContact = "NewContact"
+    }
 }

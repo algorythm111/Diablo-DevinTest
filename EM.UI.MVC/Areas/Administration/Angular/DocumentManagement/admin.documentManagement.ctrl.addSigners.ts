@@ -75,7 +75,7 @@
                             disabled: false
                         }
                     ],
-                    addSignerSource : "P",
+                    addSignerSource: admin.documentManagement.recipients.SignerSource.Participant,
                     participantSelectedRows: [],
                     distributionGroups: [],
                     selectedDistributionGroup: null,

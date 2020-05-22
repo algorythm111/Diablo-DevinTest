@@ -250,7 +250,7 @@
                 modalInstance.result.then((result: IAddSignerResult) => {
                     this.uiAlertsService.clearAlerts();
                     if (!angular.isUndefined(result)) {
-                        if (result.source === "P") {
+                        if (result.source === admin.documentManagement.recipients.SignerSource.Participant) {
                             angular.forEach(result.participantSigners, (value, key) => {
                                 let addressPromise = this.docMgmtSvc.getParticipantAddress(value.id, new Date(), 'residential');
                                 addressPromise.then((addressResult) => {
@@ -272,7 +272,7 @@
                                 });
                             });
                         }
-                        else if (result.source === "C") {
+                        else if (result.source === admin.documentManagement.recipients.SignerSource.Contact) {
                             angular.forEach(result.contactSigners, (value, key) => {
                                 this.$scope.newSigner = {
                                     name: value.firstName + " " + value.lastName,
@@ -292,10 +292,10 @@
                             });
 
                         }
-                        else if (result.source === "D") {
+                        else if (result.source === admin.documentManagement.recipients.SignerSource.DistributionGroup) {
                             var alreadyHasDistGroup = false;
                             for (var i = 0; i < this.$scope.package.signers.length; i++) {
-                                if (this.$scope.package.signers[i].signerSourceType == 'D') {
+                                if (this.$scope.package.signers[i].signerSourceType == admin.documentManagement.recipients.SignerSource.DistributionGroup) {
                                     alreadyHasDistGroup = true;
                                     this.uiAlertsService.addNewAlert({
                                         type: "warning",
@@ -322,7 +322,7 @@
                                 this.$scope.package.signers.push(this.$scope.newSigner);
                             }
                         }
-                        else if (result.source === "NC") {
+                        else if (result.source === admin.documentManagement.recipients.SignerSource.NewContact) {
                             this.$scope.newSigner = {
                                 name: result.newContact.firstName +' '+ result.newContact.lastName,
                                 signerType: admin.documentManagement.recipients.SignerRole.Signer,
