@@ -58,7 +58,7 @@
                         });
                         results[3].data.forEach(function(item) {
                             if (actualResults < maxResults) {
-                                item.destUrl = '/em/Administration/Grants/Detail/' + item.typeInfo + '/' + item.id;
+                                    item.destUrl = '/em/Administration/Grants/Detail/' + item.typeInfo + '/' + item.id;
                                 searchResults.push(item);
                                 actualResults = actualResults + 1;
                             }

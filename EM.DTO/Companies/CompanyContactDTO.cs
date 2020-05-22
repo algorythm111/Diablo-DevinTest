@@ -10,15 +10,22 @@ namespace EM.DTO.Companies
     /// <summary>
     /// Company Contact (Dummy dto until implementation to create/get contacts
     /// </summary>
-    public class ContactDTO
+    public class CompanyContactDTO
     {
-        public int Id { get;  set; }
-        public string Name { get;  set; }
-        public string ParticipantId { get;  set; }
-        public string Title { get;  set; }
-        public string DistributionGroups { get;  set; }
+        public int Id { get; set; }
+        public int? EquityHolderId { get; set; }
+        public int? JobTitleId { get; set; }
+        public List<int> DistributionGroupIds { get; set; }
         public string Email { get; set; }
         public string Phone { get; set; }
-        public DateTimeOffset LastModifiedDate { get; set; }
+        public bool Active { get; set; }
+        public string CompanyName { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public DateTime LastModifiedDate { get; set; }
+        public string EquityHolderCode { get; set; }
+        public int? ContactInfoId { get; set; }
+        public int CompanyId { get; set; }
+        public string AuthType { get; set; }
     }
 }

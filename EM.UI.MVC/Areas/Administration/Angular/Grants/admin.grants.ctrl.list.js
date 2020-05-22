@@ -32,7 +32,13 @@
             readonlyMenus.indexOf("ADMINISTRATION.TRANSACTIONS.TRANSACTIONDETAILS.EXERCISEDETAILS") > -1) {
             me.readonlyMenu = true;
         }
-
+        me.awardTypes = [
+            "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSSM", "PSSB", "PSUM", "PSUB",
+            "CPSUB", "CPSUM"
+        ];
+        if (me.grantService.showPIU) {
+            me.awardTypes.push("PIU");
+        }
         me.justAddedGrantIdsToStorage = false;
         me.justAddedEquityHolderIdsToStorage = false;
         // selected grants
@@ -387,11 +393,9 @@
         filterOptionsObj.push({ id: 'planProvisionOverride.requireExerciseApproval', value: ['Yes', 'No'] });
         filterOptionsObj.push({
             id: "awardType",
-            value: [
-                "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSSM", "PSSB", "PSUM", "PSUB",
-                "CPSUB", "CPSUM"
-            ]
+            value: me.awardTypes
         });
+
         filterOptionsObj.push({ id: "grantStatus", value: ["Active", "Inactive", "Pending", "Repriced"] });
         filterOptionsObj.push({ id: "awardSuspensionType", value: ["None", "Termination", "Other"]});
         filterOptionsObj.push({ id: "specialInstructions", value: ["None", "Bypass", "No Reporting", "Special Process"]});

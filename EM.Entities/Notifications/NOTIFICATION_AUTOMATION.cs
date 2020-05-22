@@ -1,11 +1,11 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Companies;
+
 namespace EM.Entities.Notifications
 {
-    using EM.Entities.Companies;
-    using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
-    using System.ComponentModel.DataAnnotations.Schema;
-
     [Table("NOTIFICATION_AUTOMATION")]
     public partial class NOTIFICATION_AUTOMATION
     {

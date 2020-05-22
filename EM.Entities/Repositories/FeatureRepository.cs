@@ -88,15 +88,13 @@ namespace EM.Entities.Repositories
                                 && "Y".Equals(y.ENABLED, StringComparison.InvariantCultureIgnoreCase)))
                     .Select(x => x.PARTNERID.ToInt())
                     .ToList();
-                return new IsFeatureEnabledResult(mappedFeature, partnerIds != null && partnerIds.Count > 0, true, partnerIds);
+                return new IsFeatureEnabledResult(mappedFeature, partnerIds.Count > 0, true, partnerIds);
             }
-            else
-            {
-                var companyFeature = entity.EMS_FEATURE_COMPANY
-                    .FirstOrDefault(x => x.COMPANYID == companyId
-                        && "Y".Equals(x.ENABLED, StringComparison.InvariantCultureIgnoreCase));
-                return new IsFeatureEnabledResult(mappedFeature, companyFeature != null, false, null);
-            }
+
+            var companyFeature = entity.EMS_FEATURE_COMPANY
+                .FirstOrDefault(x => x.COMPANYID == companyId
+                                     && "Y".Equals(x.ENABLED, StringComparison.InvariantCultureIgnoreCase));
+            return new IsFeatureEnabledResult(mappedFeature, companyFeature != null, false, null);
         }
     }
 }

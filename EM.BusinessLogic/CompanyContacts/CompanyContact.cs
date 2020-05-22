@@ -1,0 +1,25 @@
+﻿using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Lookup;
+using EM.DTO.Companies;
+using System;
+using System.Collections.Generic;
+
+namespace EM.BusinessLogic.CompanyContacts
+{
+    public abstract class CompanyContact : ICompanyContact
+    {
+        public int Id { get; set; }
+        public int CompanyId { get; set; }
+        public List<int> DistributionGroupIds { get; set; }
+        public bool IsActive { get; set; }
+        public DateTime LastModifiedDate { get; set; }
+        public RecipientAuth AuthType { get; set; }
+
+        public abstract ISaveResultOfT<CompanyContactDTO> Create(ICompanyContactService companyContactService);
+        public abstract CompanyContactDTO ToDto(ICompanyContactService companyContactService, LookupCategoryDomain companyTitles);
+        public abstract CompanyContactDTO ToDto(ICompanyContactService companyContactService);
+        public abstract ISaveResultOfT<CompanyContactDTO> Update(ICompanyContactService companyContactService);
+    }
+}

@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
     'use strict';
 
     angular.module("settings.company").controller("settingsCompanyHeaderController", headerControlFunction);
@@ -18,6 +18,7 @@
         angular.autoValidate.errorMessages.default.pattern = 'Please use the following pattern ##-###.';
         //setting currentcontext as below,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
         currentContext.set("SETTINGS.COMPANY");
+        me.currentContext = currentContext;
 
         if ($localStorage["userProfileLocal"] == null) {
             $localStorage["userProfileLocal"] = {};
@@ -32,18 +33,21 @@
         };
 
         me.displayConfigurePptTab = function() {
-            return this.accessibleMenus.indexOf("SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL") > 0 &&
-                !this.isNewAdvisorRole();
+            return this.accessibleMenus.indexOf("SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL") > 0 
+
         };
 
-        me.isNewAdvisorRole = function() {
+        me.isNewAdvisorRole = function () {
             return this.localStorage.roleId === roleEnum.NewAdvisor;
         };
 
+        me.isSOA = function () {
+            return this.localStorage.roleId === roleEnum.Stock_Option_Admin;
+        };
         //me.isNewCompany = isNewCompany(me.companySvc.companyId);
         me.isNewCompany = false;
 
-        me.persistCompany = function(shouldExit) {
+        me.persistCompany = function (shouldExit) {
             uiAlertsService.clearAlerts();
             if (angular.isDefined(me.companySvc.company.ftpProfile.newPassword) &&
                 me.companySvc.company.ftpProfile.newPassword.length > 0) {
@@ -77,17 +81,16 @@
         me.saveCompanyandExit = function () {
             me.persistCompany(true);
         };
-
-        me.exit = function() {
+        me.exit = function () {
             window.location.href = "../../Dashboard/Index";
         };
 
-        me.deleteCompany = function() {
+        me.deleteCompany = function () {
             var promise = me.companyService.deleteCompany(me.companyService.company.Id);
-            $confirm({ text: 'Deleting a company cannot be reversed. Continue?'}, { size: 'sm' }).then(function() {
-                
+            $confirm({ text: 'Deleting a company cannot be reversed. Continue?' }, { size: 'sm' }).then(function () {
+
             });
-            
+
         };
 
         me.actionList = [
@@ -116,7 +119,7 @@
                     .stringify(company.participantPortalConfiguration.participantPortalLabels);
             } else
                 company.participantPortalConfiguration.participantPortalLabels = "";
-            
+
             //merge company.options.companybrokers to company
             company.companybrokers = me.companySvc.options.companybrokers;
 
@@ -127,7 +130,7 @@
             var promise = isCreation ? me.companySvc.createCompany(company) : me.companySvc.updateCompany(company);
 
             promise.then(function result(response) {
-                
+
                 if (!response.successful) {
                     errorAlert(response.errors[0]);
                     return;

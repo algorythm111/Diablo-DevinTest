@@ -1475,17 +1475,18 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
-        public void CreateVestingSchedules(int awardId, int userId, string targetCode)
+        public void CreateVestingSchedules(int awardId, int userId, string targetCode, DateTime? originalVestingStartDate = null)
         {
             // targetCode magic strings are GRT (grant), SAR, RSA, RS
             var p1 = new OracleParameter("InScheduleTarget", targetCode);
             var p2 = new OracleParameter("InTargetID", awardId);
             var p3 = new OracleParameter("InUserID", userId);
+            var p4 = new OracleParameter("InOriginalVestingStartDate", originalVestingStartDate);
 
-            var parameters = new object[] { p1, p2, p3 };
+            var parameters = new object[] { p1, p2, p3, p4 };
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN SP_EMS__CREATE_VESTING_SCHED(InScheduleTarget => :InScheduleTarget,InTargetID => :InTargetID,InUserID => :InUserID);END;",
+                "BEGIN SP_EMS__CREATE_VESTING_SCHED(InScheduleTarget => :InScheduleTarget,InTargetID => :InTargetID,InUserID => :InUserID, InOriginalVestingStartDate => :InOriginalVestingStartDate);END;",
                 parameters);
 
         }
@@ -4025,6 +4026,8 @@ namespace EM.Entities.Repositories
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
                     entity.PAYTAXESWITHPROCEEDS = "N"; // default. updated elsewhere
                     entity.PARTICIPATEINEARNINGS = planOverride != null ? planOverride.PARTICIPATEINEARNINGS : "N";
+                    entity.PIUVESTINGTYPE = "U"; //default in DB. updated elsewhere in the funciton
+                    entity.PIUREQ100PCTVESTING = "N"; //default in DB. updated elsewhere in the funciton
                     context.EMS_RS_AWARDS.Add(entity);
                 }
                 else
@@ -4131,32 +4134,26 @@ namespace EM.Entities.Repositories
                 entity.VESTINGTEMPLATEID = model.VestingTemplateId;
                 //entity.WITHHOLDSHARESFORTAXESFLAG = null; // not set in VB code for award creation
 
+
                 // performance specific
-                if (model.AwardType.IsPerformance())
+                if (model is IPerformanceRestrictedAward performanceModel  && model.AwardType.IsPerformance(true))
                 {
 
                     if (createNew)
                     {
-                        entity.MINIMUMPOSSIBLEMULTIPLIER = ((IPerformanceRestrictedAward)model).MinimumPerformanceFactor.GetValueOrDefault();
-                        entity.MAXIMUMPOSSIBLEMULTIPLIER = ((IPerformanceRestrictedAward)model).MaximumPerformanceFactor.GetValueOrDefault();
+                        entity.MINIMUMPOSSIBLEMULTIPLIER = performanceModel.MinimumPerformanceFactor.GetValueOrDefault();
+                        entity.MAXIMUMPOSSIBLEMULTIPLIER = performanceModel.MaximumPerformanceFactor.GetValueOrDefault();
                     }
 
-                    //entity.MINIMUMPOSSIBLEMULTIPLIER = ((IPerformanceRestrictedAward)model).MinimumPerformanceFactor;
-                    //entity.MAXIMUMPOSSIBLEMULTIPLIER = ((IPerformanceRestrictedAward)model).MaximumPerformanceFactor;
-
-                    //entity.PERFAWARDTYPEID = model.AwardType.IsBankingModel()
-                    //    ? 2
-                    //    : model.AwardType.IsMultiplierModel() ? 1 : 0;
                     entity.PERFAWARDTYPEID = 2; // for both banking and multiplier the award type is equal to 2
                     entity.PERFTREATMENTTYPEID =
-                        awardTranslator.TranslatePerformanceTreatmentType(
-                            ((IPerformanceRestrictedAward)model).PerformanceTreatmentType);
+                        awardTranslator.TranslatePerformanceTreatmentType(performanceModel.PerformanceTreatmentType);
 
-                    entity.PERFSCHEDULEID = ((IPerformanceRestrictedAward)model).PerformanceScheduleId;
+                    entity.PERFSCHEDULEID = performanceModel.PerformanceScheduleId;
                     var perfScheduleEntity =
-                        context.EMS_PERF_SCHEDULES.FirstOrDefault(x => x.PERFSCHEDULEID == (entity.PERFSCHEDULEID));
+                        context.EMS_PERF_SCHEDULES.FirstOrDefault(x => x.PERFSCHEDULEID == entity.PERFSCHEDULEID);
 
-                    if (model.AwardType.IsBankingModel())
+                    if (performanceModel.AwardType.IsBankingModel(performanceModel.PerformanceAwardType))
                     {
                         entity.MINIMUMPOSSIBLEMULTIPLIER = 0;
                         entity.MAXIMUMPOSSIBLEMULTIPLIER = 100;
@@ -4220,6 +4217,41 @@ namespace EM.Entities.Repositories
                             .Select(x => x.LOOKUPID)
                             .FirstOrDefault();
                     context.EMS_AWARD_LABELS.Add(newLabel);
+                }
+
+
+                //clean up award processing defaults if the distribution method has changed
+                if(model is IProfitInterest piuModelDistributionMethod)
+                {
+
+                    //piu distribution method will be saved later along with award processing defaults
+                    entity.GRANTPRICE = piuModelDistributionMethod.GrantPrice;
+                    entity.PIUVESTINGTYPE = planTranslator.TranslatePiuVestingType(piuModelDistributionMethod.PiuVestingType);
+                    entity.PIUREQ100PCTVESTING = piuModelDistributionMethod.PiuReq100PctVesting ? "Y" : "N";
+
+                    var distributionMethod =
+                        planTranslator.TranslatePiuDistributionMethod(piuModelDistributionMethod.PiuDistributionMethod);
+
+                    if (!string.IsNullOrEmpty(entity.PIUDISTRIBUTIONMETHOD) &&
+                        !entity.PIUDISTRIBUTIONMETHOD.Equals(distributionMethod))
+                    {
+                        var oldAwardProcessingDefaults =
+                            context.EMS_RS_AWARD_TX_PMNT_METHODS.Where(
+                                a => a.RSAWARDID == piuModelDistributionMethod.Id);
+
+                        context.EMS_RS_AWARD_TX_PMNT_METHODS.RemoveRange(oldAwardProcessingDefaults);
+
+                        var oldAwardProcessingDefaultsCount = model.AwardProcessingDefaults.Count;
+                        model.AwardProcessingDefaults.RemoveRange(0, oldAwardProcessingDefaultsCount);
+
+                        entity.PIUDISTRIBUTIONMETHOD = distributionMethod;
+                    }
+
+                    if (createNew)
+                    {
+                        entity.PIUDISTRIBUTIONMETHOD = distributionMethod;
+                    }
+
                 }
 
                 // update vesting release, deferral, tax payment processing defaults
@@ -4716,7 +4748,7 @@ namespace EM.Entities.Repositories
                     // doesn't appear to ever get updated in legacy system. see option_grant_detail.aspx.vb line 645.
                     option.ExercisableSharesVested = 0;
                     // doesn't appear to ever get updated in legacy system. see option_grant_detail.aspx.vb line 649.
-                    if (option.AwardType.IsBankingModel())
+                    if (option.AwardType.IsBankingModel(option.PerformanceAwardType))
                     {
                         option.MinimumPerformanceFactor = entity.MinSegmentPerfFactor ?? 0;
                         option.MaximumPerformanceFactor = entity.MaxSegmentPerfFactor ?? 0;
@@ -5487,7 +5519,12 @@ namespace EM.Entities.Repositories
                     .Sum(y => y.CANCELLEDDEUS),
                 AutoGenerated =
                 context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED),
-                x.SHOWPENDINGONPARTICIPANTPORTAL
+                x.SHOWPENDINGONPARTICIPANTPORTAL,
+                IsPerformanceBased = x.EMS_RS_AWARD_BANKING.Any(),
+                PiuVestingType = x.PIUVESTINGTYPE,
+                PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
+                PiuReq100PctVesting = x.PIUREQ100PCTVESTING,
+                GrantPrice = x.GRANTPRICE
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -5502,8 +5539,8 @@ namespace EM.Entities.Repositories
                 var perfAwardType = awardTranslator.TranslatePerformanceAwardType(entity.PerfAwardTypeCode.ToInt());
                 var awardType = awardTranslator.TranslateAwardType(entity.AwardType);
                 var deu = awardTranslator.TranslateDividendEquivalentType(entity.DEUCode ?? "N");
-                var award = awardType.IsPerformance()
-                    ? awardFactory.ConstructPerformanceAward(awardType, perfAwardType, entity.AutoGenerated == "Y")
+                var award = awardType.IsPerformance(entity.IsPerformanceBased)
+                    ? awardFactory.ConstructPerformanceAward(awardType, entity.AutoGenerated == "Y")
                     : awardFactory.ConstructAward(awardType, entity.PurchasePrice, deu);
 
                 award.Id = entity.Id.ToInt();
@@ -5603,6 +5640,13 @@ namespace EM.Entities.Repositories
                         awardTranslator.TranslateDividendEquivalentType(entity.DEUCode ?? "N");
                 }
 
+                if (award is IProfitInterest)
+                {
+                    ((IProfitInterest)award).GrantPrice = entity.GrantPrice;
+                    ((IProfitInterest)award).PiuDistributionMethod =
+                        planTranslator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod);
+                    ((IProfitInterest)award).PiuReq100PctVesting = entity.PiuReq100PctVesting == "Y";
+                }
 
                 // performance specific items
                 var perfAward = award as IPerformanceRestrictedAward;
@@ -5610,7 +5654,6 @@ namespace EM.Entities.Repositories
                 {
                     perfAward.MinimumPerformanceFactorForCreationOfPerformanceSchedule = entity.MinPerfFactor;
                     perfAward.MaximumPerformanceFactorForCreationOfPerformanceSchedule = entity.MaxPerfFactor;
-                    perfAward.PerformanceAwardType = perfAwardType;
                     if (new[] { AwardType.CPSUM, AwardType.PSSM, AwardType.PSUM }.Contains(award.AwardType))
                     {
                         perfAward.PerformanceAwardType = PerformanceAwardType.Multiplier;
@@ -6289,6 +6332,7 @@ namespace EM.Entities.Repositories
                 SharesWithheldForTaxes = x.EMS_RS_TAXABLE_EVENT.Any() ? x.EMS_RS_TAXABLE_EVENT.Sum(y => (decimal?)y.SHARESWITHHELDFORTAXES) : 0,
                 Prefix = null,
                 Suffix = null
+
             });
             return entities;
         }
@@ -6548,34 +6592,60 @@ namespace EM.Entities.Repositories
 
             var typeCodes = new[] { "83bElection", "RSTaxAtDeferral", "RSTaxAtRelease" };
 
-            var selectDefaultTaxPayments = (from X in context.EMS_AWARDTYPE_TRNXTYPES
-                                            join T in context.EMS_TRANSACTION_TYPES on X.TRANSACTIONTYPECODE equals
-                                                T.TRANSACTIONTYPECODE
-                                            join R in context.EMS_RS_AWARDS on X.AWARDTYPECODE equals R.RESTRICTEDSTOCKTYPECODE
-                                            join P in context.EMS_RS_AWARD_TX_PMNT_METHODS on
-                                                new { X.TRANSACTIONTYPECODE, R.RSAWARDID } equals
-                                                new { P.TRANSACTIONTYPECODE, P.RSAWARDID } into paymentMethods
-                                            from paymentMethod in paymentMethods.DefaultIfEmpty()
-                                            where R.RSAWARDID == awardId
-                                                  && (perfAwardType != 2 || autogen != "N" || !typeCodes.Contains(X.TRANSACTIONTYPECODE))
-                                            orderby
-                                                X.TRANSACTIONTYPECODE == "FullRSTax"
-                                                    ? 10
-                                                    : X.TRANSACTIONTYPECODE == "RSTaxAtDeferral"
-                                                        ? 20
-                                                        : X.TRANSACTIONTYPECODE == "RSTaxAtRelease"
-                                                            ? 30
-                                                            : X.TRANSACTIONTYPECODE == "RSUREDate"
-                                                                ? 40
-                                                                : X.TRANSACTIONTYPECODE == "RSUREVestWRel"
-                                                                    ? 50
-                                                                    : X.TRANSACTIONTYPECODE == "RSUREVestWDef" ? 60 : 100
-                                            select new
-                                            {
-                                                X.TRANSACTIONTYPECODE,
-                                                T.DESCRIPTION,
-                                                paymentMethod
-                                            }).ToList();
+            var trType1 = context.EMS_AWARDTYPE_TRNXTYPES
+                .Where(a => a.AWARDTYPECODE == "PIU" && a.TRANSACTIONTYPECODE == "FullRSTax").Select(a =>
+                    new {RESTRICTEDSTOCKTYPECODE = a.AWARDTYPECODE, a.TRANSACTIONTYPECODE, PIUVESTINGTYPE = "T", PIUDISTRIBUTIONMETHOD = "S"});
+
+            var trType2 = context.EMS_AWARDTYPE_TRNXTYPES
+                .Where(a => a.AWARDTYPECODE == "PIU" && a.TRANSACTIONTYPECODE == "FullRSTax").Select(a =>
+                    new {RESTRICTEDSTOCKTYPECODE = a.AWARDTYPECODE, a.TRANSACTIONTYPECODE, PIUVESTINGTYPE = "P", PIUDISTRIBUTIONMETHOD = "S"});
+
+            var trType3 = context.EMS_AWARDTYPE_TRNXTYPES
+                .Where(a => a.AWARDTYPECODE == "PIU" && a.TRANSACTIONTYPECODE != "FullRSTax").Select(a =>
+                    new { RESTRICTEDSTOCKTYPECODE = a.AWARDTYPECODE, a.TRANSACTIONTYPECODE, PIUVESTINGTYPE = a.TRANSACTIONTYPECODE == "CPSUPayout" ? "P" : "T", PIUDISTRIBUTIONMETHOD = "C"});
+
+            var trType4 = context.EMS_AWARDTYPE_TRNXTYPES
+                .Where(a => a.AWARDTYPECODE != "PIU").Select(a =>
+                    new { RESTRICTEDSTOCKTYPECODE = a.AWARDTYPECODE, a.TRANSACTIONTYPECODE, PIUVESTINGTYPE = "U", PIUDISTRIBUTIONMETHOD = (string)null});
+
+            var trTypes = trType1.Concat(trType2).Concat(trType3).Concat(trType4).Join(context.EMS_TRANSACTION_TYPES,
+                a => a.TRANSACTIONTYPECODE, t => t.TRANSACTIONTYPECODE,
+                (awardTransactionTypes, transactionTypes) => new
+                {
+                    awardTransactionTypes.RESTRICTEDSTOCKTYPECODE, awardTransactionTypes.TRANSACTIONTYPECODE,
+                    transactionTypes.DESCRIPTION, awardTransactionTypes.PIUVESTINGTYPE, awardTransactionTypes.PIUDISTRIBUTIONMETHOD
+                });
+
+            var rsaward = context.EMS_RS_AWARDS.Where(a => a.RSAWARDID == awardId).Select(a=>new{a.RSAWARDID, a.AWARDNUMBER, a.RESTRICTEDSTOCKTYPECODE, a.PIUVESTINGTYPE, a.PIUDISTRIBUTIONMETHOD});
+
+            var selectDefaultTaxPayments = (from T in trTypes
+                join R in rsaward on new {T.RESTRICTEDSTOCKTYPECODE, T.PIUVESTINGTYPE, T.PIUDISTRIBUTIONMETHOD} equals
+                    new {R.RESTRICTEDSTOCKTYPECODE, R.PIUVESTINGTYPE, R.PIUDISTRIBUTIONMETHOD}
+                join P in context.EMS_RS_AWARD_TX_PMNT_METHODS on new {T.TRANSACTIONTYPECODE, R.RSAWARDID} equals new
+                    {P.TRANSACTIONTYPECODE, P.RSAWARDID} into paymentMethods
+                from paymentMethod in paymentMethods.DefaultIfEmpty()
+                where R.RSAWARDID == awardId &&
+                      (perfAwardType != 2 || autogen != "N" || !typeCodes.Contains(T.TRANSACTIONTYPECODE))
+                orderby
+                    T.TRANSACTIONTYPECODE == "FullRSTax"
+                        ? 10
+                        : T.TRANSACTIONTYPECODE == "RSTaxAtDeferral"
+                            ? 20
+                            : T.TRANSACTIONTYPECODE == "RSTaxAtRelease"
+                                ? 30
+                                : T.TRANSACTIONTYPECODE == "RSUREDate"
+                                    ? 40
+                                    : T.TRANSACTIONTYPECODE == "RSUREVestWRel"
+                                        ? 50
+                                        : T.TRANSACTIONTYPECODE == "RSUREVestWDef"
+                                            ? 60
+                                            : 100
+                select new
+                {
+                    T.TRANSACTIONTYPECODE,
+                    T.DESCRIPTION,
+                    paymentMethod
+                }).ToList();
 
             // get election selection
             var p1 = new OracleParameter("InAwardID", awardId);

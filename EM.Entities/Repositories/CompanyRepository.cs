@@ -765,9 +765,17 @@ namespace EM.Entities.Repositories
             return enableAuditUI?.ToUpper() == "Y";
         }
 
+        public bool EnabledStatisticalVolatality(int companyId)
+        {
+            return context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId)
+                .Select(x => x.HIDESTATISTICALVOLATILITY).FirstOrDefault()?.ToUpper() == "N";
+        }
+
         public bool IsPIUEnabled(int companyId)
         {
-            return false;
+            var showPiu = _featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId);
+            var checkSchemaProperty = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET");
+            return showPiu.Enabled && checkSchemaProperty?.ToUpper() == "ON";
         }
 
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
@@ -2033,7 +2041,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PCW_SHARESOWNED = npo.PCWSharesOwned ? "Y" : "N";
             entity.PPT_PCW_WARRANTS = npo.PCWWarrants ? "Y" : "N";
             entity.PPT_PCW_NET_SHARES = npo.PCWNetShares ? "Y" : "N";
-            entity.PPT_PCW_SHARESWTHELDFTAXES = npo.PCWRestrictedShareAwards ? "Y" : "N";
+            entity.PPT_PCW_SHARESWTHELDFTAXES = npo.PCWSharesWithheldForTaxes ? "Y" : "N";
 
             // Other Settings 
             var os = company.ParticipantPortalConfiguration.OtherSettings;

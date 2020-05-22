@@ -16,6 +16,7 @@ namespace EM.BusinessLogic.Reports
         public bool IncludeTXT { get; set; }
         public bool EmailOnComplete { get; set; }
         public string EmailAddress { get; set; }
+        public bool IsHideFormulasInExcel { get; set; }
 
         public List<ReportFilter> Filters { get; set; }
 
