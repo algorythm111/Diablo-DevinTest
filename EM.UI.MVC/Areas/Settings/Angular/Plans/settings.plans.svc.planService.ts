@@ -265,7 +265,7 @@
             }
 
             var initializePlanRoundingRules = function(): ng.IPromise<void> {
-                var promise: ng.IHttpPromise<RoundingRuleOption[]> = me.getPlanRoundingRules(me.planId);
+                var promise: ng.IHttpPromise<RoundingRuleDefinitionDTO[]> = me.getPlanRoundingRules(me.planId);
                 return promise.then(function(result) {
 
                     // Ensure a PIU Stock Distribution Rounding Rule exists
@@ -621,20 +621,24 @@
                     me.planGrantNamingRules.push(rule);
                 });
 
-                me.planFMVDefinitions = [
-                    { fairMarketValueType: { valueType: "Grant Price", fairMarketValueCategory: "Options" }, basis: "Average", priceDay: "Prior Day", exchangeClosedRule: "First Business Day Prior" },
-                    { fairMarketValueType: { valueType: "Payment Shares for Withhold to Cover and Stock Swap", fairMarketValueCategory: "Options" }, basis: "Average", priceDay: "Prior Day", exchangeClosedRule: "First Business Day Prior" },
-                    { fairMarketValueType: { valueType: "SAR Appreciation", fairMarketValueCategory: "Options" }, basis: "Average", priceDay: "Prior Day", exchangeClosedRule: "First Business Day Prior" },
-                    { fairMarketValueType: { valueType: "Taxable Compensation", fairMarketValueCategory: "Options" }, basis: "Average", priceDay: "Prior Day", exchangeClosedRule: "First Business Day Prior" },
-                    { fairMarketValueType: { valueType: "Grant Date FMV", fairMarketValueCategory: "Restricted Stock" }, basis: "Average", priceDay: "Prior Day", exchangeClosedRule: "First Business Day Prior" },
-                    { fairMarketValueType: { valueType: "Tax Payment Shares", fairMarketValueCategory: "Restricted Stock" }, basis: "Average", priceDay: "Prior Day", exchangeClosedRule: "First Business Day Prior" },
-                    { fairMarketValueType: { valueType: "Taxable Compensation", fairMarketValueCategory: "Restricted Stock" }, basis: "Average", priceDay: "Prior Day", exchangeClosedRule: "First Business Day Prior" },
-                    { fairMarketValueType: { valueType: "CRSU Gross Cash Value", fairMarketValueCategory: "Restricted Stock" }, basis: "Average", priceDay: "Prior Day", exchangeClosedRule: "First Business Day Prior" },
-                    { fairMarketValueType: { valueType: "CPSU Gross Cash Value", fairMarketValueCategory: "Restricted Stock" }, basis: "Average", priceDay: "Prior Day", exchangeClosedRule: "First Business Day Prior" },
-                    { fairMarketValueType: { valueType: "Executive Compensation Disclosure Transaction Gain Price", fairMarketValueCategory: "Proxy" }, basis: "Average", priceDay: "Prior Day", exchangeClosedRule: "First Business Day Prior" }
+                let planFMVDefinitions: FairMarketValueDefinitionDTO[] = [
+                    { fairMarketValueType: { valueType: "Grant Price", fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "Payment Shares for Withhold to Cover and Stock Swap", fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "SAR Appreciation", fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "Taxable Compensation", fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "Grant Date FMV", fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "Tax Payment Shares", fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "Taxable Compensation", fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "CRSU Gross Cash Value", fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "CPSU Gross Cash Value", fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "Executive Compensation Disclosure Transaction Gain Price", fairMarketValueCategory: FmvCategory.Proxy }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior }
                 ];
 
-                let planRoundingRules: RoundingRuleOption[] = [
+                planFMVDefinitions.push(...getDefaultPiuFmvDefinitions());
+
+                me.planFMVDefinitions = planFMVDefinitions;
+
+                let planRoundingRules: RoundingRuleDefinitionDTO[] = [
                     { roundingPurpose: "Vesting", roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: "" },
                     { roundingPurpose: "Performance - Cancelled Shares", roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: "" },
                     { roundingPurpose: "Performance - Incremental Shares", roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: "" },
@@ -711,6 +715,16 @@
                     { awardType: "PIU", taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.PerformanceBased },
                     { awardType: "PIU", taxEvent: TaxEventType.CRSUNormalVestingWithPayout, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.TimeBased },
                     { awardType: "PIU", taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: "", defaultTaxPaymentMethodDuringBlackout: "", participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.TimeBased }
+                ];
+            }
+
+            function getDefaultPiuFmvDefinitions(): FairMarketValueDefinitionDTO[] {
+                return [
+                    { fairMarketValueType: { valueType: "PIU Grant Date FMV", fairMarketValueCategory: FmvCategory.ProfitInterest }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "PIU Taxable Compensation", fairMarketValueCategory: FmvCategory.ProfitInterest }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "PIU Payment Shares", fairMarketValueCategory: FmvCategory.ProfitInterest }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "PIU Cash Value", fairMarketValueCategory: FmvCategory.ProfitInterest }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: "Performance PIU Cash Value", fairMarketValueCategory: FmvCategory.ProfitInterest }, basis: FmvBasis.Average, priceDay: FmvPriceDay.PriorDay, exchangeClosedRule: FmvExchangeCloseRule.FirstBusinessDayPrior }
                 ];
             }
 

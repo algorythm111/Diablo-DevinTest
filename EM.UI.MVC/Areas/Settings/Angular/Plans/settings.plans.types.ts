@@ -6,13 +6,14 @@
         planId: number;
         planDetail: StockIncentivePlanDTO;
         securityList: SecurityDTO[];
-        planRoundingRules: RoundingRuleOption[]
+        planRoundingRules: RoundingRuleDefinitionDTO[]
         validationContext: {
             persistTabErrors: boolean;
             profitInterestForm: boolean;
         },
         planTaxPaymentConfigs: TaxPaymentConfigurationDTO[];
         planTerminationConfigs: AwardTerminationConfigurationDTO[];
+        planFMVDefinitions: FairMarketValueDefinitionDTO[];
 
         // Functions
         loadDefaults: () => void;
@@ -93,14 +94,6 @@
     }
 
     interface PlanProvisionDTO {
-        // TODO
-    }
-
-    interface FairMarketValueDefinitionDTO {
-        // TODO
-    }
-
-    interface RoundingRuleDefinitionDTO {
         // TODO
     }
 
@@ -246,7 +239,42 @@
         PayOut = "Pay Out"
     }
 
-    export interface RoundingRuleOption {
+    export enum FmvCategory {
+        Options = "Options",
+        RestrictedStock = "Restricted Stock",
+        ProfitInterest = "Profit Interest",
+        Proxy = "Proxy"
+    }
+
+    export enum FmvBasis {
+        Average = "Average",
+        Close = "Close",
+        Special = "Special"
+    }
+
+    export enum FmvPriceDay {
+        PriorDay = "Prior Day",
+        TransactionDay = "Transaction Day"
+    }
+
+    export enum FmvExchangeCloseRule {
+        FirstBusinessDayPrior = "First Business Day Prior",
+        NextBusinessDayAfter = "Next Business Day After"
+    }
+
+    export interface FairMarketValueTypeDTO {
+        valueType: string;
+        fairMarketValueCategory: FmvCategory;
+    }
+
+    export interface FairMarketValueDefinitionDTO {
+        fairMarketValueType: FairMarketValueTypeDTO;
+        basis: FmvBasis;
+        priceDay: FmvPriceDay;
+        exchangeClosedRule: FmvExchangeCloseRule;
+    }
+
+    export interface RoundingRuleDefinitionDTO {
         roundingPurpose: string;
         roundingRule: RoundingRule;
         roundingCategory: RoundingCategory;
