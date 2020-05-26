@@ -8,6 +8,8 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Plans.Providers;
+using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
 using EM.Entities;
 using EM.Entities.DataAccess;
@@ -305,17 +307,19 @@ namespace EM.Services
             container.Register<IContactInfoRepository, ContactInfoRepository>(Lifestyle.Scoped);
             container.Register<IDocumentManagementService, DocumentManagementService>(Lifestyle.Scoped);
             container.Register<IDocumentManagementRepository, DocumentManagementRepository>(Lifestyle.Scoped);
-            container.Register<IDistributionCreateValidator, DistributionCreateValidator>(Lifestyle.Scoped);
-            container.Register<IExerciseAcceptanceCreateValidator, ExerciseAcceptanceCreateValidator>(Lifestyle.Scoped);
-            container.Register<IGrantAcceptanceCreateValidator, GrantAcceptanceCreateValidator>(Lifestyle.Scoped);
-            container.Register<IGrantAcceptanceUpdateValidator, GrantAcceptanceUpdateValidator>(Lifestyle.Scoped);
+            container.Register<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<IExerciseAcceptancePackageCreateValidator, ExerciseAcceptancePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<IGrantAcceptancePackageCreateValidator, GrantAcceptancePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<IGrantAcceptancePackageUpdateValidator, GrantAcceptancePackageUpdateValidator>(Lifestyle.Scoped);
             container.Register<IPackageDeleteValidator, PackageDeleteValidator>(Lifestyle.Scoped);
-            container.Register<ISeedCapitalAcceptanceCreateValidator, SeedCapitalAcceptanceCreateValidator>(Lifestyle.Scoped);
-            container.Register<ISignatureCreateValidator, SignatureCreateValidator>(Lifestyle.Scoped);
+            container.Register<ISecurityCertificatePackageCreateValidator, SecurityCertificatePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>(Lifestyle.Scoped);
+            container.Register<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>(Lifestyle.Scoped);
             container.Register<PhoneValidator>(Lifestyle.Scoped);
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
+            container.Register<IPlanRoundingProvider, PlanRoundingProvider>(Lifestyle.Scoped);
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")

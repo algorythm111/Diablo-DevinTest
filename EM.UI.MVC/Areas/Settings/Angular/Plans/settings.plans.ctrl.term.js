@@ -32,6 +32,13 @@
 				});
 		};
 
+        me.filterPiusFromTermSettings = function() {
+            var filtered = me.planService.planTerminationConfigs.filter(function(item) {
+                return item.awardType !== 'PIU';
+			});
+            return filtered;
+        };
+
 		// validation
 		$scope.$watch('termForm.$valid', function(value) {
 			if (!angular.isUndefined(value)) {

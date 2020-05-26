@@ -32,7 +32,7 @@ namespace EM.Entities.Repositories
         }
 
         #region link
-        public decimal AddNewLink(BusinessLogic.Documents.Links.EquityHolder link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
             link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
@@ -47,7 +47,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        public decimal AddNewLink(Exercise link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
             link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
@@ -62,7 +62,22 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        public decimal AddNewLink(Plan link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId)
+        {
+            if (link == null) throw new ArgumentNullException(nameof(link));
+            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkGrantPackageCode()
+            {
+                DOCUMENTPACKAGERECIPIENTID = recipientId,
+                DOCUMENTPKGRCPTLINKID = link.Id.Value,
+                GRANTPACKAGECODEID = link.GrantPackageCodeId,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId
+            });
+            return link.Id.Value;
+        }
+
+        public decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
             link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
@@ -77,7 +92,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        public decimal AddNewLink(RsAward link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
             link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
@@ -92,7 +107,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        public decimal AddNewLink(Security link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
             link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
@@ -107,7 +122,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        public decimal AddNewLink(SecurityIssue link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
             link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
@@ -122,7 +137,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        public decimal AddNewLink(SeedCapitalIssue link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
             link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
@@ -137,7 +152,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        public decimal AddNewLink(StockOption link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
             link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
@@ -154,7 +169,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region package
-        public decimal AddNewPackage(Distribution package, decimal userId)
+        public decimal AddNewPackage(DistributionPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
@@ -172,7 +187,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal AddNewPackage(ExerciseAcceptance package, decimal? exercisePackageCodeId, decimal userId)
+        public decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
@@ -191,7 +206,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal AddNewPackage(GrantAcceptance package, decimal? grantPackageCodeId, decimal userId)
+        public decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
@@ -210,7 +225,30 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal AddNewPackage(SeedCapitalAcceptance package, decimal userId)
+        public decimal AddNewPackage(SecurityCertificatePackage package, decimal userId)
+        {
+            if (package == null) throw new ArgumentNullException(nameof(package));
+
+            package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageSecurityCertificate()
+            {
+                COMPANYID = package.CompanyId,
+                DESCRIPTION = package.Description,
+                DOCUMENTPACKAGEID = package.Id.Value,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId,
+                NAME = package.Name,
+            });
+
+            if (package.Documents != null && package.Documents.Any())
+            {
+                var categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "GRNT").CATEGORYID;
+                AddNewDocuments(package.Documents, categoryId, package.Id.Value, userId, package.CompanyId);
+            }
+            return package.Id.Value;
+        }
+
+        public decimal AddNewPackage(SeedCapitalAcceptancePackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
@@ -228,7 +266,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        public decimal AddNewPackage(Signature package, decimal userId)
+        public decimal AddNewPackage(SignaturePackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
 
@@ -262,7 +300,7 @@ namespace EM.Entities.Repositories
         }
 
         #region recipient
-        public decimal AddNewRecipient(CompanyContact recipient, decimal packageId, decimal userId)
+        public decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
             recipient.Id = context.Database.SqlQuery<decimal>("select seq_document_package_recipient.nextval from dual").FirstOrDefault();
@@ -280,7 +318,7 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        public decimal AddNewRecipient(DistributionGroup recipient, decimal packageId, decimal userId)
+        public decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
             recipient.Id = context.Database.SqlQuery<decimal>("select seq_document_package_recipient.nextval from dual").FirstOrDefault();
@@ -298,7 +336,7 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        public decimal AddNewRecipient(Dynamic recipient, decimal packageId, decimal userId)
+        public decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
             recipient.Id = context.Database.SqlQuery<decimal>("select seq_document_package_recipient.nextval from dual").FirstOrDefault();
@@ -316,7 +354,7 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        public decimal AddNewRecipient(BusinessLogic.Documents.Recipients.EquityHolder recipient, decimal packageId, decimal userId)
+        public decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
             recipient.Id = context.Database.SqlQuery<decimal>("select seq_document_package_recipient.nextval from dual").FirstOrDefault();
