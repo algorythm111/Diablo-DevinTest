@@ -17,6 +17,11 @@ namespace EM.BusinessLogic.Interfaces.Services
         decimal AddNewLink(Exercise link, decimal recipientId, decimal userId);
         decimal AddNewLink(Plan link, decimal recipientId, decimal userId);
         decimal AddNewLink(RsAward link, decimal recipientId, decimal userId);
+        PackageDTO CreateDto(SeedCapitalAcceptance seedCapitalAcceptance);
+        PackageDTO CreateDto(GrantAcceptance grantAcceptance);
+        PackageDTO CreateDto(ExerciseAcceptance exerciseAcceptance);
+        PackageDTO CreateDto(Signature signature);
+        PackageDTO CreateDto(Distribution distribution);
         decimal AddNewLink(Security link, decimal recipientId, decimal userId);
         decimal AddNewLink(SecurityIssue link, decimal recipientId, decimal userId);
         decimal AddNewLink(SeedCapitalIssue link, decimal recipientId, decimal userId);
@@ -38,6 +43,5 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult UpdatePackage(GrantAcceptance package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(SeedCapitalAcceptance package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(Signature package, decimal userId, decimal companyId);
-        void AddEnvelope(Envelope envelope, int packageId);
     }
 }

@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO.Documents;
 using System.Web;
 
 namespace EM.BusinessLogic.Documents.DocPackages
@@ -10,6 +11,11 @@ namespace EM.BusinessLogic.Documents.DocPackages
         {
             documentManagementService.AttachPackageFiles(Documents, files);
             return documentManagementService.CreatePackage(this, userId, companyId);
+        }
+
+        public override PackageDTO CreateDto(IDocumentManagementService documentManagementService)
+        {
+            return documentManagementService.CreateDto(this);
         }
     }
 }

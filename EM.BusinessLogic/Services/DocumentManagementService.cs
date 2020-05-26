@@ -50,21 +50,6 @@ namespace EM.BusinessLogic.Services
             _signatureCreateValidator = signatureCreateValidator;
         }
 
-        /// <summary>
-        /// Quick and dirty for adding envelope
-        /// </summary>
-        /// <param name="envelope"></param>
-        /// <param name="v"></param>
-        public void AddEnvelope(Envelope envelope, int packageId)
-        {
-            this._documentManagementRepository.SaveTransaction(() =>
-            {
-                decimal envelopeId = _documentManagementRepository.AddEnvelope(envelope, packageId);
-                envelope.Documents.ForEach(d => _documentManagementRepository.AddEnvelopeDocument(d, envelopeId));
-                envelope.Recipients.ForEach(r => _documentManagementRepository.AddDocumentRecipient(r, envelopeId));
-                return envelopeId;
-            });
-        }
 
         #region link
         public decimal AddNewLink(Documents.Links.EquityHolder link, decimal recipientId, decimal userId)
@@ -174,21 +159,109 @@ namespace EM.BusinessLogic.Services
             }
         }
 
+        public PackageDTO CreateDto(SeedCapitalAcceptance seedCapitalAcceptance)
+        {
+            return new PackageDTO()
+            {
+                Description = seedCapitalAcceptance.Description,
+                Id = seedCapitalAcceptance.Id,
+                LastModDateTime = DateTime.Now,
+                LastModUserId = 0,
+                LinkedType = "",
+                Name = seedCapitalAcceptance.Name,
+                Status = "",
+                TemplateDocumentCount = 0,
+                TotalCompleted = 0,
+                TotalReleased = 0,
+                Type = ""
+            };
+        }
+
+        public PackageDTO CreateDto(GrantAcceptance grantAcceptance)
+        {
+            return new PackageDTO()
+            {
+                Description = grantAcceptance.Description,
+                Id = grantAcceptance.Id,
+                LastModDateTime = DateTime.Now,
+                LastModUserId = 0,
+                LinkedType = "",
+                Name = grantAcceptance.Name,
+                Status = "",
+                TemplateDocumentCount = 0,
+                TotalCompleted = 0,
+                TotalReleased = 0,
+                Type = ""
+            };
+        }
+
+        public PackageDTO CreateDto(ExerciseAcceptance exerciseAcceptance)
+        {
+            return new PackageDTO()
+            {
+                Description = exerciseAcceptance.Description,
+                Id = exerciseAcceptance.Id,
+                LastModDateTime = DateTime.Now,
+                LastModUserId = 0,
+                LinkedType = "",
+                Name = exerciseAcceptance.Name,
+                Status = "",
+                TemplateDocumentCount = 0,
+                TotalCompleted = 0,
+                TotalReleased = 0,
+                Type = ""
+            };
+        }
+
+        public PackageDTO CreateDto(Signature signature)
+        {
+            return new PackageDTO()
+            {
+                Description = signature.Description,
+                Id = signature.Id,
+                LastModDateTime = DateTime.Now,
+                LastModUserId = 0,
+                LinkedType = "",
+                Name = signature.Name,
+                Status = "",
+                TemplateDocumentCount = 0,
+                TotalCompleted = 0,
+                TotalReleased = 0,
+                Type = ""
+            };
+        }
+
+        public PackageDTO CreateDto(Distribution distribution)
+        {
+            return new PackageDTO()
+            {
+                Description = distribution.Description,
+                Id = distribution.Id,
+                LastModDateTime = DateTime.Now,
+                LastModUserId = 0,
+                LinkedType = "",
+                Name = distribution.Name,
+                Status = "",
+                TemplateDocumentCount = 0,
+                TotalCompleted = 0,
+                TotalReleased = 0,
+                Type = ""
+            };
+        }
+
         public ISaveResult CreatePackage(Distribution package, decimal userId, decimal companyId)
         {
             return ValidateWrapper(package, userId, companyId, _distributionCreateValidator.Validate, CreatePackage, () =>
             {
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
-                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
-                    if (package.Recipients != null)
-                    {
-                        foreach (var recipient in package.Recipients)
-                        {
-                            recipient.AddNew(this, packageId, userId);
-                        }
-                    }
-                    return packageId;
+                    var createdIds = new List<decimal>();
+                    decimal packageId = _documentManagementRepository.AddNewPackage(package, userId);
+                    createdIds.Add(packageId);
+                    package.Documents?.ForEach(doc => createdIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, packageId, userId)));
+                    package.Recipients?.ForEach(r => createdIds.Add(r.AddNew(this, packageId, userId)));
+
+                    return createdIds;
                 });
             });
         }
@@ -201,14 +274,7 @@ namespace EM.BusinessLogic.Services
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, exercisePackageCodeId, userId);
-                    if (package.Recipients != null)
-                    {
-                        foreach (var recipient in package.Recipients)
-                        {
-                            recipient.AddNew(this, packageId, userId);
-                        }
-                    }
-                    return packageId;
+                    return new List<decimal>() { packageId }.Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId))).ToList();
                 });
             });
         }
@@ -221,14 +287,7 @@ namespace EM.BusinessLogic.Services
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, grantPackageCodeId, userId);
-                    if (package.Recipients != null)
-                    {
-                        foreach (var recipient in package.Recipients)
-                        {
-                            recipient.AddNew(this, packageId, userId);
-                        }
-                    }
-                    return packageId;
+                    return new List<decimal>() { packageId }.Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId))).ToList();
                 });
             });
         }
@@ -240,14 +299,7 @@ namespace EM.BusinessLogic.Services
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, userId);
-                    if (package.Recipients != null)
-                    {
-                        foreach (var recipient in package.Recipients)
-                        {
-                            recipient.AddNew(this, packageId, userId);
-                        }
-                    }
-                    return packageId;
+                    return new List<decimal>() { packageId }.Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId))).ToList();
                 });
             });
         }
@@ -258,15 +310,8 @@ namespace EM.BusinessLogic.Services
             {
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
-                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
-                    if (package.Recipients != null)
-                    {
-                        foreach (var recipient in package.Recipients)
-                        {
-                            recipient.AddNew(this, packageId, userId);
-                        }
-                    }
-                    return packageId;
+                    decimal packageId = _documentManagementRepository.AddNewPackage(package, userId);
+                    return new List<decimal>() { packageId }.Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId))).ToList();
                 });
             });
         }
@@ -278,7 +323,9 @@ namespace EM.BusinessLogic.Services
 
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
         {
-            (int totalData, List<IPackage> packages) = _documentManagementRepository.GetPackages(companyId, pageSize, page, filter ?? new Dictionary<string, List<string>>(), sortDto ?? new SortDTO());
+            (int totalData, List<IPackage> packages) = _documentManagementRepository.GetPackages(companyId, pageSize, page,
+                filter ?? new Dictionary<string, List<string>>(),
+                sortDto ?? new SortDTO());
 
             return (packages.Select(p => p.CreateDto(this)).ToList(), totalData);
         }

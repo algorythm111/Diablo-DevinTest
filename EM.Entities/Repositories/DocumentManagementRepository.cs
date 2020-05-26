@@ -15,6 +15,7 @@ using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 
 namespace EM.Entities.Repositories
@@ -168,11 +169,6 @@ namespace EM.Entities.Repositories
                 NAME = package.Name,
             });
 
-            if (package.Documents != null && package.Documents.Any())
-            {
-                var categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
-                AddNewDocuments(package.Documents, categoryId, package.Id.Value, userId, package.CompanyId);
-            }
             return package.Id.Value;
         }
 
@@ -192,11 +188,6 @@ namespace EM.Entities.Repositories
                 NAME = package.Name,
             });
 
-            if (package.Documents != null && package.Documents.Any())
-            {
-                var categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "VEXR").CATEGORYID;
-                AddNewDocuments(package.Documents, categoryId, package.Id.Value, userId, package.CompanyId);
-            }
             return package.Id.Value;
         }
 
@@ -216,11 +207,6 @@ namespace EM.Entities.Repositories
                 NAME = package.Name,
             });
 
-            if (package.Documents != null && package.Documents.Any())
-            {
-                var categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "GRNT").CATEGORYID;
-                AddNewDocuments(package.Documents, categoryId, package.Id.Value, userId, package.CompanyId);
-            }
             return package.Id.Value;
         }
 
@@ -239,11 +225,6 @@ namespace EM.Entities.Repositories
                 NAME = package.Name,
             });
 
-            if (package.Documents != null && package.Documents.Any())
-            {
-                var categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "GRNT").CATEGORYID;
-                AddNewDocuments(package.Documents, categoryId, package.Id.Value, userId, package.CompanyId);
-            }
             return package.Id.Value;
         }
 
@@ -262,61 +243,23 @@ namespace EM.Entities.Repositories
                 NAME = package.Name,
             });
 
-            if (package.Documents != null && package.Documents.Any())
-            {
-                var categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
-                AddNewDocuments(package.Documents, categoryId, package.Id.Value, userId, package.CompanyId);
-            }
             return package.Id.Value;
         }
-
-        public (int totalData, List<IPackage> packages) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDTO)
-        {
-            IQueryable<PackageEntity> query = this.GetPackagesQuery(companyId, filter)
-                .OrderBy(p => p.Id);
-            int count = query.Count();
-
-            switch (sortDTO.SortColumn)
-            {
-                case "name":
-                    query = sortDTO.SortDescending ? query.OrderByDescending(q => q.Name) : query.OrderBy(q => q.Name);
-                    break;
-                default: break;
-            }
-
-            return (count, query.Skip((page - 1) * pageSize)
-                        .Take(pageSize)
-                        .Select(p => null as IPackage)
-                        .ToList());
-        }
-
-        private IQueryable<PackageEntity> GetPackagesQuery(int companyId, Dictionary<string, List<string>> filter)
-        {
-            IQueryable<PackageEntity> query = this.context.DOCUMENT_PACKAGES
-                .Where(dp => dp.COMPANYID == companyId)
-                .Select(dp => new PackageEntity()
-                {
-                    Description = dp.DESCRIPTION,
-                    Id = dp.DOCUMENTPACKAGEID,
-                    Name = dp.NAME,
-                    DocumentPackageType = dp.DocumentPackageType,
-                    Status = dp.DOCUMENT_ENVELOPES.Any(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Pending) ? DocumentPackageStatus.Released : DocumentPackageStatus.PendingRelease,
-                    TotalCompleted = dp.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Completed),
-                    TotalReleased = dp.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Pending),
-                    LinkedType = dp.DOCUMENT_PACKAGE_RECIPIENTS.Select(r => r.DocumentRecipientType).FirstOrDefault(),
-                    LastModDateTime = dp.LASTMODDATETIME,
-                    LastModUserId = dp.LASTMODUSERID
-                });
-
-            if (filter.TryGetValue("name", out List<string> filterValues))
-            {
-                string name = filterValues.Select(fv => fv.ToUpper()).FirstOrDefault();
-                query = query.Where(p => p.Name.ToUpper().Contains(name));
-            }
-
-            return query;
-        }
         #endregion
+
+        public decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId)
+        {
+            decimal categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "MISC").CATEGORYID;
+            this.AddNewParticipantDocument(document, userId, companyId, categoryId);
+            return context.DOCUMENT_PACKAGE_DOCUMENTS.Add(new DOCUMENT_PACKAGE_DOCUMENT()
+            {
+                DOCUMENTPACKAGEID = packageId,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId,
+                DOCID = document.DocId.Value,
+                ORDINAL = document.Ordinal
+            }).DOCID;
+        }
 
         #region recipient
         public decimal AddNewRecipient(CompanyContact recipient, decimal packageId, decimal userId)
@@ -431,18 +374,18 @@ namespace EM.Entities.Repositories
             return context.DOCUMENT_PACKAGES.Any(x => x.DOCUMENTPACKAGEID == id);
         }
 
-        public ISaveResult SaveTransaction(Func<decimal> work)
+        public ISaveResult SaveTransaction(Func<List<decimal>> work)
         {
             var result = new SaveResult();
 
-            using (var trans = context.Database.BeginTransaction())
+            using (DbContextTransaction trans = context.Database.BeginTransaction())
             {
                 try
                 {
-                    var id = work();
+                    List<decimal> ids = work().ToList();
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
-                    result.CreatedIds.Add(id.ToInt());
+                    result.CreatedIds.AddRange(ids.Select(id => (int)id));
                 }
                 catch (Exception ex)
                 {
@@ -461,12 +404,12 @@ namespace EM.Entities.Repositories
         /// <param name="envelope"></param>
         /// <param name="packageId"></param>
         /// <returns></returns>
-        public decimal AddEnvelope(Envelope envelope, decimal packageId)
+        public decimal AddNewEnvelope(Envelope envelope, decimal packageId)
         {
             return this.context.DOCUMENT_ENVELOPES.Add(new DOCUMENT_ENVELOPE()
             {
                 CREATED = DateTime.Now,
-                DOCUMENTENVELOPEID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope.nextval from dual;").First(),
+                DOCUMENTENVELOPEID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope.nextval from dual").First(),
                 DocumentEnvelopeStatus = envelope.Status.Convert<DocumentEnvelopeStatus>(),
                 EXTERNALID = envelope.ExternalId,
                 DOCUMENTPACKAGEID = packageId,
@@ -474,11 +417,11 @@ namespace EM.Entities.Repositories
             }).DOCUMENTENVELOPEID;
         }
 
-        public decimal AddEnvelopeDocument(EnvelopeDocument document, decimal envelopeId)
+        public decimal AddNewEnvelopeDocument(EnvelopeDocument document, decimal envelopeId)
         {
             return this.context.DOCUMENT_ENVELOPE_DOCUMENTS.Add(new DOCUMENT_ENVELOPE_DOCUMENT()
             {
-                DOCUMENTENVELOPEDOCUMENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_document.nextval from dual;").First(),
+                DOCUMENTENVELOPEDOCUMENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_document.nextval from dual").First(),
                 DOCID = document.DocumentId,
                 DOCUMENTENVELOPEID = envelopeId,
                 EXTERNALID = document.ExternalId,
@@ -486,49 +429,7 @@ namespace EM.Entities.Repositories
             }).DOCUMENTENVELOPEDOCUMENTID;
         }
 
-        public decimal AddDocumentRecipient(EnvelopeRecipient r, decimal envelopeId)
-        {
-            return this.context.DOCUMENT_ENVELOPE_RECIPIENTS.Add(new DOCUMENT_ENVELOPE_RECIPIENT()
-            {
-                BS__LOOKUP_VALUE_DistributionGroup = null,
-                COMPANYCONTACTID = null,
-                COMPANY_CONTACT = null,
-                DISTRIBUTIONGROUPID = null,
-                DOCUMENTENVELOPEID = envelopeId,
-                DOCUMENTENVELOPERECIPIENTID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope_rcpt.nextval from dual;").First(),
-                DocumentEnvelopeRecipientStatus = r.Status.Convert<DocumentEnvelopeRecipientStatus>(),
-                DOCUMENTPKGRCPTLINKID = null, // Not sure what this is for yet
-                DocumentRecipientAuth = r.Auth.Convert<DocumentRecipientAuth>(),
-                DocumentRecipientRole = r.Role.Convert<DocumentRecipientRole>(),
-                DocumentRecipientType = r.Type.Convert<DocumentRecipientType>(),
-                EMAIL = r.Email,
-                EXTERNALID = r.ExternalId,
-                FIRSTNAME = r.FirstName,
-                LASTNAME = r.LastName,
-                ORDINAL = r.Ordinal,
-                STATUSLASTMODDATETIME = DateTime.Now
-
-            }).DOCUMENTENVELOPERECIPIENTID;
-        }
-
         #region private
-        private void AddNewDocuments(IList<Document> documents, decimal categoryId, decimal packageId, decimal userId, decimal companyId)
-        {
-            if (documents == null) throw new ArgumentNullException(nameof(documents));
-            foreach (var document in documents)
-            {
-                AddNewParticipantDocument(document, userId, companyId, categoryId);
-                context.DOCUMENT_PACKAGE_DOCUMENTS.Add(new DOCUMENT_PACKAGE_DOCUMENT()
-                {
-                    DOCUMENTPACKAGEID = packageId,
-                    LASTMODDATETIME = DateTime.Now,
-                    LASTMODUSERID = userId,
-                    DOCID = document.DocId.Value,
-                    ORDINAL = document.Ordinal
-                });
-            }
-        }
-
         private void AddNewParticipantDocument(Document document, decimal userId, decimal companyId, decimal categoryId, bool isPublic = false)
         {
             if (document == null) throw new ArgumentNullException(nameof(document));
@@ -582,27 +483,111 @@ namespace EM.Entities.Repositories
             context.EMS_PARTICIPANT_DOCUMENT_CNTR.Add(entity);
             return entity;
         }
+
+        public (int totalData, List<IPackage> packages) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
+        {
+            var query = this.context.DOCUMENT_PACKAGES
+                .Select(p => new
+                {
+                    Package = p,
+                    TemplateDocs = p.DOCUMENT_PACKAGE_DOCUMENTS.Count(),
+                    Status = p.DOCUMENT_ENVELOPES.Any(),
+                    TotalAcceptedEnvelopes = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Completed),
+                    TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Pending),
+                    LinkType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(d => d.DocumentRecipientDynamicType).FirstOrDefault()
+                });
+            query = query.OrderBy(p => p.Package.DOCUMENTPACKAGEID);
+
+
+            if (filter.TryGetValue("name", out List<string> names) && names.Any())
+            {
+                string name = names.First().ToUpper();
+                query = query.Where(q => q.Package.NAME.ToUpper().Contains(name));
+            }
+
+            if (sortDto.SortColumn == "name")
+            {
+                query = sortDto.SortDescending ? query.OrderByDescending(q => q.Package.NAME) : query.OrderBy(q => q.Package.NAME);
+            }
+
+            int count = query.Count();
+            var data = query.Skip(pageSize * (page - 1)).Take(pageSize)
+                .Select(p => p.Package)
+                .ToList()
+                .Select(p => this.GetBusinessLogicPackage(p))
+                .ToList();
+            return (count, data);
+        }
+
+        private IPackage GetBusinessLogicPackage(DOCUMENT_PACKAGE p)
+        {
+            if (p is DocumentPackageDistribution dist)
+            {
+                return new Distribution()
+                {
+                    CompanyId = dist.COMPANYID,
+                    Description = dist.DESCRIPTION,
+                    Documents = new List<Document>(),
+                    Id = dist.DOCUMENTPACKAGEID,
+                    Name = dist.NAME,
+                    Recipients = new List<IRecipient>()
+                };
+            }
+
+            if (p is DocumentPackageExerciseAcceptance exercise)
+            {
+                return new ExerciseAcceptance()
+                {
+                    CompanyId = exercise.COMPANYID,
+                    Description = exercise.DESCRIPTION,
+                    Documents = new List<Document>(),
+                    Id = exercise.DOCUMENTPACKAGEID,
+                    Name = exercise.NAME,
+                    Recipients = new List<IRecipient>()
+                };
+            }
+
+            if (p is DocumentPackageGrantAcceptance grant)
+            {
+                return new GrantAcceptance()
+                {
+                    CompanyId = grant.COMPANYID,
+                    Description = grant.DESCRIPTION,
+                    Documents = new List<Document>(),
+                    Id = grant.DOCUMENTPACKAGEID,
+                    Name = grant.NAME,
+                    Recipients = new List<IRecipient>()
+                };
+            }
+
+            if (p is DocumentPackageSeedCapitalAcceptance seedCap)
+            {
+                return new SeedCapitalAcceptance()
+                {
+                    CompanyId = seedCap.COMPANYID,
+                    Description = seedCap.DESCRIPTION,
+                    Documents = new List<Document>(),
+                    Id = seedCap.DOCUMENTPACKAGEID,
+                    Name = seedCap.NAME,
+                    Recipients = new List<IRecipient>()
+                };
+            }
+
+            if (p is DocumentPackageSignature signature)
+            {
+                return new Signature()
+                {
+                    CompanyId = signature.COMPANYID,
+                    Description = signature.DESCRIPTION,
+                    Documents = new List<Document>(),
+                    Id = signature.DOCUMENTPACKAGEID,
+                    Name = signature.NAME,
+                    Recipients = new List<IRecipient>()
+                };
+            }
+
+            throw new NotImplementedException();
+        }
         #endregion
-
-        private enum DocumentPackageStatus
-        {
-            PendingRelease,
-            Released
-        }
-
-
-        private class PackageEntity
-        {
-            public string Description { get; internal set; }
-            public decimal Id { get; internal set; }
-            public string Name { get; internal set; }
-            public DocumentPackageType DocumentPackageType { get; internal set; }
-            public DocumentPackageStatus Status { get; internal set; }
-            public int TotalCompleted { get; internal set; }
-            public int TotalReleased { get; internal set; }
-            public DocumentRecipientType LinkedType { get; internal set; }
-            public DateTime LastModDateTime { get; internal set; }
-            public decimal? LastModUserId { get; internal set; }
-        }
     }
 }
