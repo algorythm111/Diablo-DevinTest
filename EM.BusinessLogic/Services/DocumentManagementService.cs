@@ -167,89 +167,34 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        public PackageDTO CreateDto(SeedCapitalAcceptance seedCapitalAcceptance)
+        public PackageDTO CreateDto(SecurityCertificatePackage securityCertificatePackage)
         {
-            return new PackageDTO()
-            {
-                Description = seedCapitalAcceptance.Description,
-                Id = seedCapitalAcceptance.Id,
-                LastModDateTime = DateTime.Now,
-                LastModUserId = 0,
-                LinkedType = "",
-                Name = seedCapitalAcceptance.Name,
-                Status = "",
-                TotalCompleted = 0,
-                TotalReleased = 0,
-                Type = ""
-            };
+            throw new NotImplementedException();
         }
 
-        public PackageDTO CreateDto(GrantAcceptance grantAcceptance)
+        public PackageDTO CreateDto(SeedCapitalAcceptancePackage seedCapitalAcceptancePackage)
         {
-            return new PackageDTO()
-            {
-                Description = grantAcceptance.Description,
-                Id = grantAcceptance.Id,
-                LastModDateTime = DateTime.Now,
-                LastModUserId = 0,
-                LinkedType = "",
-                Name = grantAcceptance.Name,
-                Status = "",
-                TotalCompleted = 0,
-                TotalReleased = 0,
-                Type = ""
-            };
+            throw new NotImplementedException();
         }
 
-        public PackageDTO CreateDto(ExerciseAcceptance exerciseAcceptance)
+        public PackageDTO CreateDto(SignaturePackage signaturePackage)
         {
-            return new PackageDTO()
-            {
-                Description = exerciseAcceptance.Description,
-                Id = exerciseAcceptance.Id,
-                LastModDateTime = DateTime.Now,
-                LastModUserId = 0,
-                LinkedType = "",
-                Name = exerciseAcceptance.Name,
-                Status = "",
-                TotalCompleted = 0,
-                TotalReleased = 0,
-                Type = ""
-            };
+            throw new NotImplementedException();
         }
 
-        public PackageDTO CreateDto(Signature signature)
+        public PackageDTO CreateDto(GrantAcceptancePackage grantAcceptancePackage)
         {
-            return new PackageDTO()
-            {
-                Description = signature.Description,
-                Id = signature.Id,
-                LastModDateTime = DateTime.Now,
-                LastModUserId = 0,
-                LinkedType = "",
-                Name = signature.Name,
-                Status = "",
-                TotalCompleted = 0,
-                TotalReleased = 0,
-                Type = ""
-            };
+            throw new NotImplementedException();
         }
 
-        public PackageDTO CreateDto(Distribution distribution)
+        public PackageDTO CreateDto(ExerciseAcceptancePackage exerciseAcceptancePackage)
         {
-            return new PackageDTO()
-            {
-                Description = distribution.Description,
-                Id = distribution.Id,
-                LastModDateTime = DateTime.Now,
-                LastModUserId = 0,
-                LinkedType = "",
-                Name = distribution.Name,
-                Status = "",
-                TotalCompleted = 0,
-                TotalReleased = 0,
-                Type = ""
-            };
+            throw new NotImplementedException();
+        }
+
+        public PackageDTO CreateDto(DistributionPackage distributionPackage)
+        {
+            throw new NotImplementedException();
         }
 
         public ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId)
@@ -301,15 +246,12 @@ namespace EM.BusinessLogic.Services
             {
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
-                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
-                    if (package.Recipients != null)
+                    List<decimal> ids = new List<decimal>()
                     {
-                        foreach (var recipient in package.Recipients)
-                        {
-                            recipient.AddNew(this, packageId, userId);
-                        }
-                    }
-                    return packageId;
+                        _documentManagementRepository.AddNewPackage(package, userId)
+                    };
+                    ids.AddRange(package?.Recipients.Select(r => r.AddNew(this, ids[0], userId)));
+                    return ids;
                 });
             });
         }

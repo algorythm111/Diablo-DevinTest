@@ -331,9 +331,6 @@
     <Compile Include="Documents\Links\EquityHolderLink.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeDocument.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeRecipient.cs" />
-    <Compile Include="Documents\Links\Exercise.cs" />
-    <Compile Include="Documents\Links\StockOption.cs" />
-    <Compile Include="Documents\Links\EquityHolder.cs" />
     <Compile Include="Documents\Links\ILink.cs" />
     <Compile Include="Documents\Links\LinkBase.cs" />
     <Compile Include="Documents\Links\PlanLink.cs" />

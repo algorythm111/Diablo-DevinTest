@@ -240,11 +240,6 @@ namespace EM.Entities.Repositories
                 NAME = package.Name,
             });
 
-            if (package.Documents != null && package.Documents.Any())
-            {
-                var categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "GRNT").CATEGORYID;
-                AddNewDocuments(package.Documents, categoryId, package.Id.Value, userId, package.CompanyId);
-            }
             return package.Id.Value;
         }
 
@@ -531,7 +526,7 @@ namespace EM.Entities.Repositories
                     TemplateDocs = p.DOCUMENT_PACKAGE_DOCUMENTS.Count(),
                     Status = p.DOCUMENT_ENVELOPES.Any(),
                     TotalAcceptedEnvelopes = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Completed),
-                    TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Pending),
+                    TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Released),
                     LinkType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Select(d => d.DocumentRecipientDynamicType).FirstOrDefault()
                 });
             query = query.OrderBy(p => p.Package.DOCUMENTPACKAGEID);
@@ -561,7 +556,7 @@ namespace EM.Entities.Repositories
         {
             if (p is DocumentPackageDistribution dist)
             {
-                return new Distribution()
+                return new DistributionPackage()
                 {
                     CompanyId = dist.COMPANYID,
                     Description = dist.DESCRIPTION,
@@ -574,7 +569,7 @@ namespace EM.Entities.Repositories
 
             if (p is DocumentPackageExerciseAcceptance exercise)
             {
-                return new ExerciseAcceptance()
+                return new ExerciseAcceptancePackage()
                 {
                     CompanyId = exercise.COMPANYID,
                     Description = exercise.DESCRIPTION,
@@ -587,7 +582,7 @@ namespace EM.Entities.Repositories
 
             if (p is DocumentPackageGrantAcceptance grant)
             {
-                return new GrantAcceptance()
+                return new GrantAcceptancePackage()
                 {
                     CompanyId = grant.COMPANYID,
                     Description = grant.DESCRIPTION,
@@ -600,7 +595,7 @@ namespace EM.Entities.Repositories
 
             if (p is DocumentPackageSeedCapitalAcceptance seedCap)
             {
-                return new SeedCapitalAcceptance()
+                return new SeedCapitalAcceptancePackage()
                 {
                     CompanyId = seedCap.COMPANYID,
                     Description = seedCap.DESCRIPTION,
@@ -613,7 +608,7 @@ namespace EM.Entities.Repositories
 
             if (p is DocumentPackageSignature signature)
             {
-                return new Signature()
+                return new SignaturePackage()
                 {
                     CompanyId = signature.COMPANYID,
                     Description = signature.DESCRIPTION,

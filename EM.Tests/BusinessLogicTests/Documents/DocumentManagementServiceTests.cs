@@ -64,7 +64,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Trait("TestCategory", "DevTest")]
         public void CreateDistributionPackagesNoEnvelopes()
         {
-            this.DocumentManagementService.CreatePackage(new Distribution()
+            this.DocumentManagementService.CreatePackage(new DistributionPackage()
             {
                 Description = "dist group package",
                 Name = "dist group package 1",
@@ -74,7 +74,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 },
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
                         Ordinal = 1,
@@ -82,7 +82,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DynamicType = RecipientDynamicType.LinkedEquityHolders,
                         Links = new List<ILink>()
                         {
-                            new BusinessLogic.Documents.Links.EquityHolder()
+                            new BusinessLogic.Documents.Links.EquityHolderLink()
                             {
                                 EquityHolderId = 5470500
                             }
@@ -90,7 +90,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 }
             }, 0, 153323);
-            this.DocumentManagementService.CreatePackage(new Distribution()
+            this.DocumentManagementService.CreatePackage(new DistributionPackage()
             {
                 Description = "dist group package",
                 Name = "dist group package 2",
@@ -100,7 +100,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 },
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
                         Ordinal = 1,
@@ -108,7 +108,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DynamicType = RecipientDynamicType.LinkedGrants,
                         Links = new List<ILink>()
                         {
-                            new StockOption()
+                            new StockOptionLink()
                             {
                                 GrantId = 8367515
                             }
@@ -116,7 +116,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 }
             }, 0, 153323);
-            this.DocumentManagementService.CreatePackage(new Distribution()
+            this.DocumentManagementService.CreatePackage(new DistributionPackage()
             {
                 Description = "dist group package",
                 Name = "dist group package 3",
@@ -126,7 +126,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 },
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
                         Ordinal = 1,
@@ -134,7 +134,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DynamicType = RecipientDynamicType.LinkedGrants,
                         Links = new List<ILink>()
                         {
-                            new RsAward()
+                            new RsAwardLink()
                             {
                                 RsAwardId = 6781422
                             }
@@ -142,7 +142,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 }
             }, 0, 153323);
-            this.DocumentManagementService.CreatePackage(new Distribution()
+            this.DocumentManagementService.CreatePackage(new DistributionPackage()
             {
                 Description = "dist group package",
                 Name = "dist group package 4",
@@ -152,7 +152,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 },
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
                         Ordinal = 1,
@@ -160,7 +160,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DynamicType = RecipientDynamicType.LinkedPlans,
                         Links = new List<ILink>()
                         {
-                            new Plan()
+                            new PlanLink()
                             {
                                 StockOptionPlanId = 73845
                             }
@@ -168,7 +168,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 }
             }, 0, 153323);
-            this.DocumentManagementService.CreatePackage(new Distribution()
+            this.DocumentManagementService.CreatePackage(new DistributionPackage()
             {
                 Description = "dist group package",
                 Name = "dist group package 5",
@@ -178,7 +178,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 },
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
                         Ordinal = 1,
@@ -186,7 +186,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DynamicType = RecipientDynamicType.LinkedSecurities,
                         Links = new List<ILink>()
                         {
-                            new Security()
+                            new SecurityLink()
                             {
                                 SecurityId = 66750
                             }
@@ -255,14 +255,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Trait("TestCategory", "DevTest")]
         public void CreateExerciseAcceptancePackagesNoEnvelopes()
         {
-            this.DocumentManagementService.CreatePackage(new ExerciseAcceptance()
+            this.DocumentManagementService.CreatePackage(new ExerciseAcceptancePackage()
             {
                 Description = "Exercise Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Name = "Exercise Package 1",
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
                         DynamicType = RecipientDynamicType.LinkedPlans,
@@ -272,7 +272,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Ordinal = 1,
                         Links = new List<ILink>()
                         {
-                            new BusinessLogic.Documents.Links.EquityHolder()
+                            new EquityHolderLink()
                             {
                                 EquityHolderId = 5470500
                             }
@@ -282,14 +282,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 }
             }, 0, 153323);
-            this.DocumentManagementService.CreatePackage(new ExerciseAcceptance()
+            _ = this.DocumentManagementService.CreatePackage(new ExerciseAcceptancePackage()
             {
                 Description = "Exercise Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Name = "Exercise Package 2",
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
                         DynamicType = RecipientDynamicType.LinkedPlans,
@@ -299,7 +299,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Ordinal = 1,
                         Links = new List<ILink>()
                         {
-                            new BusinessLogic.Documents.Links.EquityHolder()
+                            new BusinessLogic.Documents.Links.EquityHolderLink()
                             {
                                 EquityHolderId = 5470500
                             }
@@ -307,14 +307,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Phone = null,
                         Role = RecipientRole.Signer
                     },
-                    new CompanyContact()
+                    new CompanyContactRecipient()
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
                         CompanyContactId = 1,
                         Ordinal = 2,
                         Role = RecipientRole.Signer
                     },
-                    new DistributionGroup()
+                    new DistributionGroupRecipient()
                     {
                         DistributionGroupId = 4527245,
                         Ordinal = 3,
@@ -329,14 +329,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Trait("TestCategory", "DevTest")]
         public void CreateGrantAcceptancePackage()
         {
-            this.DocumentManagementService.CreatePackage(new GrantAcceptance()
+            this.DocumentManagementService.CreatePackage(new GrantAcceptancePackage()
             {
                 Description = "Grant Acceptance Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Name = "Grant Acceptance Package 1",
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                        Authentication = RecipientAuth.EmailTwoFactor,
                        DynamicType = RecipientDynamicType.LinkedGrants,
@@ -344,7 +344,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Role = RecipientRole.Signer,
                        Links = new List<ILink>()
                        {
-                            new StockOption()
+                            new StockOptionLink()
                             {
                                 GrantId = 8367515
                             }
@@ -353,14 +353,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 }
             }, 0, 153323);
-            this.DocumentManagementService.CreatePackage(new GrantAcceptance()
+            this.DocumentManagementService.CreatePackage(new GrantAcceptancePackage()
             {
                 Description = "Grant Acceptance Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Name = "Grant Acceptance Package 2",
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                        Authentication = RecipientAuth.EmailTwoFactor,
                        DynamicType = RecipientDynamicType.LinkedGrants,
@@ -368,7 +368,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Role = RecipientRole.Signer,
                        Links = new List<ILink>()
                        {
-                            new RsAward()
+                            new RsAwardLink()
                             {
                                 RsAwardId = 6781422
                             }
@@ -378,14 +378,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 }
             }, 0, 153323);
 
-            this.DocumentManagementService.CreatePackage(new GrantAcceptance()
+            this.DocumentManagementService.CreatePackage(new GrantAcceptancePackage()
             {
                 Description = "Grant Acceptance Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Name = "Grant Acceptance Package 3",
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                        Authentication = RecipientAuth.EmailTwoFactor,
                        DynamicType = RecipientDynamicType.LinkedGrants,
@@ -393,24 +393,24 @@ namespace EM.Tests.BusinessLogicTests.Documents
                        Role = RecipientRole.Signer,
                        Links = new List<ILink>()
                        {
-                            new StockOption()
+                            new StockOptionLink()
                             {
                                 GrantId = 8367515
                             },
-                            new RsAward()
+                            new RsAwardLink()
                             {
                                 RsAwardId = 6781422
                             }
                        }
                     },
-                    new CompanyContact()
+                    new CompanyContactRecipient()
                     {
                         Authentication = RecipientAuth.EmailTwoFactor,
                         CompanyContactId = 1,
                         Ordinal = 2,
                         Role = RecipientRole.Signer
                     },
-                    new DistributionGroup()
+                    new DistributionGroupRecipient()
                     {
                         DistributionGroupId = 4527245,
                         Ordinal = 3,
@@ -426,21 +426,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Trait("TestCategory", "DevTest")]
         public void CreateSignaturePackage()
         {
-            this.DocumentManagementService.CreatePackage(new Signature()
+            this.DocumentManagementService.CreatePackage(new SignaturePackage()
             {
                 Description = "Signature Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Name = "Signature Package 1",
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         DynamicType = RecipientDynamicType.LinkedEquityHolders,
                         Ordinal = 1,
                         Role = RecipientRole.Signer,
                         Links = new List<ILink>()
                         {
-                            new BusinessLogic.Documents.Links.EquityHolder()
+                            new BusinessLogic.Documents.Links.EquityHolderLink()
                             {
                                 EquityHolderId = 5470500
                             }
@@ -448,21 +448,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 }
             }, 0, 153323);
-            this.DocumentManagementService.CreatePackage(new Signature()
+            this.DocumentManagementService.CreatePackage(new SignaturePackage()
             {
                 Description = "Signature Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Name = "Signature Package 2",
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         DynamicType = RecipientDynamicType.LinkedGrants,
                         Ordinal = 1,
                         Role = RecipientRole.Signer,
                         Links = new List<ILink>()
                         {
-                            new StockOption()
+                            new StockOptionLink()
                             {
                                 GrantId = 8367515
                             }
@@ -470,21 +470,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 }
             }, 0, 153323);
-            this.DocumentManagementService.CreatePackage(new Signature()
+            this.DocumentManagementService.CreatePackage(new SignaturePackage()
             {
                 Description = "Signature Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Name = "Signature Package 3",
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         DynamicType = RecipientDynamicType.LinkedGrants,
                         Ordinal = 1,
                         Role = RecipientRole.Signer,
                         Links = new List<ILink>()
                         {
-                            new RsAward()
+                            new RsAwardLink()
                             {
                                 RsAwardId = 6781422
                             }
@@ -492,14 +492,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 }
             }, 0, 153323);
-            this.DocumentManagementService.CreatePackage(new Signature()
+            this.DocumentManagementService.CreatePackage(new SignaturePackage()
             {
                 Description = "Signature Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Name = "Signature Package 4",
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         DynamicType = RecipientDynamicType.LinkedEquityHolders,
                         Ordinal = 1,
@@ -507,21 +507,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 }
             }, 0, 153323);
-            this.DocumentManagementService.CreatePackage(new Signature()
+            this.DocumentManagementService.CreatePackage(new SignaturePackage()
             {
                 Description = "Signature Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Name = "Signature Package 5",
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         DynamicType = RecipientDynamicType.LinkedPlans,
                         Ordinal = 1,
                         Role = RecipientRole.Signer,
                         Links = new List<ILink>()
                         {
-                            new Plan()
+                            new PlanLink()
                             {
                                 StockOptionPlanId = 73845
                             }
@@ -529,21 +529,21 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 }
             }, 0, 153323);
-            this.DocumentManagementService.CreatePackage(new Signature()
+            this.DocumentManagementService.CreatePackage(new SignaturePackage()
             {
                 Description = "Signature Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
                 Name = "Signature Package 6",
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         DynamicType = RecipientDynamicType.LinkedSecurities,
                         Ordinal = 1,
                         Role = RecipientRole.Signer,
                         Links = new List<ILink>()
                         {
-                            new Security()
+                            new SecurityLink()
                             {
                                 SecurityId = 66750
                             }
