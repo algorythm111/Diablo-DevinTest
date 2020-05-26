@@ -9,7 +9,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
     {
         protected override void Configure()
         {
-            Mapper.CreateMap<LinkDTO, SecurityIssue>()
+            Mapper.CreateMap<LinkDTO, SecurityIssueLink>()
                 .ForMember(dest => dest.SecurityIssueId, opt => opt.MapFrom(src => src.EntityId))
                 .IgnoreAllNonExisting();
         }

@@ -10,7 +10,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
     {
         protected override void Configure()
         {
-            Mapper.CreateMap<RecipientDTO, Dynamic>()
+            Mapper.CreateMap<RecipientDTO, DynamicRecipient>()
                 .IncludeBase<RecipientDTO, RecipientBase>()
                 .ForMember(dest => dest.DynamicType, src => src.ResolveUsing(x => x.DynamicType.EnumParse<RecipientDynamicType>()))
                 .IgnoreAllNonExisting();

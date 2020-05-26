@@ -9,7 +9,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
     {        
         protected override void Configure()
         {
-            Mapper.CreateMap<PackageDTO, ExerciseAcceptance>().IgnoreAllNonExisting();
+            Mapper.CreateMap<PackageDTO, ExerciseAcceptancePackage>().IgnoreAllNonExisting();
         }
     }
 }

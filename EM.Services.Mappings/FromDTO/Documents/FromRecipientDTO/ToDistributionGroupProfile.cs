@@ -9,7 +9,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
     {
         protected override void Configure()
         {
-            Mapper.CreateMap<RecipientDTO, DistributionGroup>()
+            Mapper.CreateMap<RecipientDTO, DistributionGroupRecipient>()
                 .IncludeBase<RecipientDTO, RecipientBase>()
                 .ForMember(dest => dest.DistributionGroupId, opt => opt.MapFrom(src => src.EntityId))
                 .IgnoreAllNonExisting();
