@@ -498,7 +498,71 @@ namespace EM.Entities.Companies.Configurations
             Property(e => e.PPT_PC_DITOTAL)
                 .IsFixedLength()
                 .IsUnicode(false);
-            
+
+            Property(e => e.PPT_PC_PIGRANTAGREEMENTACTION)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIGRANTNUMBER)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIGRANTDATE)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIGRANTTYPE)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIGRANTPRICE)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIVALUEATGRANT)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIPLAN)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIGRANTED)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIVESTED)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIUNVESTED)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIRELEASED)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PICANCELLED)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PICURRENTFAIRVALUE)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIVESTEDVALUE)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PIUNVESTEDVALUE)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.PPT_PC_PITOTALROW)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             Property(e => e.EMDEFAULTREPORTTYPE)
                 .IsUnicode(false);
 
