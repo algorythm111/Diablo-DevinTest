@@ -9,7 +9,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
     {        
         protected override void Configure()
         {
-            Mapper.CreateMap<PackageDTO, SeedCapitalAcceptance>().IgnoreAllNonExisting();
+            Mapper.CreateMap<PackageDTO, SeedCapitalAcceptancePackage>().IgnoreAllNonExisting();
         }
     }
 }

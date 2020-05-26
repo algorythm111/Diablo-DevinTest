@@ -19,23 +19,23 @@ namespace EM.BusinessLogic.Services
     public class DocumentManagementService : IDocumentManagementService
     {
         private readonly IDocumentManagementRepository _documentManagementRepository;
-        private readonly IDistributionCreateValidator _distributionCreateValidator;
-        private readonly IExerciseAcceptanceCreateValidator _exerciseAcceptanceCreateValidator;
-        private readonly IGrantAcceptanceCreateValidator _grantAcceptanceCreateValidator;
-        private readonly IGrantAcceptanceUpdateValidator _grantAcceptanceUpdateValidator;
+        private readonly IDistributionPackageCreateValidator _distributionCreateValidator;
+        private readonly IExerciseAcceptancePackageCreateValidator _exerciseAcceptanceCreateValidator;
+        private readonly IGrantAcceptancePackageCreateValidator _grantAcceptanceCreateValidator;
+        private readonly IGrantAcceptancePackageUpdateValidator _grantAcceptanceUpdateValidator;
         private readonly IPackageDeleteValidator _packageDeleteValidator;
-        private readonly ISeedCapitalAcceptanceCreateValidator _seedCapitalAcceptanceCreateValidator;
-        private readonly ISignatureCreateValidator _signatureCreateValidator;
+        private readonly ISeedCapitalAcceptancePackageCreateValidator _seedCapitalAcceptanceCreateValidator;
+        private readonly ISignaturePackageCreateValidator _signatureCreateValidator;
 
         public DocumentManagementService(
             IDocumentManagementRepository documentManagementRepository,
-            IDistributionCreateValidator distributionCreateValidator,
-            IExerciseAcceptanceCreateValidator exerciseAcceptanceCreateValidator,
-            IGrantAcceptanceCreateValidator grantAcceptanceCreateValidator,
-            IGrantAcceptanceUpdateValidator grantAcceptanceUpdateValidator,
+            IDistributionPackageCreateValidator distributionCreateValidator,
+            IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator,
+            IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator,
+            IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator,
             IPackageDeleteValidator packageDeleteValidator,
-            ISeedCapitalAcceptanceCreateValidator seedCapitalAcceptanceCreateValidator,
-            ISignatureCreateValidator signatureCreateValidator)
+            ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator,
+            ISignaturePackageCreateValidator signatureCreateValidator)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -48,59 +48,59 @@ namespace EM.BusinessLogic.Services
         }
 
         #region link
-        public decimal AddNewLink(Documents.Links.EquityHolder link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        public decimal AddNewLink(Exercise link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        public decimal AddNewLink(Plan link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        public decimal AddNewLink(RsAward link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        public decimal AddNewLink(Security link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        public decimal AddNewLink(SecurityIssue link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        public decimal AddNewLink(SeedCapitalIssue link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        public decimal AddNewLink(StockOption link, decimal recipientId, decimal userId)
+        public decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
         #endregion
 
         #region recipient
-        public decimal AddNewRecipient(CompanyContact recipient, decimal packageId, decimal userId)
+        public decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
         {
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
 
-        public decimal AddNewRecipient(DistributionGroup recipient, decimal packageId, decimal userId)
+        public decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId)
         {
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
 
-        public decimal AddNewRecipient(Dynamic recipient, decimal packageId, decimal userId)
+        public decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             var recipientId = _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
             if (recipient.Links != null)
@@ -113,7 +113,7 @@ namespace EM.BusinessLogic.Services
             return recipientId;
         }
 
-        public decimal AddNewRecipient(Documents.Recipients.EquityHolder recipient, decimal packageId, decimal userId)
+        public decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
         {
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
@@ -155,7 +155,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        public ISaveResult CreatePackage(Distribution package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId)
         {
             return ValidateWrapper(package, userId, companyId, _distributionCreateValidator.Validate, CreatePackage, () =>
             {
@@ -174,7 +174,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        public ISaveResult CreatePackage(ExerciseAcceptance package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId)
         {
             return ValidateWrapper(package, userId, companyId, _exerciseAcceptanceCreateValidator.Validate, CreatePackage, () =>
             {
@@ -194,7 +194,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        public ISaveResult CreatePackage(GrantAcceptance package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId)
         {
             return ValidateWrapper(package, userId, companyId, _grantAcceptanceCreateValidator.Validate, CreatePackage, () =>
             {
@@ -214,7 +214,7 @@ namespace EM.BusinessLogic.Services
             }); 
         }
 
-        public ISaveResult CreatePackage(SeedCapitalAcceptance package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId)
         {
             return ValidateWrapper(package, userId, companyId, _seedCapitalAcceptanceCreateValidator.Validate, CreatePackage, () =>
             {
@@ -233,7 +233,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        public ISaveResult CreatePackage(Signature package, decimal userId, decimal companyId)
+        public ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId)
         {
             return ValidateWrapper(package, userId, companyId, _signatureCreateValidator.Validate, CreatePackage, () =>
             {
@@ -257,27 +257,27 @@ namespace EM.BusinessLogic.Services
             throw new NotImplementedException();
         }
 
-        public ISaveResult UpdatePackage(Distribution package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)
         {
             throw new NotImplementedException();
         }
 
-        public ISaveResult UpdatePackage(ExerciseAcceptance package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId)
         {
             throw new NotImplementedException();
         }
 
-        public ISaveResult UpdatePackage(GrantAcceptance package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId)
         {
             throw new NotImplementedException();
         }
 
-        public ISaveResult UpdatePackage(SeedCapitalAcceptance package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId)
         {
             throw new NotImplementedException();
         }
 
-        public ISaveResult UpdatePackage(Signature package, decimal userId, decimal companyId)
+        public ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId)
         {
             throw new NotImplementedException();
         }

@@ -9,7 +9,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
     {
         protected override void Configure()
         {
-            Mapper.CreateMap<LinkDTO, EquityHolder>()
+            Mapper.CreateMap<LinkDTO, EquityHolderLink>()
                 .ForMember(dest => dest.EquityHolderId, opt => opt.MapFrom(src => src.EntityId))
                 .IgnoreAllNonExisting();
         }

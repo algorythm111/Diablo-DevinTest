@@ -23,13 +23,13 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
             switch (recipientType)
             {
                 case RecipientType.CompanyContact:
-                    return Mapper.Map<CompanyContact>(source);
+                    return Mapper.Map<CompanyContactRecipient>(source);
                 case RecipientType.DistributionGroup:
-                    return Mapper.Map<DistributionGroup>(source);
+                    return Mapper.Map<DistributionGroupRecipient>(source);
                 case RecipientType.Dynamic:
-                    return Mapper.Map<Dynamic>(source);
+                    return Mapper.Map<DynamicRecipient>(source);
                 case RecipientType.EquityHolder:
-                    return Mapper.Map<EquityHolder>(source);
+                    return Mapper.Map<EquityHolderRecipient>(source);
                 default:
                     throw new NotImplementedException();
             }
