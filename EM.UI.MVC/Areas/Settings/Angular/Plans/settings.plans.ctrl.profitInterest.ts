@@ -269,10 +269,10 @@
             }
 
 
-            get piuFmvPriceDayOptions(): FmvPriceDay[] {
+            get piuFmvPriceDayOptions(): PriceDay[] {
                 return [
-                    FmvPriceDay.PriorDay,
-                    FmvPriceDay.TransactionDay
+                    PriceDay.PriorDay,
+                    PriceDay.TransactionDay
                 ];
             }
 

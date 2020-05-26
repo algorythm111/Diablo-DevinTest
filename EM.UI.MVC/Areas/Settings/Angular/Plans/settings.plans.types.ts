@@ -241,9 +241,11 @@
 
     export enum FmvCategory {
         Options = "Options",
+        Special = "Special",
+        ESPP = "ESPP",
+        Proxy = "Proxy",
         RestrictedStock = "Restricted Stock",
-        ProfitInterest = "Profit Interest",
-        Proxy = "Proxy"
+        ProfitInterest = "Profit Interest"
     }
 
     export enum FmvBasis {
@@ -252,12 +254,12 @@
         Special = "Special"
     }
 
-    export enum FmvPriceDay {
+    export enum PriceDay {
         PriorDay = "Prior Day",
         TransactionDay = "Transaction Day"
     }
 
-    export enum FmvExchangeCloseRule {
+    export enum ExchangeCloseRule {
         FirstBusinessDayPrior = "First Business Day Prior",
         NextBusinessDayAfter = "Next Business Day After"
     }
@@ -270,8 +272,8 @@
     export interface FairMarketValueDefinitionDTO {
         fairMarketValueType: FairMarketValueTypeDTO;
         basis: FmvBasis;
-        priceDay: FmvPriceDay;
-        exchangeClosedRule: FmvExchangeCloseRule;
+        priceDay: PriceDay;
+        exchangeClosedRule: ExchangeCloseRule;
     }
 
     export interface RoundingRuleDefinitionDTO {
