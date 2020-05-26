@@ -194,6 +194,10 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyContactService.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.contactList.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.epf.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.evf.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.performanceflags.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingService.js
 
 # Document Management stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/*admin.documentManagement*.js

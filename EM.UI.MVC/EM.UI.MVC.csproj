@@ -1575,16 +1575,16 @@
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.min.css">
       <DependentUpon>sessionProfile.css</DependentUpon>
     </Content>
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.performanceflags.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.epf.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.evf.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.performanceflags.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.epf.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.evf.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.peergroupvolatility.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.volatilityrates.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.dividendrates.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.expectedlife.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.route.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingGateway.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingService.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingService.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.forfeitrates.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.general.js" />
