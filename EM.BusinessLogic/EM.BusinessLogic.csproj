@@ -298,8 +298,11 @@
     <Compile Include="Dividends\DividendAndDeu.cs" />
     <Compile Include="Dividends\Validations\DEUVestingScheduleDetailsValidator.cs" />
     <Compile Include="Dividends\Validations\DEVestingSegmentValidator.cs" />
+    <Compile Include="Documents\DocPackages\SecurityCertificatePackage.cs" />
     <Compile Include="Documents\DocPackages\Validation\DistributionPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\ExerciseAcceptancePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\ISecurityCertificatePackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\SecurityCertificatePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IPackageDeleteValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\PackageBaseValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\PackageDeleteValidator.cs" />
@@ -320,6 +323,7 @@
     <Compile Include="Documents\Enums\RecipientLinkType.cs" />
     <Compile Include="Documents\Enums\RecipientRole.cs" />
     <Compile Include="Documents\Enums\RecipientType.cs" />
+    <Compile Include="Documents\Links\GrantPackageCodeLink.cs" />
     <Compile Include="Documents\Links\ExerciseLink.cs" />
     <Compile Include="Documents\Links\StockOptionLink.cs" />
     <Compile Include="Documents\Links\EquityHolderLink.cs" />
@@ -337,6 +341,7 @@
     <Compile Include="Documents\DocPackages\PackageBase.cs" />
     <Compile Include="Documents\DocPackages\SeedCapitalAcceptancePackage.cs" />
     <Compile Include="Documents\DocPackages\SignaturePackage.cs" />
+    <Compile Include="Documents\Links\Validation\GrantPackageCodeLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\ExerciseLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\EquityHolderLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\LinkBaseValidator.cs" />

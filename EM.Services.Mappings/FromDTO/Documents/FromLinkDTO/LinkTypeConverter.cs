@@ -26,6 +26,8 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
                     return Mapper.Map<EquityHolderLink>(source);
                 case RecipientLinkType.Exercise:
                     return Mapper.Map<ExerciseLink>(source);
+                case RecipientLinkType.GrantPackageCode:
+                    return Mapper.Map<GrantPackageCodeLink>(source);
                 case RecipientLinkType.StockOption:
                     return Mapper.Map<StockOptionLink>(source);
                 case RecipientLinkType.Plan:

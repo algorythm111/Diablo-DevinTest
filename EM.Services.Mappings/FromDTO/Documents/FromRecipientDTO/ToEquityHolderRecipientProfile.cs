@@ -5,13 +5,13 @@ using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
 {
-    public class ToDistributionGroupProfile : AutoMapper.Profile
+    public class ToEquityHolderRecipientProfile : AutoMapper.Profile
     {
         protected override void Configure()
         {
-            Mapper.CreateMap<RecipientDTO, DistributionGroupRecipient>()
+            Mapper.CreateMap<RecipientDTO, EquityHolderRecipient>()
                 .IncludeBase<RecipientDTO, RecipientBase>()
-                .ForMember(dest => dest.DistributionGroupId, opt => opt.MapFrom(src => src.EntityId))
+                .ForMember(dest => dest.EquityHolderId, opt => opt.MapFrom(src => src.EntityId))
                 .IgnoreAllNonExisting();
         }
     }

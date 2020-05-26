@@ -2,9 +2,12 @@
 {
     public enum DocumentEnvelopeStatus
     {
-        Draft = 1,
-        Pending,
+        Processing = 1,
+        Released,
+        WaitingForOthers,
         Completed,
-        Error
+        Declined,
+        Error,
+        Voided
     }
 }

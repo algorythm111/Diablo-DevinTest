@@ -3,6 +3,7 @@
     public enum DocumentRecipientDynamicType
     {
         LinkedEquityHolders = 1,
+        LinkedGrantPackageCodes,
         LinkedGrants,
         LinkedPlans,
         LinkedSecurities,

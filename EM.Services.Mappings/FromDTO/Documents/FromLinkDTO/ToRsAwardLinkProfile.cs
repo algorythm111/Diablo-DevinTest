@@ -5,7 +5,7 @@ using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
 {
-    class ToRsAwardProfile : Profile
+    class ToRsAwardLinkProfile : Profile
     {
         protected override void Configure()
         {

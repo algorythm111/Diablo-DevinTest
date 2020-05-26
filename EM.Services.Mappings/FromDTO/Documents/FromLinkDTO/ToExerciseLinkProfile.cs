@@ -5,12 +5,12 @@ using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
 {
-    class ToSecurityIssueProfile : Profile
+    class ToExerciseLinkProfile : Profile
     {
         protected override void Configure()
         {
-            Mapper.CreateMap<LinkDTO, SecurityIssueLink>()
-                .ForMember(dest => dest.SecurityIssueId, opt => opt.MapFrom(src => src.EntityId))
+            Mapper.CreateMap<LinkDTO, ExerciseLink>()
+                .ForMember(dest => dest.ExerciseId, opt => opt.MapFrom(src => src.EntityId))
                 .IgnoreAllNonExisting();
         }
     }

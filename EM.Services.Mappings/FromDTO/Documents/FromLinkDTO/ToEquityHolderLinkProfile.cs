@@ -5,12 +5,12 @@ using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
 {
-    class ToPlanProfile : Profile
+    class ToEquityHolderLinkProfile : Profile
     {
         protected override void Configure()
         {
-            Mapper.CreateMap<LinkDTO, PlanLink>()
-                .ForMember(dest => dest.StockOptionPlanId, opt => opt.MapFrom(src => src.EntityId))
+            Mapper.CreateMap<LinkDTO, EquityHolderLink>()
+                .ForMember(dest => dest.EquityHolderId, opt => opt.MapFrom(src => src.EntityId))
                 .IgnoreAllNonExisting();
         }
     }
