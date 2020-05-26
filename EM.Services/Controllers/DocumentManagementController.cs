@@ -5,7 +5,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Documents;
-using EM.Entities.Results;
+using EM.Services.Helpers;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Net.Http;

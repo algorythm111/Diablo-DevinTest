@@ -557,7 +557,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Trait("TestCategory", "DevTest")]
         public void GetPackages()
         {
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, null, null);
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, new Dictionary<string, List<string>>()
+            {
+                {"name", new List<string>(){"grant"} }
+            }, new DTO.Common.SortDTO()
+            {
+                SortColumn = "name"
+            });
         }
 
 

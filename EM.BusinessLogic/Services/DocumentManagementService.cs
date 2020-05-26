@@ -170,7 +170,6 @@ namespace EM.BusinessLogic.Services
                 LinkedType = "",
                 Name = seedCapitalAcceptance.Name,
                 Status = "",
-                TemplateDocumentCount = 0,
                 TotalCompleted = 0,
                 TotalReleased = 0,
                 Type = ""
@@ -188,7 +187,6 @@ namespace EM.BusinessLogic.Services
                 LinkedType = "",
                 Name = grantAcceptance.Name,
                 Status = "",
-                TemplateDocumentCount = 0,
                 TotalCompleted = 0,
                 TotalReleased = 0,
                 Type = ""
@@ -206,7 +204,6 @@ namespace EM.BusinessLogic.Services
                 LinkedType = "",
                 Name = exerciseAcceptance.Name,
                 Status = "",
-                TemplateDocumentCount = 0,
                 TotalCompleted = 0,
                 TotalReleased = 0,
                 Type = ""
@@ -224,7 +221,6 @@ namespace EM.BusinessLogic.Services
                 LinkedType = "",
                 Name = signature.Name,
                 Status = "",
-                TemplateDocumentCount = 0,
                 TotalCompleted = 0,
                 TotalReleased = 0,
                 Type = ""
@@ -242,7 +238,6 @@ namespace EM.BusinessLogic.Services
                 LinkedType = "",
                 Name = distribution.Name,
                 Status = "",
-                TemplateDocumentCount = 0,
                 TotalCompleted = 0,
                 TotalReleased = 0,
                 Type = ""
