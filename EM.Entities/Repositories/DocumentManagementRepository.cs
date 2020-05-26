@@ -59,6 +59,21 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
+        public decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId)
+        {
+            if (link == null) throw new ArgumentNullException(nameof(link));
+            link.Id = context.Database.SqlQuery<decimal>("select seq_document_pkg_rcpt_link.nextval from dual").FirstOrDefault();
+            context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkGrantPackageCode()
+            {
+                DOCUMENTPACKAGERECIPIENTID = recipientId,
+                DOCUMENTPKGRCPTLINKID = link.Id.Value,
+                GRANTPACKAGECODEID = link.GrantPackageCodeId,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId
+            });
+            return link.Id.Value;
+        }
+
         public decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -209,6 +224,29 @@ namespace EM.Entities.Repositories
                 DESCRIPTION = package.Description,
                 DOCUMENTPACKAGEID = package.Id.Value,
                 GRANTPACKAGECODEID = grantPackageCodeId,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId,
+                NAME = package.Name,
+            });
+
+            if (package.Documents != null && package.Documents.Any())
+            {
+                var categoryId = context.EMS_PARTICIPANT_DOCUMENT_CAT.First(x => x.PREFIX.ToUpper() == "GRNT").CATEGORYID;
+                AddNewDocuments(package.Documents, categoryId, package.Id.Value, userId, package.CompanyId);
+            }
+            return package.Id.Value;
+        }
+
+        public decimal AddNewPackage(SecurityCertificatePackage package, decimal userId)
+        {
+            if (package == null) throw new ArgumentNullException(nameof(package));
+
+            package.Id = context.Database.SqlQuery<decimal>("select seq_document_package.nextval from dual").FirstOrDefault();
+            context.DOCUMENT_PACKAGES.Add(new DocumentPackageSecurityCertificate()
+            {
+                COMPANYID = package.CompanyId,
+                DESCRIPTION = package.Description,
+                DOCUMENTPACKAGEID = package.Id.Value,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 NAME = package.Name,

@@ -11,6 +11,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId);
@@ -20,6 +21,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewPackage(DistributionPackage package, decimal userId);
         decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
+        decimal AddNewPackage(SecurityCertificatePackage package, decimal userId);
         decimal AddNewPackage(SeedCapitalAcceptancePackage package, decimal userId);
         decimal AddNewPackage(SignaturePackage package, decimal userId);
         decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);

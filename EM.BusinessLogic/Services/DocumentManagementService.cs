@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Services
         private readonly IExerciseAcceptancePackageCreateValidator _exerciseAcceptanceCreateValidator;
         private readonly IGrantAcceptancePackageCreateValidator _grantAcceptanceCreateValidator;
         private readonly IGrantAcceptancePackageUpdateValidator _grantAcceptanceUpdateValidator;
+        private readonly ISecurityCertificatePackageCreateValidator _securityCertificatePackageCreateValidator;
         private readonly IPackageDeleteValidator _packageDeleteValidator;
         private readonly ISeedCapitalAcceptancePackageCreateValidator _seedCapitalAcceptanceCreateValidator;
         private readonly ISignaturePackageCreateValidator _signatureCreateValidator;
@@ -33,6 +34,7 @@ namespace EM.BusinessLogic.Services
             IExerciseAcceptancePackageCreateValidator exerciseAcceptanceCreateValidator,
             IGrantAcceptancePackageCreateValidator grantAcceptanceCreateValidator,
             IGrantAcceptancePackageUpdateValidator grantAcceptanceUpdateValidator,
+            ISecurityCertificatePackageCreateValidator securityCertificatePackageCreateValidator,
             IPackageDeleteValidator packageDeleteValidator,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator,
             ISignaturePackageCreateValidator signatureCreateValidator)
@@ -42,6 +44,7 @@ namespace EM.BusinessLogic.Services
             _exerciseAcceptanceCreateValidator = exerciseAcceptanceCreateValidator;
             _grantAcceptanceCreateValidator = grantAcceptanceCreateValidator;
             _grantAcceptanceUpdateValidator = grantAcceptanceUpdateValidator;
+            _securityCertificatePackageCreateValidator = securityCertificatePackageCreateValidator;
             _packageDeleteValidator = packageDeleteValidator;
             _seedCapitalAcceptanceCreateValidator = seedCapitalAcceptanceCreateValidator;
             _signatureCreateValidator = signatureCreateValidator;
@@ -54,6 +57,11 @@ namespace EM.BusinessLogic.Services
         }
 
         public decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
+        public decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
@@ -211,7 +219,26 @@ namespace EM.BusinessLogic.Services
                     }
                     return packageId;
                 });
-            }); 
+            });
+        }
+
+        public ISaveResult CreatePackage(SecurityCertificatePackage package, decimal userId, decimal companyId)
+        {
+            return ValidateWrapper(package, userId, companyId, _securityCertificatePackageCreateValidator.Validate, CreatePackage, () =>
+            {
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
+                    if (package.Recipients != null)
+                    {
+                        foreach (var recipient in package.Recipients)
+                        {
+                            recipient.AddNew(this, packageId, userId);
+                        }
+                    }
+                    return packageId;
+                });
+            });
         }
 
         public ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId)

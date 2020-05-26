@@ -5,11 +5,11 @@ using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
 {
-    public class ToSignatureProfile : Profile
+    public class ToSecurityCertificatePackageProfile : Profile
     {        
         protected override void Configure()
         {
-            Mapper.CreateMap<PackageDTO, SignaturePackage>().IgnoreAllNonExisting();
+            Mapper.CreateMap<PackageDTO, SecurityCertificatePackage>().IgnoreAllNonExisting();
         }
     }
 }

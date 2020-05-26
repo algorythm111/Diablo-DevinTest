@@ -6,7 +6,7 @@ using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
 {
-    public class ToDynamicProfile : AutoMapper.Profile
+    public class ToDynamicRecipientProfile : AutoMapper.Profile
     {
         protected override void Configure()
         {

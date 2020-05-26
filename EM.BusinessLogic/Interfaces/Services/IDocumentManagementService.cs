@@ -12,6 +12,7 @@ namespace EM.BusinessLogic.Interfaces.Services
     {
         decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId);
@@ -26,6 +27,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
+        ISaveResult CreatePackage(SecurityCertificatePackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId);
         ISaveResult DeletePackage(decimal id, decimal companyId);

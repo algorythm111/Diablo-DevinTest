@@ -11,6 +11,7 @@ namespace EM.BusinessLogic.Documents.Recipients.Validation
             RuleForEach(x => x.Links).SetValidator(new PolymorphicValidator<ILink>()
                 .Add(new EquityHolderLinkValidator())
                 .Add(new ExerciseLinkValidator())
+                .Add(new GrantPackageCodeLinkValidator())
                 .Add(new PlanLinkValidator())
                 .Add(new RsAwardLinkValidator())
                 .Add(new SecurityIssueLinkValidator())

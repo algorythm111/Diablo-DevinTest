@@ -5,7 +5,7 @@ using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
 {
-    public class ToCompanyContactProfile : AutoMapper.Profile
+    public class ToCompanyContactRecipientProfile : AutoMapper.Profile
     {
         protected override void Configure()
         {

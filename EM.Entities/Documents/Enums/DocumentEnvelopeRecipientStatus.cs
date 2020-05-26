@@ -4,9 +4,9 @@
     {
         Pending = 1,
         Sent,
-        Received,
+        Viewed,
         Completed,
-        Rejected,
+        Declined,
         Error
     }
 }
