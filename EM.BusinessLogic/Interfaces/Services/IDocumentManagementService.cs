@@ -10,29 +10,31 @@ namespace EM.BusinessLogic.Interfaces.Services
 {
     public interface IDocumentManagementService
     {
-        decimal AddNewLink(Documents.Links.EquityHolder link, decimal recipientId, decimal userId);
-        decimal AddNewLink(Exercise link, decimal recipientId, decimal userId);
-        decimal AddNewLink(Plan link, decimal recipientId, decimal userId);
-        decimal AddNewLink(RsAward link, decimal recipientId, decimal userId);
-        decimal AddNewLink(Security link, decimal recipientId, decimal userId);
-        decimal AddNewLink(SecurityIssue link, decimal recipientId, decimal userId);
-        decimal AddNewLink(SeedCapitalIssue link, decimal recipientId, decimal userId);
-        decimal AddNewLink(StockOption link, decimal recipientId, decimal userId);
-        decimal AddNewRecipient(CompanyContact recipient, decimal packageId, decimal userId);
-        decimal AddNewRecipient(DistributionGroup recipient, decimal packageId, decimal userId);
-        decimal AddNewRecipient(Dynamic recipient, decimal packageId, decimal userId);
-        decimal AddNewRecipient(Documents.Recipients.EquityHolder recipient, decimal packageId, decimal userId);
+        decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
+        decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
+        decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId);
+        decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
+        decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
         void AttachPackageFiles(IList<Document> documents, HttpFileCollection files);
-        ISaveResult CreatePackage(Distribution package, decimal userId, decimal companyId);
-        ISaveResult CreatePackage(ExerciseAcceptance package, decimal userId, decimal companyId);
-        ISaveResult CreatePackage(GrantAcceptance package, decimal userId, decimal companyId);
-        ISaveResult CreatePackage(SeedCapitalAcceptance package, decimal userId, decimal companyId);
-        ISaveResult CreatePackage(Signature package, decimal userId, decimal companyId);
+        ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId);
+        ISaveResult CreatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId);
+        ISaveResult CreatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
+        ISaveResult CreatePackage(SecurityCertificatePackage package, decimal userId, decimal companyId);
+        ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
+        ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId);
         ISaveResult DeletePackage(decimal id, decimal companyId);
-        ISaveResult UpdatePackage(Distribution package, decimal userId, decimal companyId);
-        ISaveResult UpdatePackage(ExerciseAcceptance package, decimal userId, decimal companyId);
-        ISaveResult UpdatePackage(GrantAcceptance package, decimal userId, decimal companyId);
-        ISaveResult UpdatePackage(SeedCapitalAcceptance package, decimal userId, decimal companyId);
-        ISaveResult UpdatePackage(Signature package, decimal userId, decimal companyId);
+        ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId);
+        ISaveResult UpdatePackage(ExerciseAcceptancePackage package, decimal userId, decimal companyId);
+        ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
+        ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
+        ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId);
     }
 }
