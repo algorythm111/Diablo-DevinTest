@@ -44,8 +44,14 @@
         me.validationContext.contactForm = true;
         me.validationContext.taxForm = true;
         me.validationContext.compensationForm = true;
+        me.validationContext.piuTaxDistributionsForm = true;
         me.validationContext.isValid = function () {
-            return me.validationContext.profileForm && me.validationContext.employmentForm && me.validationContext.contactForm && me.validationContext.taxForm && me.validationContext.compensationForm;
+            return me.validationContext.profileForm
+                && me.validationContext.employmentForm
+                && me.validationContext.contactForm
+                && me.validationContext.taxForm
+                && me.validationContext.compensationForm
+                && me.validationContext.piuTaxDistributionsForm;
         }
 
         // statusAsOf buffer. Since statusAsOf is used for status Active and Terminated, we need a buffer to store the latest saved statusAsOf info when changing the UI. 

@@ -233,6 +233,7 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentLibrary.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackageDetail.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentPackages.html" />
+    <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.piuTaxDistribution.html" />
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
     <Content Include="Scripts\Angular\modules\util\util.phoneNumberFormatter.js" />
@@ -491,7 +492,8 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.header.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.list.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.module.js" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.route.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.piuTaxDistribution.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.route.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.svc.participantGateway.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.svc.participantService.js" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.compensation.html" />
@@ -956,6 +958,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.values.enumDetailsLookup.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.enums.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\Recipients\admin.documentManagement.recipients.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.dir.contactDetails.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.interfaces.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.module.ts" />
