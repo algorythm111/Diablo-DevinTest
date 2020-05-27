@@ -23,6 +23,8 @@
                 mergeTypesMessage: string,
                 showAcceptedTypesMessage: boolean,
                 showMergeTypesMessage: boolean,
+                hasSigners: boolean,
+                hasDocumentAttachments: boolean,
                 documentLinkingCardTitle: string,
                 addLinkDesriptionMessage: string,
                 package: IPackage,
@@ -34,6 +36,7 @@
                 signersSortableOptions: any,
                 newSigner: ISigner,
                 newPackageForm: ng.IFormController,
+                actionList: settings.company.contacts.ICallbackAction[],
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -97,6 +100,8 @@
                     mergeTypesMessage: "doc, docx, html, htm only are merge types.",
                     showAcceptedTypesMessage: false,
                     showMergeTypesMessage: false,
+                    hasDocumentAttachments: false,
+                    hasSigners: false,
                     documentLinkingCardTitle: "GRANTS",
                     addLinkDesriptionMessage: "Package documents will be distributed to the associated participant in each grant.",
 
@@ -139,6 +144,23 @@
                     },
                     newSigner: null,
                     newPackageForm: null,
+                    actionList: [
+                        {
+                            displayName: "SAVE",
+                            action: this.saveChanges.bind(this),
+                            disabled: false
+                        },
+                        {
+                            displayName: "SAVE & EXIT",
+                            action: this.saveChanges.bind(this),
+                            disabled: false
+                        },
+                        {
+                            displayName: "EXIT WITHOUT SAVING",
+                            action: this.cancelChanges.bind(this),
+                            disabled: false
+                        }
+                    ],
                 }
 
                 this.vm.documentsSection.open = true;
@@ -425,6 +447,7 @@
                 return {
                     packageName: "",
                     packageDescription: "",
+                    effectiveDate: null,
                     packageTypeEnum: packageTypeEnum,
                     documents: [],
                     signers: [],

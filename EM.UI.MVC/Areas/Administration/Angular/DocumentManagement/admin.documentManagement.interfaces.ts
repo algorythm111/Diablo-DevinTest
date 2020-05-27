@@ -4,6 +4,7 @@
         packageName: string,
         packageDescription: string,
         packageTypeEnum: string,
+        effectiveDate: Date,
         documents: IDocument[],
         signers: ISigner[],
         docLinks: IDocumentLink[],
