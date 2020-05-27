@@ -30,7 +30,7 @@
                 performanceTypes: [],
                 RSEventTypes: [],
                 performanceEventTypes: [],
-                PiuEventTypes: [],
+                piuEventTypes: [],
                 divEquivalentConfigs: []
             };
 
@@ -191,8 +191,8 @@
                 getOptionPromise.then(function (result) {
                     var eventItems = gatewaySvc.propToArray(result.eventTypes);
                     eventItems.forEach(function (item) {
-                        item.id = item.id;
-                        vm.awardOptions.PiuEventTypes.push(item);
+                        item.id = Number(item.id);
+                        vm.awardOptions.piuEventTypes.push(item);
                     });
 
                     var modelItems = gatewaySvc.propToArray(result.performanceModel);

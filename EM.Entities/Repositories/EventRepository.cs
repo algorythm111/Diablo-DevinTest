@@ -2304,7 +2304,7 @@ namespace EM.Entities.Repositories
 
             });
 
-            return awards.OrderBy(a => a.AwardDate).ToList();
+            return awards.OrderBy(a => a.AwardDate).ThenBy(a=>a.SegmentMetricId).ToList();
         }
 
         /// <summary>
