@@ -13,10 +13,10 @@
     }
 
     const enum PackageType {
-        GrantAcceptancePackage = "GrantAcceptancePackage",
-        ExerciseAcceptancePackage = "ExerciseAcceptancePackage",
+        DocumentDistributionPackage = "DocumentDistributionPackage",
         DocumentSignaturePackage = "DocumentSignaturePackage",
-        DocumentDistributionPackage = "DocumentDistributionPackage"
+        GrantAcceptancePackage = "GrantAcceptancePackage",
+        ExerciseAcceptancePackage = "ExerciseAcceptancePackage"
     }
 
     const enum SignerSource {

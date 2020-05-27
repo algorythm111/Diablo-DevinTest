@@ -33,6 +33,14 @@
         }
 
         let packageTypeLookup = {};
+        packageTypeLookup[PackageType.DocumentDistributionPackage] = {
+            description: "Document Distribution Package",
+            enum: PackageType.DocumentDistributionPackage
+        }
+        packageTypeLookup[PackageType.DocumentSignaturePackage] = {
+            description: "Document Signature Package",
+            enum: PackageType.DocumentSignaturePackage
+        }
         packageTypeLookup[PackageType.GrantAcceptancePackage] = {
             description: "Grant Acceptance Package",
             enum: PackageType.GrantAcceptancePackage
@@ -40,14 +48,6 @@
         packageTypeLookup[PackageType.ExerciseAcceptancePackage] = {
             description: "Exercise Acceptance Package",
             enum: PackageType.ExerciseAcceptancePackage
-        }
-        packageTypeLookup[PackageType.DocumentSignaturePackage] = {
-            description: "Document Signature Package",
-            enum: PackageType.DocumentSignaturePackage
-        }
-        packageTypeLookup[PackageType.DocumentDistributionPackage] = {
-            description: "Document Distribution Package",
-            enum: PackageType.DocumentDistributionPackage
         }
 
         let enumDetailLookup: IEnumDetailsProvider = {

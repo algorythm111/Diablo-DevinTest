@@ -28,6 +28,13 @@
 
                     return _.values(values);
                 };
-            });
+            })
+          .filter("packageTypesFilter", () => {
+              return (values: {
+                  [key: string]: admin.documentManagement.recipients.IEnumDetailOf<admin.documentManagement.recipients.PackageType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+              }) => {
+                  return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.PackageType.DocumentSignaturePackage);
+              };
+          });
     })();
 }

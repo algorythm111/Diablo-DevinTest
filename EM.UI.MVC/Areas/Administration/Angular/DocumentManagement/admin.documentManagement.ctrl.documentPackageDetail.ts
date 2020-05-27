@@ -56,6 +56,8 @@
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => IPackage,
                 addDocLinks: () => void,
                 returnPlaceHolderSigner: () => ISigner,
+                onHasSignersChanged: () => void,
+                onHasAttachmentsChanged: () => void,
             }
 
             constructor(private $scope: any,
@@ -87,10 +89,12 @@
                     returnPristinePackage: this.returnPristinePackage.bind(this),
                     addDocLinks: this.addDocLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
+                    onHasSignersChanged: this.onHasSignersChanged.bind(this),
+                    onHasAttachmentsChanged: this.onHasAttachmentsChanged.bind(this)
                 };
 
                 this.selection = {
-                    packageTypeSelectedOption: admin.documentManagement.recipients.PackageType.GrantAcceptancePackage,
+                    packageTypeSelectedOption: admin.documentManagement.recipients.PackageType.DocumentDistributionPackage,
                 };
 
                 this.vm = {
@@ -221,11 +225,6 @@
                     }
                     $scope.$apply();
                 });
-
-                //ADD grant participant signer on constructor
-                this.vm.newSigner = this.actions.returnPlaceHolderSigner();
-                this.vm.package.signers.unshift(this.vm.newSigner);
-
             }
 
             private deleteDocument(file) {
@@ -260,6 +259,7 @@
                     if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.GrantAcceptancePackage) {
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
+                        this.vm.hasSigners = true;
 
                         //set signer defaults
                         this.vm.newSigner = this.returnPlaceHolderSigner();
@@ -270,7 +270,8 @@
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                     }
                     else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.ExerciseAcceptancePackage) {
-                        this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption,false);
+                        this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
+                        this.vm.hasSigners = true;
 
                         this.vm.newSigner = this.returnPlaceHolderSigner();
                         this.vm.newSigner.name = "EXERCISE PARTICIPANT SIGNER";
@@ -279,17 +280,12 @@
                         this.vm.documentLinkingCardTitle = "PLANS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
                     }
-                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.DocumentSignaturePackage) {
+                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.DocumentDistributionPackage) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
+                        this.vm.hasSigners = false;
 
                         this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
-                    }
-                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.DocumentDistributionPackage) {
-                        this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
-
-                        this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
-                        this.vm.addLinkDesriptionMessage = "";
                     }
                 });
 
@@ -373,6 +369,14 @@
                                 }
                             }
                             if (alreadyHasDistGroup === false) {
+                                if (this.vm.package.docLinks.length > 0) {
+                                    this.uiAlertsService.addNewAlert({
+                                        type: "warning",
+                                        message: "Contact Distribution Group may not be used on a Linked package"
+                                    });
+                                    return;
+                                } 
+
                                 this.vm.newSigner = {
                                     name: result.distributionGroup.value,
                                     signerType: admin.documentManagement.recipients.SignerRole.Signer,
@@ -458,16 +462,13 @@
 
             //TODO(DocMgmt): Hardcoded until implemented
             private addDocLinks() {
-                if (this.vm.package.packageTypeEnum === admin.documentManagement.recipients.PackageType.DocumentSignaturePackage) {
-                    this.vm.package.docLinks = [{ equityHolderId: 13434, participantName: "Test Plan 2020" }, { equityHolderId: 200043, participantName: "Quarterly Stock Option Plan" }, { equityHolderId: 641578, participantName: "Annual Stock Option Plan" }];
-                    console.log(this.vm.package.signers.filter(e => e.isPlaceHolderSigner === true).length);
+                    this.vm.package.docLinks = [{ equityHolderId: 13434, participantName: "Bilbo Baggins" }, { equityHolderId: 200043, participantName: "Saruman the White" }, { equityHolderId: 641578, participantName: "Gandalf the Gray" }];
                     if (this.vm.package.signers.filter(e => e.isPlaceHolderSigner === true).length === 0) {
                         this.vm.newSigner = this.returnPlaceHolderSigner();
                         this.vm.newSigner.name = "PARTICIPANT SIGNER";
                         this.vm.newSigner.signingOrder = 1;
                         this.vm.package.signers.unshift(this.vm.newSigner);
                     }
-                }
             }
 
             private returnPlaceHolderSigner() {
@@ -484,6 +485,66 @@
                     signerSourceType: null,
                     signerSourceId: null
                 };  
+            }
+
+            private onHasSignersChanged() {
+                if (this.vm.hasSigners === true && this.selection.packageTypeSelectedOption === admin.documentManagement.recipients.PackageType.DocumentDistributionPackage) {
+
+                    this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
+                    this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
+
+                    this.vm.package.packageTypeEnum = admin.documentManagement.recipients.PackageType.DocumentSignaturePackage;
+                    this.vm.package.effectiveDate = null;
+                }
+                else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.recipients.PackageType.DocumentDistributionPackage) {
+                    if (this.vm.package.signers.length > 0) {
+                        let changeAccepted = false;
+                        var confirmResult = this.$confirm({ text: 'Remove all signers from Signature Workflow?' }, { size: 'sm' }).then(() => {
+                            changeAccepted = true;
+                            this.vm.package.packageTypeEnum = admin.documentManagement.recipients.PackageType.DocumentDistributionPackage;
+                            this.vm.package.signers = [];
+                        })
+                        confirmResult.finally(() => {
+                            if (changeAccepted === false) {
+                                this.vm.hasSigners = true;
+                            }
+                        })
+                    } else {
+                        this.vm.package.packageTypeEnum = admin.documentManagement.recipients.PackageType.DocumentDistributionPackage;
+                        this.vm.package.signers = [];
+                    }
+                }
+            }
+
+            private onHasAttachmentsChanged() {
+                if (this.vm.hasDocumentAttachments) {
+                    if (this.vm.package.signers.filter(e => e.isDistributionGroupSigner === true).length > 0) {
+                        this.uiAlertsService.addNewAlert({
+                            type: "warning",
+                            message: "Contact Distribution Group may not be used on a Linked package"
+                        });
+                        this.vm.hasDocumentAttachments = false;
+                    }
+                }
+                else {
+                    if (this.vm.package.docLinks.length > 0) {
+                        let changeAccepted = false;
+                        var confirmResult = this.$confirm({ text: 'Remove all attachments?' }, { size: 'sm' }).then(() => {
+                            changeAccepted = true;
+                            this.vm.package.docLinks = [];
+                            var placeHolderSigner = this.vm.package.signers.filter(e => e.isPlaceHolderSigner === true)[0];
+                            if (placeHolderSigner) {
+                                var index = this.vm.package.signers.indexOf(placeHolderSigner);
+                                this.vm.package.signers.splice(index, 1);
+                            }
+                        })
+                        confirmResult.finally(() => {
+                            if (changeAccepted === false) {
+                                this.vm.hasDocumentAttachments = true;
+                            }
+                        })
+                    }
+                }
             }
 
             private saveChanges() {
