@@ -180,6 +180,7 @@ namespace EM.Entities.Repositories
                     x =>
                         x.STOCKOPTIONPLANID == planId &&
                         x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                    .OrderBy(dt => dt.EMS_PLAN_FMV_DEFINITION_TYPE.SORTORDER)
                     .Select(x => new
                     {
                         BasisCode = x.FMVBASIS,

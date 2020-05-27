@@ -13,6 +13,8 @@ namespace EM.BusinessLogic.Plans.Enums
         [Description("Proxy")]
         Proxy,
         [Description("Restricted Stock")]
-        RestrictedStock
+        RestrictedStock,
+        [Description("Profit Interest")]
+        ProfitInterest
     }
 }
