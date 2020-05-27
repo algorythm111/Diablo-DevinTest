@@ -4,6 +4,8 @@ using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.DTO.Documents;
+using FluentAssertions;
+using System;
 using System.Collections.Generic;
 using Xunit;
 
@@ -62,12 +64,23 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Fact(Skip = "DevTest")]
         //[Fact]
         [Trait("TestCategory", "DevTest")]
-        public void CreateDistributionPackagesNoEnvelopes()
+        public void CreatePackages()
+        {
+            this.CreateDistributionPackagesNoEnvelopes();
+            this.CreateExerciseAcceptancePackagesNoEnvelopes();
+            this.CreateGrantAcceptancePackage();
+            this.CreateSignaturePackage();
+        }
+
+        //0-4
+        private void CreateDistributionPackagesNoEnvelopes()
         {
             this.DocumentManagementService.CreatePackage(new DistributionPackage()
             {
                 Description = "dist group package",
-                Name = "dist group package 1",
+                Name = "dist group package 7",
+                EffectiveDate = DateTime.Now.AddDays(5),
+                PublicToParticipantPortal = true,
                 Documents = new List<Document>()
                 {
                     this.CreateDummyDoc(1, false)
@@ -82,7 +95,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DynamicType = RecipientDynamicType.LinkedEquityHolders,
                         Links = new List<ILink>()
                         {
-                            new BusinessLogic.Documents.Links.EquityHolderLink()
+                            new EquityHolderLink()
                             {
                                 EquityHolderId = 5470500
                             }
@@ -94,6 +107,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 Description = "dist group package",
                 Name = "dist group package 2",
+                EffectiveDate = DateTime.Now.AddDays(5),
+                PublicToParticipantPortal = true,
                 Documents = new List<Document>()
                 {
                     this.CreateDummyDoc(1, false)
@@ -120,6 +135,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 Description = "dist group package",
                 Name = "dist group package 3",
+                EffectiveDate = DateTime.Now,
+                PublicToParticipantPortal = true,
                 Documents = new List<Document>()
                 {
                     this.CreateDummyDoc(1, false)
@@ -146,6 +163,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 Description = "dist group package",
                 Name = "dist group package 4",
+                EffectiveDate = DateTime.Now,
+                PublicToParticipantPortal = true,
                 Documents = new List<Document>()
                 {
                     this.CreateDummyDoc(1, false)
@@ -172,6 +191,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 Description = "dist group package",
                 Name = "dist group package 5",
+                EffectiveDate = DateTime.Now,
+                PublicToParticipantPortal = true,
                 Documents = new List<Document>()
                 {
                     this.CreateDummyDoc(1, false)
@@ -199,6 +220,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             //{
             //    Description = "dist group package",
             //    Name = "dist group package 6",
+            //EffectiveDate = DateTime.Now,
+            //    PublicToParticipantPortal = true,
             //    Documents = new List<Document>()
             //    {
             //        this.CreateDummyDoc(1)
@@ -226,6 +249,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             //{
             //    Description = "dist group package",
             //    Name = "dist group package 7",
+            //EffectiveDate = DateTime.Now,
+            //    PublicToParticipantPortal = true,
             //    Documents = new List<Document>()
             //    {
             //        this.CreateDummyDoc(1)
@@ -250,10 +275,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             //}, 0, 153323);
         }
 
-        [Fact(Skip = "DevTest")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
-        public void CreateExerciseAcceptancePackagesNoEnvelopes()
+        //5-6
+        private void CreateExerciseAcceptancePackagesNoEnvelopes()
         {
             this.DocumentManagementService.CreatePackage(new ExerciseAcceptancePackage()
             {
@@ -282,7 +305,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     }
                 }
             }, 0, 153323);
-            _ = this.DocumentManagementService.CreatePackage(new ExerciseAcceptancePackage()
+            this.DocumentManagementService.CreatePackage(new ExerciseAcceptancePackage()
             {
                 Description = "Exercise Package",
                 Documents = new List<Document>() { this.CreateDummyDoc(1, true) },
@@ -299,7 +322,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Ordinal = 1,
                         Links = new List<ILink>()
                         {
-                            new BusinessLogic.Documents.Links.EquityHolderLink()
+                            new EquityHolderLink()
                             {
                                 EquityHolderId = 5470500
                             }
@@ -313,21 +336,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         CompanyContactId = 1,
                         Ordinal = 2,
                         Role = RecipientRole.Signer
-                    },
-                    new DistributionGroupRecipient()
-                    {
-                        DistributionGroupId = 4527245,
-                        Ordinal = 3,
-                        Role = RecipientRole.Signer
                     }
                 }
             }, 0, 153323);
         }
 
-        [Fact(Skip = "DevTest")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
-        public void CreateGrantAcceptancePackage()
+        //7-9
+        private void CreateGrantAcceptancePackage()
         {
             this.DocumentManagementService.CreatePackage(new GrantAcceptancePackage()
             {
@@ -409,22 +424,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         CompanyContactId = 1,
                         Ordinal = 2,
                         Role = RecipientRole.Signer
-                    },
-                    new DistributionGroupRecipient()
-                    {
-                        DistributionGroupId = 4527245,
-                        Ordinal = 3,
-                        Role = RecipientRole.Signer
                     }
 
                 }
             }, 0, 153323);
         }
 
-        [Fact(Skip = "DevTest")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
-        public void CreateSignaturePackage()
+        //10-15
+        private void CreateSignaturePackage()
         {
             this.DocumentManagementService.CreatePackage(new SignaturePackage()
             {
@@ -440,7 +447,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         Role = RecipientRole.Signer,
                         Links = new List<ILink>()
                         {
-                            new BusinessLogic.Documents.Links.EquityHolderLink()
+                            new EquityHolderLink()
                             {
                                 EquityHolderId = 5470500
                             }
@@ -555,15 +562,281 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
         [Fact]
         [Trait("TestCategory", "DevTest")]
-        public void GetPackages()
+        public void GetPackagesNoFilterNoOrder()
         {
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, new Dictionary<string, List<string>>()
+            int initialId = 71;
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, null, null);
+            Assert.Equal(16, packages.Count);
+            Assert.Equal(16, filterCount);
+            Assert.Collection(packages,
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "dist group package",
+                    Name = "dist group package 7",
+                    Id = initialId,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedEquityHolders",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "Distribution"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "dist group package",
+                    Name = "dist group package 2",
+                    Id = initialId + 1,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedGrants",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "Distribution"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "dist group package",
+                    Name = "dist group package 3",
+                    Id = initialId + 2,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedGrants",
+                    Status = "Released",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "Distribution"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "dist group package",
+                    Name = "dist group package 4",
+                    Id = initialId + 3,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedPlans",
+                    Status = "Released",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "Distribution"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "dist group package",
+                    Name = "dist group package 5",
+                    Id = initialId + 4,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedSecurities",
+                    Status = "Released",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "Distribution"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "Exercise Package",
+                    Name = "Exercise Package 1",
+                    Id = initialId + 5,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedPlans",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "ExerciseAcceptance"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "Exercise Package",
+                    Name = "Exercise Package 2",
+                    Id = initialId + 6,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedPlans",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "ExerciseAcceptance"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "Grant Acceptance Package",
+                    Name = "Grant Acceptance Package 1",
+                    Id = initialId + 7,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedGrants",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "GrantAcceptance"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "Grant Acceptance Package",
+                    Name = "Grant Acceptance Package 2",
+                    Id = initialId + 8,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedGrants",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "GrantAcceptance"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "Grant Acceptance Package",
+                    Name = "Grant Acceptance Package 3",
+                    Id = initialId + 9,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedGrants",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "GrantAcceptance"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "Signature Package",
+                    Name = "Signature Package 1",
+                    Id = initialId + 10,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedEquityHolders",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "Signature"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "Signature Package",
+                    Name = "Signature Package 2",
+                    Id = initialId + 11,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedGrants",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "Signature"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "Signature Package",
+                    Name = "Signature Package 3",
+                    Id = initialId + 12,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedGrants",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "Signature"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "Signature Package",
+                    Name = "Signature Package 4",
+                    Id = initialId + 13,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedEquityHolders",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "Signature"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "Signature Package",
+                    Name = "Signature Package 5",
+                    Id = initialId + 14,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedPlans",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "Signature"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId)),
+                p => p.Should().BeEquivalentTo(new PackageDTO()
+                {
+                    Description = "Signature Package",
+                    Name = "Signature Package 6",
+                    Id = initialId + 15,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = "LinkedSecurities",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    PackageType = "Signature"
+                }, f => f.Excluding(pa => pa.LastModDateTime).Excluding(pa => pa.LastModUserId))
+            );
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesNameFilterNoOrder()
+        {
+            int initialId = 71;
+            var filter = new Dictionary<string, List<string>>()
             {
-                {"name", new List<string>(){"grant"} }
-            }, new DTO.Common.SortDTO()
+                {"name", new  List<string>(){ "dist" } }
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, filter, null);
+            Assert.Equal(5, filterCount);
+            Assert.Collection(packages,
+                p => Assert.Equal(initialId, p.Id),
+                p => Assert.Equal(initialId + 1, p.Id),
+                p => Assert.Equal(initialId + 2, p.Id),
+                p => Assert.Equal(initialId + 3, p.Id),
+                p => Assert.Equal(initialId + 4, p.Id)
+            );
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesPackageTypeFilterNoOrder()
+        {
+            int initialId = 71;
+            var filter = new Dictionary<string, List<string>>()
             {
-                SortColumn = "name"
-            });
+                {"packageType", new  List<string>(){ "Signature", "ExerciseAcceptance" } }
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, filter, null);
+            Assert.Equal(5, filterCount);
+            Assert.Collection(packages,
+                p => Assert.Equal(initialId + 5, p.Id),
+                p => Assert.Equal(initialId + 6, p.Id),
+                p => Assert.Equal(initialId + 10, p.Id),
+                p => Assert.Equal(initialId + 11, p.Id),
+                p => Assert.Equal(initialId + 12, p.Id),
+                p => Assert.Equal(initialId + 13, p.Id),
+                p => Assert.Equal(initialId + 14, p.Id),
+                p => Assert.Equal(initialId + 15, p.Id)
+            );
         }
 
 

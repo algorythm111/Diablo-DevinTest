@@ -26,7 +26,7 @@ namespace EM.Tests.MappingTests
             {
                 Description = "Package to test mapping",
                 Name = "Mapping Test Package",
-                Type = nameof(PackageType.GrantAcceptance),
+                PackageType = nameof(PackageType.GrantAcceptance),
             };
             var package = Mapper.Map<IPackage>(dto);
             Assert.NotNull(package);

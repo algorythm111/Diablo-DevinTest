@@ -222,7 +222,10 @@ namespace EM.BusinessLogic.Services
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, exercisePackageCodeId, userId);
-                    return new List<decimal>() { packageId }.Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId))).ToList();
+                    return new List<decimal>() { packageId }
+                        .Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId)))
+                        .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
+                        .ToList();
                 });
             });
         }
@@ -235,7 +238,10 @@ namespace EM.BusinessLogic.Services
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, grantPackageCodeId, userId);
-                    return new List<decimal>() { packageId }.Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId))).ToList();
+                    return new List<decimal>() { packageId }
+                        .Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId)))
+                        .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
+                        .ToList();
                 });
             });
         }
@@ -246,12 +252,11 @@ namespace EM.BusinessLogic.Services
             {
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
-                    List<decimal> ids = new List<decimal>()
-                    {
-                        _documentManagementRepository.AddNewPackage(package, userId)
-                    };
-                    ids.AddRange(package?.Recipients.Select(r => r.AddNew(this, ids[0], userId)));
-                    return ids;
+                    var packageId = _documentManagementRepository.AddNewPackage(package, userId);
+                    return new List<decimal>() { packageId }
+                        .Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId)))
+                        .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
+                        .ToList();
                 });
             });
         }
@@ -263,7 +268,10 @@ namespace EM.BusinessLogic.Services
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
                     var packageId = _documentManagementRepository.AddNewPackage(package, userId);
-                    return new List<decimal>() { packageId }.Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId))).ToList();
+                    return new List<decimal>() { packageId }
+                        .Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId)))
+                        .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
+                        .ToList();
                 });
             });
         }
@@ -275,7 +283,10 @@ namespace EM.BusinessLogic.Services
                 return _documentManagementRepository.SaveTransaction(() =>
                 {
                     decimal packageId = _documentManagementRepository.AddNewPackage(package, userId);
-                    return new List<decimal>() { packageId }.Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId))).ToList();
+                    return new List<decimal>() { packageId }
+                        .Concat(package.Recipients?.Select(r => r.AddNew(this, packageId, userId)))
+                        .Concat(package.Documents?.Select(d => _documentManagementRepository.AddNewDocument(d, companyId, packageId, userId)))
+                        .ToList();
                 });
             });
         }
@@ -287,11 +298,11 @@ namespace EM.BusinessLogic.Services
 
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
         {
-            (int totalData, List<IPackage> packages) = _documentManagementRepository.GetPackages(companyId, pageSize, page,
+            (int totalData, List<PackageDTO> packages) = _documentManagementRepository.GetPackages(companyId, pageSize, page,
                 filter ?? new Dictionary<string, List<string>>(),
                 sortDto ?? new SortDTO());
 
-            return (packages.Select(p => p.CreateDto(this)).ToList(), totalData);
+            return (packages, totalData);
         }
 
         public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)

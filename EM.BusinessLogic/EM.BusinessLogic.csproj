@@ -317,6 +317,7 @@
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\Document.cs" />
+    <Compile Include="Documents\Enums\PackageStatus.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeRecipientStatus.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeStatus.cs" />
     <Compile Include="Documents\Enums\PackageType.cs" />
