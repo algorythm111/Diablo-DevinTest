@@ -23,15 +23,17 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
             switch(packageType)
             {
                 case PackageType.Distribution:
-                    return Mapper.Map<Distribution>(source);
+                    return Mapper.Map<DistributionPackage>(source);
                 case PackageType.ExerciseAcceptance:
-                    return Mapper.Map<ExerciseAcceptance>(source);
+                    return Mapper.Map<ExerciseAcceptancePackage>(source);
                 case PackageType.GrantAcceptance:
-                    return Mapper.Map<GrantAcceptance>(source);
+                    return Mapper.Map<GrantAcceptancePackage>(source);
+                case PackageType.SecurityCertificate:
+                    return Mapper.Map<SecurityCertificatePackage>(source);
                 case PackageType.SeedCapitalAcceptance:
-                    return Mapper.Map<SeedCapitalAcceptance>(source);
+                    return Mapper.Map<SeedCapitalAcceptancePackage>(source);
                 case PackageType.Signature:
-                    return Mapper.Map<Signature>(source);
+                    return Mapper.Map<SignaturePackage>(source);
                 default:
                     throw new NotImplementedException();
             }

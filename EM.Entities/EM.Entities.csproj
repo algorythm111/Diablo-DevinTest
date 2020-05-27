@@ -299,7 +299,9 @@
     <Compile Include="DataAccess\LongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\NotificationDal.cs" />
     <Compile Include="DataAccess\NotificationQualifierDal.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageDistribution_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientDynamic_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkGrantPackageCode_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkExercise_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageGrantAcceptance_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageExerciseAcceptance_Configuration.cs" />
@@ -321,7 +323,9 @@
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_DOCUMENT_Configuration.cs" />
     <Compile Include="Documents\Configurations\DOCUMENT_ENVELOPE_Configuration.cs" />
     <Compile Include="Documents\DocumentPackageRecipientDynamic.cs" />
+    <Compile Include="Documents\DocumentPackageRecipientLinkGrantPackageCode.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkExercise.cs" />
+    <Compile Include="Documents\DocumentPackageSecurityCertificate.cs" />
     <Compile Include="Documents\DocumentPackageSignature.cs" />
     <Compile Include="Documents\DocumentPackageSeedCapitalAcceptance.cs" />
     <Compile Include="Documents\DocumentPackageGrantAcceptance.cs" />

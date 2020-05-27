@@ -1300,6 +1300,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_DOCUMENT_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PACKAGE_RECIPIENT_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_PKG_RCPT_LINK_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageDistribution_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageExerciseAcceptance_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageGrantAcceptance_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientCompanyContact_Configuration());
@@ -1308,6 +1309,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DocumentPackageRecipientEquityHolder_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkEquityHolder_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkExercise_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkGrantPackageCode_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkOption_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkPlan_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkRsAward_Configuration());

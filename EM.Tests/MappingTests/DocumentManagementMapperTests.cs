@@ -73,13 +73,13 @@ namespace EM.Tests.MappingTests
             };
             var package = Mapper.Map<IPackage>(dto);
             Assert.NotNull(package);
-            Assert.IsType<GrantAcceptance>(package);
+            Assert.IsType<GrantAcceptancePackage>(package);
             Assert.NotNull(package.Documents);
             Assert.NotEmpty(package.Documents);
             Assert.NotNull(package.Recipients);
-            Assert.Contains(package.Recipients, x => x is Dynamic);
-            Assert.Contains(package.Recipients, x => x is CompanyContact);
-            Assert.Contains(package.Recipients.Where(x => x is Dynamic).SelectMany(x => (x as Dynamic).Links), x => x is StockOption);
+            Assert.Contains(package.Recipients, x => x is DynamicRecipient);
+            Assert.Contains(package.Recipients, x => x is CompanyContactRecipient);
+            Assert.Contains(package.Recipients.Where(x => x is DynamicRecipient).SelectMany(x => (x as DynamicRecipient).Links), x => x is StockOptionLink);
         }
     }
 }
