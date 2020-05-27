@@ -16,15 +16,15 @@
                     <!-- Event Type -->
                     <div class="col-sm-3">
                         <div class="form form-group">
-                            <label class="control-label" for="eventType">EVENT TYPE</label>
-                            <select class="form-control input-sm" ng-model="ctrl.grantService.selectedEventType" id="eventType" name="eventType" ng-change="ctrl.generateEventGrid()"
-                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.PiuEventTypes" ng-disabled="ctrl.isFilterDisabled" required element-modifier="inputValModifier"></select>
+                            <label class="control-label" for="eventType" ng-class="{'label-disabled': ctrl.useValidEventTypeLabel}">EVENT TYPE</label>
+                            <select class="form-control input-sm" ng-model="ctrl.grantService.selectedEventType" id="eventType" name="eventType" ng-change="ctrl.settingModelAndFactorFields()"
+                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.piuEventTypes" ng-disabled="ctrl.isFilterDisabled" required element-modifier="inputValModifier"></select>
                         </div>
                     </div>
 
                     <!-- Unsuspended -->
                     <div class="col-sm-3">
-                    <div class="form form-group" ng-if="ctrl.grantService.selectedEventType === '0'">
+                        <div class="form form-group" ng-if="ctrl.grantService.selectedEventType === 0">
                             <label></label>
                             <div class="checkbox checkbox-primary">
                                 <input type="checkbox" id="Unsuspended" name="Unsuspended" ng-model="ctrl.isUnsuspended" ng-disabled="ctrl.isUnsuspendedCheckboxDisabled || ctrl.isFilterDisabled" ng-change="ctrl.generateEventGrid()" />
@@ -72,7 +72,7 @@
                     </div>
 
                     <!-- Banking or multiplier Type -->
-                    <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType != '0'">
+                    <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType !== 0">
                         <div class="form form-group">
                             <label class="control-label" for="performanceModel" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE MODEL</label>
                             <select class="form-control input-sm" ng-model="ctrl.processEventsFilters.performanceModel" id="performanceModel" name="performanceModel" ng-required="ctrl.grantService.selectedEventType >= 1" element-modifier="inputValModifier"
@@ -82,17 +82,18 @@
                     </div>
 
                     <!-- Performance Factor (Percent) -->
-                    <div class="col-sm-3 grants-process-perf-perfFactor" ng-if="ctrl.grantService.selectedEventType != '0'">
+                    <div class="col-sm-3 grants-process-perf-perfFactor" ng-if="ctrl.grantService.selectedEventType !== 0">
                         <div class="form form-group">
                             <label class="control-label" for="performanceFactor" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE FACTOR (PERCENT)</label>
                             <input type="number" class="form-control input-sm" id="performanceFactor" name="performanceFactor"
-                                   ng-required="(['1', '2', '3'].indexOf(ctrl.grantService.selectedEventType) > -1)"
-                                   element-modifier="inputValModifier" ng-model="ctrl.processEventsFilters.performanceFactor" ng-keyup="ctrl.resettingLabel()" />
+                                   ng-required="([2, 3].indexOf(ctrl.grantService.selectedEventType) > -1) && ctrl.processEventsFilters.performanceModel && ctrl.processEventsFilters.performanceModel === 1  || (ctrl.grantService.selectedEventType === 1 && ctrl.processEventsFilters.performanceModel === 2)"
+                                   element-modifier="inputValModifier" ng-model="ctrl.processEventsFilters.performanceFactor"
+                                   ng-disabled="ctrl.isPerformanceFactorDisabled || ctrl.processEventsFilters.performanceModel === 2 && [2, 3].indexOf(ctrl.grantService.selectedEventType) > -1" ng-keyup="ctrl.resettingLabel()" />
                         </div>
                     </div>
                 </div>
-                
-                <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === '1'">
+
+                <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 1">
                     <!-- Perf Date Range -->
                     <div class="col-sm-6">
                         <div class="form form-group">
@@ -106,16 +107,16 @@
                 <div class="col-sm-12">
 
                     <!-- Vest Date Range -->
-                    <div class="col-sm-6" ng-if="ctrl.grantService.selectedEventType !== '1'">
+                    <div class="col-sm-6" ng-if="ctrl.grantService.selectedEventType !== 1">
                         <div class="form form-group">
                             <label class="control-label">VEST DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="vestDateStart" from-name="vestDateStart" to-id="vestDateEnd" to-name="vestDateEnd"
-                                        from-date="ctrl.processEventsFilters.vestDateStart" to-date="ctrl.processEventsFilters.vestDateEnd" is-disabled="ctrl.isFilterDisabled" is-required="ctrl.grantService.selectedEventType === '2' || ctrl.grantService.selectedEventType === '3'"></date-range>
+                                        from-date="ctrl.processEventsFilters.vestDateStart" to-date="ctrl.processEventsFilters.vestDateEnd" is-disabled="ctrl.isFilterDisabled" is-required="ctrl.grantService.selectedEventType === 2 || ctrl.grantService.selectedEventType === 3"></date-range>
                         </div>
                     </div>
 
                     <!-- Award Date Range -->
-                    <div class="col-sm-6" ng-if="ctrl.grantService.selectedEventType === '0'">
+                    <div class="col-sm-6" ng-if="ctrl.grantService.selectedEventType === 0">
                         <div class="form form-group">
                             <label class="control-label">GRANT DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="grantDateStart" from-name="grantDateStart" to-id="grantDateEnd" to-name="grantDateEnd"
@@ -140,7 +141,7 @@
                         <div class="card-heading no-border">Override Items</div>
                     </div>
 
-                    <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType !== '1' && !ctrl.noRecordsFound">
+                    <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType !== 1 && !ctrl.noRecordsFound">
                         <!-- Override Event Date -->
                         <div class="col-sm-3">
                             <div class="form form-group">
@@ -150,7 +151,7 @@
                         </div>
 
                         <!-- Override Tax Comp FMV -->
-                        <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType !== '1' && !ctrl.noRecordsFound">
+                        <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType !== 1 && !ctrl.noRecordsFound">
                             <div class="form form-group">
                                 <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
                                 <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
@@ -159,7 +160,7 @@
                         </div>
 
                         <!-- Override WHTC FMV -->
-                        <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType !== '1' && !ctrl.noRecordsFound">
+                        <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType !== 1 && !ctrl.noRecordsFound">
                             <div class="form form-group">
                                 <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
                                 <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
@@ -170,8 +171,8 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-sm-12" ng-if="(ctrl.grantService.selectedEventType === '2' || ctrl.grantService.selectedEventType === '3') && !ctrl.noRecordsFound">
-                    <!-- Override Accounting Effective Date -->
+                    <div class="col-sm-12" ng-if="(ctrl.grantService.selectedEventType === 2 || ctrl.grantService.selectedEventType === 3) && !ctrl.noRecordsFound">
+                        <!-- Override Accounting Effective Date -->
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="overrideAcctEffectiveDateType">OVERRIDE ACCOUNTING EFFECTIVE DATE</label>
