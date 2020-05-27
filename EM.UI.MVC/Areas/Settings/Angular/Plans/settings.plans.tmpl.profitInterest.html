@@ -293,7 +293,7 @@
                             <div class="col-sm-3"><label>Price Day</label></div>
                         </div>
 
-                        <div class="row" ng-repeat="fmv in ctrl.piuFmvConfigurations | orderBy: '-fairMarketValueType.valueType'">
+                        <div class="row" ng-repeat="fmv in ctrl.piuFmvConfigurations">
                             <div class="col-sm-1 top-buffer10"></div>
                             <div class="col-sm-3 top-buffer10">{{fmv.fairMarketValueType.valueType}}</div>
                             <div class="col-sm-3 form-group">
