@@ -11,5 +11,11 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
         {
             return View();
         }
+
+        [Route("DocumentPackageDetails")]
+        public ActionResult DocumentPackageDetail()
+        {
+            return View("DocumentPackageDetails");
+        }
     }
 }

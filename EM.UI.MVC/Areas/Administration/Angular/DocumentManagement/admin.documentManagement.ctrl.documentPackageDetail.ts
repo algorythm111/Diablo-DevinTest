@@ -10,8 +10,10 @@
             "$filter",
             "$uibModal",
             "admin.documentmanagement.contactinfo.enumDetailLookup",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider) =>
-                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider)
+            "$window",
+            "$localStorage",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider,$window, $localStorage,) =>
+                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider, $window, $localStorage)
         ]);
 
         class DocumentPackageDetailController implements ng.IController {
@@ -69,11 +71,17 @@
                 private validationService: any,
                 private $filter: any,
                 private $uibModal: any,
-                private enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider) {
+                private enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider,
+                private $window: ng.IWindowService,
+                $localStorage: any) {
 
                 uiAlertsService.clearAlerts();
 
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL");
+
+                if ($localStorage.userProfileLocal.accessibleMenus.indexOf("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL") < 0) {
+                    $window.location.href = "/em/error/unauthorized";
+                }
 
                 this.actions = {
                     deleteDocument: this.deleteDocument.bind(this),

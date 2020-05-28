@@ -25,22 +25,5 @@
                     currentContext.set('ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES');
                 }
             })
-        $stateProvider.state("DocumentPackages.Detail", {
-            url: "/Detail/:id",
-            views: {
-                "packageLibMain@DocumentPackages": {
-                    templateUrl: "/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetail.html",
-                    controller: "adminDocumentPackageDetailController as ctrl",
-                    resolve: {
-                        documentId: ["$stateParams", function ($stateParams) {
-                            return $stateParams.id;
-                        }]
-                    }
-                }
-            },
-            onEnter: function () {
-                currentContext.set('ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL');
-            }
-        });;
     }
 })();
