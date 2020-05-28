@@ -274,14 +274,14 @@ namespace EM.Tests.RepositoryTests
                     }
                 }
             };
-            List<LongSharesRepository.CompanyLotToUpdate> companyLotToUpdate = new List<LongSharesRepository.CompanyLotToUpdate>
+            List<CompanyLotToUpdate> companyLotToUpdate = new List<CompanyLotToUpdate>
             {
-                new LongSharesRepository.CompanyLotToUpdate()
+                new CompanyLotToUpdate()
                 {
                     CompanyId = 1,
                     LotId = 1,
                 },
-                new LongSharesRepository.CompanyLotToUpdate()
+                new CompanyLotToUpdate()
                 {
                     CompanyId = 1,
                     LotId = 2,
@@ -302,7 +302,7 @@ namespace EM.Tests.RepositoryTests
                 .Returns(companyLotToUpdate);
 
             // act
-            var result = uut.CancelLongShareSaleOrder(orderId, equityHolderId, companyId, role);
+            var result = uut.CancelLongShareSaleOrderByParticipant(orderId, equityHolderId, companyId, role);
 
             // assert
             Assert.NotNull(result);
