@@ -16,5 +16,6 @@ namespace EM.DTO.Documents
         public DateTime LastModDateTime { get; set; }
         public int LastModUserId { get; set; }
         public int TemplateDocumentCounts { get; set; }
+        public int TotalErrors { get; set; }
     }
 }
