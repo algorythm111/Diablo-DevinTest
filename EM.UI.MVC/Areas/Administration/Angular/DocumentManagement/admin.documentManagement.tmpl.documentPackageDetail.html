@@ -268,20 +268,16 @@
                                     <span class="pull-right">
                                         <!--TODO(DocMgmt): Remove hardcoding when doing modal-->
                                         <span class="form form-group" ng-if="ctrl.vm.package.packageTypeEnum == 'DocumentSignaturePackage' || ctrl.vm.package.packageTypeEnum == 'DocumentDistributionPackage' ">
-                                            <select class="input-sm form-control" name="dockLinkType" id="dockLinkTypes">
-                                                <option value="Participant">Participant</option>
-                                                <option value="Grant">Grant</option>
-                                                <option value="Exercise">Exercise</option>
-                                                <option value="Plan">Plan</option>
-                                                <option value="Plan">Securities</option>
-                                                <option value="Plan">Securities Issued</option>
-                                            </select>
+                                            <select name="dockLinkTypes" id="dockLinkTypes" class="input-sm form-control"
+                                                    ng-model="ctrl.vm.attachmentType"
+                                                    ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.AttachmentTypeLookup | attachmentTypesFilter: ctrl.vm.hasSigners "
+                                                    ng-change=""></select>
                                         </span>
                                     </span>
                                 </div>
                                 <div class="col-sm-1">
                                     <span class="pull-right">
-                                        <button class="btn btn-default" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addDocLinks();">Add</button>
+                                        <button class="btn btn-primary" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addDocLinks();">Add</button>
                                     </span>
                                 </div>
                             </div>

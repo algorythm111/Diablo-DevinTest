@@ -37,6 +37,7 @@
                 newSigner: ISigner,
                 newPackageForm: ng.IFormController,
                 actionList: settings.company.contacts.ICallbackAction[],
+                attachmentType: admin.documentManagement.recipients.AttachmentType
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -106,8 +107,8 @@
                     showMergeTypesMessage: false,
                     hasDocumentAttachments: false,
                     hasSigners: false,
-                    documentLinkingCardTitle: "GRANTS",
-                    addLinkDesriptionMessage: "Package documents will be distributed to the associated participant in each grant.",
+                    documentLinkingCardTitle: "DOCUMENT LINKING",
+                    addLinkDesriptionMessage: "Package documents will be distributed to each participant associated linked.",
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
                     documentsSection: {},
@@ -165,6 +166,7 @@
                             disabled: false
                         }
                     ],
+                    attachmentType: admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers
                 }
 
                 this.vm.documentsSection.open = true;
@@ -369,7 +371,7 @@
                                 }
                             }
                             if (alreadyHasDistGroup === false) {
-                                if (this.vm.package.docLinks.length > 0) {
+                                if (this.vm.hasDocumentAttachments) {
                                     this.uiAlertsService.addNewAlert({
                                         type: "warning",
                                         message: "Contact Distribution Group may not be used on a Linked package"
@@ -495,6 +497,7 @@
 
                     this.vm.package.packageTypeEnum = admin.documentManagement.recipients.PackageType.DocumentSignaturePackage;
                     this.vm.package.effectiveDate = null;
+                    this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers;
                 }
                 else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.recipients.PackageType.DocumentDistributionPackage) {
                     if (this.vm.package.signers.length > 0) {

@@ -25,4 +25,15 @@
         DistributionGroup = "DistributionGroup",
         NewContact = "NewContact"
     }
+
+    const enum AttachmentType {
+        Participants = "Participants",
+        Grants = "Grants",
+        Plans = "Plans",
+        PublicToPortalUsers = "PublicToPortalUsers",
+        SeedCapital = "SeedCapital",
+        GrantAcceptanceCode = "GrantAcceptanceCode",
+        Securities = "Securities",
+        SecurityIssues = "SecurityIssues"
+    }
 }

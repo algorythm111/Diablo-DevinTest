@@ -27,5 +27,9 @@
         PackageTypeLookup: {
             [key: string]: IEnumDetailOf<PackageType>
         }
+
+        AttachmentTypeLookup: {
+            [key: string]: IEnumDetailOf<AttachmentType>
+        }
     }
 }
