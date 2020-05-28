@@ -3,7 +3,7 @@
         angular.module("admin.documentManagement")
             .filter("recipientAuthFilter", () => {
                 return (values: {
-                    [key: string]: admin.documentManagement.recipients.IEnumDetail // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+                    [key: string]: admin.documentManagement.recipients.IEnumDetail<recipients.AuthenticationType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }, recipient: ISigner) => {
 
                     if (recipient?.signerSourceType == "P") {
@@ -19,7 +19,7 @@
             })
             .filter("recipientRoleFilter", () => {
                 return (values: {
-                    [key: string]: admin.documentManagement.recipients.ISignerRoleEnumDetail // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+                    [key: string]: admin.documentManagement.recipients.IEnumDetail<recipients.SignerRole> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }, recipient: ISigner) => {
 
                     if (recipient?.isDistributionGroupSigner) {

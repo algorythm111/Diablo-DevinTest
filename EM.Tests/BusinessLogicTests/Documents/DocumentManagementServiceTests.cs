@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
@@ -440,8 +441,42 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Status = package.EffectiveDate > now ? "PendingRelease" : "Released",
                     TemplateDocumentCounts = 1,
                     TotalCompleted = 0,
-                    TotalReleased = 0
+                    TotalReleased = 0,
+                    TotalErrors = 0
                 };
+
+                package.Name += " envelope";
+                created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                created.Errors.Should().BeEmpty();
+                this.DocumentManagementRepository.SaveTransaction(() =>
+                {
+                    return new List<decimal>()
+                    {
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                    };
+                }).Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "Distribution",
+                    Status = package.EffectiveDate > now ? "PendingRelease" : "Released",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 2,
+                    TotalReleased = 6,
+                    TotalErrors = 1
+                };
+
                 effectiveDate = effectiveDate.AddDays(1);
             }
         }
@@ -451,7 +486,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             foreach (List<IRecipient> recipients in this.GetParticipantCombinations()
                 .Where(r => r.OfType<DynamicRecipient>().Any(d => d.DynamicType == RecipientDynamicType.LinkedPlans)))
             {
-                ExerciseAcceptancePackage package = this.CreateExerciseAcceptancePackage(1, recipients);
+                ExerciseAcceptancePackage package = this.CreateExerciseAcceptancePackage(2, recipients);
                 ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
                 created.Errors.Should().BeEmpty();
 
@@ -466,6 +501,41 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TemplateDocumentCounts = 1,
                     TotalCompleted = 0,
                     TotalReleased = 0
+                };
+
+                package.Name += " envelope";
+                created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                created.Errors.Should().BeEmpty();
+                this.DocumentManagementRepository.SaveTransaction(() =>
+                {
+                    return new List<decimal>()
+                    {
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                    };
+                }).Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "ExerciseAcceptance",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 1,
+                    TotalReleased = 8,
+                    TotalErrors = 3
                 };
             }
         }
@@ -491,6 +561,64 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TotalCompleted = 0,
                     TotalReleased = 0
                 };
+
+                package.Name += " envelope";
+                created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                created.Errors.Should().BeEmpty();
+                this.DocumentManagementRepository.SaveTransaction(() =>
+                {
+                    return new List<decimal>()
+                    {
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                    };
+                }).Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "GrantAcceptance",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 3,
+                    TotalCompleted = 1,
+                    TotalReleased = 22,
+                    TotalErrors = 4
+                };
             }
         }
 
@@ -498,21 +626,56 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             foreach (List<IRecipient> recipients in this.GetParticipantCombinations())
             {
-                SignaturePackage signaturePackage = this.CreateSignaturePackage(2, recipients);
-                ISaveResult created = this.DocumentManagementService.CreatePackage(signaturePackage, 0, 153323);
+                SignaturePackage package = this.CreateSignaturePackage(12, recipients);
+                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
                 created.Errors.Should().BeEmpty();
 
                 yield return new PackageDTO()
                 {
-                    Description = signaturePackage.Description,
+                    Description = package.Description,
                     Id = created.CreatedIds[0],
                     LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
-                    Name = signaturePackage.Name,
+                    Name = package.Name,
                     PackageType = "Signature",
                     Status = "PendingRelease",
                     TemplateDocumentCounts = 2,
                     TotalCompleted = 0,
                     TotalReleased = 0
+                };
+
+                package.Name += " envelope";
+                created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                created.Errors.Should().BeEmpty();
+                this.DocumentManagementRepository.SaveTransaction(() =>
+                {
+                    return new List<decimal>()
+                    {
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                    };
+                }).Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "Signature",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 2,
+                    TotalCompleted = 1,
+                    TotalReleased = 8,
+                    TotalErrors = 3
                 };
             }
         }

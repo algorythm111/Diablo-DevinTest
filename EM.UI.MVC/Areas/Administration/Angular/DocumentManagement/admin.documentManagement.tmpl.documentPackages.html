@@ -1,3 +1,11 @@
-﻿<div  ui-view="packageLibMain">
-    Document Packages
+﻿<div ui-view="packageLibMain">
+    <list-page name="Document Packages"
+               datapager="ctrl.actions.dataPager"
+               actionlist="ctrl.vm.actionList"
+               columndefs="ctrl.vm.columndefs"
+               detailrelativeurl="ctrl.vm.detailrelativeurl"
+               serverfilterpromise="ctrl.vm.filterOptions"
+               spinnerstatus="ctrl.vm.spinnerStatus"
+               enableserverfiltering="'true'">
+    </list-page>
 </div>

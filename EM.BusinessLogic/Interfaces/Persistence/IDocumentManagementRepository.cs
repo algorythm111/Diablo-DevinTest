@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
@@ -40,5 +41,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         bool PackageExists(decimal id, decimal companyId);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
+
+        /// <summary>
+        /// Dummy method, do not use for real functionality.
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <param name="completed"></param>
+        /// <returns></returns>
+        decimal AddNewEnvelope(int packageId, EnvelopeStatus completed);
     }
 }

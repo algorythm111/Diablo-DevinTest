@@ -586,7 +586,7 @@ namespace EM.Entities.Repositories
                         .Any() ? p.Package.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault().DocumentRecipientDynamicType :
                             (DocumentRecipientDynamicType?)null,
                     TotalCompleted = p.Package.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Completed),
-                    TotalReleased = p.Package.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus != DocumentEnvelopeStatus.Processing),
+                    TotalReleased = p.Package.DOCUMENT_ENVELOPES.Count(e => !preReleaseStatus.Contains(e.DocumentEnvelopeStatus)),
                     TotalErrors = p.Package.DOCUMENT_ENVELOPES.Count(e => e.DocumentEnvelopeStatus == DocumentEnvelopeStatus.Error),
                     PackageType = p.PackageType
                 });
@@ -695,6 +695,19 @@ namespace EM.Entities.Repositories
                 TemplateDocumentCounts = templateDocs,
                 TotalErrors = totalErrors
             };
+        }
+
+        public decimal AddNewEnvelope(int packageId, EnvelopeStatus completed)
+        {
+            return this.context.DOCUMENT_ENVELOPES.Add(new DOCUMENT_ENVELOPE()
+            {
+                CREATED = DateTime.Now,
+                DOCUMENTENVELOPEID = this.context.Database.SqlQuery<decimal>("select seq_document_envelope.nextval from dual").First(),
+                DOCUMENTPACKAGEID = packageId,
+                DocumentEnvelopeStatus = completed.Convert<DocumentEnvelopeStatus>(),
+                EXTERNALID = $"ext id {Guid.NewGuid()}",
+                STATUSLASTMODDATETIME = DateTime.Now
+            }).DOCUMENTENVELOPEID;
         }
         #endregion
     }

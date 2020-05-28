@@ -8,9 +8,12 @@ namespace EM.BusinessLogic.Documents.Envelopes
 {
     public enum EnvelopeStatus
     {
-        Draft,
-        Pending,
+        Processing ,
+        Released,
+        WaitingForOthers,
         Completed,
-        Error
+        Declined,
+        Error,
+        Voided
     }
 }

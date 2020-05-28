@@ -46,7 +46,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("")]
+        [Route("packages")]
         [ResponseType(typeof(MetaData<List<PackageDTO>>))]
         public HttpResponseMessage GetPackages(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
