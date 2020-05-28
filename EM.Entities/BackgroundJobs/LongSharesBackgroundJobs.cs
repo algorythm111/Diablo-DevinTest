@@ -46,6 +46,8 @@ namespace EM.Entities.BackgroundJobs
         /// </summary>
         public void CancelPendingBlackoutOrders()
         {
+            Log.Warn($"Triggered {nameof(CancelPendingBlackoutOrders)} background job.");
+
             // get pending ls sale orders in blackout
             string lsBlackoutElection = this.blackoutElectionTranslator.TranslateTransactionType(BlackoutTransactionType.LongShares).ToUpper();
             var pendingLsOrdersInBlackout = this.dbContext.EMS_BLACKOUT_PERIODS
@@ -74,6 +76,8 @@ namespace EM.Entities.BackgroundJobs
         /// <param name="companyId"></param>
         public void CancelPendingBlackoutOrdersForSecurity(int securityId)
         {
+            Log.Warn($"Triggered {nameof(CancelPendingBlackoutOrdersForSecurity)} background job.");
+
             var pendingLsOrdersInBlackout = GetPendingBlackoutLsSaleOrdersQry()
                 .Where(o => o.SecurityId == securityId)
                 .ToArray();
