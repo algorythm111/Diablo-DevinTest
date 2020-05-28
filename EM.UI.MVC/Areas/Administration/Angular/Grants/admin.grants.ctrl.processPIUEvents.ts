@@ -1,4 +1,5 @@
-﻿namespace admin.grants {
+﻿
+namespace admin.grants {
     (function() {
         angular.module("admin.grants")
             .controller('adminGrantsProcessPiuEventsController', ["grantService", "$scope", "uiAlertsService", "validationService", "$localStorage", "$uibModal",
@@ -37,7 +38,7 @@
             data: any[];
             columnDefs: any;
         }
-        
+
         class GrantsProcessPiuEventsController implements ng.IController {
             columnDefsRS: any;
             columnDefsPerf: any;
@@ -77,6 +78,7 @@
                 this.useValidLabel = true;
                 this.isPerfModelSelectDisabled = true;
                 this.isPerformanceFactorDisabled = true;
+                this.isUnsuspendedCheckboxDisabled = true;
 
                 this.processEventsFilters = {
                     grantNumber: null,
@@ -132,7 +134,6 @@
                 let columns = [];
 
                 if (this.grantService.selectedEventType === 0) { // PIU distribution
-                    this.isUnsuspendedCheckboxDisabled = false;
                     columns = [
                         { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }, // participant name
                         { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
@@ -244,6 +245,8 @@
                     columnDefs: null
                 }
 
+                this.isUnsuspendedCheckboxDisabled = true;
+
                 if (this.grantService.selectedEventType === 1) {
                     this.processEventsFilters.performanceModel = 2;
                     this.isPerfModelSelectDisabled = true;
@@ -255,6 +258,9 @@
                     this.isPerfModelSelectDisabled = false;
                     this.isPerformanceFactorDisabled = false;
                     this.processEventsFilters.performanceFactor = null;
+                    if (this.grantService.selectedEventType === 0) {
+                        this.isUnsuspendedCheckboxDisabled = false;
+                    }
                 }
 
                 this.useValidLabel = true;
@@ -379,7 +385,7 @@
                             this.isFilterDisabled = this.showRecords;
 
                             if (this.grantService.processAward.isWithoutMarketPrice) {
-                                if (['nv', 'dv', 'crsuPayout'].indexOf(this.grantService.selectedEventType) >= 0) {
+                                if ([0].indexOf(this.grantService.selectedEventType) >= 0) {
                                     const col = _.findWhere<any, any>(this.gridOptions.columnDefs, { 'field': 'vestDate' });
                                     if (col && col.filters) {
                                         if (col.filters.length === 2 && this.grantService.processAward.isWithoutMarketPrice) {
