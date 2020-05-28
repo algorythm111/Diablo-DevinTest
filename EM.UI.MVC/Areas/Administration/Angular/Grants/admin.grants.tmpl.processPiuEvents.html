@@ -126,22 +126,13 @@
                 </div>
             </div>
 
-            <div class="row" ng-if="ctrl.noRecordsFound">
-                <hr class="grant-divider" />
-
-                <div class="col-sm-12">
-                    <div class="buffer15">No records found.</div>
-                </div>
-            </div>
-
             <div ng-if="ctrl.isViewClicked">
                 <hr class="grant-divider" />
-                <div class="row">
+                <div class="row" ng-if="!ctrl.noRecordsFound">
                     <div class="col-sm-12">
-                        <div class="card-heading no-border">Override Items</div>
+                        <div class="card-heading no-border">Override Items - {{ctrl.noRecordsFound}}</div>
                     </div>
-
-                    <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType !== 1 && !ctrl.noRecordsFound">
+                    <div class="col-sm-12">
                         <!-- Override Event Date -->
                         <div class="col-sm-3">
                             <div class="form form-group">
@@ -149,18 +140,16 @@
                                 <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processPerformanceAward.overrideEventDate"></date-picker-input>
                             </div>
                         </div>
-
                         <!-- Override Tax Comp FMV -->
-                        <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType !== 1 && !ctrl.noRecordsFound">
+                        <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
                                 <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
                                        ng-model="ctrl.grantService.processPerformanceAward.overrideTaxCompensationFmv" />
                             </div>
                         </div>
-
                         <!-- Override WHTC FMV -->
-                        <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType !== 1 && !ctrl.noRecordsFound">
+                        <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
                                 <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
@@ -169,9 +158,8 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="row">
-                    <div class="col-sm-12" ng-if="(ctrl.grantService.selectedEventType === 2 || ctrl.grantService.selectedEventType === 3) && !ctrl.noRecordsFound">
+                <div class="row" ng-if="!ctrl.noRecordsFound">
+                    <div class="col-sm-12" ng-if="(ctrl.grantService.selectedEventType === 2 || ctrl.grantService.selectedEventType === 3)">
                         <!-- Override Accounting Effective Date -->
                         <div class="col-sm-3">
                             <div class="form form-group">
@@ -182,8 +170,7 @@
                                         ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.overrideAcctEffectiveDateTypes"></select>
                             </div>
                         </div>
-
-                        <div class="col-sm-2 bottom-buffer" ng-if="ctrl.processAward.overrideAcctEffectiveDateType === 2">
+                        <div class="col-sm-2 bottom-buffer" ng-if="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2">
                             <div class="form form-group">
                                 <label class="control-label" for="overrideAcctEffectiveDate">OVERRIDE DATE</label>
                                 <date-picker-input input-id="overrideAcctEffectiveDate" input-name="overrideAcctEffectiveDate" date-model="ctrl.processAward.overrideAcctEffectiveDate"></date-picker-input>
@@ -191,13 +178,17 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="row" ng-if="ctrl.grantService.processPerformanceAward.awardsOutsideRangeFlag">
                     <div class="col-sm-12 buffer15 hyperlink-text">
                         <span class="buffer15 color-red" ng-click="ctrl.viewAwardsOutsideRange()">Click here to see records outside the minimum and maximum performance factor range.</span>
                     </div>
                 </div>
-
+                <div class="row" ng-if="ctrl.noRecordsFound">
+                    <hr class="grant-divider" />
+                    <div class="col-sm-12">
+                        <div class="buffer15">No records found to process the event.</div>
+                    </div>
+                </div>
                 <div class="row" ng-if="ctrl.grantService.selectedEventType && !ctrl.noRecordsFound">
                     <div class="col-sm-12" ng-if="ctrl.marketPriceDates.length > 0">
                         <div class="card-heading no-border grant-header-market-price-zero-message">{{ctrl.grantService.processAward.marketpriceZeroMessage}}</div>
@@ -210,6 +201,19 @@
                             </div>
                         </div>
                     </div>
+                    
+                    <div class="col-sm-12" ng-if="ctrl.bankingNotFullyProcessedErrorList.length > 0">
+                        <div class="card-heading no-border grant-header-market-price-zero-message">{{ctrl.bankingNotFullyProcessedError}}</div>
+                        <div class="row">
+                            <div ng-repeat="awardNumber in ctrl.bankingNotFullyProcessedErrorList | orderBy:awardNumber">
+                                <div class="clearfix" ng-if="$index % 12 == 0"></div>
+                                <div class="col-sm-1 grant-body-market-price-zero-message">
+                                    {{awardNumber}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="col-sm-12">
                         <br ng-if="ctrl.marketPriceDates.length > 0" />
                         <hr class="grant-divider" ng-if="ctrl.marketPriceDates.length > 0" />
