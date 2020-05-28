@@ -461,13 +461,14 @@
                     });
                 }
 
-            }
+            } // it could be -1, if entity not found
 
-            constructErrorMessages = (records: any) : any[] => {
-                var modifiedRecords = angular.copy(records);
-                var marketPriceDates = [];
+            // remove duplicates
+            constructErrorMessages(records: any): any[] {
+                const modifiedRecords = angular.copy(records);
+                const marketPriceDates = [];
 
-                modifiedRecords.forEach(function (record) {
+                modifiedRecords.forEach(record => {
 
                     if (angular.isDefined(record.marketPriceAtVest) && record.marketPriceAtVest <= 0) { // it could be -1, if entity not found
                         marketPriceDates.push(record.marketPriceDate);
@@ -481,7 +482,7 @@
                 });
 
                 // remove duplicates
-                marketPriceDates.forEach(function (dateStr) {
+                marketPriceDates.forEach(dateStr => {
                     if (this.noMarketPriceErrorList.indexOf(dateStr) === -1) {
                         this.noMarketPriceErrorList.push(dateStr);
                     }
