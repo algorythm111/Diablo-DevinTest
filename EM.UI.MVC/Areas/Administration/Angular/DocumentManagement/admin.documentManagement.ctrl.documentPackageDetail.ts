@@ -464,8 +464,8 @@
 
             //TODO(DocMgmt): Hardcoded until implemented
             private addDocLinks() {
-                    this.vm.package.docLinks = [{ equityHolderId: 13434, participantName: "Bilbo Baggins" }, { equityHolderId: 200043, participantName: "Saruman the White" }, { equityHolderId: 641578, participantName: "Gandalf the Gray" }];
-                    if (this.vm.package.signers.filter(e => e.isPlaceHolderSigner === true).length === 0) {
+                this.vm.package.docLinks = [{ equityHolderId: 13434, participantName: "Bilbo Baggins" }, { equityHolderId: 200043, participantName: "Saruman the White" }, { equityHolderId: 641578, participantName: "Gandalf the Gray" }];
+                if (this.vm.hasSigners && this.vm.package.signers.filter(e => e.isPlaceHolderSigner === true).length === 0) {
                         this.vm.newSigner = this.returnPlaceHolderSigner();
                         this.vm.newSigner.name = "PARTICIPANT SIGNER";
                         this.vm.newSigner.signingOrder = 1;
@@ -497,7 +497,8 @@
 
                     this.vm.package.packageTypeEnum = admin.documentManagement.recipients.PackageType.DocumentSignaturePackage;
                     this.vm.package.effectiveDate = null;
-                    this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers;
+                    //change default assignment
+                    this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Participants;
                 }
                 else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.recipients.PackageType.DocumentDistributionPackage) {
                     if (this.vm.package.signers.length > 0) {

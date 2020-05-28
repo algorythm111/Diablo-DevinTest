@@ -41,7 +41,7 @@
                     [key: string]: admin.documentManagement.recipients.IEnumDetailOf<admin.documentManagement.recipients.AttachmentType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }, hasSigners: boolean) => {
                     if (hasSigners) {
-                        return _.values(values).filter(v => v.enum === admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers);
+                        return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers);
                     }
                     return _.values(values);
                 };
