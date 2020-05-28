@@ -1156,7 +1156,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("longshares/sharesdeposit")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage CreateSharesDepositRequest([FromBody] List<int> lotIds)
+        public HttpResponseMessage CreateSharesDepositRequest([FromBody] List<decimal> lotIds)
         {
             var result = _longsharesRepository.CreateSharesDepositRequest(SessionVars.CompanyID, lotIds);
             if (!result.Successful)
