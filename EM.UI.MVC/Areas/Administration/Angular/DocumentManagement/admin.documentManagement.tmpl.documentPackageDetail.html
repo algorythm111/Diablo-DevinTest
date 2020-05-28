@@ -10,7 +10,7 @@
             </div>
         </div>
         <br />
-        <div class="card-body">
+        <div class="card-body card-body-element-pad">
             <div class="row">
                 <div class="col-sm-4">
                     <div class="form form-group">
@@ -30,7 +30,7 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-4">
+                <div ng-class="{'col-sm-8': ctrl.vm.hasSigners,'col-sm-4': !ctrl.vm.hasSigners}">
                     <div class="form form-group">
                         <label class="control-label" for="packageDescription">DESCRIPTION</label>
                         <input type="text" class="form-control input-sm" name="packageDescription" id="packageDescription" ng-model="ctrl.vm.package.packageDescription" />
@@ -68,13 +68,17 @@
                         </span>
                     </uib-accordion-heading>
                     <div class="card-body">
-                        <div class="pull-right">
-                            <label for="documentUploadbtn" class="btn btn-primary btn-sm">
-                                ADD DOCUMENT(S)
-                            </label>
-                            <input id="documentUploadbtn" name="documentUploadbtn" type="file" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+                        <div class="row">
+                            <div class="col-sm-8"> </div>
+                            <div class="col-sm-4">
+                                <div class="pull-right card-body-element-pad">
+                                    <label for="documentUploadbtn" class="btn btn-primary btn-sm">
+                                        ADD DOCUMENT(S)
+                                    </label>
+                                    <input id="documentUploadbtn" name="documentUploadbtn" type="file" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+                                </div>                            
+                            </div>
                         </div>
-                        <br/>
                         <div class="alert alert-warning alert-dismissible documentManagement-alert" ng-if="ctrl.vm.showAcceptedTypesMessage">
                             <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
                             {{ctrl.vm.acceptedTypesMessage}}
@@ -83,8 +87,6 @@
                             <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
                             {{ctrl.vm.mergeTypesMessage}}
                         </div>
-                        <br />
-                        <br />
                         <ul ui-sortable="ctrl.vm.documentsSortableOptions" ng-model="ctrl.vm.package.documents" class="list-group list-group-flush">
                             <li ng-repeat="document in ctrl.vm.package.documents track by $index" class="list-group-item">
                                 <div class="row">
@@ -103,7 +105,7 @@
                                             </div>
                                         </div>
                                         <div class="row">
-                                            <div class="col-xs-8 col-sm-8">
+                                            <div class="col-xs-6 col-sm-6">
                                                 <div class="form form-group">
                                                     <input type="text" class="form-control input-sm" placeholder="Enter file name" name="documentDisplayName-{{::$index}}" id="documentDisplayName-{{::$index}}" ng-model="document.displayName" required />
                                                 </div>
@@ -136,7 +138,7 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-sm-8">
-                                <span class="form form-group">
+                                <span class="form form-group card-body-element-pad">
                                     Does this package have signers
                                     <span class="radio radio-primary documentManagement-display-inline-block">
                                         <input type="radio" id="hasSignersTrue" name="hasSignersTrue" ng-model="ctrl.vm.hasSigners" ng-value="true" ng-change='ctrl.actions.onHasSignersChanged()'>
@@ -148,28 +150,32 @@
                                     </span>
                                 </span>
                             </div>
-                            <div class="col-sm-4">
+                            <div class="col-sm-2">
                                 <div class="pull-right">
-                                    <span class="form form-group">
-                                        <input type="checkbox" ng-model="ctrl.vm.package.setSigningOrder" ng-change="ctrl.actions.evaluateSigningOrder(ctrl.vm.package.setSigningOrder)" name="setSigningOrder" id="setSigningOrder" ng-disabled="!ctrl.vm.hasSigners" />
-                                        <label for="setSigningOrder">Set Signing Order</label>
+                                    <span class="form form-group vertical-align-checkbox">
+                                        <span class="checkbox checkbox-primary">
+                                            <input type="checkbox" ng-model="ctrl.vm.package.setSigningOrder" ng-change="ctrl.actions.evaluateSigningOrder(ctrl.vm.package.setSigningOrder)" name="setSigningOrder" id="setSigningOrder" ng-disabled="!ctrl.vm.hasSigners" />
+                                            <label for="setSigningOrder">Set Signing Order</label>
+                                        </span>
                                     </span>
-                                    <span class="pull-right">
-                                        <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners">Add signer</button>
-                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="pull-right card-body-element-pad">
+                                        <button class="btn btn-primary btn-sm" name="AddSigner" id="AddSigner" ng-click="ctrl.actions.addSignerModal();" ng-disabled="!ctrl.vm.hasSigners">ADD SIGNER</button>
                                 </div>
                             </div>
                         </div>
                         <ul ui-sortable="ctrl.vm.signersSortableOptions" ng-model="ctrl.vm.package.signers" class="list-group list-group-flush" ng-if="ctrl.vm.hasSigners">
                             <li ng-repeat="signer in ctrl.vm.package.signers track by $index" ng-class="{'list-group-item place-holder': signer.isDistributionGroupSigner == true || signer.isPlaceHolderSigner ==true, 'list-group-item': signer.isDistributionGroupSigner == false && signer.isPlaceHolderSigner ==false}">
                                 <div class="row">
-                                    <div ng-class="{'col-xs-2': ctrl.vm.package.setSigningOrder == true,'col-xs-1': ctrl.vm.package.setSigningOrder == false}">
+                                    <div class="col-sm-1">
                                         <div class="form form-group" ng-if="ctrl.vm.package.setSigningOrder">
                                             <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.signingOrder" min="0" max="99" ng-blur="ctrl.actions.orderSigners()" required />
                                         </div>
                                         <div class="documentManagement-myHandle" ng-style="{ 'padding-top': ctrl.vm.package.setSigningOrder == true? '10px' : '40px'}" ng-if="ctrl.vm.package.signers.length > 1"><span class="icon icon-sm icon-grip-vertical"></span></div>
                                     </div>
-                                    <div ng-class="{'col-xs-10': ctrl.vm.package.setSigningOrder ==true,'col-xs-11': ctrl.vm.package.setSigningOrder ==false  }">
+                                    <div class="col-sm-11">
                                         <div class="row">
                                             <div class="col-sm-8">
                                                 <div class="form form-group">
@@ -199,7 +205,7 @@
                                             </div>
                                         </div>
                                         <div class="row">
-                                            <div class="col-xs-4 col-sm-4">
+                                            <div class="col-xs-3 col-sm-3">
                                                 <div class="form form-group">
                                                     <select name="signerTypes" id="signerTypes" class="input-sm form-control"
                                                             ng-model="signer.signerType"
@@ -208,7 +214,7 @@
                                                             required></select>
                                                 </div>
                                             </div>
-                                            <div class="col-xs-6 col-sm-6">
+                                            <div class="col-xs-4 col-sm-4">
                                                 <div class="form form-group" ng-if="!signer.isDistributionGroupSigner">
                                                     <select name="authTypes" id="authTypes" class="input-sm form-control"
                                                             ng-model="signer.authType"
@@ -245,7 +251,7 @@
                     <div class="card-body">
                         <div class="row">
                             <div class="col-sm-8">
-                                <span class="form form-group">
+                                <span class="form form-group card-body-element-pad">
                                     Does the documents need to be attached? (grants, plan, etc.)
                                     <span class="radio radio-primary documentManagement-display-inline-block">
                                         <input type="radio" id="hasDocumentAttachmentsTrue" name="hasDocumentAttachmentsTrue" ng-model="ctrl.vm.hasDocumentAttachments" ng-value="true" ng-change='ctrl.actions.onHasAttachmentsChanged()'>
@@ -260,12 +266,12 @@
                         </div>
 
                         <div ng-if="ctrl.vm.hasDocumentAttachments">
-                            <hr />
+                            <hr class="documentManagement-divider" />
                             <div ng-if="ctrl.vm.addLinkDesriptionMessage" class="row">
-                                <div class="col-sm-1"><span class="icon icon-med icon-circle-loop pull-right"></span></div>
-                                <div class="col-sm-7"><br />{{ctrl.vm.addLinkDesriptionMessage}}</div>
+                                <div class="col-sm-1"><span class="card-body-element-pad"><span class="icon icon-med icon-circle-loop pull-right"></span></span></div>
+                                <div class="col-sm-7"><br /><span class="card-body-element-pad">{{ctrl.vm.addLinkDesriptionMessage}}</span></div>
                                 <div class="col-sm-3">
-                                    <span class="pull-right">
+                                    <span class="pull-right card-body-element-pad">
                                         <!--TODO(DocMgmt): Remove hardcoding when doing modal-->
                                         <span class="form form-group" ng-if="ctrl.vm.package.packageTypeEnum == 'DocumentSignaturePackage' || ctrl.vm.package.packageTypeEnum == 'DocumentDistributionPackage' ">
                                             <select name="dockLinkTypes" id="dockLinkTypes" class="input-sm form-control"
@@ -276,13 +282,13 @@
                                     </span>
                                 </div>
                                 <div class="col-sm-1">
-                                    <span class="pull-right">
-                                        <button class="btn btn-primary" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addDocLinks();">Add</button>
+                                    <span class="pull-right card-body-element-pad">
+                                        <button class="btn btn-primary btn-sm" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addDocLinks();">ADD</button>
                                     </span>
                                 </div>
                             </div>
                             <div ng-if="ctrl.vm.addLinkDesriptionMessage">
-                                <hr />
+                                <hr class="documentManagement-divider" />
                             </div>
                             <ul class="list-group list-group-flush">
                                 <li ng-repeat="docLink in ctrl.vm.package.docLinks track by $index" class="list-group-item">
