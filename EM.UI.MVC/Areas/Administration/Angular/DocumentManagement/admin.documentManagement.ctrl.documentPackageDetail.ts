@@ -175,40 +175,6 @@
                 this.vm.signatureWorkflowSection.open = true;
                 this.vm.documentLinkingSection.open = true;
 
-                this.vm.documentsSortableOptions = {
-                    handle: '.documentManagement-myHandle'
-                };
-
-                this.vm.signersSortableOptions = {
-                    handle: '.documentManagement-myHandle',
-                    stop: (e, ui) => {
-                        let dropindex = ui.item.sortable.dropindex;
-                        if (!this.vm.package.setSigningOrder) {
-                            this.vm.package.setSigningOrder = true;
-                            this.actions.autoAssignSigningOrder();
-                        } else {
-                            // if dropped in last index
-                            if (this.vm.package.recipients.length === dropindex + 1) {
-                                this.vm.package.recipients[dropindex].ordinal = (this.vm.package.recipients[dropindex - 1].ordinal) + 1;
-                            }
-                            else {
-                                //if item is between 2 items of same signing order, then give it same order
-                                if (dropindex != 0 && this.vm.package.recipients[dropindex + 1].ordinal === this.vm.package.recipients[dropindex - 1].ordinal) {
-                                    this.vm.package.recipients[dropindex].ordinal = (this.vm.package.recipients[dropindex + 1].ordinal);
-                                }
-                                else {
-                                    this.vm.package.recipients[dropindex].ordinal = (this.vm.package.recipients[dropindex + 1].ordinal) - 1;
-                                }
-                                //first index
-                                if (this.vm.package.recipients[dropindex].ordinal === 0) {
-                                    this.vm.package.recipients[dropindex].ordinal = 1;
-                                }
-                            }
-                        }
-
-                    }
-                };
-
                 this.$scope.$on('docsUploaded', (event, files) => {
                     this.uiAlertsService.clearAlerts();
                     for (var i = 0; i < files.length; i++) {
