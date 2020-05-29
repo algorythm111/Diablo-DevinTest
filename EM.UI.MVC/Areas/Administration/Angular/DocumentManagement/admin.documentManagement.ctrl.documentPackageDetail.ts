@@ -35,7 +35,8 @@
                 newSigner: ISigner,
                 newPackageForm: ng.IFormController,
                 actionList: settings.company.contacts.ICallbackAction[],
-                attachmentType: admin.documentManagement.recipients.AttachmentType
+                attachmentType: admin.documentManagement.recipients.AttachmentType,
+                title: string
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -166,7 +167,8 @@
                             disabled: false
                         }
                     ],
-                    attachmentType: admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers
+                    attachmentType: admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers,
+                    title: "New Document Package"
                 }
 
                 this.vm.documentsSection.open = true;
