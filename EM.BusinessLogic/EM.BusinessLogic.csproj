@@ -217,6 +217,7 @@
     <Compile Include="Brokers\BrokerRelation.cs" />
     <Compile Include="Brokers\CompanyBrokerTierSchedule.cs" />
     <Compile Include="Brokers\Enums\TierScheduleType.cs" />
+    <Compile Include="Brokers\EquityHolderAccountAndAdvisorId.cs" />
     <Compile Include="Brokers\Schedule.cs" />
     <Compile Include="Brokers\CompanyBrokerSettings.cs" />
     <Compile Include="CapControls\CapTableInfo.cs" />
@@ -493,6 +494,7 @@
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
     <Compile Include="LongShares\CancelLsSaleOrderDto.cs" />
     <Compile Include="LongShares\CompanyLotToUpdate.cs" />
+    <Compile Include="LongShares\GetLongSharesForEquityHolderResult.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingMethod.cs" />
     <Compile Include="Plans\Enums\PiuDistributionAccountingType.cs" />
     <Compile Include="Plans\Enums\PiuDistributionMethod.cs" />

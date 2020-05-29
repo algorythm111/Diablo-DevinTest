@@ -153,11 +153,12 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
                     // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
-                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 14 * * *");     // every day at 230pm
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *");                      // every 10 minutes per Brad 01/22/2020
+                    
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 1 * * *");             // every day at 1am
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                 }
                 else
                 {

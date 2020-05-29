@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Data;
 using System.Data.Entity;
+using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
 {
@@ -206,6 +207,31 @@ namespace EM.Entities.Repositories
                 }
             }
             return relation;
+        }
+
+        public EquityHolderAccountAndAdvisorId GetAccountNumberAndAdvisorId(int brokerId, decimal equityHolderId)
+        {
+            // Get AccountNumber and advisorid from ems_participant_advisor 
+            // using brokerid and equityholderid
+            var pa1 = new OracleParameter("EQUITYHOLDERID", equityHolderId);
+            var pa2 = new OracleParameter("BROKERID", brokerId);
+            var parameters = new object[] { pa1, pa2 };
+            EquityHolderAccountAndAdvisorId account =
+                context.Database.SqlQuery<EquityHolderAccountAndAdvisorId>(
+                    @"select f_decrypt(pa.accountnumber) AccountNumber, AdvisorId  
+                        from ems_participant_advisor pa  
+                       where pa.equityholderid = :EQUITYHOLDERID 
+                         and pa.brokerid = :BROKERID",
+                    parameters).FirstOrDefault();
+
+            return account ?? new EquityHolderAccountAndAdvisorId();
+        }
+
+        public int GetBrokerId(int companyId)
+        {
+            var brokerRelation = this.GetBrokerRelation(companyId);
+            var brokerId = brokerRelation.DefaultBrokerId.GetValueOrDefault(brokerRelation.FixBrokerId.GetValueOrDefault());
+            return brokerId;
         }
 
         private List<Broker> QueryBrokers(int? brokerId = null)

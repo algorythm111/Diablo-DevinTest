@@ -15,6 +15,8 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Enums;
 using EM.Entities.BackgroundJobs.Models;
+using EM.Entities;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.Tests.BackgroundJobsTests
 {
@@ -78,13 +80,7 @@ namespace EM.Tests.BackgroundJobsTests
             var lotUpdFacSub = Substitute.For<ILongSharesLotUpdateManagerFactory>();
             lotUpdFacSub.CreateLotUpdateManager().Returns(lotUpdMgrSub);
 
-            var uut = Substitute.ForPartsOf<LongSharesBackgroundJobs>(
-                null,
-                lsSub,
-                lotUpdFacSub,
-                new BlackoutPeriodElectionTranslator(),
-                new LongSharesEnumTranslator());
-
+            var uut = this.GetLongSharesBackgroundJobs(longSharesRepo: lsSub, lotUpdateManagerFactory: lotUpdFacSub);
             var actual = uut.CancelLotSaleOrders(pendingOrders);
 
             Assert.True(actual);
@@ -135,12 +131,7 @@ namespace EM.Tests.BackgroundJobsTests
             var lotUpdFacSub = Substitute.For<ILongSharesLotUpdateManagerFactory>();
             lotUpdFacSub.CreateLotUpdateManager().Returns(lotUpdMgrSub);
 
-            var uut = Substitute.ForPartsOf<LongSharesBackgroundJobs>(
-                null,
-                lsSub,
-                lotUpdFacSub,
-                new BlackoutPeriodElectionTranslator(),
-                new LongSharesEnumTranslator());
+            var uut = this.GetLongSharesBackgroundJobs(longSharesRepo: lsSub, lotUpdateManagerFactory: lotUpdFacSub);
             uut.WhenForAnyArgs(x => x.CancelCreatedTransactions(Arg.Any<decimal[]>())).DoNotCallBase();
             
             var actual = uut.CancelLotSaleOrders(pendingOrders);
@@ -204,13 +195,7 @@ namespace EM.Tests.BackgroundJobsTests
             var lotUpdFacSub = Substitute.For<ILongSharesLotUpdateManagerFactory>();
             lotUpdFacSub.CreateLotUpdateManager().Returns(lotUpdMgrSub);
 
-            var uut = Substitute.ForPartsOf<LongSharesBackgroundJobs>(
-                null,
-                lsSub,
-                lotUpdFacSub,
-                new BlackoutPeriodElectionTranslator(),
-                new LongSharesEnumTranslator());
-
+            var uut = this.GetLongSharesBackgroundJobs(longSharesRepo: lsSub, lotUpdateManagerFactory: lotUpdFacSub);
             var actual = uut.CancelLotSaleOrders(pendingOrders);
 
             Assert.False(actual);
@@ -229,6 +214,30 @@ namespace EM.Tests.BackgroundJobsTests
             Assert.Equal(orderId, firstCancelCall.OrderId);
             Assert.Equal(ExerciseCancellationReason.BlackoutPeriod, firstCancelCall.CancelReason);
             Assert.Equal((RoleEnum)(-118), firstCancelCall.Role);
+        }
+
+        private LongSharesBackgroundJobs GetLongSharesBackgroundJobs(
+            IOracleContext dbContext = null,
+            ILongSharesRepository longSharesRepo = null,
+            ILongSharesLotUpdateManagerFactory lotUpdateManagerFactory = null,
+            IPartnerIntegrationRepository partnerRepo = null,
+            IPartnerAPIClientFactory partnerApiFactory = null,
+            ILongSharesLotRepository lsLotRepo = null,
+            IBrokerRepository brokerRepo = null,
+            ICompanyRepository companyRepo = null)
+        {
+            return Substitute.ForPartsOf<LongSharesBackgroundJobs>(
+                dbContext,
+                longSharesRepo,
+                lotUpdateManagerFactory,
+                partnerRepo,
+                partnerApiFactory,
+                lsLotRepo,
+                brokerRepo,
+                companyRepo,
+                new BlackoutPeriodElectionTranslator(),
+                new LongSharesEnumTranslator(),
+                new FeatureCodeEnumTranslator());
         }
     }
 }

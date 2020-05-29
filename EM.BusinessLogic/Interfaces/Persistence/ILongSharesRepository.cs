@@ -15,10 +15,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LongShare> GetEquityHolderLongshares(int equityHolderId);
         RSSalesConfirmationResponse RSSalesConfirmation(int userId, RSSalesConfirmationRequests bo);
         void QueueLotsForProcessing();
-        void ProcessQueuedLotTransactions();
         List<LongSharesLot> GetLongShares(int companyId, int roleId);
         LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId);
-        List<LongSharesLot> GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId);
+        GetLongSharesForEquityHolderResult GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId);
         LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId);
         bool CompleteSoldLongShareSales(decimal companyId, List<decimal> lotIds);
         ISaveResult CreateSharesDepositRequest(int companyId, List<decimal> lotIds);
@@ -41,8 +40,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool HasActiveLots(int companyId, int equityholderId, int sourceId);
         IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleID, int proxyEquityHolderID);
         void ProcessImportedLots();
-        string GetTickerSymbol(int companyId);
         (double lastPrice, string ticker) GetCurrentMarketPriceTdaQuote(int companyId, int equityHolderId, int? brokerId = null);
         ISaveResult CreateLotFromPptExercise(CreateLongShareLotDto dto, int companyId, int equityHolderId);
+        void CreateLongSharesEventError(int lotId, int eventId, int errorCode);
     }
 }

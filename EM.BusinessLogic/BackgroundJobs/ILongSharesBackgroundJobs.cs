@@ -10,5 +10,6 @@ namespace EM.BusinessLogic.BackgroundJobs
     {
         void CancelPendingBlackoutOrders();
         void CancelPendingBlackoutOrdersForSecurity(int securityId);
+        void ProcessQueuedLotTransactions();
     }
 }
