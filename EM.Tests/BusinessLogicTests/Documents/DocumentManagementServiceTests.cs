@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Documents;
+﻿using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
@@ -20,6 +21,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 {
     public class DocumentManagementServiceTests : BaseTest
     {
+        const int companyId = 153323;
 
         //[Fact]
         //[Trait("TestCategory", "IntegrationTest")]
@@ -87,7 +89,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             List<PackageDTO> packages = this.GetPackageDTOs();
             int totalPackages = packages.Count;
-            (List<PackageDTO> pageData, int filterCount) = this.DocumentManagementService.GetPackages(153323, pageSize, page, null, null);
+            (List<PackageDTO> pageData, int filterCount) = this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
 
             pageData.Should().BeInAscendingOrder(p => p.Id);
 
@@ -109,7 +111,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             var expected = this.GetPackageDTOs()
                 .OrderBy(p => p.Id)
                 .ToList();
-            (List<PackageDTO> pageData, int filterCount) = this.DocumentManagementService.GetPackages(153323, expected.Count * 2, 1, null, null);
+            (List<PackageDTO> pageData, int filterCount) = this.DocumentManagementService.GetPackages(companyId, expected.Count * 2, 1, null, null);
 
             pageData.Should().BeInAscendingOrder(p => p.Id);
 
@@ -127,7 +129,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 {"name", new  List<string>(){ filterValue } }
             };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, filter, null);
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
 
             var expected = this.GetPackageDTOs()
                 .Where(dto => dto.Name.ToUpper().Contains(filterValue.ToUpper()))
@@ -158,7 +160,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 {"packageType", filters.ToList() }
             };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, expected.Count * 2, 1, filter, null);
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, expected.Count * 2, 1, filter, null);
 
 
             packages.Should()
@@ -187,7 +189,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 {"packageType", filters.ToList() }
             };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, pageSize, pageNumber, filter, null);
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, pageSize, pageNumber, filter, null);
 
             var pageData = expected.Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
@@ -206,7 +208,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 {"templateDocumentCounts", new  List<string>(){ count.ToString() } }
             };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, filter, null);
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
 
             var expected = this.GetPackageDTOs()
                 .Where(dto => dto.TemplateDocumentCounts == count)
@@ -228,7 +230,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 {"status", new  List<string>(){ released } }
             };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, filter, null);
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
 
             var expected = this.GetPackageDTOs()
                 .Where(dto => dto.Status == released)
@@ -249,7 +251,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 {"totalCompleted", new  List<string>(){ count.ToString() } }
             };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, filter, null);
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
 
             var expected = this.GetPackageDTOs()
                 .Where(dto => dto.TotalCompleted == count)
@@ -270,7 +272,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 {"totalReleased", new  List<string>(){ count.ToString() } }
             };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, filter, null);
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
 
             var expected = this.GetPackageDTOs()
                 .Where(dto => dto.TotalReleased == count)
@@ -291,7 +293,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 {"totalErrors", new  List<string>(){ count.ToString() } }
             };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, filter, null);
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
 
             var expected = this.GetPackageDTOs()
                 .Where(dto => dto.TotalErrors == count)
@@ -311,9 +313,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             string linkedPlans = "LinkedPlans";
             var filter = new Dictionary<string, List<string>>()
             {
-                {"linkedType", new  List<string>(){ linkedEquityHolders, linkedPlans } }
+                {nameof(PackageDTO.LinkedType).FormatCamelCase(), new  List<string>(){ linkedEquityHolders, linkedPlans } }
             };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 50, 1, filter, null);
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
 
             var expected = this.GetPackageDTOs()
                 .Where(dto => dto.LinkedType == linkedEquityHolders || dto.LinkedType == linkedPlans)
@@ -350,7 +352,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 SortColumn = column.FormatCamelCase(),
                 SortDescending = descending
             };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(153323, 75, 1, null, sortDto);
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 200, 1, null, sortDto);
 
             IEnumerable<PackageDTO> expected = this.GetPackageDTOs();
             if (sortDto.SortColumn == nameof(PackageDTO.LinkedType).FormatCamelCase())
@@ -425,10 +427,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             foreach (List<IRecipient> recipients in this.GetParticipantCombinations())
             {
-                DistributionPackage package = this.CreateDistributionPackage(1,
-                    new DateTime(effectiveDate.Year, effectiveDate.Month, effectiveDate.Day),
-                   recipients);
-                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                DistributionPackage package = this.CreateDistributionPackage(1, new DateTime(effectiveDate.Year, effectiveDate.Month, effectiveDate.Day), recipients);
+                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
 
                 yield return new PackageDTO()
@@ -446,7 +446,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
 
                 package.Name += " envelope";
-                created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
                 this.DocumentManagementRepository.SaveTransaction(() =>
                 {
@@ -487,7 +487,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 .Where(r => r.OfType<DynamicRecipient>().Any(d => d.DynamicType == RecipientDynamicType.LinkedPlans)))
             {
                 ExerciseAcceptancePackage package = this.CreateExerciseAcceptancePackage(2, recipients);
-                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
 
                 yield return new PackageDTO()
@@ -498,13 +498,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = package.Name,
                     PackageType = "ExerciseAcceptance",
                     Status = "PendingRelease",
-                    TemplateDocumentCounts = 1,
+                    TemplateDocumentCounts = 2,
                     TotalCompleted = 0,
                     TotalReleased = 0
                 };
 
                 package.Name += " envelope";
-                created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
                 this.DocumentManagementRepository.SaveTransaction(() =>
                 {
@@ -531,8 +531,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
                     Name = package.Name,
                     PackageType = "ExerciseAcceptance",
-                    Status = "PendingRelease",
-                    TemplateDocumentCounts = 1,
+                    Status = "Released",
+                    TemplateDocumentCounts = 2,
                     TotalCompleted = 1,
                     TotalReleased = 8,
                     TotalErrors = 3
@@ -546,7 +546,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 .Where(r => r.OfType<DynamicRecipient>().Any(d => d.DynamicType == RecipientDynamicType.LinkedGrants)))
             {
                 GrantAcceptancePackage package = this.CreateGrantAcceptancePackage(3, recipients);
-                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
 
                 yield return new PackageDTO()
@@ -563,7 +563,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
 
                 package.Name += " envelope";
-                created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
                 this.DocumentManagementRepository.SaveTransaction(() =>
                 {
@@ -613,7 +613,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
                     Name = package.Name,
                     PackageType = "GrantAcceptance",
-                    Status = "PendingRelease",
+                    Status = "Released",
                     TemplateDocumentCounts = 3,
                     TotalCompleted = 1,
                     TotalReleased = 22,
@@ -627,7 +627,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             foreach (List<IRecipient> recipients in this.GetParticipantCombinations())
             {
                 SignaturePackage package = this.CreateSignaturePackage(12, recipients);
-                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
 
                 yield return new PackageDTO()
@@ -638,13 +638,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     Name = package.Name,
                     PackageType = "Signature",
                     Status = "PendingRelease",
-                    TemplateDocumentCounts = 2,
+                    TemplateDocumentCounts = 12,
                     TotalCompleted = 0,
                     TotalReleased = 0
                 };
 
                 package.Name += " envelope";
-                created = this.DocumentManagementService.CreatePackage(package, 0, 153323);
+                created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
                 created.Errors.Should().BeEmpty();
                 this.DocumentManagementRepository.SaveTransaction(() =>
                 {
@@ -671,8 +671,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
                     Name = package.Name,
                     PackageType = "Signature",
-                    Status = "PendingRelease",
-                    TemplateDocumentCounts = 2,
+                    Status = "Released",
+                    TemplateDocumentCounts = 12,
                     TotalCompleted = 1,
                     TotalReleased = 8,
                     TotalErrors = 3
