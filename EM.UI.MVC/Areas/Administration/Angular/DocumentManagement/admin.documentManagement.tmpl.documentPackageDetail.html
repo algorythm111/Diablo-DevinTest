@@ -11,7 +11,13 @@
                 <div class="col-sm-4">
                     <div class="form form-group">
                         <label class="control-label" for="packageName">PACKAGE NAME</label>
-                        <input type="text" class="form-control input-sm" name="packageName" id="packageName" ng-model="ctrl.vm.package.packageName" required />
+                        <input type="text" 
+                               class="form-control input-sm" 
+                               name="packageName" 
+                               id="packageName" 
+                               ng-model="ctrl.vm.package.packageName"
+                               element-modifier="inputValModifier"
+                               required />
                     </div>
                 </div>
                 <div class="col-sm-4">
@@ -19,6 +25,7 @@
                         <label class="control-label" for="packageType">PACKAGE TYPE</label>
                         <select name="packageType" id="packageTypes" class="input-sm form-control"
                                 ng-model="ctrl.selection.packageTypeSelectedOption"
+                                element-modifier="inputValModifier"
                                 ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.PackageTypeLookup | packageTypesFilter"
                                 ng-change="ctrl.actions.onPackageTypeChanged(ctrl.selection.packageTypeSelectedOption, '{{ctrl.selection.packageTypeSelectedOption}}')"
                                 required></select>
@@ -29,23 +36,20 @@
                 <div ng-class="{'col-sm-8': ctrl.vm.hasSigners,'col-sm-4': !ctrl.vm.hasSigners}">
                     <div class="form form-group">
                         <label class="control-label" for="packageDescription">DESCRIPTION</label>
-                        <input type="text" class="form-control input-sm" name="packageDescription" id="packageDescription" ng-model="ctrl.vm.package.packageDescription" />
-                    </div>
-                </div>
-                <!--TODO(DocMgmt): Which is the right source?-->
-                <div class="col-sm-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="packageCategory">PACKAGE CATEGORY</label>
-                        <select name="documentCategories" id="documentCategories" class="input-sm form-control"
-                                element-modifier="inputValModifier"
-                                ng-model="ctrl.docLibSvc.document.category.id"
-                                ng-options="key*1 as value for (key,value) in ctrl.docLibSvc.options.categories"></select>
+                        <input type="text" 
+                               class="form-control input-sm" 
+                               name="packageDescription" 
+                               id="packageDescription" 
+                               element-modifier="inputValModifier"
+                               ng-model="ctrl.vm.package.packageDescription" />
                     </div>
                 </div>
                 <div class="col-sm-4" ng-if="ctrl.vm.package.packageTypeEnum == 'DocumentDistributionPackage'">
                     <div class="form form-group">
                         <label class="control-label" for="packageEffectiveDate">EFFECTIVE DATE</label>
-                        <date-picker-input input-id="packageEffectiveDate" input-name="packageEffectiveDate"
+                        <date-picker-input input-id="packageEffectiveDate"
+                                           input-name="packageEffectiveDate"
+                                           element-modifier="inputValModifier"
                                            date-model="ctrl.vm.package.effectiveDate"></date-picker-input>
                     </div>
                 </div>
@@ -103,7 +107,25 @@
                                         <div class="row">
                                             <div class="col-xs-6 col-sm-6">
                                                 <div class="form form-group">
-                                                    <input type="text" class="form-control input-sm" placeholder="Enter file name" name="documentDisplayName-{{::$index}}" id="documentDisplayName-{{::$index}}" ng-model="document.displayName" required />
+                                                    <label class="control-label" for="documentDisplayName-{{::$index}}">DOCUMENT FRIENDLY NAME</label>
+                                                    <input type="text" 
+                                                           class="form-control input-sm" 
+                                                           name="documentDisplayName-{{::$index}}" 
+                                                           id="documentDisplayName-{{::$index}}" 
+                                                           ng-model="document.displayName"
+                                                           element-modifier="inputValModifier"
+                                                           required />
+                                                </div>
+                                            </div>
+                                            <!--TODO(DocMgmt): Which is the right source?-->
+                                            <div class="col-sm-4">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="documentCategory">DOCUMENT CATEGORY</label>
+                                                    <select name="documentCategories" id="documentCategories" class="input-sm form-control"
+                                                            element-modifier="inputValModifier"
+                                                            ng-model="ctrl.docLibSvc.document.category.id"
+                                                            ng-options="key*1 as value for (key,value) in ctrl.docLibSvc.options.categories"
+                                                            ></select>
                                                 </div>
                                             </div>
                                         </div>
@@ -207,6 +229,7 @@
                                                             ng-model="signer.signerType"
                                                             ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
                                                             ng-disabled="signer.isPlaceHolderSigner"
+                                                            element-modifier="inputValModifier"
                                                             required></select>
                                                 </div>
                                             </div>
@@ -216,6 +239,7 @@
                                                             ng-model="signer.authType"
                                                             ng-disabled="signer.isPlaceHolderSigner || signer.signerSourceType == 'Participant'"
                                                             ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
+                                                            element-modifier="inputValModifier"
                                                             required></select>
                                                 </div>
                                                 <div class="form form-group" ng-if="signer.isDistributionGroupSigner">
@@ -273,6 +297,7 @@
                                             <select name="dockLinkTypes" id="dockLinkTypes" class="input-sm form-control"
                                                     ng-model="ctrl.vm.attachmentType"
                                                     ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.AttachmentTypeLookup | attachmentTypesFilter: ctrl.vm.hasSigners "
+                                                    element-modifier="inputValModifier"
                                                     ng-change=""></select>
                                         </span>
                                     </span>
