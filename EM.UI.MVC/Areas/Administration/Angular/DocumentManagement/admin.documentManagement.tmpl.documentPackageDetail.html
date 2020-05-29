@@ -79,14 +79,6 @@
                                 </div>                            
                             </div>
                         </div>
-                        <div class="alert alert-warning alert-dismissible documentManagement-alert" ng-if="ctrl.vm.showAcceptedTypesMessage">
-                            <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
-                            {{ctrl.vm.acceptedTypesMessage}}
-                        </div>
-                        <div class="alert alert-warning alert-dismissible documentManagement-alert" ng-if="ctrl.vm.showMergeTypesMessage">
-                            <a class="close" data-dismiss="alert" aria-label="close">&times;</a>
-                            {{ctrl.vm.mergeTypesMessage}}
-                        </div>
                         <ul ui-sortable="ctrl.vm.documentsSortableOptions" ng-model="ctrl.vm.package.documents" class="list-group list-group-flush">
                             <li ng-repeat="document in ctrl.vm.package.documents track by $index" class="list-group-item">
                                 <div class="row">

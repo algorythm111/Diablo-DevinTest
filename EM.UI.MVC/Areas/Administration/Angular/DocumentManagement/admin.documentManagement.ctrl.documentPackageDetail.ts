@@ -20,11 +20,7 @@
 
             vm: {
                 acceptedTypes: string[],
-                acceptedTypesMessage: string,
                 mergeTypes: string[],
-                mergeTypesMessage: string,
-                showAcceptedTypesMessage: boolean,
-                showMergeTypesMessage: boolean,
                 hasSigners: boolean,
                 hasDocumentAttachments: boolean,
                 documentLinkingCardTitle: string,
@@ -108,11 +104,7 @@
 
                 this.vm = {
                     acceptedTypes: ["htm", "html", "doc", "docx", "pdf"],
-                    acceptedTypesMessage: "Some files were not accepted.doc, docx, html, htm, pdf files only.",
                     mergeTypes: ["htm", "html", "doc", "docx"],
-                    mergeTypesMessage: "doc, docx, html, htm only are merge types.",
-                    showAcceptedTypesMessage: false,
-                    showMergeTypesMessage: false,
                     hasDocumentAttachments: false,
                     hasSigners: false,
                     documentLinkingCardTitle: "DOCUMENT LINKING",
@@ -216,20 +208,25 @@
                 };
 
                 this.$scope.$on('docsUploaded', (event, files) => {
-                    this.vm.showAcceptedTypesMessage = false;
-                    this.vm.showMergeTypesMessage = false;
+                    this.uiAlertsService.clearAlerts();
                     for (var i = 0; i < files.length; i++) {
                         let extension = files[i].name.split('.').pop();
                         if (this.vm.acceptedTypes.indexOf(extension) >= 0) {
                             let newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: true };
                             if (this.vm.mergeTypes.indexOf(extension) < 0) {
                                 newFile.mergeType = false;
-                                this.vm.showMergeTypesMessage = true;
+                                this.uiAlertsService.addNewAlert({
+                                    type: "warning",
+                                    message: "doc, docx, html, htm only are merge types."
+                                });
                             }
                             this.vm.package.documents.push(newFile);
                         }
                         else {
-                            this.vm.showAcceptedTypesMessage = true;
+                            this.uiAlertsService.addNewAlert({
+                                type: "warning",
+                                message: "Some files were not accepted.doc, docx, html, htm, pdf files only."
+                            });
                             $scope.$apply();
                         }
                     }
@@ -264,8 +261,6 @@
                     changeAccepted = true;
                     //common actions
                     this.uiAlertsService.clearAlerts();
-                    this.vm.showAcceptedTypesMessage = false;
-                    this.vm.showMergeTypesMessage = false
                     if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.GrantAcceptancePackage) {
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
