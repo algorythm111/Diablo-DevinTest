@@ -1,12 +1,12 @@
 ﻿declare namespace admin.documentManagement {
 
     interface IPackage {
-        packageName: string,
-        packageDescription: string,
-        packageTypeEnum: string,
+        name: string,
+        description: string,
+        type: string,
         effectiveDate: Date,
         documents: IDocument[],
-        signers: ISigner[],
+        recipients: ISigner[],
         docLinks: IDocumentLink[],
         setSigningOrder: boolean
     }
@@ -19,17 +19,18 @@
     }
 
     interface ISigner {
-        name: string,
-        signerType: string,
-        authType: string,
+        firstName: string,
+        lastName: string,
+        role: string,
+        authentication: string,
         email: string,
         phone: string,
-        signingOrder: number,
+        ordinal: number,
         isPlaceHolderSigner: boolean,
         isDistributionGroupSigner: boolean,
         isParticipantContact: boolean,
-        signerSourceType: string,
-        signerSourceId: number
+        type: string,
+        EntityId: number
     }
 
     interface IDocumentLink {

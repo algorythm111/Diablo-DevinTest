@@ -15,7 +15,7 @@
                                class="form-control input-sm" 
                                name="packageName" 
                                id="packageName" 
-                               ng-model="ctrl.vm.package.packageName"
+                               ng-model="ctrl.vm.package.name"
                                element-modifier="inputValModifier"
                                required />
                     </div>
@@ -41,10 +41,10 @@
                                name="packageDescription" 
                                id="packageDescription" 
                                element-modifier="inputValModifier"
-                               ng-model="ctrl.vm.package.packageDescription" />
+                               ng-model="ctrl.vm.package.description" />
                     </div>
                 </div>
-                <div class="col-sm-4" ng-if="ctrl.vm.package.packageTypeEnum == 'DocumentDistributionPackage'">
+                <div class="col-sm-4" ng-if="ctrl.vm.package.type == 'Distribution'">
                     <div class="form form-group">
                         <label class="control-label" for="packageEffectiveDate">EFFECTIVE DATE</label>
                         <date-picker-input input-id="packageEffectiveDate"
@@ -176,20 +176,20 @@
                                 </div>
                             </div>
                         </div>
-                        <ul ui-sortable="ctrl.vm.signersSortableOptions" ng-model="ctrl.vm.package.signers" class="list-group list-group-flush" ng-if="ctrl.vm.hasSigners">
-                            <li ng-repeat="signer in ctrl.vm.package.signers track by $index" ng-class="{'list-group-item place-holder': signer.isDistributionGroupSigner == true || signer.isPlaceHolderSigner ==true, 'list-group-item': signer.isDistributionGroupSigner == false && signer.isPlaceHolderSigner ==false}">
+                        <ul ui-sortable="ctrl.vm.signersSortableOptions" ng-model="ctrl.vm.package.recipients" class="list-group list-group-flush" ng-if="ctrl.vm.hasSigners">
+                            <li ng-repeat="signer in ctrl.vm.package.recipients track by $index" ng-class="{'list-group-item place-holder': signer.isDistributionGroupSigner == true || signer.isPlaceHolderSigner ==true, 'list-group-item': signer.isDistributionGroupSigner == false && signer.isPlaceHolderSigner ==false}">
                                 <div class="row">
                                     <div class="col-sm-1">
                                         <div class="form form-group" ng-if="ctrl.vm.package.setSigningOrder">
-                                            <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.signingOrder" min="0" max="99" ng-blur="ctrl.actions.orderSigners()" required />
+                                            <input type="number" class="form-control input-sm" id="singerSetOrder-{{::$index}}" name="singerSetOrder-{{::$index}}" ng-model="signer.ordinal" min="0" max="99" ng-blur="ctrl.actions.orderSigners()" required />
                                         </div>
-                                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': ctrl.vm.package.setSigningOrder == true? '10px' : '40px'}" ng-if="ctrl.vm.package.signers.length > 1"><span class="icon icon-sm icon-grip-vertical"></span></div>
+                                        <div class="documentManagement-myHandle" ng-style="{ 'padding-top': ctrl.vm.package.setSigningOrder == true? '10px' : '40px'}" ng-if="ctrl.vm.package.recipients.length > 1"><span class="icon icon-sm icon-grip-vertical"></span></div>
                                     </div>
                                     <div class="col-sm-11">
                                         <div class="row">
                                             <div class="col-sm-8">
                                                 <div class="form form-group">
-                                                    {{signer.name}}
+                                                    {{signer.firstName}} {{signer.lastName}}
                                                     <i class="fa fa-info-circle" title="Each contact in the distribution group will receive their own unique copy of the document to sign." ng-if="signer.isDistributionGroupSigner"></i>
                                                 </div>
 
@@ -218,7 +218,7 @@
                                             <div class="col-xs-3 col-sm-3">
                                                 <div class="form form-group">
                                                     <select name="signerTypes" id="signerTypes" class="input-sm form-control"
-                                                            ng-model="signer.signerType"
+                                                            ng-model="signer.role"
                                                             ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
                                                             ng-disabled="signer.isPlaceHolderSigner"
                                                             element-modifier="inputValModifier"
@@ -228,8 +228,8 @@
                                             <div class="col-xs-4 col-sm-4">
                                                 <div class="form form-group" ng-if="!signer.isDistributionGroupSigner">
                                                     <select name="authTypes" id="authTypes" class="input-sm form-control"
-                                                            ng-model="signer.authType"
-                                                            ng-disabled="signer.isPlaceHolderSigner || signer.signerSourceType == 'Participant'"
+                                                            ng-model="signer.authentication"
+                                                            ng-disabled="signer.isPlaceHolderSigner || signer.type == 'EquityHolder'"
                                                             ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
                                                             element-modifier="inputValModifier"
                                                             required></select>
@@ -285,7 +285,7 @@
                                 <div class="col-sm-3">
                                     <span class="pull-right card-body-element-pad">
                                         <!--TODO(DocMgmt): Remove hardcoding when doing modal-->
-                                        <span class="form form-group" ng-if="ctrl.vm.package.packageTypeEnum == 'DocumentSignaturePackage' || ctrl.vm.package.packageTypeEnum == 'DocumentDistributionPackage' ">
+                                        <span class="form form-group" ng-if="ctrl.vm.package.type == 'Signature' || ctrl.vm.package.type == 'Distribution' ">
                                             <select name="dockLinkTypes" id="dockLinkTypes" class="input-sm form-control"
                                                     ng-model="ctrl.vm.attachmentType"
                                                     ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.AttachmentTypeLookup | attachmentTypesFilter: ctrl.vm.hasSigners "

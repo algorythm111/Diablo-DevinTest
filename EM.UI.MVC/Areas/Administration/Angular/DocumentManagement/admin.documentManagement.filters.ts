@@ -6,7 +6,7 @@
                     [key: string]: admin.documentManagement.recipients.IEnumDetail // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }, recipient: ISigner) => {
 
-                    if (recipient?.signerSourceType == admin.documentManagement.recipients.SignerSource.Participant) {
+                    if (recipient?.type == admin.documentManagement.recipients.SignerSource.EquityHolder) {
                         return _.values(values).filter(v => v.enum === admin.documentManagement.recipients.AuthenticationType.Portal);
                     }
 
@@ -33,7 +33,7 @@
                 return (values: {
                     [key: string]: admin.documentManagement.recipients.IEnumDetailOf<admin.documentManagement.recipients.PackageType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }) => {
-                    return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.PackageType.DocumentSignaturePackage);
+                    return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.PackageType.Signature);
                 };
             })
             .filter("attachmentTypesFilter", () => {

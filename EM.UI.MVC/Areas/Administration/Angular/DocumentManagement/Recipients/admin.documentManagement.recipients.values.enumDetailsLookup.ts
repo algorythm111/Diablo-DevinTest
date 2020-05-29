@@ -37,21 +37,21 @@
 
         //PACKAGE TYPES
         let packageTypeLookup = {};
-        packageTypeLookup[PackageType.DocumentDistributionPackage] = {
+        packageTypeLookup[PackageType.Distribution] = {
             description: "Document Distribution Package",
-            enum: PackageType.DocumentDistributionPackage
+            enum: PackageType.Distribution
         }
-        packageTypeLookup[PackageType.DocumentSignaturePackage] = {
+        packageTypeLookup[PackageType.Signature] = {
             description: "Document Signature Package",
-            enum: PackageType.DocumentSignaturePackage
+            enum: PackageType.Signature
         }
-        packageTypeLookup[PackageType.GrantAcceptancePackage] = {
+        packageTypeLookup[PackageType.GrantAcceptance] = {
             description: "Grant Acceptance Package",
-            enum: PackageType.GrantAcceptancePackage
+            enum: PackageType.GrantAcceptance
         }
-        packageTypeLookup[PackageType.ExerciseAcceptancePackage] = {
+        packageTypeLookup[PackageType.ExerciseAcceptance] = {
             description: "Exercise Acceptance Package",
-            enum: PackageType.ExerciseAcceptancePackage
+            enum: PackageType.ExerciseAcceptance
         }
 
         //ATTACHMENT TYPES
