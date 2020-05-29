@@ -21,15 +21,20 @@
         <div class="row"
              ng-class=
              "{'static-third-row-tall': headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' 
-             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent',
+             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent'
+             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent' 
+             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent',
              'static-second-row-tall': headerCtrl.currentState === 'Transactions.EquityTransactions.Details.RSEvent' 
-             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent'}">
+             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent'
+             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PIUEvent' 
+             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent'}">
             <!-- alerts -->
             <div class="col-sm-6 col-sm-offset-3 transactions-detail-alert">
                 <form-alert class="borderless"></form-alert>
             </div>
         </div>
-        <div class="row static-second-row-tall" ng-if="headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent'">
+        <div class="row static-second-row-tall" ng-if="headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent'
+                                                       && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent' && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent'">
             <div class="col-sm-12">
                 <ul class="nav nav-tabs nav-tabs-title" role="tablist">
                     <li role="presentation" ng-class="headerCtrl.transactionSvc.validationContext.detailsForm || !headerCtrl.transactionSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
@@ -51,9 +56,13 @@
 
     <div class="container"
          ng-class="{'static-header-view-container': headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.RSEvent'
-             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent',
+             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' 
+             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent' 
+             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent',
              'static-tabless-header-view-container': headerCtrl.currentState === 'Transactions.EquityTransactions.Details.RSEvent'
-             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent'}">
+             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent' 
+             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PIUEvent' 
+             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent'}">
         <treasure-overlay-spinner active="!headerCtrl.transactionSvc.isInitialized.initialized">
             <div class="row">
                 <div class="col-sm-12">

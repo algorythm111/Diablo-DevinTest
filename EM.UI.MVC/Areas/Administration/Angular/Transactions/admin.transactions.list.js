@@ -56,7 +56,12 @@
             'RSU/ DSU - Vest w/Release after Retirement Eligibility Date',
             'RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date'
         ];
-
+        if (vm.showPIU) {
+            fixedAwardTypes.push("PIU");
+            fixedEventTypes.push("PIU Distribution");
+            fixedEventTypes.push("PIU Cash Distribution");
+            fixedEventTypes.push("PIU Stock Distribution");
+        }
         var fixedExerciseStatus = ["Modeled", "Elected", "Transacted", "Settled", "Final", "Cancelled", "Pending"];
 
         var defer = $q.defer();
@@ -132,7 +137,7 @@
 
                     var deletePromises = [];
                     vm.selectedTransactions.forEach(function (transaction) {
-                        if (transaction.transactionListType === "RS Event" || transaction.transactionListType === "Performance Event") {
+                        if (transaction.transactionListType === "RS Event" || transaction.transactionListType === "Performance Event" || transaction.transactionListType === "PPIU Event") {
                             deletePromises.push(transactionSvc.deleteTaxableEvents(transaction.id));
                         } else {
                             deletePromises.push(transactionSvc.deleteExercise(transaction.id));
@@ -249,6 +254,12 @@
             else if (rowEntity.transactionListType === 'Performance Event') {
                 $state.go("Transactions.EquityTransactions.Details.PerformanceEvent", { id: rowEntity.id });
             }
+            else if (rowEntity.transactionListType === 'PIU Event') {
+                $state.go("Transactions.EquityTransactions.Details.PIUEvent", { id: rowEntity.id });
+            }
+            else if (rowEntity.transactionListType === 'PPIU Event') {
+                $state.go("Transactions.EquityTransactions.Details.PPIUEvent", { id: rowEntity.id });
+            }
             else {
                 $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: rowEntity.id });
             }
@@ -290,6 +301,9 @@
                             data.transactionListType = data.awardType && data.awardType[0] === 'P' || data.awardType === 'CPSU'
                                 ? "Performance Event"
                                 : "RS Event";
+                            if (data.awardType === 'PIU') {
+                                data.transactionListType = data.isPiuPerformance ? "PPIU Event" : "PIU Event";
+                            } 
                         } else {
                             data.transactionListType = "Stock Option Exercise";
                         }
