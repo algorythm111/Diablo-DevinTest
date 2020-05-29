@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Documents.DocPackages.Validation;
+﻿using EM.BusinessLogic.BackgroundJobs;
+using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features;
@@ -11,6 +12,7 @@ using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
 using EM.Entities;
+using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
@@ -128,6 +130,7 @@ namespace EM.Tests
         public ISecurityCertificatePackageCreateValidator SecurityCertificatePackageCreateValidator => _container.GetInstance<ISecurityCertificatePackageCreateValidator>();
         public ISeedCapitalAcceptancePackageCreateValidator SeedCapitalAcceptanceCreateValidator => _container.GetInstance<ISeedCapitalAcceptancePackageCreateValidator>();
         public ISignaturePackageCreateValidator SignatureCreateValidator => _container.GetInstance<ISignaturePackageCreateValidator>();
+        public ILongSharesBackgroundJobs LongSharesBackgroundJobs => _container.GetInstance<ILongSharesBackgroundJobs>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -139,8 +142,6 @@ namespace EM.Tests
             var tokenGenerator = new TokenGenerator(Database);
             SessionScaffolder = new SessionScaffolder(Database, UserRepository, CompanyRepository, LegacyRepository, PathProvider, tokenGenerator, SiteRepository, SchemaPropertiesRepository,
                 FeatureService);
-
-
         }
 
         private Container RegisterIOC()
@@ -259,6 +260,7 @@ namespace EM.Tests
             // Register Partner API client and factory
             container.RegisterSingleton<PartnerApiHttpClient>();
             container.RegisterSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
+            container.Register<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>(Lifestyle.Scoped);
 
             // non-db dependency injection
             container.Register<IPathProvider>(() => new TestPathProvider(""));
