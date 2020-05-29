@@ -67,7 +67,13 @@ namespace EM.Entities.BackgroundJobs
                .SelectMany(o => o)
                .ToArray();
 
-            CancelLotSaleOrders(pendingLsOrdersInBlackout);
+            bool success = CancelLotSaleOrders(pendingLsOrdersInBlackout);
+            if (!success)
+            {
+                // This exception will cause job to be requeued (no more than max allowed times)
+                // This is done to ensure we handle transient FIX, and ClientAPI errors
+                throw new Exception("Failed to cancel all pending blackout orders.");
+            }
         }
 
         /// <summary>
@@ -82,18 +88,24 @@ namespace EM.Entities.BackgroundJobs
                 .Where(o => o.SecurityId == securityId)
                 .ToArray();
 
-            CancelLotSaleOrders(pendingLsOrdersInBlackout);
+            bool success = CancelLotSaleOrders(pendingLsOrdersInBlackout);
+            if (!success)
+            {
+                // This exception will cause job to be requeued (no more than max allowed times)
+                // This is done to ensure we handle transient FIX, and ClientAPI errors
+                throw new Exception("Failed to cancel all pending blackout orders.");
+            }
         }
 
-        public virtual void CancelLotSaleOrders(PendingLongShareSaleOrder[] pendingLsOrdersInBlackout)
+        public virtual bool CancelLotSaleOrders(PendingLongShareSaleOrder[] pendingLsOrdersInBlackout)
         {
             if (pendingLsOrdersInBlackout == null || !pendingLsOrdersInBlackout.Any())
             {
-                return;
+                return false;
             }
 
+            bool hasErrors = false;
             string createdSaleStatus = this.longSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Created).ToUpper();
-
             // cancel pending orders for each company
             var updMgr = this.lsLotUpdateFactory.CreateLotUpdateManager();
             List<decimal> createdTransactionsToCancel = new List<decimal>();
@@ -115,7 +127,7 @@ namespace EM.Entities.BackgroundJobs
                         var (cancelResult, lotsToUpdate) = this.longSharesRepository.CancelLongShareSaleOrders(cancelDto);
                         if (!cancelResult.Successful || lotsToUpdate == null)
                         {
-                            // TODO requeue cancellation?
+                            hasErrors = true;
                             var errors = string.Join(", ", cancelResult.Errors.Any() ? cancelResult.Errors : new[] { "UnknownError" });
                             Log.Warn($"Failed to cancel Lot Sale order {lsOrder.OrderId}: {errors}");
                             continue;
@@ -127,7 +139,7 @@ namespace EM.Entities.BackgroundJobs
                     }
                     catch (Exception ex)
                     {
-                        // TODO requeue cancellation?
+                        hasErrors = true;
                         Log.Error($"Failed to cancel Lot Sale order {lsOrder.OrderId}. Encountered exception", ex);
                     }
                 }
@@ -141,6 +153,7 @@ namespace EM.Entities.BackgroundJobs
             updMgr.EnqueueUpdates();
             // cancel created transactions
             this.CancelCreatedTransactions(createdTransactionsToCancel.ToArray());
+            return !hasErrors;
         }
 
         public virtual void CancelCreatedTransactions(params decimal[] transactionIds)
