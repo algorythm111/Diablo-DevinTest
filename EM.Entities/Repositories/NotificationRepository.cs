@@ -1235,7 +1235,7 @@ namespace EM.Entities.Repositories
                                      NotificationType = nt,
                                      NotificationTypeTemplate = ntt
                                  })
-                .LeftJoin(context.NOTIFICATION_AUTOMATIONS,
+                .LeftJoin(context.NOTIFICATION_AUTOMATIONS.Where(na => na.COMPANYID == companyId),
                     jt => jt.NotificationTypeTemplate.TYPETEMPLATEID,
                     na => na.TYPETEMPLATEID,
                     (jt, na) => new NotificationSettingsAggregate
@@ -1243,9 +1243,7 @@ namespace EM.Entities.Repositories
                                     NotificationAutomation = na,
                                     NotificationType = jt.NotificationType,
                                     NotificationTypeTemplate = jt.NotificationTypeTemplate
-                                })
-                .Where(nsa => nsa.NotificationAutomation == null ||
-                              nsa.NotificationAutomation.COMPANYID == companyId);
+                                });
         }
 
         #endregion
