@@ -163,9 +163,6 @@ namespace EM.Entities.BackgroundJobs
                     // Create an instance of the PatnerAPIClient
                     var partnerApiClient = partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
 
-                    var lsNotiEventLoqQry = dbContext.EMS_LONG_SHARES_EVENT_LOG
-                        .Where(l => l.EVENTTYPE == lotDepNotiEventType);
-
                     var lsDepositEventLogQry = dbContext.EMS_LONG_SHARES_EVENT_LOG
                         .Include(l => l.EMS_LONG_SHARES_LOT)
                         .Where(l =>
@@ -226,8 +223,55 @@ namespace EM.Entities.BackgroundJobs
                         *  4. 10 successful RS (STC and non-STC) deposits and no successful RS STC sale requests
                         */
 
+                    var lsNotiEventLoqQry = dbContext.EMS_LONG_SHARES_EVENT_LOG
+                        .Where(l => l.EVENTTYPE == lotDepNotiEventType);
+
                     // rssale and deposit success request status
-                    //var batchLotIds = issuerEvents.queuedEvents.Select(e => e.LOTID).Distinct().ToArray();
+                    var batchLotIds = issuersAndEvents
+                        .SelectMany(i => i.queuedEvents.Select(qe => qe.LOTID))
+                        .Distinct()
+                        .ToArray();
+
+                    ILookup<decimal, bool> companiesToTriggerNotiEvents = this.dbContext.EMS_LONG_SHARES_EVENT_LOG
+                        .AsNoTracking()
+                        .Where(el =>
+                            batchLotIds.Contains(el.LOTID) &&
+                            (el.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == esppLotSource || el.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == rsLotSource) &&
+                            (el.EVENTTYPE == lotDepositEventType || el.EVENTTYPE == lotRsSaleEventType))
+                        .Select(el => new
+                        {
+                            CompanyId = el.EMS_LONG_SHARES_LOT.COMPANYID ?? 0,
+                            LotId = el.LOTID,
+                            EventType = el.EVENTTYPE,
+                            HasCompleted = el.EVENTSTATUS == requestedLotEventStatus
+                        })
+                        .GroupBy(x => x.CompanyId)
+                        .ToLookup(
+                            grp => grp.Key,
+                            grp => grp
+                                .GroupBy(x => x.LotId)
+                                .Select(x => x.All(i => i.HasCompleted))
+                                .Any(hasCompletedEvents => hasCompletedEvents));
+
+                    // TODO get existing notification lot events
+                    foreach (var kvp in companiesToTriggerNotiEvents)
+                    {
+                        if (!kvp.All(v => v == false))
+                        {
+                            continue;
+                        }
+                        if (!companyTickerLkp.TryGetValue(kvp.Key, out string companyTicker))
+                        {
+                            continue;
+                        }
+                        // TODO
+                        // skip if 1. noti lot event errored out or has reached max retry count
+                        // post notification for a ticker
+                        // create or update notification lot event
+                        // complete noti event if result is successful,
+                        // increment retry count and update lot event status
+                    }
+
                 }
                 catch (Exception ex)
                 {
