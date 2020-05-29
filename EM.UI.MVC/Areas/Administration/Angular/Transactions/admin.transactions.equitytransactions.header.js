@@ -33,7 +33,9 @@
 
         vm.viewRelatedParticipant = function () {
             if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent") {
+                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent" ||
+                vm.currentState === "Transactions.EquityTransactions.Details.PIUEvent" ||
+                vm.currentState === "Transactions.EquityTransactions.Details.PPIUEvent") {
                 window.location.href = '/em/Administration/Participants/Detail/' + vm.transactionSvc.rsEvent.equityHolder.id;
 
             }
@@ -42,7 +44,9 @@
 
         vm.viewRelatedGrant = function () {
             if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent") {
+                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent" || 
+                vm.currentState === "Transactions.EquityTransactions.Details.PIUEvent" || 
+                vm.currentState === "Transactions.EquityTransactions.Details.PPIUEvent") {
                 if (vm.transactionSvc.rsEvent.restrictedAward.performanceAwardType && vm.transactionSvc.rsEvent.restrictedAward.awardType === "PIU") {
                     window.location.href = "/em/Administration/Grants/Detail/P" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
                 } else {
@@ -215,6 +219,37 @@
         else if (vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
 
             vm.transactionSvc.transactionType = "Performance Event";
+
+            vm.actionList = [
+                {
+                    displayName: 'SAVE',
+                    action: vm.save,
+                    safeForReadOnly: false
+                },
+                {
+                    displayName: 'SAVE AND EXIT',
+                    action: vm.saveAndExit,
+                    safeForReadOnly: false
+                },
+                {
+                    displayName: 'EXIT WITHOUT SAVING',
+                    action: vm.exit,
+                    safeForReadOnly: false
+                },
+                {
+                    displayName: "VIEW PARTICIPANT RECORD",
+                    action: vm.viewRelatedParticipant
+                },
+                {
+                    displayName: "VIEW GRANT RECORD",
+                    action: vm.viewRelatedGrant
+                }
+            ];
+        }
+        else if (vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent') {
+
+            vm.transactionSvc.transactionType = "PIU Event";
+            vm.transactionSvc.isPerformancePiu = vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent';
 
             vm.actionList = [
                 {

@@ -21,6 +21,7 @@
         vm.responseAsByteArray = true;
         vm.rsEvent = {};
         vm.rsEventId = 0;
+        vm.isPerformancePiu = false;
         
         vm.getparticipantList = function (searchTerm) {
             if (searchTerm === undefined) {
@@ -498,6 +499,21 @@
                 else if (vm.transactionType === 'Performance Event') {
                     grantDetailsPromise = vm.getPerfAward(result.awardId);
                 }
+                else if (vm.transactionType === 'PIU Event' && !vm.isPerformancePiu) {
+                    grantDetailsPromise = vm.getRSAward(result.awardId);
+                    if (vm.rsEvent.transactionType === 'Normal Vesting w/ Release' || vm.rsEvent.transactionType === 'CRSU - Normal Vesting w/ Payout') {
+                        vm.rsEvent.transactionTypePiu = 'PIU Distribution';
+                    } 
+                }
+                else if (vm.transactionType === 'PIU Event' && vm.isPerformancePiu) {
+                    grantDetailsPromise = vm.getPerfAward(result.awardId);
+                    if (vm.rsEvent.transactionType === 'Normal Vesting w/ Release') {
+                        vm.rsEvent.transactionTypePiu = 'PIU Stock Distribution';
+                    } else if (vm.rsEvent.transactionType === 'CPSU - Normal Vesting w/ Payout') {
+                        vm.rsEvent.transactionTypePiu = 'PIU Cash Distribution';
+                    }
+                }
+
                 var promises = [];
                 var equityholderPromise = vm.getEquityholderDetails(result.equityholderId);
                 promises.push(grantDetailsPromise);
