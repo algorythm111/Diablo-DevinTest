@@ -196,8 +196,8 @@
       <Private>True</Private>
       <Private>True</Private>
     </Reference>
-    <Reference Include="System.Net.Http">
-      <HintPath>..\..\..\..\Program Files (x86)\Microsoft Visual Studio\2019\Professional\MSBuild\Microsoft\Microsoft.NET.Build.Extensions\net471\lib\System.Net.Http.dll</HintPath>
+    <Reference Include="System.Net.Http, Version=4.2.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Net.Http.4.3.4\lib\net46\System.Net.Http.dll</HintPath>
     </Reference>
     <Reference Include="System.Net.Http.Formatting, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.7\lib\net45\System.Net.Http.Formatting.dll</HintPath>
@@ -326,6 +326,7 @@
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
+    <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
@@ -428,6 +429,7 @@
     <Compile Include="Helpers\TestPathProvider.cs" />
     <Compile Include="Helpers\TokenGenerator.cs" />
     <Compile Include="HelperTests\ReflectionHelperTests.cs" />
+    <Compile Include="MappingTests\DocumentManagementMapperTests.cs" />
     <Compile Include="MappingTests\ESPPNotificationMapperTests.cs" />
     <Compile Include="MappingTests\LookupMapperTests.cs" />
     <Compile Include="MappingTests\SecurityMapperTests.cs" />

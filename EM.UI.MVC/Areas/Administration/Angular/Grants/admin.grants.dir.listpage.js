@@ -174,7 +174,7 @@
                     "<div ng-click=\"grid.appScope.onClick(row, $event)\" " +
                     "ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" " +
                     "class=\"ui-grid-cell\"" +
-                    "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader }\" " +
+                    "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader, 'ui-grid-remove-row-checkbox': row.entity.isCheckboxRemoved }\" " +
                     "ui-grid-cell >" +
                     "</div>";
             }

@@ -14,7 +14,7 @@ namespace EM.Services.Controllers
     /// <summary>
     /// This is a mock controller only. For testing of feature under feature flag
     /// </summary>
-    [RoutePrefix("documentmanagement")]
+    [RoutePrefix("documentmanagementmock")]
     public class DocumentManagementMockController : BaseController
     {
         /// <summary>
@@ -44,7 +44,14 @@ namespace EM.Services.Controllers
             }
             var package = JsonConvert.DeserializeObject<Package>(HttpContext.Current.Request.Form["model"]);
             var result = new SaveResult();
-            result.RecordsChanged = files.Count;
+            if(files!= null)
+            {
+                result.RecordsChanged = files.Count;
+            }
+            else
+            {
+                result.RecordsChanged = 0;
+            }
             return Request.CreateResponse(result);
         }
     }

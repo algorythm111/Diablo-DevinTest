@@ -36,7 +36,7 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         public IList<LookupCategoryDomain> GetLookups(int companyId, int userId, int roleId)
         {
-           
+
             using (var trans = context.Database.BeginTransaction())
             {
                 var companyCategory =
@@ -132,33 +132,33 @@ namespace EM.Entities.Repositories
                     return esppCategories;
                 }
             }
-            
-              var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y").Select(a => new
-                {
-                    Id = (int)a.LOOKUPCATEGORYID,
-                    Category = a.LOOKUPCATEGORY,
-                    ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
-                    ParentCategory = a.BS__LOOKUP_CATEGORY2,                    
-                });
-                var categories = new List<LookupCategoryDomain>();
 
-                lookup.OrderBy(a => a.Category).ForEach(a => categories.Add(new LookupCategoryDomain
-                {
-                    Id = a.Id,
-                    Category = a.Category,
-                    ParentLookupCategory =
-                        a.ParentCategory == null
-                            ? null
-                            : new LookupCategoryDomain
-                            {
-                                Id = (int)a.ParentCategory.LOOKUPCATEGORYID,
-                                Category = a.ParentCategory.LOOKUPCATEGORY
-                            },
-                    LookupValues = new List<LookupValueDomain>()
-                }));
+            var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y").Select(a => new
+            {
+                Id = (int)a.LOOKUPCATEGORYID,
+                Category = a.LOOKUPCATEGORY,
+                ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
+                ParentCategory = a.BS__LOOKUP_CATEGORY2,
+            });
+            var categories = new List<LookupCategoryDomain>();
 
-                return categories;
-           
+            lookup.OrderBy(a => a.Category).ForEach(a => categories.Add(new LookupCategoryDomain
+            {
+                Id = a.Id,
+                Category = a.Category,
+                ParentLookupCategory =
+                    a.ParentCategory == null
+                        ? null
+                        : new LookupCategoryDomain
+                        {
+                            Id = (int)a.ParentCategory.LOOKUPCATEGORYID,
+                            Category = a.ParentCategory.LOOKUPCATEGORY
+                        },
+                LookupValues = new List<LookupValueDomain>()
+            }));
+
+            return categories;
+
         }
 
 
@@ -170,11 +170,11 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         public IList<LookupCategoryDomain> GetEsppLookups(int companyId, int userId)
         {
-           
+
             var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y" && (a.LOOKUPCATEGORYID == 29 || a.LOOKUPCATEGORYID == 33)).Select(a => new
             {
                 Id = (int)a.LOOKUPCATEGORYID,
-                Category = a.LOOKUPCATEGORYID == 29? "ESPP Subscription Agreement Code" : a.LOOKUPCATEGORY,
+                Category = a.LOOKUPCATEGORYID == 29 ? "ESPP Subscription Agreement Code" : a.LOOKUPCATEGORY,
                 ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
                 ParentCategory = a.BS__LOOKUP_CATEGORY2,
             });
@@ -223,8 +223,8 @@ namespace EM.Entities.Repositories
                                             LOOKUPID = v.LOOKUPID,
                                             VALUE = v.VALUE,
                                             DESCRIPTION = v.DESCRIPTION,
-                                        //parent = v.BS__LOOKUP_VALUE2,
-                                        parentLOOKUPID = v.BS__LOOKUP_VALUE2 == null ? 0 : v.BS__LOOKUP_VALUE2.LOOKUPID,
+                                            //parent = v.BS__LOOKUP_VALUE2,
+                                            parentLOOKUPID = v.BS__LOOKUP_VALUE2 == null ? 0 : v.BS__LOOKUP_VALUE2.LOOKUPID,
                                             parentVALUE = v.BS__LOOKUP_VALUE2.VALUE,
                                             parentDESCRIPTION = v.BS__LOOKUP_VALUE2.DESCRIPTION
 
@@ -319,7 +319,7 @@ namespace EM.Entities.Repositories
             {
                 return new LookupCategoryDomain();
             }
-           
+
         }
 
 
@@ -428,12 +428,12 @@ namespace EM.Entities.Repositories
 
             var options = new LookupOptions
             {
-                Categories = futures.Categories.ToDictionary(a=>(int)a.LOOKUPCATEGORYID, a=>a.LOOKUPCATEGORY),
-                Countries = futures.Countries.ToDictionary(a=>a.VALUE, a=>a.DESCRIPTION),
+                Categories = futures.Categories.ToDictionary(a => (int)a.LOOKUPCATEGORYID, a => a.LOOKUPCATEGORY),
+                Countries = futures.Countries.ToDictionary(a => a.VALUE, a => a.DESCRIPTION),
                 CountryCurrenyCountries = futures.CountryCurrenyCountries.ToDictionary(a => a.VALUE, a => a.DESCRIPTION),
-                LookupState = new LookupState {States = futures.LookupState.Item1.ToDictionary(a=>a.VALUE, a=>a.DESCRIPTION), Countries = futures.LookupState.Item2.ToDictionary(a => (int)a.LOOKUPID, a => a.DESCRIPTION)},
-                DistrictStateCountries = futures.DistrictStateCountries.ToDictionary(a=>(int)a.LOOKUPID, a=>$"{(string.IsNullOrEmpty(a.VALUE.Trim()) ? "- None -" : a.DESCRIPTION)}, {a.BS__LOOKUP_VALUE2.DESCRIPTION}"),
-                StockExchanges = futures.StockExchanges.ToDictionary(a=>a.VALUE, a=>a.DESCRIPTION)
+                LookupState = new LookupState { States = futures.LookupState.Item1.ToDictionary(a => a.VALUE, a => a.DESCRIPTION), Countries = futures.LookupState.Item2.ToDictionary(a => (int)a.LOOKUPID, a => a.DESCRIPTION) },
+                DistrictStateCountries = futures.DistrictStateCountries.ToDictionary(a => (int)a.LOOKUPID, a => $"{(string.IsNullOrEmpty(a.VALUE.Trim()) ? "- None -" : a.DESCRIPTION)}, {a.BS__LOOKUP_VALUE2.DESCRIPTION}"),
+                StockExchanges = futures.StockExchanges.ToDictionary(a => a.VALUE, a => a.DESCRIPTION)
             };
 
             return options;
@@ -572,7 +572,7 @@ namespace EM.Entities.Repositories
 
 
             var lookups =
-                context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == companyId && a.VALUE != "USA" && a.DESCRIPTION != null).Where(a=>a.DESCRIPTION.Length > 0)
+                context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == companyId && a.VALUE != "USA" && a.DESCRIPTION != null).Where(a => a.DESCRIPTION.Length > 0)
                     .Join(context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId),
                         currency => currency.VALUE,
                         country => country.VALUE, (currency, country) => new
@@ -617,7 +617,7 @@ namespace EM.Entities.Repositories
                     noRatesList.ExchangeRates.Add(countryExchangeRate);
                 });
 
-                return new List<LookupExchangeRateDate> {noRatesList};
+                return new List<LookupExchangeRateDate> { noRatesList };
 
             }
 
@@ -1110,7 +1110,7 @@ namespace EM.Entities.Repositories
 
             var result =
                 context.BS__LOOKUP_VALUES.Where(
-                        a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == companyId && a.VALUE != "USA" && a.DESCRIPTION != null).Where(a=>a.DESCRIPTION.Length > 0)
+                        a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == companyId && a.VALUE != "USA" && a.DESCRIPTION != null).Where(a => a.DESCRIPTION.Length > 0)
                     .Join(context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId),
                         currency => currency.VALUE, country => country.VALUE,
                         (currency, country) =>
@@ -1243,7 +1243,8 @@ namespace EM.Entities.Repositories
                                 LOOKUPCATEGORYID = 29,
                                 TYPE = "LTIP"
                             });
-                        }else if (roleId == 23)
+                        }
+                        else if (roleId == 23)
                         {
                             context.EMS_LOOKUP_CATEGORY_TYPES.Add(new EMS_LOOKUP_CATEGORY_TYPE
                             {
@@ -1534,5 +1535,22 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public LookupCategoryDomain GetJobTitleOptions(int companyId)
+        {
+            return context.BS__LOOKUP_CATEGORIES
+                .Where(lc => lc.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle)
+                .Select(lc => new LookupCategoryDomain()
+                {
+                    Category = lc.LOOKUPCATEGORY,
+                    Id = (int)lc.LOOKUPCATEGORYID,
+                    LookupValues = lc.BS__LOOKUP_VALUE.Where(lv => lv.COMPANYID == companyId).Select(lv => new LookupValueDomain()
+                    {
+                        Description = lv.DESCRIPTION,
+                        Id = (int)lv.LOOKUPID,
+                        Value = lv.VALUE
+                    }).ToList()
+                })
+                .FirstOrDefault();
+        }
     }
 }

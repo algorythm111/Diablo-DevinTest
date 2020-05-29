@@ -1,0 +1,20 @@
+﻿using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
+using System.Collections.Generic;
+using System.Web;
+
+namespace EM.BusinessLogic.Documents.DocPackages
+{
+    public interface IPackage
+    {
+        string Description { get; set; }
+        IList<Document> Documents { get; set; }
+        decimal CompanyId { get; set; }
+        decimal? Id { get; set; }
+        string Name { get; set; }
+        IList<IRecipient> Recipients { get; set; }
+
+        ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null);
+    }
+}

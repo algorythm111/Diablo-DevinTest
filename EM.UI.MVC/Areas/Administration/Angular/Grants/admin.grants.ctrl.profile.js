@@ -155,6 +155,20 @@
 
         }
 
+        me.loadDefaultGrantAction = function () {
+            if (me.grantService.grant.planId !== 0) {
+                var planPromise = me.grantService.getPlan(me.grantService.grant.planId);
+                planPromise.then(function (result) {
+                    var plan = result;                
+                    if (plan && plan.piuDistributionMethod) {
+                        me.grantService.piuPlanDistributionMethod = plan.piuDistributionMethod;
+                    } else {
+                        me.grantService.piuPlanDistributionMethod = null;
+                    }            
+                });
+            }
+        }
+
         $scope.prorateContinueVestAlert = function (value) {
             uiAlertsService.clearAlerts();
             if (value == "Prorate with Continue Vest") {
