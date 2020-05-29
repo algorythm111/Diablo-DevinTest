@@ -489,6 +489,38 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_HDESTPROCEED { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIGRANTAGREEMENTACTION { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIGRANTNUMBER { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIGRANTDATE { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIGRANTTYPE { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIGRANTPRICE { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIVALUEATGRANT { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIPLAN { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIGRANTED { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIVESTED { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIUNVESTED { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIRELEASED { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PICANCELLED { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PICURRENTFAIRVALUE { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIVESTEDVALUE { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PIUNVESTEDVALUE { get; set; }
+        [StringLength(1)]
+        public string PPT_PC_PITOTALROW { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_DIDIVID { get; set; }
@@ -771,6 +803,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string ENABLEAUDITUI { get; set; }
+
+        [StringLength(1)]
+        public string HIDESTATISTICALVOLATILITY { get; set; }
 
 
         /// <summary>

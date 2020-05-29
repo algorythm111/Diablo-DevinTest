@@ -1,4 +1,4 @@
-﻿namespace settings.company {
+﻿declare namespace settings.company.dtos {
     // DEVNOTE: This is not a good pattern at this time. Will review on a larger scope for better sharing of interfaces
     export interface ICompanyContactDto {
         id: number;
@@ -12,8 +12,13 @@
         companyName: string;
         firstName: string;
         lastName: string;
-        displayName: string;
         lastModifiedDate: string;
+        authType: string;
+        authTypeDetails: admin.documentManagement.recipients.IEnumDetail;
+    }
+
+    export interface ISaveResultOfT<T> {
+        value: T;
     }
 
     export interface ISort {
@@ -30,6 +35,7 @@
         phone: string[];
         distributionGroups: string[];
         active: string[];
+        authType: string[];
     }
 
     export interface IEquityHolderFilter {

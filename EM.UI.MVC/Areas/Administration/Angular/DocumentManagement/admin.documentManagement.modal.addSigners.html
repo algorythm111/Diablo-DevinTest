@@ -9,7 +9,7 @@
         </div>
         <div class="col-sm-2">
             <h5 class="modal-title text-right">
-                <button type="button" class="btn btn-default" ng-click="closeModal()"><span>&times;</span></button>
+                <button type="button" class="btn btn-default" ng-click="ctrl.actions.closeModal()"><span>&times;</span></button>
             </h5>
         </div>
     </div>
@@ -18,30 +18,92 @@
     <div class="row">
         <div class="form form-group documentManagement-left-margin-padding">
             <div class="radio radio-primary documentManagement-display-inline-block">
-                <input type="radio" id="particpantSignerSelection" name="particpantSignerSelection" ng-model="addSignerSource" value="P" ng-change='onSignerSourceSelectionChange(addSignerSource)'>
+                <input type="radio" id="particpantSignerSelection" name="particpantSignerSelection" ng-model="ctrl.vm.addSignerSource" value="P" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsEnabled">Participant</label>
             </div>
             <div class="radio radio-primary documentManagement-display-inline-block">
-                <input type="radio" id="companyContactSignerSelection" name="companyContactSignerSelection" ng-model="addSignerSource" value="C" ng-change='onSignerSourceSelectionChange(addSignerSource)'>
+                <input type="radio" id="companyContactSignerSelection" name="companyContactSignerSelection" ng-model="ctrl.vm.addSignerSource" value="C" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsDisabled">Company Contact</label>
             </div>
-            <div class="radio radio-primary documentManagement-display-inline-block">
-                <input type="radio" id="distributionGroupSelection" name="distributionGroupSelection" ng-model="addSignerSource" value="D" ng-change='onSignerSourceSelectionChange(addSignerSource)'>
+            <div class="radio radio-primary documentManagement-display-inline-block" ng-if="ctrl.packageType === 'DocumentSignaturePacakge'">
+                <input type="radio" id="distributionGroupSelection" name="distributionGroupSelection" ng-model="ctrl.vm.addSignerSource" value="D" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsDisabled">Distribution Group</label>
             </div>
             <div class="radio radio-primary documentManagement-display-inline-block">
-                <input type="radio" id="newContactSelection" name="newContactSelection" ng-model="addSignerSource" value="NC" ng-change='onSignerSourceSelectionChange(addSignerSource)'>
+                <input type="radio" id="newContactSelection" name="newContactSelection" ng-model="ctrl.vm.addSignerSource" value="NC" ng-change='ctrl.actions.onSignerSourceSelectionChange(ctrl.vm.addSignerSource)'>
                 <label class="control-label" for="notificationsDisabled">New Contact</label>
             </div>
         </div>
+        <hr />
     </div>
-    <!--<div ng-if="addSignerSource === 'P'">-->
-        <particpant-selector-list selected-rows="participantSelectedRows" on-add-selected="addSelectedEquityholders()"></particpant-selector-list>
-    <!--</div>-->
-    <div ng-if="addSignerSource === 'C'">
+    <div ng-show="ctrl.vm.addSignerSource === 'P'">
+        <particpant-selector-list selected-rows="ctrl.vm.participantSelectedRows" on-add-selected="ctrl.actions.addSelectedEquityholders()"></particpant-selector-list>
     </div>
-    <div ng-if="addSignerSource === 'D'">
+    <div ng-show="ctrl.vm.addSignerSource === 'C'">
+        <list-page name="Company Contacts"
+                   datapager="ctrl.actions.dataPager"
+                   actionlist="ctrl.vm.contactListActionList"
+                   columndefs="ctrl.listVm.columnDefs"
+                   preventrowclick="true"
+                   selectedrows="ctrl.listVm.selectedContacts"
+                   spinnerstatus="ctrl.listVm.spinnerStatus"
+                   enableserverfiltering="'true'"
+                   serverfilterpromise="ctrl.listVm.serverFilters"
+                   refreshAfterDelFn="ctrl.actions.refreshAfterDelFn(theDirFn)"
+                   forceserverfilter="'true'"
+                   excludeexport="'true'">
+        </list-page>
     </div>
-    <div ng-if="addSignerSource === 'NC'">
+    <div ng-show="ctrl.vm.addSignerSource === 'D' && ctrl.packageType === 'DocumentSignaturePacakge'">
+            <div class="card-heading">
+                Distribution Group
+                <div class="col-sm-2 pull-right text-right">
+                    <button type="button" class="input input-sm btn btn-primary" btn-sz-class="btn-lg" ng-click="ctrl.actions.addDistributionGroup()">
+                        ADD SELECTED
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                Each contact in the distribution group will receive their own unique copy of the document to sign.
+                <br /><br /><br/>
+                <treasure-overlay-spinner active="ctrl.vm.loading">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Name</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="distributionGroup in ctrl.vm.distributionGroups">
+                                <td> <input type="radio" name="groupName" ng-model="ctrl.vm.selectedDistributionGroup" ng-value="distributionGroup" ng-change="ctrl.actions.onDistributionGroupSelect(distributionGroup)" /></td>
+                                <td>{{distributionGroup.value}}</td>
+                                <td>{{distributionGroup.description}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </treasure-overlay-spinner>
+            </div>
     </div>
-</div>
+    <div ng-show="ctrl.vm.addSignerSource === 'NC'">
+        <div class="card-heading">
+                    Create New Contact
+            <div class="col-sm-2 pull-right text-right">
+                <actions-dropdown action-list="ctrl.vm.newContactActionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
+        </div>
+        <br /><br />
+        <div class="row">
+            <!-- alerts -->
+            <div class="col-sm-6 col-sm-offset-3">
+                <form-alert class="borderless"></form-alert>
+            </div>
+        </div>
+        <settings-company-contacts-directives-contact-details allow-participant="{value: false}"
+                                                              force-active="{value: true}"
+                                                              contact="ctrl.detailsVm.contact"
+                                                              contact-form-callback="ctrl.actions.contactFormFn"
+                                                              saving="ctrl.vm.contactSaving"></settings-company-contacts-directives-contact-details>
+    </div>
+    </div>

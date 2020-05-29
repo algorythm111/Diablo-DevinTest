@@ -1,55 +1,60 @@
 ﻿(function () {
-    'use strict';
+    "use strict";
 
-    angular.module('admin.comms').controller('automatedNotificationsController', dirFn);
-
-    dirFn.$inject = ["notificationService", "$uibModal", "uiAlertsService", "commsMainSvc", "$scope", "$q", "$confirm", "$state"];
-
-    function dirFn(notificationService, $uibModal, uiAlertsService, commsMainSvc, $scope, $q, $confirm, $state) {
-
+    function automatedNotificationsController(notificationService, $uibModal, uiAlertsService) {
+        this.notificationService = notificationService;
         var vm = this;
 
-        vm.notificationService = notificationService;
-        notificationService.initNotificationConfiguration();
+        /**
+         * Updates the DTO copy of the specified notification preference (if necessary) making any changes
+         * made by the user prior to sending back to the server.
+         * @param {object} preference The notification preference model object to update the associated DTO with.
+         */
+        function updateNotificationPreferenceDto(preference) {
+            var notificationPreferenceDto = notificationService.notificationConfigurationDto.data.onboardingNotifications.find(function(dto) {
+                return dto.typeId === preference.typeId;
+            });
 
-        vm.saveAutomatedNotificationConfiguration = function () {
-
-            var alert = {
-                type: 'info',
-                message: 'Saving notification setup...'
+            if (typeof notificationPreferenceDto !== "undefined" && notificationPreferenceDto !== null) {
+                notificationPreferenceDto.value = preference.value;
             }
-            var promise = null;
-
-            notificationService.isLoadingNotificationConfiguration = true;
-            uiAlertsService.clearAlerts();
-            uiAlertsService.addNewAlert(alert);
-
-            vm.notificationService.notificationConfigurationObj.preferences.forEach(function (preference) {
-
-                for (var key in vm.notificationService.notificationConfigurationDTO.data) {
-                    if (vm.notificationService.notificationConfigurationDTO.data[key].label === preference.label) {
-                        vm.notificationService.notificationConfigurationDTO.data[key].value = preference.value;
-                    }
-                }
-            });
-
-            promise = notificationService.updatenotificationConfiguration(vm.notificationService.notificationConfigurationDTO.data);
-
-            promise.then(function (result) {
-                alert.type = 'success';
-                alert.message = 'Saved.';
-                uiAlertsService.clearAlerts();
-                uiAlertsService.addNewAlert(alert);
-            });
-            promise.catch(function (err) {
-                uiAlertsService.clearAlerts(alert);
-                uiAlertsService.createErrorAlert(err);
-            });
-            promise.finally(function () {
-                notificationService.isLoadingNotificationConfiguration = false;
-
-            });
         }
+
+        /**
+         * Handles the "Save" button click event posting/putting any changes back to the server for persisting.
+         */
+        this.saveAutomatedNotificationConfiguration = function() {
+            notificationService.isLoadingNotificationConfiguration = true;
+
+            uiAlertsService.clearAlerts();
+            uiAlertsService.addNewAlert({
+                message: "Saving notification setup...",
+                type: "info"
+            });
+
+            notificationService.notificationConfiguration.preferences.forEach(function(preference) {
+                updateNotificationPreferenceDto(preference);
+            });
+
+            return notificationService.updatenotificationConfiguration(notificationService.notificationConfigurationDto.data)
+                .then(function() {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNewAlert({
+                        message: "Saved.",
+                        type: "success"
+                    });
+                }).catch(function(error) {
+                    uiAlertsService.clearAlerts(alert);
+                    uiAlertsService.createErrorAlert(error);
+                }).finally(function() {
+                    vm.notificationService.isLoadingNotificationConfiguration = false;
+                });
+        };
+
+        notificationService.initNotificationConfiguration();
     }
 
+    automatedNotificationsController.$inject = ["notificationService", "$uibModal", "uiAlertsService"];
+
+    angular.module("admin.comms").controller("automatedNotificationsController", automatedNotificationsController);
 })();

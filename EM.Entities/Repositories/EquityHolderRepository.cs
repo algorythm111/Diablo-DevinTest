@@ -30,6 +30,7 @@ using System.Text;
 using System.Data.Entity.Infrastructure;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.Entities.CompanyContacts;
 
 namespace EM.Entities.Repositories
 {
@@ -651,6 +652,45 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
+                    EquityHolder eqhContactInfo = this.FindById(id, companyId, DateTime.Now);
+                    List<COMPANY_CONTACT> contacts = context.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.EQUITYHOLDERID == id).ToList();
+                    string title = eqhContactInfo.EquityHolderCompanyInfo?.Title;
+                    decimal? jobLookup = string.IsNullOrEmpty(title) ? null as decimal? : context.BS__LOOKUP_VALUES
+                            .Where(v => v.COMPANYID == eqhContactInfo.CompanyId &&
+                                v.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle &&
+                                v.VALUE == title)
+                            .Select(v => v.LOOKUPID)
+                            .FirstOrDefault();
+                    string resCellPhone = context.EMS_EQUITYHOLDERS
+                        .Where(eqh => eqh.COMPANYID == companyId && eqh.EQUITYHOLDERID == id)
+                        .SelectMany(eqh => eqh.EMS_EQUITYHOLDER_LOCATION)
+                        .Where(l => l.LOCATIONTYPECODE == "R")
+                        .Select(l => l.CELLPHONE)
+                        .FirstOrDefault();
+                    foreach (COMPANY_CONTACT contact in contacts)
+                    {
+                        contact.ContactInfo = new Users.BS__EMS_CONTACT_INFO()
+                        {
+                            //ADDRESSLINE1 = eqhContactInfo.ResidentialAddress.AddressLine1,
+                            //ADDRESSLINE2 = eqhContactInfo.ResidentialAddress.AddressLine2,
+                            CELLPHONE = resCellPhone,
+                            //CITY = eqhContactInfo.ResidentialAddress.City,
+                            CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
+                            //COUNTRY = eqhContactInfo.ResidentialAddress.Country,
+                            EMAILADDRESS = eqhContactInfo.EmailAddress,
+                            //FAXPHONE = eqhContactInfo.ResidentialAddress.Fax,
+                            FIRSTNAME = eqhContactInfo.FirstName,
+                            //HOMEPHONE = eqhContactInfo.ResidentialAddress.Phone,
+                            LASTNAME = eqhContactInfo.LastName,
+                            MIDDLEINITIAL = eqhContactInfo.MiddleName?.Select(c => c.ToString()).FirstOrDefault(),
+                            //OFFICEPHONE = eqhContactInfo.BusinessAddress.Phone,
+                            //STATE = eqhContactInfo.ResidentialAddress.State,
+                            //ZIPCODE = eqhContactInfo.ResidentialAddress.PostalCode
+                        };
+                        contact.JOBTITLELOOKUPVALUEID = jobLookup;
+                    }
+                    context.SaveChanges();
+
                     result.RecordsChanged +=
                         context.Database.ExecuteSqlCommand(
                             "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid", id);
@@ -3867,7 +3907,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        private Address GetAddress(int equityHolderID, int companyId, DateTime asOfDate, AddressType addressType)
+        public Address GetAddress(int equityHolderID, int companyId, DateTime asOfDate, AddressType addressType)
         {
             string addressCode = "";
             if (addressType == AddressType.Residential) addressCode = "R";
@@ -3899,6 +3939,7 @@ namespace EM.Entities.Repositories
             address.CountryCode = entity.COUNTRYCODE;
             address.Phone = entity.OFFICEPHONE;
             address.Fax = entity.FAXPHONE;
+            address.CellPhone = entity.CELLPHONE;
             address.AddressType = addressType;
 
             return address;

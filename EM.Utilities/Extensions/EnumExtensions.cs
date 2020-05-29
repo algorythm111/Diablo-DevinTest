@@ -51,5 +51,15 @@ namespace EM.Utilities.Extensions
             else
                 return description.GetValueFromDescription<T>();
         }
+
+        public static T EnumParse<T>(this string value) where T : Enum
+        {
+            return (T)Enum.Parse(typeof(T), value);
+        }
+
+        public static T Convert<T>(this Enum value) where T : Enum
+        {
+            return (T)Enum.Parse(typeof(T), Enum.GetName(value.GetType(), value));
+        }
     }
 }

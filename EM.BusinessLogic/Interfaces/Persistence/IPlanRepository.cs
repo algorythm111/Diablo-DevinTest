@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<GrantNamingRule> GetPlanOptionGrantNamingRules(int planId, int companyId);
         List<PlanProvision> GetPlanProvisions(int planId, int companyId);
         List<FairMarketValueDefinition> GetFairMarketValueDefinitions(int planId, int companyId);
-        List<RoundingRuleDefinition> GetRoundingRuleDefinitions(int planId, int companyId);
+        List<RoundingRuleDefinition> GetRoundingRuleDefinitions(int companyId, int? planId = null);
         List<TaxPaymentConfiguration> GetPlanTaxPaymentConfigurations(int planId, int companyId);
         List<DividendEquivalentConfiguration> GetPlanDividendEquivalentConfigurations(int planId, int companyId);
         List<AwardTerminationConfiguration> GetPlanTerminationConfigurations(int planId, int companyId);

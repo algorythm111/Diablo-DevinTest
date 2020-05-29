@@ -174,17 +174,16 @@
             window.location.href = '/em/Administration/Participants/Detail/' + me.grantService.grant.equityHolder.id;
         }
         // init from mvc controller
-        $scope.getAwardType = function (awardType) {
-
+        $scope.getAwardType = function (model) {
             var pathArray = window.location.pathname.split('/');
             var grantId = pathArray.pop();
             // the second pop() will be PSSM, PSUB, PNQ..., so checking the first char to determine if awardType is performance
             var grantType = pathArray.pop();
-            me.isPerformanceType = grantType[0] === 'P' || grantType.substring(0, 2) === 'CP';
+            me.isPerformanceType = (grantType[0] === 'P' && grantType !== 'PIU') || grantType.substring(0, 2) === 'CP' || grantType === 'PPIU'; 
 
-            me.grantService.assignAwardType(awardType.AwardType);
+            me.grantService.assignAwardType(model.AwardType, me.isPerformanceType);
             me.grantService.grantId = grantId;
-            me.isNotIso = awardType.AwardType !== 'ISO';
+            me.isNotIso = model.AwardType !== 'ISO';
 
             var initPromises = me.grantService.initialize();
             if (initPromises) {
@@ -228,7 +227,7 @@
 
                         // set up shares granted / original shares granted string
                         me.grantService.grant.sharesOriginalGrantedLabel = "";
-                        if (me.grantService.isOptionGrant(awardType.AwardType)) {
+                        if (me.grantService.isOptionGrant(model.AwardType)) {
                             if (me.grantService.grant.sharesGranted !== me.grantService.grant.originalSharesGranted) {
                                 me.grantService.grant.sharesOriginalGrantedLabel =
                                     parseFloat(me.grantService.grant.sharesGranted).toFixed(me.grantService.sharePrecision).toLocaleString() +
@@ -808,8 +807,8 @@
                     alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
                 } else if (!isValidAccountingCreateDate) {
                     alert.message = "Accounting create date cannot be prior to Grant Date.";
-                //} else if (!isValidVestStartDate) {
-                //    alert.message = "Vesting start date cannot be prior to Grant Date.";
+                    //} else if (!isValidVestStartDate) {
+                    //    alert.message = "Vesting start date cannot be prior to Grant Date.";
                 } else if (grant.sharesGranted <= 0) {
                     alert.message = "Shares Granted must be greater than 0.";
                 } else if ((grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') && grant.grantPrice <= 0) {
@@ -830,6 +829,9 @@
                 }
                 else if (grantType === 'ISO' && isAnyNonemployee()) {
                     alert.message = "ISO cannot be granted to a non-employee. Please re-select participant(s).";
+                }
+                else if (grantType === 'PIU' && !me.grantService.piuPlanDistributionMethod) {
+                    alert.message = "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan";
                 }
                 //else if (isGrantDateAfterAnyTerminationDate()) {//TODO: need more clarification on this
                 //    alert.message = "Grant date cannot be after termination date.";
@@ -1024,6 +1026,16 @@
                 confirm.then(function () {
                     updateAwards(shouldExitAfterwards, grant, grantType, true);
                 });
+                return;
+            }
+            // check piu plan settings
+            if (grantType === 'PIU' && !me.grantService.piuPlanDistributionMethod) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert({
+                    "type": "danger",
+                    "message": "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan"
+                });
+                me.grantService.isInitialized.initialized = true;
                 return;
             }
 

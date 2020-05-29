@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsDuplicateScheduleName(string name, int companyId);
         bool HasMarketPrice(int planId, DateTime marketDate);
         bool IsPublicCompany(int companyId);
-        int VerifyScheduleEndDates(AwardType awardType, int performanceScheduleId, int vestingTemplateId);
+        int VerifyScheduleEndDates(AwardType awardType, PerformanceAwardType performanceAwardType, int performanceScheduleId, int vestingTemplateId);
         void LoadEquityHolder(int equityHolderId, int companyId, DateTime grantDate);
         bool IsEmployee();
         bool ValidateHireDate(DateTime grantDate);

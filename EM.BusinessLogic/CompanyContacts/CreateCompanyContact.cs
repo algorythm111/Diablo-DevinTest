@@ -1,14 +1,12 @@
-﻿using System;
+﻿using EM.BusinessLogic.Documents.Enums;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.CompanyContacts
 {
     public abstract class CreateCompanyContact
     {
-        public List<decimal> DistributionGroupIds { get; set; }
+        public List<int> DistributionGroupIds { get; set; }
         public bool IsActive { get; set; }
+        public RecipientAuth AuthType { get; internal set; }
     }
 }

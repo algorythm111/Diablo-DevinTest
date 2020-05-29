@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
-using AutoMapper;
+﻿using AutoMapper;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Lookup;
-using EM.Services.Mappings;
+using EM.Tests.Fixtures;
+using System.Collections.Generic;
 using Xunit;
 
 namespace EM.Tests.MappingTests
@@ -11,7 +11,7 @@ namespace EM.Tests.MappingTests
     {
         public LookupMapperTests()
         {
-            AutoMapperConfiguration.Configure();
+            AutomapperFixture.Initialize();
         }
 
         private LookupValueDomain GetLookValueDomain(int id, string value, string description, bool parent = true )

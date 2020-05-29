@@ -1,0 +1,38 @@
+﻿using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Links;
+using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Interfaces.Results;
+using System;
+using System.Collections.Generic;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface IDocumentManagementRepository
+    {
+        decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
+        decimal AddNewPackage(DistributionPackage package, decimal userId);
+        decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId);
+        decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
+        decimal AddNewPackage(SecurityCertificatePackage package, decimal userId);
+        decimal AddNewPackage(SeedCapitalAcceptancePackage package, decimal userId);
+        decimal AddNewPackage(SignaturePackage package, decimal userId);
+        decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
+        decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId);
+        decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
+        decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
+        decimal? GetExercisePackageCodeId(decimal companyId, string value);
+        decimal? GetGrantPackageCodeId(decimal companyId, string value);
+        IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId);
+        IEnumerable<string> GetPackageNames(decimal companyId);
+        bool PackageExists(decimal id, decimal companyId);
+        ISaveResult SaveTransaction(Func<decimal> work);
+    }
+}
