@@ -180,9 +180,9 @@
                     for (var i = 0; i < files.length; i++) {
                         let extension = files[i].name.split('.').pop();
                         if (this.vm.acceptedTypes.indexOf(extension) >= 0) {
-                            let newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: true };
+                            let newFile: IDocument = { fileName: files[i].name, name: "", fileData: files[i], useMergeTags: true };
                             if (this.vm.mergeTypes.indexOf(extension) < 0) {
-                                newFile.mergeType = false;
+                                newFile.useMergeTags = false;
                                 this.uiAlertsService.addNewAlert({
                                     type: "warning",
                                     message: "doc, docx, html, htm only are merge types."
@@ -418,7 +418,7 @@
             };
 
             private orderSigners() {
-                this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'signingOrder');
+                this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'ordinal');
             };
 
             private returnPristinePackage(type, onInit) {
@@ -528,6 +528,12 @@
             }
 
             private saveChanges() {
+                 //If set signing order false - then ordinal as 1 for all
+                if (this.vm.package.setSigningOrder === false) {
+                    angular.forEach(this.vm.package.recipients, (value, key) => {
+                        value.ordinal = 1;
+                    });
+                }
                 console.log(this.vm.package);
                 var activeForm = this.vm.newPackageForm;
                 if (activeForm.$invalid) {

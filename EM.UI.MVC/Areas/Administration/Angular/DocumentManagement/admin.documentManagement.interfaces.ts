@@ -12,10 +12,10 @@
     }
 
     interface IDocument {
+        fileName: string,
         name: string,
-        displayName: string,
         fileData: any,
-        mergeType: boolean
+        useMergeTags: boolean
     }
 
     interface ISigner {
