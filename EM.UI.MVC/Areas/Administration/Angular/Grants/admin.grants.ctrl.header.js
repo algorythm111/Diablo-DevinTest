@@ -43,6 +43,9 @@
         var pathArray = window.location.pathname.split('/');
         me.grantId = pathArray.pop();
         me.grantType = pathArray.pop();
+        if (me.grantType === "PPIU") {
+            me.grantType = "PIU";
+        }
         $scope.detailForm = {};
         $scope.newGrantDetailsForm = {};
 
