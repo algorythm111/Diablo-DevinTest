@@ -54,6 +54,7 @@
                 saveChanges: () => void,
                 adjustOrdinalsBeforeSave: () => void,
                 cancelChanges: () => void,
+                saveAndExit: () => void,
                 addSignerModal: () => void,
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => IPackage,
                 addDocLinks: () => void,
@@ -93,7 +94,8 @@
                     orderSigners: this.orderSigners.bind(this),
                     saveChanges: this.saveChanges.bind(this),
                     adjustOrdinalsBeforeSave: this.adjustOrdinalsBeforeSave.bind(this),
-                    cancelChanges: this.cancelChanges.bind(this),
+                    cancelChanges: this.exit.bind(this),
+                    saveAndExit: this.saveAndExit.bind(this),
                     addSignerModal: this.addSignerModal.bind(this),
                     returnPristinePackage: this.returnPristinePackage.bind(this),
                     addDocLinks: this.addDocLinks.bind(this),
@@ -161,12 +163,12 @@
                         },
                         {
                             displayName: "SAVE & EXIT",
-                            action: this.saveChanges.bind(this),
+                            action: this.saveAndExit.bind(this),
                             disabled: false
                         },
                         {
                             displayName: "EXIT WITHOUT SAVING",
-                            action: this.cancelChanges.bind(this),
+                            action: this.exit.bind(this),
                             disabled: false
                         }
                     ],
@@ -572,6 +574,12 @@
                                 type: "success",
                                 message: "Package created successfully."
                             });
+                        } else {
+                            this.uiAlertsService.clearAlerts();
+                            for (var i = 0; i < result.errors.length; i++) {
+                                this.uiAlertsService.createErrorAlert(result.errors[i]);
+                            }
+                            return savePromise;
                         }
                     });
                     savePromise.catch((err) => {
@@ -581,12 +589,21 @@
                     savePromise.finally(() => {
                         activeForm.$setPristine();
                     });
+                    return savePromise;
                 }
             }
 
-            private cancelChanges() {
+            private saveAndExit() {
+                this.saveChanges().then((result) => {
+                    if (result.successful) {
+                        this.exit();
+                    }
+                });
+            }
+
+            private exit() {
                 //go back to list page
-                this.$state.go("DocumentPackages");
+                this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentPackages';
             }
         }
     })();
