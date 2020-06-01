@@ -349,6 +349,17 @@ namespace EM.BusinessLogic.DomainServices
                 var logMsg = $"{logHeader}. {msg}. {statusCode} {reason}";
                 if (isError)
                 {
+                    HttpContent responseContent = result != null && result.Content != null ?
+                        result.Content :
+                        handledResult != null && handledResult.Content != null ?
+                            handledResult.Content : null;
+                    if (responseContent != null)
+                    {
+                        var strContent = responseContent.ReadAsStringAsync();
+                        strContent.ConfigureAwait(false);
+                        strContent.Wait();
+                        logMsg = $"{logMsg}. {strContent.Result}";
+                    }
                     _logger.Error(logMsg);
                 }
                 else
