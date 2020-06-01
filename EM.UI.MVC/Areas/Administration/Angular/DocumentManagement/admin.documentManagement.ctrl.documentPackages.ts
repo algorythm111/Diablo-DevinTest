@@ -72,6 +72,7 @@
             dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: any): ng.IHttpPromise<documentPackages.IPackageDto[]> {
                 // list page requires data property. Assumes data is coming directly from server without any data manipulation.
                 this.vm.spinnerStatus.active = true;
+                this.uiAlertsService.clearAlerts();
                 var get = this.documentPackageService.getPackages(pageSize, pageNum, this.cleanupFilter(filters), this.cleanupSort(sort));
                 get.catch(() => {
                     this.uiAlertsService.clearAlerts();
