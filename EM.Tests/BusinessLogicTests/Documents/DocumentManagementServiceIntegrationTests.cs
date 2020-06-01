@@ -1,0 +1,913 @@
+﻿using EM.BusinessLogic.Documents;
+using EM.BusinessLogic.Documents.DocPackages;
+using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Documents.Envelopes;
+using EM.BusinessLogic.Documents.Links;
+using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Common;
+using EM.DTO.Documents;
+using EM.Utilities.Extensions;
+using FluentAssertions;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Xunit;
+
+namespace EM.Tests.BusinessLogicTests.Documents
+{
+    public class DocumentManagementServiceIntegrationTests : BaseTest
+    {
+        const int companyId = 152120;
+
+        //[Fact]
+        //[Trait("TestCategory", "IntegrationTest")]
+        [Fact(Skip = "DevTest")]
+        [Trait("TestCategory", "DevTest")]
+        public void CreateDocumentPackageTest()
+        {
+            var package = new GrantAcceptancePackage()
+            {
+                CompanyId = 153962,
+                Description = "Package to test the creation of a grant acceptance package",
+                Name = "Test Create Grant Acceptance",
+                Documents = new List<Document>()
+                {
+                    new Document()
+                    {
+                        ContentLength = 1210,
+                        ContentType = "text/html",
+                        Description = "Document to test the creation of a grant acceptance package",
+                        FileName = "GrantAcceptance.html",
+                        Data = new byte[] { 0xef, 0xbb, 0xbf, 0x3c, 0x21, 0x44, 0x4f, 0x43, 0x54, 0x59, 0x50, 0x45, 0x20, 0x68, 0x74, 0x6d, 0x6c, 0x20, 0x50, 0x55, 0x42, 0x4c, 0x49, 0x43, 0x20, 0x22, 0x2d, 0x2f, 0x2f, 0x57, 0x33, 0x43, 0x2f, 0x2f, 0x44, 0x54, 0x44, 0x20, 0x58, 0x48, 0x54, 0x4d, 0x4c, 0x20, 0x31, 0x2e, 0x30, 0x20, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x61, 0x6c, 0x2f, 0x2f, 0x45, 0x4e, 0x22, 0x20, 0x22, 0x68, 0x74, 0x74, 0x70, 0x3a, 0x2f, 0x2f, 0x77, 0x77, 0x77, 0x2e, 0x77, 0x33, 0x2e, 0x6f, 0x72, 0x67, 0x2f, 0x54, 0x52, 0x2f, 0x78, 0x68, 0x74, 0x6d, 0x6c, 0x6c, 0x2f, 0x44, 0x54, 0x44, 0x2f, 0x78, 0x68, 0x74, 0x6d, 0x6c, 0x6c, 0x2d, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x61, 0x6c, 0x2e, 0x64, 0x74, 0x64, 0x22, 0x3e, 0x0a, 0x3c, 0x68, 0x74, 0x6d, 0x6c, 0x20, 0x78, 0x6d, 0x6c, 0x6e, 0x73, 0x3d, 0x22, 0x68, 0x74, 0x74, 0x70, 0x3a, 0x2f, 0x2f, 0x77, 0x77, 0x77, 0x2e, 0x77, 0x33, 0x2e, 0x6f, 0x72, 0x67, 0x2f, 0x31, 0x39, 0x39, 0x39, 0x2f, 0x78, 0x68, 0x74, 0x6d, 0x6c, 0x22, 0x3e, 0x0a, 0x3c, 0x68, 0x65, 0x61, 0x64, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x6d, 0x65, 0x74, 0x61, 0x20, 0x68, 0x74, 0x74, 0x70, 0x2d, 0x65, 0x71, 0x75, 0x69, 0x76, 0x3d, 0x22, 0x43, 0x6f, 0x6e, 0x74, 0x65, 0x6e, 0x74, 0x2d, 0x54, 0x79, 0x70, 0x65, 0x22, 0x20, 0x63, 0x6f, 0x6e, 0x74, 0x65, 0x6e, 0x74, 0x3d, 0x22, 0x74, 0x65, 0x78, 0x74, 0x2f, 0x68, 0x74, 0x6d, 0x6c, 0x3b, 0x20, 0x63, 0x68, 0x61, 0x72, 0x73, 0x65, 0x74, 0x3d, 0x75, 0x74, 0x66, 0x2d, 0x38, 0x22, 0x20, 0x49, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x3e, 0x55, 0x6e, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x64, 0x20, 0x44, 0x6f, 0x63, 0x75, 0x6d, 0x65, 0x6e, 0x74, 0x3c, 0x2f, 0x74, 0x69, 0x74, 0x6c, 0x65, 0x3e, 0x0a, 0x3c, 0x2f, 0x68, 0x65, 0x61, 0x64, 0x3e, 0x0a, 0x3c, 0x62, 0x6f, 0x64, 0x79, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x5b, 0x5b, 0x46, 0x49, 0x52, 0x53, 0x54, 0x4e, 0x41, 0x4d, 0x45, 0x5d, 0x5d, 0x20, 0x5b, 0x5b, 0x4c, 0x41, 0x53, 0x54, 0x4e, 0x41, 0x4d, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x50, 0x61, 0x72, 0x74, 0x69, 0x63, 0x69, 0x70, 0x61, 0x6e, 0x74, 0x20, 0x49, 0x44, 0x3a, 0x20, 0x5b, 0x5b, 0x50, 0x41, 0x52, 0x54, 0x49, 0x43, 0x49, 0x50, 0x41, 0x4e, 0x54, 0x49, 0x44, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x5b, 0x5b, 0x44, 0x45, 0x50, 0x41, 0x52, 0x54, 0x4d, 0x45, 0x4e, 0x54, 0x5d, 0x5d, 0x20, 0x44, 0x65, 0x70, 0x61, 0x72, 0x74, 0x6d, 0x65, 0x6e, 0x74, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x44, 0x65, 0x61, 0x72, 0x20, 0x5b, 0x5b, 0x46, 0x49, 0x52, 0x53, 0x54, 0x4e, 0x41, 0x4d, 0x45, 0x5d, 0x5d, 0x2c, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x59, 0x6f, 0x75, 0x20, 0x68, 0x61, 0x76, 0x65, 0x20, 0x72, 0x65, 0x63, 0x65, 0x69, 0x76, 0x65, 0x64, 0x20, 0x61, 0x20, 0x67, 0x72, 0x61, 0x6e, 0x74, 0x20, 0x77, 0x69, 0x74, 0x68, 0x20, 0x74, 0x68, 0x65, 0x20, 0x66, 0x6f, 0x6c, 0x6c, 0x6f, 0x77, 0x69, 0x6e, 0x67, 0x20, 0x70, 0x61, 0x72, 0x61, 0x6d, 0x65, 0x74, 0x65, 0x72, 0x73, 0x3a, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x50, 0x6c, 0x61, 0x6e, 0x20, 0x4e, 0x61, 0x6d, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x53, 0x54, 0x4f, 0x43, 0x4b, 0x4f, 0x50, 0x54, 0x49, 0x4f, 0x4e, 0x50, 0x4c, 0x41, 0x4e, 0x4e, 0x41, 0x4d, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x41, 0x77, 0x61, 0x72, 0x64, 0x20, 0x4e, 0x75, 0x6d, 0x62, 0x65, 0x72, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x4e, 0x55, 0x4d, 0x42, 0x45, 0x52, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x53, 0x68, 0x61, 0x72, 0x65, 0x73, 0x20, 0x47, 0x72, 0x61, 0x6e, 0x74, 0x65, 0x64, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x53, 0x48, 0x41, 0x52, 0x45, 0x53, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x45, 0x44, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x41, 0x77, 0x61, 0x72, 0x64, 0x20, 0x54, 0x79, 0x70, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x54, 0x59, 0x50, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x41, 0x77, 0x61, 0x72, 0x64, 0x20, 0x44, 0x61, 0x74, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x44, 0x41, 0x54, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x41, 0x77, 0x61, 0x72, 0x64, 0x20, 0x50, 0x72, 0x69, 0x63, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x50, 0x52, 0x49, 0x43, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x56, 0x65, 0x73, 0x74, 0x69, 0x6e, 0x67, 0x20, 0x53, 0x63, 0x68, 0x65, 0x64, 0x75, 0x6c, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x41, 0x4c, 0x4c, 0x56, 0x45, 0x53, 0x54, 0x53, 0x45, 0x47, 0x53, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x45, 0x78, 0x70, 0x69, 0x72, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x20, 0x44, 0x61, 0x74, 0x65, 0x3c, 0x2f, 0x73, 0x74, 0x72, 0x6f, 0x6e, 0x67, 0x3e, 0x3a, 0x20, 0x5b, 0x5b, 0x47, 0x52, 0x41, 0x4e, 0x54, 0x45, 0x58, 0x50, 0x49, 0x52, 0x41, 0x54, 0x49, 0x4f, 0x4e, 0x44, 0x41, 0x54, 0x45, 0x5d, 0x5d, 0x3c, 0x62, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x49, 0x66, 0x20, 0x79, 0x6f, 0x75, 0x20, 0x68, 0x61, 0x76, 0x65, 0x20, 0x61, 0x6e, 0x79, 0x20, 0x71, 0x75, 0x65, 0x73, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x2c, 0x20, 0x63, 0x6f, 0x6e, 0x74, 0x61, 0x63, 0x74, 0x20, 0x4d, 0x61, 0x72, 0x79, 0x20, 0x53, 0x6d, 0x69, 0x74, 0x68, 0x20, 0x61, 0x74, 0x20, 0x65, 0x78, 0x74, 0x65, 0x6e, 0x73, 0x69, 0x6f, 0x6e, 0x20, 0x34, 0x35, 0x34, 0x32, 0x2e, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x54, 0x68, 0x61, 0x6e, 0x6b, 0x20, 0x79, 0x6f, 0x75, 0x2e, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x68, 0x72, 0x20, 0x2f, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x53, 0x69, 0x67, 0x6e, 0x61, 0x74, 0x75, 0x72, 0x65, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x3c, 0x70, 0x3e, 0x5b, 0x5b, 0x53, 0x49, 0x47, 0x4e, 0x41, 0x54, 0x55, 0x52, 0x45, 0x5d, 0x5d, 0x26, 0x65, 0x6d, 0x73, 0x70, 0x3b, 0x5b, 0x5b, 0x53, 0x49, 0x47, 0x4e, 0x41, 0x54, 0x55, 0x52, 0x45, 0x5f, 0x44, 0x41, 0x54, 0x45, 0x5d, 0x5d, 0x3c, 0x2f, 0x70, 0x3e, 0x0a, 0x3c, 0x2f, 0x62, 0x6f, 0x64, 0x79, 0x3e, 0x0a, 0x3c, 0x2f, 0x68, 0x74, 0x6d, 0x6c, 0x3e, 0x0d, 0x0a },
+                        Name = "Test Grant Acceptance Document",
+                        Ordinal = 1,
+                        UseMergeTags = true
+                    }
+                },
+                Recipients = new List<IRecipient>()
+                {
+                    new DynamicRecipient()
+                    {
+                        Authentication = RecipientAuth.Portal,
+                        DynamicType = RecipientDynamicType.LinkedGrants,
+                        Ordinal = 1,
+                        Role = RecipientRole.Signer
+                    },
+                    new EquityHolderRecipient()
+                    {
+                        Authentication = RecipientAuth.None,
+                        EquityHolderId = 5470498,
+                        Ordinal = 2,
+                        Role = RecipientRole.CarbonCopy
+                    }
+                }
+            };
+            var result = DocumentManagementService.CreatePackage(package, 0, 153962);
+        }
+
+        [Fact(Skip = "Data Generator")]
+        //[Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GenerateGetData()
+        {
+            var packages = this.CreatePackages()
+                .ToList();
+            string json = JsonConvert.SerializeObject(packages);
+            File.WriteAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "getPackages.json"), json);
+        }
+
+        [Theory]
+        [InlineData(2, 5)]
+        [InlineData(20, 5)]
+        [InlineData(1, 100)]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesRestrictPageSize(int page, int pageSize)
+        {
+            List<PackageDTO> packages = this.GetPackageDTOs();
+            int totalPackages = packages.Count;
+            (List<PackageDTO> pageData, int filterCount) = this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
+
+            pageData.Should().BeInAscendingOrder(p => p.Id);
+
+            packages = packages
+                .OrderBy(p => p.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            pageData.Should()
+                .BeEquivalentTo(packages, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(totalPackages);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesNoFilterNoOrder()
+        {
+            var expected = this.GetPackageDTOs()
+                .OrderBy(p => p.Id)
+                .ToList();
+            (List<PackageDTO> pageData, int filterCount) = this.DocumentManagementService.GetPackages(companyId, expected.Count * 2, 1, null, null);
+
+            pageData.Should().BeInAscendingOrder(p => p.Id);
+
+            pageData.Should()
+                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(expected.Count());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesNameFilterNoOrder()
+        {
+            string filterValue = "diSt";
+            var filter = new Dictionary<string, List<string>>()
+            {
+                {"name", new  List<string>(){ filterValue } }
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
+
+            var expected = this.GetPackageDTOs()
+                .Where(dto => dto.Name.ToUpper().Contains(filterValue.ToUpper()))
+                .OrderBy(p => p.Id)
+                .ToList();
+
+            packages.Should()
+                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(expected.Count());
+        }
+
+        [Theory]
+        [InlineData("Distribution")]
+        [InlineData("ExerciseAcceptance")]
+        [InlineData("GrantAcceptance")]
+        [InlineData("SecurityCertificate")]
+        [InlineData("SeedCapitalAcceptance")]
+        [InlineData("Signature")]
+        [InlineData("Distribution", "ExerciseAcceptance", "GrantAcceptance", "SecurityCertificate", "SeedCapitalAcceptance", "Signature")]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesPackageTypeFilterNoOrder(params string[] filters)
+        {
+            var expected = this.GetPackageDTOs()
+                .Where(dto => filters.Any(f => f == dto.PackageType))
+                .OrderBy(p => p.Id)
+                .ToList();
+            var filter = new Dictionary<string, List<string>>()
+            {
+                {"packageType", filters.ToList() }
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, expected.Count * 2, 1, filter, null);
+
+
+            packages.Should()
+                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(expected.Count());
+        }
+
+        [Theory]
+        [InlineData("Distribution")]
+        [InlineData("ExerciseAcceptance")]
+        [InlineData("GrantAcceptance")]
+        [InlineData("SecurityCertificate")]
+        [InlineData("SeedCapitalAcceptance")]
+        [InlineData("Signature")]
+        [InlineData("Distribution", "ExerciseAcceptance", "GrantAcceptance", "SecurityCertificate", "SeedCapitalAcceptance", "Signature")]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesPackageTypeFilterNoOrderWithPaging(params string[] filters)
+        {
+            int pageSize = 5;
+            int pageNumber = 2;
+            var expected = this.GetPackageDTOs()
+                .Where(dto => filters.Any(f => f == dto.PackageType))
+                .OrderBy(p => p.Id)
+                .ToList();
+            var filter = new Dictionary<string, List<string>>()
+            {
+                {"packageType", filters.ToList() }
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, pageSize, pageNumber, filter, null);
+
+            var pageData = expected.Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+            packages.Should()
+                .BeEquivalentTo(pageData, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(expected.Count());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesNumberDocsFilterNoOrder()
+        {
+            int count = 2;
+            var filter = new Dictionary<string, List<string>>()
+            {
+                {"templateDocumentCounts", new  List<string>(){ count.ToString() } }
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
+
+            var expected = this.GetPackageDTOs()
+                .Where(dto => dto.TemplateDocumentCounts == count)
+                .OrderBy(p => p.Id)
+                .ToList();
+
+            packages.Should()
+                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(expected.Count());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesPackageStatusFilterNoOrder()
+        {
+            string released = "Released";
+
+            var filter = new Dictionary<string, List<string>>()
+            {
+                {"status", new  List<string>(){ released } }
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
+
+            var expected = this.GetPackageDTOs()
+                .Where(dto => dto.Status == released)
+                .OrderBy(p => p.Id)
+                .ToList();
+
+            packages.Should()
+                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(expected.Count());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesTotalCompletedFilterNoOrder()
+        {
+            int count = 2;
+            var filter = new Dictionary<string, List<string>>()
+            {
+                {nameof(PackageDTO.TotalCompleted).FormatCamelCase(), new  List<string>(){ count.ToString() } }
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
+
+            var expected = this.GetPackageDTOs()
+                .Where(dto => dto.TotalCompleted == count)
+                .OrderBy(p => p.Id)
+                .ToList();
+
+            packages.Should()
+                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(expected.Count());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesTotalReleasedFilterNoOrder()
+        {
+            int count = 2;
+            var filter = new Dictionary<string, List<string>>()
+            {
+                {"totalReleased", new  List<string>(){ count.ToString() } }
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
+
+            var expected = this.GetPackageDTOs()
+                .Where(dto => dto.TotalReleased == count)
+                .OrderBy(p => p.Id)
+                .ToList();
+
+            packages.Should()
+                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(expected.Count());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesTotalErrorsFilterNoOrder()
+        {
+            int count = 2;
+            var filter = new Dictionary<string, List<string>>()
+            {
+                {"totalErrors", new  List<string>(){ count.ToString() } }
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
+
+            var expected = this.GetPackageDTOs()
+                .Where(dto => dto.TotalErrors == count)
+                .OrderBy(p => p.Id)
+                .ToList();
+
+            packages.Should()
+                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(expected.Count());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesLinkTypeFilterNoOrder()
+        {
+            string linkedEquityHolders = "LinkedEquityHolders";
+            string linkedPlans = "LinkedPlans";
+            var filter = new Dictionary<string, List<string>>()
+            {
+                {nameof(PackageDTO.LinkedType).FormatCamelCase(), new  List<string>(){ linkedEquityHolders, linkedPlans } }
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
+
+            var expected = this.GetPackageDTOs()
+                .Where(dto => dto.LinkedType == linkedEquityHolders || dto.LinkedType == linkedPlans)
+                .OrderBy(p => p.Id)
+                .ToList();
+
+            packages.Should()
+                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(expected.Count());
+        }
+
+        [Theory]
+        [InlineData(nameof(PackageDTO.LinkedType), false)]
+        [InlineData(nameof(PackageDTO.LinkedType), true)]
+        [InlineData(nameof(PackageDTO.Name), false)]
+        [InlineData(nameof(PackageDTO.Name), true)]
+        [InlineData(nameof(PackageDTO.PackageType), false)]
+        [InlineData(nameof(PackageDTO.PackageType), true)]
+        [InlineData(nameof(PackageDTO.Status), false)]
+        [InlineData(nameof(PackageDTO.Status), true)]
+        [InlineData(nameof(PackageDTO.TemplateDocumentCounts), false)]
+        [InlineData(nameof(PackageDTO.TemplateDocumentCounts), true)]
+        [InlineData(nameof(PackageDTO.TotalCompleted), false)]
+        [InlineData(nameof(PackageDTO.TotalCompleted), true)]
+        [InlineData(nameof(PackageDTO.TotalErrors), false)]
+        [InlineData(nameof(PackageDTO.TotalErrors), true)]
+        [InlineData(nameof(PackageDTO.TotalReleased), false)]
+        [InlineData(nameof(PackageDTO.TotalReleased), true)]
+        [Trait("TestCategory", "DevTest")]
+        public void GetPackagesSorting(string column, bool descending)
+        {
+            var sortDto = new SortDTO()
+            {
+                SortColumn = column.FormatCamelCase(),
+                SortDescending = descending
+            };
+            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 200, 1, null, sortDto);
+
+            IEnumerable<PackageDTO> expected = this.GetPackageDTOs();
+            if (sortDto.SortColumn == nameof(PackageDTO.LinkedType).FormatCamelCase())
+            {
+                // Due to null sorting being handled differently, relying on manual tests for this case.
+                //IEnumerable<DocumentRecipientDynamicType?> types = packages.Select(p => p.LinkedType == null ? null as DocumentRecipientDynamicType? :
+                //    Enum.Parse(typeof(DocumentRecipientDynamicType), p.LinkedType) as DocumentRecipientDynamicType?)
+                //    .ToList();
+                //if (descending) types.Should().BeInDescendingOrder(t => t);
+                //else types.Should().BeInAscendingOrder(t => t);
+            }
+            else if (sortDto.SortColumn == nameof(PackageDTO.Name).FormatCamelCase())
+            {
+                if (descending) packages.Should().BeInDescendingOrder(p => p.Name); else packages.Should().BeInAscendingOrder(p => p.Name);
+            }
+            else if (sortDto.SortColumn == nameof(PackageDTO.PackageType).FormatCamelCase())
+            {
+                IEnumerable<PackageType?> types = packages.Select(p => p.PackageType == null ? null as PackageType? :
+                    Enum.Parse(typeof(PackageType), p.PackageType) as PackageType?)
+                    .ToList();
+                if (descending) types.Should().BeInDescendingOrder(t => t);
+                else types.Should().BeInAscendingOrder(t => t);
+            }
+            else if (sortDto.SortColumn == nameof(PackageDTO.Status).FormatCamelCase())
+            {
+                IEnumerable<PackageStatus?> statuses = packages.Select(p => p.Status == null ? null as PackageStatus? :
+                    Enum.Parse(typeof(PackageStatus), p.Status) as PackageStatus?)
+                    .ToList();
+                if (descending) statuses.Should().BeInDescendingOrder(s => s);
+                else statuses.Should().BeInAscendingOrder(s => s);
+            }
+            else if (sortDto.SortColumn == nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase())
+            {
+                if (descending) packages.Should().BeInDescendingOrder(p => p.TemplateDocumentCounts); else packages.Should().BeInAscendingOrder(p => p.TemplateDocumentCounts);
+            }
+            else if (sortDto.SortColumn == nameof(PackageDTO.TotalCompleted).FormatCamelCase())
+            {
+                if (descending) packages.Should().BeInDescendingOrder(p => p.TotalCompleted); else packages.Should().BeInAscendingOrder(p => p.TotalCompleted);
+            }
+            else if (sortDto.SortColumn == nameof(PackageDTO.TotalErrors).FormatCamelCase())
+            {
+                if (descending) packages.Should().BeInDescendingOrder(p => p.TotalErrors); else packages.Should().BeInAscendingOrder(p => p.TotalErrors);
+            }
+            else if (sortDto.SortColumn == nameof(PackageDTO.TotalReleased).FormatCamelCase())
+            {
+                if (descending) packages.Should().BeInDescendingOrder(p => p.TotalReleased); else packages.Should().BeInAscendingOrder(p => p.TotalReleased);
+            }
+
+            packages.Should()
+                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
+            filterCount.Should().Be(expected.Count());
+        }
+
+        private List<PackageDTO> GetPackageDTOs()
+        {
+            return JsonConvert.DeserializeObject<List<PackageDTO>>(File.ReadAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "getPackages.json")));
+        }
+
+        private List<PackageDTO> CreatePackages()
+        {
+            return this.CreateDistributionPackages()
+                .Concat(this.CreateExerciseAcceptancePackages())
+                .Concat(this.CreateGrantAcceptancePackages())
+                .Concat(this.CreateSignaturePackages())
+                .ToList();
+        }
+
+        private IEnumerable<PackageDTO> CreateDistributionPackages()
+        {
+            DateTime now = DateTime.Now;
+            DateTime effectiveDate = now.AddDays(-2);
+
+            foreach (List<IRecipient> recipients in this.GetParticipantCombinations())
+            {
+                DistributionPackage package = this.CreateDistributionPackage(1, new DateTime(effectiveDate.Year, effectiveDate.Month, effectiveDate.Day), recipients);
+                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
+                created.Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "Distribution",
+                    Status = package.EffectiveDate > now ? "PendingRelease" : "Released",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 0,
+                    TotalReleased = 0,
+                    TotalErrors = 0
+                };
+
+                package.Name += " envelope";
+                created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
+                created.Errors.Should().BeEmpty();
+                this.DocumentManagementRepository.SaveTransaction(() =>
+                {
+                    return new List<decimal>()
+                    {
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                    };
+                }).Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "Distribution",
+                    Status = package.EffectiveDate > now ? "PendingRelease" : "Released",
+                    TemplateDocumentCounts = 1,
+                    TotalCompleted = 2,
+                    TotalReleased = 6,
+                    TotalErrors = 1
+                };
+
+                effectiveDate = effectiveDate.AddDays(1);
+            }
+        }
+
+        private IEnumerable<PackageDTO> CreateExerciseAcceptancePackages()
+        {
+            foreach (List<IRecipient> recipients in this.GetParticipantCombinations()
+                .Where(r => r.OfType<DynamicRecipient>().Any(d => d.DynamicType == RecipientDynamicType.LinkedPlans)))
+            {
+                ExerciseAcceptancePackage package = this.CreateExerciseAcceptancePackage(2, recipients);
+                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
+                created.Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "ExerciseAcceptance",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 2,
+                    TotalCompleted = 0,
+                    TotalReleased = 0
+                };
+
+                package.Name += " envelope";
+                created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
+                created.Errors.Should().BeEmpty();
+                this.DocumentManagementRepository.SaveTransaction(() =>
+                {
+                    return new List<decimal>()
+                    {
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                    };
+                }).Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "ExerciseAcceptance",
+                    Status = "Released",
+                    TemplateDocumentCounts = 2,
+                    TotalCompleted = 1,
+                    TotalReleased = 8,
+                    TotalErrors = 3
+                };
+            }
+        }
+
+        private IEnumerable<PackageDTO> CreateGrantAcceptancePackages()
+        {
+            foreach (List<IRecipient> recipients in this.GetParticipantCombinations()
+                .Where(r => r.OfType<DynamicRecipient>().Any(d => d.DynamicType == RecipientDynamicType.LinkedGrants)))
+            {
+                GrantAcceptancePackage package = this.CreateGrantAcceptancePackage(3, recipients);
+                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
+                created.Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "GrantAcceptance",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 3,
+                    TotalCompleted = 0,
+                    TotalReleased = 0
+                };
+
+                package.Name += " envelope";
+                created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
+                created.Errors.Should().BeEmpty();
+                this.DocumentManagementRepository.SaveTransaction(() =>
+                {
+                    return new List<decimal>()
+                    {
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                    };
+                }).Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "GrantAcceptance",
+                    Status = "Released",
+                    TemplateDocumentCounts = 3,
+                    TotalCompleted = 1,
+                    TotalReleased = 22,
+                    TotalErrors = 4
+                };
+            }
+        }
+
+        private IEnumerable<PackageDTO> CreateSignaturePackages()
+        {
+            foreach (List<IRecipient> recipients in this.GetParticipantCombinations())
+            {
+                SignaturePackage package = this.CreateSignaturePackage(12, recipients);
+                ISaveResult created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
+                created.Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "Signature",
+                    Status = "PendingRelease",
+                    TemplateDocumentCounts = 12,
+                    TotalCompleted = 0,
+                    TotalReleased = 0
+                };
+
+                package.Name += " envelope";
+                created = this.DocumentManagementService.CreatePackage(package, 0, companyId);
+                created.Errors.Should().BeEmpty();
+                this.DocumentManagementRepository.SaveTransaction(() =>
+                {
+                    return new List<decimal>()
+                    {
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Completed),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Declined),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Error),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Processing),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Released),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.Voided),
+                        this.DocumentManagementRepository.AddNewEnvelope(created.CreatedIds[0], EnvelopeStatus.WaitingForOthers)
+                    };
+                }).Errors.Should().BeEmpty();
+
+                yield return new PackageDTO()
+                {
+                    Description = package.Description,
+                    Id = created.CreatedIds[0],
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    Name = package.Name,
+                    PackageType = "Signature",
+                    Status = "Released",
+                    TemplateDocumentCounts = 12,
+                    TotalCompleted = 1,
+                    TotalReleased = 8,
+                    TotalErrors = 3
+                };
+            }
+        }
+
+        private SignaturePackage CreateSignaturePackage(int docNumber, List<IRecipient> recipients)
+        {
+            return new SignaturePackage()
+            {
+                Description = "Signature Package",
+                Documents = Enumerable.Range(1, docNumber).Select(i => this.CreateDummyDoc((ushort)i, true)).ToList(),
+                Name = $"Signature Package {Guid.NewGuid()}",
+                Recipients = recipients
+            };
+        }
+
+        private DistributionPackage CreateDistributionPackage(int docNumber, DateTime effectiveDate, List<IRecipient> recipients)
+        {
+            return new DistributionPackage()
+            {
+                Description = "Distribution Package",
+                Name = $"Distribution Package {Guid.NewGuid()}",
+                Documents = Enumerable.Range(1, docNumber).Select(i => this.CreateDummyDoc((ushort)i, true)).ToList(),
+                Recipients = recipients,
+                EffectiveDate = effectiveDate,
+                PublicToParticipantPortal = true
+            };
+        }
+
+        private ExerciseAcceptancePackage CreateExerciseAcceptancePackage(int docNumber, List<IRecipient> recipients)
+        {
+            return new ExerciseAcceptancePackage()
+            {
+                Description = "Exercise Acceptance Package",
+                Name = $"Exercise Acceptance Package {Guid.NewGuid()}",
+                Documents = Enumerable.Range(1, docNumber).Select(i => this.CreateDummyDoc((ushort)i, true)).ToList(),
+                Recipients = recipients
+            };
+        }
+
+        private GrantAcceptancePackage CreateGrantAcceptancePackage(int docNumber, List<IRecipient> recipients)
+        {
+            return new GrantAcceptancePackage()
+            {
+                Description = "Grant Acceptance Package",
+                Name = $"Grant Acceptance Package {Guid.NewGuid()}",
+                Documents = Enumerable.Range(1, docNumber).Select(i => this.CreateDummyDoc((ushort)i, true)).ToList(),
+                Recipients = recipients
+            };
+        }
+
+        private List<List<IRecipient>> GetParticipantCombinations()
+        {
+            return GetDataEnumerable().ToList();
+            IEnumerable<List<IRecipient>> GetDataEnumerable()
+            {
+                // No Recipient
+                yield return new List<IRecipient>();
+
+                // Recipient of each type
+                yield return new List<IRecipient>() { this.CreateEquityHolderDynamicRecipient(1) };
+                yield return new List<IRecipient>() { this.CreateStockOptionGrantDynamicRecipient(1) };
+                yield return new List<IRecipient>() { this.CreateRsGrantDynamicRecipient(1) };
+                yield return new List<IRecipient>() { this.CreateRsAndStockOptionDynamicRecipient(1) };
+                yield return new List<IRecipient>() { this.CreatePlanDynamicRecipient(1) };
+                yield return new List<IRecipient>() { this.CreateSecurityDynamicRecipient(1) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1) };
+                yield return new List<IRecipient>() { this.CreateEquityHolderRecipient(1) };
+                yield return new List<IRecipient>() { this.CreateDistributionGroupRecipient(1) };
+
+                // Mix recipients, dynamics first (at most one dynamic for logical reason: Results in cross product of dynamic*dynamic number of documents being signed)
+                yield return new List<IRecipient>() { this.CreateEquityHolderDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateStockOptionGrantDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateRsGrantDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateRsAndStockOptionDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
+                yield return new List<IRecipient>() { this.CreatePlanDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateSecurityDynamicRecipient(1), this.CreateCompanyContactRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
+
+                // Mix recipients, dynamics not first (at most one dynamic for logical reason: Results in cross product of dynamic*dynamic number of documents being signed)
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderDynamicRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreateStockOptionGrantDynamicRecipient(3), this.CreateDistributionGroupRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreateDistributionGroupRecipient(3), this.CreateRsGrantDynamicRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateRsAndStockOptionDynamicRecipient(2), this.CreateEquityHolderRecipient(3), this.CreateDistributionGroupRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreatePlanDynamicRecipient(3), this.CreateDistributionGroupRecipient(4) };
+                yield return new List<IRecipient>() { this.CreateCompanyContactRecipient(1), this.CreateEquityHolderRecipient(2), this.CreateDistributionGroupRecipient(3), this.CreateSecurityDynamicRecipient(4) };
+            }
+        }
+
+        private DynamicRecipient CreateEquityHolderDynamicRecipient(ushort ordinal)
+        {
+            return new DynamicRecipient()
+            {
+                DynamicType = RecipientDynamicType.LinkedEquityHolders,
+                Ordinal = ordinal,
+                Role = RecipientRole.Signer,
+                Links = new List<ILink>()
+                {
+                    new EquityHolderLink()
+                    {
+                        EquityHolderId = 5470500
+                    }
+                }
+            };
+        }
+        private DynamicRecipient CreateStockOptionGrantDynamicRecipient(ushort ordinal)
+        {
+            return new DynamicRecipient()
+            {
+                DynamicType = RecipientDynamicType.LinkedGrants,
+                Ordinal = ordinal,
+                Role = RecipientRole.Signer,
+                Links = new List<ILink>()
+                {
+                    new StockOptionLink()
+                    {
+                        GrantId = 8367515
+                    }
+                }
+            };
+        }
+        private DynamicRecipient CreateRsGrantDynamicRecipient(ushort ordinal)
+        {
+            return new DynamicRecipient()
+            {
+                DynamicType = RecipientDynamicType.LinkedGrants,
+                Ordinal = ordinal,
+                Role = RecipientRole.Signer,
+                Links = new List<ILink>()
+                {
+                    new RsAwardLink()
+                    {
+                        RsAwardId = 6781422
+                    }
+                }
+
+            };
+        }
+        private DynamicRecipient CreateRsAndStockOptionDynamicRecipient(ushort ordinal)
+        {
+            return new DynamicRecipient()
+            {
+                Authentication = RecipientAuth.EmailTwoFactor,
+                DynamicType = RecipientDynamicType.LinkedGrants,
+                Ordinal = ordinal,
+                Role = RecipientRole.Signer,
+                Links = new List<ILink>()
+                {
+                    new StockOptionLink()
+                    {
+                        GrantId = 8367515
+                    },
+                    new RsAwardLink()
+                    {
+                        RsAwardId = 6781422
+                    }
+                }
+            };
+        }
+        private DynamicRecipient CreatePlanDynamicRecipient(ushort ordinal)
+        {
+            return new DynamicRecipient()
+            {
+                DynamicType = RecipientDynamicType.LinkedPlans,
+                Ordinal = ordinal,
+                Role = RecipientRole.Signer,
+                Links = new List<ILink>()
+                {
+                    new PlanLink()
+                    {
+                        StockOptionPlanId = 73845
+                    }
+                }
+            };
+        }
+        private DynamicRecipient CreateSecurityDynamicRecipient(ushort ordinal)
+        {
+            return new DynamicRecipient()
+            {
+                DynamicType = RecipientDynamicType.LinkedSecurities,
+                Ordinal = ordinal,
+                Role = RecipientRole.Signer,
+                Links = new List<ILink>()
+                {
+                    new SecurityLink()
+                    {
+                        SecurityId = 66750
+                    }
+                }
+            };
+        }
+        private CompanyContactRecipient CreateCompanyContactRecipient(ushort ordinal)
+        {
+            return new CompanyContactRecipient()
+            {
+                Authentication = RecipientAuth.EmailTwoFactor,
+                CompanyContactId = 1,
+                Ordinal = ordinal,
+                Role = RecipientRole.Signer
+            };
+        }
+        private EquityHolderRecipient CreateEquityHolderRecipient(ushort ordinal)
+        {
+            return new EquityHolderRecipient()
+            {
+                Authentication = RecipientAuth.EmailTwoFactor,
+                EquityHolderId = 5470500,
+                Ordinal = ordinal,
+                Role = RecipientRole.Signer
+            };
+        }
+        private DistributionGroupRecipient CreateDistributionGroupRecipient(ushort ordinal)
+        {
+            return new DistributionGroupRecipient()
+            {
+                Authentication = RecipientAuth.EmailTwoFactor,
+                DistributionGroupId = 4527245,
+                Ordinal = ordinal,
+                Role = RecipientRole.Signer
+            };
+        }
+
+        private Document CreateDummyDoc(ushort ordinal, bool useMergeTags)
+        {
+            return new Document()
+            {
+                ContentLength = 0,
+                ContentType = "xml",
+                Data = new byte[0],
+                Description = "bleh",
+                FileName = "FileName",
+                Name = "Name",
+                Ordinal = ordinal,
+                UseMergeTags = useMergeTags
+            };
+        }
+    }
+}

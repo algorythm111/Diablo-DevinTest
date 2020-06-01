@@ -300,8 +300,7 @@ namespace EM.Entities.Repositories
             Expression<Func<DocumentPackageQuery, T>> seedCapitalSelector,
             Expression<Func<DocumentPackageQuery, T>> signatureSelector,
             List<Expression<Func<T, bool>>> filters,
-            Func<IQueryable<T>, IQueryable<T>> sorter,
-            bool sortDescending)
+            Func<IQueryable<T>, IQueryable<T>> sorter)
             where T : QueryResult
         {
             var companyPackages = this.context.DOCUMENT_PACKAGES

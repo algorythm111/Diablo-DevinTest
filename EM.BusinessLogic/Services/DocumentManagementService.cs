@@ -20,8 +20,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 using System.Web;
 
+[assembly: InternalsVisibleTo("EM.Tests")]
+[assembly: InternalsVisibleTo("Newtonsoft.Json")]
 namespace EM.BusinessLogic.Services
 {
     public class DocumentManagementService : IDocumentManagementService
@@ -284,8 +287,7 @@ namespace EM.BusinessLogic.Services
                 this.GetDocumentPackagesQueryQuery(PackageType.SeedCapitalAcceptance),
                 this.GetDocumentPackagesQueryQuery(PackageType.Signature),
                 this.GetFilters(filter),
-                this.GetSort(sortDto),
-                (sortDto?.SortDescending).GetValueOrDefault(false));
+                this.GetSort(sortDto));
 
             var packages = packageQuery.Select(p => new PackageDTO()
             {
@@ -434,25 +436,29 @@ namespace EM.BusinessLogic.Services
                         .ToList();
                     yield return dto => status.Contains(dto.Status);
                 }
-                if (filter.TryGetValue(nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(), out List<string> docCount) && docCount.Any())
+                if (filter.TryGetValue(nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(), out List<string> docCount) &&
+                    docCount.Any() &&
+                    int.TryParse(docCount.First(), out int count))
                 {
-                    int count = docCount.Select(cstr => (int.TryParse(cstr, out int c), c)).FirstOrDefault(c => c.Item1).c;
                     yield return dto => dto.TemplateDocumentCounts == count;
                 }
-                if (filter.TryGetValue(nameof(PackageDTO.TotalCompleted).FormatCamelCase(), out List<string> completedCounts) && completedCounts.Any())
+                if (filter.TryGetValue(nameof(PackageDTO.TotalCompleted).FormatCamelCase(), out List<string> completedCounts) &&
+                    completedCounts.Any() &&
+                    int.TryParse(completedCounts.First(), out int completed))
                 {
-                    int count = completedCounts.Select(cstr => (int.TryParse(cstr, out int c), c)).FirstOrDefault(c => c.Item1).c;
-                    yield return dto => dto.TotalCompleted == count;
+                    yield return dto => dto.TotalCompleted == completed;
                 }
-                if (filter.TryGetValue(nameof(PackageDTO.TotalReleased).FormatCamelCase(), out List<string> releasedCount) && releasedCount.Any())
+                if (filter.TryGetValue(nameof(PackageDTO.TotalReleased).FormatCamelCase(), out List<string> releasedCount) &&
+                    releasedCount.Any()
+                    && int.TryParse(releasedCount.First(), out int release))
                 {
-                    int count = releasedCount.Select(cstr => (int.TryParse(cstr, out int c), c)).FirstOrDefault(c => c.Item1).c;
-                    yield return dto => dto.TotalReleased == count;
+                    yield return dto => dto.TotalReleased == release;
                 }
-                if (filter.TryGetValue(nameof(PackageDTO.TotalErrors).FormatCamelCase(), out List<string> erroredCount) && erroredCount.Any())
+                if (filter.TryGetValue(nameof(PackageDTO.TotalErrors).FormatCamelCase(), out List<string> erroredCount) &&
+                    erroredCount.Any() &&
+                    int.TryParse(erroredCount.First(), out int error))
                 {
-                    int count = erroredCount.Select(cstr => (int.TryParse(cstr, out int c), c)).FirstOrDefault(c => c.Item1).c;
-                    yield return dto => dto.TotalErrors == count;
+                    yield return dto => dto.TotalErrors == error;
                 }
                 if (filter.TryGetValue(nameof(PackageDTO.EffectiveDate).FormatCamelCase(), out List<string> effctiveDates) && effctiveDates.Any())
                 {
@@ -515,7 +521,7 @@ namespace EM.BusinessLogic.Services
         }
         #endregion
 
-        private class PackageDtoQuery : QueryResult
+        internal class PackageDtoQuery : QueryResult
         {
             public string Description { get; set; }
             public DateTime LastModDateTime { get; set; }
@@ -528,7 +534,7 @@ namespace EM.BusinessLogic.Services
             public int TotalErrors { get; set; }
             public int TotalReleased { get; set; }
             public RecipientDynamicType? LinkType { get; set; }
-            public DateTime? EffectiveDate { get; internal set; }
+            public DateTime? EffectiveDate { get; set; }
         }
     }
 }
