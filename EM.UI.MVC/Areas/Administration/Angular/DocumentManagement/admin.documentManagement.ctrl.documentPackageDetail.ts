@@ -56,6 +56,7 @@
                 cancelChanges: () => void,
                 saveAndExit: () => void,
                 addSignerModal: () => void,
+                addEquityHolderDocumentLinkModal: () => void,
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => IPackageDetailDto,
                 addDocLinks: () => void,
                 returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
@@ -97,6 +98,7 @@
                     cancelChanges: this.exit.bind(this),
                     saveAndExit: this.saveAndExit.bind(this),
                     addSignerModal: this.addSignerModal.bind(this),
+                    addEquityHolderDocumentLinkModal: this.addEquityHolderDocumentLinkModal.bind(this),
                     returnPristinePackage: this.returnPristinePackage.bind(this),
                     addDocLinks: this.addDocLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
@@ -400,6 +402,19 @@
                             this.vm.package.recipients.push(this.vm.newSigner);
                         }
                     }
+                });
+            }
+
+            private addEquityHolderDocumentLinkModal() {
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addEquityHolderDocumentLinks.html',
+                    controller: 'adminDocMgmtAddEquityHolderDocLinkController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                });
+
+                modalInstance.result.then((result) => {
+                    console.log(result);
                 });
             }
 

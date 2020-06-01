@@ -201,3 +201,4 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/Recipients/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DoucmentPackages/*.js
+/EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DoucmentLinks/*.js
