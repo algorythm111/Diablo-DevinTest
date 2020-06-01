@@ -9,23 +9,25 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IDocumentManagementRepository
     {
-        decimal AddNewLink(Documents.Links.EquityHolder link, decimal recipientId, decimal userId);
-        decimal AddNewLink(Exercise link, decimal recipientId, decimal userId);
-        decimal AddNewLink(Plan link, decimal recipientId, decimal userId);
-        decimal AddNewLink(RsAward link, decimal recipientId, decimal userId);
-        decimal AddNewLink(Security link, decimal recipientId, decimal userId);
-        decimal AddNewLink(SecurityIssue link, decimal recipientId, decimal userId);
-        decimal AddNewLink(SeedCapitalIssue link, decimal recipientId, decimal userId);
-        decimal AddNewLink(StockOption link, decimal recipientId, decimal userId);
-        decimal AddNewPackage(Distribution package, decimal userId);
-        decimal AddNewPackage(ExerciseAcceptance package, decimal? exercisePackageCodeId, decimal userId);
-        decimal AddNewPackage(GrantAcceptance package, decimal? grantPackageCodeId, decimal userId);
-        decimal AddNewPackage(SeedCapitalAcceptance package, decimal userId);
-        decimal AddNewPackage(Signature package, decimal userId);
-        decimal AddNewRecipient(CompanyContact recipient, decimal packageId, decimal userId);
-        decimal AddNewRecipient(DistributionGroup recipient, decimal packageId, decimal userId);
-        decimal AddNewRecipient(Dynamic recipient, decimal packageId, decimal userId);
-        decimal AddNewRecipient(Documents.Recipients.EquityHolder recipient, decimal packageId, decimal userId);
+        decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
+        decimal AddNewPackage(DistributionPackage package, decimal userId);
+        decimal AddNewPackage(ExerciseAcceptancePackage package, decimal? exercisePackageCodeId, decimal userId);
+        decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
+        decimal AddNewPackage(SecurityCertificatePackage package, decimal userId);
+        decimal AddNewPackage(SeedCapitalAcceptancePackage package, decimal userId);
+        decimal AddNewPackage(SignaturePackage package, decimal userId);
+        decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
+        decimal AddNewRecipient(DistributionGroupRecipient recipient, decimal packageId, decimal userId);
+        decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId);
+        decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId);
         decimal? GetExercisePackageCodeId(decimal companyId, string value);
         decimal? GetGrantPackageCodeId(decimal companyId, string value);
         IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId);

@@ -32,6 +32,11 @@ namespace EM.Entities.Documents.Configurations
                 x.ToTable("DOCUMENT_PACKAGE");
                 x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)DocumentPackageType.GrantAcceptance).HasColumnType("int");
             });
+            Map<DocumentPackageSecurityCertificate>(x =>
+            {
+                x.ToTable("DOCUMENT_PACKAGE");
+                x.Requires("DOCUMENTPACKAGETYPEID").HasValue((int)DocumentPackageType.SecurityCertificate).HasColumnType("int");
+            });
             Map<DocumentPackageSeedCapitalAcceptance>(x =>
             {
                 x.ToTable("DOCUMENT_PACKAGE");

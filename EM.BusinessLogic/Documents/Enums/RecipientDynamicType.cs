@@ -3,6 +3,7 @@
     public enum RecipientDynamicType
     {
         LinkedEquityHolders,
+        LinkedGrantPackageCodes,
         LinkedGrants,
         LinkedPlans,
         LinkedSecurities,

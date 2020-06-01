@@ -5,6 +5,7 @@
         Distribution = 1,
         ExerciseAcceptance,
         GrantAcceptance,
+        SecurityCertificate,
         SeedCapitalAcceptance,
         Signature
     }

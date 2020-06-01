@@ -16,7 +16,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Trait("TestCategory", "DevTest")]
         public void CreateDocumentPackageTest()
         {
-            var package = new GrantAcceptance()
+            var package = new GrantAcceptancePackage()
             {
                 CompanyId = 153962,
                 Description = "Package to test the creation of a grant acceptance package",
@@ -37,14 +37,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 },
                 Recipients = new List<IRecipient>()
                 {
-                    new Dynamic()
+                    new DynamicRecipient()
                     {
                         Authentication = RecipientAuth.Portal,
                         DynamicType = RecipientDynamicType.LinkedGrants,
                         Ordinal = 1,
                         Role = RecipientRole.Signer
                     },
-                    new EquityHolder()
+                    new EquityHolderRecipient()
                     {
                         Authentication = RecipientAuth.None,
                         EquityHolderId = 5470498,
