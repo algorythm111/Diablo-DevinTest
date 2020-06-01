@@ -2,12 +2,15 @@
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
+using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -38,7 +41,16 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId);
         IEnumerable<string> GetPackageNames(decimal companyId);
         (int totalData, List<PackageDTO> packages) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto);
-
+        (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
+            Expression<Func<DistributionPackageQuery, T>> distSelector,
+            Expression<Func<DocumentPackageQuery, T>> exerciseSelector,
+            Expression<Func<DocumentPackageQuery, T>> grantSelector,
+            Expression<Func<DocumentPackageQuery, T>> securityCertificateSelector,
+            Expression<Func<DocumentPackageQuery, T>> seedCapitalSelector,
+            Expression<Func<DocumentPackageQuery, T>> signatureSelector,
+            List<Expression<Func<T, bool>>> filters,
+            Func<IQueryable<T>, IQueryable<T>> sorter,
+            bool sortDescending) where T : QueryResult;
         bool PackageExists(decimal id, decimal companyId);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
 

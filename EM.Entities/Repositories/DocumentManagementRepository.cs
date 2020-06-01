@@ -3,6 +3,7 @@ using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
+using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -20,6 +21,7 @@ using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
+using System.Linq.Expressions;
 
 namespace EM.Entities.Repositories
 {
@@ -708,6 +710,109 @@ namespace EM.Entities.Repositories
                 EXTERNALID = $"ext id {Guid.NewGuid()}",
                 STATUSLASTMODDATETIME = DateTime.Now
             }).DOCUMENTENVELOPEID;
+        }
+
+        public (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
+            Expression<Func<DistributionPackageQuery, T>> distSelector,
+            Expression<Func<DocumentPackageQuery, T>> exerciseSelector,
+            Expression<Func<DocumentPackageQuery, T>> grantSelector,
+            Expression<Func<DocumentPackageQuery, T>> securityCertificateSelector,
+            Expression<Func<DocumentPackageQuery, T>> seedCapitalSelector,
+            Expression<Func<DocumentPackageQuery, T>> signatureSelector,
+            List<Expression<Func<T, bool>>> filters,
+            Func<IQueryable<T>, IQueryable<T>> sorter,
+            bool sortDescending)
+            where T : QueryResult
+        {
+            var companyPackages = this.context.DOCUMENT_PACKAGES
+                .Where(p => p.COMPANYID == companyId)
+                .OrderBy(p => p.DOCUMENTPACKAGEID);
+
+            // Query to get distribution packages
+            var distPackages = companyPackages.OfType<DocumentPackageDistribution>()
+                .Select(d => new DistributionPackageQuery()
+                {
+                    Description = d.DESCRIPTION,
+                    EffectiveDate = d.EFFECTIVEDATE,
+                    Id = d.DOCUMENTPACKAGEID,
+                    LastModDateTime = d.LASTMODDATETIME,
+                    LastModUserId = (int)d.LASTMODUSERID,
+                    Name = d.NAME,
+                    DynamicRecipients = d.DOCUMENT_PACKAGE_RECIPIENTS
+                        .OfType<DocumentPackageRecipientDynamic>()
+                        .Select(r => new DynamicRecipientQuery() { DynamicType = (RecipientDynamicType)r.DocumentRecipientDynamicType })
+                        .AsQueryable(),
+                    TemplateDocuments = d.DOCUMENT_PACKAGE_DOCUMENTS.Select(doc => new DocumentQuery()
+                    {
+                    }).AsQueryable(),
+                    Envelopes = d.DOCUMENT_ENVELOPES.Select(e => new EnvelopeQuery()
+                    {
+                        Status = (EnvelopeStatus)e.DocumentEnvelopeStatus
+                    }).AsQueryable()
+                }).Select(distSelector);
+
+            // General query to get shared properties
+            Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> getSharedProperties = p => new DocumentPackageQuery()
+            {
+                Description = p.DESCRIPTION,
+                Id = p.DOCUMENTPACKAGEID,
+                LastModDateTime = p.LASTMODDATETIME,
+                LastModUserId = (int)p.LASTMODUSERID,
+                Name = p.NAME,
+                DynamicRecipients = p.DOCUMENT_PACKAGE_RECIPIENTS
+                        .OfType<DocumentPackageRecipientDynamic>()
+                        .Select(r => new DynamicRecipientQuery() { DynamicType = (RecipientDynamicType)r.DocumentRecipientDynamicType })
+                        .AsQueryable(),
+                TemplateDocuments = p.DOCUMENT_PACKAGE_DOCUMENTS.Select(doc => new DocumentQuery()
+                {
+                }).AsQueryable(),
+                Envelopes = p.DOCUMENT_ENVELOPES.Select(e => new EnvelopeQuery()
+                {
+                    Status = (EnvelopeStatus)e.DocumentEnvelopeStatus
+                }).AsQueryable()
+            };
+
+            // Query to get exercise acceptance package
+            IQueryable<T> exercisePackages = companyPackages.OfType<DocumentPackageExerciseAcceptance>()
+                    .Select(getSharedProperties).Select(exerciseSelector);
+            // Query to get grant acceptance package
+            IQueryable<T> grantPackages = companyPackages.OfType<DocumentPackageGrantAcceptance>()
+                    .Select(getSharedProperties).Select(grantSelector);
+            // Query to get security certificate package
+            IQueryable<T> securityCertPackages = companyPackages.OfType<DocumentPackageSecurityCertificate>()
+                    .Select(getSharedProperties).Select(securityCertificateSelector);
+            // Query to get seed capital package
+            IQueryable<T> seedCapitalPackages = companyPackages.OfType<DocumentPackageSeedCapitalAcceptance>()
+                    .Select(getSharedProperties).Select(seedCapitalSelector);
+            // Query to get signature package
+            IQueryable<T> signaturePackages = companyPackages.OfType<DocumentPackageSignature>()
+                    .Select(getSharedProperties).Select(signatureSelector);
+
+            IQueryable<T> query = distPackages
+                .Union(exercisePackages)
+                .Union(grantPackages)
+                .Union(securityCertPackages)
+                .Union(seedCapitalPackages)
+                .Union(signaturePackages);
+
+            foreach (Expression<Func<T, bool>> filter in filters)
+            {
+                query = query.Where(filter);
+            }
+
+            if (sorter != null)
+            {
+                query = sorter(query);
+            }
+            else
+            {
+                query = query.OrderBy(q => q.Id);
+            }
+
+            int count = query.Count();
+            var data = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+            return (count, data);
         }
         #endregion
     }
