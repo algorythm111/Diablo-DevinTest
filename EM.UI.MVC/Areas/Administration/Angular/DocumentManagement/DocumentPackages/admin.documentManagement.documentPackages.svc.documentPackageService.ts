@@ -4,14 +4,17 @@
             .service("admin.documentManagement.documentPackages.documentPackageService", [
                 "admin.documentManagement.documentPackages.documentPackageGateway",
                 "admin.documentmanagement.documentPackages.enumDetailLookup",
-                (gateway, enumDetailLookup) => new documentPackageService(gateway, enumDetailLookup)]);
+                "$q",
+                (gateway, enumDetailLookup, $q) => new documentPackageService(gateway, enumDetailLookup, $q)]);
 
         class documentPackageService implements IDocumentPackageService {
             constructor(private gateway: IDocumentPackageGateway,
-                private enumDetailLookup: IEnumDetailsProvider) {
+                private enumDetailLookup: IEnumDetailsProvider,
+                private $q: ng.IQService) {
 
             }
             getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<IPackageDto[]> {
+                var defer = this.$q.defer<ng.IHttpResponse<IPackageDto[]>>();
                 var promise = this.gateway.getPackages(pageSize, page, filter, sort);
                 promise.then(r => {
                     r.data.forEach(d => {
@@ -20,8 +23,10 @@
                         d.packageTypeDetails = d.packageType == null ? null : this.enumDetailLookup.PackageTypeLookup[d.packageType];
                         d.statusDetails = d.status == null ? null : this.enumDetailLookup.PackageStatusLookup[d.status];
                     });
-                });
-                return promise;
+
+                    defer.resolve(r);
+                }).catch(e => defer.reject(e));
+                return defer.promise;
             }
         }
     })();

@@ -329,7 +329,8 @@ namespace EM.BusinessLogic.Services
                 TemplateDocumentCounts = p.TemplateDocumentCounts,
                 TotalCompleted = p.TotalCompleted,
                 TotalErrors = p.TotalErrors,
-                TotalReleased = p.TotalReleased
+                TotalReleased = p.TotalReleased,
+                EffectiveDate = p.EffectiveDate
             })
             .ToList();
 
@@ -387,6 +388,7 @@ namespace EM.BusinessLogic.Services
             return d => new PackageDtoQuery()
             {
                 Description = d.Description,
+                EffectiveDate = d.EffectiveDate,
                 Id = d.Id,
                 LastModDateTime = d.LastModDateTime,
                 LastModUserId = d.LastModUserId,
@@ -406,6 +408,7 @@ namespace EM.BusinessLogic.Services
             return o => new PackageDtoQuery()
             {
                 Description = o.Description,
+                EffectiveDate = null,
                 Id = o.Id,
                 LastModDateTime = o.LastModDateTime,
                 LastModUserId = o.LastModUserId,
@@ -480,6 +483,16 @@ namespace EM.BusinessLogic.Services
                     int count = erroredCount.Select(cstr => (int.TryParse(cstr, out int c), c)).FirstOrDefault(c => c.Item1).c;
                     yield return dto => dto.TotalErrors == count;
                 }
+                if (filter.TryGetValue(nameof(PackageDTO.EffectiveDate).FormatCamelCase(), out List<string> effctiveDates) && effctiveDates.Any())
+                {
+                    string startStr = effctiveDates.ElementAtOrDefault(0);
+                    string endStr = effctiveDates.ElementAtOrDefault(1);
+                    DateTime start, end;
+                    start = string.IsNullOrEmpty(startStr) ? DateTime.MinValue : DateTime.TryParse(startStr, out start) ? start : DateTime.MinValue;
+                    end = string.IsNullOrEmpty(endStr) ? DateTime.MaxValue : DateTime.TryParse(endStr, out end) ? end : DateTime.MaxValue;
+
+                    yield return dto => start <= dto.EffectiveDate && dto.EffectiveDate <= end;
+                }
             }
         }
 
@@ -522,6 +535,10 @@ namespace EM.BusinessLogic.Services
             {
                 return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TotalErrors) : q.OrderBy(p => p.TotalErrors);
             }
+            if (sortDto.SortColumn == nameof(PackageDTO.EffectiveDate).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.EffectiveDate) : q.OrderBy(p => p.EffectiveDate);
+            }
 
             return null;
         }
@@ -540,6 +557,7 @@ namespace EM.BusinessLogic.Services
             public int TotalErrors { get; set; }
             public int TotalReleased { get; set; }
             public RecipientDynamicType? LinkType { get; set; }
+            public DateTime? EffectiveDate { get; internal set; }
         }
     }
 }

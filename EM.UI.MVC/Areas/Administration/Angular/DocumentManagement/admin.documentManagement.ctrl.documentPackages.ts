@@ -37,6 +37,7 @@
                         { displayName: "Total Completed", field: "totalCompleted", visible: true, type: "number" },
                         { displayName: "Total Released", field: "totalReleased", visible: true, type: "number" },
                         { displayName: "Total Errors", field: "totalErrors", visible: true, type: "number" },
+                        { displayName: "Effective Date", field: "effectiveDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                         { displayName: "Linked Type", field: "linkedTypeDetails.description", visible: true, filter: { type: "select" } }
                     ],
                     detailRelativeUrl: "/em/Administration/DocumentManagement/Index#/DocumentPackages/Detail/",
@@ -88,7 +89,8 @@
                     templateDocumentCounts: filters["templateDocumentCounts"],
                     totalCompleted: filters["totalCompleted"],
                     totalErrors: filters["totalErrors"],
-                    totalReleased: filters["totalReleased"]
+                    totalReleased: filters["totalReleased"],
+                    effectiveDate: filters["effectiveDate"]
                 };
             }
 

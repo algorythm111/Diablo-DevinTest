@@ -16,6 +16,7 @@
         linkedType: PackageLinkedType[];
         templateDocumentCounts: number[];
         totalErrors: number[];
+        effectiveDate: Date[];
     }
 
     export interface IPackageDto {
@@ -31,6 +32,7 @@
         lastModUserId: number;
         templateDocumentCounts: number;
         totalErrors: number;
+        effectiveDate: string | Date;
 
         packageTypeDetails: recipients.IEnumDetail<PackageType>;
         statusDetails: recipients.IEnumDetail<PackageStatus>;
