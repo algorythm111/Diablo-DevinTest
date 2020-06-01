@@ -14,8 +14,10 @@
     interface IDocument {
         fileName: string,
         name: string,
+        categoryId: number,
         fileData: any,
-        useMergeTags: boolean
+        useMergeTags: boolean,
+        ordinal: number
     }
 
     interface ISigner {

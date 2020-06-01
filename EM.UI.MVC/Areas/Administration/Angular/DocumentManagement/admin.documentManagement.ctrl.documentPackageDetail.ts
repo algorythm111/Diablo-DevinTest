@@ -36,7 +36,8 @@
                 newPackageForm: ng.IFormController,
                 actionList: settings.company.contacts.ICallbackAction[],
                 attachmentType: admin.documentManagement.recipients.AttachmentType,
-                title: string
+                title: string,
+                categoryOptions: any
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -51,6 +52,7 @@
                 autoAssignSigningOrder: () => void,
                 orderSigners: () => void,
                 saveChanges: () => void,
+                adjustOrdinalsBeforeSave: () => void,
                 cancelChanges: () => void,
                 addSignerModal: () => void,
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => IPackage,
@@ -90,6 +92,7 @@
                     autoAssignSigningOrder: this.autoAssignSigningOrder.bind(this),
                     orderSigners: this.orderSigners.bind(this),
                     saveChanges: this.saveChanges.bind(this),
+                    adjustOrdinalsBeforeSave: this.adjustOrdinalsBeforeSave.bind(this),
                     cancelChanges: this.cancelChanges.bind(this),
                     addSignerModal: this.addSignerModal.bind(this),
                     returnPristinePackage: this.returnPristinePackage.bind(this),
@@ -168,7 +171,8 @@
                         }
                     ],
                     attachmentType: admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers,
-                    title: "New Document Package"
+                    title: "New Document Package",
+                    categoryOptions: []
                 }
 
                 this.vm.documentsSection.open = true;
@@ -180,7 +184,7 @@
                     for (var i = 0; i < files.length; i++) {
                         let extension = files[i].name.split('.').pop();
                         if (this.vm.acceptedTypes.indexOf(extension) >= 0) {
-                            let newFile: IDocument = { fileName: files[i].name, name: "", fileData: files[i], useMergeTags: true };
+                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, ordinal: 0 };
                             if (this.vm.mergeTypes.indexOf(extension) < 0) {
                                 newFile.useMergeTags = false;
                                 this.uiAlertsService.addNewAlert({
@@ -199,6 +203,11 @@
                         }
                     }
                     $scope.$apply();
+                });
+
+                let optionsPromise = this.docMgmtSvc.getDocumentOptionDefaults();
+                optionsPromise.then((result) => {
+                    this.vm.categoryOptions = result.data.categories;
                 });
             }
 
@@ -527,13 +536,24 @@
                 }
             }
 
-            private saveChanges() {
-                 //If set signing order false - then ordinal as 1 for all
+            private adjustOrdinalsBeforeSave() {
+                //If set signing order false - then ordinal as 1 for all
                 if (this.vm.package.setSigningOrder === false) {
                     angular.forEach(this.vm.package.recipients, (value, key) => {
                         value.ordinal = 1;
                     });
                 }
+
+                //give ordinals for documents
+                let number = 1;
+                angular.forEach(this.vm.package.documents, (value, key) => {
+                    value.ordinal = number;
+                    number = number + 1;
+                });
+            }
+
+            private saveChanges() {
+                this.actions.adjustOrdinalsBeforeSave();
                 console.log(this.vm.package);
                 var activeForm = this.vm.newPackageForm;
                 if (activeForm.$invalid) {
@@ -550,7 +570,7 @@
                             this.uiAlertsService.clearAlerts();
                             this.uiAlertsService.addNewAlert({
                                 type: "success",
-                                message: "Package created. Uploaded " + result.recordsChanged + " documents successfully."
+                                message: "Package created successfully."
                             });
                         }
                     });

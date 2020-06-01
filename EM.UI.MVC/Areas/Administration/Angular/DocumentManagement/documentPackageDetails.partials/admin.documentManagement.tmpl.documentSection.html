@@ -53,8 +53,9 @@
                                     <label class="control-label" for="documentCategory">DOCUMENT CATEGORY</label>
                                     <select name="documentCategories" id="documentCategories" class="input-sm form-control"
                                             element-modifier="inputValModifier"
-                                            ng-model="ctrl.docLibSvc.document.category.id"
-                                            ng-options="key*1 as value for (key,value) in ctrl.docLibSvc.options.categories"></select>
+                                            ng-model="document.categoryId"
+                                            ng-options="key*1 as value for (key,value) in ctrl.vm.categoryOptions"
+                                            required></select>
                                 </div>
                             </div>
                         </div>
