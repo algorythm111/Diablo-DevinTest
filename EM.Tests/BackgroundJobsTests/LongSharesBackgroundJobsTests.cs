@@ -32,14 +32,19 @@ namespace EM.Tests.BackgroundJobsTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void CreateDepositNotificationJobs()
+        public void GetCompaniesPendingDepositNotifications()
         {
             var batchLotIds = new decimal[]
             {
-                121, 161, 414, 1000509
+                121,        // 156950 non-STC RS Requested
+                161,        // 156950 non-STC RS Requested
+                414,        // 156950 non-STC RS Error
+                1000509     // 108791 non-STC RS Error
             };
 
-            ((LongSharesBackgroundJobs)LongSharesBackgroundJobs).GetCompaniesPendingDepositNotifications(batchLotIds);
+            decimal[] actual = ((LongSharesBackgroundJobs)LongSharesBackgroundJobs).GetCompaniesPendingDepositNotifications(batchLotIds);
+            Assert.Single(actual);
+            Assert.Equal(156950, actual[0]);
         }
 
         [Fact]

@@ -46,7 +46,6 @@ namespace EM.Entities.Helpers
                 case LotEventType.RSSale: return "RSSale";
                 case LotEventType.UpdateLot: return "UpdateLot";
                 case LotEventType.AddLot: return "AddLot";
-                case LotEventType.DepositNotification: return "DepositNotification";
                 default:
                     throw new ArgumentException("Unsupported value for " + code);
             }
@@ -85,7 +84,6 @@ namespace EM.Entities.Helpers
                 case "RSSALE": return LotEventType.RSSale;
                 case "UPDATELOT": return LotEventType.UpdateLot;
                 case "ADDLOT": return LotEventType.AddLot;
-                case "DEPOSITNOTIFICATION": return LotEventType.DepositNotification;
                 default:
                      throw new ArgumentException("Cannot translate " + code + " to a LotEventType enum");
             }

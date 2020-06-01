@@ -6,7 +6,6 @@
         Deposit,
         RSSale,
         UpdateLot,
-        AddLot,
-        DepositNotification
+        AddLot
     }
 }

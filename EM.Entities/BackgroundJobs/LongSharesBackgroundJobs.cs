@@ -126,7 +126,6 @@ namespace EM.Entities.BackgroundJobs
             string featureCode = featureCodeEnumTranslator.TranslateFeatureCode(FeatureCode.LongShares).ToUpper();
             string lotDepositEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
             string lotRsSaleEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
-            string lotDepNotiEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.DepositNotification);
 
             string lotEventQueuedStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
             string requestedLotEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
@@ -224,8 +223,10 @@ namespace EM.Entities.BackgroundJobs
 
         /// <summary>
         /// Get Company Ids for requested/completed RS and ESPP share deposit and RS Sale requests.
-        /// Company requires deposit notification request to be sent if at least one lot is of type RS or ESPP, and
-        /// Share Deposit event was successfully dispatched for ESPP or RS lots, and RS Sale event was successfully dispatched
+        /// Company requires deposit notification request to be sent if at least one lot is:
+        /// 1. Of type RS or ESPP and either:
+        ///     a. Share Deposit event was successfully dispatched for ESPP or non-STC RS lots.
+        ///     b. Share Deposit AND RS Sale event was successfully dispatched for RS STC lots.
         /// for RS STC lots
         /// </summary>
         /// <param name="batchLotIds"></param>
@@ -240,27 +241,12 @@ namespace EM.Entities.BackgroundJobs
         {
             string lotDepositEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
             string lotRsSaleEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
-            string lotDepNotiEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.DepositNotification);
             string requestedLotEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
             string rsLotSource = longSharesEnumTranslator.TranslateLotSource(LotSource.RSRelease);
             string esppLotSource = longSharesEnumTranslator.TranslateLotSource(LotSource.ESPP);
 
-            return this.dbContext.EMS_LONG_SHARES_EVENT_LOG
+            ILookup<decimal, ILookup<decimal, bool>> companyIdsLkp = this.dbContext.EMS_LONG_SHARES_EVENT_LOG
                 .AsNoTracking()
-                .LeftJoin(
-                    dbContext.EMS_LONG_SHARES_EVENT_LOG
-                        .AsNoTracking()
-                        .Where(l => l.EVENTTYPE == lotDepNotiEventType),
-                    el => el.EMS_LONG_SHARES_LOT.LOTID,
-                    ne => ne.EMS_LONG_SHARES_LOT.LOTID,
-                    (el, ne) => new
-                    {
-                        el,
-                        hasNotiEvent = ne != null
-                    }
-                )
-                .Where(x => !x.hasNotiEvent)
-                .Select(x => x.el)
                 .Where(el =>
                     batchLotIds.Contains(el.LOTID) &&
                     (el.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == esppLotSource || el.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == rsLotSource) &&
@@ -273,15 +259,14 @@ namespace EM.Entities.BackgroundJobs
                     HasCompleted = el.EVENTSTATUS == requestedLotEventStatus
                 })
                 .GroupBy(x => x.CompanyId)
-                .Select(grp => new
-                {
-                    CompanyId = grp.Key,
-                    HasCompletedEvents = grp.GroupBy(x => x.LotId)
-                        .Select(x => x.All(i => i.HasCompleted))
-                        .Any(hasCompletedEvents => hasCompletedEvents)
-                })
-                .Where(x => x.HasCompletedEvents)
-                .Select(x => x.CompanyId)
+                .ToLookup(grp => grp.Key, grp => grp.ToLookup(x => x.LotId, x => x.HasCompleted));
+
+            // any company with any lot that has all target events requested/completed
+            return companyIdsLkp
+                .Where(ckvp =>
+                    ckvp.Any(lotKvp =>
+                        lotKvp.Any(lotEvents => lotEvents.All(completed => completed))))
+                .Select(ckvp => ckvp.Key)
                 .ToArray();
         }
 
