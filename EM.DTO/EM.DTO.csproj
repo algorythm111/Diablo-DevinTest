@@ -151,7 +151,7 @@
     <Compile Include="Dividend\DividendAndDeuDTO.cs" />
     <Compile Include="Documents\DocumentDTO.cs" />
     <Compile Include="Documents\LinkDTO.cs" />
-    <Compile Include="Documents\PackageDTO.cs" />
+    <Compile Include="Documents\PackageDetailDTO.cs" />
     <Compile Include="Documents\RecipientDTO.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />

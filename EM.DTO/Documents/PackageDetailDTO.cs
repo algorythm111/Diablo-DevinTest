@@ -2,7 +2,7 @@
 
 namespace EM.DTO.Documents
 {
-    public class PackageDTO
+    public class PackageDetailDTO
     {
         public string Description { get; set; }
         public List<DocumentDTO> Documents { get; set; }
@@ -11,7 +11,7 @@ namespace EM.DTO.Documents
         public List<RecipientDTO> Recipients { get; set; }
         public string Type { get; set; }
 
-        public PackageDTO()
+        public PackageDetailDTO()
         {
             Documents = new List<DocumentDTO>();
             Recipients = new List<RecipientDTO>();

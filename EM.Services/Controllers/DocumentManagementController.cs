@@ -37,7 +37,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage CreatePackage()
         {
-            var packageModel = JsonConvert.DeserializeObject<PackageDTO>(HttpContext.Current.Request.Form["model"]);
+            var packageModel = JsonConvert.DeserializeObject<PackageDetailDTO>(HttpContext.Current.Request.Form["model"]);
             var package = Mapper.Map<IPackage>(packageModel);
             var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
             return Request.CreateResponse(result);
