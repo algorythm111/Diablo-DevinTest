@@ -4,6 +4,7 @@
         getParticipantListPromise: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
+        getDocumentOptionDefaults: () => ng.IPromise<any>;
     }
 
     (function () {
@@ -14,7 +15,7 @@
             constructor(private gatewaySvc: any, private $q: any) { }
 
            public createPackage(packageId, docPackage) {
-                var apiResource = this.gatewaySvc.createPostWithMultipleFiles('/em/api/documentmanagement/:packageId/upload', { packageId: packageId });
+               var apiResource = this.gatewaySvc.createPostWithMultipleFiles('/em/api/documentmanagement');
                 var postPromise = apiResource.set(docPackage).$promise;
                 return postPromise;
             }
@@ -33,6 +34,11 @@
             public getPptOptions() {
                 var getOptionsResource = this.gatewaySvc.createResource('/EM/api/equityholder/options');
                 return getOptionsResource.query().$promise;
+            }
+
+            public getDocumentOptionDefaults = function () {
+                var getDocumentOptionDefaults = this.gatewaySvc.createResourceWithParams("/EM/api/documents/options", null, false);
+                return getDocumentOptionDefaults.query().$promise;
             }
 
             public getParticipantAddress(equityHolderId, asOfDate, addressType) {

@@ -7,9 +7,9 @@ using System;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
 {
-    public class PackageTypeConverter : TypeConverter<PackageDTO, IPackage>
+    public class PackageTypeConverter : TypeConverter<PackageDetailDTO, IPackage>
     {
-        protected override IPackage ConvertCore(PackageDTO source)
+        protected override IPackage ConvertCore(PackageDetailDTO source)
         {
             if (source == null)
             {
