@@ -79,6 +79,10 @@
                 _.each(me.reportFilterObj.filters,
                     function (filter) {
                         var selectedFilterItems = [];
+                        //Sorting the list values for the "Grant Type" dropdown.
+                        if (filter.filterCode == "AwardType") {
+                            filter.reportFilterItems.sort((a, b) => a.value.localeCompare(b.value));
+                        }
                         _.each(filter.reportFilterItems,
                             function (fItem) {
                                 if (fItem.isSelected) {
