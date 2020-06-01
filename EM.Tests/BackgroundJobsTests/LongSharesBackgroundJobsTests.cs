@@ -28,7 +28,16 @@ namespace EM.Tests.BackgroundJobsTests
         [Trait("TestCategory", "IntegrationTest")]
         public void CancelPendingBlackoutOrders()
         {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             LongSharesBackgroundJobs.CancelPendingBlackoutOrders();
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ProcessQueuedLotTransactions()
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            LongSharesBackgroundJobs.ProcessQueuedLotTransactions();
         }
 
         [Fact]

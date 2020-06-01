@@ -179,7 +179,7 @@ namespace EM.Entities.BackgroundJobs
                             (pi, lse) => new
                             {
                                 issuerCompanyId = pi.COMPANYID,
-                                queuedEvents = lse.OrderBy(e => e.EVENTID).ToList()
+                                queuedEvents = lse
                             }
                         )
                         .Where(x => x.queuedEvents.Any())
@@ -193,8 +193,19 @@ namespace EM.Entities.BackgroundJobs
                         int brokerId = this.brokerRepository.GetBrokerId(companyId);
                         companyTickerLkp.TryGetValue(companyId, out string tickerSymbol);
 
-                        var depositEvents = issuerEvents.queuedEvents.Where(e => e.EVENTTYPE == lotDepositEventType).ToList();
-                        var rsSaleEvents = issuerEvents.queuedEvents.Where(e => e.EVENTTYPE == lotRsSaleEventType).ToList();
+                        List<EMS_LONG_SHARES_EVENT_LOG> depositEvents = new List<EMS_LONG_SHARES_EVENT_LOG>();
+                        List<EMS_LONG_SHARES_EVENT_LOG> rsSaleEvents = new List<EMS_LONG_SHARES_EVENT_LOG>();
+                        foreach (var queuedEvent in issuerEvents.queuedEvents.OrderBy(qe => qe.EVENTID).ToArray())
+                        {
+                            if (queuedEvent.EVENTTYPE == lotDepositEventType)
+                            {
+                                depositEvents.Add(queuedEvent);
+                            }
+                            else if (queuedEvent.EVENTTYPE == lotRsSaleEventType)
+                            {
+                                rsSaleEvents.Add(queuedEvent);
+                            }
+                        }
 
                         // Process all queued shares deposit transactions 
                         List<decimal> successfulDepositLotIds = this.ProcessQueuedSharesDepositItems(partnerApiClient, brokerId, tickerSymbol, depositEvents);
