@@ -1122,7 +1122,7 @@ namespace EM.Entities.Repositories
                         ASOFDATE = grp.Max(a => a.ASOFDATE)
                     };
 
-            var segmentForAwardFilters = from segment in (from schedule in mainSchedule.Where(a=>a.COMPANYID == 153561)
+            var segmentForAwardFilters = from segment in (from schedule in mainSchedule
                 join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on new {A = schedule.VESTINGSCHEDULEID, B = (DateTime?)schedule.ASOFDATE} equals new {A = segment.VESTINGSCHEDULEID, B = segment.ASOFDATE}
                 select new
                 {
@@ -2304,7 +2304,7 @@ namespace EM.Entities.Repositories
 
             });
 
-            return awards.OrderBy(a => a.AwardDate).ToList();
+            return awards.OrderBy(a => a.AwardDate).ThenBy(a=>a.SegmentMetricId).ToList();
         }
 
         /// <summary>
