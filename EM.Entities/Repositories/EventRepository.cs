@@ -502,6 +502,8 @@ namespace EM.Entities.Repositories
                                 from bs__lookup_value l, ems_award_label lb 
                                where l.lookupid = lb.lookupid
                                  and award.rsawardid = lb.grantorawardid
+                                 and award.companyid = l.companyid
+                                 and lb.awardtype = 'R'
                                group by lb.grantorawardid
                          ) labels, (
                               select l.value
@@ -578,6 +580,8 @@ namespace EM.Entities.Repositories
                                 from bs__lookup_value l, ems_award_label lb 
                                where l.lookupid = lb.lookupid
                                  and award.rsawardid = lb.grantorawardid
+                                 and award.companyid = l.companyid
+                                 and lb.awardtype = 'R'
                                group by lb.grantorawardid
                          ) labels, (
                               select l.value
@@ -1257,11 +1261,11 @@ namespace EM.Entities.Repositories
 
 
             var labels = (from label in (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                                         join label in context.EMS_AWARD_LABELS on new { A = award.RSAWARDID } equals new { A = label.GRANTORAWARDID }
+                                         join label in context.EMS_AWARD_LABELS.Where(a=>a.AWARDTYPE.Equals("R")) on new { A = award.RSAWARDID } equals new { A = label.GRANTORAWARDID }
                                          select new
                                          {
                                              award.RSAWARDID,
-                                             Labels = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPID == label.LOOKUPID).Max(a => a.VALUE)
+                                             Labels = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPID == label.LOOKUPID && a.COMPANYID == award.COMPANYID).Max(a => a.VALUE)
                                          }).ToList()
                           group label by label.RSAWARDID
                 into grp
@@ -1465,12 +1469,12 @@ namespace EM.Entities.Repositories
 
 
             var labels = (from label in (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                                         join label in context.EMS_AWARD_LABELS on new { A = award.RSAWARDID } equals
+                                         join label in context.EMS_AWARD_LABELS.Where(a=>a.AWARDTYPE.Equals("R")) on new { A = award.RSAWARDID } equals
                                          new { A = label.GRANTORAWARDID }
                                          select new
                                          {
                                              award.RSAWARDID,
-                                             Labels = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPID == label.LOOKUPID).Max(a => a.VALUE)
+                                             Labels = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPID == label.LOOKUPID && a.COMPANYID == award.COMPANYID).Max(a => a.VALUE)
                                          }).ToList()
                           group label by label.RSAWARDID
                 into grp

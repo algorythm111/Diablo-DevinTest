@@ -39,6 +39,10 @@ namespace admin.grants {
             columnDefs: any[];
         }
 
+        interface IDateHash {
+            [details: string]: boolean;
+        }
+
         class GrantsProcessPiuEventsController implements ng.IController {
             columnDefsRS: any;
             columnDefsPerf: any;
@@ -145,7 +149,7 @@ namespace admin.grants {
                         { field: 'vestDate', displayName: 'VESTING DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150, filters: [{}, { term: new Date() }] },
                         { field: 'numberOfEventShares', displayName: 'SHARES FOR EVENT', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
                         { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150 },
-                        { field: 'deuSharesAwarded', displayName: 'DEU SHARES', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: this.formatNumber() },
+                        //{ field: 'deuSharesAwarded', displayName: 'DEU SHARES', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: this.formatNumber() },
                         { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
                         { field: 'stockOptionPlanName', displayName: 'PLAN', visible: true, enableCellEdit: false, enableColumnMenu: false, type: 'text', minWidth: 150 },
                         { field: 'relationship', displayName: 'RELATIONSHIP', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
@@ -154,8 +158,7 @@ namespace admin.grants {
                         { field: 'country', displayName: 'COUNTRY', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
                         { field: 'subsidiary', displayName: 'SUBSIDIARY', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
                         { field: 'branch', displayName: 'BRANCH', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
-                        //{ field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, cellTemplate: '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>' }
-                        { field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }
+                        { field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, cellTemplate: '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>' }
                     ];
 
                 } else if (this.grantService.selectedEventType === 1) { // Perf Banking
@@ -376,13 +379,13 @@ namespace admin.grants {
 
                 if (this.grantService.selectedEventType === 0) {
                     this.processEventsFilters.isUnsuspended = this.isUnsuspended;
-                    this.processEventsFilters.taxEventTypeCode = 'nv';
+                    this.processEventsFilters.taxEventTypeCode = 'piu';
 
                     const eventFilters = JSON.stringify(this.processEventsFilters);
                     const getPromise = this.grantService.getRecordsForPiuEvents(eventFilters);
                     getPromise.then(rsAwards => {
                         this.marketPriceDates = [];
-                        let dateLookup = {};
+                        const dateLookup: IDateHash = {};
                         let marketPriceDates = [];
                         this.uiAlertsService.clearAlerts();
                         if (rsAwards.isPlansWithoutFmvRecords) {
@@ -552,22 +555,22 @@ namespace admin.grants {
                 });
             };
 
-            formatNumber = () : string => {
-                return 'this.formatNumberLocale:' + this.precision;
+            formatNumber = (): string => {
+                return 'formatNumberLocale:' + this.precision;
             }
 
             filterMarketPriceDates = (term, from, to) : boolean => {
                 term = term.replace(/\\/g, "");
 
-                if (from == undefined) from = '';
-                if (to == undefined) to = '';
+                if (from === undefined) from = '';
+                if (to === undefined) to = '';
 
                 if (from.length === 0 && to.length === 0) {
                     return false;
                 }
 
-                var now;
-                var compare;
+                let now: moment.Moment;
+                let compare: moment.Moment;
                 if (from.length === 0 && to.length > 0) {
                     now = moment(to);
                     if (term) {
@@ -581,8 +584,8 @@ namespace admin.grants {
                         if (compare.isSameOrAfter(now, 'day')) return false;
                     }
                 } else {
-                    var now1 = moment(from);
-                    var now2 = moment(to);
+                    const now1 = moment(from);
+                    const now2 = moment(to);
 
                     if (now1.isAfter(now2)) return true;
 
