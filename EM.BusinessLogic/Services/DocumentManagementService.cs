@@ -527,7 +527,7 @@ namespace EM.BusinessLogic.Services
         }
         #endregion
 
-        public class PackageDtoQuery : IQuery
+        public class PackageDtoQuery : QueryResult
         {
             public string Description { get; set; }
             public DateTime LastModDateTime { get; set; }

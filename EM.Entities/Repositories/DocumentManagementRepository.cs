@@ -722,9 +722,11 @@ namespace EM.Entities.Repositories
             List<Expression<Func<T, bool>>> filters,
             Func<IQueryable<T>, IQueryable<T>> sorter,
             bool sortDescending)
-            where T : IQuery
+            where T : QueryResult
         {
-            var companyPackages = this.context.DOCUMENT_PACKAGES.Where(p => p.COMPANYID == companyId);
+            var companyPackages = this.context.DOCUMENT_PACKAGES
+                .Where(p => p.COMPANYID == companyId)
+                .OrderBy(p => p.DOCUMENTPACKAGEID);
 
             // Query to get distribution packages
             var distPackages = companyPackages.OfType<DocumentPackageDistribution>()
@@ -749,8 +751,6 @@ namespace EM.Entities.Repositories
                     }).AsQueryable()
                 }).Select(distSelector);
 
-
-
             // General query to get shared properties
             Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> getSharedProperties = p => new DocumentPackageQuery()
             {
@@ -771,7 +771,6 @@ namespace EM.Entities.Repositories
                     Status = (EnvelopeStatus)e.DocumentEnvelopeStatus
                 }).AsQueryable()
             };
-
 
             // Query to get exercise acceptance package
             IQueryable<T> exercisePackages = companyPackages.OfType<DocumentPackageExerciseAcceptance>()
@@ -807,7 +806,7 @@ namespace EM.Entities.Repositories
             }
             else
             {
-                query = query.OrderBy(t => t.Id);
+                query = query.OrderBy(q => q.Id);
             }
 
             int count = query.Count();

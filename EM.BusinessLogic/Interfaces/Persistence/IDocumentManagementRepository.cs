@@ -50,7 +50,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Expression<Func<DocumentPackageQuery, T>> signatureSelector,
             List<Expression<Func<T, bool>>> filters,
             Func<IQueryable<T>, IQueryable<T>> sorter,
-            bool sortDescending) where T : IQuery;
+            bool sortDescending) where T : QueryResult;
         bool PackageExists(decimal id, decimal companyId);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
 

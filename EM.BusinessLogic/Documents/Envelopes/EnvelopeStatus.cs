@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Documents.Envelopes
 {
     public enum EnvelopeStatus
     {
-        Processing =1,
+        Processing = 1,
         Released,
         WaitingForOthers,
         Completed,

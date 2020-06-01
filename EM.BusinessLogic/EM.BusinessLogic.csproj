@@ -361,7 +361,7 @@
     <Compile Include="Documents\Queries\DocumentQuery.cs" />
     <Compile Include="Documents\Queries\DynamicRecipientQuery.cs" />
     <Compile Include="Documents\Queries\EnvelopeQuery.cs" />
-    <Compile Include="Documents\Queries\IQuery.cs" />
+    <Compile Include="Documents\Queries\QueryResult.cs" />
     <Compile Include="Documents\Queries\RecipientQuery.cs" />
     <Compile Include="Documents\Recipients\DynamicRecipient.cs" />
     <Compile Include="Documents\Recipients\CompanyContactRecipient.cs" />

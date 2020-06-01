@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class IQuery
+    public class QueryResult
     {
         public decimal Id { get; set; }
     }
