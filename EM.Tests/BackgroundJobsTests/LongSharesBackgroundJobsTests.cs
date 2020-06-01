@@ -17,6 +17,7 @@ using EM.BusinessLogic.Enums;
 using EM.Entities.BackgroundJobs.Models;
 using EM.Entities;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.LongShares.Enums;
 
 namespace EM.Tests.BackgroundJobsTests
 {
@@ -27,6 +28,18 @@ namespace EM.Tests.BackgroundJobsTests
         public void CancelPendingBlackoutOrders()
         {
             LongSharesBackgroundJobs.CancelPendingBlackoutOrders();
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void CreateDepositNotificationJobs()
+        {
+            var batchLotIds = new decimal[]
+            {
+                121, 161, 414, 1000509
+            };
+
+            ((LongSharesBackgroundJobs)LongSharesBackgroundJobs).GetCompaniesPendingDepositNotifications(batchLotIds);
         }
 
         [Fact]
