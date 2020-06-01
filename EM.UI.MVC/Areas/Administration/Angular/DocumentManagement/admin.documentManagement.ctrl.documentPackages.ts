@@ -6,7 +6,8 @@
             "admin.documentManagement.documentPackages.documentPackageService",
             "admin.documentmanagement.documentPackages.enumDetailLookup",
             "$q",
-            (documentPackageService, enumDetailLookup, $q) => new DocumentPackagesController(documentPackageService, enumDetailLookup, $q)]);
+            "uiAlertsService",
+            (documentPackageService, enumDetailLookup, $q, uiAlertsService) => new DocumentPackagesController(documentPackageService, enumDetailLookup, $q, uiAlertsService)]);
 
         class DocumentPackagesController implements ng.IController {
             vm: {
@@ -24,21 +25,22 @@
 
             constructor(private documentPackageService: documentPackages.IDocumentPackageService,
                 private enumDetailLookup: documentPackages.IEnumDetailsProvider,
-                $q: ng.IQService) {
+                $q: ng.IQService,
+                private uiAlertsService: any) {
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES");
 
                 let defer = $q.defer<settings.company.contacts.IServerFilter[]>();
                 this.vm = {
                     columndefs: [
-                        { displayName: "Name", field: "name", visible: true },
-                        { displayName: "Package Type", field: "packageTypeDetails.description", visible: true, filter: { type: "select" } },
-                        { displayName: "# of Template Docs", field: "templateDocumentCounts", visible: true, type: "number" },
-                        { displayName: "Status", field: "statusDetails.description", visible: true, filter: { type: "select" } },
-                        { displayName: "Total Completed", field: "totalCompleted", visible: true, type: "number" },
-                        { displayName: "Total Released", field: "totalReleased", visible: true, type: "number" },
-                        { displayName: "Total Errors", field: "totalErrors", visible: true, type: "number" },
-                        { displayName: "Effective Date", field: "effectiveDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
-                        { displayName: "Linked Type", field: "linkedTypeDetails.description", visible: true, filter: { type: "select" } }
+                        { displayName: "NAME", field: "name", visible: true },
+                        { displayName: "PACKAGE TYPE", field: "packageTypeDetails.description", visible: true, filter: { type: "select" } },
+                        { displayName: "# OF TEMPLATE DOCS", field: "templateDocumentCounts", visible: true, type: "number" },
+                        { displayName: "STATUS", field: "statusDetails.description", visible: true, filter: { type: "select" } },
+                        { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
+                        { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
+                        { displayName: "TOTAL ERRORS", field: "totalErrors", visible: true, type: "number" },
+                        { displayName: "EFFECTIVE DATE", field: "effectiveDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
+                        { displayName: "LINKED TYPE", field: "linkedTypeDetails.description", visible: true, filter: { type: "select" } }
                     ],
                     detailRelativeUrl: "/em/Administration/DocumentManagement/Index#/DocumentPackages/Detail/",
                     filterOptions: defer.promise,
@@ -71,6 +73,14 @@
                 // list page requires data property. Assumes data is coming directly from server without any data manipulation.
                 this.vm.spinnerStatus.active = true;
                 var get = this.documentPackageService.getPackages(pageSize, pageNum, this.cleanupFilter(filters), this.cleanupSort(sort));
+                get.catch(() => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.addNewAlert({
+                        type: "danger",
+                        message: "Unable to retrieve document packages."
+                    });
+                });
+
                 get.finally(() => this.vm.spinnerStatus.active = false);
                 return get;
             }
