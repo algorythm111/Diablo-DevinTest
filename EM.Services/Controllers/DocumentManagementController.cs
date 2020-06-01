@@ -8,6 +8,7 @@ using EM.DTO.Documents;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using EM.Entities.Results;
 using System.Net.Http;
 using System.Web;
 using System.Web.Http;
@@ -38,9 +39,10 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        public HttpResponseMessage CreatePackage(PackageDTO model)
+        public HttpResponseMessage CreatePackage()
         {
-            var package = Mapper.Map<IPackage>(model);
+            var packageModel = JsonConvert.DeserializeObject<PackageDetailDTO>(HttpContext.Current.Request.Form["model"]);
+            var package = Mapper.Map<IPackage>(packageModel);
             var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
             return Request.CreateResponse(result);
         }

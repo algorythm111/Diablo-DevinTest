@@ -39,6 +39,16 @@
         linkedTypeDetails: recipients.IEnumDetail<PackageLinkedType>;
     }
 
+    interface IPackageDetailDto {
+        name: string,
+        description: string,
+        type: string,
+        effectiveDate: Date,
+        documents: IDocument[],
+        recipients: admin.documentManagement.recipients.ISigner[],
+        docLinks: IDocumentLink[],
+        setSigningOrder: boolean
+    }
 
     export interface IEnumDetailsProvider {
         PackageTypeLookup: {

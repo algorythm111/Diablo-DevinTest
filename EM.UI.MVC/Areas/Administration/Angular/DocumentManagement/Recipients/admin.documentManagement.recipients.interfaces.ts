@@ -1,8 +1,29 @@
 ﻿declare namespace admin.documentManagement.recipients {
+
+    interface ISigner {
+        firstName: string,
+        lastName: string,
+        role: string,
+        authentication: string,
+        email: string,
+        phone: string,
+        ordinal: number,
+        isPlaceHolderSigner: boolean,
+        isDistributionGroupSigner: boolean,
+        isParticipantContact: boolean,
+        type: string,
+        EntityId: number
+    }
+
     //TODO(DocMgmt): Make this generic and update all consumers
     export interface IEnumDetail<T> {
         description: string;
         enum: T;
+    }
+
+    export interface IEnumDetailOf<T> {
+        description: string;
+        enum: T
     }
 
     export interface IEnumDetailsProvider {
@@ -12,6 +33,14 @@
 
         SignerRoleLookup: {
             [key: string]: IEnumDetail<SignerRole>
+        }
+
+        PackageTypeLookup: {
+            [key: string]: IEnumDetailOf<PackageType>
+        }
+
+        AttachmentTypeLookup: {
+            [key: string]: IEnumDetailOf<AttachmentType>
         }
     }
 }

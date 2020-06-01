@@ -22,7 +22,7 @@ namespace EM.Tests.MappingTests
         [Trait("TestCategory", "UnitTest")]
         public void PackageMapperTest()
         {
-            var dto = new PackageDTO()
+            var dto = new PackageDetailDTO()
             {
                 Description = "Package to test mapping",
                 Name = "Mapping Test Package",

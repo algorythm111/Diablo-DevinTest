@@ -10,240 +10,279 @@
             "$filter",
             "$uibModal",
             "admin.documentmanagement.contactinfo.enumDetailLookup",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider) =>
-                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider)
+            "$window",
+            "$localStorage",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider,$window, $localStorage,) =>
+                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider, $window, $localStorage)
         ]);
 
-
-        interface IDocumentPackageDetailControllerScope extends ng.IScope {
-        acceptedTypes: string[],
-        acceptedTypesMessage: string,
-        mergeTypes: string[],
-        mergeTypesMessage: string,
-        showAcceptedTypesMessage: boolean,
-        showMergeTypesMessage: boolean,
-        documentLinkingCardTitle: string,
-        addLinkDesriptionMessage: string,
-        package: IPackage,
-        documentsSection: any,
-        signatureWorkflowSection: any,
-        documentLinkingSection: any,
-        packageTypes: any[],
-        deleteDocument: (file: IDocument) => void,
-        deleteSigner: (singer: ISigner) => void,
-        dockLinkDelete: (docLink: IDocumentLink) => void,
-        documentsSortableOptions: any,
-        dropindex: number,
-        signersSortableOptions: any,
-        onPackageTypeChanged: (packageTypeSelectedOption: string, packageTypeSelectedOptionOld: string) => void,
-        evaluateSigningOrder: (setSigningOrder: boolean) => void,
-        assignNewSignerSigningOrder: () => void,
-        autoAssignSigningOrder: () => void,
-        orderSigners: () => void,
-        saveChanges: () => void,
-        cancelChanges: () => void,
-        newSigner: ISigner,
-        newPackageForm: ng.IFormController,
-        addSignerModal: () => void,
-        returnPristinePackage: (packageTypeSelectedOption: string) => IPackage,
-        addDocLinks: () => void,
-        returnPlaceHolderSigner: () => ISigner,
-        packageTypeSelectedOption: string,
-        enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider
-    }
         class DocumentPackageDetailController implements ng.IController {
 
-            constructor(private $scope: IDocumentPackageDetailControllerScope,
+            vm: {
+                acceptedTypes: string[],
+                mergeTypes: string[],
+                hasSigners: boolean,
+                hasDocumentAttachments: boolean,
+                documentLinkingCardTitle: string,
+                addLinkDesriptionMessage: string,
+                package: IPackageDetailDto,
+                documentsSection: any,
+                signatureWorkflowSection: any,
+                documentLinkingSection: any,
+                documentsSortableOptions: any,
+                dropindex: number,
+                signersSortableOptions: any,
+                newSigner: admin.documentManagement.recipients.ISigner,
+                newPackageForm: ng.IFormController,
+                actionList: settings.company.contacts.ICallbackAction[],
+                attachmentType: admin.documentManagement.recipients.AttachmentType,
+                title: string,
+                categoryOptions: any
+            }
+            selection: {
+                packageTypeSelectedOption: string,
+            }
+            actions: {
+                deleteDocument: (file: IDocument) => void,
+                deleteSigner: (singer: admin.documentManagement.recipients.ISigner) => void,
+                dockLinkDelete: (docLink: IDocumentLink) => void,
+                onPackageTypeChanged: (packageTypeSelectedOption: string, packageTypeSelectedOptionOld: string) => void,
+                evaluateSigningOrder: (setSigningOrder: boolean) => void,
+                assignNewSignerSigningOrder: () => void,
+                autoAssignSigningOrder: () => void,
+                orderSigners: () => void,
+                saveChanges: () => void,
+                adjustOrdinalsBeforeSave: () => void,
+                cancelChanges: () => void,
+                saveAndExit: () => void,
+                addSignerModal: () => void,
+                returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => IPackageDetailDto,
+                addDocLinks: () => void,
+                returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
+                onHasSignersChanged: () => void,
+                onHasAttachmentsChanged: () => void,
+            }
+
+            constructor(private $scope: any,
                 private $state: any,
                 private docMgmtSvc: IDocumentManagementService,
                 private $confirm: any,
                 private uiAlertsService: any,
                 private validationService: any,
-                private $filter: any,
-                private $uibModal: any,
-                private enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider) {
+                private $filter: ng.IFilterService,
+                private $uibModal: ng.ui.bootstrap.IModalService,
+                private enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider,
+                private $window: ng.IWindowService,
+                $localStorage: any) {
 
                 uiAlertsService.clearAlerts();
 
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL");
 
-                this.$scope.deleteDocument = this.deleteDocument.bind(this);
-                this.$scope.deleteSigner = this.deleteSigner.bind(this);
-                this.$scope.dockLinkDelete = this.dockLinkDelete.bind(this);
-                this.$scope.onPackageTypeChanged = this.onPackageTypeChanged.bind(this);
-                this.$scope.evaluateSigningOrder = this.evaluateSigningOrder.bind(this);
-                this.$scope.assignNewSignerSigningOrder = this.assignNewSignerSigningOrder.bind(this);
-                this.$scope.autoAssignSigningOrder = this.autoAssignSigningOrder.bind(this);
-                this.$scope.orderSigners = this.orderSigners.bind(this);
-                this.$scope.saveChanges = this.saveChanges.bind(this);
-                this.$scope.cancelChanges = this.cancelChanges.bind(this);
-                this.$scope.addSignerModal = this.addSignerModal.bind(this);
-                this.$scope.returnPristinePackage = this.returnPristinePackage.bind(this);
-                this.$scope.addDocLinks = this.addDocLinks.bind(this);
-                this.$scope.returnPlaceHolderSigner = this.returnPlaceHolderSigner.bind(this);
+                if ($localStorage.userProfileLocal.accessibleMenus.indexOf("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL") < 0) {
+                    $window.location.href = "/em/error/unauthorized";
+                }
 
-                this.$scope.acceptedTypes = ["htm", "html", "doc", "docx", "pdf"];
-                this.$scope.acceptedTypesMessage = "Some files were not accepted.doc, docx, html, htm, pdf files only.";
-                this.$scope.mergeTypes = ["htm", "html", "doc", "docx"];
-                this.$scope.mergeTypesMessage = "doc, docx, html, htm only are merge types.";
-                this.$scope.showAcceptedTypesMessage = false;
-                this.$scope.showMergeTypesMessage = false;
-                this.$scope.documentLinkingCardTitle = "GRANTS";
-                this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
-                this.$scope.dropindex = 0;
-                this.$scope.packageTypeSelectedOption = "GrantAcceptancePackage";
-                this.$scope.package = this.$scope.returnPristinePackage(this.$scope.packageTypeSelectedOption);
-
-                this.$scope.documentsSection = {};
-                this.$scope.documentsSection.open = true;
-                this.$scope.signatureWorkflowSection = {};
-                this.$scope.signatureWorkflowSection.open = true;
-                this.$scope.documentLinkingSection = {};
-                this.$scope.documentLinkingSection.open = true;
-
-                //TODO(DocMgmt): This will be replaced with a backend source when endpoint available
-                this.$scope.packageTypes = [
-                    { Id: "1", enum: "GrantAcceptancePackage", type: "Grant Acceptance Package" },
-                    { Id: "2", enum: "ExerciseAcceptancePackage", type: "Exercise Acceptance Package" },
-                    { Id: "3", enum: "DocumentSignaturePacakge", type: "Document Signature Pacakge" },
-                    { Id: "4", enum: "DocumentDistributionPackage", type: "Document Distribution Package" }
-                ];
-
-                this.$scope.documentsSortableOptions = {
-                    handle: '.documentManagement-myHandle'
+                this.actions = {
+                    deleteDocument: this.deleteDocument.bind(this),
+                    deleteSigner: this.deleteSigner.bind(this),
+                    dockLinkDelete: this.dockLinkDelete.bind(this),
+                    onPackageTypeChanged: this.onPackageTypeChanged.bind(this),
+                    evaluateSigningOrder: this.evaluateSigningOrder.bind(this),
+                    assignNewSignerSigningOrder: this.assignNewSignerSigningOrder.bind(this),
+                    autoAssignSigningOrder: this.autoAssignSigningOrder.bind(this),
+                    orderSigners: this.orderSigners.bind(this),
+                    saveChanges: this.saveChanges.bind(this),
+                    adjustOrdinalsBeforeSave: this.adjustOrdinalsBeforeSave.bind(this),
+                    cancelChanges: this.exit.bind(this),
+                    saveAndExit: this.saveAndExit.bind(this),
+                    addSignerModal: this.addSignerModal.bind(this),
+                    returnPristinePackage: this.returnPristinePackage.bind(this),
+                    addDocLinks: this.addDocLinks.bind(this),
+                    returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
+                    onHasSignersChanged: this.onHasSignersChanged.bind(this),
+                    onHasAttachmentsChanged: this.onHasAttachmentsChanged.bind(this)
                 };
 
-                this.$scope.signersSortableOptions = {
-                    handle: '.documentManagement-myHandle',
-                    stop: (e, ui) => {
-                        let dropindex = ui.item.sortable.dropindex;
-                        if (!this.$scope.package.setSigningOrder) {
-                            this.$scope.package.setSigningOrder = true;
-                            this.$scope.autoAssignSigningOrder();
-                        } else {
-                            // if dropped in last index
-                            if (this.$scope.package.signers.length === dropindex + 1) {
-                                this.$scope.package.signers[dropindex].signingOrder = (this.$scope.package.signers[dropindex - 1].signingOrder) + 1;
-                            }
-                            else {
-                                //if item is between 2 items of same signing order, then give it same order
-                                if (dropindex != 0 && this.$scope.package.signers[dropindex + 1].signingOrder === this.$scope.package.signers[dropindex - 1].signingOrder) {
-                                    this.$scope.package.signers[dropindex].signingOrder = (this.$scope.package.signers[dropindex + 1].signingOrder);
+                this.selection = {
+                    packageTypeSelectedOption: admin.documentManagement.recipients.PackageType.Distribution,
+                };
+
+                this.vm = {
+                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf"],
+                    mergeTypes: ["htm", "html", "doc", "docx"],
+                    hasDocumentAttachments: false,
+                    hasSigners: false,
+                    documentLinkingCardTitle: "DOCUMENT LINKING",
+                    addLinkDesriptionMessage: "Package documents will be distributed to each participant associated linked.",
+
+                    package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
+                    documentsSection: {},
+                    signatureWorkflowSection: {},
+                    documentLinkingSection: {},
+                    documentsSortableOptions: {
+                        handle: '.documentManagement-myHandle'
+                    },
+                    dropindex: 0,
+                    signersSortableOptions: {
+                        handle: '.documentManagement-myHandle',
+                        stop: (e, ui) => {
+                            let dropindex = ui.item.sortable.dropindex;
+                            if (!this.vm.package.setSigningOrder) {
+                                this.vm.package.setSigningOrder = true;
+                                this.actions.autoAssignSigningOrder();
+                            } else {
+                                // if dropped in last index
+                                if (this.vm.package.recipients.length === dropindex + 1) {
+                                    this.vm.package.recipients[dropindex].ordinal = (this.vm.package.recipients[dropindex - 1].ordinal) + 1;
                                 }
                                 else {
-                                    this.$scope.package.signers[dropindex].signingOrder = (this.$scope.package.signers[dropindex + 1].signingOrder) - 1;
-                                }
-                                //first index
-                                if (this.$scope.package.signers[dropindex].signingOrder === 0) {
-                                    this.$scope.package.signers[dropindex].signingOrder = 1;
+                                    //if item is between 2 items of same signing order, then give it same order
+                                    if (dropindex != 0 && this.vm.package.recipients[dropindex + 1].ordinal === this.vm.package.recipients[dropindex - 1].ordinal) {
+                                        this.vm.package.recipients[dropindex].ordinal = (this.vm.package.recipients[dropindex + 1].ordinal);
+                                    }
+                                    else {
+                                        this.vm.package.recipients[dropindex].ordinal = (this.vm.package.recipients[dropindex + 1].ordinal) - 1;
+                                    }
+                                    //first index
+                                    if (this.vm.package.recipients[dropindex].ordinal === 0) {
+                                        this.vm.package.recipients[dropindex].ordinal = 1;
+                                    }
                                 }
                             }
-                        }
 
-                    }
-                };
+                        }
+                    },
+                    newSigner: null,
+                    newPackageForm: null,
+                    actionList: [
+                        {
+                            displayName: "SAVE",
+                            action: this.saveChanges.bind(this),
+                            disabled: false
+                        },
+                        {
+                            displayName: "SAVE & EXIT",
+                            action: this.saveAndExit.bind(this),
+                            disabled: false
+                        },
+                        {
+                            displayName: "EXIT WITHOUT SAVING",
+                            action: this.exit.bind(this),
+                            disabled: false
+                        }
+                    ],
+                    attachmentType: admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers,
+                    title: "New Document Package",
+                    categoryOptions: []
+                }
+
+                this.vm.documentsSection.open = true;
+                this.vm.signatureWorkflowSection.open = true;
+                this.vm.documentLinkingSection.open = true;
 
                 this.$scope.$on('docsUploaded', (event, files) => {
-                    this.$scope.showAcceptedTypesMessage = false;
-                    this.$scope.showMergeTypesMessage = false;
+                    this.uiAlertsService.clearAlerts();
                     for (var i = 0; i < files.length; i++) {
                         let extension = files[i].name.split('.').pop();
-                        if (this.$scope.acceptedTypes.indexOf(extension) >= 0) {
-                            let newFile = { name: files[i].name, displayName: "", fileData: files[i], mergeType: true };
-                            if (this.$scope.mergeTypes.indexOf(extension) < 0) {
-                                newFile.mergeType = false;
-                                this.$scope.showMergeTypesMessage = true;
+                        if (this.vm.acceptedTypes.indexOf(extension) >= 0) {
+                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, ordinal: 0 };
+                            if (this.vm.mergeTypes.indexOf(extension) < 0) {
+                                newFile.useMergeTags = false;
+                                this.uiAlertsService.addNewAlert({
+                                    type: "warning",
+                                    message: "doc, docx, html, htm only are merge types."
+                                });
                             }
-                            this.$scope.package.documents.push(newFile);
+                            this.vm.package.documents.push(newFile);
                         }
                         else {
-                            this.$scope.showAcceptedTypesMessage = true;
+                            this.uiAlertsService.addNewAlert({
+                                type: "warning",
+                                message: "Some files were not accepted.doc, docx, html, htm, pdf files only."
+                            });
                             $scope.$apply();
                         }
                     }
                     $scope.$apply();
                 });
 
-                //ADD grant participant signer on constructor
-                this.$scope.newSigner = this.$scope.returnPlaceHolderSigner();
-                this.$scope.package.signers.unshift(this.$scope.newSigner);
-
-                this.$scope.enumDetailProvider = enumDetailProvider;
+                let optionsPromise = this.docMgmtSvc.getDocumentOptionDefaults();
+                optionsPromise.then((result) => {
+                    this.vm.categoryOptions = result.data.categories;
+                });
             }
 
             private deleteDocument(file) {
                 this.$confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
-                    var index = this.$scope.package.documents.indexOf(file);
-                    this.$scope.package.documents.splice(index, 1);
+                    var index = this.vm.package.documents.indexOf(file);
+                    this.vm.package.documents.splice(index, 1);
                 });
             }
 
             private deleteSigner(signer) {
                 this.$confirm({ text: 'Deleting this signer cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
-                    var index = this.$scope.package.signers.indexOf(signer);
-                    this.$scope.package.signers.splice(index, 1);
+                    var index = this.vm.package.recipients.indexOf(signer);
+                    this.vm.package.recipients.splice(index, 1);
                 });
             }
 
             private dockLinkDelete(docLink) {
                 this.$confirm({ text: 'Deleting this document link cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
-                    var index = this.$scope.package.docLinks.indexOf(docLink);
-                    this.$scope.package.docLinks.splice(index, 1);
+                    var index = this.vm.package.docLinks.indexOf(docLink);
+                    this.vm.package.docLinks.splice(index, 1);
                 });
             }
 
             private onPackageTypeChanged(packageTypeSelectedOption, packageTypeSelectedOptionOld) {
-                //Better way to do this with $confirm?
                 let changeAccepted = false;
                 var confirmResult = this.$confirm({ text: 'Changing the Package Type will clear all data.  Continue?' }, { size: 'sm' }).then(() => {
-                    //TODO(DocMgmt): hardcoding to be removed with enum pattern(?) once available from backend
                     changeAccepted = true;
-                    if (packageTypeSelectedOption == "GrantAcceptancePackage") {
+                    //common actions
+                    this.uiAlertsService.clearAlerts();
+                    if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.GrantAcceptance) {
                         //set package defaults
-                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
+                        this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
+                        this.vm.hasSigners = true;
 
                         //set signer defaults
-                        this.$scope.newSigner = this.returnPlaceHolderSigner();
-                        this.$scope.package.signers.unshift(this.$scope.newSigner);
+                        this.vm.newSigner = this.returnPlaceHolderSigner();
+                        this.vm.package.recipients.unshift(this.vm.newSigner);
 
                         //set default titles
-                        this.$scope.documentLinkingCardTitle = "GRANTS";
-                        this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
+                        this.vm.documentLinkingCardTitle = "GRANTS";
+                        this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                     }
-                    else if (packageTypeSelectedOption == "ExerciseAcceptancePackage") {
-                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
+                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.ExerciseAcceptance) {
+                        this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
+                        this.vm.hasSigners = true;
 
-                        this.$scope.newSigner = this.returnPlaceHolderSigner();
-                        this.$scope.newSigner.name = "EXERCISE PARTICIPANT SIGNER";
-                        this.$scope.package.signers.unshift(this.$scope.newSigner);
+                        this.vm.newSigner = this.returnPlaceHolderSigner();
+                        this.vm.newSigner.firstName = "EXERCISE PARTICIPANT SIGNER";
+                        this.vm.package.recipients.unshift(this.vm.newSigner);
 
-                        this.$scope.documentLinkingCardTitle = "PLANS";
-                        this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
+                        this.vm.documentLinkingCardTitle = "PLANS";
+                        this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
                     }
-                    else if (packageTypeSelectedOption == "DocumentSignaturePacakge") {
-                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
+                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.Distribution) {
+                        this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
+                        this.vm.hasSigners = false;
 
-                        this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
-                        this.$scope.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
-                    }
-                    else if (packageTypeSelectedOption == "DocumentDistributionPackage") {
-                        this.$scope.package = this.$scope.returnPristinePackage(packageTypeSelectedOption);
-
-                        this.$scope.documentLinkingCardTitle = "DOCUMENT LINKING";
-                        this.$scope.addLinkDesriptionMessage = "";
+                        this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
+                        this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
                     }
                 });
 
                 confirmResult.finally(() => {
                     if (changeAccepted === false) {
-                        this.$scope.packageTypeSelectedOption = packageTypeSelectedOptionOld;
+                        this.selection.packageTypeSelectedOption = packageTypeSelectedOptionOld;
                     }
                 });
 
             }
 
             private addSignerModal() {
-                let packageType = this.$scope.package.packageTypeEnum;
+                let packageType = this.vm.package.type;
                 var modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.modal.addSigners.html',
                     controller: 'adminDocMgmtAddSignersController',
@@ -259,52 +298,54 @@
                 modalInstance.result.then((result: IAddSignerResult) => {
                     this.uiAlertsService.clearAlerts();
                     if (!angular.isUndefined(result)) {
-                        if (result.source === "P") {
+                        if (result.source === admin.documentManagement.recipients.SignerSource.EquityHolder) {
                             angular.forEach(result.participantSigners, (value, key) => {
                                 let addressPromise = this.docMgmtSvc.getParticipantAddress(value.id, new Date(), 'residential');
                                 addressPromise.then((addressResult) => {
-                                        this.$scope.newSigner = {
-                                            name: value.firstName + " " + value.lastName,
-                                            signerType: admin.documentManagement.recipients.SignerRole.Signer,
-                                            signingOrder: null,
+                                    this.vm.newSigner = {
+                                            firstName: value.firstName,
+                                            lastName: value.lastName,
+                                            role: admin.documentManagement.recipients.SignerRole.Signer,
+                                            ordinal: null,
                                             isPlaceHolderSigner: false,
                                             isDistributionGroupSigner: false,
                                             isParticipantContact: false,
-                                            authType: admin.documentManagement.recipients.AuthenticationType.Portal,
+                                            authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
                                             phone: addressResult.cellPhone,
                                             email: value.emailAddress,
-                                            signerSourceType: result.source,
-                                            signerSourceId: value.id
-                                        };
-                                        this.$scope.assignNewSignerSigningOrder();
-                                        this.$scope.package.signers.push(this.$scope.newSigner);
+                                            type: result.source,
+                                            EntityId: value.id
+                                    };
+                                    this.actions.assignNewSignerSigningOrder();
+                                    this.vm.package.recipients.push(this.vm.newSigner);
                                 });
                             });
                         }
-                        else if (result.source === "C") {
+                        else if (result.source === admin.documentManagement.recipients.SignerSource.CompanyContact) {
                             angular.forEach(result.contactSigners, (value, key) => {
-                                this.$scope.newSigner = {
-                                    name: value.firstName + " " + value.lastName,
-                                    signerType: admin.documentManagement.recipients.SignerRole.Signer,
-                                    signingOrder: null,
+                                this.vm.newSigner = {
+                                    firstName: value.firstName,
+                                    lastName: value.lastName,
+                                    role: admin.documentManagement.recipients.SignerRole.Signer,
+                                    ordinal: null,
                                     isPlaceHolderSigner: false,
                                     isDistributionGroupSigner: false,
                                     isParticipantContact: value.equityHolderId ? true : false,
-                                    authType: this.enumDetailProvider.AuthenticationLookup[value.authType].enum,
+                                    authentication: this.enumDetailProvider.AuthenticationLookup[value.authType].enum,
                                     phone: value.phone,
                                     email: value.email,
-                                    signerSourceType: result.source,
-                                    signerSourceId: value.id
+                                    type: result.source,
+                                    EntityId: value.id
                                 };
-                                this.$scope.assignNewSignerSigningOrder();
-                                this.$scope.package.signers.push(this.$scope.newSigner);
+                                this.actions.assignNewSignerSigningOrder();
+                                this.vm.package.recipients.push(this.vm.newSigner);
                             });
 
                         }
-                        else if (result.source === "D") {
+                        else if (result.source === admin.documentManagement.recipients.SignerSource.DistributionGroup) {
                             var alreadyHasDistGroup = false;
-                            for (var i = 0; i < this.$scope.package.signers.length; i++) {
-                                if (this.$scope.package.signers[i].signerSourceType == 'D') {
+                            for (var i = 0; i < this.vm.package.recipients.length; i++) {
+                                if (this.vm.package.recipients[i].type == admin.documentManagement.recipients.SignerSource.DistributionGroup) {
                                     alreadyHasDistGroup = true;
                                     this.uiAlertsService.addNewAlert({
                                         type: "warning",
@@ -314,81 +355,94 @@
                                 }
                             }
                             if (alreadyHasDistGroup === false) {
-                                this.$scope.newSigner = {
-                                    name: result.distributionGroup.value,
-                                    signerType: admin.documentManagement.recipients.SignerRole.Signer,
-                                    signingOrder: null,
+                                if (this.vm.hasDocumentAttachments) {
+                                    this.uiAlertsService.addNewAlert({
+                                        type: "warning",
+                                        message: "Contact Distribution Group may not be used on a Linked package"
+                                    });
+                                    return;
+                                } 
+
+                                this.vm.newSigner = {
+                                    firstName: result.distributionGroup.value,
+                                    lastName: null,
+                                    role: admin.documentManagement.recipients.SignerRole.Signer,
+                                    ordinal: null,
                                     isPlaceHolderSigner: false,
                                     isDistributionGroupSigner: true,
                                     isParticipantContact: false,
-                                    authType: admin.documentManagement.recipients.AuthenticationType.None,
+                                    authentication: admin.documentManagement.recipients.AuthenticationType.None,
                                     phone: null,
                                     email: null,
-                                    signerSourceType: result.source,
-                                    signerSourceId: result.distributionGroup.id
+                                    type: result.source,
+                                    EntityId: result.distributionGroup.id
                                 };
-                                this.$scope.assignNewSignerSigningOrder();
-                                this.$scope.package.signers.push(this.$scope.newSigner);
+                                this.actions.assignNewSignerSigningOrder();
+                                this.vm.package.recipients.push(this.vm.newSigner);
                             }
                         }
-                        else if (result.source === "NC") {
-                            this.$scope.newSigner = {
-                                name: result.newContact.firstName +' '+ result.newContact.lastName,
-                                signerType: admin.documentManagement.recipients.SignerRole.Signer,
-                                signingOrder: null,
+                        else if (result.source === admin.documentManagement.recipients.SignerSource.NewContact) {
+                            this.vm.newSigner = {
+                                firstName: result.newContact.firstName,
+                                lastName: result.newContact.lastName,
+                                role: admin.documentManagement.recipients.SignerRole.Signer,
+                                ordinal: null,
                                 isPlaceHolderSigner: false,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: result.newContact.participant == null ? true : false,
-                                authType: this.enumDetailProvider.AuthenticationLookup[result.newContact.authType].enum,
+                                authentication: this.enumDetailProvider.AuthenticationLookup[result.newContact.authType].enum,
                                 phone: result.newContact.phone,
                                 email: result.newContact.email,
-                                signerSourceType: result.source,
-                                signerSourceId: result.newContact.id
+                                type: result.source,
+                                EntityId: result.newContact.id
                             };
-                            this.$scope.assignNewSignerSigningOrder();
-                            this.$scope.package.signers.push(this.$scope.newSigner);
+                            this.actions.assignNewSignerSigningOrder();
+                            this.vm.package.recipients.push(this.vm.newSigner);
                         }
                     }
                 });
             }
 
             private assignNewSignerSigningOrder() {
-                if (this.$scope.package.setSigningOrder && this.$scope.package.signers.length > 0) {
-                    this.$scope.newSigner.signingOrder = this.$scope.package.signers[this.$scope.package.signers.length - 1].signingOrder + 1;
-                } else if (this.$scope.package.setSigningOrder && this.$scope.package.signers.length === 0) {
+                if (this.vm.package.setSigningOrder && this.vm.package.recipients.length > 0) {
+                    this.vm.newSigner.ordinal = this.vm.package.recipients[this.vm.package.recipients.length - 1].ordinal + 1;
+                } else if (this.vm.package.setSigningOrder && this.vm.package.recipients.length === 0) {
                     //if first signer
-                    this.$scope.newSigner.signingOrder = 1;
+                    this.vm.newSigner.ordinal = 1;
                 }
             }
 
             private evaluateSigningOrder(setSigningOrder) {
                 if (setSigningOrder) {
-                    this.$scope.autoAssignSigningOrder();
+                    this.actions.autoAssignSigningOrder();
                 } else {
-                    angular.forEach(this.$scope.package.signers, (value, key) => {
-                        value.signingOrder = null;
+                    angular.forEach(this.vm.package.recipients, (value, key) => {
+                        value.ordinal = null;
                     });
                 }
             };
 
             private autoAssignSigningOrder() {
-                angular.forEach(this.$scope.package.signers, (value, key) => {
-                    value.signingOrder = key + 1;
+                angular.forEach(this.vm.package.recipients, (value, key) => {
+                    value.ordinal = key + 1;
                 });
             };
 
             private orderSigners() {
-                this.$scope.package.signers = this.$filter('orderBy')(this.$scope.package.signers, 'signingOrder');
+                this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'ordinal');
             };
 
-            private returnPristinePackage(packageTypeEnum) {
-                this.validationService.setFormPristine(this.$scope.newPackageForm);
-                return this.$scope.package = {
-                    packageName: "",
-                    packageDescription: "",
-                    packageTypeEnum: packageTypeEnum,
+            private returnPristinePackage(type, onInit) {
+                if (!onInit) {
+                    this.validationService.setFormPristine(this.vm.newPackageForm);
+                }
+                return {
+                    name: "",
+                    description: "",
+                    effectiveDate: null,
+                    type: type,
                     documents: [],
-                    signers: [],
+                    recipients: [],
                     docLinks: [],
                     setSigningOrder: false
                 };
@@ -396,36 +450,114 @@
 
             //TODO(DocMgmt): Hardcoded until implemented
             private addDocLinks() {
-                if (this.$scope.package.packageTypeEnum === "DocumentSignaturePacakge") {
-                    this.$scope.package.docLinks = [{ equityHolderId: 13434, participantName: "Test Plan 2020" }, { equityHolderId: 200043, participantName: "Quarterly Stock Option Plan" }, { equityHolderId: 641578, participantName: "Annual Stock Option Plan" }];
-                    console.log(this.$scope.package.signers.filter(e => e.isPlaceHolderSigner === true).length);
-                    if (this.$scope.package.signers.filter(e => e.isPlaceHolderSigner === true).length === 0) {
-                        this.$scope.newSigner = this.returnPlaceHolderSigner();
-                        this.$scope.newSigner.name = "PARTICIPANT SIGNER";
-                        this.$scope.package.signers.unshift(this.$scope.newSigner);
+                this.vm.package.docLinks = [{ equityHolderId: 13434, participantName: "Bilbo Baggins" }, { equityHolderId: 200043, participantName: "Saruman the White" }, { equityHolderId: 641578, participantName: "Gandalf the Gray" }];
+                if (this.vm.hasSigners && this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0) {
+                        this.vm.newSigner = this.returnPlaceHolderSigner();
+                        this.vm.newSigner.firstName = "PARTICIPANT SIGNER";
+                        this.vm.newSigner.ordinal = 1;
+                        this.vm.package.recipients.unshift(this.vm.newSigner);
+                    }
+            }
+
+            private returnPlaceHolderSigner() {
+                return this.vm.newSigner = {
+                    firstName: "GRANT PARTICIPANT SIGNER",
+                    lastName: "",
+                    role: admin.documentManagement.recipients.SignerRole.Signer,
+                    ordinal: null,
+                    isPlaceHolderSigner: true,
+                    isDistributionGroupSigner: false,
+                    isParticipantContact: false,
+                    authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
+                    phone: null,
+                    email: null,
+                    type: null,
+                    EntityId: null
+                };  
+            }
+
+            private onHasSignersChanged() {
+                if (this.vm.hasSigners === true && this.selection.packageTypeSelectedOption === admin.documentManagement.recipients.PackageType.Distribution) {
+
+                    this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
+                    this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
+
+                    this.vm.package.type = admin.documentManagement.recipients.PackageType.Signature;
+                    this.vm.package.effectiveDate = null;
+                    //change default assignment
+                    this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Participants;
+                }
+                else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.recipients.PackageType.Distribution) {
+                    if (this.vm.package.recipients.length > 0) {
+                        let changeAccepted = false;
+                        var confirmResult = this.$confirm({ text: 'Remove all signers from Signature Workflow?' }, { size: 'sm' }).then(() => {
+                            changeAccepted = true;
+                            this.vm.package.type = admin.documentManagement.recipients.PackageType.Distribution;
+                            this.vm.package.recipients = [];
+                        })
+                        confirmResult.finally(() => {
+                            if (changeAccepted === false) {
+                                this.vm.hasSigners = true;
+                            }
+                        })
+                    } else {
+                        this.vm.package.type = admin.documentManagement.recipients.PackageType.Distribution;
+                        this.vm.package.recipients = [];
                     }
                 }
             }
 
-            private returnPlaceHolderSigner() {
-                return this.$scope.newSigner = {
-                    name: "GRANT PARTICIPANT SIGNER",
-                    signerType: admin.documentManagement.recipients.SignerRole.Signer,
-                    signingOrder: null,
-                    isPlaceHolderSigner: true,
-                    isDistributionGroupSigner: false,
-                    isParticipantContact: false,
-                    authType: admin.documentManagement.recipients.AuthenticationType.Portal,
-                    phone: null,
-                    email: null,
-                    signerSourceType: null,
-                    signerSourceId: null
-                };  
+            private onHasAttachmentsChanged() {
+                if (this.vm.hasDocumentAttachments) {
+                    if (this.vm.package.recipients.filter(e => e.isDistributionGroupSigner === true).length > 0) {
+                        this.uiAlertsService.addNewAlert({
+                            type: "warning",
+                            message: "Contact Distribution Group may not be used on a Linked package"
+                        });
+                        this.vm.hasDocumentAttachments = false;
+                    }
+                }
+                else {
+                    if (this.vm.package.docLinks.length > 0) {
+                        let changeAccepted = false;
+                        var confirmResult = this.$confirm({ text: 'Remove all attachments?' }, { size: 'sm' }).then(() => {
+                            changeAccepted = true;
+                            this.vm.package.docLinks = [];
+                            var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
+                            if (placeHolderSigner) {
+                                var index = this.vm.package.recipients.indexOf(placeHolderSigner);
+                                this.vm.package.recipients.splice(index, 1);
+                            }
+                        })
+                        confirmResult.finally(() => {
+                            if (changeAccepted === false) {
+                                this.vm.hasDocumentAttachments = true;
+                            }
+                        })
+                    }
+                }
+            }
+
+            private adjustOrdinalsBeforeSave() {
+                //If set signing order false - then ordinal as 1 for all
+                if (this.vm.package.setSigningOrder === false) {
+                    angular.forEach(this.vm.package.recipients, (value, key) => {
+                        value.ordinal = 1;
+                    });
+                }
+
+                //give ordinals for documents
+                let number = 1;
+                angular.forEach(this.vm.package.documents, (value, key) => {
+                    value.ordinal = number;
+                    number = number + 1;
+                });
             }
 
             private saveChanges() {
-                console.log(this.$scope.package);
-                var activeForm = this.$scope.newPackageForm;
+                this.actions.adjustOrdinalsBeforeSave();
+                console.log(this.vm.package);
+                var activeForm = this.vm.newPackageForm;
                 if (activeForm.$invalid) {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
@@ -434,14 +566,20 @@
                 else {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavingAlert();
-                    var savePromise = this.docMgmtSvc.createPackage(0, this.$scope.package);
+                    var savePromise = this.docMgmtSvc.createPackage(0, this.vm.package);
                     savePromise.then((result) => {
                         if (result.successful) {
                             this.uiAlertsService.clearAlerts();
                             this.uiAlertsService.addNewAlert({
                                 type: "success",
-                                message: "Package created. Uploaded " + result.recordsChanged + " documents successfully."
+                                message: "Package created successfully."
                             });
+                        } else {
+                            this.uiAlertsService.clearAlerts();
+                            for (var i = 0; i < result.errors.length; i++) {
+                                this.uiAlertsService.createErrorAlert(result.errors[i]);
+                            }
+                            return savePromise;
                         }
                     });
                     savePromise.catch((err) => {
@@ -451,12 +589,21 @@
                     savePromise.finally(() => {
                         activeForm.$setPristine();
                     });
+                    return savePromise;
                 }
             }
 
-            private cancelChanges() {
+            private saveAndExit() {
+                this.saveChanges().then((result) => {
+                    if (result.successful) {
+                        this.exit();
+                    }
+                });
+            }
+
+            private exit() {
                 //go back to list page
-                this.$state.go("DocumentPackages");
+                this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentPackages';
             }
         }
     })();
