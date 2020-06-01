@@ -18,6 +18,5 @@ namespace EM.BusinessLogic.Documents.DocPackages
         IList<IRecipient> Recipients { get; set; }
 
         ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null);
-        PackageDTO CreateDto(IDocumentManagementService documentManagementService);
     }
 }

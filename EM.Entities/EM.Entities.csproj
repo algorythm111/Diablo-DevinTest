@@ -947,7 +947,6 @@
     <Compile Include="Repositories\LongSharesLotRepository.cs" />
     <Compile Include="Repositories\NotificationQualifierRepository.cs" />
     <Compile Include="Repositories\OrderRepository.cs" />
-    <Compile Include="Repositories\PackageEntity.cs" />
     <Compile Include="Repositories\SeedCapitalPaymentsRepository.cs" />
     <Compile Include="Repositories\FeatureRepository.cs" />
     <Compile Include="Repositories\LongSharesRepository.cs" />

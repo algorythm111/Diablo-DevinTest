@@ -40,11 +40,5 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId);
         (List<PackageDTO> pageData, int filterCount) GetPackages(int companyID, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto);
-        PackageDTO CreateDto(SignaturePackage signaturePackage);
-        PackageDTO CreateDto(GrantAcceptancePackage grantAcceptancePackage);
-        PackageDTO CreateDto(ExerciseAcceptancePackage exerciseAcceptancePackage);
-        PackageDTO CreateDto(DistributionPackage distributionPackage);
-        PackageDTO CreateDto(SecurityCertificatePackage securityCertificatePackage);
-        PackageDTO CreateDto(SeedCapitalAcceptancePackage seedCapitalAcceptancePackage);
     }
 }

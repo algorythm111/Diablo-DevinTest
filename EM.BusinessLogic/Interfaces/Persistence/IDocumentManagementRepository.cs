@@ -40,7 +40,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal? GetGrantPackageCodeId(decimal companyId, string value);
         IEnumerable<string> GetOtherPackageNames(decimal id, decimal companyId);
         IEnumerable<string> GetPackageNames(decimal companyId);
-        (int totalData, List<PackageDTO> packages) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto);
         (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
             Expression<Func<DistributionPackageQuery, T>> distSelector,
             Expression<Func<DocumentPackageQuery, T>> exerciseSelector,

@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Documents;
+﻿using AutoMapper.QueryableExtensions.Impl;
+using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
@@ -172,36 +173,6 @@ namespace EM.BusinessLogic.Services
                     }
                 }
             }
-        }
-
-        public PackageDTO CreateDto(SecurityCertificatePackage securityCertificatePackage)
-        {
-            throw new NotImplementedException();
-        }
-
-        public PackageDTO CreateDto(SeedCapitalAcceptancePackage seedCapitalAcceptancePackage)
-        {
-            throw new NotImplementedException();
-        }
-
-        public PackageDTO CreateDto(SignaturePackage signaturePackage)
-        {
-            throw new NotImplementedException();
-        }
-
-        public PackageDTO CreateDto(GrantAcceptancePackage grantAcceptancePackage)
-        {
-            throw new NotImplementedException();
-        }
-
-        public PackageDTO CreateDto(ExerciseAcceptancePackage exerciseAcceptancePackage)
-        {
-            throw new NotImplementedException();
-        }
-
-        public PackageDTO CreateDto(DistributionPackage distributionPackage)
-        {
-            throw new NotImplementedException();
         }
 
         public ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId)
@@ -544,7 +515,7 @@ namespace EM.BusinessLogic.Services
         }
         #endregion
 
-        public class PackageDtoQuery : QueryResult
+        private class PackageDtoQuery : QueryResult
         {
             public string Description { get; set; }
             public DateTime LastModDateTime { get; set; }

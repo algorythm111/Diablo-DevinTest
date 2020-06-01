@@ -16,10 +16,5 @@ namespace EM.BusinessLogic.Documents.DocPackages
             documentManagementService.AttachPackageFiles(Documents, files);
             return documentManagementService.CreatePackage(this, userId, companyId);
         }
-
-        public override PackageDTO CreateDto(IDocumentManagementService documentManagementService)
-        {
-            return documentManagementService.CreateDto(this);
-        }
     }
 }
