@@ -318,7 +318,6 @@
     <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\Document.cs" />
     <Compile Include="Documents\Enums\PackageStatus.cs" />
-    <Compile Include="Documents\Envelopes\EnvelopeRecipientStatus.cs" />
     <Compile Include="Documents\Envelopes\EnvelopeStatus.cs" />
     <Compile Include="Documents\Enums\PackageType.cs" />
     <Compile Include="Documents\Enums\RecipientAuth.cs" />
@@ -330,8 +329,6 @@
     <Compile Include="Documents\Links\ExerciseLink.cs" />
     <Compile Include="Documents\Links\StockOptionLink.cs" />
     <Compile Include="Documents\Links\EquityHolderLink.cs" />
-    <Compile Include="Documents\Envelopes\EnvelopeDocument.cs" />
-    <Compile Include="Documents\Envelopes\EnvelopeRecipient.cs" />
     <Compile Include="Documents\Links\ILink.cs" />
     <Compile Include="Documents\Links\LinkBase.cs" />
     <Compile Include="Documents\Links\PlanLink.cs" />
@@ -497,7 +494,6 @@
     <Compile Include="Features\Interface\IFeatureService.cs" />
     <Compile Include="Features\ProfitInterestFeature.cs" />
     <Compile Include="Interfaces\IPartnerAPIClientFactory.cs" />
-    <Compile Include="Documents\Envelopes\Envelope.cs" />
     <Compile Include="Interfaces\Persistence\ICompanyContactRepository.cs" />
     <Compile Include="Interfaces\Persistence\IContactInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IDocumentManagementRepository.cs" />
