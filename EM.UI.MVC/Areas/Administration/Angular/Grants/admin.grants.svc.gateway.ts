@@ -543,8 +543,8 @@
             return savePromise;
         }
 
-        vm.getRecordsForPiuEvents = function (processPerfAwardFilters) {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pievents/awards', { processPerfAwardFilters: processPerfAwardFilters });
+        vm.getRecordsForPiuEvents = function (eventFilters) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pievents/awards', { eventFilters: eventFilters });
             var getPromise = apiResource.query().$promise;
             return getPromise;
         }

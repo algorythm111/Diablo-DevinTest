@@ -36,7 +36,7 @@ namespace admin.grants {
 
         interface GridOptions {
             data: any[];
-            columnDefs: any;
+            columnDefs: any[];
         }
 
         class GrantsProcessPiuEventsController implements ng.IController {
@@ -104,8 +104,8 @@ namespace admin.grants {
                 }
 
                 this.gridOptions = {
-                    data: null,
-                    columnDefs: null
+                    data: [],
+                    columnDefs: []
                 }
 
 
@@ -154,7 +154,8 @@ namespace admin.grants {
                         { field: 'country', displayName: 'COUNTRY', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 },
                         { field: 'subsidiary', displayName: 'SUBSIDIARY', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
                         { field: 'branch', displayName: 'BRANCH', visible: true, enableCellEdit: false, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
-                        { field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, cellTemplate: '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>' }
+                        //{ field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, cellTemplate: '<div uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>' }
+                        { field: 'labels', displayName: 'AWARD LABELS', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150 }
                     ];
 
                 } else if (this.grantService.selectedEventType === 1) { // Perf Banking
@@ -241,13 +242,22 @@ namespace admin.grants {
                 }
 
                 this.gridOptions = {
-                    data: null,
-                    columnDefs: null
+                    data: [],
+                    columnDefs: []
                 }
 
                 this.isUnsuspendedCheckboxDisabled = true;
 
-                if (this.grantService.selectedEventType === 1) {
+                if (this.grantService.selectedEventType === 0) {
+                    const monthAgoDate = new Date();
+                    monthAgoDate.setMonth(monthAgoDate.getMonth() - 1);
+                    this.processEventsFilters.vestDateStart = monthAgoDate;
+                    this.processEventsFilters.vestDateEnd = this.todayDate;
+                    this.processEventsFilters.vestBeginDate = monthAgoDate;
+                    this.processEventsFilters.vestEndDate = this.todayDate;
+                    this.isUnsuspendedCheckboxDisabled = false;
+                }
+                else if (this.grantService.selectedEventType === 1) {
                     this.processEventsFilters.performanceModel = 2;
                     this.isPerfModelSelectDisabled = true;
                     this.isPerformanceFactorDisabled = this.grantService.selectedEventType !== 1;
@@ -300,8 +310,8 @@ namespace admin.grants {
                 this.grantService.processPerformanceAward.awardsOutsideRangeFlag = false;
                 this.isViewClicked = true;
                 this.gridOptions = {
-                    data: null,
-                    columnDefs: null
+                    data: [],
+                    columnDefs: []
                 }
                 this.$scope.selectedRecords.rows = [];
 
@@ -518,10 +528,12 @@ namespace admin.grants {
                 this.processEventsFilters.vestDateStart = this.beginDate;
                 this.processEventsFilters.vestDateEnd = this.todayDate;
                 this.processEventsFilters.performanceModel = null;
-                this.gridOptions.data = [];
+                this.gridOptions = {
+                    data: [],
+                    columnDefs: []
+                }
                 this.$scope.selectedRecords.rows = [];
-                this.grantService.grantService.selectedEventType = null;
-                this.isUnsuspended = false;
+                this.grantService.selectedEventType = null;
                 this.isUnsuspendedCheckboxDisabled = true;
                 this.validationService.setFormPristine(this.$scope.piuViewProcessEventForm);
             }

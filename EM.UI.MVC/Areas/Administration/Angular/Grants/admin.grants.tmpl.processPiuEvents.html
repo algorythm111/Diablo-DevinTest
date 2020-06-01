@@ -27,12 +27,11 @@
                         <div class="form form-group" ng-if="ctrl.grantService.selectedEventType === 0">
                             <label></label>
                             <div class="checkbox checkbox-primary">
-                                <input type="checkbox" id="Unsuspended" name="Unsuspended" ng-model="ctrl.isUnsuspended" ng-disabled="ctrl.isUnsuspendedCheckboxDisabled || ctrl.isFilterDisabled" ng-change="ctrl.settingModelAndFactorFields()" />
+                                <input type="checkbox" id="Unsuspended" name="Unsuspended" ng-model="ctrl.processEventsFilters.isUnsuspended" ng-disabled="ctrl.isUnsuspendedCheckboxDisabled || ctrl.isFilterDisabled" />
                                 <label class="control-label" for="Unsuspended">UNSUSPENDED</label>
                             </div>
                         </div>
                     </div>
-
                     <!-- Reset button -->
                     <div class="col-sm-offset-2 col-sm-2">
                         <div class="form form-group">
@@ -43,7 +42,6 @@
                             </button>
                         </div>
                     </div>
-
                     <!-- view button -->
                     <div class="col-sm-2">
                         <div class="form form-group">
@@ -55,12 +53,8 @@
                         </div>
                     </div>
                 </div>
-
             </div>
-
-
-            <div class="row" ng-if="ctrl.grantService.selectedEventType">
-
+            <div class="row" ng-if="ctrl.grantService.selectedEventType !== null && ctrl.grantService.selectedEventType >= 0">
                 <div class="col-sm-12">
                     <div class="col-sm-3">
                         <!-- Award Number -->
@@ -70,7 +64,6 @@
                                    ng-model="ctrl.processEventsFilters.grantNumber" ng-disabled="ctrl.isFilterDisabled" />
                         </div>
                     </div>
-
                     <!-- Banking or multiplier Type -->
                     <div class="col-sm-3" ng-if="ctrl.grantService.selectedEventType !== 0">
                         <div class="form form-group">
@@ -80,7 +73,6 @@
                                     ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.performanceAwardTypes"></select>
                         </div>
                     </div>
-
                     <!-- Performance Factor (Percent) -->
                     <div class="col-sm-3 grants-process-perf-perfFactor" ng-if="ctrl.grantService.selectedEventType !== 0">
                         <div class="form form-group">
@@ -92,7 +84,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 1">
                     <!-- Perf Date Range -->
                     <div class="col-sm-6">
@@ -103,9 +94,7 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="col-sm-12">
-
                     <!-- Vest Date Range -->
                     <div class="col-sm-6" ng-if="ctrl.grantService.selectedEventType !== 1">
                         <div class="form form-group">
@@ -114,7 +103,6 @@
                                         from-date="ctrl.processEventsFilters.vestDateStart" to-date="ctrl.processEventsFilters.vestDateEnd" is-disabled="ctrl.isFilterDisabled" is-required="ctrl.grantService.selectedEventType === 2 || ctrl.grantService.selectedEventType === 3"></date-range>
                         </div>
                     </div>
-
                     <!-- Award Date Range -->
                     <div class="col-sm-6" ng-if="ctrl.grantService.selectedEventType === 0">
                         <div class="form form-group">
@@ -140,7 +128,6 @@
                                     <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processPerformanceAward.overrideEventDate"></date-picker-input>
                                 </div>
                             </div>
-
                             <!-- Override Tax Comp FMV -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
@@ -149,7 +136,6 @@
                                            ng-model="ctrl.grantService.processPerformanceAward.overrideTaxCompensationFmv" />
                                 </div>
                             </div>
-
                             <!-- Override WHTC FMV -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
@@ -161,7 +147,6 @@
                         </div>
                     </div>
                     <div class="col-sm-12" ng-if="[2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0 && !ctrl.noRecordsFound">
-
                         <!-- Override Accounting Effective Date -->
                         <div class="col-sm-3">
                             <div class="form form-group">
@@ -172,7 +157,6 @@
                                         ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.overrideAcctEffectiveDateTypes"></select>
                             </div>
                         </div>
-
                         <div class="col-sm-2 bottom-buffer" ng-if="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2">
                             <div class="form form-group">
                                 <label class="control-label" for="overrideAcctEffectiveDate">OVERRIDE DATE</label>
@@ -184,7 +168,6 @@
                         <div class="col-sm-12 buffer15 hyperlink-text">
                             <span class="buffer15 color-red" ng-click="ctrl.viewAwardsOutsideRange()">Click here to see records outside the minimum and maximum performance factor range.</span>
                         </div>
-
                     </div>
                     <div class="row" ng-if="ctrl.noRecordsFound">
                         <div class="col-sm-12">
@@ -192,15 +175,16 @@
                                 <div class="buffer15">No records found to process the event.</div>
                             </div>
                         </div>
-
                     </div>
                     <div ng-if="!ctrl.noRecordsFound">
                         <div class="col-sm-12">
-
                             <div ng-if="ctrl.noMarketPriceErrorList.length > 0" class="col-sm-12">
                                 <hr />
-
-                                <p class="color-red">{{::ctrl.noMarketPriceError}}</p>
+                                <p class="color-red">
+                                    {{
+::ctrl.noMarketPriceError
+                                    }}
+                                </p>
                                 <p><span ng-repeat="date in ctrl.noMarketPriceErrorList track by $index">{{::date}}&nbsp;&nbsp;&nbsp;&nbsp;</span></p>
                             </div>
 
@@ -230,7 +214,7 @@
                             </list-page>
                         </div>
                     </div>
-                </div>   
+                </div>
             </div>
         </treasure-overlay-spinner>
     </div>

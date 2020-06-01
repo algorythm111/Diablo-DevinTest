@@ -982,7 +982,7 @@ namespace EM.Services.Controllers
             //TODO: Not updated for PIU. Update for PIU
             var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
             var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
-            var processAward = _eventRepository.GetRestrictedAwards(SessionVars.CompanyID, 1, 100, bo);
+            var processAward = _eventRepository.GetPiuAwards(SessionVars.CompanyID, 1, 100, bo);
             var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
             return Request.CreateResponse(dto);
 
