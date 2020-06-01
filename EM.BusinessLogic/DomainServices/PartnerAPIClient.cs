@@ -176,6 +176,16 @@ namespace EM.BusinessLogic.DomainServices
             return result;
         }
 
+        public async Task<bool> BeginProcessingNotification(string tickerSymbol)
+        {
+            var urlTemplate = GetPartnerDictionaryKeyValue("LS_BeginProcessingUrl");
+            string url = $"{_baseUrl}{string.Format(urlTemplate, tickerSymbol)}";
+            using (var response = await SendHttpMessage(HttpMethod.Post, url, url, default).ConfigureAwait(false))
+            {
+                return response.IsSuccessStatusCode;
+            }
+        }
+
         public int GetMaxApiRetries()
         {
             return int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out int retryCount) ? retryCount : DEFAULT_MAX_RETRIES;

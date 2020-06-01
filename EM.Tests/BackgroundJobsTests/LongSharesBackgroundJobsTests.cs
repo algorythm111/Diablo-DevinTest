@@ -18,6 +18,7 @@ using EM.Entities.BackgroundJobs.Models;
 using EM.Entities;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.LongShares.Enums;
+using System.Net;
 
 namespace EM.Tests.BackgroundJobsTests
 {
@@ -45,6 +46,15 @@ namespace EM.Tests.BackgroundJobsTests
             decimal[] actual = ((LongSharesBackgroundJobs)LongSharesBackgroundJobs).GetCompaniesPendingDepositNotifications(batchLotIds);
             Assert.Single(actual);
             Assert.Equal(156950, actual[0]);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void SendBeginProcessingNotification()
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            var batchLotIds = new decimal[] { 108791 };
+            LongSharesBackgroundJobs.SendBeginProcessingNotification(batchLotIds);
         }
 
         [Fact]

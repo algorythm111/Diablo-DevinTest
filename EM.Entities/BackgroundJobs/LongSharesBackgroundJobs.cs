@@ -20,6 +20,7 @@ using EM.Utilities.Extensions;
 using EM.BusinessLogic.Interfaces;
 using EM.Entities.LongShares;
 using LinqKit;
+using Hangfire;
 
 namespace EM.Entities.BackgroundJobs
 {
@@ -212,11 +213,97 @@ namespace EM.Entities.BackgroundJobs
                         .Distinct()
                         .ToArray();
 
-                    GetCompaniesPendingDepositNotifications(batchLotIds);
+                    var companyIds = GetCompaniesPendingDepositNotifications(batchLotIds);
+                    BackgroundJob.Enqueue<ILongSharesBackgroundJobs>(x => x.SendBeginProcessingNotification(companyIds));
+
                 }
                 catch (Exception ex)
                 {
                     Log.Error(string.Format("Hangfire: Unable to Process Queued Lot Transactions for partner {0}", partner.partnerId), ex);
+                }
+            }
+        }
+
+        public void SendBeginProcessingNotification(decimal[] companyIds)
+        {
+            if (companyIds == null || !companyIds.Any())
+            {
+                return;
+            }
+
+            var partIssuerQry = this.dbContext.PARTINT_ISSUERS
+                .AsNoTracking()
+                .Where(pi => companyIds.Contains(pi.COMPANYID))
+                .Select(pi => new
+                {
+                    pi.PARTNERID,
+                    pi.COMPANYID
+                });
+
+            string featureCode = featureCodeEnumTranslator.TranslateFeatureCode(FeatureCode.LongShares).ToUpper();
+            var partners = dbContext.EMS_FEATURE_PARTNERS
+                .AsNoTracking()
+                .Join(
+                    dbContext.PARTINT_PARTNERS.AsNoTracking(),
+                    fp => fp.PARTNERID,
+                    pp => pp.PARTNERID,
+                    (fp, pp) => new
+                    {
+                        fp.EMS_FEATURE.FEATURECODE,
+                        fp.ENABLED,
+                        pp.PARTNERID,
+                    })
+                .Where(fp =>
+                    fp.FEATURECODE.ToUpper() == featureCode
+                    && fp.ENABLED.ToUpper() == "Y")
+                .GroupBy(x => x.PARTNERID)
+                .GroupJoin(
+                    partIssuerQry,
+                    grp => grp.Key,
+                    pi => pi.PARTNERID,
+                    (grp, pi) => new
+                    {
+                        PartnerId = grp.Key,
+                        CompanyIds = pi.Select(x => x.COMPANYID)
+                    })
+                .ToList();
+
+            var companyTickerLkp = this.companyRepository.GetTickerSymbols(companyIds);
+            foreach (var partner in partners)
+            {
+                // Get the ParnerDictionary records for Long Shares
+                var partnerDictionary = partnerIntegrationRepository.GetPartnerDictionary(partner.PartnerId.ToInt());
+                if (partnerDictionary == null)
+                {
+                    continue;
+                }
+
+                // Create an instance of the PatnerAPIClient
+                var partnerApiClient = partnerApiFactory.GetPartnerAPIClient(partnerDictionary);
+
+                foreach (decimal companyId in partner.CompanyIds)
+                {
+                    companyTickerLkp.TryGetValue(companyId, out string tickerSymbol);
+                    if (string.IsNullOrEmpty(tickerSymbol))
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        var processingTask = partnerApiClient.BeginProcessingNotification(tickerSymbol);
+                        processingTask.ConfigureAwait(false);
+                        processingTask.Wait();
+                        if (!processingTask.Result)
+                        {
+                            // TODO retries??
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"Failed to send BeginProcessingNotification for {tickerSymbol}", ex);
+                        // TODO retires?
+                    }
                 }
             }
         }
