@@ -520,7 +520,7 @@ namespace admin.grants {
                 this.processEventsFilters.performanceModel = null;
                 this.gridOptions.data = [];
                 this.$scope.selectedRecords.rows = [];
-                this.grantService.grantService.selectedEventType = null;
+                this.grantService.selectedEventType = null;
                 this.isUnsuspended = false;
                 this.isUnsuspendedCheckboxDisabled = true;
                 this.validationService.setFormPristine(this.$scope.piuViewProcessEventForm);
