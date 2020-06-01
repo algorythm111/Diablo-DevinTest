@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Companies;
-using EM.BusinessLogic.Documents;
+﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
@@ -21,7 +20,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 {
     public class DocumentManagementServiceTests : BaseTest
     {
-        const int companyId = 153323;
+        const int companyId = 152120;
 
         //[Fact]
         //[Trait("TestCategory", "IntegrationTest")]
@@ -249,7 +248,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int count = 2;
             var filter = new Dictionary<string, List<string>>()
             {
-                {"totalCompleted", new  List<string>(){ count.ToString() } }
+                {nameof(PackageDTO.TotalCompleted).FormatCamelCase(), new  List<string>(){ count.ToString() } }
             };
             (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
 

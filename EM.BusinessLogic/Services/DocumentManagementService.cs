@@ -1,8 +1,10 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
+using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
+using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -10,11 +12,13 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.Utilities;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Web;
 
 namespace EM.BusinessLogic.Services
@@ -30,6 +34,9 @@ namespace EM.BusinessLogic.Services
         private readonly IPackageDeleteValidator _packageDeleteValidator;
         private readonly ISeedCapitalAcceptancePackageCreateValidator _seedCapitalAcceptanceCreateValidator;
         private readonly ISignaturePackageCreateValidator _signatureCreateValidator;
+        private readonly LazyEnumLookup<RecipientDynamicType> _recipientDynamicLookup = new LazyEnumLookup<RecipientDynamicType>();
+        private readonly LazyEnumLookup<PackageType> _packageTypeLookup = new LazyEnumLookup<PackageType>();
+        private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
 
         public DocumentManagementService(
             IDocumentManagementRepository documentManagementRepository,
@@ -298,9 +305,33 @@ namespace EM.BusinessLogic.Services
 
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
         {
-            (int totalData, List<PackageDTO> packages) = _documentManagementRepository.GetPackages(companyId, pageSize, page,
-                filter ?? new Dictionary<string, List<string>>(),
-                sortDto ?? new SortDTO());
+            (int totalData, List<PackageDtoQuery> packageQuery) = _documentManagementRepository.GetPackages(companyId, pageSize, page,
+                this.GetDistributionQuery(),
+                this.GetDocumentPackagesQueryQuery(PackageType.ExerciseAcceptance),
+                this.GetDocumentPackagesQueryQuery(PackageType.GrantAcceptance),
+                this.GetDocumentPackagesQueryQuery(PackageType.SecurityCertificate),
+                this.GetDocumentPackagesQueryQuery(PackageType.SeedCapitalAcceptance),
+                this.GetDocumentPackagesQueryQuery(PackageType.Signature),
+                this.GetFilters(filter),
+                this.GetSort(sortDto),
+                (sortDto?.SortDescending).GetValueOrDefault(false));
+
+            var packages = packageQuery.Select(p => new PackageDTO()
+            {
+                Description = p.Description,
+                Id = p.Id,
+                LastModDateTime = p.LastModDateTime,
+                LastModUserId = p.LastModUserId,
+                LinkedType = p.LinkType.HasValue ? p.LinkType.Value.ToString() : null,
+                Name = p.Name,
+                PackageType = p.PackageType.ToString(),
+                Status = p.Status.ToString(),
+                TemplateDocumentCounts = p.TemplateDocumentCounts,
+                TotalCompleted = p.TotalCompleted,
+                TotalErrors = p.TotalErrors,
+                TotalReleased = p.TotalReleased
+            })
+            .ToList();
 
             return (packages, totalData);
         }
@@ -346,6 +377,169 @@ namespace EM.BusinessLogic.Services
             package.IsValid = result.IsValid;
             return result.IsValid ? createPackage(package, userId, companyId) : new ResultErrorFactory().GetErrorResult(result);
         }
+
+        private Expression<Func<EnvelopeQuery, bool>> GetEnvelopesCompleteQuery() => e => e.Status == EnvelopeStatus.Completed;
+        private Expression<Func<EnvelopeQuery, bool>> GetEnvelopesErroredQuery() => e => e.Status == EnvelopeStatus.Error;
+        private Expression<Func<EnvelopeQuery, bool>> GetEnvelopesReleasedQuery() => e => e.Status != EnvelopeStatus.Processing && e.Status != EnvelopeStatus.Voided;
+
+        private Expression<Func<DistributionPackageQuery, PackageDtoQuery>> GetDistributionQuery()
+        {
+            return d => new PackageDtoQuery()
+            {
+                Description = d.Description,
+                Id = d.Id,
+                LastModDateTime = d.LastModDateTime,
+                LastModUserId = d.LastModUserId,
+                LinkType = d.DynamicRecipients.Any() ? d.DynamicRecipients.FirstOrDefault().DynamicType : (RecipientDynamicType?)null,
+                Name = d.Name,
+                PackageType = PackageType.Distribution,
+                Status = d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released,
+                TemplateDocumentCounts = d.TemplateDocuments.Count(),
+                TotalCompleted = d.Envelopes.Count(this.GetEnvelopesCompleteQuery()),
+                TotalErrors = d.Envelopes.Count(this.GetEnvelopesErroredQuery()),
+                TotalReleased = d.Envelopes.Count(this.GetEnvelopesReleasedQuery()),
+            };
+        }
+
+        private Expression<Func<DocumentPackageQuery, PackageDtoQuery>> GetDocumentPackagesQueryQuery(PackageType packageType)
+        {
+            return o => new PackageDtoQuery()
+            {
+                Description = o.Description,
+                Id = o.Id,
+                LastModDateTime = o.LastModDateTime,
+                LastModUserId = o.LastModUserId,
+                LinkType = o.DynamicRecipients.Any() ? o.DynamicRecipients.FirstOrDefault().DynamicType : (RecipientDynamicType?)null,
+                Name = o.Name,
+                PackageType = packageType,
+                Status = o.Envelopes.Any(this.GetEnvelopesReleasedQuery()) ? PackageStatus.Released : PackageStatus.PendingRelease,
+                TemplateDocumentCounts = o.TemplateDocuments.Count(),
+                TotalCompleted = o.Envelopes.Count(this.GetEnvelopesCompleteQuery()),
+                TotalErrors = o.Envelopes.Count(this.GetEnvelopesErroredQuery()),
+                TotalReleased = o.Envelopes.Count(this.GetEnvelopesReleasedQuery()),
+            };
+        }
+
+        private List<Expression<Func<PackageDtoQuery, bool>>> GetFilters(Dictionary<string, List<string>> filter)
+        {
+            return filtersEnumerable().ToList();
+
+            IEnumerable<Expression<Func<PackageDtoQuery, bool>>> filtersEnumerable()
+            {
+                if (filter == null)
+                {
+                    yield break;
+                }
+
+                if (filter.TryGetValue(nameof(PackageDTO.Name).FormatCamelCase(), out List<string> names) && names.Any())
+                {
+                    string name = names.First().ToUpper();
+                    yield return dto => dto.Name.ToUpper().Contains(name);
+                }
+                if (filter.TryGetValue(nameof(PackageDTO.LinkedType).FormatCamelCase(), out List<string> linkedTypes) && linkedTypes.Any())
+                {
+                    var types = linkedTypes.Select(t => t.ToUpper())
+                        .Where(t => _recipientDynamicLookup.Value.ContainsKey(t))
+                        .Select(t => _recipientDynamicLookup.Value[t])
+                        .ToList();
+                    yield return dto => types.Contains(dto.LinkType.Value);
+                }
+                if (filter.TryGetValue(nameof(PackageDTO.PackageType).FormatCamelCase(), out List<string> packageTypes) && packageTypes.Any())
+                {
+                    var types = packageTypes.Select(t => t.ToUpper())
+                        .Where(t => _packageTypeLookup.Value.ContainsKey(t))
+                        .Select(t => _packageTypeLookup.Value[t])
+                        .ToList();
+                    yield return dto => types.Contains(dto.PackageType);
+                }
+                if (filter.TryGetValue(nameof(PackageDTO.Status).FormatCamelCase(), out List<string> statuses) && statuses.Any())
+                {
+                    var status = statuses.Select(t => t.ToUpper())
+                        .Where(t => _packageStatusLookup.Value.ContainsKey(t))
+                        .Select(t => _packageStatusLookup.Value[t])
+                        .ToList();
+                    yield return dto => status.Contains(dto.Status);
+                }
+                if (filter.TryGetValue(nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase(), out List<string> docCount) && docCount.Any())
+                {
+                    int count = docCount.Select(cstr => (int.TryParse(cstr, out int c), c)).FirstOrDefault(c => c.Item1).c;
+                    yield return dto => dto.TemplateDocumentCounts == count;
+                }
+                if (filter.TryGetValue(nameof(PackageDTO.TotalCompleted).FormatCamelCase(), out List<string> completedCounts) && completedCounts.Any())
+                {
+                    int count = completedCounts.Select(cstr => (int.TryParse(cstr, out int c), c)).FirstOrDefault(c => c.Item1).c;
+                    yield return dto => dto.TotalCompleted == count;
+                }
+                if (filter.TryGetValue(nameof(PackageDTO.TotalReleased).FormatCamelCase(), out List<string> releasedCount) && releasedCount.Any())
+                {
+                    int count = releasedCount.Select(cstr => (int.TryParse(cstr, out int c), c)).FirstOrDefault(c => c.Item1).c;
+                    yield return dto => dto.TotalReleased == count;
+                }
+                if (filter.TryGetValue(nameof(PackageDTO.TotalErrors).FormatCamelCase(), out List<string> erroredCount) && erroredCount.Any())
+                {
+                    int count = erroredCount.Select(cstr => (int.TryParse(cstr, out int c), c)).FirstOrDefault(c => c.Item1).c;
+                    yield return dto => dto.TotalErrors == count;
+                }
+            }
+        }
+
+        private Func<IQueryable<PackageDtoQuery>, IQueryable<PackageDtoQuery>> GetSort(SortDTO sortDto)
+        {
+            if (sortDto == null)
+            {
+                return null;
+            }
+
+            if (sortDto.SortColumn == nameof(PackageDTO.Name).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.Name) : q.OrderBy(p => p.Name);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.LinkedType).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.LinkType) : q.OrderBy(p => p.LinkType);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.PackageType).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.PackageType) : q.OrderBy(p => p.PackageType);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.Status).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.Status) : q.OrderBy(p => p.Status);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.TemplateDocumentCounts).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TemplateDocumentCounts) : q.OrderBy(p => p.TemplateDocumentCounts);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.TotalCompleted).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TotalCompleted) : q.OrderBy(p => p.TotalCompleted);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.TotalReleased).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TotalReleased) : q.OrderBy(p => p.TotalReleased);
+            }
+            if (sortDto.SortColumn == nameof(PackageDTO.TotalErrors).FormatCamelCase())
+            {
+                return q => sortDto.SortDescending ? q.OrderByDescending(p => p.TotalErrors) : q.OrderBy(p => p.TotalErrors);
+            }
+
+            return null;
+        }
         #endregion
+
+        public class PackageDtoQuery : IQuery
+        {
+            public string Description { get; set; }
+            public DateTime LastModDateTime { get; set; }
+            public int LastModUserId { get; set; }
+            public string Name { get; set; }
+            public PackageType PackageType { get; set; }
+            public PackageStatus Status { get; set; }
+            public int TemplateDocumentCounts { get; set; }
+            public int TotalCompleted { get; set; }
+            public int TotalErrors { get; set; }
+            public int TotalReleased { get; set; }
+            public RecipientDynamicType? LinkType { get; set; }
+        }
     }
 }
