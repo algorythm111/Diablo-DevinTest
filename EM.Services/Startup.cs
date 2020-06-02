@@ -159,8 +159,8 @@ namespace EM.Services
                     // every day at 330pm PT
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *");
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *");                      // every 10 minutes per Brad 01/22/2020
-                    // every day at 1am PT
-                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 8 * * *");
+                    // every day at 2am PT
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 9 * * *");
                 }
                 else
                 {
