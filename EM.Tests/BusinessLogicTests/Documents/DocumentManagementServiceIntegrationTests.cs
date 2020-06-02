@@ -773,7 +773,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new EquityHolderLink()
                     {
-                        EquityHolderId = 5470500
+                        EquityHolderId = 3499788
                     }
                 }
             };
@@ -879,7 +879,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             return new EquityHolderRecipient()
             {
                 Authentication = RecipientAuth.EmailTwoFactor,
-                EquityHolderId = 5470500,
+                EquityHolderId = 3499788,
                 Ordinal = ordinal,
                 Role = RecipientRole.Signer
             };

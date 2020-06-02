@@ -1616,6 +1616,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TotalCompleted = packageQuery.Envelopes.Count(e => e.Status == EnvelopeStatus.Completed),
                     TotalErrors = packageQuery.Envelopes.Count(e => e.Status == EnvelopeStatus.Error),
                     TotalReleased = packageQuery.Envelopes.Count(e => e.Status != EnvelopeStatus.Processing && e.Status  != EnvelopeStatus.Voided),
+                    CompanyId = (int)packageQuery.CompanyId,
+                    NonVoided =packageQuery.Envelopes.Count(e => e.Status != EnvelopeStatus.Voided)
                 }
             };
         }
@@ -1639,6 +1641,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     TotalCompleted = packageQuery.Envelopes.Count(e => e.Status == EnvelopeStatus.Completed),
                     TotalErrors = packageQuery.Envelopes.Count(e => e.Status == EnvelopeStatus.Error),
                     TotalReleased = packageQuery.Envelopes.Count(e => e.Status != EnvelopeStatus.Processing && e.Status  != EnvelopeStatus.Voided),
+                    CompanyId = (int)packageQuery.CompanyId,
+                    NonVoided =packageQuery.Envelopes.Count(e => e.Status != EnvelopeStatus.Voided)
                 }
             };
         }

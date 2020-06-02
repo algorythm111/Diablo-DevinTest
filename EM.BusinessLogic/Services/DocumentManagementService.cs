@@ -367,6 +367,7 @@ namespace EM.BusinessLogic.Services
         private Expression<Func<EnvelopeQuery, bool>> GetEnvelopesCompleteQuery() => e => e.Status == EnvelopeStatus.Completed;
         private Expression<Func<EnvelopeQuery, bool>> GetEnvelopesErroredQuery() => e => e.Status == EnvelopeStatus.Error;
         private Expression<Func<EnvelopeQuery, bool>> GetEnvelopesReleasedQuery() => e => e.Status != EnvelopeStatus.Processing && e.Status != EnvelopeStatus.Voided;
+        private Expression<Func<EnvelopeQuery, bool>> GetNonVoidedQuery() => e => e.Status != EnvelopeStatus.Voided;
 
         private Expression<Func<DistributionPackageQuery, PackageDtoQuery>> GetDistributionQuery()
         {
@@ -386,6 +387,7 @@ namespace EM.BusinessLogic.Services
                 TotalCompleted = d.Envelopes.Count(this.GetEnvelopesCompleteQuery()),
                 TotalErrors = d.Envelopes.Count(this.GetEnvelopesErroredQuery()),
                 TotalReleased = d.Envelopes.Count(this.GetEnvelopesReleasedQuery()),
+                NonVoided = d.Envelopes.Count(this.GetNonVoidedQuery())
             };
         }
 
@@ -407,6 +409,7 @@ namespace EM.BusinessLogic.Services
                 TotalCompleted = o.Envelopes.Count(this.GetEnvelopesCompleteQuery()),
                 TotalErrors = o.Envelopes.Count(this.GetEnvelopesErroredQuery()),
                 TotalReleased = o.Envelopes.Count(this.GetEnvelopesReleasedQuery()),
+                NonVoided = o.Envelopes.Count(this.GetNonVoidedQuery())
             };
         }
 
@@ -563,7 +566,8 @@ namespace EM.BusinessLogic.Services
                 TotalCompleted = package.TotalCompleted,
                 TotalErrors = package.TotalErrors,
                 TotalReleased = package.TotalReleased,
-                EffectiveDate = package.EffectiveDate
+                EffectiveDate = package.EffectiveDate,
+                NonVoided = package.NonVoided
             };
         }
 
@@ -610,6 +614,7 @@ namespace EM.BusinessLogic.Services
             public int TotalReleased { get; set; }
             public RecipientDynamicType? LinkType { get; set; }
             public DateTime? EffectiveDate { get; set; }
+            public int NonVoided { get; internal set; }
         }
     }
 }
