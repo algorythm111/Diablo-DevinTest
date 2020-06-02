@@ -7819,7 +7819,8 @@ namespace EM.Entities.Repositories
             IQueryable<EMS_EQH_TAX_DISTRIBUTION> qEntities = context.EMS_EQH_TAX_DISTRIBUTIONS
                 .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
                 .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
-                .OrderBy(d => d.DISTRIBUTIONDATE);
+                .OrderBy(d => d.DISTRIBUTIONDATE)
+                .ThenBy(d => d.LASTMODDATETIME);
 
             var entities = qEntities
                 .Select(d => new TaxDistributionEntry()
