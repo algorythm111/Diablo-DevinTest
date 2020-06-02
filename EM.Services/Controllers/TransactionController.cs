@@ -791,8 +791,6 @@ namespace EM.Services.Controllers
 
             var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
 
-            //var processEventsFilters = new ProcessEventsFiltersDTO();
-
             var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
             var processAward = _eventRepository.GetRestrictedAwards(SessionVars.CompanyID, 1, 100, bo);
             var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
@@ -979,7 +977,6 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ProcessInterimAwardDTO))]
         public HttpResponseMessage GetTimeBasedPiuEvents([FromUri]string eventFilters)
         {
-            //TODO: Not updated for PIU. Update for PIU
             var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
             var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
             var processAward = _eventRepository.GetPiuAwards(SessionVars.CompanyID, 1, 100, bo);
@@ -999,7 +996,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveAwardsProcessingResult))]
         public HttpResponseMessage ProcessTimeBasedPiuEvents(ProcessInterimSelectedAwardDTO dto)
         {
-            //TODO: Not updated for PIU. Update for PIU
+
             ProcessInterimSelectedAward processAward;
             try
             {
@@ -1013,7 +1010,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
 
-            var result = processAward.ProcessRestrictedAwards(_eventRepository, SessionVars.CompanyID, SessionVars.UserID);
+            var result = processAward.ProcessPIUAwards(_eventRepository, SessionVars.CompanyID, SessionVars.UserID);
 
             var response = Request.CreateResponse(result);
             return response;
@@ -1054,7 +1051,6 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SavePerformanceEventsProcessingResult))]
         public HttpResponseMessage ProcessPerformanceBasedPiuEvents(ProcessInterimPerformanceAwardDTO dto, int performanceEventType, int? performanceAwardType = null, decimal? performanceFactor = null)
         {
-            //TODO: Not updated for PIU. Update for PIU
             ProcessInterimPerformanceAward processAward;
             try
             {

@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         //ProcessInterimAward GetRestrictedAwards(int companyId, string taxEventTypeCode, string processingType);
         ProcessInterimAward GetRestrictedAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters, bool isPiuDistribution = false);
 
-        ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward);
+        ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward, bool isPiuDistribution = false);
 
         ProcessAwardOptions GetRestictedAwardOptions(int companyId);
         ISaveResult DeleteTaxableEvents(int companyId, int userId, int taxableEventId);
@@ -26,5 +26,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  ProcessEventsFilters processEventsFilters);
         ProcessInterimPerformanceAward GetPerformanceBasedPiuAwards(int companyId, int userId, ProcessPiuAwardFilters perfAwardFilters);
+
+        ISaveAwardsProcessingResult ProcessPIUAwards(int companyId, int userId, ProcessInterimSelectedAward processAward);
     }
 }

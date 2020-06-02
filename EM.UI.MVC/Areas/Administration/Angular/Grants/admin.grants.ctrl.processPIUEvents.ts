@@ -34,6 +34,16 @@ namespace admin.grants {
             grantTypes: string[];
         }
 
+        interface IProcessInterimSelectedAward {
+            eventsFilters: ProcessEventsFilters;
+            overrideEventDate: Date;
+            overrideTaxCompensationFmv: number;
+            overrideWhtcFmv: number;
+            overrideAcctEffectiveDateType: string;
+            overrideAcctEffectiveDate: Date;
+            awards: any[];
+        }
+
         interface GridOptions {
             data: any[];
             columnDefs: any[];
@@ -51,6 +61,7 @@ namespace admin.grants {
             isFilterDisabled: boolean;
             isViewClicked: boolean;
             processEventsFilters: ProcessEventsFilters;
+            processInterimSelectedAward: IProcessInterimSelectedAward;
             gridOptions: GridOptions;
             isUnsuspendedCheckboxDisabled: boolean;
             isUnsuspended: boolean; 
@@ -107,12 +118,20 @@ namespace admin.grants {
                     grantTypes: ['PIU']
                 }
 
+                this.processInterimSelectedAward = {
+                    eventsFilters: this.processEventsFilters,
+                    overrideEventDate: null,
+                    overrideTaxCompensationFmv: null,
+                    overrideWhtcFmv: null,
+                    overrideAcctEffectiveDateType: "",
+                    overrideAcctEffectiveDate: null,
+                    awards: []
+                };
+
                 this.gridOptions = {
                     data: [],
                     columnDefs: []
                 }
-
-
 
                 this.$scope.$on('manualValidation', value => {
                     if (angular.isDefined(value)) {
@@ -311,7 +330,7 @@ namespace admin.grants {
                 this.uiAlertsService.clearAlerts();
                 this.grantService.processEventsFilters = this.processEventsFilters;
                 this.grantService.processPerformanceAward.awardsOutsideRangeFlag = false;
-                this.isViewClicked = true;
+
                 this.gridOptions = {
                     data: [],
                     columnDefs: []
@@ -379,7 +398,15 @@ namespace admin.grants {
 
                 if (this.grantService.selectedEventType === 0) {
                     this.processEventsFilters.isUnsuspended = this.isUnsuspended;
-                    this.processEventsFilters.taxEventTypeCode = 'piu';
+                    this.processEventsFilters.taxEventTypeCode = 'PIU';
+                    this.processInterimSelectedAward.eventsFilters = this.processEventsFilters;
+                    this.processInterimSelectedAward.eventsFilters.isUnsuspended = this.isUnsuspended;
+                    this.processInterimSelectedAward.overrideEventDate = null;
+                    this.processInterimSelectedAward.overrideTaxCompensationFmv = null;
+                    this.processInterimSelectedAward.overrideWhtcFmv = null;
+                    this.processInterimSelectedAward.overrideAcctEffectiveDateType = "";
+                    this.processInterimSelectedAward.overrideAcctEffectiveDate = null;
+                    this.grantService.processInterimSelectedAward = this.processInterimSelectedAward;
 
                     const eventFilters = JSON.stringify(this.processEventsFilters);
                     const getPromise = this.grantService.getRecordsForPiuEvents(eventFilters);

@@ -692,8 +692,9 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <param name="processAward"></param>
+        /// <param name="isPiuDistribution"></param>
         /// <returns></returns>
-        public ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward)
+        public ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward, bool isPiuDistribution = false)
         {
             var result = new SaveAwardsProcessingResult();
 
@@ -704,7 +705,7 @@ namespace EM.Entities.Repositories
                     ctx.Open();
 
 
-                    GenerateRestrictedAwardsTemporaryData(companyId, processAward.EventsFilters);
+                    GenerateRestrictedAwardsTemporaryData(companyId, processAward.EventsFilters, isPiuDistribution);
                     var countTempEvents = context.Database.SqlQuery<int?>("select count(1) from EMS_TEMP_RS_TAXABLE_EVENT").FirstOrDefault();
 
                     //get filter graph for processing the restricted awards
@@ -772,6 +773,7 @@ namespace EM.Entities.Repositories
                         case "CRSUPayout":
                         case "RSUREDate":
                         case "RSUREVestWRel":
+                        case "PIU":
                             sql.Append(
                                 "SP_EMS_PROCESS_RS_VEST_W_REL(in_companyid => :in_companyid, InRSTaxEventTypeCode => :InRsTaxEventTypeCode, in_userid => :in_userid);");
                             break;
@@ -2989,7 +2991,6 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-
         /// <summary>
         /// get piu award options
         /// </summary>
@@ -3037,6 +3038,19 @@ namespace EM.Entities.Repositories
             var filters = perfAwardFilters.ToProcessPerfAwardFilters();
             var awards = GetPerformanceAwards(companyId, userId, filters);
             return awards;
+        }
+
+        /// <summary>
+        /// process piu distribution for selected records
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <param name="processAward"></param>
+        /// <returns></returns>
+        public ISaveAwardsProcessingResult ProcessPIUAwards(int companyId, int userId, ProcessInterimSelectedAward processAward)
+        {
+            processAward.EventsFilters.TaxEventTypeCode = "PIU";
+            return ProcessRestrictedAwards(companyId, userId, processAward, true);
         }
 
         #endregion PIU Processing

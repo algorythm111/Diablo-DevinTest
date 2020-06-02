@@ -116,11 +116,38 @@
             <div ng-if="ctrl.isViewClicked">
                 <hr class="grant-divider" />
                 <div class="row">
-                    <div ng-if="[2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0 && !ctrl.noRecordsFound">
+                    <div ng-if="[0, 2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0 && !ctrl.noRecordsFound">
                         <div class="col-sm-12">
                             <div class="card-heading no-border">Override Items</div>
                         </div>
-                        <div class="col-sm-12">
+                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 0">
+                            <!-- Override Event Date -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="overrideEventDate">OVERRIDE EVENT DATE</label>
+                                    <date-picker-input input-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processInterimSelectedAward.overrideEventDate"></date-picker-input>
+                                </div>
+                            </div>
+
+                            <!-- Override Tax Comp FMV -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="overrideTaxCompensationFmv">OVERRIDE TAX COMP FMV</label>
+                                    <input type="number" class="form-control input-sm" id="overrideTaxCompensationFmv" name="overrideTaxCompensationFmv"
+                                           ng-model="ctrl.grantService.processInterimSelectedAward.overrideTaxCompensationFmv" />
+                                </div>
+                            </div>
+
+                            <!-- Override WHTC FMV -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="overrideWhtcFmv">OVERRIDE WHTC FMV</label>
+                                    <input type="number" class="form-control input-sm" id="overrideWhtcFmv" name="overrideWhtcFmv"
+                                           ng-model="ctrl.grantService.processInterimSelectedAward.overrideWhtcFmv" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-12" ng-if="[2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0">
                             <!-- Override Event Date -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
@@ -145,6 +172,7 @@
                                 </div>
                             </div>
                         </div>
+
                     </div>
                     <div class="col-sm-12" ng-if="[2, 3].indexOf(ctrl.grantService.selectedEventType) >= 0 && !ctrl.noRecordsFound">
                         <!-- Override Accounting Effective Date -->

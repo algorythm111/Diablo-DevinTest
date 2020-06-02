@@ -178,6 +178,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.svc.gateway.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.processPIUEvents.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.rsEventConfirm.js
 
 *.js.map
 

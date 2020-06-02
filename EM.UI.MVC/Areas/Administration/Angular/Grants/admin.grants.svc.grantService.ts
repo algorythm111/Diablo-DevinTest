@@ -185,6 +185,7 @@
                 vm.processAward = {};
                 vm.processPerformanceAward = {};
                 vm.processEventsFilters = {};
+                vm.processInterimSelectedAward = {};
                 vm.selectedEventType;
 
                 var getOptionPromise = grantGateway.getEventTypesForPiu();
