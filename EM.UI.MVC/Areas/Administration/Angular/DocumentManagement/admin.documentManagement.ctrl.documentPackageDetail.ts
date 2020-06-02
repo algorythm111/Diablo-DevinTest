@@ -415,6 +415,10 @@
 
                 modalInstance.result.then((result) => {
                     console.log(result);
+                    angular.forEach(result, (value, key) => {
+                        let docLink: IDocumentLink = { equityHolderId: value.id, participantName: value.firstName + value.lastName };
+                        this.vm.package.docLinks.push(docLink);
+                    });
                 });
             }
 
