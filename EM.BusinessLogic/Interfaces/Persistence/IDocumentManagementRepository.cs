@@ -68,5 +68,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="completed"></param>
         /// <returns></returns>
         decimal AddNewEnvelope(int packageId, EnvelopeStatus completed);
+        bool PackageHasEnvelope(decimal id, decimal companyId);
     }
 }

@@ -22,6 +22,7 @@
                 spinnerStatus: {
                     active: boolean
                 };
+                saveResults: util.interfaces.ISaveResult[]
             };
             actions: {
                 dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: documentPackages.IPackagetDtoFilter, sort: settings.company.dtos.ISort) => documentPackages.IPackageDto[];
@@ -67,7 +68,8 @@
                     selectedPackages: [],
                     spinnerStatus: {
                         active: false
-                    }
+                    },
+                    saveResults: null
                 }
                 defer.resolve([
                     {
@@ -153,6 +155,7 @@
             }
 
             private deleteSelected(): void {
+                this.vm.saveResults = [];
                 this.deleteService.confirmAndDelete("Deleting these packages cannot be undone.  Continue?",
                     "sm",
                     this.vm.selectedPackages,
@@ -160,12 +163,32 @@
                     { reloadData: this.actions.reloadData.bind(this) },
                     true,
                     this.uiAlertsService,
-                    this.deletePackage.bind(this)
+                    this.deletePackage.bind(this),
+                    null,
+                    (b) => {
+                        this.vm.saveResults.map(r => r.errors)
+                            .reduce((p, c, i) => {
+                                c.forEach(c1 => {
+                                    if (!p.find(p1 => p1 === c1)) {
+                                        p.push(c1)
+                                    }
+                                });
+                                return p;
+                            })
+                            .forEach(e => {
+                                this.uiAlertsService.addNewAlert({
+                                    type: "danger",
+                                    message: e
+                                });
+                            });
+                    }
                 );
             }
 
-            private deletePackage(id: number): ng.IHttpPromise<void> {
-                return this.documentPackageService.deletePackage(id);
+            private deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult> {
+                let promise = this.documentPackageService.deletePackage(id);
+                promise.then(r => this.vm.saveResults.push(r));
+                return promise;
             }
 
             private attachReloadFunction(fn: () => void): void {

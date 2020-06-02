@@ -293,21 +293,21 @@ namespace EM.BusinessLogic.Services
             {
                 return new DocumentManagementSaveResult()
                 {
-                    CreatedIds = null,
+                    CreatedIds = new List<int>(),
                     Errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList(),
-                    Messages = null,
+                    Messages = new List<string>(),
                     RecordsChanged = 0,
-                    Warnings = null
+                    Warnings = new List<string>()
                 };
             }
             _documentManagementRepository.DeletePackage(id, companyId);
             return new DocumentManagementSaveResult()
             {
-                CreatedIds = null,
-                Errors = null,
-                Messages = null,
+                CreatedIds = new List<int>(),
+                Errors = new List<string>(),
+                Messages = new List<string>(),
                 RecordsChanged = 1,
-                Warnings = null
+                Warnings = new List<string>()
             };
         }
 
@@ -378,6 +378,7 @@ namespace EM.BusinessLogic.Services
         {
             return d => new PackageDtoQuery()
             {
+                CompanyId = (int)d.CompanyId,
                 Description = d.Description,
                 EffectiveDate = d.EffectiveDate,
                 Id = d.Id,
@@ -398,6 +399,7 @@ namespace EM.BusinessLogic.Services
         {
             return o => new PackageDtoQuery()
             {
+                CompanyId = (int)o.CompanyId,
                 Description = o.Description,
                 EffectiveDate = null,
                 Id = o.Id,
@@ -544,6 +546,7 @@ namespace EM.BusinessLogic.Services
             {
                 Description = package.Description,
                 Id = package.Id,
+                CompanyId = package.CompanyId,
                 LastModDateTime = package.LastModDateTime,
                 LastModUserId = package.LastModUserId,
                 LinkedType = package.LinkType.HasValue ? package.LinkType.Value.ToString() : null,
@@ -564,6 +567,7 @@ namespace EM.BusinessLogic.Services
             {
                 Description = package.Description,
                 Id = package.Id,
+                CompanyId = package.CompanyId,
                 LastModDateTime = package.LastModDateTime,
                 LastModUserId = package.LastModUserId,
                 Name = package.Name,
@@ -587,6 +591,7 @@ namespace EM.BusinessLogic.Services
 
         internal class PackageDtoQuery : QueryResult
         {
+            public int CompanyId { get; set; }
             public string Description { get; set; }
             public DateTime LastModDateTime { get; set; }
             public int LastModUserId { get; set; }

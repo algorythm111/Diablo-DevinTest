@@ -9,7 +9,12 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
         public PackageDeleteValidator(IDocumentManagementRepository documentManagementRepository)
         {
             RuleFor(x => x.Id).Must(x => x.HasValue && x.Value > 0);
+            RuleFor(x => x.CompanyId).Must(x => x > 0);
             RuleFor(x => x).Must(x => documentManagementRepository.PackageExists(x.Id.Value, x.CompanyId)).When(x => x.Id.HasValue);
+            RuleFor(x => x)
+                .Must(x => !documentManagementRepository.PackageHasEnvelope(x.Id.Value, x.CompanyId))
+                .When(x => x.Id.HasValue)
+                .WithMessage("Can't delete packages that have released documents.");
         }
     }
 }

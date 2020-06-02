@@ -8,7 +8,6 @@ namespace EM.DTO.Documents
 {
     public class PackageDTO : PackageBaseDTO
     {
-        public string Status { get; set; }
         public int TotalCompleted { get; set; }
         public int TotalReleased { get; set; }
         public string LinkedType { get; set; }

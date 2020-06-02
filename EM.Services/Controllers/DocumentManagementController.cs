@@ -64,7 +64,14 @@ namespace EM.Services.Controllers
         public HttpResponseMessage DeletePackage(int id)
         {
             ISaveResult saveResult = _documentManagementService.DeletePackage(id, SessionVars.CompanyID);
-            return Request.CreateResponse(saveResult);
+            return Request.CreateResponse(new SaveResult()
+            {
+                CreatedIds = saveResult.CreatedIds,
+                Errors = saveResult.Errors,
+                Messages = saveResult.Messages,
+                RecordsChanged = saveResult.RecordsChanged,
+                Warnings = saveResult.Warnings
+            });
         }
     }
 }

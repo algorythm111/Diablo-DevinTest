@@ -13,7 +13,7 @@
                 private $q: ng.IQService) {
 
             }
-            deletePackage(id: number): angular.IHttpPromise<void> {
+            deletePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
                 return this.gateway.deletePackage(id);
             }
             getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<IPackageDto[]> {

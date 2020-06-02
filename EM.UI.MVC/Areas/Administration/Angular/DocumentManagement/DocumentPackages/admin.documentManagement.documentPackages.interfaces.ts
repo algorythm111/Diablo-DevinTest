@@ -1,12 +1,12 @@
 ﻿declare namespace admin.documentManagement.documentPackages {
     export interface IDocumentPackageService {
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): ng.IHttpPromise<IPackageDto[]>;
-        deletePackage(id: number): ng.IHttpPromise<void>;
+        deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
     }
 
     export interface IDocumentPackageGateway {
         getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): ng.IHttpPromise<IPackageDto[]>;
-        deletePackage(id: number): ng.IHttpPromise<void>;
+        deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult>;
     }
 
     export interface IPackagetDtoFilter {

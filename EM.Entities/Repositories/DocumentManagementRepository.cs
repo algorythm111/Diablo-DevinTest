@@ -510,6 +510,13 @@ namespace EM.Entities.Repositories
             }).DOCUMENTENVELOPEID;
         }
 
+        public bool PackageHasEnvelope(decimal id, decimal companyId)
+        {
+            return context.DOCUMENT_PACKAGES.Where(p => p.COMPANYID == companyId && p.DOCUMENTPACKAGEID == id)
+                .SelectMany(p => p.DOCUMENT_ENVELOPES)
+                .Any();
+        }
+
         #region private
         private void AddNewParticipantDocument(Document document, decimal userId, decimal companyId, decimal categoryId, bool isPublic = false)
         {
@@ -570,6 +577,7 @@ namespace EM.Entities.Repositories
             var distPackages = companyPackages.OfType<DocumentPackageDistribution>()
                 .Select(d => new DistributionPackageQuery()
                 {
+                    CompanyId = d.COMPANYID,
                     Description = d.DESCRIPTION,
                     EffectiveDate = d.EFFECTIVEDATE,
                     Id = d.DOCUMENTPACKAGEID,
@@ -592,6 +600,7 @@ namespace EM.Entities.Repositories
             // General query to get shared properties
             Expression<Func<DOCUMENT_PACKAGE, DocumentPackageQuery>> getSharedProperties = p => new DocumentPackageQuery()
             {
+                CompanyId = p.COMPANYID,
                 Description = p.DESCRIPTION,
                 Id = p.DOCUMENTPACKAGEID,
                 LastModDateTime = p.LASTMODDATETIME,

@@ -8,7 +8,7 @@
         class documentPackageGateway implements IDocumentPackageGateway {
             constructor(private gatewaySvc: any) { }
 
-            deletePackage(id: number): angular.IHttpPromise<void> {
+            deletePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/documentmanagement/packages/" + id)
                     .delete()
