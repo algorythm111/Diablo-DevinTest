@@ -59,7 +59,6 @@
             templateUrl: '/EM/Areas/Administration/Angular/Participants/admin.part.tmpl.piuTaxDistribution.html',
             controller: 'admin.part.ctrl.piuTaxDistribution as ctrl',
             onEnter: () => {
-                // TODO(DJ): Let Nancy know about this new route and include in impact statement
                 currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PIUTAXDISTRIBUTION');
             }
         });

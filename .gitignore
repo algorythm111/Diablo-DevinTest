@@ -182,6 +182,7 @@ EM.Services/EM.Services.XML
 # Participant files converted to TypeScript
 EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
 EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.piuTaxDistribution.js
+EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.types.js
 
 *.js.map
 
