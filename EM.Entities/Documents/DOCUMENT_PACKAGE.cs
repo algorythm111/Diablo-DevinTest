@@ -12,6 +12,7 @@ namespace EM.Entities.Documents
         public abstract DocumentPackageType DocumentPackageType { get; }
         public string NAME { get; set; }
         public string DESCRIPTION { get; set; }
+        public string ISDELETED { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
 

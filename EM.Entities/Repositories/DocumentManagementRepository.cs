@@ -341,7 +341,7 @@ namespace EM.Entities.Repositories
         public void DeletePackage(decimal id, decimal companyId)
         {
             DOCUMENT_PACKAGE package = context.DOCUMENT_PACKAGES.FirstOrDefault(p => p.DOCUMENTPACKAGEID == id && p.COMPANYID == companyId);
-            context.DOCUMENT_PACKAGES.Remove(package);
+            package.ISDELETED = "Y";
             context.SaveChanges();
         }
         #endregion
@@ -465,7 +465,10 @@ namespace EM.Entities.Repositories
 
         public IEnumerable<string> GetPackageNames(decimal companyId)
         {
-            return context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId).Select(x => x.NAME).AsEnumerable();
+            return context.DOCUMENT_PACKAGES
+                .Where(x => x.COMPANYID == companyId)
+                .Select(x => x.NAME)
+                .AsEnumerable();
         }
 
         public bool PackageExists(decimal id, decimal companyId)
@@ -563,7 +566,7 @@ namespace EM.Entities.Repositories
             where T : QueryResult
         {
             var companyPackages = this.context.DOCUMENT_PACKAGES
-                  .Where(p => p.COMPANYID == companyId)
+                  .Where(p => p.COMPANYID == companyId && p.ISDELETED != "Y")
                   .OrderBy(p => p.DOCUMENTPACKAGEID);
 
             // Query to get distribution packages

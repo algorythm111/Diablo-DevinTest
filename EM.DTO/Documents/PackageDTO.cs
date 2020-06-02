@@ -13,6 +13,6 @@ namespace EM.DTO.Documents
         public string LinkedType { get; set; }
         public int TemplateDocumentCounts { get; set; }
         public int TotalErrors { get; set; }
-        public int NonVoided{ get; set; }
+        public int TotalEnvelopeCount{ get; set; }
     }
 }
