@@ -17,7 +17,7 @@
             piuTaxDistributionsForm: ng.IFormController;
         }
 
-        class PiuTaxDistributionController {
+        class PiuTaxDistributionController implements ng.IController {
 
             newTaxDistribution: ITaxDistributionEntryDTO;
             taxDistGridOptions: uiGrid.IGridOptionsOf<ITaxDistributionEntryDTO>;
