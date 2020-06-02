@@ -275,20 +275,14 @@ namespace EM.BusinessLogic.Services
 
         public PackageDetailDTO GetPackage(decimal id, decimal companyId)
         {
-            PackageDtoQuery packageQuery = _documentManagementRepository.GetPackage(companyId, id, this.GetDistributionQuery(),
-                this.GetDocumentPackagesQueryQuery(PackageType.ExerciseAcceptance),
-                this.GetDocumentPackagesQueryQuery(PackageType.GrantAcceptance),
-                this.GetDocumentPackagesQueryQuery(PackageType.SecurityCertificate),
-                this.GetDocumentPackagesQueryQuery(PackageType.SeedCapitalAcceptance),
-                this.GetDocumentPackagesQueryQuery(PackageType.Signature));
-
+            var packageQuery = this.GetPackageQuery(id, companyId);
             return this.CreateDetailDto(packageQuery);
         }
 
         public ISaveResult DeletePackage(decimal id, decimal companyId)
         {
-            IPackage package = Mapper.Map<IPackage>(this.GetPackage(id, companyId));
-            ValidationResult validationResult = _packageDeleteValidator.Validate(package);
+            var query = this.GetPackageQuery(id, companyId);
+            ValidationResult validationResult = _packageDeleteValidator.Validate(this.CreateDto(query));
             if (!validationResult.IsValid)
             {
                 return new DocumentManagementSaveResult()
@@ -538,6 +532,18 @@ namespace EM.BusinessLogic.Services
             }
 
             return null;
+        }
+
+        private PackageDtoQuery GetPackageQuery(decimal id, decimal companyId)
+        {
+            PackageDtoQuery packageQuery = _documentManagementRepository.GetPackage(companyId, id, this.GetDistributionQuery(),
+                this.GetDocumentPackagesQueryQuery(PackageType.ExerciseAcceptance),
+                this.GetDocumentPackagesQueryQuery(PackageType.GrantAcceptance),
+                this.GetDocumentPackagesQueryQuery(PackageType.SecurityCertificate),
+                this.GetDocumentPackagesQueryQuery(PackageType.SeedCapitalAcceptance),
+                this.GetDocumentPackagesQueryQuery(PackageType.Signature));
+
+            return packageQuery;
         }
 
         private PackageDTO CreateDto(PackageDtoQuery package)

@@ -510,7 +510,7 @@ namespace EM.Entities.Repositories
             }).DOCUMENTENVELOPEID;
         }
 
-        public bool PackageHasEnvelope(decimal id, decimal companyId)
+        public bool GetEnvelopes(decimal id, decimal companyId)
         {
             return context.DOCUMENT_PACKAGES.Where(p => p.COMPANYID == companyId && p.DOCUMENTPACKAGEID == id)
                 .SelectMany(p => p.DOCUMENT_ENVELOPES)
