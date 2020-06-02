@@ -33,7 +33,7 @@ namespace EM.Services.Controllers
         /// <param name="model">Document package detailed data</param>
         /// <returns></returns>
         [HttpPost]
-        [Route("")]
+        [Route("packages")]
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage CreatePackage()
         {
