@@ -416,10 +416,18 @@
                 modalInstance.result.then((result) => {
                     console.log(result);
                     angular.forEach(result, (value, key) => {
-                        let docLink: IDocumentLink = { equityHolderId: value.id, participantName: value.firstName + value.lastName };
+                        let docLink: IDocumentLink = { equityHolderId: value.id, participantName: value.firstName + value.lastName, relationship: value.equityHolderCompanyInfo.relationship, status: value.equityHolderCompanyInfo.status, hireDate: value.equityHolderCompanyInfo.hireDate, terminationDate: value.equityHolderCompanyInfo.terminationDate };
                         this.vm.package.docLinks.push(docLink);
                     });
                 });
+
+                //TODO(Dheeraj): REFINE THIS - placeholder only
+                if (this.vm.hasSigners && this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0) {
+                    this.vm.newSigner = this.returnPlaceHolderSigner();
+                    this.vm.newSigner.firstName = "PARTICIPANT SIGNER";
+                    this.vm.newSigner.ordinal = 1;
+                    this.vm.package.recipients.unshift(this.vm.newSigner);
+                }
             }
 
             private assignNewSignerSigningOrder() {
@@ -469,7 +477,7 @@
 
             //TODO(DocMgmt): Hardcoded until implemented
             private addDocLinks() {
-                this.vm.package.docLinks = [{ equityHolderId: 13434, participantName: "Bilbo Baggins" }, { equityHolderId: 200043, participantName: "Saruman the White" }, { equityHolderId: 641578, participantName: "Gandalf the Gray" }];
+                //this.vm.package.docLinks = [{ equityHolderId: 13434, participantName: "Bilbo Baggins" }, { equityHolderId: 200043, participantName: "Saruman the White" }, { equityHolderId: 641578, participantName: "Gandalf the Gray" }];
                 if (this.vm.hasSigners && this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0) {
                         this.vm.newSigner = this.returnPlaceHolderSigner();
                         this.vm.newSigner.firstName = "PARTICIPANT SIGNER";

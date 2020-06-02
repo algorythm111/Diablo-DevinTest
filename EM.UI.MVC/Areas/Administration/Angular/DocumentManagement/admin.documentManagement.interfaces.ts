@@ -12,6 +12,10 @@
     interface IDocumentLink {
         participantName: string,
         equityHolderId: number,
+        relationship: string,
+        status: string,
+        hireDate: string,
+        terminationDate: string
     }
 
     interface IAddSignerResult {
