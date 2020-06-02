@@ -48,5 +48,5 @@ interface IConfirmFactoryData {
 
 // Type for the $confirm factory (angular-confirm)
 interface IConfirmFactory {
-    (data: IConfirmFactoryData, settings: ng.ui.bootstrap.IModalSettings): ng.IPromise;
+    (data: IConfirmFactoryData, settings: ng.ui.bootstrap.IModalSettings): ng.IPromise<undefined>;
 }
