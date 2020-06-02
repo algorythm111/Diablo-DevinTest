@@ -102,12 +102,11 @@
                 } else {
                     // Update the tax distribution
                     this.participantSvc.updateTaxDistribution(updatedDist)
-                        .then(result => {
-                            this.uiAlertsService.createSavedAlert();
-                        })
-                        .catch((err: ISaveResult) => {
+                        .then(_ => this.uiAlertsService.createSavedAlert())
+                        .catch(err => {
+                            // Show errors
+                            err.data.errors.forEach(e => this.uiAlertsService.createErrorAlert(e));
                             // Reset the edited value
-                            console.dir(err);
                             updatedDist[column.name] = oldValue;
                         });
                 }

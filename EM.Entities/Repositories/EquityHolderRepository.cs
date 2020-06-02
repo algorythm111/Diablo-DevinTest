@@ -7905,6 +7905,20 @@ namespace EM.Entities.Repositories
             }
 
             // Validation
+            bool duplicateDist = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .Where(d => d.DISTRIBUTIONAMOUNT == updatedTaxDist.DistributionAmount)
+                .Where(d => d.DISTRIBUTIONDATE == updatedTaxDist.DistributionDate)
+                .Where(d => d.ID != updatedTaxDist.Id)
+                .Any();
+
+            if (duplicateDist)
+            {
+                saveResult.Errors.Add("A distribution with this date and amount already exists");
+                return saveResult;
+            }
+
             EMS_EQH_TAX_DISTRIBUTION targetEntity = context.EMS_EQH_TAX_DISTRIBUTIONS
                 .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
                 .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
