@@ -376,6 +376,7 @@
     <Compile Include="Equityholders\EquityHolderDataRaw.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallow.cs" />
     <Compile Include="Equityholders\EquityHolderBrokerData.cs" />
+    <Compile Include="Equityholders\TaxDistributionEntry.cs" />
     <Compile Include="Equityholders\UserCodes.cs" />
     <Compile Include="Equityholders\Validation\ParticipantAdvisorValidator.cs" />
     <Compile Include="ESPPProvider\ESPPTransferFile.cs" />

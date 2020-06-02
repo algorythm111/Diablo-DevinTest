@@ -474,6 +474,27 @@
             return getCompensationResource.query().$promise;
         }
 
+        me.getTaxDistributions = function(equityHolderId) {
+            var getTaxDistResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxDistributions', { id: equityHolderId });
+            return getTaxDistResource.query().$promise.then(response => {
+                for (var taxDist of response.data) {
+                    taxDist.distributionDate = new Date(taxDist.distributionDate);
+                }
+
+                return response;
+            });
+        }
+
+        me.createTaxDistribution = function(equityHolderId, taxDistribution) {
+            var createTaxDistResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxDistributions', { id: equityHolderId });
+            return createTaxDistResource.set(taxDistribution).$promise;
+        }
+
+        me.updateTaxDistribution = function(equityHolderId, taxDistribution) {
+            var updateTaxDistResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxDistributions');
+            return updateTaxDistResource.update({ id: equityHolderId }, taxDistribution).$promise;
+        }
+
         me.getTaxWithholdingHistory = function (equityHolderId) {
             var getTaxResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxwithholding', { id: equityHolderId });
             return getTaxResource.query().$promise;

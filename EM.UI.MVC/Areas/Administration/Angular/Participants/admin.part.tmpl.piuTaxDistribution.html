@@ -1,5 +1,62 @@
-﻿<h1>PIU Tax Distibutions!</h1>
+﻿<pre>{{ctrl.participantSvc.equityHolder.taxDistributions | json}}</pre>
+<pre>{{ctrl.selectedTaxDistributions | json}}</pre>
 
-<form name="piuTaxDistributionsForm">
+<div ng-form="piuTaxDistributionsForm">
+    <div class="row">
+        <div class="col-sm-12">
 
-</form>
+            <div class="card card-default">
+                <div class="card-heading">Tax Distributions</div>
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label for="txtNewDistDate">Distribution Date</label>
+                                <date-picker-input input-id="txtNewDistDate"
+                                                   input-name="txtNewDistDate"
+                                                   is-required="true"
+                                                   date-model="ctrl.newTaxDistribution.distributionDate">
+                                </date-picker-input>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label for="txtNewDistAmount">Distribution Amount</label>
+                                <input id="txtNewDistAmount"
+                                       type="text"
+                                       class="form-control input-sm text-right"
+                                       ng-model="ctrl.newTaxDistribution.distributionAmount"
+                                       element-modifier="inputValModifier"
+                                       format-numbers />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <!-- place holder for next field, coming soon -->
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form form-group">
+                                <label></label>
+                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.addNewTaxDistribution()">Add</button>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <ppt-sub-list options="ctrl.taxDistGridOptions" 
+                                  selectionrowheaderwidth="80"
+                                  enableselectall="true"
+                                  enablerowselection="true"
+                                  selectedrows="ctrl.selectedTaxDistributions"
+                                  savechanges="ctrl.onTaxDistributionSave">
+                    </ppt-sub-list>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

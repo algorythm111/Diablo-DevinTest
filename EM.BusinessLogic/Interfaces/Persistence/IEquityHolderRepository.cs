@@ -128,6 +128,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ParticipantAdvisor GetAdvisor(int equityHolderId, int companyId, int roleId);
         ISaveResult CreateAdvisor(ParticipantAdvisor participantAdvisor, int userId);
         ISaveResult UpdateAdvisor(ParticipantAdvisor participantAdvisor, int userId);
-
+        List<TaxDistributionEntry> GetTaxDistributions(int equityHolderId, int companyId);
+        ISaveResult CreateTaxDistribution(int equityHolderId, int companyId, TaxDistributionEntry newTaxDist, int userId);
+        ISaveResult UpdateTaxDistribution(int equityHolderId, int companyId, TaxDistributionEntry updatedTaxDist, int userID);
     }
 }

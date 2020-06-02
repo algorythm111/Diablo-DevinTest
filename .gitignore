@@ -179,6 +179,10 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.processPIUEvents.js
 
+# Participant files converted to TypeScript
+EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
+EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.piuTaxDistribution.js
+
 *.js.map
 
 # Help Files
