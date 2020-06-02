@@ -7,6 +7,13 @@
 
         class documentPackageGateway implements IDocumentPackageGateway {
             constructor(private gatewaySvc: any) { }
+
+            deletePackage(id: number): angular.IHttpPromise<void> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/" + id)
+                    .delete()
+                    .$promise;
+            }
             getPackages(pageSize: number, page: number, filter: IPackagetDtoFilter, sort: settings.company.dtos.ISort): angular.IHttpPromise<IPackageDto[]> {
                 return this.gatewaySvc
                     .createResourceWithParams("/em/api/documentmanagement/packages", {

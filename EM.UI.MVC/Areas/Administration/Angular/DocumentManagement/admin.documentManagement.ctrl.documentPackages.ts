@@ -7,7 +7,10 @@
             "admin.documentmanagement.documentPackages.enumDetailLookup",
             "$q",
             "uiAlertsService",
-            (documentPackageService, enumDetailLookup, $q, uiAlertsService) => new DocumentPackagesController(documentPackageService, enumDetailLookup, $q, uiAlertsService)]);
+            "$window",
+            "deleteService",
+            (documentPackageService, enumDetailLookup, $q, uiAlertsService, $window, deleteService) =>
+                new DocumentPackagesController(documentPackageService, enumDetailLookup, $q, uiAlertsService, $window, deleteService)]);
 
         class DocumentPackagesController implements ng.IController {
             vm: {
@@ -15,18 +18,23 @@
                 detailRelativeUrl: string;
                 filterOptions: ng.IPromise<settings.company.contacts.IServerFilter[]>;
                 actionList: settings.company.contacts.ICallbackAction[];
+                selectedPackages: documentPackages.IPackageDto[];
                 spinnerStatus: {
                     active: boolean
                 };
             };
             actions: {
                 dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: documentPackages.IPackagetDtoFilter, sort: settings.company.dtos.ISort) => documentPackages.IPackageDto[];
+                refreshAfterDelFn: (fn: () => void) => void;
+                reloadData: () => void;
             }
 
             constructor(private documentPackageService: documentPackages.IDocumentPackageService,
                 private enumDetailLookup: documentPackages.IEnumDetailsProvider,
                 $q: ng.IQService,
-                private uiAlertsService: any) {
+                private uiAlertsService: any,
+                private $window: ng.IWindowService,
+                private deleteService: util.interfaces.IDeleteService) {
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES");
 
                 let defer = $q.defer<settings.company.contacts.IServerFilter[]>();
@@ -44,7 +52,19 @@
                     ],
                     detailRelativeUrl: "/em/Administration/DocumentManagement/DocumentPackageDetails/",
                     filterOptions: defer.promise,
-                    actionList: [],
+                    actionList: [
+                        {
+                            action: this.createNew.bind(this),
+                            disabled: false,
+                            displayName: "NEW PACKAGE"
+                        },
+                        {
+                            action: this.deleteSelected.bind(this),
+                            disabled: false,
+                            displayName: "DELETE SELECTED"
+                        }
+                    ],
+                    selectedPackages: [],
                     spinnerStatus: {
                         active: false
                     }
@@ -65,7 +85,9 @@
                 ]);
 
                 this.actions = {
-                    dataPager: this.dataPager.bind(this)
+                    dataPager: this.dataPager.bind(this),
+                    refreshAfterDelFn: this.attachReloadFunction.bind(this),
+                    reloadData: null
                 };
             }
 
@@ -126,6 +148,29 @@
                 }
             }
 
+            private createNew(): void {
+                this.$window.location.href = this.vm.detailRelativeUrl;
+            }
+
+            private deleteSelected(): void {
+                this.deleteService.confirmAndDelete("Deleting these packages cannot be undone.  Continue?",
+                    "sm",
+                    this.vm.selectedPackages,
+                    "Delete Packages",
+                    { reloadData: this.actions.reloadData.bind(this) },
+                    true,
+                    this.uiAlertsService,
+                    this.deletePackage.bind(this)
+                );
+            }
+
+            private deletePackage(id: number): ng.IHttpPromise<void> {
+                return this.documentPackageService.deletePackage(id);
+            }
+
+            private attachReloadFunction(fn: () => void): void {
+                this.actions.reloadData = fn;
+            }
         }
     })();
 }

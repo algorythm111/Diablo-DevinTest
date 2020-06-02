@@ -5,6 +5,7 @@ using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Services;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using System;
@@ -49,6 +50,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Expression<Func<DocumentPackageQuery, T>> signatureSelector,
             List<Expression<Func<T, bool>>> filters,
             Func<IQueryable<T>, IQueryable<T>> sorter) where T : QueryResult;
+        T GetPackage<T>(decimal companyId, decimal id,
+            Expression<Func<DistributionPackageQuery, T>> distSelector,
+            Expression<Func<DocumentPackageQuery, T>> exerciseSelector,
+            Expression<Func<DocumentPackageQuery, T>> grantSelector,
+            Expression<Func<DocumentPackageQuery, T>> securityCertificateSelector,
+            Expression<Func<DocumentPackageQuery, T>> seedCapitalSelector,
+            Expression<Func<DocumentPackageQuery, T>> signatureSelector) where T : QueryResult;
+        void DeletePackage(decimal id, decimal companyId);
         bool PackageExists(decimal id, decimal companyId);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
 

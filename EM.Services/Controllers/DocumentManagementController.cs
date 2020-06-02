@@ -58,5 +58,13 @@ namespace EM.Services.Controllers
 
             return Request.CreateResponseMessage(pageData, totalRecords: filterCount);
         }
+
+        [HttpDelete]
+        [Route("packages/{id:int}")]
+        public HttpResponseMessage DeletePackage(int id)
+        {
+            ISaveResult saveResult = _documentManagementService.DeletePackage(id, SessionVars.CompanyID);
+            return Request.CreateResponse(saveResult);
+        }
     }
 }

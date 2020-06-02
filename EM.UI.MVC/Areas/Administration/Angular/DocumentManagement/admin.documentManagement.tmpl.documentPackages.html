@@ -7,8 +7,11 @@
                actionlist="ctrl.vm.actionList"
                columndefs="ctrl.vm.columndefs"
                detailrelativeurl="ctrl.vm.detailRelativeUrl"
-               serverfilterpromise="ctrl.vm.filterOptions"
+               selectedrows="ctrl.vm.selectedPackages"
                spinnerstatus="ctrl.vm.spinnerStatus"
-               enableserverfiltering="'true'">
+               enableserverfiltering="'true'"
+               serverfilterpromise="ctrl.vm.filterOptions"
+               refreshAfterDelFn="ctrl.actions.refreshAfterDelFn(theDirFn)"
+               >
     </list-page>
 </div>

@@ -1,4 +1,5 @@
-﻿using AutoMapper.QueryableExtensions.Impl;
+﻿using AutoMapper;
+using AutoMapper.QueryableExtensions.Impl;
 using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
@@ -272,9 +273,42 @@ namespace EM.BusinessLogic.Services
             });
         }
 
+        public PackageDetailDTO GetPackage(decimal id, decimal companyId)
+        {
+            PackageDtoQuery packageQuery = _documentManagementRepository.GetPackage(companyId, id, this.GetDistributionQuery(),
+                this.GetDocumentPackagesQueryQuery(PackageType.ExerciseAcceptance),
+                this.GetDocumentPackagesQueryQuery(PackageType.GrantAcceptance),
+                this.GetDocumentPackagesQueryQuery(PackageType.SecurityCertificate),
+                this.GetDocumentPackagesQueryQuery(PackageType.SeedCapitalAcceptance),
+                this.GetDocumentPackagesQueryQuery(PackageType.Signature));
+
+            return this.CreateDetailDto(packageQuery);
+        }
+
         public ISaveResult DeletePackage(decimal id, decimal companyId)
         {
-            throw new NotImplementedException();
+            IPackage package = Mapper.Map<IPackage>(this.GetPackage(id, companyId));
+            ValidationResult validationResult = _packageDeleteValidator.Validate(package);
+            if (!validationResult.IsValid)
+            {
+                return new DocumentManagementSaveResult()
+                {
+                    CreatedIds = null,
+                    Errors = validationResult.Errors.Select(e => e.ErrorMessage).ToList(),
+                    Messages = null,
+                    RecordsChanged = 0,
+                    Warnings = null
+                };
+            }
+            _documentManagementRepository.DeletePackage(id, companyId);
+            return new DocumentManagementSaveResult()
+            {
+                CreatedIds = null,
+                Errors = null,
+                Messages = null,
+                RecordsChanged = 1,
+                Warnings = null
+            };
         }
 
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
@@ -289,23 +323,7 @@ namespace EM.BusinessLogic.Services
                 this.GetFilters(filter),
                 this.GetSort(sortDto));
 
-            var packages = packageQuery.Select(p => new PackageDTO()
-            {
-                Description = p.Description,
-                Id = p.Id,
-                LastModDateTime = p.LastModDateTime,
-                LastModUserId = p.LastModUserId,
-                LinkedType = p.LinkType.HasValue ? p.LinkType.Value.ToString() : null,
-                Name = p.Name,
-                PackageType = p.PackageType.ToString(),
-                Status = p.Status.ToString(),
-                TemplateDocumentCounts = p.TemplateDocumentCounts,
-                TotalCompleted = p.TotalCompleted,
-                TotalErrors = p.TotalErrors,
-                TotalReleased = p.TotalReleased,
-                EffectiveDate = p.EffectiveDate
-            })
-            .ToList();
+            var packages = packageQuery.Select(p => this.CreateDto(p)).ToList();
 
             return (packages, totalData);
         }
@@ -519,7 +537,53 @@ namespace EM.BusinessLogic.Services
 
             return null;
         }
+
+        private PackageDTO CreateDto(PackageDtoQuery package)
+        {
+            return new PackageDTO()
+            {
+                Description = package.Description,
+                Id = package.Id,
+                LastModDateTime = package.LastModDateTime,
+                LastModUserId = package.LastModUserId,
+                LinkedType = package.LinkType.HasValue ? package.LinkType.Value.ToString() : null,
+                Name = package.Name,
+                PackageType = package.PackageType.ToString(),
+                Status = package.Status.ToString(),
+                TemplateDocumentCounts = package.TemplateDocumentCounts,
+                TotalCompleted = package.TotalCompleted,
+                TotalErrors = package.TotalErrors,
+                TotalReleased = package.TotalReleased,
+                EffectiveDate = package.EffectiveDate
+            };
+        }
+
+        private PackageDetailDTO CreateDetailDto(PackageDtoQuery package)
+        {
+            return new PackageDetailDTO()
+            {
+                Description = package.Description,
+                Id = package.Id,
+                LastModDateTime = package.LastModDateTime,
+                LastModUserId = package.LastModUserId,
+                Name = package.Name,
+                PackageType = package.PackageType.ToString(),
+                EffectiveDate = package.EffectiveDate,
+                Documents = new List<DocumentDTO>(), // TODO: Populate as part of detail work item,
+                Recipients = new List<RecipientDTO>() // TODO: Populate as part of detail work item
+            };
+        }
         #endregion
+
+        private class DocumentManagementSaveResult : ISaveResult
+        {
+            public bool Successful { get; }
+            public IList<string> Errors { get; set; }
+            public IList<string> Messages { get; set; }
+            public IList<string> Warnings { get; set; }
+            public int RecordsChanged { get; set; }
+            public List<int> CreatedIds { get; set; }
+        }
 
         internal class PackageDtoQuery : QueryResult
         {
