@@ -375,7 +375,27 @@ namespace EM.Services.Controllers
             }
 
             return this.Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
 
+        /// <summary>
+        /// Delete a collection of tax distributions belonging to an equity holder
+        /// </summary>
+        /// <param name="id">equityHolderId</param>
+        /// <param name="distributionsIds"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("{id}/taxDistributions/delete")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteTaxDistributions(int id, List<decimal> distributionsIds)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteTaxDistributions(id, this.SessionVars.CompanyID, distributionsIds);
+
+            if(result.Successful)
+            {
+                return this.Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+
+            return this.Request.CreateResponse(HttpStatusCode.BadRequest, result);
         }
 
         /// <summary>

@@ -38,3 +38,15 @@ interface ISaveResult {
     recordsChanges: number;
     createdIds: number[];
 }
+
+interface IConfirmFactoryData {
+    title?: string;
+    text?: string;
+    ok?: string;
+    cancel?: string;
+}
+
+// Type for the $confirm factory (angular-confirm)
+interface IConfirmFactory {
+    (data: IConfirmFactoryData, settings: ng.ui.bootstrap.IModalSettings): ng.IPromise;
+}

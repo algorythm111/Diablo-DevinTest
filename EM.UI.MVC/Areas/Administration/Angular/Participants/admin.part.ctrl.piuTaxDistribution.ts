@@ -2,11 +2,12 @@
     (function() {
         angular.module("admin.participants").controller("admin.part.ctrl.piuTaxDistribution", [
             "$scope",
+            "$confirm",
             "participantSvc",
             "validationService",
             "uiGridConstants",
             "uiAlertsService",
-            ($scope, participantSvc, validationService, uiGridConstants, uiAlertsService) => new PiuTaxDistributionController($scope, participantSvc, validationService, uiGridConstants, uiAlertsService)]);
+            ($scope, $confirm, participantSvc, validationService, uiGridConstants, uiAlertsService) => new PiuTaxDistributionController($scope, $confirm, participantSvc, validationService, uiGridConstants, uiAlertsService)]);
 
         // This method works similarly to nameof(...) in C#
         // RESOLVE: this should really be a global helper method
@@ -24,6 +25,7 @@
 
             constructor(
                 $scope: IPiuTaxDistributionControllerScope,
+                private $confirm: IConfirmFactory,
                 private participantSvc: IParticipantService,
                 validationService: any,
                 uiGridConstants: uiGrid.IUiGridConstants,
@@ -132,6 +134,28 @@
                             response.data.errors.forEach(e => this.uiAlertsService.createErrorAlert(e));
                         });
                 }
+            }
+
+            public deleteSelectedTaxDistributions = (): void => {
+                if (this.selectedTaxDistributions.length === 0) {
+                    return;
+                }
+
+                this.$confirm(
+                    { text: "Deleting a Tax Distribution is permanent and cannot be undone. Do you want to proceed?" },
+                    { size: "sm" }
+                ).then(() => {
+
+                    this.participantSvc.deleteTaxDistributions(this.selectedTaxDistributions)
+                        .then(deleteResult => {
+                            this.participantSvc.getTaxDistributions(this.participantSvc.equityHolderId)
+                                .then(getTaxDists => {
+                                    this.participantSvc.equityHolder.taxDistributions = getTaxDists.data;
+                                    this.taxDistGridOptions.data = getTaxDists.data;
+                                    this.selectedTaxDistributions = [];
+                                });
+                        });
+                });
             }
 
             private validateDistributionEntry = (dist: ITaxDistributionEntryDTO): string[] => {

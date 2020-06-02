@@ -122,6 +122,10 @@
             return me.participantGateway.updateTaxDistribution(me.equityHolderId, taxDistribution);
         }
 
+        me.deleteTaxDistributions = function(taxDistributions) {
+            return me.participantGateway.deleteTaxDistributions(me.equityHolderId, taxDistributions.map(d => d.id));
+        }
+
         me.getTaxWithholdingHistory = function (equityHolderId) {
             var getTaxWithholdingHistoryPromise = me.participantGateway.getTaxWithholdingHistory(equityHolderId);
             return getTaxWithholdingHistoryPromise;

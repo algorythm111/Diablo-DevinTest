@@ -16,6 +16,7 @@
         getTaxDistributions(equityHolderId: number): ng.IHttpPromise<ITaxDistributionEntryDTO[]>;
         createTaxDistribution(taxDistribution: ITaxDistributionEntryDTO): ng.IPromise<ISaveResult>;
         updateTaxDistribution(taxDistribution: ITaxDistributionEntryDTO): ng.IPromise<ISaveResult>;
+        deleteTaxDistributions(taxDistributions: ITaxDistributionEntryDTO[]): ng.IPromise<ISaveResult>;
     }
 
     export interface ITaxDistributionEntryDTO {

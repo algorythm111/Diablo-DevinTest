@@ -7939,5 +7939,42 @@ namespace EM.Entities.Repositories
 
             return saveResult;
         }
+
+        public ISaveResult DeleteTaxDistributions(int equityHolderId, int companyId, ICollection<decimal> distributionsIds)
+        {
+            var saveResult = new SaveResult();
+
+            // Check the feature flag
+            if (!_featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId).Enabled)
+            {
+                saveResult.AddError("Profit interest features are not enabled");
+                return saveResult;
+            }
+
+            List<EMS_EQH_TAX_DISTRIBUTION> distributionsToDelete = context.EMS_EQH_TAX_DISTRIBUTIONS
+                .AsExpandable()
+                .Where(d => d.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId)
+                .Where(d => d.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .Where(d => distributionsIds.Contains(d.ID))
+                .ToList();
+
+            try
+            {
+                context.EMS_EQH_TAX_DISTRIBUTIONS.RemoveRange(distributionsToDelete);
+                context.SaveChanges();
+
+                saveResult.RecordsChanged = distributionsToDelete.Count;
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Failed to delete tax distributions for equity holder {equityHolderId}", ex);
+                saveResult.Errors.Add("Database error during delete operation.");
+#if DEBUG
+                saveResult.Errors.Add(ex.Message);
+#endif
+            }
+
+            return saveResult;
+        }
     }
 }

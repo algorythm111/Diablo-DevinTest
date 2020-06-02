@@ -1,7 +1,4 @@
-﻿<pre>{{ctrl.participantSvc.equityHolder.taxDistributions | json}}</pre>
-<pre>{{ctrl.selectedTaxDistributions | json}}</pre>
-
-<div ng-form="piuTaxDistributionsForm">
+﻿<div ng-form="piuTaxDistributionsForm">
     <div class="row">
         <div class="col-sm-12">
 
@@ -45,6 +42,17 @@
                         </div>
                     </div>
 
+                    <div class="row">
+                        <div class="col-sm-2">
+                            <div class="form form-group">
+                                <label></label>
+                                <button type="button" 
+                                        class="form-control input-sm btn btn-primary" 
+                                        ng-click="ctrl.deleteSelectedTaxDistributions()"
+                                        ng-disabled="ctrl.selectedTaxDistributions.length === 0">DELETE SELECTED</button>
+                            </div>
+                        </div>
+                    </div>
 
                     <ppt-sub-list options="ctrl.taxDistGridOptions" 
                                   selectionrowheaderwidth="80"

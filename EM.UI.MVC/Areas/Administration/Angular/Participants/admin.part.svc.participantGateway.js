@@ -495,6 +495,11 @@
             return updateTaxDistResource.update({ id: equityHolderId }, taxDistribution).$promise;
         }
 
+        me.deleteTaxDistributions = function(equityHolderId, taxDistributionIds) {
+            var deleteTaxDistsResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxDistributions/delete', { id: equityHolderId });
+            return deleteTaxDistsResource.set(taxDistributionIds).$promise;
+        }
+
         me.getTaxWithholdingHistory = function (equityHolderId) {
             var getTaxResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxwithholding', { id: equityHolderId });
             return getTaxResource.query().$promise;
