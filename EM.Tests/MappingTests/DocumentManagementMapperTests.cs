@@ -27,6 +27,18 @@ namespace EM.Tests.MappingTests
                 Description = "Package to test mapping",
                 Name = "Mapping Test Package",
                 PackageType = nameof(PackageType.GrantAcceptance),
+                Documents = new List<DocumentDTO>()
+                {
+                    new DocumentDTO()
+                    {
+                        ContentType = "text/html",
+                        Description = "Dummy document to test mapping",
+                        FileName = "doc.html",
+                        Name = "Dummy Doc",
+                        Ordinal = 1,
+                        UseMergeTags = true
+                    }
+                },
                 Recipients = new List<RecipientDTO>()
                 {
                     new RecipientDTO()
