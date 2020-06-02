@@ -14,7 +14,8 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             RuleFor(x => x).Must(x => x != null);
             RuleFor(x => x.Id).Must(x => x > 0);
             RuleFor(x => x.CompanyId).Must(x => x > 0);
-            RuleFor(x => x.TotalCompleted).Must(x => x == 0).WithMessage("Can't delete packages that have released documents.");
+            RuleFor(x => x.TotalReleased).Must(tr => tr == 0)
+                .WithMessage("Package may not be deleted because released envelopes exist. To delete a package, all envelopes must first be voided.");
         }
     }
 }

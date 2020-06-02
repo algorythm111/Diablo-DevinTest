@@ -30,10 +30,6 @@
             [key: string]: IEnumDetail<SignerRole>
         }
 
-        PackageTypeLookup: {
-            [key: string]: IEnumDetail<PackageType>
-        }
-
         AttachmentTypeLookup: {
             [key: string]: IEnumDetail<AttachmentType>
         }

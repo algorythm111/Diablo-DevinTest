@@ -26,7 +26,7 @@
                         <select name="packageType" id="packageTypes" class="input-sm form-control"
                                 ng-model="ctrl.selection.packageTypeSelectedOption"
                                 element-modifier="inputValModifier"
-                                ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.PackageTypeLookup | packageTypesFilter"
+                                ng-options="value.enum as value.description for (key, value) in ctrl.docpackagesEnumDetailProvider.PackageTypeLookup | packageTypesFilter"
                                 ng-change="ctrl.actions.onPackageTypeChanged(ctrl.selection.packageTypeSelectedOption, '{{ctrl.selection.packageTypeSelectedOption}}')"
                                 required></select>
                     </div>

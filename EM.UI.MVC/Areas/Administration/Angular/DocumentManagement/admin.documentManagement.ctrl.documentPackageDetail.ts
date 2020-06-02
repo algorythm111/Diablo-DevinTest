@@ -12,8 +12,9 @@
             "admin.documentmanagement.contactinfo.enumDetailLookup",
             "$window",
             "$localStorage",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider, $window, $localStorage, ) =>
-                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider, $window, $localStorage)
+            "admin.documentmanagement.documentPackages.enumDetailLookup",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider) =>
+                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider)
         ]);
 
         class DocumentPackageDetailController implements ng.IController {
@@ -71,9 +72,11 @@
                 private validationService: any,
                 private $filter: ng.IFilterService,
                 private $uibModal: ng.ui.bootstrap.IModalService,
-                private enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider,
+                private recipientEnumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider,
                 private $window: ng.IWindowService,
-                $localStorage: any) {
+                $localStorage: any,
+                // docpackagesEnumDetailProvider is used by html
+                private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider) {
 
                 uiAlertsService.clearAlerts();
 
@@ -105,7 +108,7 @@
                 };
 
                 this.selection = {
-                    packageTypeSelectedOption: admin.documentManagement.recipients.PackageType.Distribution,
+                    packageTypeSelectedOption: admin.documentManagement.documentPackages.PackageType.Distribution,
                 };
 
                 this.vm = {
@@ -240,7 +243,7 @@
                     changeAccepted = true;
                     //common actions
                     this.uiAlertsService.clearAlerts();
-                    if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.GrantAcceptance) {
+                    if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
@@ -253,7 +256,7 @@
                         this.vm.documentLinkingCardTitle = "GRANTS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                     }
-                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.ExerciseAcceptance) {
+                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAcceptance) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
 
@@ -264,7 +267,7 @@
                         this.vm.documentLinkingCardTitle = "PLANS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
                     }
-                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.Distribution) {
+                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = false;
 
@@ -331,7 +334,7 @@
                                     isPlaceHolderSigner: false,
                                     isDistributionGroupSigner: false,
                                     isParticipantContact: value.equityHolderId ? true : false,
-                                    authentication: this.enumDetailProvider.AuthenticationLookup[value.authType].enum,
+                                    authentication: this.recipientEnumDetailProvider.AuthenticationLookup[value.authType].enum,
                                     phone: value.phone,
                                     email: value.email,
                                     type: result.source,
@@ -390,7 +393,7 @@
                                 isPlaceHolderSigner: false,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: result.newContact.participant == null ? true : false,
-                                authentication: this.enumDetailProvider.AuthenticationLookup[result.newContact.authType].enum,
+                                authentication: this.recipientEnumDetailProvider.AuthenticationLookup[result.newContact.authType].enum,
                                 phone: result.newContact.phone,
                                 email: result.newContact.email,
                                 type: result.source,
@@ -480,22 +483,22 @@
             }
 
             private onHasSignersChanged() {
-                if (this.vm.hasSigners === true && this.selection.packageTypeSelectedOption === admin.documentManagement.recipients.PackageType.Distribution) {
+                if (this.vm.hasSigners === true && this.selection.packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.Distribution) {
 
                     this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
                     this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
 
-                    this.vm.package.packageType = admin.documentManagement.recipients.PackageType.Signature;
+                    this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Signature;
                     this.vm.package.effectiveDate = null;
                     //change default assignment
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Participants;
                 }
-                else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.recipients.PackageType.Distribution) {
+                else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.Distribution) {
                     if (this.vm.package.recipients.length > 0) {
                         let changeAccepted = false;
                         var confirmResult = this.$confirm({ text: 'Remove all signers from Signature Workflow?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
-                            this.vm.package.packageType = admin.documentManagement.recipients.PackageType.Distribution;
+                            this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Distribution;
                             this.vm.package.recipients = [];
                         })
                         confirmResult.finally(() => {
@@ -504,7 +507,7 @@
                             }
                         })
                     } else {
-                        this.vm.package.packageType = admin.documentManagement.recipients.PackageType.Distribution;
+                        this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Distribution;
                         this.vm.package.recipients = [];
                     }
                 }

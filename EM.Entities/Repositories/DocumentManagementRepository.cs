@@ -510,13 +510,6 @@ namespace EM.Entities.Repositories
             }).DOCUMENTENVELOPEID;
         }
 
-        public bool GetEnvelopes(decimal id, decimal companyId)
-        {
-            return context.DOCUMENT_PACKAGES.Where(p => p.COMPANYID == companyId && p.DOCUMENTPACKAGEID == id)
-                .SelectMany(p => p.DOCUMENT_ENVELOPES)
-                .Any();
-        }
-
         #region private
         private void AddNewParticipantDocument(Document document, decimal userId, decimal companyId, decimal categoryId, bool isPublic = false)
         {
@@ -653,6 +646,13 @@ namespace EM.Entities.Repositories
             entity.LASTMODUSERID = 0;
             context.EMS_PARTICIPANT_DOCUMENT_CNTR.Add(entity);
             return entity;
+        }
+
+        public bool HasEnvelopes(decimal id, decimal companyId)
+        {
+            return context.DOCUMENT_PACKAGES.Where(p => p.COMPANYID == companyId && p.DOCUMENTPACKAGEID == id)
+                .SelectMany(p => p.DOCUMENT_ENVELOPES)
+                .Any();
         }
         #endregion
     }

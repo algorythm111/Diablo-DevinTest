@@ -43,27 +43,27 @@
             },
             PackageTypeLookup: {
                 [PackageType.Distribution]: {
-                    description: "Distribution",
+                    description: "Document Distribution Package",
                     enum: PackageType.Distribution
                 },
                 [PackageType.ExerciseAcceptance]: {
-                    description: "Exercise Acceptance",
+                    description: "Exercise Acceptance Package",
                     enum: PackageType.ExerciseAcceptance
                 },
                 [PackageType.GrantAcceptance]: {
-                    description: "Grant Acceptance",
+                    description: "Grant Acceptance Package",
                     enum: PackageType.GrantAcceptance
                 },
                 [PackageType.SecurityCertificate]: {
-                    description: "Security Certificate",
+                    description: "Security Certificate Package",
                     enum: PackageType.SecurityCertificate
                 },
                 [PackageType.SeedCapitalAcceptance]: {
-                    description: "Seed Capital Acceptance",
+                    description: "Seed Capital Acceptance Package",
                     enum: PackageType.SeedCapitalAcceptance
                 },
                 [PackageType.Signature]: {
-                    description: "Signature",
+                    description: "Document Signature Package",
                     enum: PackageType.Signature
                 }
             }

@@ -31,9 +31,11 @@
             })
             .filter("packageTypesFilter", () => {
                 return (values: {
-                    [key: string]: admin.documentManagement.recipients.IEnumDetail<admin.documentManagement.recipients.PackageType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
+                    [key: string]: admin.documentManagement.recipients.IEnumDetail<admin.documentManagement.documentPackages.PackageType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
                 }) => {
-                    return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.PackageType.Signature);
+                    return _.values(values).filter(v => v.enum !== admin.documentManagement.documentPackages.PackageType.Signature &&
+                        v.enum !== admin.documentManagement.documentPackages.PackageType.SecurityCertificate &&
+                        v.enum !== admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance);
                 };
             })
             .filter("attachmentTypesFilter", () => {

@@ -68,8 +68,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             var result = DocumentManagementService.CreatePackage(package, 0, 153962);
         }
 
-        [Fact(Skip = "Data Generator")]
-        //[Fact]
+        //[Fact(Skip = "Data Generator")]
+        [Fact]
         [Trait("TestCategory", "DevTest")]
         public void GenerateGetData()
         {
