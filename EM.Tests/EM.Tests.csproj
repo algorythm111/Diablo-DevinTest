@@ -418,6 +418,7 @@
     <Compile Include="ExtensionTests\ComparisonTests.cs" />
     <Compile Include="ExtensionTests\ConversionTests.cs" />
     <Compile Include="ExtensionTests\HttpResponseExtensionsTests.cs" />
+    <Compile Include="ExtensionTests\StringExtensionsTest.cs" />
     <Compile Include="ExtensionTests\URITests.cs" />
     <Compile Include="Fixtures\AssemblyFixture.cs" />
     <Compile Include="Fixtures\AutomapperFixture.cs" />

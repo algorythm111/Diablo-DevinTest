@@ -27,6 +27,37 @@ namespace EM.Tests.MappingTests
                 Description = "Package to test mapping",
                 Name = "Mapping Test Package",
                 PackageType = nameof(PackageType.GrantAcceptance),
+                Recipients = new List<RecipientDTO>()
+                {
+                    new RecipientDTO()
+                    {
+                        Authentication = nameof(RecipientAuth.Portal),
+                        DynamicType = nameof(RecipientDynamicType.LinkedPlans),
+                        Ordinal = 1,
+                        Role = nameof(RecipientRole.Signer),
+                        Type = nameof(RecipientType.Dynamic),
+                        Links = new List<LinkDTO>()
+                        {
+                            new LinkDTO()
+                            {
+                                EntityId = 1234567,
+                                Type = nameof(RecipientLinkType.StockOption)
+                            }
+                        }
+                    },
+                    new RecipientDTO()
+                    {
+                        Authentication = nameof(RecipientAuth.SmsTwoFactor),
+                        Email = "f.ox@certent.com",
+                        EntityId = 8901234,
+                        FirstName = "Flint",
+                        LastName = "Fox",
+                        Ordinal = 2,
+                        Phone = "925-555-1212",
+                        Role = nameof(RecipientRole.Signer),
+                        Type = nameof(RecipientType.CompanyContact),
+                    }
+                }
             };
             var package = Mapper.Map<IPackage>(dto);
             Assert.NotNull(package);

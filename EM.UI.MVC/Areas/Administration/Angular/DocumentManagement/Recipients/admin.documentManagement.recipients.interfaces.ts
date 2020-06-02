@@ -21,11 +21,6 @@
         enum: T;
     }
 
-    export interface IEnumDetailOf<T> {
-        description: string;
-        enum: T
-    }
-
     export interface IEnumDetailsProvider {
         AuthenticationLookup: {
             [key: string]: IEnumDetail<AuthenticationType>// Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
@@ -36,11 +31,11 @@
         }
 
         PackageTypeLookup: {
-            [key: string]: IEnumDetailOf<PackageType>
+            [key: string]: IEnumDetail<PackageType>
         }
 
         AttachmentTypeLookup: {
-            [key: string]: IEnumDetailOf<AttachmentType>
+            [key: string]: IEnumDetail<AttachmentType>
         }
     }
 }
