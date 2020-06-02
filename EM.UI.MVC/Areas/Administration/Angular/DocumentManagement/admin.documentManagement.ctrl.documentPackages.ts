@@ -23,11 +23,12 @@
                     active: boolean
                 };
                 saveResults: util.interfaces.ISaveResult[]
+                dontDeleteIds: number[];
             };
             actions: {
                 dataPager: (pageSize: number, pageNum: number, asOfDat: Date, filters: documentPackages.IPackagetDtoFilter, sort: settings.company.dtos.ISort) => documentPackages.IPackageDto[];
                 refreshAfterDelFn: (fn: () => void) => void;
-                reloadData: () => void;
+                reloadData: (idsNotToDelete: number[]) => void;
             }
 
             constructor(private documentPackageService: documentPackages.IDocumentPackageService,
@@ -69,7 +70,8 @@
                     spinnerStatus: {
                         active: false
                     },
-                    saveResults: null
+                    saveResults: null,
+                    dontDeleteIds: null
                 }
                 defer.resolve([
                     {
@@ -156,11 +158,12 @@
 
             private deleteSelected(): void {
                 this.vm.saveResults = [];
+                this.vm.dontDeleteIds = [];
                 this.deleteService.confirmAndDelete("Deleting these packages cannot be undone.  Continue?",
                     "sm",
                     this.vm.selectedPackages,
                     "Delete Packages",
-                    { reloadData: this.actions.reloadData.bind(this) },
+                    { reloadData: () => this.actions.reloadData(this.vm.dontDeleteIds) },
                     true,
                     this.uiAlertsService,
                     this.deletePackage.bind(this),
@@ -187,7 +190,12 @@
 
             private deletePackage(id: number): ng.IPromise<util.interfaces.ISaveResult> {
                 let promise = this.documentPackageService.deletePackage(id);
-                promise.then(r => this.vm.saveResults.push(r));
+                promise.then(r => {
+                    this.vm.saveResults.push(r);
+                    if (!r.successful) {
+                        this.vm.dontDeleteIds.push(id);
+                    }
+                });
                 return promise;
             }
 
