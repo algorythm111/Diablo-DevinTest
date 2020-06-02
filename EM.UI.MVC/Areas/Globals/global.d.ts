@@ -20,11 +20,33 @@ interface TotangoContext {
 interface IUiAlertsService {
     addNew: (event: any, eventItem: any, errorMessage: any) => void;
     addNewAlert: (alert: IAlert) => void;
-    createErrorAlert: (response: any) => void;
+    createErrorAlert: (response: string | { status: number } | { data: { errors: any[] } }) => void;
     clearAlerts: () => void;
+    createSavingAlert: () => void;
+    createSavedAlert: () => void;
 }
 
 interface IAlert {
     type: string;
     message: string;
+}
+
+interface ISaveResult {
+    successful: boolean;
+    errors: string[];
+    messages: string[],
+    recordsChanges: number;
+    createdIds: number[];
+}
+
+interface IConfirmFactoryData {
+    title?: string;
+    text?: string;
+    ok?: string;
+    cancel?: string;
+}
+
+// Type for the $confirm factory (angular-confirm)
+interface IConfirmFactory {
+    (data: IConfirmFactoryData, settings: ng.ui.bootstrap.IModalSettings): ng.IPromise<undefined>;
 }

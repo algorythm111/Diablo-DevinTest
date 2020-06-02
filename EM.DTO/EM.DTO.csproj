@@ -156,6 +156,7 @@
     <Compile Include="Equityholders\EquityHolderBrokerDataDTO.cs" />
     <Compile Include="Equityholders\EquityHolderDataShallowDTO.cs" />
     <Compile Include="Equityholders\ParticipantAdvisorDTO.cs" />
+    <Compile Include="Equityholders\TaxDistributionEntryDTO.cs" />
     <Compile Include="Equityholders\UserCodesDTO.cs" />
     <Compile Include="ESPPProvider\ESPPTransferFileDTO.cs" />
     <Compile Include="ESPPProvider\ESPPTransferStatusEventDTO.cs" />

@@ -485,6 +485,7 @@ namespace EM.Entities
         public DbSet<EMS_PARTICIPANT_DOCUMENT_CNTR> EMS_PARTICIPANT_DOCUMENT_CNTR { get; set; }
         public DbSet<EMS_EQUITYHOLDER_YTD_COMP> EMS_EQUITYHOLDER_YTD_COMP { get; set; }
         public DbSet<EMS_OPTIONEE_USER_CODES> EMS_OPTIONEE_USER_CODES { get; set; }
+        public DbSet<EMS_EQH_TAX_DISTRIBUTION> EMS_EQH_TAX_DISTRIBUTIONS { get; set; }
 
 
         // espp
@@ -1089,6 +1090,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_YTD_COMP_Configuration());
             modelBuilder.Configurations.Add(new EMS_OPTIONEE_USER_CODES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQH_TAX_DISTRIBUTION_Configuration());
 
 
             // espp

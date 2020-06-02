@@ -4,6 +4,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
@@ -44,6 +45,7 @@ namespace EM.Services.Controllers
         private readonly IEquityHolderValidationRepository _eqhValidationRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IUserRepository _userRepository;
+        private readonly IFeatureRepository _featureRepository;
 
         /// <summary>
         /// Default ctor with DI 
@@ -55,7 +57,8 @@ namespace EM.Services.Controllers
         /// <param name="partnerIntegrationRepository"></param>
         /// <param name="userRepository">Workflow repository</param>
         public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository,
-            IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository)
+            IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository,
+            IFeatureRepository featureRepository)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
@@ -63,6 +66,7 @@ namespace EM.Services.Controllers
             _eqhValidationRepository = eqhValidationRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _userRepository = userRepository;
+            _featureRepository = featureRepository;
         }
 
 
@@ -303,6 +307,95 @@ namespace EM.Services.Controllers
             var dto = Mapper.Map<List<CompensationEntryDTO>>(objs);
             var response = Request.CreateResponseMessage(dto);
             return response;
+        }
+
+        /// <summary>
+        /// Gets the tax distributions for an equity holder
+        /// <param name="id">EquityholderID</param>
+        /// <returns>A list of tax distributions</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{id}/taxDistributions")]
+        [ResponseType(typeof(MetaData<List<TaxDistributionEntryDTO>>))]
+        public HttpResponseMessage GetTaxDistributions(int id)
+        {
+            // Check the feature flag
+            if (!_featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, SessionVars.CompanyID).Enabled)
+            {
+                return this.Request.CreateResponse(HttpStatusCode.BadRequest);
+            }
+
+            List<TaxDistributionEntry> taxDistributions = _equityHolderRepository.GetTaxDistributions(id, SessionVars.CompanyID.ToInt());
+            List<TaxDistributionEntryDTO> dtos = Mapper.Map<List<TaxDistributionEntryDTO>>(taxDistributions);
+            HttpResponseMessage response = this.Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Adds a new tax distribution record for an equity holder
+        /// </summary>
+        /// <param name="id">equityHolderId</param>
+        /// <param name="newDistDto"></param>
+        /// <response code="201">Created</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("{id}/taxDistributions")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage CreateTaxDistribution(int id, TaxDistributionEntryDTO newDistDto)
+        {
+            TaxDistributionEntry bo = Mapper.Map<TaxDistributionEntry>(newDistDto);
+            ISaveResult result = _equityHolderRepository.CreateTaxDistribution(id, this.SessionVars.CompanyID, bo, this.SessionVars.UserID);
+
+            if (result.Successful)
+            {
+                return this.Request.CreateResponse(HttpStatusCode.Created, result);
+            }
+
+            return this.Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+
+        /// <summary>
+        /// Updates an existing tax distribution entry belonging to an equity holder
+        /// </summary>
+        /// <param name="id">equityHolderId</param>
+        /// <param name="updatedDistDto"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("{id}/taxDistributions")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage UpdateTaxDistribution(int id, TaxDistributionEntry updatedDistDto)
+        {
+            TaxDistributionEntry bo = Mapper.Map<TaxDistributionEntry>(updatedDistDto);
+            ISaveResult result = _equityHolderRepository.UpdateTaxDistribution(id, this.SessionVars.CompanyID, bo, this.SessionVars.UserID);
+
+            if (result.Successful)
+            {
+                return this.Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+
+            return this.Request.CreateResponse(HttpStatusCode.BadRequest, result);
+        }
+
+        /// <summary>
+        /// Delete a collection of tax distributions belonging to an equity holder
+        /// </summary>
+        /// <param name="id">equityHolderId</param>
+        /// <param name="distributionsIds"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("{id}/taxDistributions/delete")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteTaxDistributions(int id, List<decimal> distributionsIds)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteTaxDistributions(id, this.SessionVars.CompanyID, distributionsIds);
+
+            if(result.Successful)
+            {
+                return this.Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+
+            return this.Request.CreateResponse(HttpStatusCode.BadRequest, result);
         }
 
         /// <summary>
@@ -1954,8 +2047,8 @@ namespace EM.Services.Controllers
             if (partner == null) Request.CreateResponse(HttpStatusCode.Forbidden); //Partner is required to qualify by account number (account number is only unique by broker)
 
             // get equityholderid by account number 
-            int? equityHolderId = _equityHolderRepository.GetEquityHolderByAccountNumber(accountNumber, partner.CompanyId); 
-            
+            int? equityHolderId = _equityHolderRepository.GetEquityHolderByAccountNumber(accountNumber, partner.CompanyId);
+
             return Request.CreateResponse(equityHolderId);
         }
 
@@ -2052,7 +2145,7 @@ namespace EM.Services.Controllers
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Invalid equity holder ID.");
             }
-            var participantAdvisor = _equityHolderRepository.GetAdvisor(equityHolderId, SessionVars.CompanyID,SessionVars.RoleID);
+            var participantAdvisor = _equityHolderRepository.GetAdvisor(equityHolderId, SessionVars.CompanyID, SessionVars.RoleID);
             if (participantAdvisor == null)
             {
                 participantAdvisor = new ParticipantAdvisor();

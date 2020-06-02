@@ -44,8 +44,14 @@
         me.validationContext.contactForm = true;
         me.validationContext.taxForm = true;
         me.validationContext.compensationForm = true;
+        me.validationContext.piuTaxDistributionsForm = true;
         me.validationContext.isValid = function () {
-            return me.validationContext.profileForm && me.validationContext.employmentForm && me.validationContext.contactForm && me.validationContext.taxForm && me.validationContext.compensationForm;
+            return me.validationContext.profileForm
+                && me.validationContext.employmentForm
+                && me.validationContext.contactForm
+                && me.validationContext.taxForm
+                && me.validationContext.compensationForm
+                && me.validationContext.piuTaxDistributionsForm;
         }
 
         // statusAsOf buffer. Since statusAsOf is used for status Active and Terminated, we need a buffer to store the latest saved statusAsOf info when changing the UI. 
@@ -102,6 +108,22 @@
         me.getCompensationHistory = function (equityHolderId) {
             var getCompensationHistoryPromise = me.participantGateway.getCompensationHistory(equityHolderId);
             return getCompensationHistoryPromise;
+        }
+
+        me.getTaxDistributions = function(equityHolderId) {
+            return me.participantGateway.getTaxDistributions(equityHolderId);
+        }
+
+        me.createTaxDistribution = function(taxDistribution) {
+            return me.participantGateway.createTaxDistribution(me.equityHolderId, taxDistribution);
+        }
+
+        me.updateTaxDistribution = function(taxDistribution) {
+            return me.participantGateway.updateTaxDistribution(me.equityHolderId, taxDistribution);
+        }
+
+        me.deleteTaxDistributions = function(taxDistributions) {
+            return me.participantGateway.deleteTaxDistributions(me.equityHolderId, taxDistributions.map(d => d.id));
         }
 
         me.getTaxWithholdingHistory = function (equityHolderId) {
@@ -355,6 +377,14 @@
             return compensationPromise;
         }
 
+        var tempTaxDistributions = [];
+        var initializeTaxDistributions = function() {
+            return me.getTaxDistributions(me.equityHolderId)
+                .then(function(result) {
+                    tempTaxDistributions = result.data;
+                });
+        }
+
         var tempParticipantAdvisor = [];
         var initializeBrokerageInformation = function () {
             if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
@@ -493,14 +523,24 @@
             var compensationpromise = initializeCompensation();
             var withholdingpromise = initializeWithholdings();
             var contactoptionspromise = initializeContactOptions();
+            var taxDistributionsPromise = initializeTaxDistributions();
             
 
             // everything in here will run after all data loads have finished
-            $q.all([equityholderpromise, brokerinformationpromise, optionspromise, taxitemoptionspromise, compensationpromise, withholdingpromise, contactoptionspromise]).then(function () {
+            $q.all([
+                equityholderpromise,
+                brokerinformationpromise,
+                optionspromise,
+                taxitemoptionspromise,
+                compensationpromise,
+                withholdingpromise,
+                contactoptionspromise,
+                taxDistributionsPromise]).then(function() {
                 // done!
 
                 me.equityHolder.taxWithholdings = tempTaxWithholdings;
                 me.equityHolder.compensationHistory = tempComp;
+                me.equityHolder.taxDistributions = tempTaxDistributions;
                 me.equityHolder.participantAdvisor = tempParticipantAdvisor;
                 me.updateDropdownsBasedOnSelection();
                 me.updateWorkAddressDropdowns();
@@ -710,7 +750,8 @@
                 userId: '',
                 companyId: '',
                 taxWithholdings: [],
-                compensationHistory : [],
+                compensationHistory: [],
+                taxDistributions: [],
                 residentialAddress: {
                     addressLine1: '',
                     addressLine2: '',

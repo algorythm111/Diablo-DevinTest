@@ -391,6 +391,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToEquityHolderBrokerDataDTOProfile());
                 config.AddProfile(new ToEquityHolderDataShallowDTOProfile());
                 config.AddProfile(new ToParticipantAdvisorDTOProfile());
+                config.AddProfile(new ToTaxDistributionEntryDTOProfile());
 
                 // securities
                 config.AddProfile(new ToStockSplitDTOProfile());
@@ -762,6 +763,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromUserCodesDTOProfile());
                 config.AddProfile(new FromEquityHolderBrokerDataDTOProfile());
                 config.AddProfile(new FromParticipantAdvisorDTOProfile());
+                config.AddProfile(new FromTaxDistributionEntryDTOProfile());
 
                 // securities
                 config.AddProfile(new FromStockSplitDTOProfile());
