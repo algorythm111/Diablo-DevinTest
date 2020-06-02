@@ -19,31 +19,30 @@
         effectiveDate: Date[];
     }
 
-    export interface IPackageDto {
-        description: string;
+    export interface IPackageBaseDto {
         id: number;
+        description: string;
         name: string;
         packageType: string;
+        lastModDateTime: string | Date;
+        lastModUserId: number;
+        effectiveDate: string | Date;
+    }
+
+    export interface IPackageDto extends IPackageBaseDto {
         status: string;
         totalCompleted: number;
         totalReleased: number;
         linkedType: string;
-        lastModDateTime: string | Date;
-        lastModUserId: number;
         templateDocumentCounts: number;
         totalErrors: number;
-        effectiveDate: string | Date;
 
         packageTypeDetails: recipients.IEnumDetail<PackageType>;
         statusDetails: recipients.IEnumDetail<PackageStatus>;
         linkedTypeDetails: recipients.IEnumDetail<PackageLinkedType>;
     }
 
-    interface IPackageDetailDto {
-        name: string,
-        description: string,
-        type: string,
-        effectiveDate: Date,
+    export interface IPackageDetailDto extends IPackageBaseDto {
         documents: IDocument[],
         recipients: admin.documentManagement.recipients.ISigner[],
         docLinks: IDocumentLink[],

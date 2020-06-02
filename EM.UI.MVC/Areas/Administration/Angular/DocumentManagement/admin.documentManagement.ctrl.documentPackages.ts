@@ -42,7 +42,7 @@
                         { displayName: "EFFECTIVE DATE", field: "effectiveDate", cellFilter: "datetimeformat", type: "date", filterCellFiltered: true, visible: true, cellClass: "grid-align-center", headerCellClass: "grid-align-center", filter: { type: "date" } },
                         { displayName: "LINKED TYPE", field: "linkedTypeDetails.description", visible: true, filter: { type: "select" } }
                     ],
-                    detailRelativeUrl: "/em/Administration/DocumentManagement/Index#/DocumentPackages/Detail/",
+                    detailRelativeUrl: "/em/Administration/DocumentManagement/DocumentPackageDetails/",
                     filterOptions: defer.promise,
                     actionList: [],
                     spinnerStatus: {

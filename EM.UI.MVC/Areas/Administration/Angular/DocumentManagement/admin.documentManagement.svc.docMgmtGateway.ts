@@ -15,7 +15,7 @@
             constructor(private gatewaySvc: any, private $q: any) { }
 
            public createPackage(packageId, docPackage) {
-               var apiResource = this.gatewaySvc.createPostWithMultipleFiles('/em/api/documentmanagement');
+               var apiResource = this.gatewaySvc.createPostWithMultipleFiles('/em/api/documentmanagement/packages');
                 var postPromise = apiResource.set(docPackage).$promise;
                 return postPromise;
             }

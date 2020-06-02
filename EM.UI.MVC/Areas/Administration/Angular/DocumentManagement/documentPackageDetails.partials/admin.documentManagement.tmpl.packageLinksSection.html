@@ -30,7 +30,7 @@
                 <div class="col-sm-3">
                     <span class="pull-right card-body-element-pad">
                         <!--TODO(DocMgmt): Remove hardcoding when doing modal-->
-                        <span class="form form-group" ng-if="ctrl.vm.package.type == 'Signature' || ctrl.vm.package.type == 'Distribution' ">
+                        <span class="form form-group" ng-if="ctrl.vm.package.packageType == 'Signature' || ctrl.vm.package.packageType == 'Distribution' ">
                             <select name="dockLinkTypes" id="dockLinkTypes" class="input-sm form-control"
                                     ng-model="ctrl.vm.attachmentType"
                                     ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.AttachmentTypeLookup | attachmentTypesFilter: ctrl.vm.hasSigners "

@@ -12,7 +12,7 @@
             "admin.documentmanagement.contactinfo.enumDetailLookup",
             "$window",
             "$localStorage",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider,$window, $localStorage,) =>
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider, $window, $localStorage, ) =>
                 new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider, $window, $localStorage)
         ]);
 
@@ -25,7 +25,7 @@
                 hasDocumentAttachments: boolean,
                 documentLinkingCardTitle: string,
                 addLinkDesriptionMessage: string,
-                package: IPackageDetailDto,
+                package: documentPackages.IPackageDetailDto,
                 documentsSection: any,
                 signatureWorkflowSection: any,
                 documentLinkingSection: any,
@@ -56,7 +56,7 @@
                 cancelChanges: () => void,
                 saveAndExit: () => void,
                 addSignerModal: () => void,
-                returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => IPackageDetailDto,
+                returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => documentPackages.IPackageDetailDto,
                 addDocLinks: () => void,
                 returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
                 onHasSignersChanged: () => void,
@@ -282,7 +282,7 @@
             }
 
             private addSignerModal() {
-                let packageType = this.vm.package.type;
+                let packageType = this.vm.package.packageType;
                 var modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.modal.addSigners.html',
                     controller: 'adminDocMgmtAddSignersController',
@@ -303,18 +303,18 @@
                                 let addressPromise = this.docMgmtSvc.getParticipantAddress(value.id, new Date(), 'residential');
                                 addressPromise.then((addressResult) => {
                                     this.vm.newSigner = {
-                                            firstName: value.firstName,
-                                            lastName: value.lastName,
-                                            role: admin.documentManagement.recipients.SignerRole.Signer,
-                                            ordinal: null,
-                                            isPlaceHolderSigner: false,
-                                            isDistributionGroupSigner: false,
-                                            isParticipantContact: false,
-                                            authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
-                                            phone: addressResult.cellPhone,
-                                            email: value.emailAddress,
-                                            type: result.source,
-                                            EntityId: value.id
+                                        firstName: value.firstName,
+                                        lastName: value.lastName,
+                                        role: admin.documentManagement.recipients.SignerRole.Signer,
+                                        ordinal: null,
+                                        isPlaceHolderSigner: false,
+                                        isDistributionGroupSigner: false,
+                                        isParticipantContact: false,
+                                        authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
+                                        phone: addressResult.cellPhone,
+                                        email: value.emailAddress,
+                                        type: result.source,
+                                        EntityId: value.id
                                     };
                                     this.actions.assignNewSignerSigningOrder();
                                     this.vm.package.recipients.push(this.vm.newSigner);
@@ -361,7 +361,7 @@
                                         message: "Contact Distribution Group may not be used on a Linked package"
                                     });
                                     return;
-                                } 
+                                }
 
                                 this.vm.newSigner = {
                                     firstName: result.distributionGroup.value,
@@ -432,7 +432,7 @@
                 this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'ordinal');
             };
 
-            private returnPristinePackage(type, onInit) {
+            private returnPristinePackage(type, onInit): documentPackages.IPackageDetailDto {
                 if (!onInit) {
                     this.validationService.setFormPristine(this.vm.newPackageForm);
                 }
@@ -440,11 +440,14 @@
                     name: "",
                     description: "",
                     effectiveDate: null,
-                    type: type,
+                    packageType: type,
                     documents: [],
                     recipients: [],
                     docLinks: [],
-                    setSigningOrder: false
+                    setSigningOrder: false,
+                    id: null,
+                    lastModDateTime: new Date(),
+                    lastModUserId: 0
                 };
             }
 
@@ -452,11 +455,11 @@
             private addDocLinks() {
                 this.vm.package.docLinks = [{ equityHolderId: 13434, participantName: "Bilbo Baggins" }, { equityHolderId: 200043, participantName: "Saruman the White" }, { equityHolderId: 641578, participantName: "Gandalf the Gray" }];
                 if (this.vm.hasSigners && this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0) {
-                        this.vm.newSigner = this.returnPlaceHolderSigner();
-                        this.vm.newSigner.firstName = "PARTICIPANT SIGNER";
-                        this.vm.newSigner.ordinal = 1;
-                        this.vm.package.recipients.unshift(this.vm.newSigner);
-                    }
+                    this.vm.newSigner = this.returnPlaceHolderSigner();
+                    this.vm.newSigner.firstName = "PARTICIPANT SIGNER";
+                    this.vm.newSigner.ordinal = 1;
+                    this.vm.package.recipients.unshift(this.vm.newSigner);
+                }
             }
 
             private returnPlaceHolderSigner() {
@@ -473,7 +476,7 @@
                     email: null,
                     type: null,
                     EntityId: null
-                };  
+                };
             }
 
             private onHasSignersChanged() {
@@ -482,7 +485,7 @@
                     this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
                     this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
 
-                    this.vm.package.type = admin.documentManagement.recipients.PackageType.Signature;
+                    this.vm.package.packageType = admin.documentManagement.recipients.PackageType.Signature;
                     this.vm.package.effectiveDate = null;
                     //change default assignment
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Participants;
@@ -492,7 +495,7 @@
                         let changeAccepted = false;
                         var confirmResult = this.$confirm({ text: 'Remove all signers from Signature Workflow?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
-                            this.vm.package.type = admin.documentManagement.recipients.PackageType.Distribution;
+                            this.vm.package.packageType = admin.documentManagement.recipients.PackageType.Distribution;
                             this.vm.package.recipients = [];
                         })
                         confirmResult.finally(() => {
@@ -501,7 +504,7 @@
                             }
                         })
                     } else {
-                        this.vm.package.type = admin.documentManagement.recipients.PackageType.Distribution;
+                        this.vm.package.packageType = admin.documentManagement.recipients.PackageType.Distribution;
                         this.vm.package.recipients = [];
                     }
                 }
