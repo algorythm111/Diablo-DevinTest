@@ -1,6 +1,6 @@
 ﻿namespace admin.documentManagement {
     (function () {
-        angular.module("admin.documentManagement").controller("adminDocumentPackageTemplateDetailController", [
+        angular.module("admin.documentManagement").controller("adminDocumentPackageDetailTemplateController", [
             "$scope",
             "$state",
             "docMgmtSvc",
@@ -14,10 +14,10 @@
             "$localStorage",
             "admin.documentmanagement.documentPackages.enumDetailLookup",
             ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider) =>
-                new DocumentPackageTemplateDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider)
+                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider)
         ]);
 
-        class DocumentPackageTemplateDetailController implements ng.IController {
+        class DocumentPackageDetailTemplateController implements ng.IController {
 
             vm: {
                 acceptedTypes: string[],

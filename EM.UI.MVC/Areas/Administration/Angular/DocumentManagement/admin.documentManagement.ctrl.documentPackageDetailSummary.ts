@@ -1,10 +1,10 @@
 ﻿namespace admin.documentManagement {
     (function () {
-        angular.module("admin.documentManagement").controller("adminDocumentPackageSummaryDetailController", [
-            () => new DocumentPackageSummaryDetailController()
+        angular.module("admin.documentManagement").controller("adminDocumentPackageDetailSummaryController", [
+            () => new DocumentPackageDetailSummaryController()
         ]);
 
-        class DocumentPackageSummaryDetailController implements ng.IController {
+        class DocumentPackageDetailSummaryController implements ng.IController {
             constructor() { }
         }
     })();

@@ -36,8 +36,8 @@
                 url: "/TemplateDetail",
                 views: {
                     "packageDetailView@DocumentPackageDetail": {
-                        templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageTemplateDetail.html',
-                        controller: 'adminDocumentPackageTemplateDetailController as ctrl',
+                        templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailTemplate.html',
+                        controller: 'adminDocumentPackageDetailTemplateController as ctrl',
                     }
                 },
                 onEnter: function () {
@@ -48,8 +48,8 @@
                 url: "/SummaryDetail",
                 views: {
                     "packageDetailView@DocumentPackageDetail": {
-                        templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageSummaryDetail.html',
-                        controller: 'adminDocumentPackageSummaryDetailController as ctrl',
+                        templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailSummary.html',
+                        controller: 'adminDocumentPackageDetailSummaryController as ctrl',
                     }
                 },
                 onEnter: function () {
