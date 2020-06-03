@@ -12,8 +12,9 @@
             "admin.documentmanagement.contactinfo.enumDetailLookup",
             "$window",
             "$localStorage",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider,$window, $localStorage,) =>
-                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, enumDetailProvider, $window, $localStorage)
+            "admin.documentmanagement.documentPackages.enumDetailLookup",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider) =>
+                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider)
         ]);
 
         class DocumentPackageDetailController implements ng.IController {
@@ -25,7 +26,7 @@
                 hasDocumentAttachments: boolean,
                 documentLinkingCardTitle: string,
                 addLinkDesriptionMessage: string,
-                package: IPackageDetailDto,
+                package: documentPackages.IPackageDetailDto,
                 documentsSection: any,
                 signatureWorkflowSection: any,
                 documentLinkingSection: any,
@@ -58,7 +59,7 @@
                 saveAndExit: () => void,
                 addSignerModal: () => void,
                 addEquityHolderDocumentLinkModal: () => void,
-                returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => IPackageDetailDto,
+                returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => documentPackages.IPackageDetailDto,
                 addDocLinks: () => void,
                 returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
                 onHasSignersChanged: () => void,
@@ -73,9 +74,11 @@
                 private validationService: any,
                 private $filter: ng.IFilterService,
                 private $uibModal: ng.ui.bootstrap.IModalService,
-                private enumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider,
+                private recipientsEnumDetailProvider: admin.documentManagement.recipients.IEnumDetailsProvider,
                 private $window: ng.IWindowService,
-                $localStorage: any) {
+                $localStorage: any,
+                // docpackagesEnumDetailProvider is used by html
+                private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider) {
 
                 uiAlertsService.clearAlerts();
 
@@ -108,7 +111,7 @@
                 };
 
                 this.selection = {
-                    packageTypeSelectedOption: admin.documentManagement.recipients.PackageType.Distribution,
+                    packageTypeSelectedOption: admin.documentManagement.documentPackages.PackageType.Distribution,
                 };
 
                 this.vm = {
@@ -253,7 +256,7 @@
                     changeAccepted = true;
                     //common actions
                     this.uiAlertsService.clearAlerts();
-                    if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.GrantAcceptance) {
+                    if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
                         //set package defaults
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
@@ -266,7 +269,7 @@
                         this.vm.documentLinkingCardTitle = "GRANTS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                     }
-                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.ExerciseAcceptance) {
+                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAcceptance) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = true;
 
@@ -277,7 +280,7 @@
                         this.vm.documentLinkingCardTitle = "PLANS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
                     }
-                    else if (packageTypeSelectedOption == admin.documentManagement.recipients.PackageType.Distribution) {
+                    else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = false;
 
@@ -295,7 +298,7 @@
             }
 
             private addSignerModal() {
-                let packageType = this.vm.package.type;
+                let packageType = this.vm.package.packageType;
                 var modalInstance = this.$uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.modal.addSigners.html',
                     controller: 'adminDocMgmtAddSignersController',
@@ -316,18 +319,18 @@
                                 let addressPromise = this.docMgmtSvc.getParticipantAddress(value.id, new Date(), 'residential');
                                 addressPromise.then((addressResult) => {
                                     this.vm.newSigner = {
-                                            firstName: value.firstName,
-                                            lastName: value.lastName,
-                                            role: admin.documentManagement.recipients.SignerRole.Signer,
-                                            ordinal: null,
-                                            isPlaceHolderSigner: false,
-                                            isDistributionGroupSigner: false,
-                                            isParticipantContact: false,
-                                            authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
-                                            phone: addressResult.cellPhone,
-                                            email: value.emailAddress,
-                                            type: result.source,
-                                            EntityId: value.id
+                                        firstName: value.firstName,
+                                        lastName: value.lastName,
+                                        role: admin.documentManagement.recipients.SignerRole.Signer,
+                                        ordinal: null,
+                                        isPlaceHolderSigner: false,
+                                        isDistributionGroupSigner: false,
+                                        isParticipantContact: false,
+                                        authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
+                                        phone: addressResult.cellPhone,
+                                        email: value.emailAddress,
+                                        type: result.source,
+                                        EntityId: value.id
                                     };
                                     this.actions.assignNewSignerSigningOrder();
                                     this.vm.package.recipients.push(this.vm.newSigner);
@@ -344,7 +347,7 @@
                                     isPlaceHolderSigner: false,
                                     isDistributionGroupSigner: false,
                                     isParticipantContact: value.equityHolderId ? true : false,
-                                    authentication: this.enumDetailProvider.AuthenticationLookup[value.authType].enum,
+                                    authentication: this.recipientsEnumDetailProvider.AuthenticationLookup[value.authType].enum,
                                     phone: value.phone,
                                     email: value.email,
                                     type: result.source,
@@ -374,7 +377,7 @@
                                         message: "Contact Distribution Group may not be used on a Linked package"
                                     });
                                     return;
-                                } 
+                                }
 
                                 this.vm.newSigner = {
                                     firstName: result.distributionGroup.value,
@@ -403,7 +406,7 @@
                                 isPlaceHolderSigner: false,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: result.newContact.participant == null ? true : false,
-                                authentication: this.enumDetailProvider.AuthenticationLookup[result.newContact.authType].enum,
+                                authentication: this.recipientsEnumDetailProvider.AuthenticationLookup[result.newContact.authType].enum,
                                 phone: result.newContact.phone,
                                 email: result.newContact.email,
                                 type: result.source,
@@ -471,7 +474,7 @@
                 this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'ordinal');
             };
 
-            private returnPristinePackage(type, onInit) {
+            private returnPristinePackage(type, onInit): documentPackages.IPackageDetailDto {
                 if (!onInit) {
                     this.validationService.setFormPristine(this.vm.newPackageForm);
                 }
@@ -479,11 +482,14 @@
                     name: "",
                     description: "",
                     effectiveDate: null,
-                    type: type,
+                    packageType: type,
                     documents: [],
                     recipients: [],
                     docLinks: [],
-                    setSigningOrder: false
+                    setSigningOrder: false,
+                    id: null,
+                    lastModDateTime: new Date(),
+                    lastModUserId: 0
                 };
             }
 
@@ -514,26 +520,26 @@
                     email: null,
                     type: null,
                     EntityId: null
-                };  
+                };
             }
 
             private onHasSignersChanged() {
-                if (this.vm.hasSigners === true && this.selection.packageTypeSelectedOption === admin.documentManagement.recipients.PackageType.Distribution) {
+                if (this.vm.hasSigners === true && this.selection.packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.Distribution) {
 
                     this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
                     this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
 
-                    this.vm.package.type = admin.documentManagement.recipients.PackageType.Signature;
+                    this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Signature;
                     this.vm.package.effectiveDate = null;
                     //change default assignment
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.EquityHolder;
                 }
-                else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.recipients.PackageType.Distribution) {
+                else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.Distribution) {
                     if (this.vm.package.recipients.length > 0) {
                         let changeAccepted = false;
                         var confirmResult = this.$confirm({ text: 'Remove all signers from Signature Workflow?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
-                            this.vm.package.type = admin.documentManagement.recipients.PackageType.Distribution;
+                            this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Distribution;
                             this.vm.package.recipients = [];
                         })
                         confirmResult.finally(() => {
@@ -542,7 +548,7 @@
                             }
                         })
                     } else {
-                        this.vm.package.type = admin.documentManagement.recipients.PackageType.Distribution;
+                        this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Distribution;
                         this.vm.package.recipients = [];
                     }
                 }

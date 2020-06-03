@@ -40,7 +40,7 @@
                         <div class="form form-group documentManagement-display-inline-block-no-pad" ng-if="ctrl.vm.package.type == 'Signature' || ctrl.vm.package.type == 'Distribution' ">
                             <select name="dockLinkTypes" id="dockLinkTypes" class="input-sm form-control"
                                     ng-model="ctrl.vm.attachmentType"
-                                    ng-options="value.enum as value.description for (key, value) in ctrl.enumDetailProvider.AttachmentTypeLookup | attachmentTypesFilter: ctrl.vm.hasSigners "
+                                    ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AttachmentTypeLookup | attachmentTypesFilter: ctrl.vm.hasSigners "
                                     element-modifier="inputValModifier"
                                     ng-disabled="ctrl.vm.package.docLinks.length >0"
                                     ng-change=""></select>

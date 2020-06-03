@@ -35,25 +35,6 @@
             enum: SignerRole.Approver,
         }
 
-        //PACKAGE TYPES
-        let packageTypeLookup = {};
-        packageTypeLookup[PackageType.Distribution] = {
-            description: "Document Distribution Package",
-            enum: PackageType.Distribution
-        }
-        packageTypeLookup[PackageType.Signature] = {
-            description: "Document Signature Package",
-            enum: PackageType.Signature
-        }
-        packageTypeLookup[PackageType.GrantAcceptance] = {
-            description: "Grant Acceptance Package",
-            enum: PackageType.GrantAcceptance
-        }
-        packageTypeLookup[PackageType.ExerciseAcceptance] = {
-            description: "Exercise Acceptance Package",
-            enum: PackageType.ExerciseAcceptance
-        }
-
         //ATTACHMENT TYPES
         let attachmentTypeLookup = {};
         attachmentTypeLookup[AttachmentType.EquityHolder] = {
@@ -99,7 +80,6 @@
         let enumDetailLookup: IEnumDetailsProvider = {
             AuthenticationLookup: lookup,
             SignerRoleLookup: signerRoleLookup,
-            PackageTypeLookup: packageTypeLookup,
             AttachmentTypeLookup: attachmentTypeLookup
         }
 

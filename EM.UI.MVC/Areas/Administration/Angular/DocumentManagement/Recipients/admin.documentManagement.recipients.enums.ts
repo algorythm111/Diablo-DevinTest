@@ -12,13 +12,6 @@
         Approver = "Approver"
     }
 
-    const enum PackageType {
-        Distribution = "Distribution",
-        Signature = "Signature",
-        GrantAcceptance = "GrantAcceptance",
-        ExerciseAcceptance = "ExerciseAcceptance"
-    }
-
     const enum SignerSource {
         EquityHolder = "EquityHolder",
         CompanyContact = "CompanyContact",
