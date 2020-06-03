@@ -25,9 +25,12 @@
                     currentContext.set('ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES');
                 }
             })
-            .state("DocumentPackagesDetail", {
-                url: "/DocumentPackagesDetail",
-                templateUrl: "/"
+            .state("DocumentPackageDetail", {
+                url: "/DocumentPackageDetail",
+                templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackagDetail.html',
+                onEnter: function () {
+                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
+                }
             });
     }
 })();

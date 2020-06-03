@@ -1,6 +1,6 @@
 ﻿namespace admin.documentManagement {
     (function () {
-        angular.module("admin.documentManagement").controller("adminDocumentPackageDetailController", [
+        angular.module("admin.documentManagement").controller("adminDocumentPackageTemplateDetailController", [
             "$scope",
             "$state",
             "docMgmtSvc",
