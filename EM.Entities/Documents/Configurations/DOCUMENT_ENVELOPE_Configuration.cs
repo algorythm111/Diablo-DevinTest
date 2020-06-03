@@ -13,6 +13,8 @@ namespace EM.Entities.Documents.Configurations
             Property(x => x.DocumentEnvelopeStatus).HasColumnName("DOCUMENTENVELOPESTATUSID").IsRequired();
             Property(x => x.DOCUMENTPACKAGEID).HasPrecision(38, 0);
             Property(x => x.EXTERNALID).IsUnicode(false).HasMaxLength(64);
+            Property(x => x.VOIDEDREASON).HasMaxLength(256);
+            Property(x => x.VENDORURL).HasMaxLength(1000);
         }
     }
 }

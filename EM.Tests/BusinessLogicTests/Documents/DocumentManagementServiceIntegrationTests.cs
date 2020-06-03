@@ -20,7 +20,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 {
     public class DocumentManagementServiceIntegrationTests : BaseTest
     {
-        const int companyId = 152120;
+        const int companyId = 153323;
 
         //[Fact]
         //[Trait("TestCategory", "IntegrationTest")]
@@ -773,7 +773,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     new EquityHolderLink()
                     {
-                        EquityHolderId = 3499788
+                        EquityHolderId = 5470496
                     }
                 }
             };
@@ -879,7 +879,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             return new EquityHolderRecipient()
             {
                 Authentication = RecipientAuth.EmailTwoFactor,
-                EquityHolderId = 3499788,
+                EquityHolderId = 5470496,
                 Ordinal = ordinal,
                 Role = RecipientRole.Signer
             };

@@ -10,6 +10,7 @@ namespace EM.Entities.Documents.Configurations
             ToTable("DOCUMENT_PACKAGE");
             HasKey(x => x.DOCUMENTPACKAGEID);
             HasRequired(x => x.BS__EMS_COMPANY).WithMany().HasForeignKey(x => x.COMPANYID);
+            HasOptional(x => x.DOCUMENT_PACKAGE_RELEASE).WithMany().HasForeignKey(x => x.DOCUMENTPACKAGERELEASEID);
             Ignore(x => x.DocumentPackageType);
             Property(x => x.COMPANYID).HasPrecision(38, 0);
             Property(x => x.DESCRIPTION).IsUnicode(false).HasMaxLength(256);

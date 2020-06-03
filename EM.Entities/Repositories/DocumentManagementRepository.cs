@@ -17,6 +17,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using FluentValidation.Validators;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -500,8 +501,26 @@ namespace EM.Entities.Repositories
         }
 
         // Dummy method to add envelope for dev tests. 
+        private static decimal maxCount = 0;
         public decimal AddNewEnvelope(int packageId, EnvelopeStatus completed)
         {
+            DOCUMENT_PACKAGE package = this.context.DOCUMENT_PACKAGES.FirstOrDefault(p => p.DOCUMENTPACKAGEID == packageId);
+            if (maxCount == 0)
+            {
+                maxCount = this.context.DOCUMENT_PACKAGE_RELEASES
+                    .Select(r => r.COUNTER)
+                    .DefaultIfEmpty(0)
+                    .Max();
+            }
+
+            var release = new DOCUMENT_PACKAGE_RELEASE()
+            {
+                COMPANYID = package.COMPANYID,
+                COUNTER = ++maxCount,
+                DOCUMENTPACKAGERELEASEID = this.context.Database.SqlQuery<decimal>("select seq_document_package_release.nextval from dual").First()
+            };
+            this.context.DOCUMENT_PACKAGE_RELEASES.Add(release);
+
             return this.context.DOCUMENT_ENVELOPES.Add(new DOCUMENT_ENVELOPE()
             {
                 CREATED = DateTime.Now,
@@ -509,7 +528,10 @@ namespace EM.Entities.Repositories
                 DOCUMENTPACKAGEID = packageId,
                 DocumentEnvelopeStatus = completed.Convert<DocumentEnvelopeStatus>(),
                 EXTERNALID = $"ext id {Guid.NewGuid()}",
-                STATUSLASTMODDATETIME = DateTime.Now
+                STATUSLASTMODDATETIME = DateTime.Now,
+                DOCUMENT_PACKAGE_RELEASE = release,
+                VENDORURL = "Some URL",
+                VOIDEDREASON = null
             }).DOCUMENTENVELOPEID;
         }
 
