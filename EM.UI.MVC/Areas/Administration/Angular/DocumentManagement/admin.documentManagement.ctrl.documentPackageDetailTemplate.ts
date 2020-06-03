@@ -39,7 +39,8 @@
                 actionList: settings.company.contacts.ICallbackAction[],
                 attachmentType: admin.documentManagement.recipients.AttachmentType,
                 title: string,
-                categoryOptions: any
+                categoryOptions: any,
+                participantListGridOptions: any
             }
             selection: {
                 packageTypeSelectedOption: string,
@@ -58,6 +59,7 @@
                 cancelChanges: () => void,
                 saveAndExit: () => void,
                 addSignerModal: () => void,
+                addEquityHolderDocumentLinkModal: () => void,
                 returnPristinePackage: (packageTypeSelectedOption: string, onInit: boolean) => documentPackages.IPackageDetailDto,
                 addDocLinks: () => void,
                 returnPlaceHolderSigner: () => admin.documentManagement.recipients.ISigner,
@@ -102,6 +104,7 @@
                     cancelChanges: this.exit.bind(this),
                     saveAndExit: this.saveAndExit.bind(this),
                     addSignerModal: this.addSignerModal.bind(this),
+                    addEquityHolderDocumentLinkModal: this.addEquityHolderDocumentLinkModal.bind(this),
                     returnPristinePackage: this.returnPristinePackage.bind(this),
                     addDocLinks: this.addDocLinks.bind(this),
                     returnPlaceHolderSigner: this.returnPlaceHolderSigner.bind(this),
@@ -179,7 +182,17 @@
                     ],
                     attachmentType: admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers,
                     title: "New Document Package",
-                    categoryOptions: []
+                    categoryOptions: [],
+                    participantListGridOptions: {
+                        columnDefs: [
+                            { field: "participantName", displayName: "NAME", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "equityHolderId", displayName: "PARTICIPANT ID ", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "relationship", displayName: "RELATIONSHIP", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "status", displayName: "STATUS", enableColumnMenu: false, cellEditableCondition: false },
+                            { field: "hireDate", displayName: "HIRE DATE", enableColumnMenu: false, cellEditableCondition: false, type: "date", },
+                            { field: "terminationDate", displayName: "TERMINATION DATE", enableColumnMenu: false, type: "date", },
+                        ]
+                    }
                 }
 
                 this.vm.documentsSection.open = true;
@@ -300,7 +313,7 @@
                             return packageType;
                         }
                     }
-                });
+                }); 
 
                 modalInstance.result.then((result: IAddSignerResult) => {
                     this.uiAlertsService.clearAlerts();
@@ -458,14 +471,37 @@
                 };
             }
 
-            //TODO(DocMgmt): Hardcoded until implemented
-            private addDocLinks() {
-                this.vm.package.docLinks = [{ equityHolderId: 13434, participantName: "Bilbo Baggins" }, { equityHolderId: 200043, participantName: "Saruman the White" }, { equityHolderId: 641578, participantName: "Gandalf the Gray" }];
+            private addEquityHolderDocumentLinkModal() {
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addEquityHolderDocumentLinks.html',
+                    controller: 'adminDocMgmtAddEquityHolderDocLinkController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                });
+                modalInstance.result.then((result) => {
+                    console.log(result);
+                    angular.forEach(result, (value, key) => {
+                        let docLink: IDocumentLink = { equityHolderId: value.id, participantName: value.firstName + value.lastName, relationship: value.equityHolderCompanyInfo.relationship, status: value.equityHolderCompanyInfo.status, hireDate: value.equityHolderCompanyInfo.hireDate, terminationDate: value.equityHolderCompanyInfo.terminationDate };
+                        this.vm.package.docLinks.push(docLink);
+                    });
+                    this.vm.participantListGridOptions.data = this.vm.package.docLinks;
+                });
+                //TODO(Dheeraj): REFINE THIS conditional placeholder
                 if (this.vm.hasSigners && this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0) {
                     this.vm.newSigner = this.returnPlaceHolderSigner();
                     this.vm.newSigner.firstName = "PARTICIPANT SIGNER";
                     this.vm.newSigner.ordinal = 1;
                     this.vm.package.recipients.unshift(this.vm.newSigner);
+                }
+            }
+
+            private addDocLinks() {
+                if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
+                    this.addEquityHolderDocumentLinkModal();
+                }
+                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Grants) {
+                }
+                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Plans) {
                 }
             }
 
@@ -495,7 +531,7 @@
                     this.vm.package.packageType = admin.documentManagement.documentPackages.PackageType.Signature;
                     this.vm.package.effectiveDate = null;
                     //change default assignment
-                    this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Participants;
+                    this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.EquityHolder;
                 }
                 else if (this.vm.hasSigners === false && this.selection.packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.Distribution) {
                     if (this.vm.package.recipients.length > 0) {
