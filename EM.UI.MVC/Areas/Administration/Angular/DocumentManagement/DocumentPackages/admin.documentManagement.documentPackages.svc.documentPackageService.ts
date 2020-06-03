@@ -13,6 +13,9 @@
                 private $q: ng.IQService) {
 
             }
+            getPackageSummary(packageId: number): angular.IHttpPromise<IPackageDto> {
+                return this.gateway.getPackageSummary(packageId);
+            }
             deletePackage(id: number): angular.IPromise<util.interfaces.ISaveResult> {
                 return this.gateway.deletePackage(id);
             }

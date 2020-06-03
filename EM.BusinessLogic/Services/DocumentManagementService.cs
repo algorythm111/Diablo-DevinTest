@@ -322,6 +322,19 @@ namespace EM.BusinessLogic.Services
             return (packages, totalData);
         }
 
+        public PackageDTO GetPackageSummary(int companyId, int id)
+        {
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, id,
+                   this.GetDistributionQuery(),
+                   this.GetDocumentPackagesQueryQuery(PackageType.ExerciseAcceptance),
+                   this.GetDocumentPackagesQueryQuery(PackageType.GrantAcceptance),
+                   this.GetDocumentPackagesQueryQuery(PackageType.SecurityCertificate),
+                   this.GetDocumentPackagesQueryQuery(PackageType.SeedCapitalAcceptance),
+                   this.GetDocumentPackagesQueryQuery(PackageType.Signature));
+
+            return this.CreateDto(package);
+        }
+
         public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId)
         {
             throw new NotImplementedException();

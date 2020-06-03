@@ -33,7 +33,8 @@
                     currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
                 },
                 resolve: {
-                    getActions: [() => (): settings.company.contacts.ICallbackAction[] => detailActions]
+                    getActions: [() => (): settings.company.contacts.ICallbackAction[] => detailActions],
+                    package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackageId($window, documentPackageService)]
                 }
             })
             .state("DocumentPackageDetail.Template", {
@@ -44,12 +45,10 @@
                         controller: 'adminDocumentPackageDetailTemplateController as ctrl',
                         resolve: {
                             setActions: [() => (actions: settings.company.contacts.ICallbackAction[]) => {
-                                while (detailActions.pop()) {
-
-                                }
-
+                                while (detailActions.pop()) { }
                                 actions.forEach(a => detailActions.push(a));
-                            }]
+                            }],
+                            package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackageId($window, documentPackageService)]
                         }
                     }
                 },
@@ -63,6 +62,13 @@
                     "packageDetailView@DocumentPackageDetail": {
                         templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailSummary.html',
                         controller: 'adminDocumentPackageDetailSummaryController as ctrl',
+                        resolve: {
+                            setActions: [() => (actions: settings.company.contacts.ICallbackAction[]) => {
+                                while (detailActions.pop()) { }
+                                actions.forEach(a => detailActions.push(a));
+                            }],
+                            package: ["$window", "admin.documentManagement.documentPackages.documentPackageService", ($window, documentPackageService) => getPackageId($window, documentPackageService)]
+                        }
                     }
                 },
                 onEnter: function () {
@@ -70,5 +76,22 @@
                 }
             })
             ;
+
+        function getPackageId($window: ng.IWindowService, documentPackageService: admin.documentManagement.documentPackages.IDocumentPackageService):
+            ng.IHttpPromise<admin.documentManagement.documentPackages.IPackageDto> {
+            let sections = $window.location.href.split('/');
+            let index = sections.lastIndexOf("DocumentPackageDetails");
+            if (sections.length == index) {
+                return null; // No id value after details portion indicates new package
+            }
+
+            let packageId: number = parseInt(sections[index + 1]);
+            if (isNaN(packageId) || packageId <= 0) {
+                return null;
+            }
+
+            // Id > 0 so looking for details
+            return documentPackageService.getPackageSummary(packageId);
+        }
     }
 })();
