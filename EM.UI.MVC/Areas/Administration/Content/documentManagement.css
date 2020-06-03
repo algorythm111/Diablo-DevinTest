@@ -6,8 +6,12 @@
     cursor: move;
     align-self: center;
     padding-left: 5px;
-    padding-right:5px;
+    padding-right: 5px;
     padding-top: 30px;
+}
+
+.documentPackageList .treasure-overlay-spinner-container {
+    height: 100%;
 }
 
 #packageCreationId .documentManagement-alert {
@@ -37,6 +41,16 @@
     padding: 0px;
 }
 
+#packageCreationId .card-body-element-pad {
+    padding: 1rem;
+    padding-left: 25px;
+}
+
+#packageCreationId .documentManagement-divider {
+    margin-top: 0px;
+    margin-bottom: 0px;
+}
+
 #packageCreationId .card-body .list-group-item {
     margin-bottom: 0px;
 }
@@ -59,15 +73,9 @@
     padding-left: 30px;
 }
 
-@media only screen and (max-width: 1130px) and (min-width: 600px)  {
+@media only screen and (max-width: 1130px) and (min-width: 600px) {
     .documentManagement-myHandle {
         padding-top: 0px;
-    }
-}
-
-@media only screen and (max-width: 1640px) and (min-width: 400px) {
-    #packageCreationId .panel-group .panel-heading {
-        padding-bottom: 30px;
     }
 }
 

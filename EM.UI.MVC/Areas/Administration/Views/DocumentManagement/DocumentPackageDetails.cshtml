@@ -1,0 +1,49 @@
+﻿
+@{
+    ViewBag.Title = "Document Management";
+    Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="admin.documentManagement">
+    <div ng-controller="adminDocumentPackageDetailController as ctrl">
+
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar row static-first-row">
+                <div class="col-sm-4 pull-left">
+                    <h1>
+                        <a href="/em/Administration/DocumentManagement/Index#/DocumentPackages" class="disabled-gray">Document Management</a>
+                        <i class="fa fa-angle-right disabled-gray"></i>
+                        <span class="ng-cloak">{{ctrl.vm.title}}</span>
+                    </h1>
+                </div>
+                <!-- actions -->
+                <div class="col-sm-2 pull-right">
+                    <actions-dropdown action-list="ctrl.vm.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+
+            </div>
+            <div class="row static-second-row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3 part-detail-message-wrapper">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+
+        </div><!-- End title bar -->
+
+        <div class="row-spacer"></div>
+        <div class="container static-header-view-container">
+            <div class="row">
+                <div class="col-sm-12">
+
+                    <div>
+                        <ng-include src="'/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetail.html'"></ng-include>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>

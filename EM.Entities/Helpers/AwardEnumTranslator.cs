@@ -482,7 +482,7 @@ namespace EM.Entities.Helpers
         {
             if (code.ToUpper().Trim() == "CANT") return CancellationReason.Termination;
             if (code.ToUpper().Trim() == "CANP") return CancellationReason.Performance;
-            if (code.ToUpper().Trim() == "EXP" && comment.ToLower().Equals("manual cancellation")) return CancellationReason.Cancellation;
+            if (code.ToUpper().Trim() == "EXP" && (string.IsNullOrEmpty(comment) || comment.ToLower().Equals("manual cancellation"))) return CancellationReason.Cancellation;
             if (code.ToUpper().Trim() == "EXP" && !comment.ToLower().Equals("manual cancellation")) return CancellationReason.Expiration;
             if (code.ToUpper().Trim() == "MOD") return CancellationReason.Modification;
             if (code.ToUpper().Trim() == "CANA" || code.ToUpper().Trim() == "CANC") return CancellationReason.Cancellation;

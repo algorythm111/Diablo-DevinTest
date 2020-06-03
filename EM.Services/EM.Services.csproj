@@ -265,7 +265,6 @@
     <Compile Include="Controllers\BrokerController.cs" />
     <Compile Include="Controllers\CommunicationController.cs" />
     <Compile Include="Controllers\DocumentManagementController.cs" />
-    <Compile Include="Controllers\DocumentManagementMockController.cs" />
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
     <Compile Include="Controllers\ParticipantPortalController.cs" />
@@ -354,7 +353,11 @@
     <Folder Include="App_Data\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="$(SolutionDir)\EM.BusinessLogic\EM.BusinessLogic.csproj">
+    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
+      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
+      <Name>EM.BusinessLogic</Name>
+    </ProjectReference>
+    <ProjectReference Include="C:\EM\Diablo\\EM.BusinessLogic\EM.BusinessLogic.csproj">
       <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
       <Name>EM.BusinessLogic</Name>
     </ProjectReference>
