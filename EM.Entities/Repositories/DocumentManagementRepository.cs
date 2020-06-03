@@ -464,7 +464,7 @@ namespace EM.Entities.Repositories
         public IEnumerable<string> GetPackageNames(decimal companyId)
         {
             return context.DOCUMENT_PACKAGES
-                .Where(x => x.COMPANYID == companyId)
+                .Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y")
                 .Select(x => x.NAME)
                 .AsEnumerable();
         }
