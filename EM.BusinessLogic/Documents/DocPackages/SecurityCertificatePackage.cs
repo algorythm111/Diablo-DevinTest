@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO.Documents;
 using System.Web;
 
 namespace EM.BusinessLogic.Documents.DocPackages

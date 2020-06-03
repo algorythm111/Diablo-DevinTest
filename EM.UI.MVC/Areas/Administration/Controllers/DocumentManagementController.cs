@@ -17,5 +17,11 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
         {
             return View("DocumentPackageDetails");
         }
+
+        [Route("DocumentPackageDetails/{id:int}")]
+        public ActionResult DocumentPackageDetail(int _=0)
+        {
+            return View("DocumentPackageDetails");
+        }
     }
 }

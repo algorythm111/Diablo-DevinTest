@@ -15,11 +15,11 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
             {
                 throw new ArgumentNullException(nameof(source));
             }
-            if (string.IsNullOrWhiteSpace(source.Type))
+            if (string.IsNullOrWhiteSpace(source.PackageType))
             {
-                throw new InvalidOperationException($"Property \"{nameof(source.Type)}\" must not be null or whitespace.");
+                throw new InvalidOperationException($"Property \"{nameof(source.PackageType)}\" must not be null or whitespace.");
             }
-            var packageType = source.Type.EnumParse<PackageType>();
+            var packageType = source.PackageType.EnumParse<PackageType>();
             switch(packageType)
             {
                 case PackageType.Distribution:
