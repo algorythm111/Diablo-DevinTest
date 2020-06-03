@@ -20,6 +20,9 @@
                 };
 
                 $timeout(1).then(() => {
+                    if ($state.is("DocumentPackageDetail.Template") || $state.is("DocumentPackageDetail.Summary")) {
+                        return;
+                    }
                     if (this.newPackage(sections)) {
                         this.vm.title = "New Document Package";
                         $state.go("DocumentPackageDetail.Template");
