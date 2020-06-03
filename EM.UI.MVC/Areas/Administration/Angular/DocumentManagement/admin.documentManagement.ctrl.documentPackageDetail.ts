@@ -3,19 +3,36 @@
         angular.module("admin.documentManagement").controller("adminDocumentPackageDetailController", [
             "$timeout",
             "$state",
-            ($timeout, $state) => new DocumentPackageDetailController($timeout, $state)
+            "$window",
+            ($timeout, $state, $window) => new DocumentPackageDetailController($timeout, $state, $window)
         ]);
 
         class DocumentPackageDetailController implements ng.IController {
             constructor($timeout: ng.ITimeoutService,
-                $state: ng.ui.IStateService) {
+                $state: ng.ui.IStateService,
+                $window: ng.IWindowService) {
+
+                let route = $window.location.href;
 
                 $timeout(1).then(() => {
-                    if ($state.is("DocumentPackageDetail.Summary") || $state.is("DocumentPackageDetail.Template")) {
+                    if (route.indexOf('#') > 0) {
                         return;
                     }
 
-                    $state.go("DocumentPackageDetail.Template");
+                    let sections = route.split('/');
+                    let index = sections.lastIndexOf("DocumentPackageDetails");
+
+                    if (index == sections.length - 1) {
+                        $state.go("DocumentPackageDetail.Template");
+                        return;
+                    }
+
+                    if (isNaN(parseInt(sections[index + 1]))) {
+                        $state.go("DocumentPackageDetail.Template");
+                    } else {
+                        $state.go("DocumentPackageDetail.Summary");
+                    }
+
                 });
             }
         }

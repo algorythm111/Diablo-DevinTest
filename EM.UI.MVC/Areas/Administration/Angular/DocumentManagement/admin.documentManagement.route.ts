@@ -78,7 +78,7 @@
             ;
 
         function getPackageId($window: ng.IWindowService, documentPackageService: admin.documentManagement.documentPackages.IDocumentPackageService):
-            ng.IHttpPromise<admin.documentManagement.documentPackages.IPackageDto> {
+            ng.IPromise<admin.documentManagement.documentPackages.IPackageDto> {
             let sections = $window.location.href.split('/');
             let index = sections.lastIndexOf("DocumentPackageDetails");
             if (sections.length == index) {
@@ -91,7 +91,8 @@
             }
 
             // Id > 0 so looking for details
-            return documentPackageService.getPackageSummary(packageId);
+            return documentPackageService.getPackageSummary(packageId)
+                .then(r => r.data);
         }
     }
 })();
