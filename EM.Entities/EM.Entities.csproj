@@ -346,6 +346,7 @@
     <Compile Include="Documents\DOCUMENT_ENVELOPE_DOCUMENT.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_RECIPIENT.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE.cs" />
+    <Compile Include="Documents\DOCUMENT_PACKAGES_RELEASE.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE_DOCUMENT.cs" />
     <Compile Include="Documents\DOCUMENT_PKG_RCPT_LINK.cs" />
     <Compile Include="Documents\DOCUMENT_PACKAGE_RECIPIENT.cs" />
