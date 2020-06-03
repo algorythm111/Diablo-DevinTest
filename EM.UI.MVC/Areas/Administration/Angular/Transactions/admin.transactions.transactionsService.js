@@ -528,7 +528,7 @@
                         vm.rsEvent.netSharesIssued = vm.rsEvent.grossShares -
                         (!vm.rsEvent.sharesWithheldForTaxes ? 0 : vm.rsEvent.sharesWithheldForTaxes);
 
-                        if (vm.transactionType === 'Performance Event') {
+                        if (vm.transactionType === 'Performance Event' || (vm.transactionType === 'PIU Event' && vm.isPerformancePiu)) {
                             if (results[0].performanceAwardType === 'Banking') {
                                 var cycleIncremental = 0;
                                 var cycleCancelled = 0;

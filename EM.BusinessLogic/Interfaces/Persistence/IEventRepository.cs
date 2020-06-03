@@ -8,9 +8,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IEventRepository
     {
         //ProcessInterimAward GetRestrictedAwards(int companyId, string taxEventTypeCode, string processingType);
-        ProcessInterimAward GetRestrictedAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters);
+        ProcessInterimAward GetRestrictedAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters, bool isPiuDistribution = false);
 
-        ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward);
+        ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward, bool isPiuDistribution = false);
 
         ProcessAwardOptions GetRestictedAwardOptions(int companyId);
         ISaveResult DeleteTaxableEvents(int companyId, int userId, int taxableEventId);
@@ -24,7 +24,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ProcessPerformanceAwardOptions GetPerformanceAwardOptions(int companyId);
         ProcessPerformanceAwardOptions GetPiuAwardOptions(int companyId);
 
-        ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  int userId, ProcessEventsFilters processEventsFilters);
+        ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  ProcessEventsFilters processEventsFilters);
         ProcessInterimPerformanceAward GetPerformanceBasedPiuAwards(int companyId, int userId, ProcessPiuAwardFilters perfAwardFilters);
+
+        ISaveAwardsProcessingResult ProcessPIUAwards(int companyId, int userId, ProcessInterimSelectedAward processAward);
     }
 }
