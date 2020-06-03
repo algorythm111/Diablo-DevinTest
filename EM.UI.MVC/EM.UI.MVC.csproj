@@ -219,6 +219,7 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentLibrary.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetailContainer.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetail.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetailSummary.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetailTemplate.ts" />

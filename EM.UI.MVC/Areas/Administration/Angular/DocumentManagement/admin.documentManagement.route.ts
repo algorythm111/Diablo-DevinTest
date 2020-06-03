@@ -6,7 +6,7 @@
 
         // default route
         $urlRouterProvider.when('', 'DocumentLibrary');
-
+        let detailActions: settings.company.contacts.ICallbackAction[] = [];
         $stateProvider
             .state('DocumentLibrary',
                 {
@@ -28,8 +28,12 @@
             .state("DocumentPackageDetail", {
                 url: "/DocumentPackageDetail",
                 templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetail.html',
+                controller: "adminDocumentPackageDetailContainerController as ctrl",
                 onEnter: function () {
                     currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
+                },
+                resolve: {
+                    getActions: [() => (): settings.company.contacts.ICallbackAction[] => detailActions]
                 }
             })
             .state("DocumentPackageDetail.Template", {
@@ -38,6 +42,15 @@
                     "packageDetailView@DocumentPackageDetail": {
                         templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailTemplate.html',
                         controller: 'adminDocumentPackageDetailTemplateController as ctrl',
+                        resolve: {
+                            setActions: [() => (actions: settings.company.contacts.ICallbackAction[]) => {
+                                while (detailActions.pop()) {
+
+                                }
+
+                                actions.forEach(a => detailActions.push(a));
+                            }]
+                        }
                     }
                 },
                 onEnter: function () {

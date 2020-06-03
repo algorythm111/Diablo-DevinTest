@@ -8,27 +8,22 @@
         ]);
 
         class DocumentPackageDetailController implements ng.IController {
-            vm: {
-                title: string;
-            }
             constructor($state: ng.ui.IStateService,
                 $window: ng.IWindowService,
                 $timeout: ng.ITimeoutService) {
                 let sections = $window.location.href.split('/');
-                this.vm = {
-                    title: ""
-                };
+                let newPackage = this.newPackage(sections);
+
+                let routed = $window.location.href.indexOf('#') > 0;
 
                 $timeout(1).then(() => {
-                    if ($state.is("DocumentPackageDetail.Template") || $state.is("DocumentPackageDetail.Summary")) {
+                    if (routed) {
                         return;
                     }
-                    if (this.newPackage(sections)) {
-                        this.vm.title = "New Document Package";
+                    if (newPackage) {
                         $state.go("DocumentPackageDetail.Template");
                     }
                     else {
-                        this.vm.title = "TODO: GET PACKAGE";
                         $state.go("DocumentPackageDetail.Summary");
                     }
                 });

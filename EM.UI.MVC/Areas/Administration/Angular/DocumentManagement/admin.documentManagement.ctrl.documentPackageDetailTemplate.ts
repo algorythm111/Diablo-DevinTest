@@ -13,8 +13,9 @@
             "$window",
             "$localStorage",
             "admin.documentmanagement.documentPackages.enumDetailLookup",
-            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider) =>
-                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider)
+            "setActions",
+            ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions) =>
+                new DocumentPackageDetailTemplateController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider, setActions)
         ]);
 
         class DocumentPackageDetailTemplateController implements ng.IController {
@@ -65,7 +66,7 @@
             }
 
             constructor(private $scope: any,
-                private $state: any,
+                private $state: ng.ui.IStateService,
                 private docMgmtSvc: IDocumentManagementService,
                 private $confirm: any,
                 private uiAlertsService: any,
@@ -76,7 +77,8 @@
                 private $window: ng.IWindowService,
                 $localStorage: any,
                 // docpackagesEnumDetailProvider is used by html
-                private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider) {
+                private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider,
+                setActions: (actions: settings.company.contacts.ICallbackAction[]) => void) {
 
                 uiAlertsService.clearAlerts();
 
@@ -214,6 +216,8 @@
                 optionsPromise.then((result) => {
                     this.vm.categoryOptions = result.data.categories;
                 });
+
+                setActions(this.vm.actionList);
             }
 
             private deleteDocument(file) {
