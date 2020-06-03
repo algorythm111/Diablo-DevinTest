@@ -27,10 +27,35 @@
             })
             .state("DocumentPackageDetail", {
                 url: "/DocumentPackageDetail",
-                templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackagDetail.html',
+                templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetail.html',
                 onEnter: function () {
                     currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
                 }
-            });
+            })
+            .state("DocumentPackageDetail.Template", {
+                url: "/TemplateDetail",
+                views: {
+                    "packageDetailView@DocumentPackageDetail": {
+                        templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageTemplateDetail.html',
+                        controller: 'adminDocumentPackageTemplateDetailController as ctrl',
+                    }
+                },
+                onEnter: function () {
+                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
+                }
+            })
+            .state("DocumentPackageDetail.Summary", {
+                url: "/SummaryDetail",
+                views: {
+                    "packageDetailView@DocumentPackageDetail": {
+                        templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageSummaryDetail.html',
+                        controller: 'adminDocumentPackageSummaryDetailController as ctrl',
+                    }
+                },
+                onEnter: function () {
+                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
+                }
+            })
+            ;
     }
 })();

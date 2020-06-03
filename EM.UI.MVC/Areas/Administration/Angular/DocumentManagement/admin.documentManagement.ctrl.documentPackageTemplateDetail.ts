@@ -14,10 +14,10 @@
             "$localStorage",
             "admin.documentmanagement.documentPackages.enumDetailLookup",
             ($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider) =>
-                new DocumentPackageDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider)
+                new DocumentPackageTemplateDetailController($scope, $state, docMgmtSvc, $confirm, uiAlertsService, validationService, $filter, $uibModal, recipientsEnumDetailProvider, $window, $localStorage, docpackagesEnumDetailProvider)
         ]);
 
-        class DocumentPackageDetailController implements ng.IController {
+        class DocumentPackageTemplateDetailController implements ng.IController {
 
             vm: {
                 acceptedTypes: string[],
