@@ -543,16 +543,15 @@
             return savePromise;
         }
 
-        vm.getRecordsForPiuEvents = function (processPerfAwardFilters) {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pievents/awards', { processPerfAwardFilters: processPerfAwardFilters });
+        vm.getRecordsForPiuEvents = function (eventFilters) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pievents/awards', { eventFilters: eventFilters });
             var getPromise = apiResource.query().$promise;
             return getPromise;
         }
 
-        vm.processPiuEvents = function (processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor) {
-            var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/pievents/awards/process',
-                { performanceEventType: performanceEventType, performanceAwardType: performanceAwardType, performanceFactor: performanceFactor });
-            var savePromise = apiResource.set(processPerformanceAward).$promise;
+        vm.processPiuEvents = function (processInterimSelectedAward) {
+            var apiResource = gatewaySvc.createResource('/em/api/transaction/pievents/awards/process');
+            var savePromise = apiResource.set(processInterimSelectedAward).$promise;
             return savePromise;
         }
 

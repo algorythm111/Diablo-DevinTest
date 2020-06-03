@@ -319,7 +319,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.performance.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processPerformanceEvents.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.processRSEventsConfrimMarketPriceZero.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.rsEventConfirm.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.rsEventConfirm.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.awardsOutOfRange.details.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.vesting.cancellationNotification.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.vestingschedules.new.js" />

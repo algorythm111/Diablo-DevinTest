@@ -258,19 +258,19 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <param name="processEventsFilters"></param>
-        private void GenerateRestrictedAwardsTemporaryData(int companyId, ProcessEventsFilters processEventsFilters)
+        /// <param name="isPiuDistribution"></param>
+        private void GenerateRestrictedAwardsTemporaryData(int companyId, ProcessEventsFilters processEventsFilters, bool isPiuDistribution = false)
         {
             var restrictedStockTypeCodeFilter = new ReportFilter
             {
-                FilterName = "RESTRICTEDSTOCKTYPECODE",
-                FilterType = FilterType.DropDown,
-                ReportFilterItems =
-                    new List<ReportFilterItem>
+                FilterName = "RESTRICTEDSTOCKTYPECODE", FilterType = FilterType.DropDown,
+                ReportFilterItems = isPiuDistribution
+                    ? new List<ReportFilterItem> {new ReportFilterItem {Id = "PIU", Value = "PIU"}}
+                    : new List<ReportFilterItem>
                     {
-                        new ReportFilterItem {Id = "A", Value = "RSA"},
-                        new ReportFilterItem {Id = "P", Value = "RSP"},
+                        new ReportFilterItem {Id = "A", Value = "RSA"}, new ReportFilterItem {Id = "P", Value = "RSP"},
                         new ReportFilterItem {Id = "U", Value = "RSU"},
-                        new ReportFilterItem {Id = "CRSU", Value = "CRSU"},
+                        new ReportFilterItem {Id = "CRSU", Value = "CRSU"}
                     }
             };
 
@@ -414,8 +414,9 @@ namespace EM.Entities.Repositories
         /// <param name="pageSize"></param>
         /// <param name="page"></param>
         /// <param name="processEventsFilters"></param>
+        /// <param name="isPiuDistribution"></param>
         /// <returns></returns>
-        public ProcessInterimAward GetRestrictedAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters)
+        public ProcessInterimAward GetRestrictedAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters, bool isPiuDistribution = false)
         {
             //create process award
             var processAward = new ProcessInterimAward();
@@ -424,7 +425,7 @@ namespace EM.Entities.Repositories
             {
                 ctx.Open();
 
-                GenerateRestrictedAwardsTemporaryData(companyId, processEventsFilters);
+                GenerateRestrictedAwardsTemporaryData(companyId, processEventsFilters, isPiuDistribution);
 
                 //get the market price data from the temp table for validation
                 var sql = "SELECT DISTINCT DATEITEM FROM EMS_TEMP_DATE_LIST";
@@ -490,6 +491,7 @@ namespace EM.Entities.Repositories
                            when upper(award.restrictedstocktypecode) = 'P' then 'RSP'
                            when upper(award.restrictedstocktypecode) = 'PSS' then 'PSS'
                            when upper(award.restrictedstocktypecode) = 'CRSU' then 'CRSU'
+                           when upper(award.restrictedstocktypecode) = 'PIU' then 'PIU'
                            else 'RSU'
                          end awardtype,
                          award.restrictedstocktypecode, award.awarddate, award.sharesorunitsissued sharesgranted, trunc(te.eventdate) vestdate,
@@ -500,6 +502,8 @@ namespace EM.Entities.Repositories
                                 from bs__lookup_value l, ems_award_label lb 
                                where l.lookupid = lb.lookupid
                                  and award.rsawardid = lb.grantorawardid
+                                 and award.companyid = l.companyid
+                                 and lb.awardtype = 'R'
                                group by lb.grantorawardid
                          ) labels, (
                               select l.value
@@ -557,7 +561,7 @@ namespace EM.Entities.Repositories
                      and equityholder.equityholderid = branch.equityholderid (+)
                      and award.rsawardid = te.rsawardid
                      and te.securityissueid = si.securityissueid (+)
-                     and lower(te.rstaxeventtypecode) in ('nv', 'dv', 'dr', '83b', 'crsupayout', 'rsuredate', 'rsurevestwrel', 'rsurevestwdef')
+                     and lower(te.rstaxeventtypecode) in ('nv', 'dv', 'dr', '83b', 'crsupayout', 'rsuredate', 'rsurevestwrel', 'rsurevestwdef', 'piu')
                    union all
                   select award.rsawardid, award.awardnumber, award.equityholderid, f_ems_equityholder_name(award.equityholderid,'F') name, 'Deferral' AS eventtype, DEFERREDDATE AS eventdate, equityholder.equityholdercode,
                          case
@@ -565,6 +569,7 @@ namespace EM.Entities.Repositories
                            when upper(award.restrictedstocktypecode) = 'P' then 'RSP'
                            when upper(award.restrictedstocktypecode) = 'PSS' then 'PSS'
                            when upper(award.restrictedstocktypecode) = 'CRSU' then 'CRSU'
+                           when upper(award.restrictedstocktypecode) = 'PIU' then 'PIU'
                            else 'RSU'
                          end awardtype,
                          award.restrictedstocktypecode, award.awarddate, award.sharesorunitsissued sharesgranted, trunc(te.eventdate) vestdate,
@@ -575,6 +580,8 @@ namespace EM.Entities.Repositories
                                 from bs__lookup_value l, ems_award_label lb 
                                where l.lookupid = lb.lookupid
                                  and award.rsawardid = lb.grantorawardid
+                                 and award.companyid = l.companyid
+                                 and lb.awardtype = 'R'
                                group by lb.grantorawardid
                          ) labels, (
                               select l.value
@@ -685,8 +692,9 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <param name="processAward"></param>
+        /// <param name="isPiuDistribution"></param>
         /// <returns></returns>
-        public ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward)
+        public ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward, bool isPiuDistribution = false)
         {
             var result = new SaveAwardsProcessingResult();
 
@@ -697,7 +705,7 @@ namespace EM.Entities.Repositories
                     ctx.Open();
 
 
-                    GenerateRestrictedAwardsTemporaryData(companyId, processAward.EventsFilters);
+                    GenerateRestrictedAwardsTemporaryData(companyId, processAward.EventsFilters, isPiuDistribution);
                     var countTempEvents = context.Database.SqlQuery<int?>("select count(1) from EMS_TEMP_RS_TAXABLE_EVENT").FirstOrDefault();
 
                     //get filter graph for processing the restricted awards
@@ -765,6 +773,7 @@ namespace EM.Entities.Repositories
                         case "CRSUPayout":
                         case "RSUREDate":
                         case "RSUREVestWRel":
+                        case "PIU":
                             sql.Append(
                                 "SP_EMS_PROCESS_RS_VEST_W_REL(in_companyid => :in_companyid, InRSTaxEventTypeCode => :InRsTaxEventTypeCode, in_userid => :in_userid);");
                             break;
@@ -866,7 +875,7 @@ namespace EM.Entities.Repositories
             //get plan definition count
             var plans = (from security in context.BS__EMS_SECURITIES.Where(a => a.COMPANYID == companyId)
                          join plan in context.BS__EMS_STOCK_OPTION_PLANS on security.SECURITYID equals plan.SECURITYID
-                         from fmvType in context.EMS_PLAN_FMV_DEFINITION_TYPES.Where(a => !new[] { "A", "E" }.Contains(a.CATEGORY))
+                         from fmvType in context.EMS_PLAN_FMV_DEFINITION_TYPES.Where(a => !new[] { "A", "E" }.Contains(a.CATEGORY) && (plan.PIUDISTRIBUTIONMETHOD != null || (plan.PIUDISTRIBUTIONMETHOD == null && a.CATEGORY != "I")))
                          join fmvDefinition in context.EMS_PLAN_FMV_DEFINITIONS on
                          new { A = plan.STOCKOPTIONPLANID, B = fmvType.FMVTYPE } equals
                          new { A = fmvDefinition.STOCKOPTIONPLANID, B = fmvDefinition.FMVTYPE } into def
@@ -1254,11 +1263,11 @@ namespace EM.Entities.Repositories
 
 
             var labels = (from label in (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                                         join label in context.EMS_AWARD_LABELS on new { A = award.RSAWARDID } equals new { A = label.GRANTORAWARDID }
+                                         join label in context.EMS_AWARD_LABELS.Where(a=>a.AWARDTYPE.Equals("R")) on new { A = award.RSAWARDID } equals new { A = label.GRANTORAWARDID }
                                          select new
                                          {
                                              award.RSAWARDID,
-                                             Labels = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPID == label.LOOKUPID).Max(a => a.VALUE)
+                                             Labels = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPID == label.LOOKUPID && a.COMPANYID == award.COMPANYID).Max(a => a.VALUE)
                                          }).ToList()
                           group label by label.RSAWARDID
                 into grp
@@ -1462,12 +1471,12 @@ namespace EM.Entities.Repositories
 
 
             var labels = (from label in (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                                         join label in context.EMS_AWARD_LABELS on new { A = award.RSAWARDID } equals
+                                         join label in context.EMS_AWARD_LABELS.Where(a=>a.AWARDTYPE.Equals("R")) on new { A = award.RSAWARDID } equals
                                          new { A = label.GRANTORAWARDID }
                                          select new
                                          {
                                              award.RSAWARDID,
-                                             Labels = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPID == label.LOOKUPID).Max(a => a.VALUE)
+                                             Labels = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPID == label.LOOKUPID && a.COMPANYID == award.COMPANYID).Max(a => a.VALUE)
                                          }).ToList()
                           group label by label.RSAWARDID
                 into grp
@@ -2982,7 +2991,6 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-
         /// <summary>
         /// get piu award options
         /// </summary>
@@ -3008,13 +3016,12 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="pageSize"></param>
         /// <param name="page"></param>
-        /// <param name="userId"></param>
         /// <param name="processEventsFilters"></param>
         /// <returns></returns>
-        public ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  int userId, ProcessEventsFilters processEventsFilters)
+        public ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  ProcessEventsFilters processEventsFilters)
         {
-            //TODO: Not complete
-            var awards = GetRestrictedAwards(companyId, pageSize, page, processEventsFilters);
+            processEventsFilters.TaxEventTypeCode = "PIU";
+            var awards = GetRestrictedAwards(companyId, pageSize, page, processEventsFilters, true);
             return awards;
         }
 
@@ -3031,6 +3038,19 @@ namespace EM.Entities.Repositories
             var filters = perfAwardFilters.ToProcessPerfAwardFilters();
             var awards = GetPerformanceAwards(companyId, userId, filters);
             return awards;
+        }
+
+        /// <summary>
+        /// process piu distribution for selected records
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <param name="processAward"></param>
+        /// <returns></returns>
+        public ISaveAwardsProcessingResult ProcessPIUAwards(int companyId, int userId, ProcessInterimSelectedAward processAward)
+        {
+            processAward.EventsFilters.TaxEventTypeCode = "PIU";
+            return ProcessRestrictedAwards(companyId, userId, processAward, true);
         }
 
         #endregion PIU Processing

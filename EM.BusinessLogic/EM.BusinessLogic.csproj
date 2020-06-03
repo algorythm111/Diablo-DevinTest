@@ -504,6 +504,7 @@
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
     <Compile Include="Plans\Providers\PlanRoundingProvider.cs" />
     <Compile Include="Services\DocumentManagementService.cs" />
+    <Compile Include="Transactions\BaseProcessPerfAwardFilters.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />
     <Compile Include="Features\Feature.cs" />
@@ -819,6 +820,7 @@
     <Compile Include="Transactions\Enums\FixOrderStatus.cs" />
     <Compile Include="Transactions\Enums\PerformanceOverrideAcctEffectiveDateType.cs" />
     <Compile Include="Transactions\Enums\PerformanceEventType.cs" />
+    <Compile Include="Transactions\Enums\PiuEventType.cs" />
     <Compile Include="Transactions\Enums\SeedCapitalSecurityIssueStatus.cs" />
     <Compile Include="Transactions\Enums\OrderTransactionTypeCode.cs" />
     <Compile Include="Transactions\ExerciseAndEvent.cs" />
@@ -844,6 +846,7 @@
     <Compile Include="Transactions\ProcessInterimPerformanceAward.cs" />
     <Compile Include="Transactions\ProcessPerfAwardFilters.cs" />
     <Compile Include="Transactions\ProcessPerformanceAwardOptions.cs" />
+    <Compile Include="Transactions\ProcessPiuAwardFilters.cs" />
     <Compile Include="Transactions\ProcessSelectedRsAward.cs" />
     <Compile Include="Transactions\Repurchase.cs" />
     <Compile Include="Transactions\RestrictedStockEvent.cs" />
