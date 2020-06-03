@@ -18,6 +18,7 @@ namespace EM.Entities.Documents.Configurations
             Property(x => x.LASTMODUSERID).HasPrecision(38, 0);
             Property(x => x.NAME).IsRequired().IsUnicode(false).HasMaxLength(100);
             Property(x => x.ISDELETED).HasMaxLength(1);
+            Property(x => x.DOCUMENTPACKAGERELEASEID).HasPrecision(38, 0);
 
             Map<DocumentPackageDistribution>(x =>
             {
